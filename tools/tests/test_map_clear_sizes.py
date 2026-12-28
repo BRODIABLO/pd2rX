@@ -45,6 +45,16 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual(1, areas)
         self.assertAlmostEqual(8, tiles, delta=0.5)
 
+    def test_separate_areas_that_share_rooms(self):
+        # Two strips no walk joins, in the same three rooms: every room's point lies in the larger strip.
+        width, _height, floor, free = sizes.layout(ds1(24, 8, lambda x, y: y != 3), BLOCKS)
+        self.assertEqual(2, sizes.path_length(width, free, sizes.room_walk(width, floor, free))[1])
+
+    def test_separate_areas_are_printed_as_a_range(self):
+        row = ("m01", "A", 1, 3, [1, 2, 3], [4, 5, 6])
+        self.assertIn("| 4-6 | 1-3 |", sizes.render([(*row, [1, 5 / 3, 3])]))
+        self.assertIn("| 4-6 | 2 |", sizes.render([(*row, [2, 2, 2])]))
+
     def test_monsters(self):
         monstats = {"a": mon(MinGrp="2", MaxGrp="4"), "b": mon(MinGrp="1", MaxGrp="1", minion1="a",
                                                                PartyMin="2", PartyMax="4", Rarity="3")}

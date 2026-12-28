@@ -74,7 +74,18 @@ def layout(data: bytes, blocks: dict) -> tuple:
             for s in range(25):
                 if not blocked[i] >> s & 1:
                     free[(cy * 5 + 4 - s // 5) * sw + cx * 5 + s % 5] = 1
-    areas, seen = [], bytearray(len(free))
+    areas = list(walk_areas(sw, free))
+    least = min(MIN_AREA, max(map(len, areas), default=0))
+    for area in areas:
+        if len(area) < least:
+            for at in area:
+                free[at] = 0
+    return width, height, floor, free
+
+
+def walk_areas(sw: int, free: bytearray):
+    """The walkable parts that no walk joins, each a list of sub-tile indices."""
+    seen = bytearray(len(free))
     for start in range(len(free)):
         if not free[start] or seen[start]:
             continue
@@ -84,13 +95,7 @@ def layout(data: bytes, blocks: dict) -> tuple:
                 if free[nb] and not seen[nb]:
                     seen[nb] = 1
                     area.append(nb)
-        areas.append(area)
-    least = min(MIN_AREA, max(map(len, areas), default=0))
-    for area in areas:
-        if len(area) < least:
-            for at in area:
-                free[at] = 0
-    return width, height, floor, free
+        yield area
 
 
 def neighbours(at: int, sw: int, size: int):
@@ -213,14 +218,13 @@ def path_length(width: int, free: bytearray, rooms: dict) -> tuple:
             parent[i] = i = parent[parent[i]]
         return i
 
-    total, areas = 0, len(rooms)
+    total = 0
     for length, a, b in sorted((length, a, b) for (a, b), length in edges.items()):
         a, b = root(a), root(b)
         if a != b:
             parent[a] = b
             total += length
-            areas -= 1
-    return total / 5, areas
+    return total / 5, sum(1 for _ in walk_areas(sw, free))   # two parts may share every room: count the grid
 
 
 def table(stock) -> list:
@@ -293,8 +297,9 @@ def render(rows: list) -> str:
              "| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas |",
              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for code, name, layouts, count, monsters, path, areas in rows:
+        parts = f"{areas[0]}" if areas[0] == areas[2] else f"{areas[0]}-{areas[2]}"
         lines.append(f"| {code} | {name} | {count} | {layouts} | {monsters[1]:.0f} | {monsters[0]:.0f}-{monsters[2]:.0f} "
-                     f"| {path[1]:.0f} | {path[0]:.0f}-{path[2]:.0f} | {areas[1]:.0f} |")
+                     f"| {path[1]:.0f} | {path[0]:.0f}-{path[2]:.0f} | {parts} |")
     return "\n".join([*lines, "", END])
 
 

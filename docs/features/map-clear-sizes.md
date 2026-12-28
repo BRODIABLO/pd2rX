@@ -14,13 +14,14 @@ exits 1 when the table below is out of date. `tools/tests/test_map_clear_sizes.p
 ## Table
 
 A layout is one of the DS1 files D2R picks from. "Monsters" and "Path tiles" are the mean over the layouts, "Range" the
-lowest and highest. A map of several levels adds its levels. "Separate areas" counts the walkable parts that no walk joins.
+lowest and highest. A map of several levels adds its levels. "Separate areas" counts the walkable parts that no walk
+joins: the fewest and most of the layouts.
 
 <!-- table: tools/map_clear_sizes.py -->
 
 | Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m01 | Fall of Caldeum | 1 | 3 | 1025 | 983-1069 | 703 | 651-735 | 2 |
+| m01 | Fall of Caldeum | 1 | 3 | 1025 | 983-1069 | 703 | 651-735 | 1-3 |
 | m02 | Throne Map | 1 | 3 | 1250 | 1130-1327 | 817 | 753-865 | 1 |
 | m03 | Ice Map | 1 | 3 | 1402 | 1217-1509 | 952 | 810-1046 | 1 |
 | m04 | Jungle Map | 1 | 3 | 1748 | 1581-1989 | 1240 | 1081-1403 | 1 |
@@ -41,7 +42,7 @@ lowest and highest. A map of several levels adds its levels. "Separate areas" co
 | m19 | KyovashadMap | 1 | 2 | 1110 | 1102-1117 | 972 | 960-984 | 1 |
 | m20 | LibraryMap | 1 | 3 | 1249 | 1235-1258 | 1180 | 1165-1198 | 1 |
 | m21 | Ruined Cistern | 1 | 3 | 1108 | 1078-1134 | 808 | 784-826 | 1 |
-| m22 | CryptsMap | 1 | 3 | 1185 | 1099-1273 | 1009 | 926-1084 | 3 |
+| m22 | CryptsMap | 1 | 3 | 1185 | 1099-1273 | 1009 | 926-1084 | 3-4 |
 | m23 | Tomb Map | 1 | 4 | 1651 | 1612-1725 | 798 | 761-878 | 1 |
 | m24 | Lost Temple | 1 | 3 | 848 | 817-864 | 837 | 806-876 | 1 |
 | m25 | HallsOfTortureMap | 1 | 3 | 1583 | 1564-1607 | 1251 | 1228-1268 | 1 |
@@ -76,12 +77,35 @@ lowest and highest. A map of several levels adds its levels. "Separate areas" co
 
 As `D2GAME_PopulateRoom` rolls them (D2MOO `MonsterRegion.cpp`; D2R has the same `MonDen` test,
 [area map stats](../research/maps/ms4-area-map-stats.md)). Only rooms of 8 x 8 cells that hold a walkable area count.
-Each makes one roll per 3 x 3 sub-tiles: of the whole room (`Logicals` 0: 173 rolls in a full room), or of its drawn floor
-(`Logicals` 1, taken as 25/9 per floor cell). A roll spawns a pack with `MonDen(H) + 1` chances in 100,000, if 20 random
-tries find a free point. A pack is the `Rarity`-weighted mean group and party of the `nmon` pool. `MonUMin` packs, plus 6%
-of the rest up to `MonUMax`, are unique (1 + 3 to 6) or champion (2 to 4) packs; the champion share of 20% is assumed.
-DS1 monsters are added. Not counted: monsters summoned or revived, events, and bosses the plugin adds without a DS1
-object (a boss swapped for a placeholder keeps the placeholder's count).
+Each makes one roll per 3 x 3 sub-tiles: of the whole room (`Logicals` 0: 173 rolls in a full room), or, for `Logicals`
+1, of its drawn floor, taken as 25/9 rolls per floor cell. A roll spawns a pack with `MonDen(H) + 1` chances in 100,000,
+if 20 random tries find a free point. A pack is the `Rarity`-weighted mean group and party of the `nmon` pool. `MonUMin`
+packs, plus 6% of the rest up to `MonUMax`, are unique (1 + 3 to 6) or champion (2 to 4) packs; the champion share of
+20% is assumed. DS1 monsters are added. Not counted: monsters summoned or revived, events, and bosses the plugin adds
+without a DS1 object (a boss swapped for a placeholder keeps the placeholder's count).
+
+### `Logicals` 1 is an approximation
+
+In D2MOO (`DrlgDrlgLogic.cpp`) a spawn region is cut by walls only: the fill stops at wall tiles of wall layer 1 (roofs
+and object walls excepted), and the empty cells inside a region are rolled too. The script counts drawn floor cells
+instead. A one-off recompute with wall-cut regions, not part of the script, gives these monsters on layout 0 of the entry
+level. It was read both ways, as the DS1's first and as its second wall layer, because which one D2MOO's layer 1 is has
+not been established. "Model" is the
+same recompute without the cuts; on m01 it is within one monster of the script.
+
+| Map | Model | First wall layer cuts | Second wall layer cuts |
+| --- | --- | --- | --- |
+| m01 | 982 | 936 | 965 |
+| m10 | 1334 | 1075 | 1301 |
+| m14 | 1482 | 1156 | 1512 |
+| m27 | 1487 | 1115 | 1335 |
+| m24 | 856 | 1030 | 1527 |
+| m20 | 1255 | 1156 | 1693 |
+| m19 | 1116 | 1200 | 1507 |
+| m34 | 921 | 1300 | 1331 |
+
+m01, the only measured map, reads nearly the same all three ways. So it says nothing about maps with sparse floor, where
+the readings part (m24, m34).
 
 ## Path model
 
@@ -92,34 +116,51 @@ a distance a player walks. Links between separate areas (portals) are not counte
 
 ## Expected error
 
-Only one map was ever measured: four full clears of Fall of Caldeum (m01), run `20261226-1538-map-clears`. Brought back to
-density 0 they are 781, 882, 822 and 790 kills (mean 819; the two white clears differ by 13%).
+**These numbers are not to be used for the tooltip before the m11 and m24 clears below.**
 
-| | m01 |
+Only one map was ever measured: four full clears of Fall of Caldeum (m01), run `20261226-1538-map-clears`. All four ran
+on layout 0 (`caldeum.ds1`): 88 of the 92 rooms the game counted fit it, against 52 and 60 for the other two layouts.
+Brought back to density 0 they are 781, 882, 822 and 790 kills (mean 819; the two white clears differ by 13%).
+
+| | m01, layout 0 |
 | --- | --- |
-| Model | 1025 (layouts 983 to 1069) |
+| Model | 983 |
 | Measured | 819 (781 to 882) |
-| Difference | +25% (+16% to +31% against a single clear) |
+| Difference | +20% (+11% to +26% against a single clear) |
 
-The model's 95 to 110 walkable rooms are close to the 92 the game counted; the excess is in the packs (about 310 to 340
-against about 240 estimated from the flags). A likely cause, not verified, is that the game rolls over rectangles of floor
-and loses the remainder of each. No factor is applied to hide it.
+The model has 95 walkable rooms on that layout, close to the 92 the game counted; the excess is in the packs (about 308
+against about 240 estimated from the flags). A possible cause, not verified, is that the game rolls over rectangles of
+floor and loses the remainder of each, but that explains only about a third of the excess (922 instead of 983). No factor
+is applied to hide it.
 
 The other 39 maps have no measurement. An error shared by all maps cancels in the value line; an error of one group does
-not. These figures are judgement, not measurement:
+not. These figures are judgement, not measurement. For `Logicals` 1 maps they follow the largest gap between the model
+and either wall-cut reading (the mean of the entry level's layouts):
 
 | Maps | Expected error against other maps | Why |
 | --- | --- | --- |
-| One level, `Logicals` 1 (as m01) | 25% | same roll rule as the measured map |
+| m01 m04 m06 m09 m18 m21 | 25% | both readings within 11% of the model |
+| m10 m13 m14 m16 m17 m26 m27 | 35% | a reading is 14% to 26% away: lower on m10, m13, m14, m17 and m27, higher on m16 and m26 |
+| m19 m20 m22 m31 m34 | 50% | a reading is 34% to 45% higher |
+| m24 | 80% | the second reading is 76% higher |
+| m35 m36 | 50% | the first reading is 36% to 43% lower |
 | `Logicals` 0: m02 m03 m05 m07 m08 m11 m12 m15 m23 m25 m28 m29 m30 m32 m39 m40 | 40% | the whole-room roll was never measured; if m01's excess comes from the floor rectangles, these read low beside it |
-| Several levels: m30 to m36, m38, m39 | 40% | portals, boss rooms and plugin spawns |
+| m33 m38 | 40% | several levels |
 | m37 | 40% | its bosses come from the plugin's random sets |
+
+Maps of several levels (m30 to m36, m38, m39) also carry portals, boss rooms and plugin spawns.
 
 Path lengths were never measured at all: their error is unknown.
 
-**Smallest measurement in game:** one plain full clear of m11 (Desert Map: one layout, `Logicals` 0; the model says 1261
-kills), about 4 minutes. Near 1000, m01's excess is shared and the ratios stand; near 1261, `Logicals` 1 maps need the
-correction. A second clear, of m37, would settle that map.
+**Smallest measurements in game**, about 4 minutes each, one plain full clear:
+
+- m11 (Desert Map: one layout, `Logicals` 0; the model says 1261 kills). Near 1050, m01's excess is shared and the ratios
+  stand; near 1261, `Logicals` 1 maps need the correction. It cannot tell the wall-cut readings apart.
+- m24 (Lost Temple, `Logicals` 1): it tells the readings apart. By layout 0 / 1 / 2 the model says 856 / 811 / 858, the
+  first reading 1030 / 935 / 909 and the second 1527 / 1414 / 1496, so note which layout the clear ran on. The first
+  reading is only 6% to 20% above the model, near the spread of two clears.
+
+A clear of m37 would then settle that map.
 
 - **m33** (Zhar's Sanctum): only its first level is placed monsters only (`NumMon` 0, one DS1 monster, plus the plugin's
   bosses). Its other three levels roll packs as usual, so it needs no clear of its own for the count.
