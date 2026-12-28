@@ -104,8 +104,9 @@ bool g_maps = false, g_body = false;  // the map tables are read; the body edito
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
 std::atomic<uint32_t> g_mapTexts {0}, g_mapRed {0}, g_mapPurple {0}, g_mapMissing {0};
 char g_mapCode[8] {};  // written and read on the UI thread
-notes::maps::Character g_logged;  // the values of the last proof line; UI thread
-int g_loggedLevel = 0;
+// The last hovered map's character, for the status command; written and read on the UI thread
+notes::maps::Character g_judged, g_fromMap;
+int g_judgedLevel = 0;
 // the same for the last highlighted text
 std::atomic<uint32_t> g_marks {0}, g_markLines {0}, g_markMissing {0};
 char g_markCode[8] {};
@@ -239,6 +240,16 @@ auto ReadListSum(D2RL::UnitHandle unit, int stat) noexcept -> int {
 	uint32_t count = 0;
 	(void)g_stats->forEachStatList(g_context, unit, D2RL::Stats::AllStatLists, SumList, &sum, &count);
 	return sum.total;
+}
+
+// What the map the player is in gives them: the stat in the list of state `map`, which core-events' map stats hold on the
+// player (plugin/core-events/maps/native_stats.cpp); 0 outside a map
+auto ReadMapValue(D2RL::UnitHandle player, int stat) noexcept -> int {
+	constexpr uint32_t MapState = 244;
+	int32_t value = 0;
+	return g_stats->readStateStat(g_context, player, MapState, static_cast<uint32_t>(stat), 0, &value) == D2RL::Stats::Result::Success
+	           ? value
+	           : 0;
 }
 
 auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
@@ -460,13 +471,33 @@ auto HolyShieldPercent(D2RL::UnitHandle player) noexcept -> int {
 	           : 0;
 }
 
-// The local player's values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in
-// 1/256 as the game stores them. Resistances as the character screen shows them in Hell
-auto ReadCharacter() noexcept -> notes::maps::Character {
+// The values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in 1/256 as the game
+// stores them
+template <typename Read>
+auto CharacterStats(Read&& read) noexcept -> notes::maps::Character {
 	constexpr int Dexterity = 2, MaxLife = 7, ItemDefensePercent = 16, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41,
 	              MaxLightRes = 42, ColdRes = 43, MaxColdRes = 44, Replenish = 74, HitRecovery = 99, SkillDefensePercent = 171,
 	              DefenseOverride = 182;
 	notes::maps::Character out;
+	out.maxLife256 = read(MaxLife);
+	out.replenish = read(Replenish);
+	out.hitRecovery = read(HitRecovery);
+	out.fireRes = read(FireRes);
+	out.coldRes = read(ColdRes);
+	out.lightRes = read(LightRes);
+	out.maxFireRes = read(MaxFireRes);
+	out.maxColdRes = read(MaxColdRes);
+	out.maxLightRes = read(MaxLightRes);
+	out.baseDefense = read(Defense) + read(Dexterity) / 4;
+	out.defensePercent = read(SkillDefensePercent) + read(ItemDefensePercent);
+	out.defenseOverride = read(DefenseOverride);
+	return out;
+}
+
+// The local player without the map they are in, resistances as the character screen shows them in Hell
+auto ReadCharacter() noexcept -> notes::maps::Character {
+	notes::maps::Character out;
+	g_fromMap = {};
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
 	D2RL::Units::PlayerInfo info {};
 	info.structSize = D2RL::Units::PlayerInfoSize;
@@ -474,21 +505,15 @@ auto ReadCharacter() noexcept -> notes::maps::Character {
 	    g_units->getPlayerInfo(g_context, player, &info) != D2RL::Units::Result::Success) {
 		return out;
 	}
+	out = CharacterStats([player](int stat) noexcept { return ReadValue(player, stat); });
 	out.classId = static_cast<int>(info.classId);
 	out.level = static_cast<int>(info.level);
-	out.maxLife256 = ReadValue(player, MaxLife);
-	out.replenish = ReadValue(player, Replenish);
-	out.hitRecovery = ReadValue(player, HitRecovery);
-	out.fireRes = ReadValue(player, FireRes) + notes::maps::HellResistPenalty;
-	out.coldRes = ReadValue(player, ColdRes) + notes::maps::HellResistPenalty;
-	out.lightRes = ReadValue(player, LightRes) + notes::maps::HellResistPenalty;
-	out.maxFireRes = ReadValue(player, MaxFireRes);
-	out.maxColdRes = ReadValue(player, MaxColdRes);
-	out.maxLightRes = ReadValue(player, MaxLightRes);
-	out.baseDefense = ReadValue(player, Defense) + ReadValue(player, Dexterity) / 4;
-	out.defensePercent = ReadValue(player, SkillDefensePercent) + ReadValue(player, ItemDefensePercent) + HolyShieldPercent(player);
-	out.defenseOverride = ReadValue(player, DefenseOverride);
-	return out;
+	out.fireRes += notes::maps::HellResistPenalty;
+	out.coldRes += notes::maps::HellResistPenalty;
+	out.lightRes += notes::maps::HellResistPenalty;
+	out.defensePercent += HolyShieldPercent(player);
+	g_fromMap = CharacterStats([player](int stat) noexcept { return ReadMapValue(player, stat); });
+	return notes::maps::WithoutMap(out, g_fromMap);
 }
 
 // The map's coloured rolls; none for an item that is not a map, or whose rolls are not shown yet
@@ -499,15 +524,8 @@ auto MapColours(const std::string& code, const notes::Facts& facts) -> notes::ma
 	}
 	const notes::maps::Character c = ReadCharacter();
 	const int level = notes::maps::MonsterLevel(map->second, facts.rolls);
-	if (c != g_logged || level != g_loggedLevel) {  // a change only, never per frame
-		g_logged = c;
-		g_loggedLevel = level;
-		plog::Info("item notes: map %s, character class %d level %d life256 %lld replenish %d fhr %d res %d/%d/%d max %d/%d/%d "
-		           "defense %d (base %d percent %d override %d); monster level %d attack rating %d",
-		           code.c_str(), c.classId, c.level, static_cast<long long>(c.maxLife256), c.replenish, c.hitRecovery, c.fireRes,
-		           c.coldRes, c.lightRes, c.maxFireRes, c.maxColdRes, c.maxLightRes, notes::maps::Defense(c, 0), c.baseDefense,
-		           c.defensePercent, c.defenseOverride, level, notes::maps::MonsterToHit(g_data.maps.tables, level));
-	}
+	g_judged = c;
+	g_judgedLevel = level;
 	return notes::maps::MapColoursFor(code, map->second, g_data.maps.tables, facts.rolls, &c);
 }
 
@@ -809,7 +827,22 @@ void Counters(char* out, size_t size) noexcept {
 	              g_mapMissing.load(), g_marks.load(), g_markCode[0] != '\0' ? g_markCode : "none", g_markLines.load(), g_markMissing.load());
 }
 
+// The character the last hovered map was judged against; with `current map` added it is the character screen's
+void MapCounters(char* out, size_t size) noexcept {
+	const notes::maps::Character &c = g_judged, &m = g_fromMap;
+	std::snprintf(out, size,
+	              "item notes: map character class %d level %d life256 %lld replenish %d fhr %d res %d/%d/%d max %d/%d/%d "
+	              "defense %d (base %d percent %d override %d); current map, left out: replenish %d fhr %d res %d/%d/%d "
+	              "max %d/%d/%d defense percent %d; monster level %d attack rating %d",
+	              c.classId, c.level, static_cast<long long>(c.maxLife256), c.replenish, c.hitRecovery, c.fireRes, c.coldRes,
+	              c.lightRes, c.maxFireRes, c.maxColdRes, c.maxLightRes, notes::maps::Defense(c, 0), c.baseDefense,
+	              c.defensePercent, c.defenseOverride, m.replenish, m.hitRecovery, m.fireRes, m.coldRes, m.lightRes, m.maxFireRes,
+	              m.maxColdRes, m.maxLightRes, m.defensePercent, g_judgedLevel,
+	              notes::maps::MonsterToHit(g_data.maps.tables, g_judgedLevel));
+}
+
 parts::PartReg g_part(180, "itemnotes", Install);
 parts::CountersReg g_counters(180, Counters);
+parts::CountersReg g_mapCounters(181, MapCounters);
 
 }  // namespace

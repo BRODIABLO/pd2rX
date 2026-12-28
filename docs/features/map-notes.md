@@ -53,7 +53,12 @@ restart. Where a fixed limit above also colours a line, the stronger colour wins
 `StatService::readStat` (maximum life 7, replenish life 74, hit recovery 99, resistances 39, 41, 43, their maximums
 40, 42, 44, defense 31, dexterity 2, defense percents 171 and 16, defense override 182). For Holy Shield it reads the
 skill and level (350, 351) in the stat list of state 101 with `forEachStatList` and `readListStat`, and the skill's
-`calc1` with `SkillService::evaluateSkillCalc`. It logs one line when the values or the monster level change.
+`calc1` with `SkillService::evaluateSkillCalc`.
+
+Inside a map, the character's stats already hold that map's rolls. `core-ui` reads the same stats in the list of state
+`map` (244), which `core-events` puts on the player, with `StatService::readStateStat`, and takes them off before it
+judges the hovered map: `WithoutMap`. So a map has the same colours in town and inside another map. The cap and the floor
+of -100 apply after that. A map's maximum life percent would stay in; no map rolls it.
 
 Measured beside the character screen in Hell (a level 99 amazon, 2026-12-28):
 
@@ -64,7 +69,8 @@ Measured beside the character screen in Hell (a level 99 amazon, 2026-12-28):
   and 61 (dexterity 25, 25, 28).
 
 The defense is the game's own calculation, read in its code (`0x347b10`, D2RLoader 1.4.2), which the character screen
-and a monster's to-hit roll share. The percents on top are not measured in game yet:
+and a monster's to-hit roll share. The percents on top were measured beside the character screen too (Iron Skin, Shout,
+Defiance with Holy Shield, and stats 16 and 182 set by cheat):
 
 ```
 base    = stat 31 + dexterity / 4
@@ -236,7 +242,8 @@ SDK's `getStringByKey` in the game's language. A line that holds both strings, c
 - One stat can colour several lines only through its own kinds: each kind of extra damage is its own stat and line.
 
 `core-ui` in the console prints, with the item notes counters, the number of map texts recoloured and for the last one its
-code, the red and purple lines and the rolls with no line. Nothing is logged per hover
+code, the red and purple lines and the rolls with no line. A second line has the character the last hovered map was judged
+against and what the current map gives and was left out; together they are the character screen's values. Nothing is logged per hover
 ([hot-path log lines](core-rules/hot-path-log-lines.md)).
 
 ## Game check

@@ -27,6 +27,24 @@ struct Character {
 	auto operator==(const Character&) const -> bool = default;
 };
 
+// The character without what the map they are in gives them (`map`: the same values in that map's stat list), so a hovered
+// map is judged alone. The cap and the floor of the resistances come after this. The map's maximum life percent stays in:
+// no map rolls it.
+constexpr auto WithoutMap(Character c, const Character& map) -> Character {
+	c.replenish -= map.replenish;
+	c.hitRecovery -= map.hitRecovery;
+	c.fireRes -= map.fireRes;
+	c.coldRes -= map.coldRes;
+	c.lightRes -= map.lightRes;
+	c.maxFireRes -= map.maxFireRes;
+	c.maxColdRes -= map.maxColdRes;
+	c.maxLightRes -= map.maxLightRes;
+	c.baseDefense -= map.baseDefense;
+	c.defensePercent -= map.defensePercent;
+	c.defenseOverride -= map.defenseOverride;
+	return c;
+}
+
 // The character's defense on a map that rolls `roll`, 0 without a map, as the game works it out for the character screen
 // and for a monster's to-hit roll (0x347b10, D2RLoader 1.4.2). A map's defense roll becomes the player's
 // item_armor_percent (core-events/maps/native_stats.h), so it adds to the character's own percents

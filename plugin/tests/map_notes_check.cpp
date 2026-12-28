@@ -156,6 +156,32 @@ static void CharacterLimits() {
 	Character thin = c;
 	thin.baseDefense = 900;
 	check("defense: -74 % is plain under PD2's chance to hit", of(S::PlayerDefense, -74, Kind::Tier1, &thin) == C::None);
+	// inside a map: its penalties are left out, so a hovered map gets the colour it has in town
+	const Character none {.maxLife256 = 0};
+	Character inMap = c;  // a Paladin with 40 recovery inside a -40 map
+	inMap.hitRecovery = 0;
+	Character own = WithoutMap(inMap, {.hitRecovery = -40});
+	check("current map: -20 recovery is plain on an own 40", of(S::HitRecovery, -20, Kind::Tier1, &own) == C::None);
+	inMap = c;  // an own 95 inside a map of -30 and -5 maximum: still over the cap of 75
+	inMap.fireRes = 65;
+	inMap.maxFireRes = -5;
+	own = WithoutMap(inMap, {.fireRes = -30, .maxFireRes = -5});
+	check("current map: resistance over the cap soaks -20", of(S::FireRes, -20, Kind::Tier1, &own) == C::None);
+	check("current map: resistance over the cap, -25 is red", of(S::FireRes, -25, Kind::Tier1, &own) == C::Red);
+	inMap.coldRes = -105;  // an own -90 inside a -15 map, under the game's floor
+	own = WithoutMap(inMap, {.coldRes = -15});
+	check("current map: the floor comes after", of(S::ColdRes, -15, Kind::Tier1, &own) == C::Red);
+	Character shout = c;  // Shout's 215 percent, on its own and inside a -60 map
+	shout.baseDefense = 6829;
+	shout.defensePercent = 215;
+	inMap = shout;
+	inMap.defensePercent = 155;
+	own = WithoutMap(inMap, {.defensePercent = -60});
+	const int shoutRed = firstOf(S::PlayerDefense, -1, C::Red, shout);
+	check("current map: defense percent with a skill", shoutRed != firstOf(S::PlayerDefense, -1, C::Red, inMap) &&
+	                                                       firstOf(S::PlayerDefense, -1, C::Red, own) == shoutRed);
+	check("current map: a life drain is left out", WithoutMap({.replenish = -170}, {.replenish = -200}).replenish == 30);
+	check("current map: nothing changes outside one", WithoutMap(shout, none) == shout && WithoutMap(quest, none) == quest);
 	check("character limits: none on treacherous maps",
 	      CharacterColours(Kind::Tier1, With({{S::FireRes, -20}, {S::Treacherous, 1}}), c, 87, 4180) == Colours {});
 }
