@@ -34,6 +34,14 @@ why = "Signatures, expected bytes and the border drawing for a label's own color
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-map-icons"
+kind = "file"
+file = "plugin/ruff-loot-filter/map_icons.h"
+contains = ['ShapeOutline', 'OnGround']
+why = "The filter's icons on the map, in PyreFly's shapes."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
 id = "ruff-loot-filter-label-text"
 kind = "file"
 file = "plugin/ruff-loot-filter/label_text.h"

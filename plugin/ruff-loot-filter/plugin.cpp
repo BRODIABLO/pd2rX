@@ -1,8 +1,9 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
-// LICENSE). It reads PD2R's filter files. This stage covers rules, labels and settings (BRODIABLO/Diablo#1932).
+// LICENSE). It reads PD2R's filter files. This stage covers rules, labels, map icons and settings (BRODIABLO/Diablo#1932).
 
 #include "label_text.h"
 #include "labels.h"
+#include "map_icons.h"
 #include "pickup.h"
 #include "rule_store.h"
 #include "settings.h"
@@ -53,8 +54,10 @@ const D2RL::ItemService* g_items = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 const D2RL::InputService* g_input = nullptr;
 const D2RL::UnitService* g_units = nullptr;
+const D2RL::OverlayService* g_overlay = nullptr;
 D2RL::SharedEvents::ListenerHandle g_listener{};
 D2RL::Input::ListenerHandle g_clickListener{};
+D2RL::Overlay::ListenerHandle g_mapListener{};
 
 RuleStore g_rules;
 Cache::UnitEvaluationCache g_cache;
@@ -461,6 +464,94 @@ void __cdecl OnClick(const D2RL::PluginContext*, D2RL::Input::WorldActionEvent* 
     }
 }
 
+// --- Map icons ----------------------------------------------------------------------------------
+
+struct MapIcon {
+    D2RL::Overlay::WorldPosition at;
+    Schema::EvaluatedDecision style;
+};
+std::vector<MapIcon> g_icons;  // UI thread only
+std::uint64_t g_iconsMs = 0;
+
+D2RL::Units::Visit __cdecl FindIcon(const D2RL::PluginContext*, const D2RL::Units::UnitInfo* unit, void* user) noexcept {
+    constexpr auto Next = D2RL::Units::Visit::Continue;
+    if (!MapIcons::OnGround(unit->mode)) return Next;
+    D2RL::UnitHandle handle{};
+    D2RL::Items::ItemInfo info{};
+    info.structSize = D2RL::Items::ItemInfoSize;
+    if (g_units->handleFromIdentity(g_context, &unit->identity, &handle) != D2RL::Units::Result::Success ||
+        g_items->getItemInfoForUnit(g_context, handle, &info) != D2RL::Items::Result::Success) {
+        return Next;
+    }
+    Schema::ItemFacts facts{};
+    Schema::EvaluatedDecision decision{};
+    Evaluate(info, *static_cast<const Schema::FilterRuleTable*>(user), facts, decision);
+    if (!decision.matched || !decision.hasMinimapIcon) return Next;  // a hidden item has none
+    try {
+        g_icons.push_back({{static_cast<float>(unit->x), static_cast<float>(unit->y)}, decision});
+    } catch (...) {
+        return D2RL::Units::Visit::Stop;
+    }
+    return Next;
+}
+
+// UI thread, every frame. The items are looked up ten times a second, as PyreFly's plugin does; their places on the map
+// are worked out each frame, because the map moves with the player.
+D2RL::Overlay::FrameResult __cdecl OnMapFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame* frame, void*) noexcept {
+    namespace O = D2RL::Overlay;
+    constexpr std::uint64_t ScanMs = 100;
+    if (!g_enabled || !g_mapIcons.on) return O::FrameResult::Nothing;
+    const auto table = g_rules.Current();
+    if (!table || table->minimapIconRules == 0) return O::FrameResult::Nothing;
+    O::AutomapInfo map{};
+    map.structSize = O::AutomapInfoSize;
+    if (g_overlay->getAutomapInfo(g_context, &map) != O::Result::Success || !map.shown) return O::FrameResult::Nothing;
+    const auto now = GetTickCount64();
+    if (now - g_iconsMs >= ScanMs) {
+        g_iconsMs = now;
+        g_icons.clear();
+        D2RL::Units::UnitQuery query{};
+        query.structSize = D2RL::Units::UnitQuerySize;
+        query.kindMask = D2RL::Units::KindItem;
+        if (g_units->forEachUnit(g_context, &query, &FindIcon,
+                                 const_cast<Schema::FilterRuleTable*>(table.get()), nullptr) != D2RL::Units::Result::Success) g_icons.clear();
+    }
+    const O::ClipRequest clip{.structSize = O::ClipRequestSize, .flags = 0, .canvas = frame->canvas, .rect = map.rectangle};
+    if (g_icons.empty() || g_overlay->pushClip(g_context, &clip) != O::Result::Success) return O::FrameResult::Nothing;
+    unsigned drawn = 0;
+    for (const auto& icon : g_icons) {
+        O::Point at{};
+        bool visible = false;
+        if (g_overlay->worldToAutomap(g_context, &icon.at, &at, &visible) != O::Result::Success || !visible) continue;
+        MapIcons::Draw(g_context, *g_overlay, frame->canvas, at.x, at.y, icon.style);
+        ++drawn;
+    }
+    (void)g_overlay->popClip(g_context, frame->canvas);
+    static bool logged = false;
+    if (drawn && !logged) {
+        logged = true;
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] First map icons drawn: %u of %zu found.", drawn, g_icons.size());
+    }
+    return drawn ? O::FrameResult::Drawn : O::FrameResult::Nothing;
+}
+
+void ConnectMap() {
+    namespace O = D2RL::Overlay;
+    (void)D2RL::QueryService(g_context, &g_overlay);
+    if (!D2RL::HasOverlayServiceField(g_overlay, D2RL::OverlayServiceWorldToAutomapFieldEnd) ||
+        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceForEachUnitFieldEnd)) {
+        Warn("No map icons: a PluginSDK service is missing.");
+        return;
+    }
+    O::FrameListenerRegistration frames{};
+    frames.structSize = O::FrameListenerRegistrationSize;
+    frames.phase = O::Phase::AfterGameUi;
+    frames.callback = &OnMapFrame;
+    if (g_overlay->registerFrameListener(g_context, &frames, &g_mapListener) != O::Result::Success) {
+        Warn("No map icons: the map listener was refused.");
+    }
+}
+
 // --- Paint hooks --------------------------------------------------------------------------------
 
 [[nodiscard]] bool FindDecision(const void* rect, const void* text, const void* color,
@@ -581,6 +672,7 @@ template <std::size_t N>
     if (g_input->registerWorldActionListener(g_context, &clicks, &g_clickListener) != D2RL::Input::Result::Success) {
         Warn("The click listener was refused: a click can take a hidden item.");
     }
+    ConnectMap();
     ConnectSettings();
     g_worker = new std::thread(Work);
     return nullptr;
@@ -638,6 +730,8 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         }
         if (const auto row = g_filterRow.exchange(0)) g_host->removeRow(row);
     }
+    if (g_mapListener) (void)g_overlay->unregisterListener(g_context, g_mapListener);
+    g_mapListener = {};
     if (g_clickListener) (void)g_input->unregisterListener(g_context, g_clickListener);
     g_clickListener = {};
     if (g_configListener) (void)g_context->api->unregisterConfigChangedListener(g_context, g_configListener);

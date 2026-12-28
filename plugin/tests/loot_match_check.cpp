@@ -6,6 +6,7 @@
 
 using namespace RuffLootFilter;
 
+#include "map_icons.h"
 #include "pickup.h"
 #include "settings_client.h"
 
@@ -54,6 +55,59 @@ static void CheckPickup() {
     Check(P::ShowsHidden(true, true, false, true) && !P::ShowsHidden(true, true, true, false), "LB, not Ctrl, on a controller");
 }
 
+static std::uint32_t g_triangles = 0;
+static std::uint32_t g_outlinePoints = 0;
+
+static void CheckMapIcons() {
+    namespace M = RuffLootFilter::MapIcons;
+    using S = Schema::MinimapShape;
+    for (const S shape : {S::Diamond, S::Circle, S::Square, S::Triangle, S::TriangleDown, S::Star, S::Spark, S::Kite, S::Hexagon,
+                          S::Cross, S::Chevron, S::Bullseye}) {
+        const auto o = M::ShapeOutline(shape, 100.0f, 200.0f, 10.0f);
+        bool fills = o.count >= 3;
+        bool inside = true;
+        for (std::uint32_t i = 0; i < o.count; ++i) {
+            const auto a = o.points[i];
+            const auto b = o.points[(i + 1) % o.count];
+            // Every triangle from the center turns the same way: together they cover the shape once.
+            fills &= (a.x - o.center.x) * (b.y - o.center.y) - (a.y - o.center.y) * (b.x - o.center.x) > 1.0f;
+            inside &= std::fabs(a.x - 100.0f) < 10.01f && std::fabs(a.y - 200.0f) < 10.01f;
+        }
+        const std::string name = "map shape " + std::to_string(static_cast<int>(shape));
+        Check(fills, (name + " is filled once").c_str());
+        Check(inside, (name + " keeps its size").c_str());
+    }
+    Check(M::ShapeOutline(S::Triangle, 0, 0, 10).points[0].y < -9.9f, "a triangle points up");
+    Check(M::ShapeOutline(S::TriangleDown, 0, 0, 10).points[0].y > 9.9f, "a triangleDown points down");
+    Check(M::OnGround(3) && M::OnGround(5) && !M::OnGround(0) && !M::OnGround(4), "only ground items have icons");
+
+    D2RL::OverlayService overlay{};
+    overlay.drawTriangles = [](const D2RL::PluginContext*, D2RL::Overlay::CanvasHandle, D2RL::Overlay::ImageHandle,
+                               const D2RL::Overlay::Vertex*, std::uint32_t vertices, const std::uint16_t* indices,
+                               std::uint32_t count) noexcept {
+        for (std::uint32_t i = 0; i < count; ++i) Check(indices[i] < vertices, "a fill index is in range");
+        g_triangles = count / 3;
+        return D2RL::Overlay::Result::Success;
+    };
+    overlay.drawPolyline = [](const D2RL::PluginContext*, D2RL::Overlay::CanvasHandle, const D2RL::Overlay::Point*,
+                              std::uint32_t count, const D2RL::Overlay::Color*, float, bool closed) noexcept {
+        g_outlinePoints = closed ? count : 0;
+        return D2RL::Overlay::Result::Success;
+    };
+    auto icon = Rule("r01", true);
+    icon.hasMinimapIcon = true;
+    icon.minimapShape = S::Star;
+    icon.minimapFillColor = {1, 0, 0, 1};
+    const auto shown = Decide({icon}, "r01");
+    M::Draw(nullptr, overlay, {}, 50, 50, shown);
+    Check(shown.hasMinimapIcon && g_triangles == 10 && g_outlinePoints == 0, "a clear border is not drawn");
+    icon.minimapBorderColor = {1, 1, 1, 1};
+    M::Draw(nullptr, overlay, {}, 50, 50, Decide({icon}, "r01"));
+    Check(g_outlinePoints == 10, "the border is drawn");
+    icon.continueEvaluation = true;
+    Check(!Decide({icon, Rule("r01", false)}, "r01").hasMinimapIcon, "a hidden item has no map icon");
+}
+
 static void CheckFilterDropdown() {
     namespace H = RuffLootFilter::SettingsHost;
     H::Profiles found(2);
@@ -69,6 +123,7 @@ static void CheckFilterDropdown() {
 
 int main() {
     CheckPickup();
+    CheckMapIcons();
     CheckFilterDropdown();
     Check(!Decide({Rule("r01", false)}, "r02").matched, "no rule matches");
     Check(Decide({Rule("r01", true), Rule("r01", false)}, "r01").show, "the first match wins");
