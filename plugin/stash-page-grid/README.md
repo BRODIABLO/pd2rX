@@ -19,15 +19,17 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   their Maps and Bossing cells. Maps in the Cube stay, the four boss entry items included. The carried gold goes to the personal stash, then to the shared tabs. `deposit_enabled = false` turns the button and the key off.
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
+- Scroll bar: the page grid's bar is crimson at every resolution, brighter on hover and while dragging
+  (BRODIABLO/Diablo#1926).
 - Low graphics memory: when a D3D12 creation fails, the grid art stays off until the next start, the plugin log names the
   step and the `hr` once, and the stash keeps D2R's own look (BRODIABLO/Diablo#1607).
-- Renderer: the plugin always draws with its own D3D12 renderer, also beside MapSense and Floating Damage, neither of
-  which hooks the DirectX present call in the versions pd2rX ships (BRODIABLO/Diablo#1642).
+- Renderer: the grid draws through D2RLoader's GraphicsService after the game's UI, below other plugins' windows, with
+  no Direct3D or DXGI hook of its own. It needs D2RLoader 1.4.2 (BRODIABLO/Diablo#1926).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
-  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,927,552 bytes,
-  from BRODIABLO/Diablo commit `253e11e46ebcad3fa681cd6ac1058eb3c3efdd21`.
-  SHA-256 `d00637dc085159e7f4f87780f257a7bafcfd9e06f404b9eacfd3248843a262de`.
+  <session>` (Visual Studio 2022 x64, PluginSDK 0.6.0 `9345b95`, Dear ImGui 1.91.5), 3,666,944 bytes,
+  from BRODIABLO/Diablo commit `5b8544c70e62ad799f49153cf47a34f0dcd436a6`.
+  SHA-256 `f14012b18c46bac84d1eb85d2f889eb40337c87454a844c3cc151737af25fe44`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.

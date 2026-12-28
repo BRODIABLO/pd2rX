@@ -1,0 +1,1 @@
+- Stash Page Grid: the scroll bar is crimson at 720p too, and other windows show above the grid.
