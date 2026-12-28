@@ -103,6 +103,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- New death voices for the Amazon, Assassin, Barbarian, Druid, Necromancer, Paladin and Sorceress, new hurt voices for the Amazon, Assassin, Druid, Necromancer and Sorceress, and new blade hit, block and large one-handed swing sounds, from BKVince Enhanced Effects.
 - Map Gheed now keeps his unique items for the whole game instead of losing them after a town trip.
 - Stash page grid: every page number shows, titles are readable, and held items stay clear.
 - Holy Grail: a Unique or Set left on the ground still counts after you leave the area and return.
