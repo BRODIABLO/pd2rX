@@ -74,6 +74,14 @@ why = "A ground item that a rule hides loses its 3D model: the game places it wi
 verify = "plugin/build.ps1 -Tests runs loot_effects_check."
 
 [[change]]
+id = "ruff-loot-filter-drop-sounds"
+kind = "file"
+file = "plugin/ruff-loot-filter/drop_sounds.h"
+contains = ['FlippyRow = 216', 'class Drops']
+why = "A dropped item plays its rule's own sound instead of the game's two, and a hidden item drops in silence, through the SDK's sound listener."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
 id = "ruff-loot-filter-label-text"
 kind = "file"
 file = "plugin/ruff-loot-filter/label_text.h"

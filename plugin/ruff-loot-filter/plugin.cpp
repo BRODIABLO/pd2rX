@@ -1,6 +1,8 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
-// LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, hidden models, labels on at join and settings (BRODIABLO/Diablo#1932).
+// LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, hidden models, drop
+// sounds, labels on at join and settings (BRODIABLO/Diablo#1932).
 
+#include "drop_sounds.h"
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
 #include "join_labels.h"
@@ -13,6 +15,7 @@
 #include "settings_client.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/sounds.h>
 #include <intrin.h>
 
 #include <atomic>
@@ -994,6 +997,98 @@ void ConnectEffects() {
     }
 }
 
+// --- Drop sounds --------------------------------------------------------------------------------
+
+const D2RL::SoundService* g_sounds = nullptr;
+D2RL::Sounds::ListenerHandle g_soundListener{};
+D2RL::Threads::CallbackHandle g_soundUpdates{};
+std::atomic<std::uint32_t> g_soundUpdate{0};  // the number of the client update; see Drops::Mutes
+thread_local DropSounds::Drops t_drops;
+
+void __cdecl OnSoundUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent*, void*) noexcept { ++g_soundUpdate; }
+
+// The game keeps its own sound unless ours has started.
+[[nodiscard]] bool PlayOwn(const char* name, D2RL::UnitHandle item) noexcept {
+    namespace S = D2RL::Sounds;
+    static std::atomic<bool> played{false};
+    static std::atomic<std::uint32_t> told{0};  // one bit a reason
+    const bool distant = g_dropSound3d.on;
+    // The game applies the player's sliders to every sound: 1.0 counts them once.
+    const S::SoundRequest request{.structSize = S::SoundRequestSize,
+                                  .kind = S::SoundKind::Name,
+                                  .name = name,
+                                  .source = distant ? item : D2RL::InvalidUnitHandle,
+                                  .volume = 1.0F};
+    const auto result = g_sounds->playSound(g_context, &request, nullptr);
+    if (result == S::Result::Success) {
+        if (!played.exchange(true)) {
+            D2RL::LogInfoF(g_context, "[RuffLootFilter] First own drop sound played: %s, %s.", name,
+                           distant ? "at the item" : "without a position");
+        }
+        return true;
+    }
+    const auto code = static_cast<std::uint32_t>(result);
+    const std::uint32_t bit = 1U << (code < 31U ? code : 31U);
+    if (!(told.fetch_or(bit) & bit)) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] Drop sound %s did not play (result %u): the game's own sound plays.", name, code);
+    }
+    return false;
+}
+
+// Any thread: the one that starts the sound. In doubt the game's own sound plays.
+void __cdecl OnSound(const D2RL::PluginContext*, D2RL::Sounds::SoundEvent* event, void*) noexcept {
+    static std::atomic<bool> seen{false};
+    if (!event) return;
+    try {
+        const auto item = event->source;
+        if (event->soundId == DropSounds::FlippyRow && !seen.exchange(true)) {
+            D2RL::Items::ItemInfo info{};
+            info.structSize = D2RL::Items::ItemInfoSize;
+            const auto result = g_items->getItemInfoForUnit(g_context, item, &info);
+            D2RL::LogInfoF(g_context, "[RuffLootFilter] First drop sound event: row %u, source is %s (result %u).", event->soundId,
+                           result == D2RL::Items::Result::Success ? "an item" : "not a readable item", static_cast<unsigned>(result));
+        }
+        Schema::EvaluatedDecision decision{};
+        const auto want = [&] {
+            const auto table = g_enabled ? g_rules.Current() : nullptr;
+            if (!table || (table->hiddenRules == 0 && table->soundRules == 0)) return DropSounds::Want::Native;
+            D2RL::Items::ItemInfo info{};
+            info.structSize = D2RL::Items::ItemInfoSize;
+            if (g_items->getItemInfoForUnit(g_context, item, &info) != D2RL::Items::Result::Success) return DropSounds::Want::Native;
+            Schema::ItemFacts facts{};
+            Evaluate(info, *table, facts, decision);
+            return DropSounds::WantOf(decision, g_dropSounds.on);
+        };
+        const auto play = [&] { return PlayOwn(decision.dropSound.data(), item); };
+        if (t_drops.Mutes(event->soundId, item, g_soundUpdate, want, play)) event->decision = D2RL::Sounds::SoundDecision::Mute;
+    } catch (...) {
+    }
+}
+
+void ConnectSounds() {
+    const auto off = [](const char* why) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] Every drop keeps the game's own sound: %s.", why);
+    };
+    (void)D2RL::QueryService(g_context, &g_sounds);
+    if (!D2RL::HasSoundServiceField(g_sounds, D2RL::SoundServiceUnregisterSoundListenerFieldEnd) || !g_threads ||
+        g_threads->serviceSize < D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd) {
+        return off("a PluginSDK service is missing");
+    }
+    D2RL::Threads::ClientUpdateCallbackRegistration updates{};
+    updates.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize;
+    updates.callback = &OnSoundUpdate;
+    if (g_threads->registerClientUpdateCallback(g_context, &updates, &g_soundUpdates) != D2RL::Threads::Result::Success) {
+        return off("the update callback was refused");
+    }
+    D2RL::Sounds::SoundListener listener{};
+    listener.structSize = D2RL::Sounds::SoundListenerSize;
+    listener.callback = &OnSound;
+    if (g_sounds->registerSoundListener(g_context, &listener, &g_soundListener) != D2RL::Sounds::Result::Success) {
+        return off("the sound listener was refused");
+    }
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] Drop sounds are ready.");
+}
+
 [[nodiscard]] const char* Install() {
     if (GetModuleHandleW(L"pyre-lootfilter.dll") || GetModuleHandleW(L"unhoarder.dll")) {
         return "another loot filter is loaded";
@@ -1026,6 +1121,7 @@ void ConnectEffects() {
     ConnectMap();
     ConnectJoin();
     if (ConnectModels()) ConnectEffects();
+    ConnectSounds();
     ConnectSettings();
     g_worker = new std::thread(Work);
     return nullptr;
@@ -1083,6 +1179,10 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         }
         if (const auto row = g_filterRow.exchange(0)) g_host->removeRow(row);
     }
+    if (g_soundListener) (void)g_sounds->unregisterSoundListener(g_context, g_soundListener);
+    g_soundListener = {};
+    if (g_soundUpdates) (void)g_threads->unregisterCallback(g_context, g_soundUpdates);
+    g_soundUpdates = {};
     if (g_effectUpdates) (void)g_threads->unregisterCallback(g_context, g_effectUpdates);
     g_effectUpdates = {};
     if (g_updates) (void)g_threads->unregisterCallback(g_context, g_updates);

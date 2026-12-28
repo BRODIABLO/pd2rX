@@ -1,9 +1,11 @@
-// Ruff Loot Filter's light beams and glows: what starts, changes and ends, without the game.
+// Ruff Loot Filter's light beams, glows, hidden models and drop sounds, without the game.
+#include "drop_sounds.h"
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
 
 #include <cmath>
 #include <cstdio>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -380,6 +382,91 @@ static void Models() {
           "without a block the copy is neutral and small");
 }
 
+// One thread's drops. `want` and `plays` are what the rule and the sound engine answer.
+struct DropRun {
+    DropSounds::Drops drops;
+    DropSounds::Want want = DropSounds::Want::Native;
+    bool plays = true;
+    int asked = 0, played = 0;
+    bool Mutes(std::uint32_t row, std::uint64_t source, std::uint32_t update = 1) {
+        return drops.Mutes(row, source, update, [&] { ++asked; return want; }, [&] { ++played; return plays; });
+    }
+};
+
+static void Sounds() {
+    namespace D = DropSounds;
+    Schema::EvaluatedDecision rule{};
+    rule.hasDropSound = true;
+    rule.dropSound[0] = 'F';
+    Check(D::WantOf(rule, true) == D::Want::Native, "an item without a rule sounds as always");
+    rule.matched = rule.show = true;
+    Check(D::WantOf(rule, true) == D::Want::Own, "a rule's sound is wanted");
+    Check(D::WantOf(rule, false) == D::Want::Native, "Drop Sounds off: the game's own sound");
+    rule.show = false;
+    Check(D::WantOf(rule, true) == D::Want::Nothing && D::WantOf(rule, false) == D::Want::Nothing,
+          "a hidden item is silent, also with Drop Sounds off");
+    rule.show = true;
+    rule.dropSound[0] = 0;
+    Check(D::WantOf(rule, true) == D::Want::Native, "an empty sound name is no sound");
+    rule.dropSound[0] = 'F';
+    rule.hasDropSound = false;
+    Check(D::WantOf(rule, true) == D::Want::Native, "a rule without a sound keeps the game's own");
+
+    {
+        DropRun r{.want = D::Want::Nothing};
+        Check(r.Mutes(216, 5) && r.Mutes(40, 5), "hidden: both sounds are muted");
+        Check(!r.Mutes(40, 5), "a third sound of the item plays");
+        Check(!r.Mutes(40, 0), "a sound without a source plays after a muted drop");
+        Check(r.asked == 1 && r.played == 0, "hidden: asked once, nothing played");
+    }
+    {
+        DropRun r{.want = D::Want::Own};
+        Check(r.Mutes(216, 5) && r.Mutes(216, 5), "own sound: both are muted, also when the second is row 216 again");
+        Check(r.asked == 1 && r.played == 1, "own sound: played once");
+        Check(r.Mutes(216, 5) && r.played == 2, "the next drop of the item plays again");
+    }
+    {
+        DropRun r;
+        Check(!r.Mutes(216, 5) && !r.Mutes(216, 5) && r.asked == 1 && r.played == 0, "native: both play, asked once");
+    }
+    {
+        DropRun r{.want = D::Want::Own, .plays = false};
+        Check(!r.Mutes(216, 5) && !r.Mutes(216, 5), "a sound that fails to play leaves both of the game's");
+        Check(r.asked == 1 && r.played == 1, "a sound that fails to play is tried once");
+    }
+    {
+        DropRun r{.want = D::Want::Nothing};
+        Check(!r.Mutes(40, 5) && !r.Mutes(216, 0) && !r.Mutes(216, 0) && r.asked == 0, "only row 216 with a source is a drop");
+        Check(r.Mutes(216, 5) && r.Mutes(216, 6) && r.Mutes(40, 6), "no second sound: the next item is a new drop");
+        Check(r.asked == 2, "each item is asked for");
+        Check(r.Mutes(216, 5) && !r.Mutes(40, 6) && !r.Mutes(40, 5), "another source ends the memory");
+        Check(r.Mutes(216, 5) && !r.Mutes(40, 0) && !r.Mutes(40, 5), "a sound without a source ends it too");
+        Check(r.Mutes(216, 5, 1) && !r.Mutes(40, 5, 2) && !r.Mutes(40, 5, 1), "a client update ends the memory");
+        Check(r.Mutes(216, 5, 3) && r.Mutes(40, 5, 3), "a later update has drops of its own");
+    }
+    {
+        D::Drops drops;
+        int inner = 0;
+        const auto own = [] { return D::Want::Own; };
+        const auto play = [&] {
+            const auto ask = [&] { ++inner; return D::Want::Nothing; };
+            Check(!drops.Mutes(216, 5, 1, ask, [] { return true; }) && !drops.Mutes(12, 9, 1, ask, [] { return true; }),
+                  "our own sound is never muted");
+            return true;
+        };
+        Check(drops.Mutes(216, 5, 1, own, play) && inner == 0, "our own sound starts no drop");
+        Check(drops.Mutes(40, 5, 1, own, play), "our own sound does not end the memory");
+        bool threw = false;
+        try {
+            (void)drops.Mutes(216, 5, 1, own, []() -> bool { throw std::runtime_error("play"); });
+        } catch (const std::runtime_error&) {
+            threw = true;
+        }
+        Check(threw && !drops.Mutes(40, 5, 1, own, play), "a play that throws leaves no memory");
+        Check(drops.Mutes(216, 5, 1, own, play), "a play that throws releases the guard");
+    }
+}
+
 int main() {
     Create();
     Change();
@@ -391,6 +478,7 @@ int main() {
     Calls();
     Places();
     Models();
+    Sounds();
     if (!g_failed) std::printf("loot_effects_check: ok\n");
     return g_failed ? 1 : 0;
 }
