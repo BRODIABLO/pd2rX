@@ -1,6 +1,7 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
-// LICENSE). It reads PD2R's filter files. This stage covers rules, labels, map icons, labels on at join and settings (BRODIABLO/Diablo#1932).
+// LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, labels on at join and settings (BRODIABLO/Diablo#1932).
 
+#include "effects/engine.h"
 #include "join_labels.h"
 #include "label_text.h"
 #include "labels.h"
@@ -17,6 +18,7 @@
 #include <condition_variable>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <thread>
 
 namespace RuffLootFilter {
@@ -694,6 +696,258 @@ void ConnectJoin() {
     }
 }
 
+// --- Light beams and glows ----------------------------------------------------------------------
+
+// What the UI thread hands to the frame hook, ten times a second.
+struct Scan {
+    std::vector<Effects::Seen> items;  // item and parent stay empty: the frame hook fills them in
+    std::uint64_t ms{};
+    Effects::Switches on{};
+    bool inGame{};
+};
+std::mutex g_scanMutex;  // the pointer only
+std::shared_ptr<const Scan> g_scan;
+Effects::Placements g_placed;
+std::atomic<std::uintptr_t> g_registry{0};
+std::atomic<std::uint64_t> g_frame{0};
+std::atomic<std::uint32_t> g_registryResets{0};
+D2RL::Threads::CallbackHandle g_effectUpdates{};
+Effects::Natives g_natives;
+
+using FrameCloseFn = void(__fastcall*)(std::uintptr_t, std::uint8_t) noexcept;
+using RegistryFn = std::uintptr_t(__fastcall*)(std::uintptr_t) noexcept;
+using PlaceModelFn = void(__fastcall*)(void*, void*, std::uint32_t, void**, void*, std::uint32_t, void*, void*, void*, void*, void*,
+                                       std::uint8_t*) noexcept;
+FrameCloseFn g_frameClose = nullptr;
+RegistryFn g_registryReset = nullptr;
+RegistryFn g_registryTeardown = nullptr;
+PlaceModelFn g_placeModel = nullptr;
+
+void Publish(std::shared_ptr<const Scan> scan) noexcept {
+    std::lock_guard lock(g_scanMutex);
+    g_scan.swap(scan);
+}
+
+struct ScanJob {
+    const Schema::FilterRuleTable* table;
+    Scan* scan;
+};
+
+D2RL::Units::Visit __cdecl SeeItem(const D2RL::PluginContext*, const D2RL::Units::UnitInfo* unit, void* user) noexcept {
+    constexpr auto Next = D2RL::Units::Visit::Continue;
+    const auto& job = *static_cast<const ScanJob*>(user);
+    if (!MapIcons::OnGround(unit->mode)) return Next;
+    D2RL::UnitHandle handle{};
+    D2RL::Items::ItemInfo info{};
+    info.structSize = D2RL::Items::ItemInfoSize;
+    if (g_units->handleFromIdentity(g_context, &unit->identity, &handle) != D2RL::Units::Result::Success ||
+        g_items->getItemInfoForUnit(g_context, handle, &info) != D2RL::Items::Result::Success) {
+        return Next;
+    }
+    Schema::ItemFacts facts{};
+    Schema::EvaluatedDecision decision{};
+    Evaluate(info, *job.table, facts, decision);
+    try {
+        job.scan->items.push_back({.unitId = unit->identity.id, .classId = unit->identity.classId, .mode = unit->mode,
+                                   .look = Effects::LookOf(decision)});
+    } catch (...) {
+        return D2RL::Units::Visit::Stop;
+    }
+    return Next;
+}
+
+void __cdecl NoWork(const D2RL::PluginContext*, void*) noexcept {}
+
+// UI thread.
+void __cdecl OnEffectScan(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent* event, void*) noexcept {
+    constexpr std::uint64_t ScanMs = 100;
+    static std::uint64_t last = 0;
+    static bool wasInGame = false;
+    static bool hosted = false;
+    const auto now = GetTickCount64();
+    const bool inGame = (event->flags & D2RL::Threads::ClientUpdateInGame) != 0U;
+    if (inGame == wasInGame && (!inGame || now - last < ScanMs)) return;
+    last = now;
+    if (inGame != wasInGame) hosted = false;
+    wasInGame = inGame;
+    // As in PD2R, a TCP/IP guest gets no beams or glows: game work is refused there.
+    if (inGame && !hosted) hosted = g_threads->runOnGameThread(g_context, &NoWork, nullptr) == D2RL::Threads::Result::Success;
+    try {
+        auto scan = std::make_shared<Scan>();
+        scan->ms = now;
+        scan->inGame = inGame;
+        const auto table = g_rules.Current();
+        const bool show = g_enabled && hosted && table && (table->lightBeamRules || table->lightGlowRules) &&
+                          (event->flags & D2RL::Threads::ClientUpdateLocalPlayerReady) != 0U &&
+                          reinterpret_cast<Labels::IsHdModeFn>(Labels::HdMode.address)();
+        scan->on = {show && g_lightBeams.on, show && g_lightGlows.on};
+        if (inGame && table) {
+            ScanJob job{table.get(), scan.get()};
+            D2RL::Units::UnitQuery query{};
+            query.structSize = D2RL::Units::UnitQuerySize;
+            query.kindMask = D2RL::Units::KindItem;
+            if (g_units->forEachUnit(g_context, &query, &SeeItem, &job, nullptr) != D2RL::Units::Result::Success) return;
+        }
+        Publish(std::move(scan));
+    } catch (...) {
+    }
+}
+
+// Inside the frame hook, before the registry closes: the only place where effects are made, changed and ended.
+void RunEffects(std::uintptr_t registry) {
+    using namespace Effects;
+    static Planner planner;
+    static Engine engine(g_natives);
+    static std::uint32_t resets = 0;
+    static std::shared_ptr<const Scan> scan;
+    static std::vector<Seen> seen;
+    static bool shown = false, broken = false, compared = false;
+    if (!engine.Open(registry)) return;
+    g_registry = registry;
+    if (const auto n = g_registryResets.load(); n != resets) {
+        resets = n;
+        planner.ForgetHandles();
+    }
+    std::shared_ptr<const Scan> latest;
+    {
+        std::lock_guard lock(g_scanMutex);
+        latest = g_scan;
+    }
+    if (!latest) return;
+    if (latest != scan) {
+        scan = latest;
+        seen = scan->items;
+        g_placed.Keep(seen);
+    }
+    for (Seen& s : seen) {
+        const auto at = g_placed.Find(s.unitId);
+        const bool usable = at && engine.Alive(at->parent) && engine.Alive(at->model);
+        s.item = usable ? at->item : 0;
+        s.parent = usable ? at->parent : None;
+        if (usable && !compared) {
+            compared = true;  // not proven that they differ: if equal, a scaled model scales its beam too
+            D2RL::LogInfoF(g_context, "[RuffLootFilter] First placed item: effect entity 0x%X, model entity 0x%X%s.", at->parent,
+                           at->model, at->parent == at->model ? " (the same)" : "");
+        }
+    }
+    const auto now = GetTickCount64();
+    for (const Step& step : planner.Update(seen, scan->inGame ? scan->ms : now, scan->on, now)) {
+        if (g_registryResets != resets) break;  // the handles are gone; the next frame forgets them
+        switch (step.what) {
+        case Do::End: engine.End(step.handle, step.parent, Engine::PathOf(step.part)); break;
+        case Do::Start: {
+            const Handle handle = engine.Start(step.parent, step.part, step.params);
+            planner.Started(step.unitId, step.part, handle, now);
+            if (handle != None && step.part == Part::Beam && !shown) {
+                shown = true;
+                D2RL::LogInfoF(g_context, "[RuffLootFilter] First light beam shown.");
+            }
+            break;
+        }
+        case Do::Change:
+            if (!engine.Set(step.handle, step.parent, step.part, step.params, &step.before)) {
+                engine.End(step.handle, step.parent, Engine::PathOf(step.part));
+                planner.Lost(step.unitId, step.part, now);
+            }
+            break;
+        case Do::Flash: (void)engine.Flash(step.parent, step.params.fade); break;
+        }
+    }
+    if (engine.Broken() && !broken) {
+        broken = true;
+        Warn("Light beams and glows are off: a new effect was not as expected.");
+    }
+}
+
+void __fastcall HookFrameClose(std::uintptr_t registry, std::uint8_t open) noexcept {
+    if (!open && reinterpret_cast<std::uintptr_t>(_ReturnAddress()) == Effects::FrameReturn.address) {
+        try {
+            RunEffects(registry);
+        } catch (...) {
+        }
+        ++g_frame;
+    }
+    g_frameClose(registry, open);
+}
+
+void ForgetEffects() noexcept {
+    ++g_registryResets;
+    g_placed.Clear();
+    Publish(nullptr);
+}
+
+std::uintptr_t __fastcall HookRegistryReset(std::uintptr_t registry) noexcept {
+    ForgetEffects();
+    return g_registryReset(registry);
+}
+
+std::uintptr_t __fastcall HookRegistryTeardown(std::uintptr_t registry) noexcept {
+    ForgetEffects();
+    return g_registryTeardown(registry);
+}
+
+// Any thread: only notes which entities carry a ground item.
+void NotePlaced(void* entities, std::uint32_t entity, void** model, void* unit) noexcept {
+    struct {
+        std::uint32_t type, classId, id, mode;
+    } head{};
+    const auto registry = g_registry.load();
+    const auto at = reinterpret_cast<std::uintptr_t>(unit);
+    std::uintptr_t body = 0;
+    Effects::Placed placed{.parent = entity, .frame = g_frame};
+    if (!registry || reinterpret_cast<std::uintptr_t>(entities) != registry + 0x70 || !Effects::Peek(at, head) || head.type != 4 ||
+        !MapIcons::OnGround(head.mode) || !Effects::Peek(at + 0xD8, placed.item) || !placed.item ||
+        !Effects::Peek(reinterpret_cast<std::uintptr_t>(model), body) || !body || !Effects::Peek(body + 0xA8, placed.model)) {
+        return;
+    }
+    try {
+        g_placed.Note(head.id, placed);
+    } catch (...) {
+    }
+}
+
+void __fastcall HookPlaceModel(void* self, void* entities, std::uint32_t entity, void** model, void* unit, std::uint32_t unitType,
+                               void* transform, void* state, void* rotation, void* placement, void* extra, std::uint8_t* out) noexcept {
+    if (unitType == 4 && g_enabled) NotePlaced(entities, entity, model, unit);
+    g_placeModel(self, entities, entity, model, unit, unitType, transform, state, rotation, placement, extra, out);
+}
+
+void ConnectEffects() {
+    namespace E = Effects;
+    constexpr char Off[] = "No light beams or glows.";
+    if (!g_threads || g_threads->serviceSize < D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd ||
+        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceForEachUnitFieldEnd) ||
+        Labels::HdMode.state != sigscan::State::Ok || !FindAll(E::Sigs)) {
+        Warn(Off);
+        return;
+    }
+    if (!E::Bind(g_natives)) {
+        Warn("No light beams or glows: a game function calls others than expected.");
+        return;
+    }
+    // The frame hook, which makes the effects, comes last: without the others it is not there either.
+    const auto hook = [](const sigscan::Entry& at, const auto& bytes, auto* target, auto** original) {
+        const bool done = g_context->InstallInlineHook(at.rva, bytes.data(), static_cast<std::uint32_t>(bytes.size()), target, original);
+        if (!done) D2RL::LogWarnF(g_context, "[RuffLootFilter] No light beams or glows: the hook at %s was refused.", at.name);
+        return done;
+    };
+    if (!hook(E::RegistryReset, E::RegistryResetBytes, &HookRegistryReset, &g_registryReset) ||
+        !hook(E::RegistryTeardown, E::RegistryTeardownBytes, &HookRegistryTeardown, &g_registryTeardown) ||
+        !hook(E::PlaceModel, E::PlaceModelBytes, &HookPlaceModel, &g_placeModel)) {
+        return;
+    }
+    D2RL::Threads::ClientUpdateCallbackRegistration updates{};
+    updates.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize;
+    updates.callback = &OnEffectScan;
+    if (g_threads->registerClientUpdateCallback(g_context, &updates, &g_effectUpdates) != D2RL::Threads::Result::Success) {
+        Warn(Off);
+        return;
+    }
+    if (hook(E::FrameClose, E::FrameCloseBytes, &HookFrameClose, &g_frameClose)) {
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] Light beams and glows are ready.");
+    }
+}
+
 [[nodiscard]] const char* Install() {
     if (GetModuleHandleW(L"pyre-lootfilter.dll") || GetModuleHandleW(L"unhoarder.dll")) {
         return "another loot filter is loaded";
@@ -725,6 +979,7 @@ void ConnectJoin() {
     }
     ConnectMap();
     ConnectJoin();
+    ConnectEffects();
     ConnectSettings();
     g_worker = new std::thread(Work);
     return nullptr;
@@ -782,6 +1037,8 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         }
         if (const auto row = g_filterRow.exchange(0)) g_host->removeRow(row);
     }
+    if (g_effectUpdates) (void)g_threads->unregisterCallback(g_context, g_effectUpdates);
+    g_effectUpdates = {};
     if (g_updates) (void)g_threads->unregisterCallback(g_context, g_updates);
     g_updates = {};
     if (g_mapListener) (void)g_overlay->unregisterListener(g_context, g_mapListener);

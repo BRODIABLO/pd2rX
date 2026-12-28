@@ -1,9 +1,10 @@
 // Ruff Loot Filter's light beams and glows: what starts, changes and ends, without the game.
-#include "effects/plan.h"
+#include "effects/engine.h"
 
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 using namespace RuffLootFilter;
 using namespace RuffLootFilter::Effects;
@@ -63,7 +64,7 @@ static void Create() {
     AddGlow(off, false);
     Game h;
     Check(h.Run({off}, 1000) == "Sb ", "lightGlow off takes the plain glow away");
-    Seen own{.unitId = 3, .parent = 50};
+    Seen own{.unitId = 3, .item = 0x1000, .parent = 50};
     AddGlow(own, true);
     own.look.glowStyle.hasColor = true;
     own.look.glowStyle.color = {0.2f, 0.4f, 0.6f, 0.5f};
@@ -92,7 +93,7 @@ static void Change() {
     g.Run({s}, 1010);
     s.look.beamStyle.hasColor = true;
     s.look.beamStyle.color = {1.0f, 0.0f, 0.0f, 1.0f};
-    Check(g.Run({s}, 1020) == "Cb " && g.steps[0].handle == 100 && g.steps[0].params.g == 0.0f, "a new color changes the live beam");
+    Check(g.Run({s}, 1020) == "Cb " && g.steps[0].handle == 100 && g.steps[0].params.g == 0.0f && Near(g.steps[0].before.g, 0.90205f), "a new color changes the live beam");
     s.parent = 51;
     Check(g.Run({s}, 1030) == "Eb Eg Sb Sg " && g.steps[0].handle == 100 && g.steps[2].parent == 51, "a new model gets new effects");
     Check(g.Run({s}, 1040).empty(), "and no second flash");
@@ -141,6 +142,193 @@ static void Reset() {
     Check(h.Run({Item(1, 1000)}, 1510 + RetryMs) == "Sb Cg ", "then starts again");
 }
 
+static void Pointers() {
+    Game g;
+    const auto show = [&](std::uintptr_t item, std::uint32_t mode, std::uint64_t now, std::uint64_t age = 0) {
+        Seen s = Item(1, 1000);
+        s.item = item;
+        s.mode = mode;
+        return g.Run({s}, now, Both, age);
+    };
+    show(0x1000, 5, 1000);
+    show(0x1000, 5, 1010);
+    Check(show(0x2000, 3, 1500) == "Eb Eg Sb Sg " && Near(g.steps[2].params.fade, 0.5f), "landing makes new effects, the time going on");
+    Check(show(0x2000, 3, 1500).empty(), "and no second flash");
+    Check(show(0, 3, 1600) == "Eb Eg ", "no model hides the effects");
+    Check(show(0x2000, 3, 1750) == "Sb Sg " && Near(g.steps[0].params.fade, 0.25f), "the same model again: the time went on");
+    Check(show(0x2000, 3, 1750, FreshMs + 1) == "Eb Eg ", "an old item list ends the effects");
+    Check(show(0x2000, 3, 1750) == "Sb Sg " && Near(g.steps[0].params.fade, 0.25f), "and keeps the time");
+    show(0, 3, 1760);
+    Check(show(0x3000, 3, 1770) == "Sb Sg " && Near(g.steps[0].params.fade, 1.0f), "another model on the ground starts over");
+    Check(show(0x3000, 3, 1770) == "Fb ", "with a flash");
+    Game h;
+    h.Run({Item(1, 1000)}, 1000);
+    h.Run({Item(1, 1000)}, 1010);
+    h.Run({}, 1100);
+    Check(h.Run({Item(1, 1000)}, 1500) == "Sb Sg " && Near(h.steps[0].params.fade, 1.0f), "an item missing from one list starts over");
+    Check(h.Run({Item(1, 1000)}, 1500) == "Fb ", "with a flash too");
+    Seen other = Item(1, 1000);
+    other.classId = 8;
+    Check(h.Run({other}, 1600) == "Eb Eg Sb Sg " && Near(h.steps[2].params.fade, 1.0f), "another class starts over");
+    Game off;
+    off.Run({Item(1)}, 1000, {false, true});
+    off.Run({Item(1)}, 1010);
+    Check(off.Run({Item(1)}, 1020).empty(), "an item first seen with beams off never flashes");
+}
+
+// A registry as the game lays it out, with entity 1 for an item and the effects made on it.
+struct FakeGame {
+    struct Resource { void* none; const char* text; std::uint64_t length; };
+    struct Effect { void* none; Resource* resource; std::uint8_t pad[0x18]; std::uint8_t busy; };
+    struct Component { Effect* effect; std::uint8_t pad[0x18]; std::uint32_t mode; };
+    struct Block { std::uint8_t bytes[0xD0]; };
+    std::uint8_t registry[0x118]{};
+    std::uint8_t pools[0x28]{};
+    std::uint8_t pool[0x48]{};
+    std::uint32_t handles[256]{};
+    std::uint32_t slots[256]{};
+    std::uintptr_t pages[1]{};
+    std::vector<Block> blocks = std::vector<Block>(256);
+    Resource resources[256]{};
+    Effect effects[256]{};
+    Component components[256]{};
+    std::uint32_t next = 2;
+    int ends = 0, bad = 0, texts = 0;
+    bool keepText = false, attach = true;
+    std::uint8_t busy = 0;
+    std::string set;
+    void** table = nullptr;
+};
+static FakeGame* F = nullptr;
+template <class T> static void Put(std::uint8_t* at, T value) { std::memcpy(at, &value, sizeof(value)); }
+static void Hang(std::uint32_t child, std::uint32_t parent) { Put(F->blocks[child].bytes + 0xC0, parent); }
+
+static void* Allocate(void*, std::uint32_t size, std::uint32_t) { ++F->texts; return ::operator new(size); }
+static void Free(void*, void* text) { --F->texts; ::operator delete(text); }
+static std::uint32_t FakeSpawn(void*, const char* path, const float*, std::uint32_t parent, const char*, std::uint8_t once) {
+    const auto h = F->next++;
+    F->handles[h] = F->slots[h] = h;
+    Hang(h, F->attach ? parent : 99);
+    F->resources[h] = {nullptr, path, std::strlen(path)};
+    F->effects[h].resource = &F->resources[h];
+    F->effects[h].busy = F->busy;
+    F->components[h] = {&F->effects[h], {}, 1U + once};
+    return h;
+}
+static std::uintptr_t FakeComponent(std::uintptr_t, std::uint32_t h) {
+    if (F->handles[h & None] != h) { ++F->bad; return 0; }  // the game stops here
+    return F->components[h].effect ? reinterpret_cast<std::uintptr_t>(&F->components[h]) : 0;
+}
+static void FakeEnd(void* object) {
+    std::uint32_t h = 0;
+    std::memcpy(&h, static_cast<std::uint8_t*>(object) + 0x18, 4);
+    if (F->handles[h] != h || static_cast<std::uint8_t*>(object)[0x1C] != 1) ++F->bad;
+    F->handles[h] = 0;
+    ++F->ends;
+}
+static bool FakeSet(void*, void** text, float) {
+    F->set += std::string(static_cast<const char*>(*text) + 0x18) + " ";
+    if (F->keepText) InterlockedIncrement(static_cast<volatile long*>(*text));
+    return !F->keepText;
+}
+static std::uintptr_t FakeRegistry() { return reinterpret_cast<std::uintptr_t>(F->registry); }
+
+static void Calls() {
+    void* methods[5] = {nullptr, reinterpret_cast<void*>(&Allocate), nullptr, nullptr, reinterpret_cast<void*>(&Free)};
+    static void* renderer = &renderer;
+    Natives n{.spawn = &FakeSpawn, .end = &FakeEnd, .set = &FakeSet, .renderer = []() -> void* { return renderer; },
+              .rendererPointer = reinterpret_cast<std::uintptr_t>(&renderer), .allocator = []() -> void* { return &F->table; },
+              .component = &FakeComponent, .transformType = []() -> std::uint32_t { return 0; }, .registry = &FakeRegistry,
+              .thread = []() -> std::uint64_t { return 7; }};
+    const auto fresh = [&](FakeGame& f) {
+        F = &f;
+        f.table = methods;
+        for (auto& s : f.slots) s = None;
+        f.handles[1] = f.slots[1] = 1;
+        f.pages[0] = reinterpret_cast<std::uintptr_t>(f.slots);
+        for (std::uint32_t i = 0; i < 256; ++i) Hang(i, None);
+        Put(f.registry, f.pools);
+        Put(f.registry + 0x08, f.pools + 0x28);
+        Put(f.registry + 0x30, f.handles);
+        Put(f.registry + 0x38, f.handles + 256);
+        Put(f.registry + 0xA0, std::uint64_t{7});
+        f.registry[0x110] = 1;
+        Put(f.pools + 0x20, f.pool);
+        Put(f.pool + 0x08, f.pages);
+        Put(f.pool + 0x10, f.pages + 1);
+        Put(f.pool + 0x20, f.handles);
+        Put(f.pool + 0x28, f.handles + 256);
+        Put(f.pool + 0x38, f.blocks.data());
+        Put(f.pool + 0x40, f.blocks.data() + 256);
+    };
+    const Params p{.fade = 1.0f};
+    {
+        FakeGame f;
+        fresh(f);
+        Engine e(n);
+        f.registry[0x110] = 0;
+        Check(!e.Open(FakeRegistry()), "a closed registry is left alone");
+        f.registry[0x110] = 1;
+        Put(f.registry + 0xA0, std::uint64_t{8});
+        Check(!e.Open(FakeRegistry()), "another thread's registry too");
+        Put(f.registry + 0xA0, std::uint64_t{7});
+        Check(e.Open(FakeRegistry()), "ours is open");
+        const Handle beam = e.Start(1, Part::Beam, p);
+        Check(beam == 2 && f.components[2].mode == 0, "a beam starts, and goes away with its item");
+        Check(f.set == "BeamR BeamG BeamB BeamAlpha BeamWidth BeamHeight Fade " && f.texts == 0, "with every value, no text left behind");
+        f.set.clear();
+        Params half = p;
+        half.fade = 0.5f;
+        Check(e.Set(beam, 1, Part::Beam, half, &p) && f.set == "Fade ", "a change sets only what differs");
+        f.keepText = true;
+        Check(e.Set(beam, 1, Part::Beam, p, &half) && f.texts == 1, "a value kept for later counts as set, its text still used");
+        f.keepText = false;
+        Check(!e.Set(beam, 1, Part::Glow, p, nullptr), "a beam is not a glow");
+        e.End(beam, 1, GlowPath);
+        Hang(beam, 9);
+        e.End(beam, 1, BeamPath);
+        Check(f.ends == 0 && !e.Set(beam, 1, Part::Beam, half, &p), "an effect that is not ours is not touched");
+        Hang(beam, None);
+        e.End(beam, 1, BeamPath);
+        e.End(beam, 1, BeamPath);
+        Check(f.ends == 1, "an effect without its item is ended, once");
+        Check(!e.Set(beam, 1, Part::Beam, half, &p) && !e.Alive(None) && !e.Alive(4000), "a dead handle is not used");
+        Check(e.Flash(1, 1.0f) && f.components[3].mode == 2 && f.ends == 1, "a flash is left to the game");
+        f.handles[1] = 0;
+        Check(e.Start(1, Part::Glow, p) == None && f.next == 4 && !e.Broken(), "no effect on an item that is gone");
+        Check(f.bad == 0, "no call the game would stop on");
+    }
+    {
+        FakeGame f;
+        fresh(f);
+        f.busy = 1;
+        Engine e(n);
+        Check(e.Open(FakeRegistry()) && e.Start(1, Part::Beam, p) == None && f.ends == 1 && e.Broken(), "an unexpected effect is ended");
+        Check(e.Start(1, Part::Beam, p) == None && f.next == 3 && f.bad == 0, "and none follows");
+    }
+    {
+        FakeGame f;
+        fresh(f);
+        f.attach = false;
+        Engine e(n);
+        Check(e.Open(FakeRegistry()) && e.Start(1, Part::Beam, p) == None && f.ends == 0 && e.Broken(), "an effect on another entity is left alone");
+    }
+}
+
+static void Places() {
+    Placements at;
+    at.Note(1, {.item = 0x1000, .parent = 50, .model = 51, .frame = 1});
+    at.Note(1, {.item = 0x1000, .parent = 50, .model = 51, .frame = 1});
+    Check(at.Find(1) && at.Find(1)->parent == 50 && !at.Find(2), "an item is found where it was placed");
+    at.Note(1, {.item = 0x1000, .parent = 60, .model = 51, .frame = 1});
+    at.Note(1, {.item = 0x1000, .parent = 60, .model = 51, .frame = 1});
+    Check(!at.Find(1), "two entities in one frame are unclear");
+    at.Note(1, {.item = 0x1000, .parent = 60, .model = 51, .frame = 2});
+    Check(at.Find(1) && at.Find(1)->parent == 60, "until the next frame");
+    at.Keep({Item(2)});
+    Check(!at.Find(1), "an item that left the list is forgotten");
+}
+
 static void Switched() {
     Game g;
     g.Run({Item(1)}, 1000);
@@ -159,6 +347,9 @@ int main() {
     Leave();
     Reset();
     Switched();
+    Pointers();
+    Calls();
+    Places();
     if (!g_failed) std::printf("loot_effects_check: ok\n");
     return g_failed ? 1 : 0;
 }

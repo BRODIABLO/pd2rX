@@ -58,6 +58,14 @@ why = "Which light beams and glows start, change and end, by PD2R's rules."
 verify = "plugin/build.ps1 -Tests runs loot_effects_check."
 
 [[change]]
+id = "ruff-loot-filter-effect-engine"
+kind = "file"
+file = "plugin/ruff-loot-filter/effects/engine.h"
+contains = ['class Engine', 'sigscan::Entry SpawnEffect {']
+why = "Makes, changes and ends the light beams and glows with the game's own particle effects, each call behind a check that the effect is ours."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
 id = "ruff-loot-filter-label-text"
 kind = "file"
 file = "plugin/ruff-loot-filter/label_text.h"

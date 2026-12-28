@@ -14,7 +14,7 @@ namespace RuffLootFilter::Effects {
 
 using Handle = std::uint32_t;
 inline constexpr Handle None = 0xFFFFF;
-inline constexpr std::uint64_t FreshMs = 150;  // an older item list starts nothing
+inline constexpr std::uint64_t FreshMs = 150;  // an older item list ends every effect
 inline constexpr std::uint64_t RetryMs = 120;  // after a refused start
 
 enum class Part : std::uint8_t { Beam, Glow };
@@ -47,8 +47,9 @@ struct Look {
 struct Seen {
     std::uint32_t unitId{};
     std::uint32_t classId{};
-    std::uintptr_t item{};
-    Handle parent{None};  // the entity of its model
+    std::uint32_t mode{3};
+    std::uintptr_t item{};  // names the item's model; 0 while it has none
+    Handle parent{None};    // the entity that the effects hang on
     Look look{};
 };
 
@@ -66,6 +67,7 @@ struct Step {
     Handle parent{None};  // Start and Flash hang the effect here
     Handle handle{None};  // End and Change: check that it is still our effect first
     Params params{};      // Flash reads only `fade`
+    Params before{};      // Change: the values it has now
 };
 
 // 1 at the start, 0 when the time is up, in a straight line. A duration of 0 stays.
@@ -98,24 +100,36 @@ public:
     [[nodiscard]] std::vector<Step> Update(const std::vector<Seen>& seen, std::uint64_t seenMs, Switches on, std::uint64_t now) {
         std::vector<Step> steps;
         ++round_;
-        const bool fresh = now <= seenMs || now - seenMs <= FreshMs;
+        if (now > seenMs && now - seenMs > FreshMs) {
+            for (auto& [id, item] : items_) EndBoth(steps, id, item);
+            return steps;
+        }
         for (const Seen& s : seen) {
             auto at = items_.find(s.unitId);
-            if (at != items_.end() && (at->second.classId != s.classId || at->second.item != s.item)) {
+            // An item that lands gets a new model and stays the same item. No model, now or before, proves nothing.
+            if (at != items_.end() && (at->second.classId != s.classId ||
+                                       (s.item && at->second.item && at->second.item != s.item && !(at->second.mode == 5 && s.mode == 3)))) {
                 EndBoth(steps, at->first, at->second);
                 items_.erase(at);
                 at = items_.end();
             }
             if (at == items_.end()) {
-                at = items_.emplace(s.unitId, Item{.classId = s.classId, .item = s.item, .parent = s.parent}).first;
+                at = items_.emplace(s.unitId, Item{.classId = s.classId, .mode = s.mode, .item = s.item, .parent = s.parent}).first;
             }
             Item& item = at->second;
             item.round = round_;
-            if (item.parent != s.parent) {
+            if (!s.item) {
+                EndBoth(steps, s.unitId, item);  // its times go on
+                item.parent = None;
+                continue;
+            }
+            if (item.parent != s.parent || item.item != s.item) {
                 EndBoth(steps, s.unitId, item);  // the item has a new model; its times go on
                 item.parent = s.parent;
             }
-            Plan(steps, s, item, on, fresh, now);
+            item.item = s.item;
+            item.mode = s.mode;
+            Plan(steps, s, item, on, now);
         }
         for (auto at = items_.begin(); at != items_.end();) {
             if (at->second.round == round_) {
@@ -157,6 +171,7 @@ private:
     };
     struct Item {
         std::uint32_t classId{};
+        std::uint32_t mode{};
         std::uintptr_t item{};
         Handle parent{None};
         std::uint64_t round{};
@@ -179,20 +194,19 @@ private:
         End(steps, id, item, Part::Glow);
     }
 
-    static void Show(std::vector<Step>& steps, std::uint32_t id, Item& item, Part part, const Params& params, bool fresh,
-                     std::uint64_t now) {
+    static void Show(std::vector<Step>& steps, std::uint32_t id, Item& item, Part part, const Params& params, std::uint64_t now) {
         Live& live = item.live[static_cast<std::size_t>(part)];
         if (live.handle != None) {
             if (live.params == params) return;
-            steps.push_back({Do::Change, part, id, item.parent, live.handle, params});
+            steps.push_back({Do::Change, part, id, item.parent, live.handle, params, live.params});
         } else {
-            if (!fresh || item.parent == None || now < live.retryMs) return;
+            if (item.parent == None || now < live.retryMs) return;
             steps.push_back({Do::Start, part, id, item.parent, None, params});
         }
         live.params = params;
     }
 
-    static void Plan(std::vector<Step>& steps, const Seen& s, Item& item, Switches on, bool fresh, std::uint64_t now) {
+    static void Plan(std::vector<Step>& steps, const Seen& s, Item& item, Switches on, std::uint64_t now) {
         const Look& look = s.look;
         const float beamLeft = item.beamTimed ? Remaining(item.beamSince, now, look.beamStyle.durationMs) : 1.0f;
         const float glowLeft = item.glowTimed ? Remaining(item.glowSince, now, look.glowStyle.durationMs) : 1.0f;
@@ -202,18 +216,19 @@ private:
         const bool glow = on.glows && (look.ownGlow ? look.glowStyle.enabled && look.glowStyle.color[3] > 0.0f && glowLeft > 0.0f
                                                     : beamWanted);
         // The time runs from the first showing, not from the drop.
-        if (!item.beamTimed && fresh && item.parent != None && (beam || (glow && !look.ownGlow))) {
+        if (!item.beamTimed && item.parent != None && (beam || (glow && !look.ownGlow))) {
             item.beamTimed = true;
             item.beamSince = now;
         }
-        if (!item.glowTimed && fresh && item.parent != None && glow && look.ownGlow) {
+        if (!item.glowTimed && item.parent != None && glow && look.ownGlow) {
             item.glowTimed = true;
             item.glowSince = now;
         }
+        if (beamWanted && !on.beams) item.flashed = true;  // switching beams on later does not flash
         if (beam) {
             const bool up = item.live[0].handle != None;
-            Show(steps, s.unitId, item, Part::Beam, BeamParams(look.beamStyle, beamLeft), fresh, now);
-            if (up && !item.flashed && fresh) {
+            Show(steps, s.unitId, item, Part::Beam, BeamParams(look.beamStyle, beamLeft), now);
+            if (up && !item.flashed) {
                 item.flashed = true;
                 steps.push_back({.what = Do::Flash, .part = Part::Beam, .unitId = s.unitId, .parent = item.parent,
                                  .params = {.fade = look.beamStyle.color[3] * beamLeft}});
@@ -225,7 +240,7 @@ private:
             Schema::LightGlow plain{};
             plain.color[3] = look.beamStyle.color[3];
             Show(steps, s.unitId, item, Part::Glow,
-                 look.ownGlow ? GlowParams(look.glowStyle, glowLeft) : GlowParams(plain, beamLeft), fresh, now);
+                 look.ownGlow ? GlowParams(look.glowStyle, glowLeft) : GlowParams(plain, beamLeft), now);
         } else {
             End(steps, s.unitId, item, Part::Glow);
         }
