@@ -1,0 +1,153 @@
+# --- Merc Belt 0.1.0 (plugin id ruffneckk-merc-belt), prototype: a potion belt for the mercenary. PluginSDK 0.6.0
+# services, and one hook that keeps a placed item on its own page (Diablo#1797, reported as D2RLoader/D2RLoader#271). The stored potions belong to the
+# page ruffneckk-merc-belt/belt: never change either name.
+
+[[change]]
+id = "merc-belt-plugin"
+kind = "file"
+file = "plugin/merc-belt/plugin.cpp"
+contains = ['constexpr const char* PluginId = "ruffneckk-merc-belt";', 'constexpr const char* PageId = "belt";', 'g_combat->applyTimedState(', 'sigscan::HookBySignature(g_context, "ClientGridPlace"', '.stockPanel = panels::StockPanel::HirelingInventory']
+why = "Keeps the mercenary's potions on a saved 4x4 page, opens as many rows as the worn belt has (belts.txt numboxes), and has the mercenary drink below the chosen life."
+verify = "In game, the button on the mercenary panel opens the belt, and a hurt mercenary uses up a potion from it."
+
+[[change]]
+id = "merc-belt-policy"
+kind = "file"
+file = "plugin/merc-belt/policy.hpp"
+contains = ['inline constexpr Potion Potions[] = {', 'inline constexpr auto NextMove(']
+why = "Merc Belt's pure rules: open rows, which potion to drink, its healing, where a potion falls, and the settings file."
+verify = "plugin/build.ps1 -Tests runs merc_belt_check."
+
+[[change]]
+id = "merc-belt-resource"
+kind = "file"
+file = "plugin/merc-belt/plugin.rc"
+contains = ['VALUE "OriginalFilename", "d2rl-ruffneckk-merc-belt.dll"', "D2RL_PLUGIN_MANIFEST_RESOURCE_ID"]
+why = "Merc Belt's ABI manifest resource and version info."
+verify = "D2RLoader loads the built DLL."
+
+[[change]]
+id = "merc-belt-check"
+kind = "file"
+file = "plugin/tests/merc_belt_check.cpp"
+contains = ['#include "policy.hpp"', 'PD2RX_EXCEL_DIR "/misc.txt"']
+why = "Host check of Merc Belt's rules, and of its potions, belts and mercenaries against the committed misc.txt, armor.txt and hireling.txt."
+verify = "plugin/build.ps1 -Tests: merc_belt_check passes."
+
+[[change]]
+id = "merc-belt-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ['modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.0" SOURCES', "target_include_directories(merc_belt_check PRIVATE merc-belt)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_merc_belt>"]
+why = "Builds Merc Belt and its check, and adds the DLL to plugin_repro_check."
+verify = "plugin/build.ps1 -Tests builds d2rl-ruffneckk-merc-belt.dll."
+
+[[change]]
+id = "merc-belt-build-script"
+kind = "file"
+file = "plugin/build.ps1"
+contains = ['"aa-settings-host", "d2rl-ruffneckk-merc-belt"']
+why = "The plugin build lists Merc Belt's DLL with the other plugins."
+verify = "plugin/build.ps1 prints the built DLL."
+
+[[change]]
+id = "merc-belt-settings-host"
+kind = "file"
+file = "plugin/settings-host/plugin.cpp"
+contains = ['auto __cdecl AddSlider(', 'void SyncSliders(']
+why = "The settings host takes slider rows, which it refused before; only the rows of settings_rows::Sliders."
+verify = "The two life sliders in Options > Gameplay change Merc Belt's settings."
+
+[[change]]
+id = "merc-belt-settings-rows"
+kind = "file"
+file = "plugin/settings-host/rows.h"
+contains = ['inline constexpr const char* Sliders[] = {"ruffneckk-merc-belt/healing", "ruffneckk-merc-belt/rejuvenation"};']
+why = "Names the slider rows and their widgets."
+verify = "settings_rows_check passes."
+
+[[change]]
+id = "merc-belt-options"
+kind = "file"
+file = "files/data/global/ui/layouts/gameplayoptionspanelhd.json"
+contains = ['"name": "Row ruffneckk-merc-belt/title"', '"name": "ruffneckk-merc-belt:healing"', '"name": "ruffneckk-merc-belt:rejuvenation"']
+why = "The Mercenary Potions section of Options > Gameplay: one checkbox and two life sliders."
+verify = "Options > Gameplay shows the section."
+
+[[change]]
+id = "merc-belt-panel"
+kind = "file"
+file = "files/data/global/ui/layouts/ruffneckk-merc-belt/Belthd.json"
+contains = ['"name": "ruffneckk-merc-belt/Grid"', '"name": "catch2"']
+why = "The belt panel beside the mercenary panel, with an unseen cover on each row the worn belt does not open."
+verify = "In game, the belt opens beside the mercenary panel."
+
+[[change]]
+id = "merc-belt-button"
+kind = "file"
+file = "files/data/global/ui/layouts/ruffneckk-merc-belt/BeltButtonhd.json"
+contains = ['"onClickMessage": "PanelManager:TogglePanel:ruffneckk-merc-belt/Belt"']
+why = "The button on the mercenary panel that opens the belt."
+verify = "In game, the button toggles the belt."
+
+[[change]]
+id = "merc-belt-command-doc"
+kind = "file"
+file = "docs/console-commands.md"
+contains = ["`mercbelt` : prints the mercenary belt's open rows"]
+why = "Documents Merc Belt's console command."
+verify = "tools/tests/test_console_commands_doc.py passes."
+
+[[change]]
+id = "merc-belt-command-test"
+kind = "file"
+file = "tools/tests/test_console_commands_doc.py"
+contains = ['"merc-belt": "mercbelt"']
+why = "The command list test knows Merc Belt's command."
+verify = "tools/tests/test_console_commands_doc.py passes."
+
+[[change]]
+id = "merc-belt-art"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/merc_belt.sprite"
+why = "The belt panel's background: the inventory's own frame, stone and 4x4 cells, cut by pd2rx/tools/merc_belt_art.py."
+verify = "In game, the belt looks like the inventory's grid."
+
+[[change]]
+id = "merc-belt-art-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/merc_belt.lowend.sprite"
+why = "The belt panel's background: the inventory's own frame, stone and 4x4 cells, cut by pd2rx/tools/merc_belt_art.py."
+verify = "In game, the belt looks like the inventory's grid."
+
+[[change]]
+id = "merc-belt-art-tool"
+kind = "file"
+file = "pd2rx/tools/merc_belt_art.py"
+contains = ['SOURCE, OUT = "pd2r/inventory_background", "pd2rx/merc_belt"']
+why = "Cuts the belt panel's background out of the inventory's."
+verify = "py -3.13 pd2rx/tools/merc_belt_art.py rewrites both sprites with no diff."
+
+[[change]]
+id = "merc-belt-install"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['"d2rl-horror-night", "d2rl-ruffneckk-merc-belt")) {', '"d2rl-horror-night.dll", "d2rl-ruffneckk-merc-belt.dll", "d2rl-ruffneckk-progressive-affixes.dll"', '"d2rl-horror-night.dll", "d2rl-ruffneckk-merc-belt.dll")']
+why = "install.ps1 copies Merc Belt into the mod's plugins folder and never prunes it as a stray."
+verify = "tools/install.ps1 on a slot reports 'installed d2rl-ruffneckk-merc-belt.dll'."
+
+[[change]]
+id = "merc-belt-install-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['"d2rl-horror-night", "d2rl-ruffneckk-merc-belt"):']
+why = "The install test's fake build folder holds Merc Belt's DLL, which install.ps1 now requires."
+verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
+
+[[change]]
+id = "merc-belt-release-stage"
+kind = "file"
+file = "release.toml"
+contains = ['"d2rl-horror-night", "d2rl-ruffneckk-merc-belt"]', '"d2rloader/plugins/d2rl-ruffneckk-merc-belt.dll",']
+why = "Releases stage Merc Belt's DLL and pack it with the other reproducible plugins."
+verify = "A staged release holds d2rloader/plugins/d2rl-ruffneckk-merc-belt.dll in the plugins pack."

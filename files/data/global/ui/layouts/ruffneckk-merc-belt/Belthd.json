@@ -1,0 +1,91 @@
+{
+    "type": "Panel",
+    "name": "ruffneckk-merc-belt/Belt",
+    "fields": {
+        "priority": 10,
+        "rect": {
+            "x": 1398,
+            "y": -286,
+            "width": 512,
+            "height": 512
+        },
+        "anchor": "$LeftPanelAnchor"
+    },
+    "children": [
+        {
+            "type": "ClickCatcherWidget",
+            "name": "catcher",
+            "fields": {
+                "rect": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 512,
+                    "height": 512
+                }
+            }
+        },
+        {
+            "type": "ImageWidget",
+            "name": "background",
+            "fields": {
+                "rect": {
+                    "x": 0,
+                    "y": 0
+                },
+                "filename": "PANEL\\pd2rx\\merc_belt"
+            }
+        },
+        {
+            "type": "InventoryGridWidget",
+            "name": "ruffneckk-merc-belt/Grid",
+            "fields": {
+                "rect": {
+                    "x": 60,
+                    "y": 60
+                },
+                "cellCount": {
+                    "x": 4,
+                    "y": 4
+                },
+                "cellSize": "$ItemCellSize",
+                "gemSocketFilename": "PANEL\\gemsocket"
+            }
+        },
+        {
+            "type": "ClickCatcherWidget",
+            "name": "catch0",
+            "fields": {
+                "rect": {
+                    "x": 60,
+                    "y": 60,
+                    "width": 392,
+                    "height": 98
+                }
+            }
+        },
+        {
+            "type": "ClickCatcherWidget",
+            "name": "catch1",
+            "fields": {
+                "rect": {
+                    "x": 60,
+                    "y": 158,
+                    "width": 392,
+                    "height": 98
+                }
+            }
+        },
+        {
+            "type": "ClickCatcherWidget",
+            "name": "catch2",
+            "fields": {
+                "rect": {
+                    "x": 60,
+                    "y": 256,
+                    "width": 392,
+                    "height": 98
+                }
+            }
+        }
+    ]
+}

@@ -84,6 +84,23 @@ inline constexpr Dropdown Dropdowns[] = {
 	 static_cast<uint32_t>(std::size(ItemNotesLabels))},
 };
 
+// pd2rX: the slider rows (Merc Belt). A slider's widget is named like a dropdown's, with ":" for "/".
+inline constexpr const char* Sliders[] = {"ruffneckk-merc-belt/healing", "ruffneckk-merc-belt/rejuvenation"};
+inline auto IsSlider(const std::string& row) -> bool {
+	for (const char* s : Sliders) {
+		if (row == s) {
+			return true;
+		}
+	}
+	return false;
+}
+inline auto SliderWidget(std::string row) -> std::string {
+	if (const size_t at = row.find('/'); at != std::string::npos) {
+		row[at] = ':';
+	}
+	return row;
+}
+
 inline auto FindDropdown(const std::string& row) -> const Dropdown* {
 	for (const Dropdown& d : Dropdowns) {
 		if (row == d.row) {

@@ -87,6 +87,21 @@ struct DropdownSpec {
 	void* userData;
 	RefreshIntFn onRefresh;
 };
+// pd2rX: this host's own slider (Merc Belt). addSlider reads structSize and the names first and takes only the rows of
+// settings_rows::Sliders, so another client's slider spec is still refused, as before.
+struct SliderSpec {
+	uint32_t structSize;
+	uint32_t section;
+	const char* pluginId;
+	const char* key;
+	const char* label;
+	const char* tooltip;
+	int32_t value;
+	int32_t defaultValue;
+	IntAppliedFn onApplied;
+	void* userData;
+	RefreshIntFn onRefresh;
+};
 struct ServiceV1 {
 	uint32_t serviceSize;
 	uint32_t serviceVersion;
@@ -101,7 +116,7 @@ struct ServiceV1 {
 	Result(__cdecl* addStatus)(const void*, RowHandle*) noexcept;
 	Result(__cdecl* setStatus)(RowHandle, const char*) noexcept;
 };
-static_assert(sizeof(ToggleSpec) == 72 && sizeof(DropdownSpec) == 88 && sizeof(ServiceV1) == 88);
+static_assert(sizeof(ToggleSpec) == 72 && sizeof(DropdownSpec) == 88 && sizeof(SliderSpec) == 72 && sizeof(ServiceV1) == 88);
 }  // namespace abi
 
 constexpr const char* PluginName = MODKIT_PLUGIN_NAME;
@@ -139,6 +154,7 @@ struct NativeSpan {
 	size_t count;
 };
 constexpr size_t DropdownStatesAt = 0x1080;  // NativeString[250]
+constexpr size_t SliderMinimum = 0x6BC;      // int32 minimum, maximum and value of a SettingsSliderWidget
 constexpr size_t DropdownCount = 0x3794;     // int32 state count
 constexpr size_t DropdownSelected = 0x3798;  // int32 picked state, written before its onUpdateMessage goes out
 bool g_native = false;
@@ -161,6 +177,7 @@ bool g_yield = false;  // both found: the filter's rows replace D2R's filter scr
 struct Row {
 	std::string name;  // settings_rows::RowName
 	bool dropdown = false;
+	bool slider = false;   // its value is `index`
 	bool removed = false;
 	bool value = false;  // toggle
 	int32_t index = 0;   // dropdown
@@ -285,7 +302,7 @@ void __cdecl RemoveRow(abi::RowHandle handle) noexcept {
 auto __cdecl SetToggle(abi::RowHandle handle, bool value) noexcept -> abi::Result {
 	const std::lock_guard guard(g_lock);
 	Row* row = Find(handle);
-	if (row == nullptr || row->dropdown) {
+	if (row == nullptr || row->dropdown || row->slider) {
 		return abi::Result::InvalidArgument;
 	}
 	row->value = value;
@@ -325,13 +342,43 @@ auto __cdecl SetDropdownOptions(abi::RowHandle handle, const char* const* option
 	}
 }
 
-// Sliders and status rows show runtime text, which no 1.3.1 widget call can write.
-auto __cdecl Refuse(const void*, abi::RowHandle*) noexcept -> abi::Result {
-	return abi::Result::Unavailable;
+// A slider row is D2R's SettingsSliderWidget, read and set through the widget service (OnFrame).
+auto __cdecl AddSlider(const void* raw, abi::RowHandle* handle) noexcept -> abi::Result {
+	const auto* spec = static_cast<const abi::SliderSpec*>(raw);
+	if (spec == nullptr || handle == nullptr) {
+		return abi::Result::InvalidArgument;
+	}
+	if (spec->structSize != sizeof(abi::SliderSpec) || spec->pluginId == nullptr || spec->key == nullptr ||
+	    !D2RL::HasWidgetServiceField(g_widgets, offsetof(D2RL::WidgetService, getSliderRange) + sizeof(void*))) {
+		return abi::Result::Unavailable;
+	}
+	try {
+		Row row;
+		row.name = settings_rows::RowName(spec->pluginId, spec->key);
+		if (!settings_rows::IsSlider(row.name)) {
+			return abi::Result::Unavailable;
+		}
+		row.slider = true;
+		row.index = spec->value;
+		row.onIndex = spec->onApplied;
+		row.userData = spec->userData;
+		row.refreshIndex = spec->onRefresh;
+		return Add(std::move(row), handle);
+	} catch (...) {
+		return abi::Result::Unavailable;
+	}
 }
-auto __cdecl SetSlider(abi::RowHandle, int32_t) noexcept -> abi::Result {
-	return abi::Result::InvalidArgument;
+auto __cdecl SetSlider(abi::RowHandle handle, int32_t value) noexcept -> abi::Result {
+	const std::lock_guard guard(g_lock);
+	Row* row = Find(handle);
+	if (row == nullptr || !row->slider) {
+		return abi::Result::InvalidArgument;
+	}
+	row->index = value;
+	Dirty();
+	return abi::Result::Success;
 }
+// Status rows show runtime text, which no 1.3.1 widget call can write.
 // A status row is accepted but never shown: a refusal makes the filter log a warning at startup (#2244).
 // Find() never matches this handle, so RemoveRow ignores it.
 inline constexpr abi::RowHandle HiddenStatus = UINT64_MAX;
@@ -351,7 +398,7 @@ constexpr abi::ServiceV1 Service {
 	.serviceVersion = 1,
 	.addToggle = AddToggle,
 	.removeRow = RemoveRow,
-	.addSlider = Refuse,
+	.addSlider = AddSlider,
 	.setToggle = SetToggle,
 	.setSlider = SetSlider,
 	.addDropdown = AddDropdown,
@@ -467,8 +514,84 @@ void RefreshAll() noexcept {
 	for (const Pull& pull : pulls) {
 		if (pull.toggle != nullptr) {
 			(void)SetToggle(pull.handle, pull.toggle(pull.userData));
-		} else {
-			(void)SetDropdown(pull.handle, pull.index(pull.userData));
+		} else if (const int32_t value = pull.index(pull.userData); SetDropdown(pull.handle, value) != abi::Result::Success) {
+			(void)SetSlider(pull.handle, value);
+		}
+	}
+}
+
+// D2R gives a range only to the sliders its own code knows; a layout cannot name one and the SDK only reads it. A row's
+// slider still has D2R's default range: make it 0 to 100. Anything else at the offsets leaves the widget alone.
+void SetPercentRange(D2RL::Widgets::WidgetHandle widget, const Row& row) noexcept {
+	int32_t low = 0, high = 0, value = 0;
+	if (!g_native || g_widgets->getSliderRange(g_context, widget, &low, &high) != D2RL::Widgets::Result::Success || low != 0 ||
+	    high != INT32_MAX || g_widgets->getSliderValue(g_context, widget, &value) != D2RL::Widgets::Result::Success) {
+		return;
+	}
+	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(settings_rows::PanelOf(row.name));
+	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
+	auto* native = panel != nullptr ? static_cast<uint8_t*>(find(panel, settings_rows::SliderWidget(row.name).c_str())) : nullptr;
+	if (native == nullptr) {
+		return;
+	}
+	auto* range = reinterpret_cast<int32_t*>(native + SliderMinimum);
+	if (range[0] == low && range[1] == high && range[2] == value) {
+		range[1] = 100;
+	}
+}
+
+// The number beside a slider: D2R writes it only for its own.
+void ShowNumber(D2RL::Widgets::WidgetHandle panel, const Row& row) noexcept {
+	D2RL::Widgets::WidgetHandle text {};
+	if (g_widgets->findWidget(g_context, panel, (row.name + ":value").c_str(), &text) == D2RL::Widgets::Result::Success) {
+		(void)g_widgets->setText(g_context, text, std::to_string(row.index).c_str());
+		(void)g_widgets->releaseHandle(g_context, text);
+	}
+}
+
+// UI thread, open panel: `show` writes each slider row's value to its widget; otherwise a value the player changed goes to
+// the owner. The value is read, not sent: D2R's slider message has no text the host's listener could match a row by.
+void SyncSliders(D2RL::Widgets::WidgetHandle panel, const char* panelName, bool show) noexcept {
+	struct Change {
+		abi::IntAppliedFn applied;
+		int32_t value;
+		void* userData;
+	};
+	std::vector<Change> changes;
+	try {
+		const std::lock_guard guard(g_lock);
+		for (Row& row : g_rows) {
+			D2RL::Widgets::WidgetHandle widget {};
+			if (!row.slider || row.removed || std::strcmp(settings_rows::PanelOf(row.name), panelName) != 0 ||
+			    g_widgets->findWidget(g_context, panel, settings_rows::SliderWidget(row.name).c_str(), &widget) !=
+			        D2RL::Widgets::Result::Success) {
+				continue;
+			}
+			int32_t value = 0;
+			if (show) {
+				SetPercentRange(widget, row);
+				const auto set = g_widgets->setSliderValue(g_context, widget, row.index);
+				ShowNumber(panel, row);
+				if (row.shown < 0 || set != D2RL::Widgets::Result::Success) {
+					int32_t low = 0, high = 0;
+					const auto range = g_widgets->getSliderRange(g_context, widget, &low, &high);
+					plog::Info("slider %s: %d set (result %u), range %d to %d (result %u)", row.name.c_str(), row.index,
+					           static_cast<unsigned>(set), low, high, static_cast<unsigned>(range));
+					row.shown = 0;
+				}
+			} else if (g_widgets->getSliderValue(g_context, widget, &value) == D2RL::Widgets::Result::Success && value != row.index) {
+				row.index = value;
+				ShowNumber(panel, row);
+				++g_clicks;
+				changes.push_back({row.onIndex, value, row.userData});
+			}
+			(void)g_widgets->releaseHandle(g_context, widget);
+		}
+	} catch (...) {
+	}
+	for (const Change& change : changes) {  // the owner saves its toml: no lock held
+		if (change.applied != nullptr) {
+			change.applied(change.value, change.userData);
 		}
 	}
 }
@@ -518,7 +641,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			RefreshAll();
 			Dirty();
 		}
-		if (!g_dirty[p].exchange(false)) {
+		const bool dirty = g_dirty[p].exchange(false);
+		SyncSliders(panel, Panels[p], dirty);
+		if (!dirty) {
 			continue;
 		}
 		try {
@@ -529,6 +654,9 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 				}
 				if (!row.removed) {
 					LogSight(panel, row);
+				}
+				if (row.slider) {
+					continue;  // SyncSliders
 				}
 				if (!row.dropdown) {
 					Show(panel, settings_rows::ToggleWidget(row.name, true), !row.removed && row.value);
@@ -626,7 +754,7 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	{
 		const std::lock_guard guard(g_lock);
 		for (Row& row : g_rows) {
-			if (!row.removed && !row.dropdown && row.name == clicked) {
+			if (!row.removed && !row.dropdown && !row.slider && row.name == clicked) {
 				row.value = value = !row.value;
 				onToggle = row.onToggle;
 				userData = row.userData;

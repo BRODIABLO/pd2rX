@@ -128,7 +128,7 @@ verify = "plugin/build.ps1 builds d2rl-horror-night.dll."
 id = "horror-night-install"
 kind = "file"
 file = "tools/install.ps1"
-contains = ["\"d2rl-ruffneckk-ragdoll-launch\", \"d2rl-horror-night\")) {", "\"d2rl-ruffneckk-ragdoll-launch.dll\", \"d2rl-horror-night.dll\")"]
+contains = ["\"d2rl-ruffneckk-ragdoll-launch\", \"d2rl-horror-night\"", "\"d2rl-ruffneckk-ragdoll-launch.dll\", \"d2rl-horror-night.dll\""]
 why = "install.ps1 copies A Darker Atmosphere into the mod's plugins folder and never prunes it as a stray."
 verify = "tools/install.ps1 on a slot reports 'installed d2rl-horror-night.dll'."
 
@@ -136,7 +136,7 @@ verify = "tools/install.ps1 on a slot reports 'installed d2rl-horror-night.dll'.
 id = "horror-night-install-test"
 kind = "file"
 file = "tools/tests/test_install_plugins.py"
-contains = ["\"d2rl-ruffneckk-ragdoll-launch\", \"d2rl-horror-night\"):"]
+contains = ["\"d2rl-ruffneckk-ragdoll-launch\", \"d2rl-horror-night\""]
 why = "The install test's fake build folder holds A Darker Atmosphere's DLL, which install.ps1 now requires."
 verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py passes."
 
@@ -144,7 +144,7 @@ verify = "py -3 -m unittest discover -s tools/tests -p test_install_plugins*.py 
 id = "horror-night-release-stage"
 kind = "file"
 file = "release.toml"
-contains = ["\"d2rl-ruffneckk-ragdoll-launch\", \"d2rl-horror-night\"]", "\"d2rloader/plugins/d2rl-buffhud.dll\", \"d2rloader/plugins/d2rl-horror-night.dll\","]
+contains = ["\"d2rl-ruffneckk-ragdoll-launch\", \"d2rl-horror-night\"", "\"d2rloader/plugins/d2rl-buffhud.dll\", \"d2rloader/plugins/d2rl-horror-night.dll\","]
 why = "Releases stage A Darker Atmosphere's DLL and pack it with the other reproducible plugins."
 verify = "A staged release holds d2rloader/plugins/d2rl-horror-night.dll in the plugins pack."
 
