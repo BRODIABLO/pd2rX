@@ -37,11 +37,13 @@ private:
 };
 using TablePtr = std::shared_ptr<const Table>;
 
-inline constexpr uint32_t Banks = 3;
+// The SDK numbers its banks 1 to 3 (Classic, LoD, RotW), as the game's data flag does.
+inline constexpr uint32_t FirstBank = static_cast<uint32_t>(tables::Bank::Classic);
+inline constexpr uint32_t LastBank = static_cast<uint32_t>(tables::Bank::Rotw);
 
 struct State {
 	std::mutex guard;
-	std::array<TablePtr, Banks> banks;
+	std::array<TablePtr, LastBank + 1> banks;  // indexed by the bank's number; 0 stays empty
 	const D2RL::DataTableService* service = nullptr;
 	bool bound = false;
 };
@@ -51,7 +53,7 @@ inline State g_state;  // one per plugin DLL
 inline auto Get(uint32_t bank) noexcept -> TablePtr {
 	static const TablePtr none = std::make_shared<const Table>();
 	const std::scoped_lock lock(g_state.guard);
-	return bank < Banks && g_state.banks[bank] != nullptr ? g_state.banks[bank] : none;
+	return bank <= LastBank && g_state.banks[bank] != nullptr ? g_state.banks[bank] : none;
 }
 
 // The game's own row, or null. Game thread only.
@@ -70,7 +72,7 @@ inline auto Live(const D2RL::PluginContext* context, const D2RL::DataTableServic
 
 // Copies every bank. Runs on the table thread, after each load.
 inline void __cdecl Copy(const D2RL::PluginContext* context, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
-	for (uint32_t bank = 0; bank < Banks; ++bank) {
+	for (uint32_t bank = FirstBank; bank <= LastBank; ++bank) {
 		tables::TableView view {.structSize = tables::TableViewSize};
 		const auto result =
 			g_state.service->getTable(context, static_cast<tables::Bank>(bank), tables::TableId::CubeMain, &view);

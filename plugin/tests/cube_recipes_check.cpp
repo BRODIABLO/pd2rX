@@ -23,7 +23,10 @@ void Check(bool ok, const char* what) {
 	g_failures += ok ? 0 : 1;
 }
 
-auto __cdecl GetTable(const D2RL::PluginContext*, dt::Bank, dt::TableId id, dt::TableView* view) noexcept -> dt::Result {
+auto __cdecl GetTable(const D2RL::PluginContext*, dt::Bank bank, dt::TableId id, dt::TableView* view) noexcept -> dt::Result {
+	if (bank < dt::Bank::Classic || bank > dt::Bank::Rotw) {
+		return dt::Result::InvalidArgument;  // as the loader answers
+	}
 	view->rows = g_rows;
 	view->rowCount = g_count;
 	view->rowSize = g_rowSize;
@@ -70,8 +73,8 @@ int main() {
 
 	g_services = false;
 	Check(!recipes::Bind(&context) && g_listeners == 0, "no service: not bound");
-	Check(recipes::Get(2)->Count() == 0 && recipes::Get(2)->Row(0) == nullptr, "no service: no rows");
-	Check(recipes::Live(&context, nullptr, 2, 0) == nullptr, "no service: no live row");
+	Check(recipes::Get(3)->Count() == 0 && recipes::Get(3)->Row(0) == nullptr, "no service: no rows");
+	Check(recipes::Live(&context, nullptr, 3, 0) == nullptr, "no service: no live row");
 
 	g_services = true;
 	Check(recipes::Bind(&context) && recipes::Bind(&context) && g_listeners == 1, "bound once");
@@ -79,27 +82,29 @@ int main() {
 		g_rows[i * Size] = static_cast<uint8_t>(i + 1);
 	}
 	load();
-	const auto first = recipes::Get(2);
+	const auto first = recipes::Get(3);
 	Check(first->Count() == 3 && first->Row(2)[0] == 3 && first->Row(0) != g_rows, "a load copies every row");
 	Check(first->Row(-1) == nullptr && first->Row(3) == nullptr, "no row outside the table");
-	Check(recipes::Get(3)->Count() == 0, "no bank outside the three");
-	Check(recipes::Live(&context, &g_tables, 2, 1) == g_rows + Size, "a live row is the game's own");
+	Check(recipes::Get(1)->Count() == 3 && recipes::Get(2)->Count() == 3 && recipes::Get(3)->Count() == 3,
+	      "every SDK bank is read, Classic to RotW");
+	Check(recipes::Get(0)->Count() == 0 && recipes::Get(4)->Count() == 0, "no bank outside the three");
+	Check(recipes::Live(&context, &g_tables, 3, 1) == g_rows + Size, "a live row is the game's own");
 
 	g_rows[0] = 9;
 	g_count = 2;
 	load();
-	Check(recipes::Get(2)->Count() == 2 && recipes::Get(2)->Row(0)[0] == 9, "a reload gives the new rows");
+	Check(recipes::Get(3)->Count() == 2 && recipes::Get(3)->Row(0)[0] == 9, "a reload gives the new rows");
 	Check(first->Count() == 3 && first->Row(0)[0] == 1, "rows still held stay readable after a reload");
 
 	g_rowSize = Size + 4;
 	load();
-	Check(recipes::Get(2)->Count() == 0, "another row size: no rows, none of the last load");
-	Check(recipes::Live(&context, &g_tables, 2, 0) == nullptr, "another row size: no live row");
+	Check(recipes::Get(3)->Count() == 0, "another row size: no rows, none of the last load");
+	Check(recipes::Live(&context, &g_tables, 3, 0) == nullptr, "another row size: no live row");
 
 	g_rowSize = Size;
 	load();
 	g_answer = dt::Result::Busy;
 	load();
-	Check(recipes::Get(0)->Count() == 0 && recipes::Get(2)->Count() == 0, "a refused read: no rows, none of the last load");
+	Check(recipes::Get(1)->Count() == 0 && recipes::Get(3)->Count() == 0, "a refused read: no rows, none of the last load");
 	return g_failures == 0 ? 0 : 1;
 }
