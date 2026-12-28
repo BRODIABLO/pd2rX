@@ -15,7 +15,7 @@ kind = "file"
 file = "plugin/core-rules/skill/melee_splash.cpp"
 contains = ["pd2::lan::PlayerOwner(game, info.identity)", "SummonCap(static_cast<int32_t>(info.identity.classId), revived)", "PD2R_RULE(InstallSplashTier, 10170)"]
 excludes = ["auto TierOwner("]
-why = "The tier and the revive state come from the SDK's StatService for hirelings and summons alike (#1935). The owner is kill_owner.h's native AI link: UnitInfo::owner did not lead to the player for either in game. The splash hit stays native: the SDK has no filtered area search and no melee hit builder (#1428)."
+why = "The tier and the revive state come from the SDK's StatService for hirelings and summons alike (#1935). The owner is kill_owner.h's native AI link: UnitInfo::owner did not lead to the player for the hireling and the Druid's summons in game. The splash hit stays native: the SDK has no filtered area search and no melee hit builder (#1428)."
 verify = "`core-rules splash trace on`: at T0 a Grizzly, a skeleton, a Shadow, a Valkyrie and a Revive each log tier 0, damage 20%, radius 1. At T9 a skeleton logs radius 3, the others 5. A splashing boss logs tier -1."
 
 [[change]]
