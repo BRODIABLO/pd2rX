@@ -1,7 +1,7 @@
 // core-ui: map notes (BRODIABLO/Diablo#1799): the danger limits that depend on the character hovering the map. The limits
 // are the numbers of Erazure-Main.filter's map warnings (NOTICE.md); the code is ours. No engine or Windows types (host
 // check plugin/tests/map_notes_check.cpp). The caller passes the values of the character screen, so how they are read
-// from the game stays out of the rules.
+// from the game stays out of the rules. Lower block and monster defense are not judged.
 #pragma once
 
 #include "map_danger.h"
@@ -14,12 +14,6 @@ namespace pd2rx::item_notes::maps {
 // difficultylevels.txt `ResistPenalty` of Hell, where every map is played. The game's stats do not carry it (measured)
 inline constexpr int HellResistPenalty = -100;
 
-// The character screen's defense: stat 31 holds the items' defense only, without dexterity (measured); `percent` is
-// skill_armor_percent
-inline auto SheetDefense(int armor, int dexterity, int percent) -> int {
-	return static_cast<int>(static_cast<int64_t>(armor + dexterity / 4) * (100 + percent) / 100);
-}
-
 struct Character {
 	int classId = -1, level = 1;                        // 0 ama, 1 sor, 2 nec, 3 pal, 4 bar, 5 dru, 6 ass, 7 wlk
 	int64_t maxLife256 = 0;                             // maximum life in 1/256
@@ -27,9 +21,20 @@ struct Character {
 	int hitRecovery = 0;                                // faster hit recovery, %
 	int fireRes = 0, coldRes = 0, lightRes = 0;         // with the difficulty penalty, before the cap
 	int maxFireRes = 0, maxColdRes = 0, maxLightRes = 0;  // added to the cap of 75
-	int defense = 0;                                    // as the character screen shows it
+	int baseDefense = 0;                                // stat 31 (the items' defense) + dexterity / 4
+	int defensePercent = 0;                             // skill_armor_percent + item_armor_percent + Holy Shield's bonus
+	int defenseOverride = 0;                            // armor_override_percent, on the finished value (Berserk)
 	auto operator==(const Character&) const -> bool = default;
 };
+
+// The character's defense on a map that rolls `roll`, 0 without a map, as the game works it out for the character screen
+// and for a monster's to-hit roll (0x347b10, D2RLoader 1.4.2). A map's defense roll becomes the player's
+// item_armor_percent (core-events/maps/native_stats.h), so it adds to the character's own percents
+constexpr auto Defense(const Character& c, int roll) -> int {
+	const int64_t base = c.baseDefense, bonus = base * (c.defensePercent + roll) / 100;
+	const int64_t defense = base > 0 ? base + bonus : base - bonus;
+	return static_cast<int>(defense + defense * c.defenseOverride / 100);
+}
 
 inline auto MonsterLevel(const Map& map, const Rolls& r) -> int { return map.areaLevel + r[MapStat::AreaLevel]; }
 
@@ -45,10 +50,11 @@ inline auto DrainSeconds(const Character& c, int roll) -> int64_t {
 	return roll < 0 && change < 0 ? c.maxLife256 / (25 * static_cast<int64_t>(-change)) : -1;
 }
 
-// Resistance points lost to `roll`, after the cap the map's `maxRoll` lowers; resistance over that cap soaks the roll
+// Resistance points lost to `roll`, after the cap the map's `maxRoll` lowers; resistance over that cap soaks the roll,
+// and the game stops at -100
 inline auto ResistLost(int resist, int maxBonus, int roll, int maxRoll) -> int {
 	const int cap = std::min(95, 75 + maxBonus + maxRoll);
-	return std::min(cap, resist) - std::min(cap, resist + roll);
+	return std::max(-100, std::min(cap, resist)) - std::max(-100, std::min(cap, resist + roll));
 }
 
 // The chance to hit in %, 5 to 100, as core-rules rolls it: PD2's formula (Pd2Chance in core-rules/skill/common.h,
@@ -151,14 +157,14 @@ inline auto CharacterColours(Kind kind, const Rolls& r, const Character& c, int 
 		}
 	}
 	if (monsterLevel > 0 && monsterAttackRating > 0) {
-		const int now = HitChance(monsterAttackRating, c.defense, monsterLevel, c.level);
+		const int now = HitChance(monsterAttackRating, Defense(c, 0), monsterLevel, c.level);
 		if (const int roll = r[MapStat::PlayerDefense]; roll < 0) {
-			const int on = HitChance(monsterAttackRating, c.defense * (100 + roll) / 100, monsterLevel, c.level);
+			const int on = HitChance(monsterAttackRating, Defense(c, roll), monsterLevel, c.level);
 			grade(MapStat::PlayerDefense, MoreHits(now, on), 15, 50);
 		}
 		// dungeons always roll a large one, so it says nothing there
 		if (const int roll = r[MapStat::MonsterAttackRating]; roll > 0 && kind != Kind::Dungeon) {
-			const int on = HitChance(monsterAttackRating * (100 + roll) / 100, c.defense, monsterLevel, c.level);
+			const int on = HitChance(monsterAttackRating * (100 + roll) / 100, Defense(c, 0), monsterLevel, c.level);
 			grade(MapStat::MonsterAttackRating, MoreHits(now, on), 15, 50);
 		}
 	}

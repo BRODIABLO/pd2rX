@@ -221,9 +221,7 @@ static void CharacterLimits() {
 	for (const auto& [level, rating] : {std::pair {87, 4180}, {88, 4226}, {89, 4272}, {92, 4408}}) {
 		check("attack rating " + std::to_string(level), maps::MonsterToHit(g_data.maps.tables, level) == rating);
 	}
-	// the values measured beside the character screen, and the penalty of the committed table
-	check("sheet defense", maps::SheetDefense(54, 28, 0) == 61 && maps::SheetDefense(18, 25, 0) == 24 &&
-	                           maps::SheetDefense(54, 28, 100) == 122);
+	// the penalty of the committed table
 	{
 		const std::string difficulty = Read("difficultylevels.txt");
 		const lines::Table t = lines::ParseTable(difficulty);
@@ -238,7 +236,7 @@ static void CharacterLimits() {
 	}
 	// a level 90 sorceress: 1000 life, 75 resistances, no hit recovery
 	const maps::Character c {.classId = 1, .level = 90, .maxLife256 = 1000 * 256, .fireRes = 75, .coldRes = 75,
-	                         .lightRes = 75, .defense = 2000};
+	                         .lightRes = 75, .baseDefense = 2000};
 	for (const auto& [stat, value] : std::initializer_list<std::pair<const char*, int>> {
 	         {"map_play_hpregen", -2000}, {"map_play_fireresist", -20}, {"map_play_coldresist", -20},
 	         {"map_play_lightresist", -20}, {"map_play_poisonresist", -20}, {"map_play_ac%", -90}, {"map_play_ac%_wide", -90},
