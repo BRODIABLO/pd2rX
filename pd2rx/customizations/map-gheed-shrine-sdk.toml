@@ -6,9 +6,9 @@
 id = "map-gheed-shrine-sdk-map-use"
 kind = "file"
 file = "plugin/core-events/map_events.cpp"
-contains = [".opcode = D2RL::ClientCommands::UseItemOpcode, .callback = OnUseItem", "callNextWith(request, "]
+contains = [".opcode = D2RL::ClientCommands::UseItemOpcode, .callback = OnUseItem", "callNextWith(request, ", "PutMapBack, &use)"]
 excludes = ["UseItemEntry", "InstallInlineHook(UseItem"]
-why = "A map use is a client command 0x26, so a wrapper reads the map first and then runs D2R's use. One map leaves a stack in one SDK transaction and is the item used."
+why = "A map use is a client command 0x26, so a wrapper reads the map first and then runs D2R's use. One map leaves a stack in one SDK transaction and is the item used. PD2R's used_map.h keeps the map in the game, in two visits, as the SDK lends the game for one call only."
 verify = "In game, use one map of a stack of 5: a portal opens and 4 are left. A second use in that game is refused and the stack stays whole."
 
 [[change]]
