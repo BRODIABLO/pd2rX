@@ -4,6 +4,7 @@
 
 #include "ai_registry.h"
 #include "../item_rules.h"
+#include "kill_owner.h"
 #include "line_spread.h"
 #include "log.h"
 #include "../missile_functions.h"
@@ -16,6 +17,8 @@
 #include "splash_ladder.h"
 
 #include <D2RLPlugin/mutations.h>
+#include <D2RLPlugin/stats.h>
+#include <D2RLPlugin/units.h>
 
 #include <algorithm>
 #include <atomic>
@@ -293,31 +296,67 @@ auto NormalBase(Game* game, Unit* weapon) noexcept -> bool {
 	return item != nullptr && At<uint32_t>(item, d2r::rva::ItCode) == At<uint32_t>(item, d2r::rva::ItNormCode);
 }
 
-// The player whose splash tier drives this unit's splash (BRODIABLO/Diablo#1358): a player itself, or a hireling's
-// owner. Null for every other unit (monsters, summons, revives), which keep PD2R's radius and full damage. The owner is
-// D2R's AI owner (0x4a53c0, as Blade Sentinel's install found it), else the AI block's owner link read as kill_owner.h
-// reads it.
-auto TierOwner(Game* game, Unit* unit) noexcept -> Unit* {
-	using namespace d2r::rva;
-	const int32_t type = At<int32_t>(unit, UnitType);
-	if (type == 0) {
-		return unit;
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::StatService* g_stats = nullptr;
+bool g_readFailed = false;  // host game thread only
+
+// The splash tier that drives a unit's splash, and the unit's radius cap. tier -1: PD2R's rule.
+struct TierRule {
+	int32_t tier = -1, cap = pd2rx::splash::NoCap;
+};
+
+auto ReadFailed(const char* what, uint32_t result) noexcept -> TierRule {
+	if (!g_readFailed) {
+		g_readFailed = true;
+		plog::Error("splash-tier: the SDK gave no %s (%u), so this splash keeps PD2R's rule; logged once", what, result);
 	}
-	if (type != UnitMonster || std::find(std::begin(HirelingClasses), std::end(HirelingClasses),
-	                                     At<int32_t>(unit, UnitClassId)) == std::end(HirelingClasses)) {
-		return nullptr;
+	return {};
+}
+
+// A player splashes at its own tier; a hireling, summon or revive at the tier of the player that owns it
+// (BRODIABLO/Diablo#1358, #1935). Every other unit (monsters and their minions) keeps PD2R's radius and full damage.
+// Read at each splash, so a summon already in play follows an upgrade. The owner is kill_owner.h's native AI link:
+// PluginSDK 0.6.0's UnitInfo::owner did not lead to the player for the hireling and the Druid's summons (BRODIABLO/Diablo#1428).
+auto RuleOf(Game* game, Unit* unit) noexcept -> TierRule {
+	namespace un = D2RL::Units;
+	namespace st = D2RL::Stats;
+	if (g_stats == nullptr) {
+		return {};  // InstallSplashTier logged why
 	}
-	Unit* owner = g_petOwner != nullptr ? g_petOwner(unit) : nullptr;
-	if (owner == nullptr) {
-		constexpr int AiGame = 0x60;
-		const auto* data = At<const uint8_t*>(unit, UnitData);
-		const auto* ai = data != nullptr ? At<const uint8_t*>(data, MonDataAi) : nullptr;
-		const auto find = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit);
-		if (ai != nullptr && At<Game*>(ai, AiGame) == game && At<int32_t>(ai, AiOwnerType) == 0 && find != nullptr) {
-			owner = find(game, 0, At<uint32_t>(ai, AiOwnerId));
+	D2RL::UnitHandle self = D2RL::InvalidUnitHandle;
+	un::UnitInfo info {.structSize = un::UnitInfoSize};
+	un::Result read = g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &self);
+	if (read == un::Result::Success) {
+		read = g_units->getUnitInfo(g_context, self, &info);
+	}
+	if (read != un::Result::Success) {
+		return ReadFailed("splashing unit", static_cast<uint32_t>(read));
+	}
+	TierRule rule;
+	D2RL::UnitHandle player = self;
+	if (info.identity.type != D2RL::Lifecycle::UnitType::Player) {
+		Unit* owner = info.identity.type == D2RL::Lifecycle::UnitType::Monster ? pd2::lan::PlayerOwner(game, info.identity) : nullptr;
+		if (owner == nullptr) {
+			return {};
 		}
+		if (read = g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(owner), &player);
+		    read != un::Result::Success) {
+			return ReadFailed("owner", static_cast<uint32_t>(read));
+		}
+		bool revived = false;
+		if (const auto state = g_stats->hasState(g_context, self, StateRevive, &revived); state != st::Result::Success) {
+			return ReadFailed("revive state", static_cast<uint32_t>(state));
+		}
+		rule.cap = pd2rx::splash::SummonCap(static_cast<int32_t>(info.identity.classId), revived);
 	}
-	return owner != nullptr && At<int32_t>(owner, UnitType) == 0 ? owner : nullptr;
+	int32_t tier = 0;
+	if (const auto stat = g_stats->readStat(g_context, player, pd2rx::splash::TierStat, 0, st::ValueKind::Effective, &tier);
+	    stat != st::Result::Success) {
+		return ReadFailed("splash_tier", static_cast<uint32_t>(stat));
+	}
+	rule.tier = pd2rx::splash::Clamp(tier);
+	return rule;
 }
 
 // PD2 srvdo 163's block: a player's current skill (hard points, as 1.13c's skill +0x28) unless it is the splash
@@ -369,14 +408,15 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit);
 	const int32_t typeSplash = WeaponTypeSplash(unit, weapon);
 	SplashHit hit = SplashSkill(game, unit, struck, skillId);
-	// pd2rX (BRODIABLO/Diablo#1358): a player's or hireling's splash takes the owner's tier: its base radius replaces
-	// calc3's proc-level base and the normal-base -1; inc_splash_radius still adds 1 per 20 from the unit's own stat
-	// (calc3's term) and its weapon's type layers; splashed units take the tier's damage %. Others keep PD2R's rule.
-	Unit* owner = TierOwner(game, unit);
-	int32_t tier = -1, radius = 0;
-	if (owner != nullptr) {
-		tier = ladder::Clamp(stat(owner, ladder::TierStat, 0));
-		radius = ladder::Radius(tier, ladder::RadiusBonus(stat(unit, IncSplashRadius, 0)) + ladder::RadiusBonus(typeSplash));
+	// pd2rX (BRODIABLO/Diablo#1358, #1935): the splash of a player, or of a hireling, summon or revive of one, takes that
+	// player's tier: its base radius, up to a summon's cap, replaces calc3's proc-level base and the normal-base -1;
+	// inc_splash_radius still adds 1 per 20 from the unit's own stat (calc3's term) and its weapon's type layers;
+	// splashed units take the tier's damage %. Others keep PD2R's rule.
+	const TierRule rule = RuleOf(game, unit);
+	const int32_t tier = rule.tier;
+	int32_t radius = 0;
+	if (tier >= 0) {
+		radius = ladder::Radius(tier, ladder::RadiusBonus(stat(unit, IncSplashRadius, 0)) + ladder::RadiusBonus(typeSplash), rule.cap);
 		hit.damagePercent = ladder::Of(tier).damagePercent;
 	} else {
 		const int32_t calc3 = d2r::EvalCalc(game, unit, skill, SkCalc3, skillId, level);
@@ -393,7 +433,7 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 		plog::Info("splash-tier: unit type %d class %d, tier %d, damage %d%%, radius %d (base %d, own %d, weapon types "
 		           "%d), skill %d, struck class %d life %d, in range %lld, landed %lld",
 		           At<int32_t>(unit, UnitType), At<int32_t>(unit, UnitClassId), tier, hit.damagePercent, radius,
-		           tier >= 0 ? ladder::Of(tier).baseRadius : -1, stat(unit, IncSplashRadius, 0), typeSplash, hit.skillId,
+		           tier >= 0 ? std::min(ladder::Of(tier).baseRadius, rule.cap) : -1, stat(unit, IncSplashRadius, 0), typeSplash, hit.skillId,
 		           At<int32_t>(struck, UnitClassId), stat(struck, StatHitpoints, 0) >> 8,
 		           static_cast<long long>(hit.inRange), static_cast<long long>(hit.victims));
 	}
@@ -447,3 +487,26 @@ auto SrvDoSplash(Game* game, Unit* unit, int32_t skillId, int32_t level) noexcep
 PD2R_ROUTE(29, ProcSplashDamage, SrvDoSplash)
 PD2R_ROUTE(30, GolemSplash, SrvDoSplash)
 PD2R_ROUTE(31, SkeletonSplash, SrvDoSplash)
+
+// The SDK services RuleOf reads. Without them every splash keeps PD2R's rule.
+auto InstallSplashTier(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
+	const D2RL::StatService* stats = nullptr;
+	g_context = context;
+	const bool on = context->QueryService(&g_units) == Ok &&
+	                D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
+	                context->QueryService(&stats) == Ok && D2RL::HasStatServiceField(stats, D2RL::StatServiceHasStateFieldEnd);
+	if (on) {
+		g_stats = stats;
+		plog::Info("splash-tier: players, hirelings and summons splash at the player's tier");
+	} else {
+		plog::Error("splash-tier: FAILED (no unit or stat service), every splash keeps PD2R's rule");
+	}
+	const size_t used = std::strlen(report);
+	if (used < reportSize) {
+		std::snprintf(report + used, reportSize - used, "; splash tier %s", on ? "on" : "FAILED");
+	}
+	return on;
+}
+
+PD2R_RULE(InstallSplashTier, 10170)

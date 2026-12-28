@@ -22,6 +22,13 @@ constexpr Row Expected[] = {
 	{70, 3, 40}, {80, 3, 50}, {90, 4, 60}, {100, 4, 75}, {100, 5, 90},
 };
 
+// The summons of BRODIABLO/Diablo#1935, by monstats row, with the radius of each tier written out: capped at 5, capped
+// at 3, no cap.
+constexpr int32_t Large[] = {289, 290, 292, 428};               // Clay, Blood and Fire Golem, Grizzly
+constexpr int32_t Small[] = {363, 420, 421};                    // skeleton, Spirit Wolf, Dire Wolf
+constexpr int32_t Uncapped[] = {357, 417, 418, 291, 338};       // Valkyrie, Shadows, any other: Iron Golem, a hireling
+constexpr int32_t SmallRadius[] = {1, 2, 2, 2, 3, 3, 3, 3, 3, 3};
+
 auto Panel(int32_t tier, int32_t radius) -> const char* {
 	static char text[64];
 	sl::PanelText(tier, radius, text, sizeof(text));
@@ -43,6 +50,32 @@ int main() {
 		std::snprintf(name, sizeof(name), "T%d damage: 1000 splashes as %d", tier, row.damage * 10);
 		CHECK(name, sl::Scaled(1000, tier) == row.damage * 10);
 	}
+	for (int32_t tier = 0; tier <= 9; ++tier) {
+		const auto radius = [tier](int32_t classId, bool revived, int32_t bonus) {
+			return sl::Radius(tier, bonus, sl::SummonCap(classId, revived));
+		};
+		bool large = true, small = true, uncapped = true;
+		for (const int32_t id : Large) large = large && radius(id, false, 0) == Expected[tier].radius;
+		for (const int32_t id : Small) small = small && radius(id, false, 0) == SmallRadius[tier];
+		for (const int32_t id : Uncapped) uncapped = uncapped && radius(id, false, 0) == Expected[tier].radius;
+		std::snprintf(name, sizeof(name), "T%d: golems and Grizzly splash at radius %d", tier, Expected[tier].radius);
+		CHECK(name, large);
+		std::snprintf(name, sizeof(name), "T%d: skeletons and wolves splash at radius %d", tier, SmallRadius[tier]);
+		CHECK(name, small);
+		std::snprintf(name, sizeof(name), "T%d: Valkyries, Shadows and others splash at the tier's radius", tier);
+		CHECK(name, uncapped);
+		std::snprintf(name, sizeof(name), "T%d: a revived monster splashes at radius %d", tier, Expected[tier].radius);
+		CHECK(name, radius(19, true, 0) == Expected[tier].radius);
+	}
+	CHECK("caps: 5 for golems, Grizzly and Revives, 3 for skeletons and wolves, none for the rest",
+	      sl::SummonCap(289, false) == 5 && sl::SummonCap(290, false) == 5 && sl::SummonCap(292, false) == 5 &&
+	          sl::SummonCap(428, false) == 5 && sl::SummonCap(19, true) == 5 &&
+	          sl::SummonCap(363, false) == 3 && sl::SummonCap(421, false) == 3 && sl::SummonCap(357, false) == sl::NoCap &&
+	          sl::SummonCap(417, false) == sl::NoCap && sl::SummonCap(418, false) == sl::NoCap);
+	CHECK("a Clay Golem's own +1 goes over its cap", sl::Radius(9, sl::RadiusBonus(20), sl::SummonCap(289, false)) == 6);
+	CHECK("a skeleton's own +1 goes over its cap", sl::Radius(9, 1, sl::SummonCap(363, false)) == 4);
+	CHECK("a hireling's radius is unchanged", sl::Radius(9, 1, sl::SummonCap(338, false)) == sl::Radius(9, 1));
+
 	CHECK("a saved tier below 0 reads as T0", sl::Of(-1).damagePercent == 20 && sl::Of(-1).baseRadius == 1);
 	CHECK("a saved tier above 9 reads as T9", sl::Of(15).damagePercent == 100 && sl::Of(15).baseRadius == 5);
 	CHECK("inc_splash_radius counts 1 per 20", sl::RadiusBonus(19) == 0 && sl::RadiusBonus(20) == 1 &&

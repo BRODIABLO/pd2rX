@@ -1,0 +1,27 @@
+# --- BRODIABLO/Diablo#1935: summons' melee splash follows their owner's splash tier, with a radius cap of 5 for golems,
+# the Grizzly and Revives and 3 for skeletons and wolves. Builds on splash-ladder.toml (#1358).
+
+[[change]]
+id = "summon-splash-caps"
+kind = "file"
+file = "plugin/common/splash_ladder.h"
+contains = ["LargeCap = 5, SmallCap = 3", "LargeSummons[] = {289, 290, 292, 428}", "SmallSummons[] = {363, 420, 421}", "constexpr auto SummonCap(int32_t classId, bool revived)"]
+why = "Each summon's radius cap, by monstats row, a revived monster by its state (#1935). The proc_SplashDamage skill is shared by capped and uncapped summons, so the cap cannot come from the splash skill."
+verify = "plugin/tests/splash_ladder_check.cpp passes."
+
+[[change]]
+id = "summon-splash-rule"
+kind = "file"
+file = "plugin/core-rules/skill/melee_splash.cpp"
+contains = ["pd2::lan::PlayerOwner(game, info.identity)", "SummonCap(static_cast<int32_t>(info.identity.classId), revived)", "PD2R_RULE(InstallSplashTier, 10170)"]
+excludes = ["auto TierOwner("]
+why = "The tier and the revive state come from the SDK's StatService for hirelings and summons alike (#1935). The owner is kill_owner.h's native AI link: UnitInfo::owner did not lead to the player for the hireling and the Druid's summons in game. The splash hit stays native: the SDK has no filtered area search and no melee hit builder (#1428)."
+verify = "`core-rules splash trace on`: at T0 a Grizzly, a skeleton, a Shadow, a Valkyrie and a Revive each log tier 0, damage 20%, radius 1. At T9 a skeleton logs radius 3, the others 5. A splashing boss logs tier -1."
+
+[[change]]
+id = "summon-splash-check"
+kind = "file"
+file = "plugin/tests/splash_ladder_check.cpp"
+contains = ["a Clay Golem's own +1 goes over its cap", "a hireling's radius is unchanged"]
+why = "Host check of the summon caps at every tier (#1935)."
+verify = "cmake --build plugin/build --config Release --target splash_ladder_check exits 0."
