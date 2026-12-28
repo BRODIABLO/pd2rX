@@ -19,6 +19,7 @@
 #include "property_ids.h"
 
 #include "item_notes/highlights.h"
+#include "item_notes/map_character.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
@@ -101,6 +102,8 @@ bool g_maps = false, g_body = false;  // the map tables are read; the body edito
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
 std::atomic<uint32_t> g_mapTexts {0}, g_mapRed {0}, g_mapPurple {0}, g_mapMissing {0};
 char g_mapCode[8] {};  // written and read on the UI thread
+notes::maps::Character g_logged;  // the values of the last proof line; UI thread
+int g_loggedLevel = 0;
 // the same for the last highlighted text
 std::atomic<uint32_t> g_marks {0}, g_markLines {0}, g_markMissing {0};
 char g_markCode[8] {};
@@ -415,13 +418,52 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 	}
 }
 
+// The local player's values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in
+// 1/256 as the game stores them
+auto ReadCharacter() noexcept -> notes::maps::Character {
+	constexpr int MaxLife = 7, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41, MaxLightRes = 42, ColdRes = 43,
+	              MaxColdRes = 44, Replenish = 74, HitRecovery = 99;
+	notes::maps::Character out;
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	D2RL::Units::PlayerInfo info {};
+	info.structSize = D2RL::Units::PlayerInfoSize;
+	if (g_units->getLocalPlayer(g_context, &player) != D2RL::Units::Result::Success ||
+	    g_units->getPlayerInfo(g_context, player, &info) != D2RL::Units::Result::Success) {
+		return out;
+	}
+	out.classId = static_cast<int>(info.classId);
+	out.level = static_cast<int>(info.level);
+	out.maxLife256 = ReadValue(player, MaxLife);
+	out.replenish = ReadValue(player, Replenish);
+	out.hitRecovery = ReadValue(player, HitRecovery);
+	out.fireRes = ReadValue(player, FireRes);
+	out.coldRes = ReadValue(player, ColdRes);
+	out.lightRes = ReadValue(player, LightRes);
+	out.maxFireRes = ReadValue(player, MaxFireRes);
+	out.maxColdRes = ReadValue(player, MaxColdRes);
+	out.maxLightRes = ReadValue(player, MaxLightRes);
+	out.defense = ReadValue(player, Defense);
+	return out;
+}
+
 // The map's coloured rolls; none for an item that is not a map, or whose rolls are not shown yet
 auto MapColours(const std::string& code, const notes::Facts& facts) -> notes::maps::Colours {
 	const auto map = g_data.maps.tables.maps.find(code);
 	if (map == g_data.maps.tables.maps.end() || (!facts.identified && facts.quality >= notes::Magic)) {
 		return {};
 	}
-	return notes::maps::DangerColours(code, map->second.kind, facts.rolls);
+	const notes::maps::Character c = ReadCharacter();
+	const int level = notes::maps::MonsterLevel(map->second, facts.rolls);
+	if (c != g_logged || level != g_loggedLevel) {  // a change only, never per frame
+		g_logged = c;
+		g_loggedLevel = level;
+		plog::Info("item notes: map %s, character class %d level %d life256 %lld replenish %d fhr %d res %d/%d/%d max %d/%d/%d "
+		           "defense %d; monster level %d attack rating %d",
+		           code.c_str(), c.classId, c.level, static_cast<long long>(c.maxLife256), c.replenish, c.hitRecovery, c.fireRes,
+		           c.coldRes, c.lightRes, c.maxFireRes, c.maxColdRes, c.maxLightRes, c.defense, level,
+		           notes::maps::MonsterToHit(g_data.maps.tables, level));
+	}
+	return notes::maps::MapColoursFor(code, map->second, g_data.maps.tables, facts.rolls, &c);
 }
 
 void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEvent* event, void*) noexcept {

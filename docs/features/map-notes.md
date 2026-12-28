@@ -44,22 +44,25 @@ No other roll is coloured. The filter's grey and teal tags (ghosts, fetishes, va
 monster velocity) are not danger colours. Its warnings for monsters a map has without rolling them would add a line, so
 they are not copied; "native" above only turns a rolled purple into red.
 
-### Limits that depend on the character (not built, BRODIABLO/Diablo#1799)
+### Limits that depend on the character (BRODIABLO/Diablo#1799)
 
-The filter computes these from the hovering character. PluginSDK supplies the inputs: `UnitService::getLocalPlayer` and
-`getPlayerInfo` (class, level) and `StatService::readStat` (life 7, replenish life 74, hit recovery 99, resistances
-39-46, defense 31, dexterity 2, block 20, attack rating 19). Not verified: whether the client's effective resistances
-carry Hell's penalty and whether stat 31 is the sheet's defense. They should be their own ticket: each is a formula of
-its own that needs a check against the game.
+`map_character.h` judges these rolls against the character hovering the map, so gear changes move them without a
+restart. Where a fixed limit above also colours a line, the stronger colour wins. None on treacherous maps.
+
+`core-ui` reads through PluginSDK: `UnitService::getLocalPlayer` and `getPlayerInfo` (class, level) and
+`StatService::readStat` (maximum life 7, replenish life 74, hit recovery 99, resistances 39, 41, 43, their maximums
+40, 42, 44, defense 31). It logs one line when the values or the monster level change.
 
 | Roll | Value compared | Red | Purple |
 | --- | --- | --- | --- |
 | Life drain | seconds to die: life in 1/256 / (25 x -(replenish life + the roll)) | under 150 | under 90 |
-| Lower resistances | the most fire, cold or lightning resistance lost, after the cap (75 + maximum, at most 95; the map lowers it too) | 5 | 15 |
-| Lower defense, monster attack rating | how many more monster hits land, in % | 15 | 50 |
-| Slower hit recovery | recovery frames added, from the class's frame table | 2 | 4 |
-| Lower block | how many more hits land, with block of at least 20% | 10-15 | 50 |
-| Monster defense | points of chance to hit lost | 10 | 20 |
+| Lower resistances | the most fire, cold or lightning resistance lost, after the cap (75 + maximum, at most 95; the map lowers it too) | 5 on uncorrupted tier maps, 10 elsewhere | 15 |
+| Lower defense | how many more monster hits land, in % | 15 | 50 |
+| Monster attack rating (not on dungeons, which always roll a large one) | how many more monster hits land, in % | 15 | 50 |
+| Slower hit recovery | recovery frames added, from the class's frame table (`animdata.d2`, mode GH) | 2 | 4 |
+
+The chance to hit is D2R's, for a normal monster of the map: its level is the area level plus the map's area level roll,
+its attack rating `monlvl.txt` `L-TH(H)` of that level plus a fifth. Lower block and monster defense are not built.
 
 ## Boss damage
 

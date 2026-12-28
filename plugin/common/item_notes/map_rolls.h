@@ -115,6 +115,7 @@ struct MapTables {
 	std::map<std::string, Map, std::less<>> maps;  // by item code
 	std::vector<Monster> byRow;                     // monstats rows, the Expansion divider not counted
 	std::map<int, int64_t> monsterXp;               // monlvl.txt L-XP(H) by level
+	std::map<int, int> monsterToHit;                // monlvl.txt L-TH(H) by level
 	std::map<int, int> expRatio;                    // experience.txt ExpRatio by character level, out of 1024
 };
 
@@ -171,9 +172,10 @@ inline auto ParseMapTables(std::string_view misc, std::string_view levels, std::
 	}
 	{
 		const lines::Table t = lines::ParseTable(monlvl);
-		const int level = t.Column("Level"), xp = t.Column("L-XP(H)");
+		const int level = t.Column("Level"), xp = t.Column("L-XP(H)"), toHit = t.Column("L-TH(H)");
 		for (const auto& row : t.rows) {
 			out.monsterXp.emplace(number(row, level), number(row, xp));
+			out.monsterToHit.emplace(number(row, level), number(row, toHit));
 		}
 	}
 	{

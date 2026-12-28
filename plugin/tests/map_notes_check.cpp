@@ -83,7 +83,7 @@ static void CharacterLimits() {
 	}
 	check("attack rating: plain on a dungeon", of(S::MonsterAttackRating, 100, Kind::Dungeon) == C::None);
 	// hit recovery: a Paladin with none has 10 frames
-	check("fhr: frames", RecoveryFrames(3, 0) == 10 && RecoveryFrames(1, 0) == 16 && RecoveryFrames(7, 0) == 0);
+	check("fhr: frames", RecoveryFrames(3, 0) == 10 && RecoveryFrames(1, 0) == 16 && RecoveryFrames(7, 0) == 14 && RecoveryFrames(8, 0) == 0);
 	for (const auto& [lost, colour] : {std::pair {2, C::Red}, std::pair {4, C::Purple}}) {
 		const int v = first(S::HitRecovery, -1, colour);
 		check("fhr: colour starts at the frames lost",

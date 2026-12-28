@@ -12,14 +12,23 @@
 namespace pd2rx::item_notes::maps {
 
 struct Character {
-	int classId = -1, level = 1;                        // 0 ama, 1 sor, 2 nec, 3 pal, 4 bar, 5 dru, 6 ass
+	int classId = -1, level = 1;                        // 0 ama, 1 sor, 2 nec, 3 pal, 4 bar, 5 dru, 6 ass, 7 wlk
 	int64_t maxLife256 = 0;                             // maximum life in 1/256
 	int replenish = 0;                                  // replenish life, 1/256 a frame
 	int hitRecovery = 0;                                // faster hit recovery, %
 	int fireRes = 0, coldRes = 0, lightRes = 0;         // with the difficulty penalty, before the cap
 	int maxFireRes = 0, maxColdRes = 0, maxLightRes = 0;  // added to the cap of 75
 	int defense = 0;                                    // as the character screen shows it
+	auto operator==(const Character&) const -> bool = default;
 };
+
+inline auto MonsterLevel(const Map& map, const Rolls& r) -> int { return map.areaLevel + r[MapStat::AreaLevel]; }
+
+// A normal monster's attack rating in Hell: monlvl.txt's ladder value plus a fifth (monstats A1TH of the usual row)
+inline auto MonsterToHit(const MapTables& tables, int level) -> int {
+	const auto it = tables.monsterToHit.find(level);
+	return it != tables.monsterToHit.end() ? it->second * 120 / 100 : 0;
+}
 
 // Seconds until a life drain of `roll` takes all life; -1 when life does not fall
 inline auto DrainSeconds(const Character& c, int roll) -> int64_t {
@@ -44,7 +53,7 @@ inline auto MoreHits(double before, double after) -> int { return static_cast<in
 
 // Frames of one hit recovery from the class's default table; 0 when the class has no known table or recovery is instant
 inline auto RecoveryFrames(int classId, int hitRecovery) -> int {
-	constexpr int Base[] = {1536, 2048, 1792, 1280, 1280, 1792, 1280};
+	constexpr int Base[] = {1536, 2048, 1792, 1280, 1280, 1792, 1280, 1792};  // animdata.d2 GH frames x 256
 	if (classId < 0 || classId >= static_cast<int>(std::size(Base)) || hitRecovery < -35) {
 		return 0;
 	}
@@ -109,6 +118,21 @@ inline auto CharacterColours(Kind kind, const Rolls& r, const Character& c, int 
 		const int before = RecoveryFrames(c.classId, c.hitRecovery), after = RecoveryFrames(c.classId, c.hitRecovery + roll);
 		if (before > 0 && after > 0) {
 			grade(MapStat::HitRecovery, after - before, 2, 4);
+		}
+	}
+	return out;
+}
+
+// Every coloured roll of a map: the fixed limits and those of `c`, the stronger colour per roll. Null `c` or a
+// character with no life (not read): the fixed limits only.
+inline auto MapColoursFor(std::string_view code, const Map& map, const MapTables& tables, const Rolls& r, const Character* c)
+    -> Colours {
+	Colours out = DangerColours(code, map.kind, r);
+	if (c != nullptr && c->maxLife256 > 0) {
+		const int level = MonsterLevel(map, r);
+		const Colours own = CharacterColours(map.kind, r, *c, level, MonsterToHit(tables, level));
+		for (size_t i = 0; i < out.size(); ++i) {
+			out[i] = std::max(out[i], own[i]);
 		}
 	}
 	return out;
