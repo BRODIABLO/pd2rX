@@ -60,7 +60,9 @@ inline auto HitChance(double attackRating, double defense, int monsterLevel, int
 // How many more monster hits land, in %
 inline auto MoreHits(double before, double after) -> int { return static_cast<int>(100.0 * after / before - 100.0 + 1e-9); }
 
-// Frames of one hit recovery from the class's default table; 0 when the class has no known table or recovery is instant
+// Frames of one hit recovery from the class's default table; 0 when the class has no known table or recovery is instant.
+// It is instant at a total of -36 or lower: 50 + effective is negative there, and the game divides it as an unsigned
+// number, which gives the highest animation rate (0x350dbe in D2RLoader 1.4.2's game image). -35 is the slowest total.
 inline auto RecoveryFrames(int classId, int hitRecovery) -> int {
 	constexpr int Base[] = {1536, 2048, 1792, 1280, 1280, 1792, 1280, 1792};  // animdata.d2 GH frames x 256
 	if (classId < 0 || classId >= static_cast<int>(std::size(Base)) || hitRecovery < -35) {

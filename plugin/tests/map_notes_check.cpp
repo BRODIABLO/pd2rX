@@ -89,6 +89,15 @@ static void CharacterLimits() {
 		check("fhr: colour starts at the frames lost",
 		      v > 1 && RecoveryFrames(3, -v) - 10 >= lost && RecoveryFrames(3, 1 - v) - 10 < lost);
 	}
+	// a total of -36 or lower recovers at once in the game, so the slowest total is -35
+	check("fhr: -35 is purple", of(S::HitRecovery, -35) == C::Purple);
+	check("fhr: -36 to -60 is plain without faster hit recovery",
+	      of(S::HitRecovery, -36) == C::None && of(S::HitRecovery, -40) == C::None && of(S::HitRecovery, -60) == C::None);
+	Character fast = c;
+	fast.hitRecovery = 25;
+	check("fhr: -60 is purple on a total of -35", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::Purple);
+	fast.hitRecovery = 24;
+	check("fhr: -60 is plain on a total of -36", of(S::HitRecovery, -60, Kind::Tier1, &fast) == C::None);
 	check("character limits: none on treacherous maps",
 	      CharacterColours(Kind::Tier1, With({{S::FireRes, -20}, {S::Treacherous, 1}}), c, 87, 4180) == Colours {});
 }

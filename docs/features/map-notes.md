@@ -70,6 +70,10 @@ Measured beside the character screen in Hell (a level 99 amazon, 2026-12-28):
 | Monster attack rating (not on dungeons, which always roll a large one) | how many more monster hits land, in % | 15 | 50 |
 | Slower hit recovery | recovery frames added, from the class's frame table (`animdata.d2`, mode GH) | 2 | 4 |
 
+Hit recovery gets no colour when the map takes the character's total to -36 or lower: the game's animation rate overflows
+there and the character recovers at once (`0x350dbe` in the game image of D2RLoader 1.4.2; Erazure's filter says the
+same). -35 is the slowest total.
+
 The chance to hit is D2R's, for a normal monster of the map: its level is the area level plus the map's area level roll,
 its attack rating `monlvl.txt` `L-TH(H)` of that level plus a fifth. Lower block and monster defense are not built.
 
