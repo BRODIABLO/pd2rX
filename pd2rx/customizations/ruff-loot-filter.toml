@@ -50,6 +50,14 @@ why = "Item labels on when a game starts."
 verify = "plugin/build.ps1 -Tests runs loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-effect-plan"
+kind = "file"
+file = "plugin/ruff-loot-filter/effects/plan.h"
+contains = ['class Planner', 'FreshMs']
+why = "Which light beams and glows start, change and end, by PD2R's rules."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
 id = "ruff-loot-filter-label-text"
 kind = "file"
 file = "plugin/ruff-loot-filter/label_text.h"
@@ -120,6 +128,14 @@ file = "plugin/tests/loot_rules_check.cpp"
 contains = ['the last good rules stay']
 why = "Host test: the seven profiles, beam and glow limits, refused files, settings."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-effects-check"
+kind = "file"
+file = "plugin/tests/loot_effects_check.cpp"
+contains = ['a unit id used again is another item']
+why = "Host test: which light beams and glows start, change and end."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
 
 [[change]]
 id = "ruff-loot-filter-match-check"
