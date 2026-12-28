@@ -1,5 +1,5 @@
-// Crushing blow, open wounds and Multiple Shot's filter on the SDK's item effect listener (BRODIABLO/Diablo#1591): one
-// blow roll per hit, the per-hand chance, the event functions a Multiple Shot arrow may run, and what stays D2R's.
+// Crushing blow, open wounds and the outer missiles' filter on the SDK's item effect listener (BRODIABLO/Diablo#1591): one
+// blow roll per hit, the per-hand chance, the event functions an outer missile may run, and what stays D2R's.
 #include "../core-rules/item/crushing_blow.cpp"
 #include "../core-rules/sdk_functions/item_effects.cpp"
 
@@ -115,7 +115,10 @@ namespace itemrules {
 auto Stat(Unit*, uint32_t stat) noexcept -> int32_t { return stat == Blow ? g_total : stat == Wound ? g_woundChance : 0; }
 }  // namespace itemrules
 auto HandStatSum(Unit*, uint32_t stat) noexcept -> int32_t { return stat == Blow ? g_hand : 0; }
-auto MultipleShotHit(const Unit*, const Unit*) noexcept -> bool { return g_arrow; }
+auto OuterMissileHit(const Unit*, const Unit*) noexcept -> bool { return g_arrow; }
+namespace pd2r::skills {
+auto SmiteBlowChance(Game*, Unit*, int32_t) noexcept -> int32_t { return 0; }  // smite_splash_check.cpp rolls it
+}
 auto RedirectCall(const D2RL::PluginContext*, const char*, uint32_t, uint64_t, uint64_t*) noexcept -> bool { return true; }
 
 int main() {
@@ -134,7 +137,7 @@ int main() {
 	};
 	Check(itemrules::InstallCrushingBlowListener(&Context), "the blow listener is on");
 	Check(item_effects::Add(&Context, 16, itemrules::OnBlowHit) && item_effects::Add(&Context, 15, itemrules::OnWoundHit) &&
-	          item_effects::SetFilter(&Context, itemrules::FilterMultipleShot), "the rules are on");
+	          item_effects::SetFilter(&Context, itemrules::FilterOuterMissile), "the rules are on");
 
 	g_hand = 100;
 	Nodes(5, {{Blow, HandLayer}});
@@ -168,16 +171,16 @@ int main() {
 		g_flagSeen = 0;
 		g_splashSkipped = g_blowSkipped = false;
 		Put(g_damage.data(), 0, uint32_t {0xa0});
-		itemrules::MultipleShotHitEvents(reinterpret_cast<Game*>(g_game.data()), Attacker(), Target(), 1, g_damage.data());
+		itemrules::OuterMissileHitEvents(reinterpret_cast<Game*>(g_game.data()), Attacker(), Target(), 1, g_damage.data());
 	};
 	g_total = 100;
 	g_blowCount = 0;
 	Nodes(6, {{198, 0}, {Blow, 0}});
 	shoot(true);
-	Check(g_splashSkipped && g_blowSkipped && g_blowCount == 1, "a Multiple Shot arrow gives a blow and no skill on hit");
+	Check(g_splashSkipped && g_blowSkipped && g_blowCount == 1, "an outer missile gives a blow and no skill on hit");
 	Check(g_flagSeen == 0xa0 && flags() == 0xa0, "the no-procs flag is back after the first event");
 	shoot(false);
-	Check(g_blowCount == 1 && flags() == 0xa0, "another missile without procs, such as Split Throw's, gives nothing");
+	Check(g_blowCount == 1 && flags() == 0xa0, "another missile without procs gives nothing");
 	Nodes(6, {});
 	shoot(true);
 	Check(g_flagSeen == 0xa0 && g_blowCount == 1, "with no item events the flag never leaves the damage");

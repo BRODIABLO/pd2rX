@@ -31,6 +31,7 @@ inline constexpr uint16_t CollisionMissile = 0x806;
 // itemtypes row `map` (PD2's 105): every map tier. `cmap` holds only Tier 1 to 3 (BRODIABLO/Diablo#1713).
 inline constexpr int32_t ItemTypeMap = 111;
 inline constexpr int32_t ItemTypeMercGear = 246;  // itemtypes row merc: what a hireling wears outside its weapon slots (#1627)
+inline constexpr int32_t ItemTypeOrb = 69, ItemTypeAuricShield = 71;  // itemtypes rows orb and ashd: an Iron Wolf's class gear (#3903)
 inline constexpr int32_t StatMapForceEvent = 553, StatMapLevel = 564;
 inline constexpr int32_t StatItemQuantity = 652;  // itemstatcost item_quantity (#1596)
 inline constexpr int32_t ItemStatCostRows = 676;  // itemstatcost.txt rows in files/data (ids 0..675; pd2rX pins 655..675)
@@ -76,6 +77,9 @@ inline constexpr int ItemDataFlags = 0x18;          // uint32 item flags
 inline constexpr uint32_t ItemFlagCompactSave = 0x200000;
 inline constexpr int ItemTypeCharm = 13;  // itemtypes row char, the parent of every charm type
 inline constexpr int ItemTypeGem = 0x14, ItemTypeRune = 0x4b;
+// Items whose quantity is their ammunition: throwing knives and axes, javelins (Amazon javelins too) and quivers. The
+// rows cover their child types (tools/tests/test_item_types_ammo.py).
+inline constexpr int ItemTypesWithAmmo[] = {42, 43, 44, 56};  // itemtypes rows tkni, taxe, jave, misl
 
 // Drlg room offsets (D2Common Drlg, read for Rathma's stage spawns, UB5, #525); the toolkit has the level and room-at
 // functions (LevelGet, LevelRoomExAt, RoomExRoom) but not these two fields.

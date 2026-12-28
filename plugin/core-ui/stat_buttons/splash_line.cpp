@@ -2,11 +2,13 @@
 // widget of its own (the layouts' SplashTier: between the title and the stat list, and under the resistances), filled
 // through the SDK's WidgetService in each client update while the panel shows. The widget is read back first, so it is
 // written only when the line changes or the panel was built again. The player, both units' stats and the item types are
-// SDK reads (#1577). Two game calls are left: ClientUnitWeapon, as the SDK lists the weapons in both hands but not which
-// one the unit's current skill uses, and ClientPetUnitId, as it does not tell a mercenary from another pet.
+// SDK reads (#1577). The game calls left: ClientUnitWeapon and the reads beside it in PickWeapon, as the SDK lists the weapons
+// in both hands but not which one the unit's current skill uses, and ClientPetUnitId, as it does not tell a mercenary from
+// another pet.
 #include "splash_line.h"
 #include "splash_line_text.h"
 
+#include "hand_layers.h"
 #include "log.h"
 #include "part_registry.h"
 #include "pd2_engine.h"
@@ -82,12 +84,30 @@ auto Stat(D2RL::UnitHandle unit, uint32_t stat, int32_t* value) noexcept -> bool
 	       D2RL::Stats::Result::Success;
 }
 
+constexpr int32_t ItemType2han = 120, ItemType1han = 122;  // itemtypes.txt rows, as core-rules' item/shared.h
+
+// The weapon in use and what is in the other hand, as core-rules' HandStatSum reads them for the splash itself
+struct Wield {
+	D2RL::UnitHandle weapon = D2RL::InvalidUnitHandle;
+	pd2::hand_layers::Hands hands;
+};
+
 // The weapon the unit's current skill uses, as D2R picks it (weapsel, then the hand of the last attack).
 void PickWeapon(const D2RL::PluginContext* context, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
-	const auto* weapon = d2r::Engine<D2RL::Native::Unit* (*)(D2RL::Native::Unit*) noexcept>(d2r::sig::ClientUnitWeapon)(unit);
-	if (weapon != nullptr) {
-		g_units->handleFromNative(context, weapon, static_cast<D2RL::UnitHandle*>(user));
+	using NativeUnit = D2RL::Native::Unit;
+	namespace hl = pd2::hand_layers;
+	auto& out = *static_cast<Wield*>(user);
+	const auto* weapon = d2r::Engine<NativeUnit* (*)(NativeUnit*) noexcept>(d2r::sig::ClientUnitWeapon)(unit);
+	if (weapon == nullptr || g_units->handleFromNative(context, weapon, &out.weapon) != un::Result::Success) {
+		return;
 	}
+	void* inventory = d2r::Engine<void* (*)(NativeUnit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
+	const auto bodyItem = d2r::Engine<NativeUnit* (*)(void*, int32_t) noexcept>(d2r::sig::InventoryBodyItem);
+	const NativeUnit* right = inventory != nullptr ? bodyItem(inventory, 4) : nullptr;  // bodylocs 4 and 5 are the hands
+	const NativeUnit* other = right == weapon ? bodyItem(inventory, 5) : right;
+	out.hands = {.other = other == nullptr ? hl::Other::Empty : other == weapon ? hl::Other::Same : hl::Other::Another,
+	             .twoHanded = d2r::Engine<int32_t (*)(const NativeUnit*, int32_t) noexcept>(d2r::sig::ItemIsType)(weapon, ItemType2han) != 0,
+	             .dualWields = d2r::Engine<uint8_t (*)(NativeUnit*) noexcept>(d2r::sig::DualWieldClass)(unit) != 0};
 }
 
 auto Shown(const D2RL::PluginContext* context, const D2RL::WidgetService* widgets, const char* panel, WidgetHandle* root) noexcept
@@ -98,7 +118,7 @@ auto Shown(const D2RL::PluginContext* context, const D2RL::WidgetService* widget
 }
 
 struct TypeSum {
-	D2RL::UnitHandle weapon;
+	Wield wield;
 	dt::Bank bank;
 	int32_t sum;
 };
@@ -125,12 +145,13 @@ auto TypeFourCC(uint32_t code) noexcept -> D2RL::Inventory::ItemTypeFourCC {
 	return type;
 }
 
-// inc_splash_radius on the layers of the weapon's item types, as melee splash sums it (the masteries' passive stats).
+// inc_splash_radius on the layers of the weapon's item types, as melee splash sums it (the masteries' passive stats): the
+// 1han and 2han layers also look at the other hand (hand_layers.h).
 auto WeaponTypeSplash(D2RL::UnitHandle unit) noexcept -> int32_t {
 	TypeSum types {};
 	un::UnitInfo info {.structSize = un::UnitInfoSize};
-	if (g_units->withNativeUnit(g_context, unit, PickWeapon, &types.weapon) != un::Result::Success ||
-	    types.weapon == D2RL::InvalidUnitHandle || g_units->getUnitInfo(g_context, unit, &info) != un::Result::Success) {
+	if (g_units->withNativeUnit(g_context, unit, PickWeapon, &types.wield) != un::Result::Success ||
+	    types.wield.weapon == D2RL::InvalidUnitHandle || g_units->getUnitInfo(g_context, unit, &info) != un::Result::Success) {
 		return 0;
 	}
 	types.bank = info.bank;
@@ -140,8 +161,12 @@ auto WeaponTypeSplash(D2RL::UnitHandle unit) noexcept -> int32_t {
 		bool matches = false;
 		// layer 0 is the stat's own
 		if (entry->statId == IncSplashRadius && entry->layer != 0 && TypeCode(out.bank, entry->layer, &code) &&
-		    g_items->isItemOfType(context, out.weapon, TypeFourCC(code), &matches) == D2RL::Items::Result::Success && matches) {
-			out.sum += entry->value;
+		    g_items->isItemOfType(context, out.wield.weapon, TypeFourCC(code), &matches) == D2RL::Items::Result::Success) {
+			using pd2::hand_layers::Layer;
+			const auto layer = entry->layer == ItemType2han   ? Layer::TwoHand
+			                   : entry->layer == ItemType1han ? Layer::OneHand
+			                                                  : Layer::Other;
+			out.sum += pd2::hand_layers::Counts(layer, matches, out.wield.hands) ? entry->value : 0;
 		}
 		return un::Visit::Continue;
 	};
@@ -189,7 +214,8 @@ void Write(const D2RL::PluginContext* context, const D2RL::WidgetService* widget
 	           types, static_cast<uint32_t>(result));
 }
 
-sigscan::Entry* const Uses[1] = {&d2r::sig::ClientUnitWeapon};
+sigscan::Entry* const Uses[5] = {&d2r::sig::ClientUnitWeapon, &d2r::sig::UnitInventory, &d2r::sig::InventoryBodyItem, &d2r::sig::ItemIsType,
+                                 &d2r::sig::DualWieldClass};
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;

@@ -28,6 +28,7 @@
 #include <map>
 #include <mutex>
 #include <span>
+#include <vector>
 
 using namespace pd2r::skills;
 

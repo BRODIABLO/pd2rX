@@ -4,7 +4,9 @@
 #include "map_slots.h"
 #include "map_transfer.h"
 #include "../inventory_lock.h"
+#include "peer_left.h"
 #include <cstring>
+#include <iterator>
 #include <utility>
 
 namespace stash_affinity {
@@ -188,7 +190,7 @@ void DepositNow(Peer& peer, net::PeerHandle handle, D2RL::PlayerHandle player, c
 	    g_inventory->forEachInventoryItem(g_context, player, &InventoryOnly, FindStored, &source) != D2RL::Inventory::Result::Success) return;
 	const auto& item = source.info;
 	if (item.runtimeId != request.id || item.container != C::Inventory || item.code != request.code ||
-	    item.x != request.x || item.y != request.y || !inventory_lock::GuestRowAllowed(player, item.y) ||
+	    item.x != request.x || item.y != request.y || !inventory_lock::GuestMoveAllowed(player, item.runtimeId, item.y) ||
 	    aff::HomeOf(item.code).category == aff::Category::None) return;
 	g_pass.gone.count = 0;
 	ResetPass();
@@ -339,8 +341,40 @@ void Update(const D2RL::PluginContext*, void* user) noexcept {
 	WatchPlayer(player, g_noted, g_kept, g_shown, update);
 }
 
+// Under g_peerLock. The next watch pass drops the slot's item lists.
+void Release(Peer& p) noexcept {
+	p.pending = {};
+	p.all = false;
+	p.drop = {};
+	p.slot = {};
+	p.lastSlot = 0;
+	p.page = 0;
+	p.want = 0;
+	p.open = false;
+	p.reset = true;
+	p.handle = net::InvalidPeerHandle;
+}
+
+// A new guest: free the slots of the guests that left.
+void ForgetLeft(const D2RL::PluginContext* context, net::PeerHandle peer) noexcept {
+	net::PeerHandle listed[MaxPeers] {};
+	{
+		std::lock_guard lock(g_peerLock);
+		for (size_t i = 0; i < std::size(listed); ++i) {
+			listed[i] = g_peers[i].handle;
+			if (listed[i] == peer) return;
+		}
+	}
+	pd2::peers::ForgetLeft(*g_network, context, g_channel, listed, [](net::PeerHandle left) noexcept {
+		std::lock_guard lock(g_peerLock);
+		for (Peer& p : g_peers) {
+			if (p.handle == left) Release(p);
+		}
+	});
+}
+
 // Tier zero means no base. Other tiers are one-based. Page 1 denotes a pending tab switch.
-void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
+void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle, net::PeerHandle peer, uint16_t id, const void* data,
                    uint32_t size, void*) noexcept {
 	if (!data || peer == net::InvalidPeerHandle) return;
 	if (id == MessageDepositAll && size == sizeof(uint32_t)) {
@@ -388,6 +422,7 @@ void OnHostMessage(const D2RL::PluginContext*, net::ChannelHandle, net::PeerHand
 	const uint32_t want = aff::BaseCode(state[1] - 1, state[2]);
 	if (state[0] > 1 && state[0] != aff::MapsPage && state[0] != aff::BossingPage) return;
 	if (state[1] == 0 ? state[2] != 0 : want == 0) return;
+	ForgetLeft(context, peer);
 	std::lock_guard<std::mutex> lock(g_peerLock);
 	Peer* slot = nullptr;
 	for (Peer& p : g_peers) {
@@ -459,16 +494,7 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 		std::lock_guard<std::mutex> lock(g_peerLock);
 		for (Peer& p : g_peers) {
 			if (p.handle.load() == event->peer) {
-				p.pending = {};
-				p.all = false;
-				p.drop = {};
-				p.slot = {};
-				p.lastSlot = 0;
-				p.page = 0;
-				p.want = 0;
-				p.open = false;
-				p.reset = true;
-				p.handle = net::InvalidPeerHandle;
+				Release(p);
 			}
 		}
 	}
@@ -488,16 +514,7 @@ void __cdecl StartWatch(const D2RL::PluginContext* context, const D2RL::Lifecycl
 	{
 		std::lock_guard<std::mutex> lock(g_peerLock);  // a new game: the host makes it before any client joins
 		for (Peer& p : g_peers) {
-			p.pending = {};
-			p.all = false;
-			p.drop = {};
-			p.slot = {};
-			p.lastSlot = 0;
-			p.page = 0;
-			p.want = 0;
-			p.open = false;
-			p.reset = true;
-			p.handle = net::InvalidPeerHandle;
+			Release(p);
 		}
 	}
 	g_connected = false;

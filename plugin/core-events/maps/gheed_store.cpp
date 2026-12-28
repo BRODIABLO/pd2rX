@@ -34,6 +34,7 @@
 #include "gheed_store.h"
 
 #include "ai_registry.h"
+#include "dropped_unique.h"
 #include "gheed_restock.h"
 #include "log.h"
 #include "map_events.h"
@@ -254,8 +255,10 @@ auto IsStock(D2RL::UnitHandle player, const D2RL::Items::ItemInfo& item) noexcep
 }
 
 // PD2 0x103841d0 (item level 99, mode 4, unique row forced) and 0x10314290 (into the store), unidentified (1.13c #10977
-// clears flag 0x10) as PD2 leaves it
+// clears flag 0x10) as PD2 leaves it. A row that already dropped this game is made too, as PD2's maker does: refused, it
+// would use up the stock's tries, as BuildStock tries the same row again
 auto MakeUnique(Game* game, Unit* npc, int32_t row, uint32_t code) noexcept -> Unit* {
+	const DroppedUniqueHold hold {game, row};
 	g_forceUnique = row;
 	Unit* item = g_maker(npc, code, game, 0, QualityUnique, ItemLevel, 0);
 	g_forceUnique = -1;

@@ -21,6 +21,11 @@ struct Unit;
 // counts (the masteries' passive stats sit on their passiveitype's layer); layer 0 is not counted.
 auto HandStatSum(d2r::Unit* unit, uint32_t stat) noexcept -> int32_t;
 
+namespace itemrules {
+// PD2's event 16 on one splashed unit of a Smite: a crushing blow at Smite's chance (PD2R#3920). Nothing for another skill.
+auto SmiteSplashBlow(d2r::Game* game, d2r::Unit* unit, d2r::Unit* target, void* damage) noexcept -> void;
+}
+
 // `core-rules wounds trace on|off` (#3366 test aid): logs each open wounds hit and list end.
 void SetWoundsTrace(bool on) noexcept;
 

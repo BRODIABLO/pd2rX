@@ -23351,13 +23351,6 @@ why = "Check the shipped Compendium stash art, layouts and plugin instead of the
 verify = "Run py -3 -m unittest discover -s tools/tests."
 
 [[change]]
-id = "compendium-tools-tests-test-pause-loot-filter-py"
-kind = "file"
-file = "tools/tests/test_pause_loot_filter.py"
-why = "Check the shipped Compendium stash art, layouts and plugin instead of the pre-Compendium files."
-verify = "Run py -3 -m unittest discover -s tools/tests."
-
-[[change]]
 id = "compendium-tools-tests-test-stash-glow-py"
 kind = "file"
 file = "tools/tests/test_stash_glow.py"

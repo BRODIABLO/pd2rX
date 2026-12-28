@@ -112,11 +112,3 @@ file = "docs/features/core-rules/cube-ops.md"
 contains = ["## Splash ladder upgrades"]
 why = "The core-rules hook list describes op 32 (#1360)."
 verify = "The section names op 32 and BRODIABLO/Diablo#1360."
-
-[[change]]
-id = "splash-cube-plugin-needs-count"
-kind = "file"
-file = "tools/tests/test_upstream_reference.py"
-contains = ["self.assertEqual(len(report.plugin), 338)"]
-why = "The validator counts each plugin-evaluated row: eight op-32 rows (#1360) and two Warlock ear refusals (#1712) and the unique-map shard refusal (#1713) on top of PD2R's own count."
-verify = "python -m unittest discover -s tools/tests -p test_upstream_reference.py passes; after a PD2R count change, add 11 to PD2R's number."

@@ -1,0 +1,273 @@
+# --- PD2R's merge up to 5641c01660d3 (BRODIABLO/pd2rX#332): what pd2rX keeps or adapts of it
+
+# PD2R#3730 made these rows take and make normal maps, because its maps are never magic; pd2rX's are (BRODIABLO/Diablo#1708).
+[[change]]
+id = "magic-maps-cube-t1-map-upgrade-mag-to-rare"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "t1 map upgrade mag to rare" }
+cells = { "input 1" = "\"t1me,mag\"" }
+why = "PD2's Angelic Orb row: it takes a magic map, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-t2-map-upgrade-mag-to-rare"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "t2 map upgrade mag to rare" }
+cells = { "input 1" = "\"t2me,mag\"" }
+why = "PD2's Angelic Orb row: it takes a magic map, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-t3-map-upgrade-mag-to-rare"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "t3 map upgrade mag to rare" }
+cells = { "input 1" = "\"t3me,mag\"" }
+why = "PD2's Angelic Orb row: it takes a magic map, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-imbued-t1-map-upgrade-mag-to-rare"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "imbued t1 map upgrade mag to rare" }
+cells = { "input 1" = "\"t1me,mag\"" }
+why = "PD2's Angelic Orb row: it takes a magic map, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-imbued-t2-map-upgrade-mag-to-rare"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "imbued t2 map upgrade mag to rare" }
+cells = { "input 1" = "\"t2me,mag\"" }
+why = "PD2's Angelic Orb row: it takes a magic map, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-imbued-t3-map-upgrade-mag-to-rare"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "imbued t3 map upgrade mag to rare" }
+cells = { "input 1" = "\"t3me,mag\"" }
+why = "PD2's Angelic Orb row: it takes a magic map, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-t1-map-imbue-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "t1 map imbue magic" }
+cells = { "numinputs" = "3", "input 2" = "\"jewg,qty=1\"", "input 3" = "\"imma,qty=1\"", "output" = "\"usetype,mag\"" }
+why = "PD2's Arcane Orb row: a normal map becomes magic, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-t2-map-imbue-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "t2 map imbue magic" }
+cells = { "numinputs" = "3", "input 2" = "\"jewg,qty=1\"", "input 3" = "\"imma,qty=1\"", "output" = "\"usetype,mag\"" }
+why = "PD2's Arcane Orb row: a normal map becomes magic, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-t3-map-imbue-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "t3 map imbue magic" }
+cells = { "numinputs" = "3", "input 2" = "\"jewg,qty=1\"", "input 3" = "\"imma,qty=1\"", "output" = "\"usetype,mag\"" }
+why = "PD2's Arcane Orb row: a normal map becomes magic, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-imbued-t1-map-imbue-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "imbued t1 map imbue magic" }
+cells = { "output" = "\"usetype,mag\"" }
+why = "PD2's Arcane Orb row: a normal map becomes magic, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-imbued-t2-map-imbue-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "imbued t2 map imbue magic" }
+cells = { "output" = "\"usetype,mag\"" }
+why = "PD2's Arcane Orb row: a normal map becomes magic, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-imbued-t3-map-imbue-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "imbued t3 map imbue magic" }
+cells = { "output" = "\"usetype,mag\"" }
+why = "PD2's Arcane Orb row: a normal map becomes magic, as the orb's text says."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-3-t1-magic-new-t1-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "3 t1 magic -> new t1 magic" }
+cells = { "input 1" = "\"t1me,mag,qty=3\"", "input 2" = "", "input 3" = "" }
+why = "Three magic maps of a tier make one magic map: one `qty=3` line, the form PD2R#3730 gave the rare rows, as three equal lines never match."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-3-t2-magic-new-t2-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "3 t2 magic -> new t2 magic" }
+cells = { "input 1" = "\"t2me,mag,qty=3\"", "input 2" = "", "input 3" = "" }
+why = "Three magic maps of a tier make one magic map: one `qty=3` line, the form PD2R#3730 gave the rare rows, as three equal lines never match."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "magic-maps-cube-3-t3-magic-new-t3-magic"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { description = "3 t3 magic -> new t3 magic" }
+cells = { "input 1" = "\"t3me,mag,qty=3\"", "input 2" = "", "input 3" = "" }
+why = "Three magic maps of a tier make one magic map: one `qty=3` line, the form PD2R#3730 gave the rare rows, as three equal lines never match."
+verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and test_map_recipes.py pass."
+
+[[change]]
+id = "sync-5641c016-item-rules-header"
+kind = "file"
+file = "plugin/core-rules/item_rules.h"
+contains = ["SmiteSplashBlow("]
+why = "Smite's splash hits roll crushing blow (PD2R#3920) through pd2rX's own blow rule, which DealSplash calls: pd2rX has no hit event hook (BRODIABLO/Diablo#1591)."
+verify = "plugin/build.ps1 -Tests runs smite_splash_check."
+
+[[change]]
+id = "sync-5641c016-hotkey-fakes"
+kind = "file"
+file = "plugin/tests/hotkey_fakes.h"
+contains = ["namespace hotkeys::identify {"]
+why = "What pd2rX's hotkeys.cpp calls in other parts, for the three checks PD2R wrote against its own hotkeys."
+verify = "plugin/build.ps1 -Tests runs hotkey_config_check, left_game_jobs_check and padlock_charm_check."
+
+[[change]]
+id = "sync-5641c016-hotkey-config-check"
+kind = "file"
+file = "plugin/tests/hotkey_config_check.cpp"
+contains = ["identify ctrl+right "]
+why = "PD2R's check with pd2rX's default binds and SDK sound service."
+verify = "plugin/build.ps1 -Tests runs hotkey_config_check."
+
+[[change]]
+id = "sync-5641c016-left-game-check"
+kind = "file"
+file = "plugin/tests/left_game_jobs_check.cpp"
+contains = ["#include \"hotkey_fakes.h\""]
+why = "PD2R's check against pd2rX's hotkeys and stack split."
+verify = "plugin/build.ps1 -Tests runs left_game_jobs_check."
+
+[[change]]
+id = "sync-5641c016-padlock-check"
+kind = "file"
+file = "plugin/tests/padlock_charm_check.cpp"
+contains = ["g_guests.Set(1, Player, 11, 3)"]
+why = "PD2R's check against pd2rX's hotkeys and guest lock table, which also names the guest's unit."
+verify = "plugin/build.ps1 -Tests runs padlock_charm_check."
+
+[[change]]
+id = "sync-5641c016-smite-check"
+kind = "file"
+file = "plugin/tests/smite_splash_check.cpp"
+contains = ["itemrules::OnBlowHit(call);"]
+why = "PD2R's check of Smite's blow against pd2rX's item effect listener and the loader's Crushing Blow event."
+verify = "plugin/build.ps1 -Tests runs smite_splash_check."
+
+[[change]]
+id = "sync-5641c016-spin-check"
+kind = "file"
+file = "plugin/tests/spin_splash_check.cpp"
+contains = ["return OnSpinHit(call);"]
+why = "pd2rX's spin rule gets one call per event node from the loader, so PD2R's freed node case (PD2R#3836) cannot arise; the check covers the rule itself."
+verify = "plugin/build.ps1 -Tests runs spin_splash_check."
+
+[[change]]
+id = "sync-5641c016-legend-check"
+kind = "file"
+file = "plugin/tests/stack_split_legend_check.cpp"
+contains = ["a guest, whose split the host runs, sees it"]
+why = "A pd2rX guest can split with the pad (the host runs it), so the legend shows for a guest."
+verify = "plugin/build.ps1 -Tests runs stack_split_legend_check."
+
+[[change]]
+id = "sync-5641c016-missiles-test"
+kind = "file"
+file = "tools/tests/test_missiles_hd.py"
+contains = ["pd2rx_filler_"]
+why = "pd2rX's filler rows in missiles.txt need no HD model."
+verify = "python -m unittest discover -s tools/tests -p test_missiles_hd.py"
+
+[[change]]
+id = "sync-5641c016-outer-missile-test"
+kind = "file"
+file = "tools/tests/test_multiple_shot_router.py"
+contains = ["plugin/core-rules/skill/sacrifice_missile.cpp"]
+why = "pd2rX names the skills with outer missiles in sacrifice_missile.cpp's OuterSkill, not in crushing_blow.cpp."
+verify = "python -m unittest discover -s tools/tests -p test_multiple_shot_router.py"
+
+[[change]]
+id = "sync-5641c016-vendor-refusals"
+kind = "file"
+file = "plugin/core-rules/item_prices.cpp"
+contains = ["MakeFourCC('s', 'f', 'g', ' ')"]
+why = "A vendor kept a sold Soul Shard or class token for good: their type has no store page, so it could not be bought back (PD2R#3893's rule)."
+verify = "In a game, a vendor refuses a Soul Shard and a class token."
+
+[[change]]
+id = "sync-5641c016-vendor-refusals-test"
+kind = "file"
+file = "tools/tests/test_vendor_sell_refusals.py"
+contains = ["pd2rX's Soul Shard and class tokens"]
+why = "Lists the codes pd2rX adds."
+verify = "python -m unittest discover -s tools/tests -p test_vendor_sell_refusals.py"
+
+[[change]]
+id = "sync-5641c016-vendor-refusals-doc"
+kind = "file"
+file = "docs/features/vendor-sell-refusals.md"
+contains = ["pd2rX refuses its Soul Shard"]
+why = "Names the codes pd2rX adds."
+verify = "Read the page."
+
+[[change]]
+id = "sync-5641c016-charge-up-to-hit-check"
+kind = "file"
+file = "plugin/tests/charge_up_to_hit_check.cpp"
+contains = ["namespace sdk_functions {  // pd2rX"]
+why = "pd2rX's charge_up.cpp asks sdk_functions for skill function numbers, so PD2R's check needs stand-ins for two calls."
+verify = "plugin/build.ps1 -Tests runs charge_up_to_hit_check."
+
+[[change]]
+id = "sync-5641c016-played-time-check"
+kind = "file"
+file = "plugin/tests/played_time_check.cpp"
+contains = ["pd2::guest_progress::Tick()"]
+why = "pd2rX's character clock also drives guest progress, so PD2R's check needs stand-ins for two calls."
+verify = "plugin/build.ps1 -Tests runs played_time_check."
+
+[[change]]
+id = "sync-5641c016-uber-entry-mercenary-check"
+kind = "file"
+file = "plugin/tests/uber_entry_mercenary_check.cpp"
+contains = ["object_functions::TxtOperateFn"]
+why = "pd2rX's uber_entry.cpp asks object_functions for an operate number, so PD2R's check needs a stand-in."
+verify = "plugin/build.ps1 -Tests runs uber_entry_mercenary_check."
+
+[[change]]
+id = "sync-5641c016-cube-quantity-check"
+kind = "file"
+file = "plugin/tests/cube_quantity_check.cpp"
+contains = ["a javelin a throwable (48, pd2rX's rule asks for it)"]
+why = "pd2rX counts every throwable as one item by its parent type, so PD2R's stand-in type test must know a javelin's parent."
+verify = "plugin/build.ps1 -Tests runs cube_quantity_check."
