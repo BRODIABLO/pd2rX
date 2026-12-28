@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 import wave
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -51,6 +52,15 @@ class FlacTests(unittest.TestCase):
         self.assertEqual(frames[0][7:11], b"\x00\x00\x00\x01")  # verbatim, big-endian: 0, 1
         self.assertEqual(S._utf8(0x7F), b"\x7f")
         self.assertEqual(S._utf8(0x80), b"\xc2\x80")
+
+
+class SoundTableTests(unittest.TestCase):
+    def test_no_sound_name_or_index_is_used_twice(self):
+        table = Path(__file__).resolve().parents[2] / "files" / "data" / "global" / "excel" / "sounds.txt"
+        head, *rows = [line.split("\t") for line in table.read_text("latin-1").splitlines()]
+        for column in ("Sound", "*Index"):
+            values = [row[head.index(column)].lower() for row in rows if row[head.index(column)]]
+            self.assertEqual(sorted(v for v, n in Counter(values).items() if n > 1), [], column)
 
 
 class RuleTests(unittest.TestCase):
