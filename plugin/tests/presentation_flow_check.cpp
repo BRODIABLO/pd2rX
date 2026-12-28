@@ -610,10 +610,12 @@ void Grants() {
 	g_now = now;
 }
 
-// Many publications while readers copy: every copy is one whole snapshot, never a mix.
+// Many publications while readers copy: every copy is one whole snapshot, never a mix. A busy PC may give a reader no
+// turn while the writer runs, so the writer starts after every reader has copied once, and publishes on until the
+// readers have copied during its publications. Both waits share one bound.
 void Snapshots() {
 	std::atomic<bool> done {false};
-	std::atomic<int> torn {0}, reads {0};
+	std::atomic<int> torn {0}, reads {0}, ready {0};
 	const auto make = [](int64_t k) {
 		pd2::appearance::Account a;
 		a.issued = k;
@@ -626,23 +628,33 @@ void Snapshots() {
 	std::thread readers[3];
 	for (auto& reader : readers)
 		reader = std::thread([&] {
-			while (!done) {
+			for (bool first = true; !done;) {
 				pd2::appearance::Account a;
 				if (pd2::appearance::Read(a)) {
 					bool same = a.revision == a.issued + 900 && a.title.until == a.issued + 2000;
 					for (const auto& look : a.looks) same = same && look.until == a.issued + 1000;
 					if (!same) ++torn;
 					++reads;
+					if (first) ++ready, first = false;
 				}
 				pd2::appearance::Owns(pd2::appearance::AngelicFootprints, 5);
 			}
 		});
-	for (int64_t k = 1; k <= 200000; ++k) pd2::appearance::Publish(make(k));
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+	const auto waiting = [&] { return std::chrono::steady_clock::now() < deadline; };
+	while (ready < 3 && waiting()) std::this_thread::yield();
+	const int before = reads;
+	int64_t published = 0;
+	while (published < 200000 || (reads - before < 1000 && waiting())) pd2::appearance::Publish(make(++published));
+	const int during = reads - before;
 	done = true;
 	for (auto& reader : readers) reader.join();
-	check("200000 publications under readers: no torn snapshot", torn == 0 && reads > 0);
+	char label[128];
+	std::snprintf(label, sizeof(label), "200000 publications under readers: no torn snapshot (torn %d, reads during them %d)",
+	              torn.load(), during);
+	check(label, torn == 0 && during > 0);
 	pd2::appearance::Account last;
-	check("the last publication is current", pd2::appearance::Read(last) && last.issued == 200000);
+	check("the last publication is current", pd2::appearance::Read(last) && last.issued == published);
 	pd2::appearance::Unpublish();
 	check("unpublished owns nothing", !pd2::appearance::Read(last) && !pd2::appearance::Owns(pd2::appearance::AngelicFootprints, 5));
 }

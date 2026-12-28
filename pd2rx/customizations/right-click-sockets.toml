@@ -13,7 +13,7 @@ verify = "plugin/build.ps1 -Tests runs larzuk_sockets_check and it passes."
 id = "right-click-sockets-part"
 kind = "file"
 file = "plugin/core-ui/binds/shard_corrupt.cpp"
-contains = ["auto ReadSocketRow(Unit* item, Unit* material) -> sockets::Row {", "auto UseSockets("]
+contains = ["auto ReadSocketRow(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* material) -> sockets::Row {", "auto UseSockets("]
 why = "An armed Larzuk item reads its cubemain row and adds the rolled sockets with the row's own mod, as the Cube does, for one material."
 verify = "Right-click a Puzzlebox and click a Two-Handed Sword without sockets: its tooltip says 2-3 sockets, it gets 2 or 3 in its cell and one Puzzlebox is used."
 

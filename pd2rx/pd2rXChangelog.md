@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Automatic pickup fills a stack to 50 and puts the rest in a new inventory slot.
 - The stash page grid no longer stops the game when graphics memory runs out.
 - Revives and summons with no room beside you when you join now appear once there is a free spot.
 - The map is revealed again right after Recreate Game.
@@ -78,6 +79,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Summons splash at your splash tier: weaker at first, growing with your character.
 - New Previews button on the skill tree: browse every class's skills and watch the first clips.
 - Fire Ball, Frozen Orb and Blizzard previews re-recorded: zombies now die to the casts.
 - Skill previews for every active Sorceress skill.
@@ -100,6 +102,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Stash Page Grid: the scroll bar is crimson at 720p too, and other windows show above the grid.
 - MapSense leaves light beams and map icons for drops to the loot filter, and its typing bug is fixed.
 - The stash page grid now shows its art and page colors.
 - Highlighted items now color their own stat line orange instead of adding a tooltip line.
@@ -285,6 +288,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- Ctrl + Shift + left click a healing or rejuvenation potion to send it to your mercenary's belt.
 - Your mercenary has a potion belt and drinks from it: open it from the mercenary panel.
 - TCP/IP guests keep their /set-home, cosmetics, kill statistics and time played without any setup.
 - The Maps tab no longer stops at 50 of one map: only the space in its tier limits it.

@@ -1,0 +1,1 @@
+- Map Gheed now keeps his unique items for the whole game instead of losing them after a town trip.

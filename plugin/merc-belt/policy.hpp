@@ -130,6 +130,18 @@ inline constexpr auto Drink(const Settings& s, const Grid& grid, int32_t life, i
 	return !healing && Below(life, maxLife, s.healing) ? FirstOf(grid, Kind::Healing) : -1;
 }
 
+// The free cell a sent potion goes to: the lowest open row first, then left to right; -1 when the open rows are full.
+inline constexpr auto FreeCell(const Grid& grid, int rows) noexcept -> int {
+	for (int y = Rows - 1; y >= 0 && RowOpen(y, rows); --y) {
+		for (int x = 0; x < Columns; ++x) {
+			if (grid[static_cast<size_t>(y * Columns + x)] == Kind::None) {
+				return y * Columns + x;
+			}
+		}
+	}
+	return -1;
+}
+
 // One potion to move: down its column to the lowest free cell, else out of a closed row to a free open cell, else out of
 // the belt (to == Out). from == -1: nothing to move.
 inline constexpr int Out = Cells;
@@ -156,14 +168,8 @@ inline constexpr auto NextMove(const Grid& grid, int rows) noexcept -> Move {
 			if (at(x, y) == Kind::None) {
 				continue;
 			}
-			for (int ty = Rows - 1; RowOpen(ty, rows) && ty >= 0; --ty) {
-				for (int tx = 0; tx < Columns; ++tx) {
-					if (at(tx, ty) == Kind::None) {
-						return {y * Columns + x, ty * Columns + tx};
-					}
-				}
-			}
-			return {y * Columns + x, Out};
+			const int free = FreeCell(grid, rows);
+			return {y * Columns + x, free >= 0 ? free : Out};
 		}
 	}
 	return {};

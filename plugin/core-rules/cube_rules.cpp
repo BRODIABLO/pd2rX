@@ -29,6 +29,7 @@
 #include "part_registry.h"
 #include "cube_stacks.h"
 #include "cube_leftover.h"
+#include "cube_recipes.h"
 #include "cube_reroll.h"
 #include "demonic_reroll.h"
 #include "item/reroll.h"
@@ -769,7 +770,7 @@ auto StillMatches(Game* game, Unit* player, const uint8_t* record, MatchOut& out
 	SearchResult result {};
 	d2r::Engine<SearchFn>(d2r::sig::CubeRecipeSearch)(&result, game, player, &out);
 	return result.found != 0 &&
-	       d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe)(d2r::DataFlag(game), result.row) == record;
+	       pd2::cuberecipes::Live(g_context, g_tables, d2r::DataFlag(game), result.row) == record;
 }
 
 void ApplyReroll(const Press& press, uint32_t ticket) noexcept {
@@ -1169,7 +1170,7 @@ auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) n
 		return made;
 	}
 	const uint8_t* outcome =
-		d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe)(d2r::DataFlag(game), result.row);
+		pd2::cuberecipes::Live(g_context, g_tables, d2r::DataFlag(game), result.row);
 	if (outcome == nullptr) {
 		return made;
 	}
