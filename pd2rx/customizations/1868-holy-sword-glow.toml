@@ -13,8 +13,8 @@ id = "holy-sword-glow-overlay"
 kind = "row"
 file = "files/data/global/excel/overlay.txt"
 key = { "overlay" = "holysword_glow" }
-cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "paladin", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "255", "Green" = "255", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
-why = "The overlay of the blade glow; states.txt names it, so no code depends on its row number (BRODIABLO/Diablo#1868)."
+cells = { "Filename" = "null", "version" = "0", "*Frames" = "2", "Character" = "paladin", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "0", "Radius" = "0", "Red" = "255", "Green" = "255", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "The overlay of the blade glow; states.txt names it, so no code depends on its row number. Filename null: classic graphics draw nothing (BRODIABLO/Diablo#1868)."
 
 [[change]]
 id = "holy-sword-glow-entity"
@@ -54,7 +54,7 @@ why = "Checks the state, overlay, bone and effect (BRODIABLO/Diablo#1868)."
 id = "holy-sword-glow-hand"
 kind = "file"
 file = "plugin/core-rules/cosmetics/chronicle.cpp"
-contains = ["void DrawBladeGlow() noexcept {", "glow::Next(glow::Wanted(true, call.dead, weaponClass), drawn)", "\"holysword\""]
+contains = ["void DrawBladeGlow() noexcept {", "glow::Next(glow::Wanted(true, call.dead, weaponClass), drawn)", "\"holysword\"", "sigscan::Entry* const Held[] = {&HeldInventory, &HeldClass};"]
 why = "D2R keeps the overlay on the hand whatever it holds, so each client takes the glow off every visible player who holds no two-handed sword and puts it back. PluginSDK reads the players, the states and the tables; it has no overlay call and no active weapon set of another player on a client, so those calls stay D2R's (BRODIABLO/Diablo#1868)."
 verify = "blade_glow_check passes. In game with Holy Sword on, swapping to an empty weapon set takes the glow off and swapping back shows it."
 

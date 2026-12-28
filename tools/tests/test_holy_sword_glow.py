@@ -28,6 +28,8 @@ class HolySwordGlow(unittest.TestCase):
         self.assertEqual((state["overlay1"], state["itemtype"], state["itemtrans"]), ("holysword_glow", "2hsw", "bwht"))
         overlay = row("overlay", "holysword_glow")
         self.assertEqual((overlay["Character"], overlay["LoopWaitTime"]), ("paladin", "0"))
+        # classic graphics keep the tint alone: no picture and no light around the player
+        self.assertEqual((overlay["Filename"], overlay["InitRadius"], overlay["Radius"]), ("null", "0", "0"))
 
     def test_effect_follows_the_sword_hand(self):
         data = json.loads((FILES / "data/hd/overlays/paladin/holysword_glow.json").read_text("utf-8"))

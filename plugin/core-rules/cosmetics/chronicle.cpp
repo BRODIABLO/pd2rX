@@ -64,6 +64,13 @@ sigscan::Entry RemoveOverlay {"ClientRemoveOverlay", "chronicle", sigscan::Kind:
 sigscan::Entry HasOverlay {"ClientHasOverlay", "chronicle", sigscan::Kind::Code, 0, 0,
                            "40 53 48 83 ec 20 8b da e8 ?? ?? ?? ?? 48 8b 80 40 04 00 00 48 85 c0 74"};  // 0x152650
 sigscan::Entry* const Overlays[] = {&AddOverlay, &RemoveOverlay, &HasOverlay};
+// What a hand holds, for DrawBladeGlow alone. Its own entries, not d2r::sig's: entry_uses.inc turns the whole Cosmetics tab off
+// for a missing d2r::sig entry, and without these only the glow's weapon check is off.
+// (unit, file, line) -> the unit's inventory, or null
+sigscan::Entry HeldInventory {"UnitInventory", "chronicle", sigscan::Kind::Code, 0, 0, "48 89 5c 24 18 56 48 83 ec 20 48 8b f1 48 85 c9"};  // 0x34a360
+// (unit, inventory, int* class, -1, 1)
+sigscan::Entry HeldClass {"CompositClass", "chronicle", sigscan::Kind::Code, -15, 0, "48 8b ea 48 8b f9 48 85 c9 75 20"};  // 0x3b6e00
+sigscan::Entry* const Held[] = {&HeldInventory, &HeldClass};
 constexpr int UnitGraphics = 0x78;  // what 0x9a600 returns for HasOverlay
 constexpr int ChronicleData = 0x220;  // in the player's unit data, as D2RCore's restore reads it
 
@@ -171,8 +178,9 @@ auto Resolve(const D2RL::PluginContext* context, char* report, size_t size) noex
 	          context->QueryService(&g_stats) == Ok && D2RL::HasStatServiceField(g_stats, D2RL::StatServiceHasStateFieldEnd) &&
 	          context->QueryService(&g_units) == Ok && D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd);
 	if (!g_looks) plog::Warn("account looks off: no unit, state or table service");
+	sigscan::Resolve(Held, std::size(Held), exeBase, nullptr, 0);
 	g_glow = g_looks && g_wings && D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceReadColumnFieldEnd) &&
-	         d2r::sig::CompositClass.state == sigscan::State::Ok && d2r::sig::UnitInventory.state == sigscan::State::Ok;
+	         HeldInventory.state == sigscan::State::Ok && HeldClass.state == sigscan::State::Ok;
 	if (!g_glow) plog::Warn("Holy Sword's glow also shows without a two-handed sword: a service or signature is missing");
 	sigscan::Resolve(Own, std::size(Own), exeBase, nullptr, 0);
 	for (const auto* e : Own) {
@@ -330,10 +338,10 @@ void DrawGlow(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Uni
 	auto* unit = reinterpret_cast<Unit*>(native);
 	const auto& call = *static_cast<const GlowCall*>(user);
 	if (!d2r::At<void*>(unit, UnitGraphics)) return;
-	auto* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
+	auto* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(HeldInventory)(unit, __FILE__, __LINE__);
 	if (!inventory) return;
 	int32_t weaponClass = -1;
-	d2r::Engine<int64_t (*)(Unit*, void*, int32_t*, int32_t, int32_t) noexcept>(d2r::sig::CompositClass)(unit, inventory, &weaponClass, -1, 1);
+	d2r::Engine<int64_t (*)(Unit*, void*, int32_t*, int32_t, int32_t) noexcept>(HeldClass)(unit, inventory, &weaponClass, -1, 1);
 	const bool drawn = d2r::Engine<int (*)(Unit*, int) noexcept>(HasOverlay)(unit, call.overlay) != 0;
 	switch (glow::Next(glow::Wanted(true, call.dead, weaponClass), drawn)) {
 	case glow::Step::Add:
