@@ -39,9 +39,33 @@ constexpr auto RadiusBonus(int32_t incSplashRadius) noexcept -> int32_t {
 	return incSplashRadius / 20;
 }
 
-// The tier's base radius plus the bonus radius, never below 0.
-constexpr auto Radius(int32_t tier, int32_t bonusRadius) noexcept -> int32_t {
-	const int32_t radius = Of(tier).baseRadius + bonusRadius;
+// Radius caps of a player's summons (BRODIABLO/Diablo#1935): a summon follows its owner's tier up to its cap, so many
+// small ones do not grow like one large one. Any class not listed, a hireling included, has none.
+inline constexpr int32_t NoCap = INT32_MAX, LargeCap = 5, SmallCap = 3;
+inline constexpr int32_t LargeSummons[] = {289, 290, 292, 428};  // monstats: Clay, Blood and Fire Golem, Grizzly
+inline constexpr int32_t SmallSummons[] = {363, 420, 421};       // monstats: skeleton, Spirit Wolf, Dire Wolf
+
+constexpr auto SummonCap(int32_t classId, bool revived) noexcept -> int32_t {
+	if (revived) {
+		return LargeCap;
+	}
+	for (const int32_t id : LargeSummons) {
+		if (classId == id) {
+			return LargeCap;
+		}
+	}
+	for (const int32_t id : SmallSummons) {
+		if (classId == id) {
+			return SmallCap;
+		}
+	}
+	return NoCap;
+}
+
+// The tier's base radius, at most `cap`, plus the bonus radius, never below 0.
+constexpr auto Radius(int32_t tier, int32_t bonusRadius, int32_t cap = NoCap) noexcept -> int32_t {
+	const int32_t base = Of(tier).baseRadius;
+	const int32_t radius = (base < cap ? base : cap) + bonusRadius;
 	return radius > 0 ? radius : 0;
 }
 

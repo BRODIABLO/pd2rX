@@ -157,7 +157,7 @@ void __cdecl OnUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpd
 	}
 	WidgetHandle root {};
 	Write(g_context, g_widgets, Panel, Widget, player, player);
-	// The mercenary splashes with its owner's tier and its own radius bonuses (melee_splash.cpp's TierOwner).
+	// The mercenary splashes with its owner's tier and its own radius bonuses (melee_splash.cpp's RuleOf).
 	if (Shown(g_context, g_widgets, MercPanel, &root)) {  // looked up only while the panel is open
 		Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));
 	}
