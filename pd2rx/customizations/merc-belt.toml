@@ -6,15 +6,15 @@
 id = "merc-belt-plugin"
 kind = "file"
 file = "plugin/merc-belt/plugin.cpp"
-contains = ['constexpr const char* PluginId = "ruffneckk-merc-belt";', 'constexpr const char* PageId = "belt";', 'g_combat->applyTimedState(', 'sigscan::HookBySignature(g_context, "ClientGridPlace"', '.stockPanel = panels::StockPanel::HirelingInventory']
-why = "Keeps the mercenary's potions on a saved 4x4 page, opens as many rows as the worn belt has (belts.txt numboxes), and has the mercenary drink below the chosen life."
-verify = "In game, the button on the mercenary panel opens the belt, and a hurt mercenary uses up a potion from it."
+contains = ['constexpr const char* PluginId = "ruffneckk-merc-belt";', 'constexpr const char* PageId = "belt";', 'g_combat->applyTimedState(', 'sigscan::HookBySignature(g_context, "ClientGridPlace"', '.stockPanel = panels::StockPanel::HirelingInventory', '.callback = OnInput};']
+why = "Keeps the mercenary's potions on a saved 4x4 page, opens as many rows as the worn belt has (belts.txt numboxes), and has the mercenary drink below the chosen life. Ctrl + Shift + left click sends a potion to the belt, or back."
+verify = "In game, the button on the mercenary panel opens the belt, and a hurt mercenary uses up a potion from it; Ctrl + Shift + left click on a potion in the inventory moves it to the belt."
 
 [[change]]
 id = "merc-belt-policy"
 kind = "file"
 file = "plugin/merc-belt/policy.hpp"
-contains = ['inline constexpr Potion Potions[] = {', 'inline constexpr auto NextMove(']
+contains = ['inline constexpr Potion Potions[] = {', 'inline constexpr auto FreeCell(', 'inline constexpr auto NextMove(']
 why = "Merc Belt's pure rules: open rows, which potion to drink, its healing, where a potion falls, and the settings file."
 verify = "plugin/build.ps1 -Tests runs merc_belt_check."
 

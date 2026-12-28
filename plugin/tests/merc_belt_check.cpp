@@ -60,6 +60,12 @@ int main() {
 	g[13] = g[14] = g[15] = Kind::Healing;
 	CHECK(NextMove(g, 1).from == 8 && NextMove(g, 1).to == Out);
 
+	CHECK(FreeCell(g, 1) == -1);  // the open row is full
+	CHECK(FreeCell(g, 2) == 9);   // row 2 holds one potion
+	CHECK(FreeCell(Grid {}, 4) == 12);
+	g.fill(Kind::Healing);
+	CHECK(FreeCell(g, 4) == -1);
+
 	CHECK(RegenPerFrame(*Find(Code("hp5"))) == 640);
 	CHECK(RejuvenationLife(*Find(Code("rvs")), 100, 1000) == 350);
 	CHECK(RejuvenationLife(*Find(Code("rvl")), 900, 1000) == 100);
