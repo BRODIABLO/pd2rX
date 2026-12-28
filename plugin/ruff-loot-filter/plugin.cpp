@@ -5,6 +5,7 @@
 #include "labels.h"
 #include "rule_store.h"
 #include "settings.h"
+#include "settings_client.h"
 
 #include <D2RLPlugin/api.h>
 #include <intrin.h>
@@ -20,6 +21,30 @@ namespace {
 
 constexpr DWORD PollMs = 250;
 constexpr std::uint64_t QuietMs = 200;
+constexpr char HostId[] = "aa-settings-host";
+
+// The Esc > Loot Filter toggles, by their key in loot-filter.toml. Read on any thread.
+struct Toggle {
+    const char* key;
+    const char* label;
+    const char* tooltip;
+    bool Settings::* field;
+    std::atomic<bool> on;
+    std::atomic<SettingsHost::RowHandle> row{};
+};
+Toggle g_altPickup{"alt_pickup_override", "Ctrl Shows Hidden Items", "Hold Ctrl to see and pick up items the filter hides.",
+                   &Settings::altPickupOverride, true};
+Toggle g_autoReload{"auto_reload", "Reload Edited Filters", "Load a filter file again after it changes.", &Settings::autoReload, true};
+Toggle g_autoShow{"auto_show_items_on_join", "Show Items on Join", "Turn item labels on when a game starts.",
+                  &Settings::autoShowItemsOnJoin, true};
+Toggle g_dropSounds{"drop_sounds", "Drop Sounds", "Play the filter's own drop sounds.", &Settings::dropSounds, true};
+Toggle g_dropSound3d{"drop_sound_3d_attenuation", "Distant Drops Are Quieter", "Drop sounds fade with distance.",
+                     &Settings::dropSound3dAttenuation, false};
+Toggle g_lightBeams{"light_beams", "Light Beams", "Show the filter's light beams.", &Settings::lightBeams, true};
+Toggle g_lightGlows{"light_glows", "Light Glows", "Show the filter's glows.", &Settings::lightGlows, true};
+Toggle g_mapIcons{"minimap_icons", "Map Icons", "Show the filter's icons on the map.", &Settings::minimapIcons, true};
+Toggle* const g_toggles[] = {&g_altPickup, &g_autoReload, &g_autoShow, &g_dropSounds,
+                             &g_dropSound3d, &g_lightBeams, &g_lightGlows, &g_mapIcons};
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::SharedEventService* g_events = nullptr;
@@ -31,14 +56,12 @@ D2RL::SharedEvents::ListenerHandle g_listener{};
 RuleStore g_rules;
 Cache::UnitEvaluationCache g_cache;
 std::atomic<bool> g_enabled{false};
-std::atomic<bool> g_ctrlShows{true};
 std::atomic<bool> g_bordersReady{false};
 
 // Owned by the loading thread, then by the worker.
 Settings g_settings;
 Schema::FilterPathInputs g_paths;
 std::filesystem::path g_active;
-Schema::LiveReloadWatcher g_settingsWatch;
 Schema::LiveReloadWatcher g_ruleWatch;
 
 // Loader unload joins this thread. Process termination skips unload, so no destructor may see it still joinable.
@@ -46,6 +69,16 @@ std::thread* g_worker = nullptr;
 std::mutex g_stopMutex;
 std::condition_variable g_stopSignal;
 bool g_stop = false;
+std::atomic<bool> g_configChanged{false};
+D2RL::Config::ListenerHandle g_configListener{};
+
+const D2RL::PluginCommunicationService* g_comms = nullptr;
+const SettingsHost::ServiceV1* g_host = nullptr;
+std::mutex g_profileMutex;  // the two below; never held during a call to the host
+SettingsHost::Profiles g_profiles;
+std::int32_t g_option = 0;
+std::atomic<SettingsHost::RowHandle> g_filterRow{0};
+std::atomic<bool> g_rescan{false};
 
 Labels::SharedLabelPaintFn g_paint = nullptr;
 Labels::CorrectedGlyphBFn g_glyph = nullptr;
@@ -75,15 +108,37 @@ void LoadRules(bool edited) {
                    g_active.filename().string().c_str(), error.c_str());
 }
 
+// Finds the filter files again. The dropdown gets the new list when it differs or when the choice moved.
+void UpdateProfiles(SettingsHost::Profiles found) {
+    const auto option = SettingsHost::OptionOf(found, g_active);
+    const auto texts = SettingsHost::OptionTexts(found);
+    {
+        std::lock_guard lock(g_profileMutex);
+        const bool same = option == g_option && texts == SettingsHost::OptionTexts(g_profiles);
+        g_profiles = std::move(found);
+        g_option = option;
+        if (same) return;
+    }
+    if (const auto row = g_filterRow.load()) {
+        std::vector<const char*> options;
+        for (const auto& text : texts) options.push_back(text.c_str());
+        (void)g_host->setDropdownOptions(row, options.data(), static_cast<std::uint32_t>(options.size()), option);
+    }
+}
+
 void ApplySettings() {
     std::ifstream file(g_paths.pluginConfigPath, std::ios::binary);
     const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
     g_settings = ParseTomlConfig(text);
-    g_ctrlShows = g_settings.altPickupOverride;
+    for (Toggle* t : g_toggles) {
+        const bool on = g_settings.*(t->field);
+        if (t->on.exchange(on) != on && t->row) (void)g_host->setToggle(t->row, on);
+    }
 
+    auto profiles = Schema::DiscoverFilterProfiles(g_paths);
     std::filesystem::path chosen;
     if (!IsNone(g_settings.selectedFilter)) {
-        chosen = Schema::ResolveConfiguredProfilePath(g_settings.selectedFilter, Schema::DiscoverFilterProfiles(g_paths));
+        chosen = Schema::ResolveConfiguredProfilePath(g_settings.selectedFilter, profiles);
         if (chosen.empty()) Warn("Selected profile unavailable. No substitute loaded.");
     }
     if (chosen != g_active) {
@@ -94,13 +149,15 @@ void ApplySettings() {
             LoadRules(false);
         }
     }
+    UpdateProfiles(std::move(profiles));
     g_enabled = g_settings.enabled;
 }
 
 void Poll() {
     const auto now = GetTickCount64();
-    if (g_settingsWatch.Observe(Schema::ReadFilterFileStamp(g_paths.pluginConfigPath), now, QuietMs)) ApplySettings();
-    if (g_settings.autoReload && !g_active.empty()) {
+    if (g_configChanged.exchange(false)) ApplySettings();
+    if (g_rescan.exchange(false)) UpdateProfiles(Schema::DiscoverFilterProfiles(g_paths));
+    if (g_autoReload.on && !g_active.empty()) {
         const auto stamp = Schema::ReadFilterFileStamp(g_active);
         if (stamp.exists && g_ruleWatch.Observe(stamp, now, QuietMs)) LoadRules(true);
     }
@@ -116,6 +173,142 @@ void Work() {
         }
         lock.lock();
     }
+}
+
+// --- Esc > Loot Filter ---------------------------------------------------------------------------
+
+// The loader calls this after the plugin's own writes and after an edit of loot-filter.toml. The worker reads the file.
+void __cdecl OnConfigChanged(const D2RL::PluginContext*, const D2RL::Config::ConfigChangedEvent*, void*) noexcept {
+    g_configChanged = true;
+}
+
+void Save(const char* key, D2RL::Config::ValueType type, D2RL::Config::Value& value) noexcept {
+    value.structSize = D2RL::Config::ValueSize;
+    const std::string path = std::string("loot-filter.") + key;
+    const auto write = g_context->api->writeConfigValue;
+    const auto result = write ? write(g_context, path.c_str(), type, &value) : D2RL::Config::Result::Unavailable;
+    if (result == D2RL::Config::Result::Success) return;
+    D2RL::LogWarnF(g_context, "[RuffLootFilter] %s not saved (result %u).", key, static_cast<unsigned>(result));
+}
+
+void __cdecl OnToggle(bool on, void* user) noexcept {
+    auto* toggle = static_cast<Toggle*>(user);
+    toggle->on = on;
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] %s = %s", toggle->key, on ? "true" : "false");
+    D2RL::Config::Value value{};
+    value.boolean = on ? 1U : 0U;
+    Save(toggle->key, D2RL::Config::ValueType::Bool, value);
+}
+
+bool __cdecl ToggleValue(void* user) noexcept { return static_cast<Toggle*>(user)->on; }
+
+void __cdecl OnFilterPicked(std::int32_t option, void*) noexcept {
+    try {
+        std::string name;
+        {
+            std::lock_guard lock(g_profileMutex);
+            name = SettingsHost::SavedName(g_profiles, option);
+        }
+        if (name.empty()) return;
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] selected_filter = %s", name.c_str());
+        D2RL::Config::Value value{};
+        value.text = name.data();  // a write reads up to the final null
+        Save("selected_filter", D2RL::Config::ValueType::Text, value);
+    } catch (...) {
+    }
+}
+
+std::int32_t __cdecl FilterOption(void*) noexcept {
+    g_rescan = true;  // the panel opened: a filter file may be new
+    std::lock_guard lock(g_profileMutex);
+    return g_option;
+}
+
+// Once the settings host is there: now, or at its "ready" event.
+void AddRows() {
+    namespace H = SettingsHost;
+    namespace C = D2RL::PluginCommunication;
+    if (g_filterRow) return;
+    const C::AcquireServiceRequest request{.structSize = C::AcquireServiceRequestSize,
+                                           .providerPluginId = HostId,
+                                           .name = "settings",
+                                           .minimumVersion = 1,
+                                           .minimumTableSize = sizeof(H::ServiceV1)};
+    C::AcquiredService acquired{};
+    acquired.structSize = C::AcquiredServiceSize;
+    if (g_comms->acquireService(g_context, &request, &acquired) != C::Result::Success || !acquired.table) return;
+    g_host = static_cast<const H::ServiceV1*>(acquired.table);
+    unsigned added = 0;
+    for (Toggle* t : g_toggles) {
+        H::ToggleSpec row{.structSize = sizeof(H::ToggleSpec), .pluginId = "loot-filter"};
+        const std::string key = std::string("loot-filter_") + t->key;  // the layout's row names
+        row.key = key.c_str();
+        row.label = t->label;
+        row.tooltip = t->tooltip;
+        row.value = t->on;
+        row.defaultValue = Settings{}.*(t->field);
+        row.onApplied = &OnToggle;
+        row.userData = t;
+        row.onRefresh = &ToggleValue;
+        H::RowHandle handle = 0;
+        if (g_host->addToggle(&row, &handle) != H::Result::Success) continue;
+        t->row = handle;
+        ++added;
+    }
+    std::vector<std::string> texts;
+    H::DropdownSpec filter{};
+    {
+        std::lock_guard lock(g_profileMutex);
+        texts = H::OptionTexts(g_profiles);
+        filter.selectedIndex = g_option;
+    }
+    std::vector<const char*> options;
+    for (const auto& text : texts) options.push_back(text.c_str());
+    filter.structSize = sizeof(filter);
+    filter.pluginId = "loot-filter";
+    filter.key = "loot-filter_selected_filter";
+    filter.label = "Filter";
+    filter.tooltip = "The filter file in use.";
+    filter.options = options.data();
+    filter.optionCount = static_cast<std::uint32_t>(options.size());
+    filter.onApplied = &OnFilterPicked;
+    filter.onRefresh = &FilterOption;
+    H::RowHandle row = 0;
+    if (g_host->addDropdown(&filter, &row) == H::Result::Success) {
+        g_filterRow = row;
+        ++added;
+    }
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] Settings rows added: %u of %zu.", added, std::size(g_toggles) + 1);
+}
+
+void __cdecl OnHostReady(const D2RL::PluginContext*, const D2RL::PluginCommunication::EventView*, void*) noexcept {
+    try {
+        AddRows();
+    } catch (...) {
+    }
+}
+
+void ConnectSettings() {
+    namespace C = D2RL::PluginCommunication;
+    const D2RL::Config::ConfigChangedListener listener{.structSize = D2RL::Config::ConfigChangedListenerSize,
+                                                       .callback = &OnConfigChanged};
+    const auto add = g_context->api->registerConfigChangedListener;
+    if (!add || add(g_context, &listener, &g_configListener) != D2RL::Config::Result::Success) {
+        Warn("The settings listener was refused: a change needs a restart.");
+    }
+    (void)D2RL::QueryService(g_context, &g_comms);
+    if (!g_comms) {
+        Warn("No settings rows: the plugin communication service is missing.");
+        return;
+    }
+    const C::EventSubscription ready{.structSize = C::EventSubscriptionSize,
+                                     .publisherPluginId = HostId,
+                                     .name = "ready",
+                                     .minimumVersion = 1,
+                                     .callback = &OnHostReady};
+    C::SubscriptionHandle handle{};
+    (void)g_comms->subscribeEvent(g_context, &ready, &handle);
+    AddRows();
 }
 
 [[nodiscard]] Schema::FilterPathInputs ReadPaths() {
@@ -207,7 +400,7 @@ void __cdecl OnLabel(const D2RL::PluginContext*, D2RL::SharedEvents::GroundItemL
     Schema::ItemFacts facts{};
     Schema::EvaluatedDecision decision{};
     Evaluate(info, *table, facts, decision);
-    if (decision.matched && !decision.show && !(g_ctrlShows && CtrlHeld())) {
+    if (decision.matched && !decision.show && !(g_altPickup.on && CtrlHeld())) {
         event->hidden = 1;
         return;
     }
@@ -321,7 +514,6 @@ template <std::size_t N>
     }
     if (!InstallHooks()) return "a label hook was not installed";
     g_paths = ReadPaths();
-    g_settingsWatch.Resync(Schema::ReadFilterFileStamp(g_paths.pluginConfigPath));
     ApplySettings();
     D2RL::SharedEvents::GroundItemLabelListener listener{};
     listener.structSize = D2RL::SharedEvents::GroundItemLabelListenerSize;
@@ -330,6 +522,7 @@ template <std::size_t N>
         g_enabled = false;
         return "the label listener was refused";
     }
+    ConnectSettings();
     g_worker = new std::thread(Work);
     return nullptr;
 }
@@ -380,6 +573,14 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
         delete g_worker;
         g_worker = nullptr;
     }
+    if (g_host) {
+        for (Toggle* t : g_toggles) {
+            if (const auto row = t->row.exchange(0)) g_host->removeRow(row);
+        }
+        if (const auto row = g_filterRow.exchange(0)) g_host->removeRow(row);
+    }
+    if (g_configListener) (void)g_context->api->unregisterConfigChangedListener(g_context, g_configListener);
+    g_configListener = {};
     if (g_listener != D2RL::SharedEvents::ListenerHandle{}) (void)g_events->unregisterGroundItemLabelListener(g_context, g_listener);
     g_listener = {};
 }

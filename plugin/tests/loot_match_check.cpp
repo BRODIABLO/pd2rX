@@ -6,6 +6,8 @@
 
 using namespace RuffLootFilter;
 
+#include "settings_client.h"
+
 static int g_failed = 0;
 static void Check(bool ok, const char* name) {
     if (!ok) {
@@ -37,7 +39,21 @@ static std::string Text(const Schema::EvaluatedDecision& d, const char* native, 
     return std::string(out, BuildLabelText(d, native, quantity, gold, out, sizeof(out)));
 }
 
+static void CheckFilterDropdown() {
+    namespace H = RuffLootFilter::SettingsHost;
+    H::Profiles found(2);
+    found[0] = {.path = "a/one.json", .displayName = "One", .shortPath = "filter/one.json"};
+    found[1] = {.path = "a/two.json", .displayName = "Two", .shortPath = "filter/two.json"};
+    Check(H::OptionTexts(found) == std::vector<std::string>{"None (Off)", "One", "Two"}, "dropdown lists None first");
+    Check(H::OptionOf(found, "a/two.json") == 2, "the active filter is selected");
+    Check(H::OptionOf(found, {}) == 0 && H::OptionOf(found, "a/gone.json") == 0, "no filter selects None");
+    Check(H::SavedName(found, 0) == "none", "None is saved as none");
+    Check(H::SavedName(found, 1) == "filter/one.json", "a pick is saved by its path");
+    Check(H::SavedName(found, 3).empty() && H::SavedName(found, -1).empty(), "an unknown option saves nothing");
+}
+
 int main() {
+    CheckFilterDropdown();
     Check(!Decide({Rule("r01", false)}, "r02").matched, "no rule matches");
     Check(Decide({Rule("r01", true), Rule("r01", false)}, "r01").show, "the first match wins");
 

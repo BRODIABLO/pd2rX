@@ -136,3 +136,11 @@ file = "plugin/tests/loot_exit_check.cpp"
 contains = ['D2RLoader ends the process without calling D2RLoaderUnloadPlugin']
 why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs."
 verify = "plugin/build.ps1 -Tests runs loot_exit_check."
+
+[[change]]
+id = "ruff-loot-filter-settings-rows"
+kind = "file"
+file = "plugin/ruff-loot-filter/settings_client.h"
+contains = ['struct ServiceV1', 'None (Off)']
+why = "The Esc > Loot Filter rows, through aa-settings-host, under the names PD2R's filter used."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
