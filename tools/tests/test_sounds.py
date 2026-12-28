@@ -72,5 +72,32 @@ class RuleTests(unittest.TestCase):
                     S.apply(rule, pd2, d2r, out)
 
 
+class CopyTests(unittest.TestCase):
+    def test_copies_the_registered_flacs_from_a_mod_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            mod, out, register = tmp / "mod", tmp / "files" / "data", tmp / "sounds.toml"
+            for name in ("listed", "unlisted"):
+                (mod / S.HD_SFX).mkdir(parents=True, exist_ok=True)
+                (mod / S.HD_SFX / f"{name}.flac").write_bytes(b"fLaC" + name.encode())
+            register.write_text('[[change]]\nfile = "files/data/hd/global/sfx/listed.flac"\n'
+                                '[[change]]\nfile = "tools/pd2_sounds.py"\n', "utf-8")
+            self.assertEqual(S.copy(register, mod, out), 1)
+            self.assertEqual((out / S.HD_SFX / "listed.flac").read_bytes(), b"fLaClisted")
+            self.assertFalse((out / S.HD_SFX / "unlisted.flac").exists())
+
+    def test_a_missing_or_non_flac_source_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            register = tmp / "sounds.toml"
+            register.write_text('[[change]]\nfile = "files/data/a.flac"\n', "utf-8")
+            with self.assertRaisesRegex(S.SoundError, "no a.flac"):
+                S.copy(register, tmp / "mod", tmp / "out")
+            (tmp / "mod").mkdir()
+            (tmp / "mod" / "a.flac").write_bytes(b"RIFF")
+            with self.assertRaisesRegex(S.SoundError, "not a FLAC"):
+                S.copy(register, tmp / "mod", tmp / "out")
+
+
 if __name__ == "__main__":
     unittest.main()
