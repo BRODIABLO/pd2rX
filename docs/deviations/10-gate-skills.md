@@ -30,6 +30,7 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Howl's fear and Shock Wave's stun have their length in the calc cells D2R reads | `skills.Howl.calc2` `skills.Howl.calc3` `skills.Howl Monster.calc2` `skills.Howl Monster.calc3` `skills.Shock Wave.calc4` `skills.Shock Wave Boss.calc4` `skills.FingermageBossShockWave.calc4` |
 | Megademon Armageddon boss synergy names Eruption, not Fissure | `skills.MegademonArmaBoss.DmgSymPerCalc` `skills.MegademonArmaBoss.EDmgSymPerCalc` |
 | IskatuMagicOrb and SharptoothUnholyOrb deal magic damage | `skills.IskatuMagicOrb.EType` `skills.SharptoothUnholyOrb.EType` |
+| Monster charges take their speed from calc2 | `skills.MonCharge.calc2` `skills.BaalMinionBossCharge.calc2` `skills.LucionCharge.calc2` |
 | Boolean flag cells PD2 writes as 10, 2 and 6 hold 1 | `skills.FingermageBossNova.ItemTgtDo` `skills.RathmaTeethNova.ItemTgtDo` `skills.LeoricSummonNova.ItemTgtDo` |
 | Bone Wall `calc2` reads `par3`, monpreset Act 3 `rathma` reads `place_nothing`, state `black` colorshift reads 74 | `skills.Bone Wall.calc2` |
 | Raise Skeleton warrior shield chance is read from `calc2` | `skills.Raise Skeleton.calc2` |
