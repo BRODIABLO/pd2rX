@@ -1,6 +1,7 @@
 #pragma once
 // Reads an item's facts through PluginSDK and evaluates it, for labels, clicks, map icons, effects and drop sounds.
 
+#include "sell_price.h"
 #include "unit_cache.h"
 
 #include <D2RLPlugin/api.h>
@@ -17,12 +18,14 @@ struct Services {
     const D2RL::ItemService* items;
     const D2RL::StatService* stats;
     const D2RL::UnitService* units;
+    const SellPrice::Reader* prices{};  // null: no sell price can be read
 };
 
 // Which read failed, with its service's result number. No step: nothing failed.
 struct Failure {
     const char* step{};
     std::uint32_t result{};
+    SellPrice::Why price{};  // set: the sell price failed, not the stats
     explicit operator bool() const noexcept { return step != nullptr; }
 };
 
@@ -91,8 +94,9 @@ inline constexpr std::uint32_t LastEnhanced = 18;
     return failed;
 }
 
-// Stats are read only when a rule that could still match asks for them. If that read fails, the rule stops the search, the
-// item keeps showing, and nothing is stored: the next look reads again.
+// Stats and the sell price are read only when a rule that could still match asks for them. If that read fails, the rule
+// stops the search, the item keeps showing, and nothing is stored: the next look reads again. An unidentified item has no
+// known price for as long as it lies there, so its decision is stored, with the price unknown.
 [[nodiscard]] inline Failure Evaluate(const Services& s, Cache::UnitEvaluationCache& cache, const D2RL::Items::ItemInfo& info,
                                       const Schema::FilterRuleTable& table, std::uint64_t now, Schema::ItemFacts& facts,
                                       Schema::EvaluatedDecision& decision) noexcept {
@@ -115,10 +119,23 @@ inline constexpr std::uint32_t LastEnhanced = 18;
     facts.identifiedKnown = true;
     facts.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0U;
     Failure failed{};
-    if (Schema::NextRequiredProperty(table.rules, facts, table.xrayMode) == Schema::NextProperty::Stats) {
-        failed = Read(s, info, table.usesEnhancedStats && !Tables::IsGoldCode(code), facts);
+    while (!failed) {
+        const auto next = Schema::NextRequiredProperty(table.rules, facts, table.xrayMode);
+        if (next == Schema::NextProperty::Stats) {
+            failed = Read(s, info, table.usesEnhancedStats && !Tables::IsGoldCode(code), facts);
+        } else if (next == Schema::NextProperty::SellPrice) {
+            const auto price = s.prices ? SellPrice::Read(*s.prices, info) : SellPrice::Price{};
+            if (price.why != SellPrice::Why::Known) {
+                if (!SellPrice::Lasting(price.why)) failed = {SellPrice::Text(price.why), price.code, price.why};
+                break;
+            }
+            facts.sellPriceKnown = true;
+            facts.sellPrice = price.gold;
+            facts.sellPriceObservedMs = now;
+        } else {
+            break;
+        }
     }
-    // The sell price has no SDK service yet: a rule that asks for it stops the search, and the item keeps showing.
     (void)Schema::ResolveDecision(&table, facts, decision);
     if (!failed) cache.Store(info.runtimeId, code, info.classId, table.generation, now, facts, decision);
     return failed;

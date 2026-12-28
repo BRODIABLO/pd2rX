@@ -67,8 +67,10 @@ bool __cdecl SameBytes(const PluginContext*, uint64_t rva, const void* expected,
 
 bool __cdecl Hook(const PluginContext*, const InlineHookRegistration*) noexcept { return true; }
 
-SharedEvents::Result __cdecl AddLabel(const PluginContext*, const SharedEvents::GroundItemLabelListener*,
+SharedEvents::Result __cdecl AddLabel(const PluginContext*, const SharedEvents::GroundItemLabelListener* listener,
                                       SharedEvents::ListenerHandle* handle) noexcept {
+    // core-ui's ground tags listen at 0 and add to the label: after them our own name would erase the sell tag.
+    if (listener->priority <= 0) return SharedEvents::Result::InvalidArgument;
     *handle = SharedEvents::ListenerHandle{1};
     return SharedEvents::Result::Success;
 }

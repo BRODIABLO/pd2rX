@@ -1,6 +1,6 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
 // LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, hidden models, drop
-// sounds, labels on at join and settings (BRODIABLO/Diablo#1932).
+// sounds, sell prices, labels on at join and settings (BRODIABLO/Diablo#1932).
 
 #include "drop_sounds.h"
 #include "effects/engine.h"
@@ -13,6 +13,7 @@
 #include "map_icons.h"
 #include "pickup.h"
 #include "rule_store.h"
+#include "sell_price.h"
 #include "settings.h"
 #include "settings_client.h"
 
@@ -32,6 +33,9 @@ namespace {
 
 constexpr DWORD PollMs = 250;
 constexpr std::uint64_t QuietMs = 200;
+// Before listeners that add to a label, such as core-ui's ground tags (priority 0): our own name replaces the whole text, and
+// an item we hide needs no tags.
+constexpr std::int32_t LabelPriority = 100;
 constexpr char HostId[] = "aa-settings-host";
 
 // The Esc > Loot Filter toggles, by their key in loot-filter.toml. Read on any thread.
@@ -346,6 +350,47 @@ void ConnectSettings() {
 
 // --- Item facts ---------------------------------------------------------------------------------
 
+SellPrice::Natives g_priceCalls{};
+std::atomic<bool> g_pricesReady{false};
+std::atomic<DWORD> g_uiThread{0};  // 0 until the first client update: no price before that
+D2RL::Threads::CallbackHandle g_priceUpdates{};
+
+void __cdecl OnPriceUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent*, void*) noexcept {
+    g_uiThread = GetCurrentThreadId();
+}
+
+// Without it a sellPrice rule never matches. Everything else works.
+void ConnectPrices() {
+    namespace P = SellPrice;
+    const auto off = [](const char* why, const char* what) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] No sell prices: %s%s.", why, what);
+    };
+    (void)D2RL::QueryService(g_context, &g_threads);
+    if (!g_threads || g_threads->serviceSize < D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd ||
+        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetLocalPlayerFieldEnd) ||
+        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetSessionInfoFieldEnd) ||
+        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
+        return off("a PluginSDK service is missing", "");
+    }
+    sigscan::Resolve(P::Sigs, std::size(P::Sigs), g_context->exeBase, nullptr, 0);
+    for (const sigscan::Entry* e : P::Sigs) {
+        if (e->state != sigscan::State::Ok) return off("signature not found: ", e->name);
+    }
+    g_priceCalls = {.price = reinterpret_cast<decltype(P::Natives::price)>(P::ItemPrice.address),
+                    .questRecord = reinterpret_cast<decltype(P::Natives::questRecord)>(P::QuestRecord.address),
+                    .parentOwner = reinterpret_cast<decltype(P::Natives::parentOwner)>(P::ParentOwner.address)};
+    D2RL::Threads::ClientUpdateCallbackRegistration updates{};
+    updates.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize;
+    updates.callback = &OnPriceUpdate;
+    if (g_threads->registerClientUpdateCallback(g_context, &updates, &g_priceUpdates) != D2RL::Threads::Result::Success) {
+        return off("the update callback was refused", "");
+    }
+    g_pricesReady = true;
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] Sell prices are ready: price 0x%llX, quest record 0x%llX, holder 0x%llX.",
+                   static_cast<unsigned long long>(P::ItemPrice.rva), static_cast<unsigned long long>(P::QuestRecord.rva),
+                   static_cast<unsigned long long>(P::ParentOwner.rva));
+}
+
 [[nodiscard]] bool CtrlHeld() noexcept {
     D2RL::Input::InputState state{};
     state.structSize = D2RL::Input::InputStateSize;
@@ -374,7 +419,23 @@ void ConnectSettings() {
 void Evaluate(const D2RL::Items::ItemInfo& info, const Schema::FilterRuleTable& table, Schema::ItemFacts& facts,
               Schema::EvaluatedDecision& decision) noexcept {
     static std::atomic<bool> told{false};
-    const auto failed = ItemStats::Evaluate({g_context, g_items, g_stats, g_units}, g_cache, info, table, GetTickCount64(), facts, decision);
+    static std::atomic<bool> priced{false};
+    static std::atomic<std::uint32_t> unpriced{0};  // one bit a reason
+    const SellPrice::Reader prices{g_context, g_units, g_priceCalls, GetCurrentThreadId() == g_uiThread};
+    const auto failed = ItemStats::Evaluate({g_context, g_items, g_stats, g_units, g_pricesReady ? &prices : nullptr}, g_cache, info,
+                                            table, GetTickCount64(), facts, decision);
+    if (facts.sellPriceKnown && !priced.exchange(true)) {
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] First sell price: item %u, row %u, %u gold.", info.runtimeId, info.classId,
+                       facts.sellPrice);
+    }
+    if (failed && failed.price != SellPrice::Why::Known) {
+        const std::uint32_t bit = 1U << static_cast<std::uint32_t>(failed.price);
+        if (!(unpriced.fetch_or(bit) & bit)) {
+            D2RL::LogWarnF(g_context, "[RuffLootFilter] First sell price not read for this reason: %s (%d), item %u, row %u. The item keeps showing.",
+                           failed.step, static_cast<int>(failed.result), info.runtimeId, info.classId);
+        }
+        return;
+    }
     if (failed && !told.exchange(true)) {
         D2RL::LogWarnF(g_context, "[RuffLootFilter] First item stats not read: %s (result %u), item %u, row %u. The item keeps showing.",
                        failed.step, failed.result, info.runtimeId, info.classId);
@@ -1117,10 +1178,12 @@ void ConnectSounds() {
         return "a PluginSDK service is missing";
     }
     if (!InstallHooks()) return "a label hook was not installed";
+    ConnectPrices();
     g_paths = ReadPaths();
     ApplySettings();
     D2RL::SharedEvents::GroundItemLabelListener listener{};
     listener.structSize = D2RL::SharedEvents::GroundItemLabelListenerSize;
+    listener.priority = LabelPriority;
     listener.callback = &OnLabel;
     if (g_events->registerGroundItemLabelListener(g_context, &listener, &g_listener) != D2RL::SharedEvents::Result::Success) {
         g_enabled = false;
@@ -1199,6 +1262,9 @@ D2RL_PLUGIN_EXPORT void D2RLoaderUnloadPlugin() noexcept {
     g_soundUpdates = {};
     if (g_effectUpdates) (void)g_threads->unregisterCallback(g_context, g_effectUpdates);
     g_effectUpdates = {};
+    g_pricesReady = false;
+    if (g_priceUpdates) (void)g_threads->unregisterCallback(g_context, g_priceUpdates);
+    g_priceUpdates = {};
     if (g_updates) (void)g_threads->unregisterCallback(g_context, g_updates);
     g_updates = {};
     if (g_mapListener) (void)g_overlay->unregisterListener(g_context, g_mapListener);

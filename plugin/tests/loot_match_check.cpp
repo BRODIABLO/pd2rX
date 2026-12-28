@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@ using namespace RuffLootFilter;
 #include "join_labels.h"
 #include "map_icons.h"
 #include "pickup.h"
+#include "sell_price.h"
 #include "settings_client.h"
 
 static int g_failed = 0;
@@ -394,8 +396,193 @@ static void CheckItemStats() {
     Check(fresh(gold, below) && !failed && g_item.handlesMade == 0, "gold has no enhanced defense to read");
 }
 
+// The game and PluginSDK for one item's sell price. Each field is one thing the price function must be guarded against.
+struct FakeGame {
+    std::uint32_t player[4] = {0, 1, 1, 1};
+    std::uint32_t item[4] = {4, 319, 5, 3};  // type, class, id, mode
+    std::uint32_t difficulty = 2;
+    bool session = true, hasPlayer = true, quests = true, held = false, host = false, itemFound = true, itemNull = false;
+    std::int32_t gold = 5000;
+    int calls = 0;
+    bool rightCall = true;
+};
+static FakeGame g_game;
+constexpr D2RL::UnitHandle FakePlayer = 11;
+
+static void CheckSellPrice() {
+    namespace P = RuffLootFilter::SellPrice;
+    namespace U = D2RL::Units;
+    using P::Unit;
+    static int questRecord;
+    D2RL::UnitService units{};
+    units.serviceSize = sizeof(units);
+    units.serviceVersion = units.AbiVersion;
+    units.toItemHandle = &FakeToItemHandle;
+    units.getSessionInfo = [](const D2RL::PluginContext*, U::SessionInfo* info) noexcept {
+        info->difficulty = g_game.difficulty;
+        return g_game.session ? U::Result::Success : U::Result::Unavailable;
+    };
+    units.getLocalPlayer = [](const D2RL::PluginContext*, D2RL::UnitHandle* player) noexcept {
+        *player = FakePlayer;
+        return g_game.hasPlayer ? U::Result::Success : U::Result::NotFound;
+    };
+    units.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle unit, U::NativeUnitCallback visit, void* user) noexcept {
+        if (unit != FakePlayer && !g_game.itemFound) return U::Result::NotFound;
+        auto* game = g_game.host ? reinterpret_cast<D2RL::Native::Game*>(&g_game) : nullptr;
+        void* const native = unit == FakePlayer ? g_game.player : g_game.itemNull ? nullptr : g_game.item;
+        visit(context, game, static_cast<Unit*>(native), user);
+        return U::Result::Success;
+    };
+    D2RL::StatService stats{};
+    stats.serviceSize = sizeof(stats);
+    stats.serviceVersion = stats.AbiVersion;
+    stats.forEachStat = &FakeForEachStat;
+    D2RL::ItemService items{};
+    items.serviceSize = sizeof(items);
+    items.serviceVersion = items.AbiVersion;
+    items.getItemDetails = &FakeDetails;
+
+    P::Reader reader{nullptr, &units, {}, true};
+    reader.game.questRecord = []() noexcept -> void* { return g_game.quests ? &questRecord : nullptr; };
+    reader.game.parentOwner = [](Unit* item, std::int32_t* out) noexcept {
+        if (reinterpret_cast<std::uint32_t*>(item) != g_game.item || out) g_game.rightCall = false;
+        return g_game.held ? item : nullptr;
+    };
+    reader.game.price = [](Unit* player, Unit* item, std::uint8_t difficulty, void* quests, std::int32_t npc, std::int32_t kind) noexcept {
+        ++g_game.calls;
+        if (reinterpret_cast<std::uint32_t*>(player) != g_game.player || reinterpret_cast<std::uint32_t*>(item) != g_game.item ||
+            difficulty != g_game.difficulty || quests != &questRecord || npc != 0x201 || kind != 1) {
+            g_game.rightCall = false;
+        }
+        return g_game.gold;
+    };
+
+    D2RL::Items::ItemInfo ground{};
+    ground.unit = FakeUnit;
+    ground.runtimeId = 5;
+    ground.classId = 319;
+    ground.code = Tables::PackCode("cap");
+    ground.quality = static_cast<D2RL::Items::Quality>(4);
+    ground.stateFlags = D2RL::Items::ItemStateIdentified;
+
+    // Hides what sells for less than 1000, keeps the rest.
+    Schema::FilterRule cheap{};
+    cheap.usesConditions = true;
+    cheap.show = false;
+    cheap.conditions.sellPrice.enabled = cheap.conditions.sellPrice.hasMax = true;
+    cheap.conditions.sellPrice.max = 999;
+    Schema::FilterRuleTable table{};
+    table.generation = 1;
+    table.usesSellPrice = true;
+    table.rules.push_back(cheap);
+
+    static Cache::UnitEvaluationCache cache;
+    const P::Reader* prices = &reader;
+    ItemStats::Failure failed{};
+    Schema::ItemFacts facts{};
+    Schema::EvaluatedDecision decision{};
+    const auto look = [&](const D2RL::Items::ItemInfo& info) {
+        decision = {};
+        failed = ItemStats::Evaluate({nullptr, &items, &stats, &units, prices}, cache, info, table, 1000, facts, decision);
+        return decision.matched && !decision.show;
+    };
+    const auto fresh = [&](const D2RL::Items::ItemInfo& info) {
+        cache.Clear();
+        return look(info);
+    };
+
+    g_game = {};
+    Check(!fresh(ground) && !failed && facts.sellPriceKnown && facts.sellPrice == 5000, "a good price is not below 1000");
+    Check(g_game.calls == 1 && g_game.rightCall, "the price is asked of Malah, for the local player, once");
+    Check(!look(ground) && g_game.calls == 1, "a price is stored");
+    g_game = {.gold = 999};
+    Check(fresh(ground) && !failed, "a low price matches");
+    reader.uiThread = false;
+    Check(look(ground) && g_game.calls == 1, "another thread may use the stored decision");
+    reader.uiThread = true;
+    g_game = {};
+    g_game.item[3] = 5;
+    Check(!fresh(ground) && g_game.calls == 1, "a falling item has a price");
+
+    // Every guard: no call, the item shows, nothing is stored.
+    const auto guarded = [&](FakeGame bad, P::Why why, const char* name) {
+        g_game = bad;
+        g_game.gold = 1;  // would hide the item
+        const bool shows = !fresh(ground);
+        const bool asked = g_game.calls != 0;
+        Check(shows && !asked && failed && failed.price == why && !facts.sellPriceKnown, name);
+        g_game = {.gold = 1};
+        Check(look(ground) && g_game.calls == 1, name);  // the next look asks again
+    };
+    guarded({.session = false}, P::Why::NoGame, "no game: no price");
+    guarded({.hasPlayer = false}, P::Why::NoGame, "no player: no price");
+    guarded({.difficulty = 3}, P::Why::BadDifficulty, "difficulty 3: no price");
+    guarded({.quests = false}, P::Why::NoQuestRecord, "no quest record: no price");
+    guarded({.itemFound = false}, P::Why::NoUnit, "item gone: no price");
+    guarded({.itemNull = true}, P::Why::NoUnit, "a null item: no price");
+    guarded({.host = true}, P::Why::NoUnit, "the host's units: no price");
+    guarded({.item = {1, 319, 5, 3}}, P::Why::NotOnGround, "a monster: no price");
+    guarded({.item = {4, 319, 5, 0}}, P::Why::NotOnGround, "an item in a bag: no price");
+    guarded({.held = true}, P::Why::Held, "a held item: no price");
+    reader.uiThread = false;
+    g_game = {.gold = 1};
+    Check(!fresh(ground) && failed.price == P::Why::OtherThread && g_game.calls == 0, "another thread: no price");
+    reader.uiThread = true;
+    Check(look(ground) && g_game.calls == 1, "another thread stores nothing");
+
+    for (const std::int32_t odd : {0, -1, (std::numeric_limits<std::int32_t>::max)()}) {
+        g_game = {.gold = odd};
+        Check(!fresh(ground) && failed.price == P::Why::NoPrice && !facts.sellPriceKnown, "an odd result is no price");
+        g_game.gold = 1;
+        Check(look(ground), "an odd result is not stored");
+    }
+
+    // Lasting: nothing to retry, so the decision is stored with the price unknown.
+    auto unidentified = ground;
+    unidentified.stateFlags = 0;
+    g_game = {.gold = 1};
+    Check(!fresh(unidentified) && !failed && !facts.sellPriceKnown && g_game.calls == 0, "an unidentified item shows and is never priced");
+    prices = nullptr;
+    Check(!fresh(ground) && !failed && !facts.sellPriceKnown, "with sell prices off the item shows");
+    prices = &reader;
+
+    // Only when a rule that can still match asks.
+    const auto priceRule = table.rules[0];
+    auto show = Rule("cap", true);
+    g_game = {.gold = 1};
+    table.rules = {show, priceRule};
+    Check(!fresh(ground) && g_game.calls == 0, "no price when an earlier rule decides");
+    table.rules = {priceRule};
+    table.rules[0].conditions.qualities = {7};
+    Check(!fresh(ground) && !failed && g_game.calls == 0, "no price for a rule that cannot match");
+    // Two properties, one after the other.
+    Schema::StatCondition stat{};
+    stat.kind = Schema::StatKind::Standard;
+    stat.statId = 31;
+    stat.value.enabled = stat.value.hasMin = true;
+    stat.value.min = 10;
+    table.usesStats = true;
+    table.rules = {priceRule};
+    table.rules[0].conditions.stats = {stat};
+    g_item = {.totals = {{31, 0, 5, 0}}};
+    Check(!fresh(ground) && !failed && g_game.calls == 0, "no price when the stats already fail");
+    g_item = {.totals = {{31, 0, 12, 0}}};
+    Check(fresh(ground) && !failed && g_game.calls == 1, "a rule can ask for stats and price");
+    auto stats2 = priceRule;
+    stats2.conditions.sellPrice = {};
+    stats2.conditions.stats = {stat};
+    table.rules = {priceRule, stats2};
+    g_game = {};
+    Check(fresh(ground) && !failed && g_game.calls == 1, "stats are read after the price");
+    // A price that is not known stops the search: a later rule may not hide the item.
+    table.rules = {priceRule, Rule("cap", false)};
+    g_game = {.quests = false};
+    Check(!fresh(ground), "no later rule hides an item whose price is unknown");
+}
+
 int main() {
     CheckItemStats();
+    CheckSellPrice();
     CheckPickup();
     CheckMapIcons();
     CheckMapScan();

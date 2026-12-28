@@ -34,6 +34,14 @@ why = "Item stats for the filter's rules, enhanced defense and damage included, 
 verify = "plugin/build.ps1 -Tests runs loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-sell-price"
+kind = "file"
+file = "plugin/ruff-loot-filter/sell_price.h"
+contains = ['sigscan::Entry ParentOwner {', 'Why::NoQuestRecord']
+why = "What Malah pays for an identified ground item, for sellPrice rules. The game's price function stops the game on bad input, so every check comes before the call."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
 id = "ruff-loot-filter-labels"
 kind = "file"
 file = "plugin/ruff-loot-filter/labels.h"
