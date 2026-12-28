@@ -1,0 +1,1 @@
+- New hero hurt and death voices, weapon hit and swing sounds, from BKVince Enhanced Effects.
