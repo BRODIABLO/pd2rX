@@ -3,17 +3,91 @@
 
 #include "rules/filter_schema.h"
 
+#include <D2RLPlugin/api.h>
 #include <D2RLPlugin/overlay.h>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <vector>
 
 namespace RuffLootFilter::MapIcons {
 
 // An item unit's mode: lying on the ground, or still falling to it.
 [[nodiscard]] constexpr bool OnGround(std::uint32_t mode) noexcept { return mode == 3U || mode == 5U; }
+
+struct Icon {
+    D2RL::Overlay::WorldPosition at;
+    Schema::EvaluatedDecision style;
+};
+
+// What one look for items found, so that a log line can say where they went missing.
+struct ScanReport {
+    D2RL::Units::Result result{};
+    std::uint32_t listed{};    // the player's own items too
+    std::uint32_t onGround{};
+    std::uint32_t unread{};    // on the ground, but the SDK gave no facts
+    const char* step{};        // the read that failed last, with its result
+    std::uint32_t code{};
+};
+
+// Fills `icons` with the ground items that `evaluate` gives an icon.
+template <typename Evaluate>
+[[nodiscard]] ScanReport Scan(const D2RL::PluginContext* context, const D2RL::UnitService& units, const D2RL::ItemService& items,
+                              const D2RL::Units::UnitQuery& query, std::vector<Icon>& icons, const Evaluate& evaluate) noexcept {
+    struct Job {
+        const D2RL::UnitService& units;
+        const D2RL::ItemService& items;
+        std::vector<Icon>& icons;
+        const Evaluate& evaluate;
+        ScanReport report;
+    } job{units, items, icons, evaluate, {}};
+    icons.clear();
+    const auto visit = [](const D2RL::PluginContext* from, const D2RL::Units::UnitInfo* unit, void* user) noexcept {
+        constexpr auto Next = D2RL::Units::Visit::Continue;
+        auto& to = *static_cast<Job*>(user);
+        ++to.report.listed;
+        if (!OnGround(unit->mode)) return Next;
+        ++to.report.onGround;
+        const auto unread = [&](const char* step, auto result) {
+            ++to.report.unread;
+            to.report.step = step;
+            to.report.code = static_cast<std::uint32_t>(result);
+            return Next;
+        };
+        D2RL::UnitHandle handle{};
+        const auto found = to.units.handleFromIdentity(from, &unit->identity, &handle);
+        if (found != D2RL::Units::Result::Success) return unread("handleFromIdentity", found);
+        D2RL::Items::ItemInfo info{};
+        info.structSize = D2RL::Items::ItemInfoSize;
+        const auto read = to.items.getItemInfoForUnit(from, handle, &info);
+        if (read != D2RL::Items::Result::Success) return unread("getItemInfoForUnit", read);
+        Schema::EvaluatedDecision decision{};
+        to.evaluate(info, decision);
+        if (!decision.matched || !decision.hasMinimapIcon) return Next;  // a hidden item has none
+        try {
+            to.icons.push_back({{static_cast<float>(unit->x), static_cast<float>(unit->y)}, decision});
+        } catch (...) {
+            return D2RL::Units::Visit::Stop;
+        }
+        return Next;
+    };
+    job.report.result = units.forEachUnit(context, &query, visit, &job, nullptr);
+    if (job.report.result != D2RL::Units::Result::Success) icons.clear();
+    return job.report;
+}
+
+// True the first time for each result number. One thread only.
+struct Once {
+    std::uint32_t seen{};
+    [[nodiscard]] bool First(std::uint32_t code) noexcept {
+        const std::uint32_t bit = 1U << (code < 31U ? code : 31U);
+        const bool first = !(seen & bit);
+        seen |= bit;
+        return first;
+    }
+};
 
 struct Outline {
     std::array<D2RL::Overlay::Point, 16> points{};
@@ -59,9 +133,12 @@ struct Outline {
     return Ring(x, y, r, 10, Up, r * 0.45f);
 }
 
-inline void Draw(const D2RL::PluginContext* context, const D2RL::OverlayService& overlay, D2RL::Overlay::CanvasHandle canvas,
-                 float x, float y, const Schema::EvaluatedDecision& style) noexcept {
+// The first refusal, if any.
+inline D2RL::Overlay::Result Draw(const D2RL::PluginContext* context, const D2RL::OverlayService& overlay,
+                                  D2RL::Overlay::CanvasHandle canvas, float x, float y,
+                                  const Schema::EvaluatedDecision& style) noexcept {
     namespace O = D2RL::Overlay;
+    auto result = O::Result::Success;
     const auto color = [](const std::array<float, 4>& c) { return O::Color{c[0], c[1], c[2], c[3]}; };
     const float r = std::clamp(style.minimapSizePx, Schema::MinMinimapSizePx, Schema::MaxMinimapSizePx) * 0.5f;
     const O::Color fill = color(style.minimapFillColor);
@@ -80,13 +157,15 @@ inline void Draw(const D2RL::PluginContext* context, const D2RL::OverlayService&
             indices[i * 3 + 1] = static_cast<std::uint16_t>(i + 1);
             indices[i * 3 + 2] = static_cast<std::uint16_t>((i + 1) % area.count + 1);
         }
-        (void)overlay.drawTriangles(context, canvas, O::InvalidImageHandle, vertices.data(), area.count + 1, indices.data(),
-                                    area.count * 3);
+        result = overlay.drawTriangles(context, canvas, O::InvalidImageHandle, vertices.data(), area.count + 1, indices.data(),
+                                       area.count * 3);
     }
     if (border.alpha > 0.001f) {
-        (void)overlay.drawPolyline(context, canvas, outline.points.data(), outline.count, &border,
-                                   std::clamp(r * 0.12f, 2.0f, 4.0f), true);
+        const auto line = overlay.drawPolyline(context, canvas, outline.points.data(), outline.count, &border,
+                                               std::clamp(r * 0.12f, 2.0f, 4.0f), true);
+        if (result == O::Result::Success) result = line;
     }
+    return result;
 }
 
 } // namespace RuffLootFilter::MapIcons

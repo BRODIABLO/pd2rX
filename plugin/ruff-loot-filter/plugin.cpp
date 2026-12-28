@@ -117,8 +117,8 @@ void LoadRules(bool edited) {
     std::string error;
     if (g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), Warn, error)) {
         const auto table = g_rules.Current();
-        D2RL::LogInfoF(g_context, "[RuffLootFilter] %s %s: %zu rules (%zu hide)", edited ? "Reloaded" : "Loaded",
-                       g_active.filename().string().c_str(), table->rules.size(), table->hiddenRules);
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] %s %s: %zu rules (%zu hide, %zu with a map icon)", edited ? "Reloaded" : "Loaded",
+                       g_active.filename().string().c_str(), table->rules.size(), table->hiddenRules, table->minimapIconRules);
         return;
     }
     D2RL::LogWarnF(g_context, "[RuffLootFilter] %s not loaded: %s The last good rules stay active.",
@@ -432,33 +432,24 @@ void __cdecl OnClick(const D2RL::PluginContext*, D2RL::Input::WorldActionEvent* 
 
 // --- Map icons ----------------------------------------------------------------------------------
 
-struct MapIcon {
-    D2RL::Overlay::WorldPosition at;
-    Schema::EvaluatedDecision style;
-};
-std::vector<MapIcon> g_icons;  // UI thread only
+std::vector<MapIcons::Icon> g_icons;  // UI thread only
 std::uint64_t g_iconsMs = 0;
 
-D2RL::Units::Visit __cdecl FindIcon(const D2RL::PluginContext*, const D2RL::Units::UnitInfo* unit, void* user) noexcept {
-    constexpr auto Next = D2RL::Units::Visit::Continue;
-    if (!MapIcons::OnGround(unit->mode)) return Next;
-    D2RL::UnitHandle handle{};
-    D2RL::Items::ItemInfo info{};
-    info.structSize = D2RL::Items::ItemInfoSize;
-    if (g_units->handleFromIdentity(g_context, &unit->identity, &handle) != D2RL::Units::Result::Success ||
-        g_items->getItemInfoForUnit(g_context, handle, &info) != D2RL::Items::Result::Success) {
-        return Next;
-    }
-    Schema::ItemFacts facts{};
-    Schema::EvaluatedDecision decision{};
-    Evaluate(info, *static_cast<const Schema::FilterRuleTable*>(user), facts, decision);
-    if (!decision.matched || !decision.hasMinimapIcon) return Next;  // a hidden item has none
-    try {
-        g_icons.push_back({{static_cast<float>(unit->x), static_cast<float>(unit->y)}, decision});
-    } catch (...) {
-        return D2RL::Units::Visit::Stop;
-    }
-    return Next;
+// Each way to draw nothing is logged once per result.
+void NoIcons(MapIcons::Once& once, const char* step, std::uint32_t result, bool normal = false) {
+    if (!once.First(result)) return;
+    (normal ? D2RL::LogInfoF : D2RL::LogWarnF)(g_context, "[RuffLootFilter] No map icons: %s, result %u.", step, result);
+}
+
+// Once each: the first look that lists no item at all, and the first with an item on the ground.
+void TellScan(const MapIcons::ScanReport& scan) {
+    static MapIcons::Once failed, unread, looks;
+    if (scan.result != D2RL::Units::Result::Success) return NoIcons(failed, "forEachUnit", static_cast<std::uint32_t>(scan.result));
+    if (scan.step) NoIcons(unread, scan.step, scan.code);
+    if (scan.listed && !scan.onGround) return;
+    if (!looks.First(scan.listed ? 1U : 0U)) return;
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] Map open: %u items listed, %u on the ground, %u not read, %zu with an icon.", scan.listed,
+                   scan.onGround, scan.unread, g_icons.size());
 }
 
 // UI thread, every frame. The items are looked up ten times a second, as PyreFly's plugin does; their places on the map
@@ -471,26 +462,49 @@ D2RL::Overlay::FrameResult __cdecl OnMapFrame(const D2RL::PluginContext*, const 
     if (!table || table->minimapIconRules == 0) return O::FrameResult::Nothing;
     O::AutomapInfo map{};
     map.structSize = O::AutomapInfoSize;
-    if (g_overlay->getAutomapInfo(g_context, &map) != O::Result::Success || !map.shown) return O::FrameResult::Nothing;
+    static MapIcons::Once noMap, noClip, noPlace, noDrawing, outside;
+    if (const auto got = g_overlay->getAutomapInfo(g_context, &map); got != O::Result::Success) {
+        NoIcons(noMap, "getAutomapInfo", static_cast<std::uint32_t>(got), got == O::Result::NotReady);  // normal while loading
+        return O::FrameResult::Nothing;
+    }
+    if (!map.shown) return O::FrameResult::Nothing;
     const auto now = GetTickCount64();
     if (now - g_iconsMs >= ScanMs) {
         g_iconsMs = now;
-        g_icons.clear();
-        const auto query = AllItems();
-        if (g_units->forEachUnit(g_context, &query, &FindIcon,
-                                 const_cast<Schema::FilterRuleTable*>(table.get()), nullptr) != D2RL::Units::Result::Success) g_icons.clear();
+        TellScan(MapIcons::Scan(g_context, *g_units, *g_items, AllItems(), g_icons,
+                                [&](const D2RL::Items::ItemInfo& info, Schema::EvaluatedDecision& decision) {
+                                    Schema::ItemFacts facts{};
+                                    Evaluate(info, *table, facts, decision);
+                                }));
     }
+    if (g_icons.empty()) return O::FrameResult::Nothing;
     const O::ClipRequest clip{.structSize = O::ClipRequestSize, .flags = 0, .canvas = frame->canvas, .rect = map.rectangle};
-    if (g_icons.empty() || g_overlay->pushClip(g_context, &clip) != O::Result::Success) return O::FrameResult::Nothing;
+    if (const auto pushed = g_overlay->pushClip(g_context, &clip); pushed != O::Result::Success) {
+        NoIcons(noClip, "pushClip", static_cast<std::uint32_t>(pushed));
+        return O::FrameResult::Nothing;
+    }
     unsigned drawn = 0;
+    unsigned hidden = 0;
     for (const auto& icon : g_icons) {
         O::Point at{};
         bool visible = false;
-        if (g_overlay->worldToAutomap(g_context, &icon.at, &at, &visible) != O::Result::Success || !visible) continue;
-        MapIcons::Draw(g_context, *g_overlay, frame->canvas, at.x, at.y, icon.style);
-        ++drawn;
+        if (const auto placed = g_overlay->worldToAutomap(g_context, &icon.at, &at, &visible); placed != O::Result::Success) {
+            NoIcons(noPlace, "worldToAutomap", static_cast<std::uint32_t>(placed));
+        } else if (!visible) {
+            ++hidden;
+        } else if (const auto done = MapIcons::Draw(g_context, *g_overlay, frame->canvas, at.x, at.y, icon.style);
+                   done != O::Result::Success) {
+            NoIcons(noDrawing, "drawing", static_cast<std::uint32_t>(done));
+        } else {
+            ++drawn;
+        }
     }
     (void)g_overlay->popClip(g_context, frame->canvas);
+    if (hidden == g_icons.size() && outside.First(0)) {
+        const auto& first = g_icons.front().at;
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] Map open: all %u icons are outside it (first at %.0f, %.0f; map %.0f, %.0f to %.0f, %.0f).",
+                       hidden, first.x, first.y, map.rectangle.left, map.rectangle.top, map.rectangle.right, map.rectangle.bottom);
+    }
     static bool logged = false;
     if (drawn && !logged) {
         logged = true;

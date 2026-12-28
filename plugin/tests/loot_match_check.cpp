@@ -8,6 +8,7 @@
 
 using namespace RuffLootFilter;
 
+#include "ground_items.h"
 #include "item_stats.h"
 #include "join_labels.h"
 #include "map_icons.h"
@@ -110,6 +111,70 @@ static void CheckMapIcons() {
     Check(g_outlinePoints == 10, "the border is drawn");
     icon.continueEvaluation = true;
     Check(!Decide({icon, Rule("r01", false)}, "r01").hasMinimapIcon, "a hidden item has no map icon");
+}
+
+// A fake unit list that filters as the PluginSDK documents UnitQuery.
+static void CheckMapScan() {
+    namespace M = RuffLootFilter::MapIcons;
+    namespace U = D2RL::Units;
+    static bool unreadable, refused;
+    unreadable = refused = false;
+    D2RL::UnitService units{};
+    units.forEachUnit = [](const D2RL::PluginContext* context, const U::UnitQuery* query, U::UnitCallback visit, void* user,
+                           std::uint32_t*) noexcept {
+        if (refused) return U::Result::WrongThread;
+        // A Cap on the ground, a Hand Axe on the ground, a falling Cap, and a Cap in the bag.
+        constexpr std::uint32_t list[][2] = {{319, 3}, {0, 3}, {319, 5}, {319, 0}};
+        std::uint32_t id = 0;
+        for (const auto& [classId, mode] : list) {
+            U::UnitInfo unit{};
+            unit.identity = U::Identity(D2RL::Lifecycle::UnitType::Item, ++id);
+            unit.identity.classId = classId;
+            unit.mode = mode;
+            unit.x = 5000 + id;
+            unit.y = 6000 + id;
+            const bool wanted = query->classId == D2RL::Lifecycle::InvalidUnitId || query->classId == classId;
+            if ((query->kindMask & U::KindItem) && wanted && visit(context, &unit, user) == U::Visit::Stop) break;
+        }
+        return U::Result::Success;
+    };
+    units.handleFromIdentity = [](const D2RL::PluginContext*, const D2RL::Lifecycle::UnitIdentity* unit, D2RL::UnitHandle* handle) noexcept {
+        *handle = unit->classId + 1;
+        return U::Result::Success;
+    };
+    D2RL::ItemService items{};
+    items.getItemInfoForUnit = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Items::ItemInfo* info) noexcept {
+        if (unreadable) return D2RL::Items::Result::WrongThread;
+        info->classId = static_cast<std::uint32_t>(unit - 1);
+        return D2RL::Items::Result::Success;
+    };
+    std::vector<M::Icon> icons;
+    const auto scan = [&] {
+        return M::Scan(nullptr, units, items, AllItems(), icons, [](const D2RL::Items::ItemInfo& info, Schema::EvaluatedDecision& d) {
+            d.matched = true;
+            d.hasMinimapIcon = info.classId == 319;
+        });
+    };
+    const auto all = scan();
+    Check(all.listed == 4 && all.onGround == 3 && all.unread == 0, "a map scan lists items of every class");
+    Check(icons.size() == 2 && icons[0].at.x == 5001.0f && icons[0].at.y == 6001.0f, "both caps on the ground get an icon, at their place");
+    unreadable = true;
+    const auto none = scan();
+    Check(icons.empty() && none.unread == 3 && none.step && none.code == static_cast<std::uint32_t>(D2RL::Items::Result::WrongThread),
+          "an item that cannot be read is counted");
+    unreadable = false;
+    (void)scan();
+    refused = true;
+    Check(scan().result == U::Result::WrongThread && icons.empty(), "a refused scan leaves no old icon");
+    M::Once once;
+    Check(once.First(9) && !once.First(9) && once.First(12), "each result is told once");
+    D2RL::OverlayService overlay{};
+    overlay.drawTriangles = [](const D2RL::PluginContext*, D2RL::Overlay::CanvasHandle, D2RL::Overlay::ImageHandle, const D2RL::Overlay::Vertex*,
+                               std::uint32_t, const std::uint16_t*, std::uint32_t) noexcept { return D2RL::Overlay::Result::StaleCanvas; };
+    Schema::EvaluatedDecision style{};
+    style.minimapFillColor = {1, 0, 0, 1};
+    style.minimapBorderColor = {};
+    Check(M::Draw(nullptr, overlay, {}, 50, 50, style) == D2RL::Overlay::Result::StaleCanvas, "a refused drawing is not counted as drawn");
 }
 
 static void CheckJoinLabels() {
@@ -333,6 +398,7 @@ int main() {
     CheckItemStats();
     CheckPickup();
     CheckMapIcons();
+    CheckMapScan();
     CheckJoinLabels();
     CheckFilterDropdown();
     Check(!Decide({Rule("r01", false)}, "r02").matched, "no rule matches");
