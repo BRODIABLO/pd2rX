@@ -16,6 +16,7 @@
 #include <optional>
 #include <string_view>
 #include <unordered_map>
+#include <vector>
 
 namespace RuffLootFilter::Effects {
 
@@ -64,8 +65,13 @@ inline sigscan::Entry RegistryTeardown {"RegistryTeardown", "effects", sigscan::
 inline sigscan::Entry PlaceModel {"PlaceModel", "effects", sigscan::Kind::Code, 0, 0,
                                   "48 89 5c 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8d ac 24 20 ff ff ff 48 81 ec e0 01 00 00 48 "
                                   "8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 30"};
+// 0x67fa30, (pool of effects, registry): the game empties its world and deletes every effect that is left. It stops itself on one
+// in mode 0, which it calls "Hard Kill". It has waited for its jobs and checked thread and registry just before.
+inline sigscan::Entry WorldCleanup {"WorldCleanup", "effects", sigscan::Kind::Code, 0, 0,
+                                    "40 55 56 41 55 48 8d 6c 24 b9 48 81 ec a0 00 00 00 48 8b f2 48 8b 11 48 8d 4a 20 4c 8d 42 38"};
 inline sigscan::Entry* const Sigs[] = {&SpawnEffect, &EndEffect, &SetEffectValue, &Renderer, &RendererPointer, &Allocator,
-                                       &AttachEntity, &FrameClose, &FrameCall, &FrameReturn, &RegistryReset, &RegistryTeardown};
+                                       &AttachEntity, &FrameClose, &FrameCall, &FrameReturn, &RegistryReset, &RegistryTeardown,
+                                       &WorldCleanup};
 inline sigscan::Entry* const PlaceSigs[] = {&PlaceModel};  // on its own: hidden models need nothing else
 
 inline constexpr std::array<std::uint8_t, 18> FrameCloseBytes{{0x40, 0x53, 0x55, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x20,
@@ -74,6 +80,8 @@ inline constexpr std::array<std::uint8_t, 18> RegistryResetBytes{{0x48, 0x89, 0x
                                                                   0x18, 0x57, 0x48, 0x81, 0xEC, 0xB0, 0x00, 0x00, 0x00}};
 inline constexpr std::array<std::uint8_t, 20> RegistryTeardownBytes{{0x48, 0x89, 0x5C, 0x24, 0x08, 0x48, 0x89, 0x6C, 0x24, 0x10,
                                                                      0x48, 0x89, 0x74, 0x24, 0x18, 0x57, 0x48, 0x83, 0xEC, 0x20}};
+inline constexpr std::array<std::uint8_t, 17> WorldCleanupBytes{{0x40, 0x55, 0x56, 0x41, 0x55, 0x48, 0x8D, 0x6C, 0x24,
+                                                                 0xB9, 0x48, 0x81, 0xEC, 0xA0, 0x00, 0x00, 0x00}};
 inline constexpr std::array<std::uint8_t, 24> PlaceModelBytes{{0x48, 0x89, 0x5C, 0x24, 0x08, 0x55, 0x56, 0x57,
                                                                0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57,
                                                                0x48, 0x8D, 0xAC, 0x24, 0x20, 0xFF, 0xFF, 0xFF}};
@@ -141,14 +149,25 @@ struct Placed {
     Handle model{None};     // the model's own entity
     std::uint64_t frame{};
     bool unclear{};         // two entities in one frame
+    std::uint32_t times{};  // how often it was placed
+    bool listed{};          // a scan has named it
+    std::uint32_t missed{}; // the scans since it was first placed that did not name it
 };
 
 class Placements {
 public:
+    static constexpr std::uint32_t Patience = 20;  // scans, two seconds
+
     void Note(std::uint32_t unitId, Placed now) {
         std::lock_guard lock(mutex_);
         Placed& at = placed_[unitId];
         if (at.item && at.frame == now.frame && (at.unclear || at.item != now.item || at.parent != now.parent)) now.unclear = true;
+        now.times = 1;
+        if (at.item == now.item) {
+            now.times += at.times;
+            now.listed = at.listed;
+            now.missed = at.missed;
+        }
         at = now;
     }
     // Nothing when the item was never placed, or not clearly.
@@ -158,13 +177,24 @@ public:
         if (at == placed_.end() || at->second.unclear) return std::nullopt;
         return at->second;
     }
-    void Keep(const std::vector<Seen>& seen) {
+    // The game can place an item before a scan names it, so an unnamed item stays a while; one that leaves the list goes.
+    // Returns an item that this list names for the first time, if there is one.
+    std::optional<Placed> Keep(const std::vector<Seen>& seen) {
+        std::optional<Placed> late;
         std::lock_guard lock(mutex_);
         std::unordered_map<std::uint32_t, Placed> kept;
         for (const Seen& s : seen) {
-            if (const auto at = placed_.find(s.unitId); at != placed_.end()) kept.insert(*at);
+            const auto at = placed_.find(s.unitId);
+            if (at == placed_.end()) continue;
+            if (!at->second.listed) late = at->second;
+            at->second.listed = true;
+            kept.insert(*at);
+        }
+        for (auto& [id, item] : placed_) {
+            if (!item.listed && ++item.missed < Patience) kept.emplace(id, item);
         }
         placed_.swap(kept);
+        return late;
     }
     void Clear() noexcept {
         std::lock_guard lock(mutex_);
@@ -234,15 +264,44 @@ public:
         if (!Alive(handle) || !FindEffect(handle, path, mode).effect) return;
         const auto on = ParentOf(handle);
         if (!on || (*on != parent && *on != None)) return;
+        Delete(handle);
+    }
+
+    // Ends every effect in mode 0 that is still there, on whatever it hangs: the game stops itself on one when it empties its
+    // world. Returns how many.
+    unsigned EndAll() noexcept {
+        unsigned ended = 0;
+        for (const Made& m : made_) {
+            if (!Alive(m.handle) || !FindEffect(m.handle, PathOf(m.part), Mode::Kept).effect) continue;
+            Delete(m.handle);
+            ++ended;
+        }
+        made_.clear();
+        return ended;
+    }
+
+    // The registry was emptied: its numbers start again, so no old handle may be used.
+    void Forget() noexcept { made_.clear(); }
+
+private:
+    struct Made {
+        Handle handle{None};
+        Part part{};
+    };
+
+    void Delete(Handle handle) const noexcept {
         alignas(16) std::uint8_t object[0x20]{};
         std::memcpy(object + 0x18, &handle, sizeof(handle));
         object[0x1C] = 1;  // delete it; 0 would only stop new particles
         game_.end(object);
     }
 
+public:
     // A beam or glow, or None. A new effect that is not as expected ends all further starts.
-    [[nodiscard]] Handle Start(Handle parent, Part part, const Params& params) noexcept {
+    [[nodiscard]] Handle Start(Handle parent, Part part, const Params& params) {
         if (broken_) return None;
+        std::erase_if(made_, [&](const Made& m) { return !Alive(m.handle); });
+        made_.reserve(made_.size() + 1);  // before the effect is there: it must not be lost
         const char* path = PathOf(part);
         const Handle handle = Spawn(parent, path, 0);
         if (handle == None) return None;
@@ -252,6 +311,7 @@ public:
         // Mode 0: the effect goes away with its item. In mode 1 the game would leave it on the ground.
         if (made.effect && Peek(made.effect + 0x28, busy) && busy == 0) {
             *reinterpret_cast<std::uint32_t*>(made.at + 0x20) = 0;
+            made_.push_back({handle, part});
             if (Ours(handle, parent, path, Mode::Kept) && FindEffect(handle, path, Mode::Kept).effect == made.effect) {
                 if (Set(handle, parent, part, params, nullptr)) return handle;
                 End(handle, parent, path);
@@ -360,6 +420,16 @@ private:
     Natives game_;
     std::uintptr_t registry_{};
     bool broken_{};
+    std::vector<Made> made_;  // every effect in mode 0, until it is dead
 };
+
+// The game is about to empty its world. Returns how many effects were ended, or nothing when the registry was not ours to use.
+[[nodiscard]] inline std::optional<unsigned> LeaveWorld(Engine& engine, Planner& planner, std::uintptr_t registry) noexcept {
+    std::optional<unsigned> ended;
+    if (engine.Open(registry)) ended = engine.EndAll();
+    engine.Forget();
+    planner.Clear();
+    return ended;
+}
 
 } // namespace RuffLootFilter::Effects

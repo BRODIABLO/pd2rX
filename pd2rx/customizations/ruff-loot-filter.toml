@@ -210,6 +210,14 @@ why = "The Esc > Loot Filter rows, through aa-settings-host, under the names PD2
 verify = "plugin/build.ps1 -Tests runs loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-ground-items"
+kind = "file"
+file = "plugin/ruff-loot-filter/ground_items.h"
+contains = ['.classId = D2RL::Units::InvalidUnitId']
+why = "The item scan of beams, glows, hidden models and map icons asks for every item class. Class 0 would mean Hand Axes only."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
 id = "ruff-loot-filter-pickup"
 kind = "file"
 file = "plugin/ruff-loot-filter/pickup.h"

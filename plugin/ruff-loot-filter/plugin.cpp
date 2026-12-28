@@ -5,6 +5,7 @@
 #include "drop_sounds.h"
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
+#include "ground_items.h"
 #include "item_stats.h"
 #include "join_labels.h"
 #include "label_text.h"
@@ -475,9 +476,7 @@ D2RL::Overlay::FrameResult __cdecl OnMapFrame(const D2RL::PluginContext*, const 
     if (now - g_iconsMs >= ScanMs) {
         g_iconsMs = now;
         g_icons.clear();
-        D2RL::Units::UnitQuery query{};
-        query.structSize = D2RL::Units::UnitQuerySize;
-        query.kindMask = D2RL::Units::KindItem;
+        const auto query = AllItems();
         if (g_units->forEachUnit(g_context, &query, &FindIcon,
                                  const_cast<Schema::FilterRuleTable*>(table.get()), nullptr) != D2RL::Units::Result::Success) g_icons.clear();
     }
@@ -678,11 +677,13 @@ Effects::Natives g_natives;
 
 using FrameCloseFn = void(__fastcall*)(std::uintptr_t, std::uint8_t) noexcept;
 using RegistryFn = std::uintptr_t(__fastcall*)(std::uintptr_t) noexcept;
+using WorldCleanupFn = std::uintptr_t(__fastcall*)(void*, std::uintptr_t) noexcept;
 using PlaceModelFn = void(__fastcall*)(void*, void*, std::uint32_t, void**, void*, std::uint32_t, void*, void*, void*, void*, void*,
                                        std::uint8_t*) noexcept;
 FrameCloseFn g_frameClose = nullptr;
 RegistryFn g_registryReset = nullptr;
 RegistryFn g_registryTeardown = nullptr;
+WorldCleanupFn g_worldCleanup = nullptr;
 PlaceModelFn g_placeModel = nullptr;
 
 void Publish(std::shared_ptr<const Scan> scan) noexcept {
@@ -749,9 +750,7 @@ void __cdecl OnEffectScan(const D2RL::PluginContext*, const D2RL::Threads::Clien
         std::vector<HiddenModels::Item> hidden;
         if (inGame && table) {
             ScanJob job{table.get(), scan.get(), &hidden};
-            D2RL::Units::UnitQuery query{};
-            query.structSize = D2RL::Units::UnitQuerySize;
-            query.kindMask = D2RL::Units::KindItem;
+            const auto query = AllItems();
             if (g_units->forEachUnit(g_context, &query, &SeeItem, &job, nullptr) != D2RL::Units::Result::Success) return;
         }
         Publish(std::move(scan));
@@ -760,11 +759,21 @@ void __cdecl OnEffectScan(const D2RL::PluginContext*, const D2RL::Threads::Clien
     }
 }
 
-// Inside the frame hook, before the registry closes: the only place where effects are made, changed and ended.
+// Only for the thread that owns the registry. Made on first use, after Bind.
+struct EffectRun {
+    Effects::Planner planner;
+    Effects::Engine engine{g_natives};
+};
+EffectRun& Run() {
+    static EffectRun run;
+    return run;
+}
+
+// Inside the frame hook, before the registry closes: the only place where effects are made and changed. They end here, or in
+// the world cleanup.
 void RunEffects(std::uintptr_t registry) {
     using namespace Effects;
-    static Planner planner;
-    static Engine engine(g_natives);
+    auto& [planner, engine] = Run();
     static std::uint32_t resets = 0;
     static std::shared_ptr<const Scan> scan;
     static std::vector<Seen> seen;
@@ -774,6 +783,7 @@ void RunEffects(std::uintptr_t registry) {
     if (const auto n = g_registryResets.load(); n != resets) {
         resets = n;
         planner.ForgetHandles();
+        engine.Forget();
     }
     std::shared_ptr<const Scan> latest;
     {
@@ -784,7 +794,12 @@ void RunEffects(std::uintptr_t registry) {
     if (latest != scan) {
         scan = latest;
         seen = scan->items;
-        g_placed.Keep(seen);
+        const auto late = g_placed.Keep(seen);
+        if (static bool told = false; late && !told) {
+            told = true;
+            D2RL::LogInfoF(g_context, "[RuffLootFilter] First item placed before a scan listed it: entity 0x%X, placed %u times by then.",
+                           late->parent, late->times);
+        }
     }
     for (Seen& s : seen) {
         const auto at = g_placed.Find(s.unitId);
@@ -798,10 +813,14 @@ void RunEffects(std::uintptr_t registry) {
         }
     }
     const auto now = GetTickCount64();
+    unsigned ended = 0;
     for (const Step& step : planner.Update(seen, scan->inGame ? scan->ms : now, scan->on, now)) {
         if (g_registryResets != resets) break;  // the handles are gone; the next frame forgets them
         switch (step.what) {
-        case Do::End: engine.End(step.handle, step.parent, Engine::PathOf(step.part)); break;
+        case Do::End:
+            engine.End(step.handle, step.parent, Engine::PathOf(step.part));
+            ++ended;
+            break;
         case Do::Start: {
             const Handle handle = engine.Start(step.parent, step.part, step.params);
             planner.Started(step.unitId, step.part, handle, now);
@@ -820,6 +839,7 @@ void RunEffects(std::uintptr_t registry) {
         case Do::Flash: (void)engine.Flash(step.parent, step.params.fade); break;
         }
     }
+    if (!scan->inGame && ended) D2RL::LogInfoF(g_context, "[RuffLootFilter] Left the game: %u effects ended by the client update.", ended);
     if (engine.Broken() && !broken) {
         broken = true;
         Warn("Light beams and glows are off: a new effect was not as expected.");
@@ -851,6 +871,21 @@ std::uintptr_t __fastcall HookRegistryReset(std::uintptr_t registry) noexcept {
 std::uintptr_t __fastcall HookRegistryTeardown(std::uintptr_t registry) noexcept {
     ForgetEffects();
     return g_registryTeardown(registry);
+}
+
+// The last moment to end our effects: the game stops itself on those that are left (BRODIABLO/Diablo#1331).
+std::uintptr_t __fastcall HookWorldCleanup(void* pool, std::uintptr_t registry) noexcept {
+    try {
+        auto& [planner, engine] = Run();
+        if (const auto ended = Effects::LeaveWorld(engine, planner, registry)) {
+            D2RL::LogInfoF(g_context, "[RuffLootFilter] Left the game: %u effects ended by the world cleanup.", *ended);
+        } else {
+            Warn("Left the game: the world cleanup came with a closed registry, no effect was ended.");
+        }
+    } catch (...) {
+    }
+    ForgetEffects();
+    return g_worldCleanup(pool, registry);
 }
 
 struct UnitHead {
@@ -895,6 +930,12 @@ void __fastcall HookPlaceModel(void* self, void* entities, std::uint32_t entity,
         if (HidesModel(head) && (!placement || Effects::Peek(reinterpret_cast<std::uintptr_t>(placement), ours))) {
             ours = HiddenModels::Shrunk(placement ? &ours : nullptr);
             placement = &ours;
+            static std::atomic<bool> told{false};
+            if (!told.exchange(true)) {
+                const auto before = g_placed.Find(head.id);
+                D2RL::LogInfoF(g_context, "[RuffLootFilter] First item model hidden: unit %u, class %u, at its placement number %u.", head.id,
+                               head.classId, before ? before->times : 0U);
+            }
         }
     }
     g_placeModel(self, entities, entity, model, unit, unitType, transform, state, rotation, placement, extra, out);
@@ -945,7 +986,8 @@ void ConnectEffects() {
         return done;
     };
     if (!hook(E::RegistryReset, E::RegistryResetBytes, &HookRegistryReset, &g_registryReset) ||
-        !hook(E::RegistryTeardown, E::RegistryTeardownBytes, &HookRegistryTeardown, &g_registryTeardown)) {
+        !hook(E::RegistryTeardown, E::RegistryTeardownBytes, &HookRegistryTeardown, &g_registryTeardown) ||
+        !hook(E::WorldCleanup, E::WorldCleanupBytes, &HookWorldCleanup, &g_worldCleanup)) {
         return;
     }
     if (hook(E::FrameClose, E::FrameCloseBytes, &HookFrameClose, &g_frameClose)) {

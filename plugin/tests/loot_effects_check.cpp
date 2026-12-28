@@ -2,6 +2,7 @@
 #include "drop_sounds.h"
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
+#include "ground_items.h"
 
 #include <cmath>
 #include <cstdio>
@@ -236,6 +237,12 @@ static bool FakeSet(void*, void** text, float) {
 }
 static std::uintptr_t FakeRegistry() { return reinterpret_cast<std::uintptr_t>(F->registry); }
 
+static unsigned HardKills(const FakeGame& f) {  // the game stops on each of these when it empties its world
+    unsigned n = 0;
+    for (std::uint32_t h = 2; h < f.next; ++h) n += f.handles[h] == h && f.components[h].mode == 0;
+    return n;
+}
+
 static void Calls() {
     void* methods[5] = {nullptr, reinterpret_cast<void*>(&Allocate), nullptr, nullptr, reinterpret_cast<void*>(&Free)};
     static void* renderer = &renderer;
@@ -316,6 +323,37 @@ static void Calls() {
         Engine e(n);
         Check(e.Open(FakeRegistry()) && e.Start(1, Part::Beam, p) == None && f.ends == 0 && e.Broken(), "an effect on another entity is left alone");
     }
+    {
+        // Save and Exit: the world is emptied before a scan says that the game is over.
+        FakeGame f;
+        fresh(f);
+        Engine e(n);
+        Planner plan;
+        Check(e.Open(FakeRegistry()), "in game");
+        for (const Step& s : plan.Update({Item(1)}, 1000, Both, 1000)) {
+            if (s.what == Do::Start) plan.Started(s.unitId, s.part, e.Start(1, s.part, s.params), 1000);
+        }
+        (void)e.Flash(1, 1.0f);
+        Check(HardKills(f) == 2, "a beam and a glow are live");
+        f.handles[1] = 0;   // the item is gone already
+        Hang(3, 9);         // and the glow hangs on something else
+        Check(LeaveWorld(e, plan, FakeRegistry()) == 2U && HardKills(f) == 0 && f.ends == 2, "all are ended before the game looks");
+        Check(f.handles[4] == 4, "the flash is left to the game");
+        Check(LeaveWorld(e, plan, FakeRegistry()) == 0U && f.ends == 2, "a second cleanup ends nothing");
+        Check(plan.Update({}, 1010, Both, 1010).empty() && f.bad == 0, "nothing is ended again afterwards");
+    }
+    {
+        FakeGame f;
+        fresh(f);
+        Engine e(n);
+        Planner plan;
+        (void)e.Open(FakeRegistry());
+        (void)e.Start(1, Part::Beam, p);
+        e.Forget();
+        Check(LeaveWorld(e, plan, FakeRegistry()) == 0U && f.ends == 0, "after a registry reset no old handle is used");
+        f.registry[0x110] = 0;
+        Check(!LeaveWorld(e, plan, FakeRegistry()) && f.bad == 0, "a closed registry is left alone when leaving");
+    }
 }
 
 static void Places() {
@@ -328,8 +366,33 @@ static void Places() {
     Check(!at.Find(1), "two entities in one frame are unclear");
     at.Note(1, {.item = 0x1000, .parent = 60, .model = 51, .frame = 2});
     Check(at.Find(1) && at.Find(1)->parent == 60, "until the next frame");
-    at.Keep({Item(2)});
-    Check(!at.Find(1), "an item that left the list is forgotten");
+    (void)at.Keep({Item(1)});
+    Check(!at.Keep({Item(2)}) && !at.Find(1), "an item that left the list is forgotten");
+
+    // The game's order: a fast model is placed before the scan that names its item, and maybe never again.
+    Placements once;
+    once.Note(3, {.item = 0x3000, .parent = 70, .model = 70, .frame = 5});
+    Check(!once.Keep({}) && once.Find(3), "placed before it is listed: kept");
+    const auto late = once.Keep({Item(3)});
+    Check(late && late->times == 1 && once.Find(3) && once.Find(3)->parent == 70, "placed once: found when the list names it");
+    Check(!once.Keep({Item(3)}), "told once");
+    once.Note(3, {.item = 0x3000, .parent = 70, .model = 70, .frame = 6});
+    Check(once.Find(3)->times == 2 && !once.Keep({}) && !once.Find(3), "placed again: counted, and forgotten when picked up");
+    once.Note(4, {.item = 0x4000, .parent = 71, .model = 71, .frame = 7});
+    for (std::uint32_t i = 0; i < Placements::Patience; ++i) (void)once.Keep({});
+    Check(!once.Find(4), "an item that no list ever names is forgotten in the end");
+}
+
+// What the PluginSDK documents for UnitQuery: the units it hands to the scan.
+static bool Selects(const D2RL::Units::UnitQuery& q, std::uint32_t classId) {
+    return q.structSize == D2RL::Units::UnitQuerySize && q.flags == 0 && (q.kindMask == 0 || (q.kindMask & D2RL::Units::KindItem)) &&
+           (q.classId == D2RL::Units::InvalidUnitId || q.classId == classId) && q.owner == D2RL::InvalidUnitHandle && q.radius == 0;
+}
+
+static void Scans() {
+    // The first game run: Hand Axe, Short Sword, Cap, Buckler. Only the Hand Axe was seen.
+    for (const std::uint32_t classId : {0U, 25U, 319U, 341U}) Check(Selects(AllItems(), classId), "a scan names items of every class");
+    Check(AllItems().kindMask == D2RL::Units::KindItem, "and items only");
 }
 
 static void Switched() {
@@ -477,6 +540,7 @@ int main() {
     Pointers();
     Calls();
     Places();
+    Scans();
     Models();
     Sounds();
     if (!g_failed) std::printf("loot_effects_check: ok\n");
