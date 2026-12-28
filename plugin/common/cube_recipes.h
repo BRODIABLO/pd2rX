@@ -1,4 +1,4 @@
-// The compiled cubemain rows, read through the PluginSDK's DataTableService (BRODIABLO/Diablo#1791), for every part that
+// core-events, core-rules, core-ui: the compiled cubemain rows, read through the PluginSDK's DataTableService (BRODIABLO/Diablo#1791), for every part that
 // walks the recipes. The service answers only on the thread that loaded the tables, and its row pointers expire at the next
 // load. So each table load copies the rows here (DataTablesLoadedEvent), and a reader on any thread takes the current copy
 // with Get and holds it while it keeps a row pointer: a reload replaces the copy and never frees one still held. Live gives
