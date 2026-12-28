@@ -55,14 +55,14 @@ auto __cdecl Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, con
 	           : id == D2RL::DataTableService::Id ? static_cast<const void*>(&g_tables)
 	           : id == D2RL::LifecycleService::Id ? static_cast<const void*>(&g_lifecycle)
 	                                              : nullptr;
-	return *service != nullptr ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::NotFound;
+	return *service != nullptr ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::Unavailable;
 }
 
 }  // namespace
 
 int main() {
-	D2RL::PluginContext context {};
-	context.queryService = Query;
+	const D2RL::PluginApi api {.apiSize = D2RL::PluginApiSize, .queryService = Query};
+	const D2RL::PluginContext context {.contextSize = D2RL::PluginContextSize, .api = &api};
 	g_lifecycle.serviceSize = sizeof(g_lifecycle);
 	g_lifecycle.serviceVersion = D2RL::LifecycleService::AbiVersion;
 	g_lifecycle.registerDataTablesLoadedListener = Listen;
