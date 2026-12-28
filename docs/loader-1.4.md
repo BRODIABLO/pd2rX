@@ -59,7 +59,7 @@ checked is **not yet game-checked on 1.4**.
 
 | Companion | Source and version | Load result on 1.4.0-beta | Known restrictions on 1.4 |
 |---|---|---|---|
-| Ruff Loot Filter | built from `plugin/ruff-loot-filter` as `loot-filter.dll` | Uses `loot-filter.toml` and `/filter` | Runs on D2RLoader 1.4.2. Packed verification required before distribution |
+| Ruff Loot Filter | built from `plugin/ruff-loot-filter` as `loot-filter.dll` | Uses `loot-filter.toml` and `/filter` | Runs on D2RLoader 1.4.2. On another game image it loads, logs one line and stays off. Packed verification required before distribution |
 | Pyre Stash Search | Pyre-Flies/D2R-Mods `release-2026.12.02.1`, 1.4.0+rev.0 | loads, no errors ([#2725][p2725]) | searching not yet game-checked on 1.4 |
 | Buff HUD | Pyre-Flies/d2rl-buff-hud `v1.3.1+rev.3` (a 1.3.1-era build) | loads ([runtime audit][r]) | the Blood Golem aura opt-out needs a 3.3 game; the HUD itself is not yet game-checked on 1.4 |
 | Left Click Auras | [pd2rX build](../pd2rx/companions/left-click-auras/README.md) of Project-Resurrected/d2r-tools 0.1.1, 0.1.2-pd2rx.1 | needs D2RLoader 1.4.2: Synpoo's 0.1.1 turns every part off there (BRODIABLO/Diablo#1437) | TCP/IP with several players is unchecked |

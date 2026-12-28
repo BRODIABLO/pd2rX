@@ -7,6 +7,7 @@
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
 #include "ground_items.h"
+#include "image_gate.h"
 #include "item_stats.h"
 #include "join_labels.h"
 #include "label_text.h"
@@ -1399,6 +1400,12 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
     using namespace RuffLootFilter;
     if (!D2RL::HasContext(context)) return false;
     g_context = context;
+    // ADR 0004: matching signatures do not prove the fixed structure layouts, so any other game image keeps every part off.
+    const std::uint32_t stamp = build_guard::ImageStamp(static_cast<uintptr_t>(context->exeBase));
+    if (stamp != image_gate::GameStamp) {
+        D2RL::LogErrorF(context, "[RuffLootFilter] Off: game image %08x is not the one pd2rX accepts (%08x).", stamp, image_gate::GameStamp);
+        return true;
+    }
     const char* why = "an unexpected failure at start";
     try {
         why = Install();

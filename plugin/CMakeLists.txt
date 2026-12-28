@@ -255,6 +255,7 @@ modkit_add_plugin(loot-filter VERSION "0.1.0" SOURCES
 	ruff-loot-filter/plugin.cpp
 	ruff-loot-filter/plugin.rc
 )
+target_include_directories(plugin_loot_filter PRIVATE common)
 target_compile_features(plugin_loot_filter PRIVATE cxx_std_20)
 target_compile_definitions(plugin_loot_filter PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX _CRT_SECURE_NO_WARNINGS)
 

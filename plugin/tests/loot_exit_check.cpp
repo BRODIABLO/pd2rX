@@ -1,7 +1,9 @@
 // Ruff Loot Filter at game exit: D2RLoader ends the process without calling D2RLoaderUnloadPlugin, so the DLL must also
 // leave cleanly while its worker thread runs (BRODIABLO/Diablo#1932). Loads the built DLL over a stand-in game image, in
 // a child process per case. Two more cases give it real files: filter names outside the Windows code page, and files that
-// another program holds open. loot_exit_check [dll] checks another build.
+// another program holds open. On a game image with another stamp the plugin must ask the loader for nothing.
+// loot_exit_check [dll] checks another build.
+#include "image_gate.h"
 #include "labels.h"
 
 #include <D2RLPlugin/api.h>
@@ -24,6 +26,7 @@ constexpr DWORD NotReady = 100;
 constexpr DWORD CommandFailed = 101;
 bool g_ready = false;
 bool g_hasChat = false;
+int g_asked = 0;                   // services, hooks and listeners the plugin asked for
 int g_noCommand = 0;               // log lines about a missing /filter
 ChatCommands::Callback g_command = nullptr;
 std::string g_said, g_posted, g_saved;
@@ -47,19 +50,23 @@ void PutBytes(std::uint32_t at, const std::array<std::uint8_t, N>& bytes) {
     std::memcpy(g_image.data() + at, bytes.data(), N);
 }
 
-void BuildImage() {
+void BuildHeader(DWORD stamp) {
     auto* dos = reinterpret_cast<IMAGE_DOS_HEADER*>(g_image.data());
     dos->e_magic = IMAGE_DOS_SIGNATURE;
     dos->e_lfanew = 0x80;
     auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(g_image.data() + 0x80);
     nt->Signature = IMAGE_NT_SIGNATURE;
     nt->FileHeader.NumberOfSections = 1;
+    nt->FileHeader.TimeDateStamp = stamp;
     nt->FileHeader.SizeOfOptionalHeader = sizeof(IMAGE_OPTIONAL_HEADER64);
     nt->OptionalHeader.SizeOfImage = static_cast<DWORD>(g_image.size());
     auto* text = IMAGE_FIRST_SECTION(nt);
     text->VirtualAddress = 0x1000;
     text->Misc.VirtualSize = 0x6000;
     text->Characteristics = IMAGE_SCN_MEM_EXECUTE;
+}
+
+void BuildCode() {
     Put(L::LabelPaint, 0x1000, 0x3000);
     Put(L::PadLabelPaint, 0x1100, 0x3000);
     Put(L::GlyphDraw, 0x1200, 0x3100);
@@ -85,7 +92,10 @@ bool __cdecl SameBytes(const PluginContext*, uint64_t rva, const void* expected,
     return rva + size <= g_image.size() && std::memcmp(g_image.data() + rva, expected, size) == 0;
 }
 
-bool __cdecl Hook(const PluginContext*, const InlineHookRegistration*) noexcept { return true; }
+bool __cdecl Hook(const PluginContext*, const InlineHookRegistration*) noexcept {
+    ++g_asked;
+    return true;
+}
 
 SharedEvents::Result __cdecl AddLabel(const PluginContext*, const SharedEvents::GroundItemLabelListener* listener,
                                       SharedEvents::ListenerHandle* handle) noexcept {
@@ -141,6 +151,7 @@ Config::Result __cdecl Write(const PluginContext*, const char* key, Config::Valu
 
 Config::Result __cdecl Listen(const PluginContext*, const Config::ConfigChangedListener* listener,
                               Config::ListenerHandle* handle) noexcept {
+    ++g_asked;
     g_onConfig = *listener;
     *handle = 1;
     return Config::Result::Success;
@@ -149,6 +160,7 @@ Config::Result __cdecl Listen(const PluginContext*, const Config::ConfigChangedL
 Config::Result __cdecl StopListening(const PluginContext*, Config::ListenerHandle) noexcept { return Config::Result::Success; }
 
 ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, const void** out) noexcept {
+    ++g_asked;
     static SharedEventService events{};
     events.serviceSize = SharedEventServiceSize;
     events.registerGroundItemLabelListener = &AddLabel;
@@ -355,11 +367,23 @@ bool FailedStartWorks(const Files& files) {
     return Appears("Loaded plain.json: 1 rules") && ok;
 }
 
+// The image has every signature and the player's files are there, so only the stamp can keep the plugin off. The service
+// queries come before every listener, settings row and /filter; the worker would log the filter it loads.
+bool OtherImageStaysOff() {
+    std::lock_guard lock(g_logMutex);
+    bool ok = Expect(g_asked == 0, "it asked for a service, a hook or a listener");
+    ok &= Expect(!g_command, "/filter is registered");
+    ok &= Expect(g_log.find("Off: game image") != g_log.npos && g_log.find('\n') == g_log.size() - 1, "one log line, about the image");
+    return ok;
+}
+
 // The child: load the plugin, let its worker run, then return from main as the game does.
 int Child(const std::string& mode, const char* dll) {
-    const bool real = mode == "names" || mode == "late-names" || mode == "held" || mode == "throws" || mode == "off";
+    const bool real = mode == "names" || mode == "late-names" || mode == "held" || mode == "throws" || mode == "off" ||
+                      mode == "other-image";
     g_hasChat = mode == "chat" || real;
-    if (mode != "refused") BuildImage();  // without an image the signatures miss and the plugin stays off
+    BuildHeader(image_gate::GameStamp + (mode == "other-image" ? 1 : 0));
+    if (mode != "refused") BuildCode();  // without code the signatures miss and the plugin stays off
     static PluginApi api{};
     api.apiSize = PluginApiFullSize;
     api.logInfo = api.logWarn = api.logError = &Log;
@@ -393,7 +417,9 @@ int Child(const std::string& mode, const char* dll) {
     if (!module) return NotReady;
     const auto load = reinterpret_cast<LoadPluginFn>(GetProcAddress(module, "D2RLoaderLoadPlugin"));
     const auto unload = reinterpret_cast<UnloadPluginFn>(GetProcAddress(module, "D2RLoaderUnloadPlugin"));
-    if (!load || !unload || !load(&context) || g_ready == (mode == "refused")) return NotReady;
+    if (!load || !unload || !load(&context)) return NotReady;
+    if (mode != "other-image" && g_ready == (mode == "refused")) return NotReady;
+    if (mode == "refused" && !Logged("Off: a label hook was not installed.")) return NotReady;  // not for its stamp
     Sleep(400);  // past one poll of the worker
     if (mode == "exit" && g_noCommand != 1) return CommandFailed;  // one line, and the rest works
     if (mode == "chat") {
@@ -406,6 +432,7 @@ int Child(const std::string& mode, const char* dll) {
                            : mode == "held"   ? HeldFilesWork(context, *files)
                            : mode == "throws" ? FailedStartWorks(*files)
                            : mode == "off"    ? Expect(Logged("Ready, switched off in loot-filter.toml.") == 1, "Ready says switched off")
+                           : mode == "other-image" ? OtherImageStaysOff()
                                               : LateNamesWork(context, *files);
         unload();
         if (!works) return CommandFailed;
@@ -442,7 +469,7 @@ int main(int argc, char** argv) {
     }
     const char* dll = argc == 2 ? argv[1] : LOOT_FILTER_DLL;
     int failed = 0;
-    for (const char* mode : {"exit", "unload", "refused", "chat", "names", "late-names", "held", "throws", "off"}) {
+    for (const char* mode : {"exit", "unload", "refused", "chat", "names", "late-names", "held", "throws", "off", "other-image"}) {
         std::printf("%s:\n", mode);
         std::fflush(stdout);
         const DWORD code = Run(mode, dll);

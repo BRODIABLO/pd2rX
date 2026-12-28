@@ -215,7 +215,7 @@ id = "ruff-loot-filter-exit-check"
 kind = "file"
 file = "plugin/tests/loot_exit_check.cpp"
 contains = ['D2RLoader ends the process without calling D2RLoaderUnloadPlugin']
-why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs, starts with any filter file name, and tries a held file again."
+why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs, starts with any filter file name, tries a held file again, and stays fully off on another game image."
 verify = "plugin/build.ps1 -Tests runs loot_exit_check."
 
 [[change]]
