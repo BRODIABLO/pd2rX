@@ -1,0 +1,117 @@
+// core-ui: map notes (BRODIABLO/Diablo#1799): the danger limits that depend on the character hovering the map. The limits
+// are the numbers of Erazure-Main.filter's map warnings (NOTICE.md); the code is ours. No engine or Windows types (host
+// check plugin/tests/map_notes_check.cpp). The caller passes the values of the character screen, so how they are read
+// from the game stays out of the rules.
+#pragma once
+
+#include "map_danger.h"
+
+#include <algorithm>
+#include <cstdint>
+
+namespace pd2rx::item_notes::maps {
+
+struct Character {
+	int classId = -1, level = 1;                        // 0 ama, 1 sor, 2 nec, 3 pal, 4 bar, 5 dru, 6 ass
+	int64_t maxLife256 = 0;                             // maximum life in 1/256
+	int replenish = 0;                                  // replenish life, 1/256 a frame
+	int hitRecovery = 0;                                // faster hit recovery, %
+	int fireRes = 0, coldRes = 0, lightRes = 0;         // with the difficulty penalty, before the cap
+	int maxFireRes = 0, maxColdRes = 0, maxLightRes = 0;  // added to the cap of 75
+	int defense = 0;                                    // as the character screen shows it
+};
+
+// Seconds until a life drain of `roll` takes all life; -1 when life does not fall
+inline auto DrainSeconds(const Character& c, int roll) -> int64_t {
+	const int change = c.replenish + roll;
+	return roll < 0 && change < 0 ? c.maxLife256 / (25 * static_cast<int64_t>(-change)) : -1;
+}
+
+// Resistance points lost to `roll`, after the cap the map's `maxRoll` lowers; resistance over that cap soaks the roll
+inline auto ResistLost(int resist, int maxBonus, int roll, int maxRoll) -> int {
+	const int cap = std::min(95, 75 + maxBonus + maxRoll);
+	return std::min(cap, resist) - std::min(cap, resist + roll);
+}
+
+// D2R's chance to hit in %, 5 to 95
+inline auto HitChance(double attackRating, double defense, int monsterLevel, int level) -> double {
+	const double ar = std::max(attackRating, 1.0), def = std::max(defense, 0.0);
+	return std::clamp(100.0 * ar / (ar + def) * 2.0 * monsterLevel / (monsterLevel + level), 5.0, 95.0);
+}
+
+// How many more monster hits land, in %
+inline auto MoreHits(double before, double after) -> int { return static_cast<int>(100.0 * after / before - 100.0 + 1e-9); }
+
+// Frames of one hit recovery from the class's default table; 0 when the class has no known table or recovery is instant
+inline auto RecoveryFrames(int classId, int hitRecovery) -> int {
+	constexpr int Base[] = {1536, 2048, 1792, 1280, 1280, 1792, 1280};
+	if (classId < 0 || classId >= static_cast<int>(std::size(Base)) || hitRecovery < -35) {
+		return 0;
+	}
+	const int size = hitRecovery < 0 ? -hitRecovery : hitRecovery;
+	const int effective = (120 * size / (120 + hitRecovery)) * (hitRecovery < 0 ? -1 : 1);
+	const int speed = (50 + effective) * 256 / 100;
+	return speed > 0 ? (Base[classId] + speed - 1) / speed : 0;
+}
+
+// The colours of the rolls judged against `c`. `monsterLevel` and `monsterAttackRating` are those of a normal monster of
+// the map. None on treacherous maps.
+inline auto CharacterColours(Kind kind, const Rolls& r, const Character& c, int monsterLevel, int monsterAttackRating)
+    -> Colours {
+	Colours out {};
+	if (kind == Kind::NotAMap || r[MapStat::Treacherous] > 0) {
+		return out;
+	}
+	const auto set = [&](MapStat s, Colour colour) { out[static_cast<size_t>(s)] = colour; };
+	const auto grade = [&](MapStat s, int value, int red, int purple) {
+		if (value >= purple) {
+			set(s, Colour::Purple);
+		} else if (value >= red) {
+			set(s, Colour::Red);
+		}
+	};
+	if (const int64_t seconds = DrainSeconds(c, r[MapStat::LifeDrain]); seconds >= 0 && seconds < 150) {
+		set(MapStat::LifeDrain, seconds < 90 ? Colour::Purple : Colour::Red);
+	}
+	struct Element {
+		MapStat roll, max;
+		int resist, bonus;
+	};
+	const Element elements[] = {{MapStat::FireRes, MapStat::MaxFireRes, c.fireRes, c.maxFireRes},
+	                            {MapStat::ColdRes, MapStat::MaxColdRes, c.coldRes, c.maxColdRes},
+	                            {MapStat::LightRes, MapStat::MaxLightRes, c.lightRes, c.maxLightRes}};
+	int lost = 0;
+	for (const Element& e : elements) {
+		if (r[e.roll] < 0) {
+			lost = std::max(lost, ResistLost(e.resist, e.bonus, r[e.roll], r[e.max]));
+		}
+	}
+	// 5 to 9 points count only on uncorrupted tier maps
+	const int redFrom = IsTierMap(kind) && r[MapStat::Corrupted] <= 0 ? 5 : 10;
+	for (const MapStat s : {MapStat::FireRes, MapStat::ColdRes, MapStat::LightRes, MapStat::PoisonRes}) {
+		if (r[s] < 0) {
+			grade(s, lost, redFrom, 15);
+		}
+	}
+	if (monsterLevel > 0 && monsterAttackRating > 0) {
+		const double now = HitChance(monsterAttackRating, c.defense, monsterLevel, c.level);
+		if (const int roll = r[MapStat::PlayerDefense]; roll < 0) {
+			const double on = HitChance(monsterAttackRating, c.defense * (100.0 + roll) / 100.0, monsterLevel, c.level);
+			grade(MapStat::PlayerDefense, MoreHits(now, on), 15, 50);
+		}
+		// dungeons always roll a large one, so it says nothing there
+		if (const int roll = r[MapStat::MonsterAttackRating]; roll > 0 && kind != Kind::Dungeon) {
+			const double on = HitChance(monsterAttackRating * (100.0 + roll) / 100.0, c.defense, monsterLevel, c.level);
+			grade(MapStat::MonsterAttackRating, MoreHits(now, on), 15, 50);
+		}
+	}
+	if (const int roll = r[MapStat::HitRecovery]; roll < 0) {
+		const int before = RecoveryFrames(c.classId, c.hitRecovery), after = RecoveryFrames(c.classId, c.hitRecovery + roll);
+		if (before > 0 && after > 0) {
+			grade(MapStat::HitRecovery, after - before, 2, 4);
+		}
+	}
+	return out;
+}
+
+}  // namespace pd2rx::item_notes::maps

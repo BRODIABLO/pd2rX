@@ -2,6 +2,7 @@
 // damage lines and the two experience lines on fixture tables. With pd2rX's excel folder as its argument it also prints
 // the two worked examples of docs/features/map-notes.md from the real tables.
 #include "item_notes/map_boss.h"
+#include "item_notes/map_character.h"
 #include "item_notes/map_danger.h"
 #include "item_notes/map_value.h"
 
@@ -33,6 +34,63 @@ static auto With(std::initializer_list<std::pair<S, int>> list) -> Rolls {
 }
 static auto Of(const Rolls& r, S s, Kind kind = Kind::Tier1, std::string_view code = "m01") -> C {
 	return DangerColours(code, kind, r)[static_cast<size_t>(s)];
+}
+
+// BRODIABLO/Diablo#1799: each limit at its value and one point below
+static void CharacterLimits() {
+	Character c {.classId = 3, .level = 90, .maxLife256 = 1000 * 256, .fireRes = 75, .coldRes = 75, .lightRes = 75,
+	             .defense = 5000};
+	const auto of = [&](S s, int roll, Kind kind = Kind::Tier1, const Character* who = nullptr) {
+		return CharacterColours(kind, With({{s, roll}}), who ? *who : c, 87, 4180)[static_cast<size_t>(s)];
+	};
+	// drain: 1000 life, 25 frames a second
+	Character drain = c;
+	drain.maxLife256 = 25 * 150 * 10;
+	check("drain: 150 s is plain", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::None);
+	drain.maxLife256 -= 1;
+	check("drain: under 150 s is red", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::Red);
+	drain.maxLife256 = 25 * 90 * 10;
+	check("drain: 90 s is red", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::Red);
+	drain.maxLife256 -= 1;
+	check("drain: under 90 s is purple", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::Purple);
+	drain.replenish = 10;
+	check("drain: replenish life covers it", of(S::LifeDrain, -10, Kind::Tier1, &drain) == C::None);
+	// resistances at the cap
+	check("res: 4 lost is plain", of(S::FireRes, -4) == C::None);
+	check("res: 5 lost is red", of(S::ColdRes, -5) == C::Red);
+	check("res: 14 lost is red", of(S::LightRes, -14) == C::Red);
+	check("res: 15 lost is purple", of(S::FireRes, -15) == C::Purple);
+	check("res: 9 lost is plain on a dungeon", of(S::FireRes, -9, Kind::Dungeon) == C::None);
+	check("res: 10 lost is red on a dungeon", of(S::FireRes, -10, Kind::Dungeon) == C::Red);
+	check("res: overcap soaks the roll", ResistLost(95, 0, -20, 0) == 0 && ResistLost(95, 0, -25, 0) == 5);
+	check("res: the map's maximum lowers the cap", ResistLost(80, 0, -10, -5) == 0);
+	// defense and attack rating: the smallest roll that reaches each limit, and the one below it
+	const auto first = [&](S s, int sign, C colour) {
+		for (int v = 1; v < 400; ++v) {
+			if (of(s, sign * v) == colour) {
+				return v;
+			}
+		}
+		return 0;
+	};
+	const double now = HitChance(4180, 5000, 87, 90);
+	const auto defHits = [&](int roll) { return MoreHits(now, HitChance(4180, 5000 * (100 - roll) / 100.0, 87, 90)); };
+	const auto arHits = [&](int roll) { return MoreHits(now, HitChance(4180 * (100 + roll) / 100.0, 5000, 87, 90)); };
+	for (const auto& [limit, colour] : {std::pair {15, C::Red}, std::pair {50, C::Purple}}) {
+		const int d = first(S::PlayerDefense, -1, colour), a = first(S::MonsterAttackRating, 1, colour);
+		check("defense: colour starts at the limit", d > 1 && defHits(d) >= limit && defHits(d - 1) < limit);
+		check("attack rating: colour starts at the limit", a > 1 && arHits(a) >= limit && arHits(a - 1) < limit);
+	}
+	check("attack rating: plain on a dungeon", of(S::MonsterAttackRating, 100, Kind::Dungeon) == C::None);
+	// hit recovery: a Paladin with none has 10 frames
+	check("fhr: frames", RecoveryFrames(3, 0) == 10 && RecoveryFrames(1, 0) == 16 && RecoveryFrames(7, 0) == 0);
+	for (const auto& [lost, colour] : {std::pair {2, C::Red}, std::pair {4, C::Purple}}) {
+		const int v = first(S::HitRecovery, -1, colour);
+		check("fhr: colour starts at the frames lost",
+		      v > 1 && RecoveryFrames(3, -v) - 10 >= lost && RecoveryFrames(3, 1 - v) - 10 < lost);
+	}
+	check("character limits: none on treacherous maps",
+	      CharacterColours(Kind::Tier1, With({{S::FireRes, -20}, {S::Treacherous, 1}}), c, 87, 4180) == Colours {});
 }
 
 static void Danger() {
@@ -202,6 +260,7 @@ static void Real(const std::string& excel) {
 
 int main(int argc, char** argv) {
 	Danger();
+	CharacterLimits();
 	Boss();
 	Value();
 	if (argc > 1) {
