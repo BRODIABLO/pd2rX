@@ -25,7 +25,7 @@ const D2RL::PluginApi Api {.apiSize = D2RL::PluginApiSize, .logInfo = Quiet, .lo
 const D2RL::PluginContext Context {.contextSize = D2RL::PluginContextSize, .api = &Api};
 
 // True when D2R's event function runs, so the striker is slowed
-auto Slows(D2RL::Lifecycle::UnitType type, uint32_t classId, uint32_t handler = ClayGolemSlow) -> bool {
+auto Slows(D2RL::Lifecycle::UnitType type, uint32_t classId, uint32_t handler = 27) -> bool {
 	D2RL::Combat::ItemEffectEvent event {.structSize = D2RL::Combat::ItemEffectEventSize, .handler = handler, .target = {type, 7, classId, 0}};
 	g_listener.callback(&Context, &event, g_listener.userData);
 	return event.action == D2RL::Combat::ItemEffectAction::Native;

@@ -19,7 +19,6 @@
 
 namespace {
 
-constexpr uint32_t ClayGolemSlow = 27;
 const D2RL::PluginContext* g_context = nullptr;
 
 // call.target is the monster (or player) that struck the golem
@@ -31,7 +30,7 @@ auto OnGolemStruck(const item_effects::Call& call) noexcept -> bool {
 
 auto InstallClayGolemSlow(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	g_context = context;
-	const bool on = item_effects::Add(context, ClayGolemSlow, OnGolemStruck);
+	const bool on = item_effects::Add(context, 27, OnGolemStruck);
 	plog::Info("clay-golem-slow: skip prime evils %s", on ? "on" : "FAILED");
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
