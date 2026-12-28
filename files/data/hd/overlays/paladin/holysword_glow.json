@@ -2,7 +2,7 @@
   "dependencies": {
     "particles": [
       {
-        "path": "data/hd/vfx/particles/character/enemy/colossal1/vfx_colossal1_flamesword.particles"
+        "path": "data/hd/vfx/particles/overlays/paladin/holysword_glow.particles"
       }
     ],
     "models": [],
@@ -32,7 +32,7 @@
         {
           "type": "VfxDefinitionComponent",
           "name": "entity_blade_VfxDefinition",
-          "filename": "data/hd/vfx/particles/character/enemy/colossal1/vfx_colossal1_flamesword.particles",
+          "filename": "data/hd/vfx/particles/overlays/paladin/holysword_glow.particles",
           "hardKillOnDestroy": true
         },
         {

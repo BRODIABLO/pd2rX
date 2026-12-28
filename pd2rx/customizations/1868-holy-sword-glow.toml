@@ -1,0 +1,51 @@
+# Holy Sword makes the two-handed sword glow white in HD.
+
+[[change]]
+id = "holy-sword-glow-state"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "holysword" }
+cells = { "overlay1" = "holysword_glow" }
+why = "Shows the blade glow while Holy Sword is active (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-overlay"
+kind = "row"
+file = "files/data/global/excel/overlay.txt"
+key = { "overlay" = "holysword_glow" }
+cells = { "Filename" = "FrozenArmor", "version" = "0", "*Frames" = "24", "Character" = "paladin", "PreDraw" = "0", "1ofN" = "1", "Xoffset" = "0", "Yoffset" = "0", "Height1" = "0", "Height2" = "0", "Height3" = "0", "Height4" = "0", "AnimRate" = "16", "LoopWaitTime" = "0", "Trans" = "3", "InitRadius" = "1", "Radius" = "13", "Red" = "255", "Green" = "255", "Blue" = "255", "NumDirections" = "1", "LocalBlood" = "0" }
+why = "The overlay of the blade glow; states.txt names it, so no code depends on its row number (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-entity"
+kind = "file"
+file = "files/data/hd/overlays/paladin/holysword_glow.json"
+contains = ["R_weapon_attach", "holysword_glow.particles"]
+why = "Binds the glow effect to the bone that holds the sword (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-particle"
+kind = "file"
+file = "files/data/hd/vfx/particles/overlays/paladin/holysword_glow.particles"
+why = "D2R's Colossal sword effect without its fire, in white, made by tools/holy_sword_glow.py (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-tool"
+kind = "file"
+file = "tools/holy_sword_glow.py"
+contains = ["SOURCE_SHA256"]
+why = "Makes the white glow effect from the installed game (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-tool-readme"
+kind = "file"
+file = "tools/README.md"
+contains = ["holy_sword_glow.py"]
+why = "Lists the glow tool (BRODIABLO/Diablo#1868)."
+
+[[change]]
+id = "holy-sword-glow-test"
+kind = "file"
+file = "tools/tests/test_holy_sword_glow.py"
+contains = ["R_weapon_attach"]
+why = "Checks the state, overlay, bone and effect (BRODIABLO/Diablo#1868)."
