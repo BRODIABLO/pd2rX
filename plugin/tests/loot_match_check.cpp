@@ -170,6 +170,11 @@ static void CheckMapScan() {
     Check(scan().result == U::Result::WrongThread && icons.empty(), "a refused scan leaves no old icon");
     M::Once once;
     Check(once.First(9) && !once.First(9) && once.First(12), "each result is told once");
+    using R = D2RL::Overlay::Result;
+    Check(M::NoMap(R::NotReady, false) == M::Tell::Nothing, "no map at the main menu is not logged");
+    Check(M::NoMap(R::NotReady, true) == M::Tell::Info, "no map while an area loads is no warning");
+    Check(M::NoMap(R::WrongThread, true) == M::Tell::Warning && M::NoMap(R::Unavailable, true) == M::Tell::Warning,
+          "a map that cannot be read in a game is a warning");
     D2RL::OverlayService overlay{};
     overlay.drawTriangles = [](const D2RL::PluginContext*, D2RL::Overlay::CanvasHandle, D2RL::Overlay::ImageHandle, const D2RL::Overlay::Vertex*,
                                std::uint32_t, const std::uint16_t*, std::uint32_t) noexcept { return D2RL::Overlay::Result::StaleCanvas; };

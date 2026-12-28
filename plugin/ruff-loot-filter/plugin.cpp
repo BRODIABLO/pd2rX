@@ -525,7 +525,11 @@ D2RL::Overlay::FrameResult __cdecl OnMapFrame(const D2RL::PluginContext*, const 
     map.structSize = O::AutomapInfoSize;
     static MapIcons::Once noMap, noClip, noPlace, noDrawing, outside;
     if (const auto got = g_overlay->getAutomapInfo(g_context, &map); got != O::Result::Success) {
-        NoIcons(noMap, "getAutomapInfo", static_cast<std::uint32_t>(got), got == O::Result::NotReady);  // normal while loading
+        D2RL::UnitHandle player{};
+        const auto tell = MapIcons::NoMap(got, g_units->getLocalPlayer(g_context, &player) == D2RL::Units::Result::Success);
+        if (tell != MapIcons::Tell::Nothing) {
+            NoIcons(noMap, "getAutomapInfo", static_cast<std::uint32_t>(got), tell == MapIcons::Tell::Info);
+        }
         return O::FrameResult::Nothing;
     }
     if (!map.shown) return O::FrameResult::Nothing;

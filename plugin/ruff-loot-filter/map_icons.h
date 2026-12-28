@@ -89,6 +89,14 @@ struct Once {
     }
 };
 
+enum class Tell : std::uint8_t { Nothing, Info, Warning };
+
+// What to log when the game gives no map. It has none at the main menu, or for a moment while an area loads.
+[[nodiscard]] constexpr Tell NoMap(D2RL::Overlay::Result result, bool inGame) noexcept {
+    if (result != D2RL::Overlay::Result::NotReady) return Tell::Warning;
+    return Tell::Info;
+}
+
 struct Outline {
     std::array<D2RL::Overlay::Point, 16> points{};
     std::uint32_t count{};
