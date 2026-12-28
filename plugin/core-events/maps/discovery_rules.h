@@ -2,17 +2,21 @@
 
 #include <array>
 #include <cstdint>
-#include <unordered_map>
+#include <map>
+#include <tuple>
 
 // The drop belongs to a single running game. Never persist live unit identities.
+// D2R makes a new unit when it loads an area again: the unit ID, the address and the item seed of an item on the
+// ground all change (BRODIABLO/Diablo#1938). The generation seed, quality, row and base code stay, so they name a drop.
 // Party membership is compared independently at each event. Two unpartied
 // players are never a party. Act equality applies only at the original drop.
 namespace grail {
-constexpr uint16_t solo = 0xffff;
+constexpr uint32_t solo = 0xffffffff;
+constexpr uint32_t noAct = 0xffffffff;
 struct Player {
     uint32_t id, client;
-    uint16_t party;
-    uintptr_t act;
+    uint32_t party;
+    uint32_t act;
 };
 struct Roster {
     std::array<Player,16> players{};
@@ -28,9 +32,12 @@ struct Roster {
     }
 };
 struct Item {
-    uint32_t id, quality, record;
-    uintptr_t unit;
-    bool operator==(const Item&) const = default;
+    uint32_t id, quality, record;  // the unit ID is for the trace only
+    uint32_t seed, code;           // generation seed and base item code
+    auto key() const noexcept { return std::tuple{seed,quality,record,code}; }
+};
+struct ItemOrder {
+    bool operator()(const Item& a,const Item& b) const noexcept { return a.key()<b.key(); }
 };
 struct Drop {
     Item item;
@@ -95,7 +102,7 @@ inline bool together(const Player& a,const Player& b) noexcept {
 }
 
 enum class DropResult { Registered, Duplicate, Invalid, NoPlayers };
-enum class IdentifyResult { Eligible, MissingDrop, GameMismatch, ChangedIdentity, RosterRejected };
+enum class IdentifyResult { Eligible, MissingDrop, GameMismatch, RosterRejected };
 
 struct Identification {
     IdentifyResult result;
@@ -104,14 +111,14 @@ struct Identification {
 
 class Ledger {
     uint64_t gameKey{};
-    std::unordered_map<uint32_t,Drop> drops;
+    std::map<Item,Drop,ItemOrder> drops;
 public:
     void reset(uint64_t next) {
         drops.clear();
         gameKey=next;
     }
-    DropResult dropped(uint64_t game,Item item,uintptr_t act,const Roster& atDrop) {
-        if(!game || !act || !item.unit || (item.quality!=5 && item.quality!=7)) return DropResult::Invalid;
+    DropResult dropped(uint64_t game,Item item,uint32_t act,const Roster& atDrop) {
+        if(!game || act==noAct || (item.quality!=5 && item.quality!=7)) return DropResult::Invalid;
         if(gameKey!=game) reset(game);
         Drop drop{item,{}};
         for(unsigned i=0;i<atDrop.count;++i) {
@@ -119,28 +126,26 @@ public:
             if(p.act==act) drop.present.add(p);
         }
         if(!drop.present.count) return DropResult::NoPlayers;
-        const auto [entry,inserted]=drops.try_emplace(item.id,drop);
-        // A later creation can reuse a runtime ID. The old item can no longer be identified.
+        const auto [entry,inserted]=drops.try_emplace(item,drop);
         if(inserted) return DropResult::Registered;
-        if(entry->second.item==item && !entry->second.stock) return DropResult::Duplicate;
+        if(!entry->second.stock) return DropResult::Duplicate;
         entry->second=drop;
         return DropResult::Registered;
     }
     // A unique or set item a vendor made for sale or gamble. It is identified when it is bought.
     bool stocked(uint64_t game,Item item) {
-        if(!game || !item.unit || (item.quality!=5 && item.quality!=7)) return false;
+        if(!game || (item.quality!=5 && item.quality!=7)) return false;
         if(gameKey!=game) reset(game);
         Drop entry{item};
         entry.stock=true;
-        drops.insert_or_assign(item.id,entry);
+        drops.insert_or_assign(item,entry);
         return true;
     }
     Identification identified(uint64_t game,Item item,uint32_t by,const Roster& now) {
         Roster winners{};
         if(!game || (gameKey && game!=gameKey)) return {IdentifyResult::GameMismatch};
-        const auto it=drops.find(item.id);
+        const auto it=drops.find(item);
         if(it==drops.end()) return {IdentifyResult::MissingDrop};
-        if(it->second.item!=item) return {IdentifyResult::ChangedIdentity};
         auto& drop=it->second;
         if(drop.approved) return {IdentifyResult::MissingDrop};
         const auto& before=drop.present;
@@ -167,8 +172,8 @@ public:
 
     bool confirmed(uint64_t game,Item item,const Player& player) noexcept {
         if(!game || game!=gameKey) return false;
-        const auto it=drops.find(item.id);
-        if(it==drops.end() || it->second.item!=item || !it->second.approved) return false;
+        const auto it=drops.find(item);
+        if(it==drops.end() || !it->second.approved) return false;
         auto& pending=it->second.pending;
         for(unsigned index=0;index<pending.count;++index) {
             const auto& candidate=pending.players[index];

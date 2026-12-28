@@ -16,9 +16,17 @@ struct IdentifyServices {
 	const D2RL::UnitService* units = nullptr;
 };
 
-// Who identified which unique or set item: runtime unit IDs and the item's UniqueItems or SetItems row.
+// A unique or set item: its runtime unit ID, its UniqueItems or SetItems row, and what stays the same when an area unload
+// gives it a new unit (BRODIABLO/Diablo#1938). The game's itemSeed does not stay.
+struct ReadItem {
+	uint32_t item, quality, record, generationSeed, code;
+	bool identified;
+};
+
+// Who identified which unique or set item: the player's runtime unit ID and the item.
 struct IdentifiedItem {
-	uint32_t player, item, quality, record;
+	uint32_t player;
+	ReadItem item;
 };
 
 enum class NoticeRead { Ok, NotTracked, NoItem, NoPlayer };
@@ -33,34 +41,42 @@ inline auto Name(NoticeRead read) noexcept -> const char* {
 	return "unknown";
 }
 
+// The host's copy of a unique or set item. NotTracked: any other quality, or no valid row.
+inline auto Read(const D2RL::PluginContext* context, const IdentifyServices& services, D2RL::UnitHandle item, ReadItem* out) noexcept -> NoticeRead {
+	namespace items = D2RL::Items;
+	items::ItemInfo info {.structSize = items::ItemInfoSize};
+	if (services.items->getItemInfoForUnit(context, item, &info) != items::Result::Success) {
+		return NoticeRead::NoItem;
+	}
+	if ((info.quality != items::Quality::Unique && info.quality != items::Quality::Set) || info.qualityRecordId < 0 || info.qualityRecordId >= 65536) {
+		return NoticeRead::NotTracked;
+	}
+	*out = {info.runtimeId, static_cast<uint32_t>(info.quality), static_cast<uint32_t>(info.qualityRecordId), info.generationSeed, info.code,
+	        (info.stateFlags & items::ItemStateIdentified) != 0};
+	return NoticeRead::Ok;
+}
+
 // A unique or set item that a vendor just made for a gamble. Drops, Cube results, console items and items that a player
 // sold do not pass. No notice comes for map Gheed's stock: gheed_store.cpp registers it.
 inline auto IsGambleOffer(const D2RL::PluginContext* context, const IdentifyServices& services,
-                          const D2RL::ItemInteractions::ItemChangeEvent& event) noexcept -> bool {
-	namespace items = D2RL::Items;
+                          const D2RL::ItemInteractions::ItemChangeEvent& event, ReadItem* out) noexcept -> bool {
 	namespace changes = D2RL::ItemInteractions;
-	if (event.side != changes::ItemSide::Host || event.kind != changes::ItemChangeKind::Created ||
-	    event.source != changes::ItemSource::Gamble) {
-		return false;
-	}
-	items::ItemInfo info {.structSize = items::ItemInfoSize};
-	return services.items->getItemInfoForUnit(context, event.item, &info) == items::Result::Success &&
-	       (info.quality == items::Quality::Unique || info.quality == items::Quality::Set);
+	return event.side == changes::ItemSide::Host && event.kind == changes::ItemChangeKind::Created &&
+	       event.source == changes::ItemSource::Gamble && Read(context, services, event.item, out) == NoticeRead::Ok;
 }
 
 inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyServices& services, const D2RL::ItemInteractions::ItemChangeEvent& event,
                        IdentifiedItem* out) noexcept -> NoticeRead {
-	namespace items = D2RL::Items;
 	namespace changes = D2RL::ItemInteractions;
 	if (event.side != changes::ItemSide::Host || event.kind != changes::ItemChangeKind::Identified) {
 		return NoticeRead::NotTracked;
 	}
-	items::ItemInfo info {.structSize = items::ItemInfoSize};
-	if (services.items->getItemInfoForUnit(context, event.item, &info) != items::Result::Success) {
-		return NoticeRead::NoItem;
+	ReadItem item {};
+	const auto read = Read(context, services, event.item, &item);
+	if (read != NoticeRead::Ok) {
+		return read;
 	}
-	if ((info.quality != items::Quality::Unique && info.quality != items::Quality::Set) || info.qualityRecordId < 0 || info.qualityRecordId >= 65536 ||
-	    (info.stateFlags & items::ItemStateIdentified) == 0) {
+	if (!item.identified) {
 		return NoticeRead::NotTracked;
 	}
 	D2RL::Units::UnitInfo player {.structSize = D2RL::Units::UnitInfoSize};
@@ -68,7 +84,7 @@ inline auto ReadNotice(const D2RL::PluginContext* context, const IdentifyService
 	    player.identity.type != D2RL::Lifecycle::UnitType::Player) {
 		return NoticeRead::NoPlayer;
 	}
-	*out = {player.identity.id, info.runtimeId, static_cast<uint32_t>(info.quality), static_cast<uint32_t>(info.qualityRecordId)};
+	*out = {player.identity.id, item};
 	return NoticeRead::Ok;
 }
 
