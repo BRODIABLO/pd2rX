@@ -77,6 +77,10 @@ That plan does not run the callback either: it has its own copy of the cases. It
 0-charge skill off the server's list until the next charge ran the callback's add. core-rules listens for the finished pickup
 (`registerItemChangeListener`, `PickedUp`, host) and lists the worn items' 0-charge skills again.
 
+The same path takes the skill off the server's hand, and the client keeps showing it selected. core-rules remembers each hand's
+item skill from the SDK's active-skill listener and, at the next game update after the pickup, calls `setActiveSkill` when that
+hand is still empty. Another choice by the player, putting the item on or taking it off, and leaving the game drop the memory.
+
 The wrapper:
 
 - the wrapper passes stat 375 to D2R's callback as `item_aura` (151) with the same layer: D2R's `item_aura` case

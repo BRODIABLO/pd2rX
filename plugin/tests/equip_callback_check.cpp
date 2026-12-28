@@ -1,8 +1,10 @@
 // core-rules' stat callback (BRODIABLO/Diablo#1828): both sides run through the SDK's function wrap on the game's own functions, so
 // a unit keeps the callback address D2RCore accepts; each stat still goes where PD2's rule sends it; a refused wrap turns off
-// only its own rules. A finished pickup lists the worn items' 0-charge skills again, once each.
+// only its own rules. A finished pickup lists the worn items' 0-charge skills again, once each, and selects again the one it took
+// off a hand, unless the player chose another skill, the item came off or the player left.
 #include "../core-rules/item/equip.cpp"
 
+#include <utility>
 #include <vector>
 
 // Defined in the item files this check does not build
@@ -200,9 +202,9 @@ void Pickups() {
 	Put(g_helm, 0, 3 << 8 | 2);
 	Put(g_staff, d2r::rva::UnitIdField, 77);
 
-	Check(ListenForPickups(&PickupContext) && g_listener.kindMask == 1U << static_cast<uint32_t>(II::ItemChangeKind::PickedUp) &&
+	Check(ListenForPickups(&PickupContext) && g_listener.kindMask == (1U << 2 | 1U << 5 | 1U << 6) &&
 	          g_listener.sideMask == 1U << static_cast<uint32_t>(II::ItemSide::Host),
-	      "the listener takes finished pickups on the server only");
+	      "the listener takes finished pickups, and items put on or taken off, on the server only");
 	II::ItemChangeEvent event {.structSize = II::ItemChangeEventSize, .kind = II::ItemChangeKind::PickedUp, .player = 5};
 	g_itemSkill = nullptr;
 	g_listener.callback(&PickupContext, &event, nullptr);
@@ -220,11 +222,188 @@ void Pickups() {
 	g_itemSkill = nullptr;
 }
 
+// The same player and staff through the SDK's selection notices; unit handles 5 and 77
+D2RL::CombatService g_combatService {};
+D2RL::SkillService g_skillService {};
+D2RL::LifecycleService g_lifecycleService {};
+D2RL::ThreadService g_threadService {};
+D2RL::Combat::ActiveSkillListener g_selection {};
+D2RL::Lifecycle::HostPlayerListener g_leaving {};
+D2RL::Skills::ActiveSkill g_hands[2] {};
+D2RL::Threads::Callback g_queued = nullptr;
+void* g_queuedData = nullptr;
+struct Selected {
+	D2RL::UnitHandle player, item;
+	uint32_t hand, skill;
+};
+std::vector<Selected> g_selected;
+
+auto QuerySelections(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+	*service = id == D2RL::CombatService::Id  ? static_cast<const void*>(&g_combatService)
+	           : id == D2RL::SkillService::Id ? static_cast<const void*>(&g_skillService)
+	                                          : &g_lifecycleService;
+	return D2RL::ServiceQueryResult::Success;
+}
+const D2RL::PluginApi SelectionApi {.apiSize = D2RL::PluginApiSize, .queryService = QuerySelections};
+const D2RL::PluginContext SelectionContext {.contextSize = D2RL::PluginContextSize, .api = &SelectionApi};
+
+using Reason = D2RL::Combat::ActiveSkillReason;
+constexpr D2RL::Skills::ActiveSkill Blink {.skillId = 429, .ownerItem = 77}, Attack {.skillId = 0}, Learned {.skillId = 54};
+void Select(uint32_t hand, D2RL::Skills::ActiveSkill after, Reason reason, uint32_t flags = 0) {
+	const D2RL::Combat::ActiveSkillEvent event {.structSize = D2RL::Combat::ActiveSkillEventSize,
+	                                            .flags = flags,
+	                                            .unit = 5,
+	                                            .hand = static_cast<D2RL::Combat::SkillHand>(hand),
+	                                            .reason = reason,
+	                                            .before = g_hands[hand],
+	                                            .after = after};
+	g_selection.callback(&SelectionContext, &event, nullptr);
+	if (flags == 0) {
+		g_hands[hand] = after;
+	}
+}
+void Change(D2RL::ItemInteractions::ItemChangeKind kind, D2RL::UnitHandle item) {
+	const D2RL::ItemInteractions::ItemChangeEvent event {
+		.structSize = D2RL::ItemInteractions::ItemChangeEventSize, .kind = kind, .item = item, .player = 5};
+	g_listener.callback(&PickupContext, &event, nullptr);
+}
+// The game's next update
+void Update() {
+	if (const auto queued = std::exchange(g_queued, nullptr); queued != nullptr) {
+		queued(&SelectionContext, g_queuedData);
+	}
+}
+void Reset() {
+	for (HeldSkills& held : g_held) {
+		held = {};
+	}
+	g_selected.clear();
+	g_queued = nullptr;
+	g_hands[0] = g_hands[1] = Attack;
+}
+
+void Selections() {
+	using Kind = D2RL::ItemInteractions::ItemChangeKind;
+	g_combatService.serviceSize = D2RL::CombatServiceSize;
+	g_combatService.serviceVersion = D2RL::CombatService::AbiVersion;
+	g_combatService.registerActiveSkillListener = [](const D2RL::PluginContext*, const D2RL::Combat::ActiveSkillListener* listener,
+	                                                 D2RL::Combat::ListenerHandle*) noexcept {
+		g_selection = *listener;
+		return D2RL::Combat::Result::Success;
+	};
+	g_combatService.setActiveSkill = [](const D2RL::PluginContext*, D2RL::UnitHandle player, D2RL::Combat::SkillHand hand, uint32_t skill,
+	                                    D2RL::UnitHandle item) noexcept {
+		g_selected.push_back({player, item, static_cast<uint32_t>(hand), skill});
+		Select(static_cast<uint32_t>(hand), {.skillId = skill, .ownerItem = item}, Reason::Plugin);
+		return D2RL::Combat::Result::Success;
+	};
+	g_skillService.serviceSize = D2RL::SkillServiceSize;
+	g_skillService.serviceVersion = D2RL::SkillService::AbiVersion;
+	g_skillService.getActiveSkills = [](const D2RL::PluginContext*, D2RL::UnitHandle, D2RL::Skills::ActiveSkills* skills) noexcept {
+		skills->left = g_hands[0];
+		skills->right = g_hands[1];
+		return D2RL::Units::Result::Success;
+	};
+	g_lifecycleService.serviceSize = D2RL::LifecycleServiceSize;
+	g_lifecycleService.serviceVersion = D2RL::LifecycleService::AbiVersion;
+	g_lifecycleService.registerHostPlayerListener = [](const D2RL::PluginContext*, const D2RL::Lifecycle::HostPlayerListener* listener,
+	                                                   D2RL::Lifecycle::ListenerHandle*) noexcept {
+		g_leaving = *listener;
+		return D2RL::Lifecycle::Result::Success;
+	};
+	g_threadService.runOnGameThread = [](const D2RL::PluginContext*, D2RL::Threads::Callback callback, void* data) noexcept {
+		g_queued = callback;
+		g_queuedData = data;
+		return D2RL::Threads::Result::Success;
+	};
+	g_threads = &g_threadService;
+	g_itemSkill = [](Unit*, uint32_t, int32_t, int32_t, int32_t, int32_t) noexcept -> void* { return nullptr; };
+	Check(ListenForSelections(&SelectionContext) && g_selection.callback != nullptr &&
+	          g_leaving.events == D2RL::Lifecycle::HostEventBit(D2RL::Lifecycle::HostEventKind::PlayerLeaving),
+	      "the selection and leave listeners are registered");
+
+	for (uint32_t hand = 0; hand < 2; ++hand) {
+		Reset();
+		g_hands[hand] = Blink;  // selected before the listener saw anything, as on entering a game
+		Select(hand, Attack, Reason::ItemRemoved);
+		Change(Kind::PickedUp, 90);
+		const bool waited = g_selected.empty();
+		Update();
+		Check(waited && g_selected.size() == 1 && g_selected[0].player == 5 && g_selected[0].hand == hand && g_selected[0].skill == 429 &&
+		          g_selected[0].item == 77 && g_hands[1 - hand].skillId == 0,
+		      hand == 0 ? "a pickup that emptied the left hand selects the skill again there, once it is over"
+		                : "a pickup that emptied the right hand selects the skill again there, once it is over");
+		Select(hand, Attack, Reason::ItemRemoved);
+		Change(Kind::PickedUp, 91);
+		Update();
+		Check(g_selected.size() == 2, "a second pickup does the same");
+	}
+
+	Reset();
+	Select(1, Blink, Reason::Command);
+	Change(Kind::PickedUp, 90);
+	Update();
+	Check(g_selected.empty(), "a pickup that left the skill in hand selects nothing");
+
+	const auto stays = [](D2RL::Skills::ActiveSkill chosen, bool afterPickup) {
+		Reset();
+		Select(1, Blink, Reason::Command);
+		if (afterPickup) {
+			Select(1, Attack, Reason::ItemRemoved);
+			Change(Kind::PickedUp, 90);
+			Select(1, chosen, Reason::Command);
+		} else {
+			Select(1, chosen, Reason::Command);
+			Change(Kind::PickedUp, 90);
+		}
+		Update();
+		return g_selected.empty() && g_hands[1].skillId == chosen.skillId;
+	};
+	Check(stays(Learned, false) && stays(Attack, false), "a skill the player chose before the pickup stays, Attack too");
+	Check(stays(Learned, true), "a skill the player chose before the next update stays");
+
+	Reset();
+	g_hands[1] = Blink;
+	Select(1, Attack, Reason::ItemRemoved);
+	Change(Kind::Unequipped, 77);
+	Change(Kind::PickedUp, 90);
+	Update();
+	Check(g_selected.empty(), "the item taken off drops the memory");
+	Reset();
+	Change(Kind::Unequipped, 77);
+	g_hands[1] = Blink;
+	Select(1, Attack, Reason::ItemRemoved);
+	Change(Kind::Equipped, 77);
+	Change(Kind::PickedUp, 90);
+	Update();
+	Check(g_selected.empty(), "so does putting it on again, when the hand was emptied after the item came off");
+
+	Reset();
+	g_hands[1] = Blink;
+	Select(1, Attack, Reason::ItemRemoved);
+	const D2RL::Lifecycle::HostPlayerEvent left {.kind = D2RL::Lifecycle::HostEventKind::PlayerLeaving, .unit = 5};
+	g_leaving.callback(&SelectionContext, &left, nullptr);
+	Change(Kind::PickedUp, 90);
+	Update();
+	Check(g_selected.empty() && HeldBy(5) == nullptr, "a player who leaves drops the memory");
+
+	Reset();
+	g_hands[1] = Blink;
+	Select(1, Attack, Reason::ItemRemoved, D2RL::Combat::SkillEventClient);
+	Check(HeldBy(5) == nullptr, "the client's notices are not used");
+
+	g_combatService.serviceSize = D2RL::CombatServiceRegisterActiveSkillListenerFieldEnd;
+	Check(!ListenForSelections(&SelectionContext), "a loader without setActiveSkill is reported");
+	g_itemSkill = nullptr;
+	g_threads = nullptr;
+}
+
 }  // namespace
 
 int main() {
 	Wraps();
 	Rules();
 	Pickups();
+	Selections();
 	return g_failures == 0 ? 0 : 1;
 }
