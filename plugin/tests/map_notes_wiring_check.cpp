@@ -221,6 +221,21 @@ static void CharacterLimits() {
 	for (const auto& [level, rating] : {std::pair {87, 4180}, {88, 4226}, {89, 4272}, {92, 4408}}) {
 		check("attack rating " + std::to_string(level), maps::MonsterToHit(g_data.maps.tables, level) == rating);
 	}
+	// the values measured beside the character screen, and the penalty of the committed table
+	check("sheet defense", maps::SheetDefense(54, 28, 0) == 61 && maps::SheetDefense(18, 25, 0) == 24 &&
+	                           maps::SheetDefense(54, 28, 100) == 122);
+	{
+		const std::string difficulty = Read("difficultylevels.txt");
+		const lines::Table t = lines::ParseTable(difficulty);
+		const int name = t.Column("Name"), penalty = t.Column("ResistPenalty");
+		int hell = 0;
+		for (const auto& row : t.rows) {
+			if (lines::Table::Cell(row, name) == "Hell") {
+				hell = std::atoi(std::string(lines::Table::Cell(row, penalty)).c_str());
+			}
+		}
+		check("Hell resist penalty", hell == maps::HellResistPenalty);
+	}
 	// a level 90 sorceress: 1000 life, 75 resistances, no hit recovery
 	const maps::Character c {.classId = 1, .level = 90, .maxLife256 = 1000 * 256, .fireRes = 75, .coldRes = 75,
 	                         .lightRes = 75, .defense = 2000};

@@ -419,10 +419,10 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 }
 
 // The local player's values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in
-// 1/256 as the game stores them
+// 1/256 as the game stores them. Resistances and defense as the character screen shows them in Hell
 auto ReadCharacter() noexcept -> notes::maps::Character {
-	constexpr int MaxLife = 7, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41, MaxLightRes = 42, ColdRes = 43,
-	              MaxColdRes = 44, Replenish = 74, HitRecovery = 99;
+	constexpr int Dexterity = 2, MaxLife = 7, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41, MaxLightRes = 42, ColdRes = 43,
+	              MaxColdRes = 44, Replenish = 74, HitRecovery = 99, SkillDefensePercent = 171;
 	notes::maps::Character out;
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
 	D2RL::Units::PlayerInfo info {};
@@ -436,13 +436,14 @@ auto ReadCharacter() noexcept -> notes::maps::Character {
 	out.maxLife256 = ReadValue(player, MaxLife);
 	out.replenish = ReadValue(player, Replenish);
 	out.hitRecovery = ReadValue(player, HitRecovery);
-	out.fireRes = ReadValue(player, FireRes);
-	out.coldRes = ReadValue(player, ColdRes);
-	out.lightRes = ReadValue(player, LightRes);
+	out.fireRes = ReadValue(player, FireRes) + notes::maps::HellResistPenalty;
+	out.coldRes = ReadValue(player, ColdRes) + notes::maps::HellResistPenalty;
+	out.lightRes = ReadValue(player, LightRes) + notes::maps::HellResistPenalty;
 	out.maxFireRes = ReadValue(player, MaxFireRes);
 	out.maxColdRes = ReadValue(player, MaxColdRes);
 	out.maxLightRes = ReadValue(player, MaxLightRes);
-	out.defense = ReadValue(player, Defense);
+	out.defense = notes::maps::SheetDefense(ReadValue(player, Defense), ReadValue(player, Dexterity),
+	                                        ReadValue(player, SkillDefensePercent));
 	return out;
 }
 

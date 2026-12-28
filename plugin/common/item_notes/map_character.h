@@ -11,6 +11,15 @@
 
 namespace pd2rx::item_notes::maps {
 
+// difficultylevels.txt `ResistPenalty` of Hell, where every map is played. The game's stats do not carry it (measured)
+inline constexpr int HellResistPenalty = -100;
+
+// The character screen's defense: stat 31 holds the items' defense only, without dexterity (measured); `percent` is
+// skill_armor_percent
+inline auto SheetDefense(int armor, int dexterity, int percent) -> int {
+	return static_cast<int>(static_cast<int64_t>(armor + dexterity / 4) * (100 + percent) / 100);
+}
+
 struct Character {
 	int classId = -1, level = 1;                        // 0 ama, 1 sor, 2 nec, 3 pal, 4 bar, 5 dru, 6 ass, 7 wlk
 	int64_t maxLife256 = 0;                             // maximum life in 1/256

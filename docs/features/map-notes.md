@@ -51,7 +51,16 @@ restart. Where a fixed limit above also colours a line, the stronger colour wins
 
 `core-ui` reads through PluginSDK: `UnitService::getLocalPlayer` and `getPlayerInfo` (class, level) and
 `StatService::readStat` (maximum life 7, replenish life 74, hit recovery 99, resistances 39, 41, 43, their maximums
-40, 42, 44, defense 31). It logs one line when the values or the monster level change.
+40, 42, 44, defense 31, dexterity 2, skill defense percent 171). It logs one line when the values or the monster level
+change.
+
+Measured beside the character screen in Hell (a level 99 amazon, 2026-12-28):
+
+- The game's resistances do **not** carry Hell's penalty: with none from items they read 0 where the screen shows -100,
+  and 9, 17, 0 where it shows -91, -83, -100. The plugin adds -100 (`difficultylevels.txt`), in every difficulty, as
+  maps are played in Hell.
+- Stat 31 is **not** the screen's defense: it lacks dexterity / 4. It read 6, 18 and 54 where the screen showed 12, 24
+  and 61 (dexterity 25, 25, 28). The skill defense percent on top is not measured.
 
 | Roll | Value compared | Red | Purple |
 | --- | --- | --- | --- |
