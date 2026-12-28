@@ -8,8 +8,9 @@ namespace pd2r::hit_recovery {
 
 constexpr uint32_t FasterHitRecovery = 99;  // itemstatcost.txt item_fastergethitrate
 
-// The lowest faster hit recovery total a unit can have: any lower total counts as this one. D2R needs -35 or higher.
-constexpr int32_t SlowestTotal = -35;
+// The lowest faster hit recovery total a unit can have: any lower total counts as this one. D2R only needs -35, where one
+// hit stops a Barbarian for a computed 26 s; -25 makes it 1 s (Vincent, 2026-12-28).
+constexpr int32_t SlowestTotal = -25;
 
 constexpr auto Floor(int32_t total) noexcept -> int32_t { return total < SlowestTotal ? SlowestTotal : total; }
 

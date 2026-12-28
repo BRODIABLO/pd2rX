@@ -1,5 +1,5 @@
 // The slowest hit recovery (BRODIABLO/Diablo#1965): whatever total the game computes, the rate it derives stays inside
-// D2R's assertion, no total divides by zero, and a total D2R already handles is not touched.
+// D2R's assertion, no total divides by zero, and a total from -25 up is not touched.
 #include "../core-rules/skill/hit_recovery_floor.cpp"
 
 #include <cstdio>
@@ -66,11 +66,11 @@ int main() {
 	          g_rule.unitMask == (D2RL::Stats::RulePlayers | D2RL::Stats::RuleMonsters));
 
 	Check("D2R alone stops at -36 and not at -35", 0, Rate(-35) >= 0 && Rate(-36) < 0 && Rate(-120) < 0);
-	for (const int32_t total : {-36, -60, -119, -120, -121, -400}) {
-		Check("a total D2R stops on counts as the slowest", total, Bounded(total) == pd2r::hit_recovery::SlowestTotal && Rate(Bounded(total)) >= 0);
+	for (const int32_t total : {-26, -35, -36, -60, -119, -120, -121, -400}) {
+		Check("a total below -25 counts as -25", total, Bounded(total) == -25 && Rate(Bounded(total)) >= 0);
 	}
-	for (const int32_t total : {pd2r::hit_recovery::SlowestTotal, -20, 0, 30, 200}) {
-		Check("a total from the slowest up is not touched", total, Bounded(total) == total);
+	for (const int32_t total : {-25, -24, -20, 0, 30, 200}) {
+		Check("a total from -25 up is not touched", total, Bounded(total) == total);
 	}
 	for (int32_t total = -400; total < 400; ++total) {
 		if (Rate(Bounded(total)) < Rate(Bounded(total - 1)) || Rate(Bounded(total)) < 0) {

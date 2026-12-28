@@ -7,20 +7,20 @@ kind = "file"
 file = "plugin/core-rules/skill/hit_recovery_floor.cpp"
 contains = ["event->value = pd2r::hit_recovery::Floor(event->value);", "PD2R_RULE(InstallHitRecoveryFloor, 10180)"]
 why = "D2R's hit recovery speed goes below zero from a total of -36 down and divides by zero at -120, which stops the game. Map suffixes take up to 60. An SDK stat rule bounds the total for players and monsters."
-verify = "Core-rules logs 'hit-recovery: slowest total -35 on' at load. With item_fastergethitrate at -60, a hit does not stop the game at Units.cpp:3847."
+verify = "Core-rules logs 'hit-recovery: slowest total -25 on' at load. With item_fastergethitrate at -60, a hit does not stop the game at Units.cpp:3847."
 
 [[change]]
 id = "hit-recovery-floor-limit"
 kind = "file"
 file = "plugin/core-rules/skill/hit_recovery_floor.h"
-contains = ["constexpr int32_t SlowestTotal = -35;"]
-why = "The one limit: any lower total counts as this one (BRODIABLO/Diablo#1965)."
+contains = ["constexpr int32_t SlowestTotal = -25;"]
+why = "The one limit: any lower total counts as -25 (Vincent, 2026-12-28, BRODIABLO/Diablo#1965). -35 is the lowest total D2R survives, but one hit then stops the character for a computed 26 s or more. So totals from -26 to -35 recover faster than in PD2R."
 verify = "plugin/build.ps1 -Tests runs hit_recovery_floor_check."
 
 [[change]]
 id = "hit-recovery-floor-check"
 kind = "file"
 file = "plugin/tests/hit_recovery_floor_check.cpp"
-contains = ["a total D2R stops on counts as the slowest", "a lower total is never faster"]
-why = "Host check of the limit at -35, -36, -60, -119, -120 and -121 (BRODIABLO/Diablo#1965)."
+contains = ["a total below -25 counts as -25", "a lower total is never faster"]
+why = "Host check of the limit at -24, -25, -26, -35, -36, -60, -119, -120 and -121 (BRODIABLO/Diablo#1965)."
 verify = "plugin/build.ps1 -Tests runs hit_recovery_floor_check."
