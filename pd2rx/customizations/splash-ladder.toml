@@ -31,7 +31,7 @@ verify = "cmake --build plugin/build --config Release --target splash_ladder_che
 id = "splash-ladder-melee-splash"
 kind = "file"
 file = "plugin/core-rules/skill/melee_splash.cpp"
-contains = ['#include "splash_ladder.h"', "auto RuleOf(Game* game, Unit* unit)", "hit.damagePercent = ladder::Of(tier).damagePercent;", "splash-tier: unit type %d"]
+contains = ['#include "splash_ladder.h"', "auto RuleOf(Game* game, D2RL::UnitHandle self, const D2RL::Units::UnitInfo& info)", "hit.damagePercent = ladder::Of(tier).damagePercent;", "splash-tier: unit type %d"]
 why = "Melee splash reads the owner's splash tier (#1358): for a player, or a hireling, summon or revive through its owner (#1935), the tier's base radius replaces calc3's proc-level base and the normal-base -1, inc_splash_radius still adds 1 per 20 from the unit's own stat and its weapon's type layers, and splashed units take the tier's damage %. Monsters keep PD2R's rule. A trace, off by default, logs each splash's tier, damage % and radius."
 verify = "`core-rules splash trace on`: at T0 a splash logs damage 20% radius 1; at T9 100% radius 5; +1 radius with The Humongous."
 

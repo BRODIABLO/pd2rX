@@ -5,6 +5,23 @@
 #include "hand_layers.h"
 
 
+// What the hands hold beside the wielded weapon; melee splash passes it to the SDK sum (weapon_type_splash.h)
+auto HandsOf(Unit* unit, Unit* weapon) noexcept -> pd2::hand_layers::Hands {
+	if (weapon == nullptr) {
+		return {};
+	}
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
+	const auto bodyItem = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::InventoryBodyItem);
+	Unit* right = inventory != nullptr ? bodyItem(inventory, 4) : nullptr;  // bodylocs 4 and 5 are the hands
+	Unit* other = right == weapon && inventory != nullptr ? bodyItem(inventory, 5) : right;
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
+	return {
+	    .other = other == nullptr ? pd2::hand_layers::Other::Empty : other == weapon ? pd2::hand_layers::Other::Same : pd2::hand_layers::Other::Another,
+	    .twoHanded = isType(weapon, ItemType2han) != 0,
+	    .dualWields = d2r::sig::DualWieldClass.state == sigscan::State::Ok &&
+	                  d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::DualWieldClass)(unit) != 0};
+}
+
 // PD2's 0x10381720: each item-type layer of the stat that the wielded weapon is of; the 1han and 2han layers also look at
 // the other hand (common/hand_layers.h).
 auto HandStatSum(Unit* unit, uint32_t stat) noexcept -> int32_t {
@@ -14,17 +31,9 @@ auto HandStatSum(Unit* unit, uint32_t stat) noexcept -> int32_t {
 	if (tables == nullptr) {
 		return 0;
 	}
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(unit, __FILE__, __LINE__);
-	const auto bodyItem = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::InventoryBodyItem);
-	Unit* right = inventory != nullptr ? bodyItem(inventory, 4) : nullptr;  // bodylocs 4 and 5 are the hands
-	Unit* other = right == weapon && inventory != nullptr ? bodyItem(inventory, 5) : right;
 	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	const int64_t types = At<int64_t>(tables, TablesItemTypesCount);
-	const pd2::hand_layers::Hands hands {
-	    .other = other == nullptr ? pd2::hand_layers::Other::Empty : other == weapon ? pd2::hand_layers::Other::Same : pd2::hand_layers::Other::Another,
-	    .twoHanded = isType(weapon, ItemType2han) != 0,
-	    .dualWields = d2r::sig::DualWieldClass.state == sigscan::State::Ok &&
-	                  d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::DualWieldClass)(unit) != 0};
+	const pd2::hand_layers::Hands hands = HandsOf(unit, weapon);
 	int32_t sum = 0;
 	for (int32_t type = 1; type < types; ++type) {
 		const auto layer = type == ItemType2han   ? pd2::hand_layers::Layer::TwoHand

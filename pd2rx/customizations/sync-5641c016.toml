@@ -140,7 +140,7 @@ verify = "python -m unittest discover -s tools/tests -p test_magic_maps.py and t
 id = "sync-5641c016-item-rules-header"
 kind = "file"
 file = "plugin/core-rules/item_rules.h"
-contains = ["SmiteSplashBlow("]
+contains = ["SmiteSplashBlow(", "auto HandsOf("]
 why = "Smite's splash hits roll crushing blow (PD2R#3920) through pd2rX's own blow rule, which DealSplash calls: pd2rX has no hit event hook (BRODIABLO/Diablo#1591)."
 verify = "plugin/build.ps1 -Tests runs smite_splash_check."
 
@@ -271,3 +271,11 @@ file = "plugin/tests/cube_quantity_check.cpp"
 contains = ["a javelin a throwable (48, pd2rX's rule asks for it)"]
 why = "pd2rX counts every throwable as one item by its parent type, so PD2R's stand-in type test must know a javelin's parent."
 verify = "plugin/build.ps1 -Tests runs cube_quantity_check."
+
+[[change]]
+id = "sync-5641c016-hands-of"
+kind = "file"
+file = "plugin/core-rules/item/books.cpp"
+contains = ["auto HandsOf(Unit* unit, Unit* weapon)"]
+why = "HandStatSum's read of both hands is a function of its own, so melee splash can pass it to pd2rX's SDK radius sum (weapon_type_splash.h)."
+verify = "plugin/build.ps1 -Tests runs hand_layers_check; two two-handed swords on a Barbarian splash with One Handed Weapon Mastery's radius."

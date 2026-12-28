@@ -43,6 +43,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [features/ground-tags.md](features/ground-tags.md) — Ground and vendor tags: [GRAIL], the $ sell tag, ($) in shops
 - [features/item-notes.md](features/item-notes.md) — Item Notes: extra tooltip lines on magic, rare, crafted and non-magic items and on maps
 - [features/map-notes.md](features/map-notes.md) — Map notes: danger colours, boss damage and experience lines on map items
+- [features/map-clear-sizes.md](features/map-clear-sizes.md) — Monsters and clear path of every native map
 - [features/map-system.md](features/map-system.md) — PD2's map system in the port
 - [features/original-monsters.md](features/original-monsters.md) — Original monster art: one Blender master for HD and Legacy (#3096)
 - [features/uber-bosses.md](features/uber-bosses.md) — PD2's uber bosses in the port

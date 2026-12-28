@@ -57,6 +57,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `pd2_items.py`: item tables with no id list, by `merge/item-tables.txt`.
 - `pd2_levels.py`: the PD2-only areas' monster presets (#151).
 - `native_map_rooms.py`: rooms a player can make per native map level, for the Monsters Remaining coverage check (#3504); writes plugin/common/native_map_rooms.h.
+- `map_clear_sizes.py`: monsters and clear path of every native map (BRODIABLO/Diablo#1798); writes the table of docs/features/map-clear-sizes.md. Test: `test_map_clear_sizes.py`.
 - `pd2_blank_tiles.py`: blank DT1 tiles and Dt1Mask bits for PD2 map DS1 tile keys no DT1 of the level type holds (#3083, #3087).
 - `pd2_skilldesc.py`: maps PD2's skilldesc line functions onto D2R's (#73). No test: runs inside `pd2_tables.py` during the merge.
 - `pd2_standins.py`: points unbuilt engine rules at the closest D2R function (`merge/standins.tsv`). No test: runs inside `pd2_merge.py`.

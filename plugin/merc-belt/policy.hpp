@@ -175,6 +175,90 @@ inline constexpr auto NextMove(const Grid& grid, int rows) noexcept -> Move {
 	return {};
 }
 
+// A TCP/IP game: the host runs every player's belt. A guest sends its own settings and clicks, and gets its belt's state.
+inline constexpr uint64_t WireVersion = 0x4d42454c54000001ULL;  // "MBELT" 1: both sides must match
+enum Message : uint16_t { GuestSettings = 1, GuestClick = 2, BeltState = 3, GuestHurt = 4 };  // GuestHurt: test builds
+struct WireSettings {
+	uint8_t on, healing, rejuvenation;
+};
+struct WireState {
+	uint32_t filled;
+	int16_t life;  // percent, -1 without a living mercenary
+	uint16_t rows;
+	auto operator==(const WireState&) const -> bool = default;
+};
+static_assert(sizeof(WireSettings) == 3 && sizeof(WireState) == 8);
+inline constexpr auto ToWire(const Settings& s) noexcept -> WireSettings {
+	return {static_cast<uint8_t>(s.on), static_cast<uint8_t>(Percent(s.healing)), static_cast<uint8_t>(Percent(s.rejuvenation))};
+}
+inline constexpr auto FromWire(const WireSettings& w) noexcept -> Settings { return {w.on != 0, Percent(w.healing), Percent(w.rejuvenation)}; }
+// The exact life is for the console only: a guest's panel and click need the rows, the potions and whether the mercenary lives.
+inline constexpr auto Changed(const WireState& a, const WireState& b) noexcept -> bool {
+	return a.filled != b.filled || a.rows != b.rows || (a.life < 0) != (b.life < 0);
+}
+
+// The host's record of each guest, made by the guest's first settings. D2RLoader gives no event when a guest leaves, and an
+// old connection can keep naming a player, so a record ends when its player stays away or belongs to a newer connection.
+inline constexpr int16_t NeverSent = -2;  // as a WireState's life
+struct Guest {
+	uint64_t peer = 0, player = 0;  // the connection, 0 in a free record, and the player it last named
+	uint32_t joined = 0;            // higher is newer
+	int misses = 0;                 // passes in a row without a player
+	Settings settings;
+	WireState sent {0, NeverSent, 0};
+	int rows = 1, hurt = 0;
+	std::array<uint64_t, 32> clicks {};
+	size_t clickCount = 0;
+};
+struct GuestTable {
+	static constexpr int GoneAfter = 150;  // passes: 30 seconds
+	std::array<Guest, 16> guests;
+	uint32_t joined = 0;
+
+	auto Find(uint64_t peer) noexcept -> Guest* {
+		for (Guest& g : guests) {
+			if (peer != 0 && g.peer == peer) {
+				return &g;
+			}
+		}
+		return nullptr;
+	}
+	// A free record, or that of the guest who has been away longest.
+	auto Add(uint64_t peer) noexcept -> Guest& {
+		Guest* best = &guests[0];
+		for (Guest& g : guests) {
+			if (g.peer == 0) {
+				best = &g;
+				break;
+			}
+			if (g.misses > best->misses || (g.misses == best->misses && g.joined < best->joined)) {
+				best = &g;
+			}
+		}
+		*best = {};
+		best->peer = peer;
+		best->joined = ++joined;
+		return *best;
+	}
+	void Missed(Guest& guest) noexcept {
+		if (++guest.misses >= GoneAfter) {
+			guest = {};
+		}
+	}
+	// False, and the record ends, when a newer connection has this player.
+	auto Seen(Guest& guest, uint64_t player) noexcept -> bool {
+		for (const Guest& g : guests) {
+			if (g.peer != 0 && g.player == player && g.joined > guest.joined) {
+				guest = {};
+				return false;
+			}
+		}
+		guest.player = player;
+		guest.misses = 0;
+		return true;
+	}
+};
+
 // The settings file: three "key = value" lines; an unknown or broken line keeps the default.
 inline auto Text(const Settings& s) -> std::string {
 	char text[160];

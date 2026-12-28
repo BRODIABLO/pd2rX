@@ -4,6 +4,7 @@
 // item_rules.cpp.
 #pragma once
 
+#include "hand_layers.h"
 #include "loader_slots.h"
 
 #include <D2RLPlugin/api.h>
@@ -20,6 +21,8 @@ struct Unit;
 // PD2's per-hand item stat sum (ProjectDiablo.dll 0x10381720): the stat's item-type layers that the wielded weapon
 // counts (the masteries' passive stats sit on their passiveitype's layer); layer 0 is not counted.
 auto HandStatSum(d2r::Unit* unit, uint32_t stat) noexcept -> int32_t;
+// pd2rX: the other hand and the weapon's hands, as HandStatSum reads them
+auto HandsOf(d2r::Unit* unit, d2r::Unit* weapon) noexcept -> pd2::hand_layers::Hands;
 
 namespace itemrules {
 // PD2's event 16 on one splashed unit of a Smite: a crushing blow at Smite's chance (PD2R#3920). Nothing for another skill.

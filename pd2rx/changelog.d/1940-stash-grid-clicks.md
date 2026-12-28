@@ -1,1 +1,0 @@
-- A plugin window over the stash page grid now gets your clicks, not the page under it.

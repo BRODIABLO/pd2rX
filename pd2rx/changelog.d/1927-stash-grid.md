@@ -1,1 +1,0 @@
-- Stash page grid: every page number shows, titles are readable, and held items stay clear.

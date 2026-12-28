@@ -15,8 +15,12 @@
 #include "skill_router.h"
 #include "../skill_functions.h"
 #include "splash_ladder.h"
+#include "weapon_type_splash.h"
 
+#include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/item.h>
 #include <D2RLPlugin/mutations.h>
+#include <D2RLPlugin/skills.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 
@@ -88,6 +92,8 @@ constexpr int32_t SplashKicks[] = {255, 270, 275};  // Dragon Talon, Tail, Fligh
 
 constexpr int32_t SplashConcentrate = 144;
 
+constexpr uint32_t StateUninterruptable = 54;  // a hit gives no hit recovery
+
 
 constexpr auto Among(int32_t id, std::span<const int32_t> ids) noexcept -> bool {
 	return std::find(ids.begin(), ids.end(), id) != ids.end();
@@ -99,6 +105,78 @@ static_assert(Among(147, SplashCalc1) && Among(255, SplashCalc2) && !Among(270, 
 // D2R's to-hit roll (attacker, defender, bonus %, 0) -> non-zero on a hit: 1.13c's and PD2's 0x10305140, with no reach
 // test. MeleeRoll calls it after its melee reach test (UnitInReach), which an owner far from its sentinel fails.
 constexpr int32_t StatToHitPercentRoll = 119;  // item_tohit_percent, the same row in PD2's and our itemstatcost
+
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::UnitService* g_units = nullptr;  // null: InstallSplashTier logged why, and no splash runs
+const D2RL::StatService* g_stats = nullptr;
+const D2RL::SkillService* g_skills = nullptr;
+const D2RL::ItemService* g_items = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
+bool g_readFailed = false;  // host game thread only
+
+void ReadFailed(const char* what, uint32_t result) noexcept {
+	if (!g_readFailed) {
+		g_readFailed = true;
+		plog::Error("splash: the SDK gave no %s (%u); logged once", what, result);
+	}
+}
+
+// Invalid without the services too (Blade Sentinel's hit still runs then): the reads below then give 0.
+auto HandleOf(const Unit* unit) noexcept -> D2RL::UnitHandle {
+	D2RL::UnitHandle handle = D2RL::InvalidUnitHandle;
+	if (unit != nullptr && g_units != nullptr) {
+		if (const auto read = g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &handle);
+		    read != D2RL::Units::Result::Success) {
+			ReadFailed("unit handle", static_cast<uint32_t>(read));
+		}
+	}
+	return handle;
+}
+
+auto StatOf(D2RL::UnitHandle unit, int32_t stat) noexcept -> int32_t {
+	int32_t value = 0;
+	if (unit == D2RL::InvalidUnitHandle) {
+		return value;
+	}
+	if (const auto read = g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective, &value);
+	    read != D2RL::Stats::Result::Success) {
+		ReadFailed("stat", static_cast<uint32_t>(read));
+	}
+	return value;
+}
+
+auto HasState(D2RL::UnitHandle unit, uint32_t state) noexcept -> bool {
+	bool active = false;
+	if (unit == D2RL::InvalidUnitHandle) {
+		return active;
+	}
+	if (const auto read = g_stats->hasState(g_context, unit, state, &active); read != D2RL::Stats::Result::Success) {
+		ReadFailed("state", static_cast<uint32_t>(read));
+	}
+	return active;
+}
+
+// Life for the trace, in points. -1: the hit removed the unit.
+auto LifeOf(D2RL::UnitHandle unit) noexcept -> int32_t {
+	int32_t value = 0;
+	return unit != D2RL::InvalidUnitHandle &&
+	               g_stats->readStat(g_context, unit, StatHitpoints, 0, D2RL::Stats::ValueKind::Effective, &value) ==
+	               D2RL::Stats::Result::Success
+	           ? value >> 8
+	           : -1;
+}
+
+auto CalcOf(D2RL::UnitHandle unit, int32_t skillId, int32_t level, D2RL::Skills::SkillCalcField field) noexcept -> int32_t {
+	int32_t value = 0;
+	if (unit == D2RL::InvalidUnitHandle) {
+		return value;
+	}
+	if (const auto read = g_skills->evaluateSkillCalc(g_context, unit, static_cast<uint32_t>(skillId), level, field, &value);
+	    read != D2RL::Units::Result::Success) {
+		ReadFailed("skill calc", static_cast<uint32_t>(read));
+	}
+	return value;
+}
 
 }  // namespace
 
@@ -112,6 +190,7 @@ namespace {
 
 // D2R's area apply (0x436e90) with a melee hit's events: PD2's apply (0x10305880, its event step 0x10305c30) fires
 // domeleedamage on the attacker and event 1 on the victim, where D2R's area apply fires 6 and 2.
+// Native here and in SplashOne: no PluginSDK service builds or deals a melee hit (D2RLoader/PluginSDK#82).
 void DealSplash(Game* game, Unit* attacker, Unit* victim, d2r::LeapKnockback& damage) noexcept {
 	using namespace d2r::rva;
 	using HitFn = void (*)(Game*, Unit*, Unit*, void*) noexcept;
@@ -135,8 +214,7 @@ void DealSplash(Game* game, Unit* attacker, Unit* victim, d2r::LeapKnockback& da
 	if (avoided != 0) {
 		damage.resultFlags &= ~uint32_t {ResultHit};
 	}
-	if ((damage.resultFlags & ResultHit) != 0 &&
-	    d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(victim, 0x36) == 0) {
+	if ((damage.resultFlags & ResultHit) != 0 && !HasState(HandleOf(victim), StateUninterruptable)) {
 		damage.resultFlags |= 4;
 	}
 	d2r::Engine<void (*)(Unit*, Unit*, void*) noexcept>(d2r::sig::DamageStep)(attacker, victim, &damage);
@@ -204,8 +282,7 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	auto* block = reinterpret_cast<uint8_t*>(&damage);
 	uint16_t rolled = ResultHit;
 	if (hit->roll) {  // PD2's callback: roll(attacker, victim, attacker's item_tohit_percent + the block's to-hit, 0)
-		const int32_t bonus =
-			d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(attacker, StatToHitPercentRoll, 0) + hit->toHit;
+		const int32_t bonus = StatOf(HandleOf(attacker), StatToHitPercentRoll) + hit->toHit;
 		rolled = g_toHitRoll(attacker, victim, bonus, 0) != 0 ? ResultHit : 0;
 	}
 	++hit->inRange;
@@ -225,7 +302,7 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	if (hit->skillId == SplashConcentrate && skill != nullptr && At<uint8_t>(skill, SkEType) != 0) {
 		block[DmgConvType] = At<uint8_t>(skill, SkEType);
 		*reinterpret_cast<int32_t*>(block + DmgConvPct) =
-			d2r::EvalCalc(game, attacker, skill, SkCalc4, hit->skillId, hit->level);
+			CalcOf(HandleOf(attacker), hit->skillId, hit->level, D2RL::Skills::SkillCalcField::Calc4);
 	}
 	d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::ElementalDamage)(attacker, &damage, hit->skillId,
 	                                                                               hit->level);
@@ -245,13 +322,13 @@ auto SplashOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 		leech = std::max(leech / hit->leechDivisor, 1u);
 	}
 	const bool trace = g_splashTrace.load(std::memory_order_relaxed);
-	const auto life = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
-	const int32_t lifeBefore = trace ? life(victim, StatHitpoints, 0) : 0;
+	const D2RL::UnitHandle hurt = trace ? HandleOf(victim) : D2RL::InvalidUnitHandle;
+	const int32_t lifeBefore = trace ? LifeOf(hurt) : 0;
 	DealSplash(game, attacker, victim, damage);
 	if (trace) {
 		plog::Info("splash-tier hit: victim class %d, phys %d -> %d (%d%%), life %d -> %d, landed %d",
 		           At<int32_t>(victim, UnitClassId), physBefore >> 8, *reinterpret_cast<int32_t*>(block + DmgPhys) >> 8,
-		           hit->damagePercent, lifeBefore >> 8, life(victim, StatHitpoints, 0) >> 8,
+		           hit->damagePercent, lifeBefore, LifeOf(hurt),
 		           (damage.resultFlags & ResultHit) != 0 ? 1 : 0);
 	}
 	hit->victims += (damage.resultFlags & ResultHit) != 0 ? 1 : 0;
@@ -273,43 +350,17 @@ auto NormalBase(Game* game, Unit* weapon) noexcept -> bool {
 	return item != nullptr && At<uint32_t>(item, d2r::rva::ItCode) == At<uint32_t>(item, d2r::rva::ItNormCode);
 }
 
-const D2RL::PluginContext* g_context = nullptr;
-const D2RL::UnitService* g_units = nullptr;
-const D2RL::StatService* g_stats = nullptr;
-bool g_readFailed = false;  // host game thread only
-
 // The splash tier that drives a unit's splash, and the unit's radius cap. tier -1: PD2R's rule.
 struct TierRule {
 	int32_t tier = -1, cap = pd2rx::splash::NoCap;
 };
 
-auto ReadFailed(const char* what, uint32_t result) noexcept -> TierRule {
-	if (!g_readFailed) {
-		g_readFailed = true;
-		plog::Error("splash-tier: the SDK gave no %s (%u), so this splash keeps PD2R's rule; logged once", what, result);
-	}
-	return {};
-}
-
 // A player splashes at its own tier; a hireling, summon or revive at the tier of the player that owns it
 // (BRODIABLO/Diablo#1358, #1935). Every other unit (monsters and their minions) keeps PD2R's radius and full damage.
 // Read at each splash, so a summon already in play follows an upgrade. The owner is kill_owner.h's native AI link:
-// PluginSDK 0.6.0's UnitInfo::owner did not lead to the player for the hireling and the Druid's summons (BRODIABLO/Diablo#1428).
-auto RuleOf(Game* game, Unit* unit) noexcept -> TierRule {
-	namespace un = D2RL::Units;
+// PluginSDK 0.6.0's UnitInfo::owner did not lead to the player for the hireling and the Druid's summons (D2RLoader/D2RLoader#272).
+auto RuleOf(Game* game, D2RL::UnitHandle self, const D2RL::Units::UnitInfo& info) noexcept -> TierRule {
 	namespace st = D2RL::Stats;
-	if (g_stats == nullptr) {
-		return {};  // InstallSplashTier logged why
-	}
-	D2RL::UnitHandle self = D2RL::InvalidUnitHandle;
-	un::UnitInfo info {.structSize = un::UnitInfoSize};
-	un::Result read = g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &self);
-	if (read == un::Result::Success) {
-		read = g_units->getUnitInfo(g_context, self, &info);
-	}
-	if (read != un::Result::Success) {
-		return ReadFailed("splashing unit", static_cast<uint32_t>(read));
-	}
 	TierRule rule;
 	D2RL::UnitHandle player = self;
 	if (info.identity.type != D2RL::Lifecycle::UnitType::Player) {
@@ -317,20 +368,21 @@ auto RuleOf(Game* game, Unit* unit) noexcept -> TierRule {
 		if (owner == nullptr) {
 			return {};
 		}
-		if (read = g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(owner), &player);
-		    read != un::Result::Success) {
-			return ReadFailed("owner", static_cast<uint32_t>(read));
+		if (player = HandleOf(owner); player == D2RL::InvalidUnitHandle) {
+			return {};
 		}
 		bool revived = false;
 		if (const auto state = g_stats->hasState(g_context, self, StateRevive, &revived); state != st::Result::Success) {
-			return ReadFailed("revive state", static_cast<uint32_t>(state));
+			ReadFailed("revive state", static_cast<uint32_t>(state));
+			return {};
 		}
 		rule.cap = pd2rx::splash::SummonCap(static_cast<int32_t>(info.identity.classId), revived);
 	}
 	int32_t tier = 0;
 	if (const auto stat = g_stats->readStat(g_context, player, pd2rx::splash::TierStat, 0, st::ValueKind::Effective, &tier);
 	    stat != st::Result::Success) {
-		return ReadFailed("splash_tier", static_cast<uint32_t>(stat));
+		ReadFailed("splash_tier", static_cast<uint32_t>(stat));
+		return {};
 	}
 	rule.tier = pd2rx::splash::Clamp(tier);
 	return rule;
@@ -341,17 +393,29 @@ auto RuleOf(Game* game, Unit* unit) noexcept -> TierRule {
 
 // PD2 srvdo 163's block: a player's current skill (hard points, as 1.13c's skill +0x28) unless it is the splash
 // itself, else Attack at level 1 with SrcDam 128
-auto SplashSkill(Game* game, Unit* unit, Unit* struck, int32_t splashId) noexcept -> SplashHit {
+auto SplashSkill(Game* game, D2RL::UnitHandle unit, bool player, Unit* struck, int32_t splashId) noexcept -> SplashHit {
 	using namespace d2r::rva;
+	namespace sk = D2RL::Skills;
 	SplashHit hit {.struck = struck, .srcDam = 0x80, .skillId = 0, .level = 1, .percent = 0, .hitFlags = 0,
 	               .resultFlags = 0, .hitClass = 0, .victims = 0};
-	void* current = At<int32_t>(unit, UnitType) == 0 ? d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit) : nullptr;
-	const int32_t id = current != nullptr ? UnitSkillIdOf(current) : 0;
-	if (current == nullptr || id == splashId) {
+	if (!player) {
+		return hit;
+	}
+	sk::ActiveSkills active {.structSize = sk::ActiveSkillsSize};
+	if (const auto read = g_skills->getActiveSkills(g_context, unit, &active); read != D2RL::Units::Result::Success) {
+		ReadFailed("current skill", static_cast<uint32_t>(read));
+		return hit;
+	}
+	const auto id = static_cast<int32_t>(active.inUse.skillId);
+	if (active.inUse.skillId == sk::NoSkill || id == splashId) {
 		return hit;
 	}
 	hit.skillId = id;
-	hit.level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, current, 0);
+	if (const auto read = g_skills->getSkillLevel(g_context, unit, active.inUse.skillId, active.inUse.ownerItem, sk::LevelKind::Base,
+	                                              &hit.level);
+	    read != D2RL::Units::Result::Success) {
+		ReadFailed("skill level", static_cast<uint32_t>(read));
+	}
 	const uint8_t* skill = d2r::api.getSkillRecord(d2r::DataFlag(game), id);
 	if (skill == nullptr) {
 		return hit;
@@ -360,8 +424,10 @@ auto SplashSkill(Game* game, Unit* unit, Unit* struck, int32_t splashId) noexcep
 	hit.hitFlags = At<uint32_t>(skill, SkHitFlags);
 	hit.resultFlags = At<uint16_t>(skill, SkResultFlags);
 	hit.hitClass = At<int32_t>(skill, SkHitClass);
-	const int field = Among(id, SplashCalc1) ? SkCalc1 : Among(id, SplashCalc2) ? SkCalc2 : 0;
-	hit.percent = field != 0 ? d2r::EvalCalc(game, unit, skill, field, id, hit.level) : 0;
+	const auto field = Among(id, SplashCalc1)   ? sk::SkillCalcField::Calc1
+	                   : Among(id, SplashCalc2) ? sk::SkillCalcField::Calc2
+	                                            : sk::SkillCalcField::Invalid;
+	hit.percent = field != sk::SkillCalcField::Invalid ? CalcOf(unit, id, hit.level, field) : 0;
 	return hit;
 }
 
@@ -376,33 +442,42 @@ namespace pd2r::skills {
 // position left (killed by the hit); 0 without a struck unit, or inside another splash.
 auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level) noexcept -> int64_t {
 	using namespace d2r::rva;
-	const uint8_t* skill = d2r::api.getSkillRecord(d2r::DataFlag(game), skillId);
-	if (skill == nullptr || struck == nullptr || t_splashing) {
+	if (d2r::api.getSkillRecord(d2r::DataFlag(game), skillId) == nullptr || struck == nullptr || t_splashing || g_units == nullptr) {
 		return 0;
 	}
 	namespace ladder = pd2rx::splash;
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
-	// PD2's per-hand sum: the masteries' share sits on their item type's layer. Layer 0 is the stat's own, which calc3 counts.
-	const int32_t typeSplash = HandStatSum(unit, IncSplashRadius);
-	SplashHit hit = SplashSkill(game, unit, struck, skillId);
+	const D2RL::UnitHandle self = HandleOf(unit);
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	if (const auto read = g_units->getUnitInfo(g_context, self, &info); read != D2RL::Units::Result::Success) {
+		ReadFailed("splashing unit", static_cast<uint32_t>(read));
+		return 0;
+	}
+	// The engine's pick (weapsel, then the hand of the last attack): the SDK lists both hands, not the one in use
+	// (D2RLoader/PluginSDK#128)
+	Unit* weapon = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit);
+	const int32_t own = StatOf(self, IncSplashRadius);
+	const int32_t typeSplash = ladder::WeaponTypeSplash({g_context, g_stats, g_items, g_tables}, info.bank, self, HandleOf(weapon),
+	                                                     HandsOf(unit, weapon));
+	SplashHit hit = SplashSkill(game, self, info.identity.type == D2RL::Lifecycle::UnitType::Player, struck, skillId);
 	// pd2rX (BRODIABLO/Diablo#1358, #1935): the splash of a player, or of a hireling, summon or revive of one, takes that
 	// player's tier: its base radius, up to a summon's cap, replaces calc3's proc-level base and the normal-base -1;
 	// inc_splash_radius still adds 1 per 20 from the unit's own stat (calc3's term) and its weapon's type layers;
 	// splashed units take the tier's damage %. Others keep PD2R's rule.
-	const TierRule rule = RuleOf(game, unit);
+	const TierRule rule = RuleOf(game, self, info);
 	const int32_t tier = rule.tier;
 	int32_t radius = 0;
 	if (tier >= 0) {
-		radius = ladder::Radius(tier, ladder::RadiusBonus(stat(unit, IncSplashRadius, 0)) + ladder::RadiusBonus(typeSplash), rule.cap);
+		radius = ladder::Radius(tier, ladder::RadiusBonus(own) + ladder::RadiusBonus(typeSplash), rule.cap);
 		hit.damagePercent = ladder::Of(tier).damagePercent;
 	} else {
-		const int32_t calc3 = d2r::EvalCalc(game, unit, skill, SkCalc3, skillId, level);
-		radius = calc3 + typeSplash / 20 - (NormalBase(game, d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit)) ? 1 : 0);
+		const int32_t calc3 = CalcOf(self, skillId, level, D2RL::Skills::SkillCalcField::Calc3);
+		radius = calc3 + typeSplash / 20 - (NormalBase(game, weapon) ? 1 : 0);
 	}
 	int32_t x = 0, y = 0;
 	if (radius > 0 && d2r::UnitXY(struck, &x, &y)) {
 		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(struck), x, y};
 		t_splashing = true;
+		// Native: the SDK's area search takes no skill filter (D2RLoader/PluginSDK#93)
 		d2r::Engine<AreaFn>(d2r::sig::AreaUnits)(game, unit, &center, radius, AreaUnitMask, SplashOne, &hit, 0);
 		t_splashing = false;
 	}
@@ -410,8 +485,8 @@ auto Splash(Game* game, Unit* unit, Unit* struck, int32_t skillId, int32_t level
 		plog::Info("splash-tier: unit type %d class %d, tier %d, damage %d%%, radius %d (base %d, own %d, weapon types "
 		           "%d), skill %d, struck class %d life %d, in range %lld, landed %lld",
 		           At<int32_t>(unit, UnitType), At<int32_t>(unit, UnitClassId), tier, hit.damagePercent, radius,
-		           tier >= 0 ? std::min(ladder::Of(tier).baseRadius, rule.cap) : -1, stat(unit, IncSplashRadius, 0), typeSplash, hit.skillId,
-		           At<int32_t>(struck, UnitClassId), stat(struck, StatHitpoints, 0) >> 8,
+		           tier >= 0 ? std::min(ladder::Of(tier).baseRadius, rule.cap) : -1, own, typeSplash, hit.skillId,
+		           At<int32_t>(struck, UnitClassId), LifeOf(HandleOf(struck)),
 		           static_cast<long long>(hit.inRange), static_cast<long long>(hit.victims));
 	}
 	++g_splashes;
@@ -465,19 +540,26 @@ PD2R_ROUTE(29, ProcSplashDamage, SrvDoSplash)
 PD2R_ROUTE(30, GolemSplash, SrvDoSplash)
 PD2R_ROUTE(31, SkeletonSplash, SrvDoSplash)
 
-// The SDK services RuleOf reads. Without them every splash keeps PD2R's rule.
+// The SDK services melee splash reads. Without them there is no splash, and Blade Sentinel's hit rolls without its
+// owner's attack rating bonus.
 auto InstallSplashTier(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
-	const D2RL::StatService* stats = nullptr;
+	const D2RL::UnitService* units = nullptr;
 	g_context = context;
-	const bool on = context->QueryService(&g_units) == Ok &&
-	                D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
-	                context->QueryService(&stats) == Ok && D2RL::HasStatServiceField(stats, D2RL::StatServiceHasStateFieldEnd);
+	const bool on = context->QueryService(&units) == Ok &&
+	                D2RL::HasUnitServiceField(units, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
+	                context->QueryService(&g_stats) == Ok && D2RL::HasStatServiceField(g_stats, D2RL::StatServiceHasStateFieldEnd) &&
+	                D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) &&
+	                context->QueryService(&g_skills) == Ok &&
+	                D2RL::HasSkillServiceField(g_skills, D2RL::SkillServiceEvaluateSkillCalcFieldEnd) &&
+	                context->QueryService(&g_items) == Ok && D2RL::HasItemServiceField(g_items, D2RL::ItemServiceUnitReadsFieldEnd) &&
+	                context->QueryService(&g_tables) == Ok &&
+	                D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceRequiredSize);
 	if (on) {
-		g_stats = stats;
+		g_units = units;
 		plog::Info("splash-tier: players, hirelings and summons splash at the player's tier");
 	} else {
-		plog::Error("splash-tier: FAILED (no unit or stat service), every splash keeps PD2R's rule");
+		plog::Error("splash-tier: FAILED (a unit, stat, skill, item or table service is missing): no melee splash, no attack rating bonus for Blade Sentinel");
 	}
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
