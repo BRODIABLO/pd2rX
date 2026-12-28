@@ -33,7 +33,8 @@ void __cdecl OnEffect(const D2RL::PluginContext*, combat::ItemEffectEvent* event
 	                 .event = static_cast<int32_t>(event->eventType),
 	                 .argument = event->argument,
 	                 .arg1 = event->arg1,
-	                 .arg2 = event->arg2};
+	                 .arg2 = event->arg2,
+	                 .targetId = event->target};
 	if (g_filter != nullptr && g_filter(call)) {
 		event->action = combat::ItemEffectAction::Skip;
 		return;

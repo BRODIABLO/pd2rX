@@ -21,8 +21,9 @@
 //   D2R player data +0x88; same party by D2R's 0x48e4d0, 1.13c +0xe0570) or one of the owner's other pets in a target
 //   list (pet table +0x98) lacks the state and is closer than 30. Native calls: no SDK service walks these lists.
 // The follow rework (1.13c +0x1deb3, +0x1ded6, +0x1defb, +0x1e0eb, +0x1e11c; #1926) is skill/pet_leash.cpp's, with the pre-think leash that replaces it.
-// PD2 keys its rules on its own hireling ids and skill ids; ours are renumbered, so these key on the merc's skills and
-// monstats class. A merc without the skill (a Classic hireling row, another merc type) keeps D2R's think.
+// PD2 keys its rules on its own hireling ids and skill ids; ours are renumbered, so these key on the merc's own skills
+// and monstats class. A merc without the skill (a Classic hireling row, another merc type, or one that only wears it: a
+// Call to Arms, #4008) keeps D2R's think.
 #include "merc_ai.h"
 #include "part_registry.h"
 
@@ -31,6 +32,9 @@
 #include "monster_count.h"
 #include "pd2_engine.h"
 #include "sdk_functions/monster_ai.h"
+
+#include <D2RLPlugin/skills.h>
+#include <D2RLPlugin/units.h>
 #include "sig.h"
 
 #include <atomic>
@@ -72,7 +76,6 @@ using AttackFn = void (*)(Game*, Unit* merc, int32_t cls, Unit* owner, Unit* tar
 using UseSkillFn = int32_t (*)(Game*, Unit*, uint8_t mode, int32_t skill, Unit* target, int32_t x, int32_t y, uint8_t) noexcept;
 using HasStateFn = int32_t (*)(Unit*, int32_t state) noexcept;
 using DistanceFn = int32_t (*)(Unit*, Unit*) noexcept;
-using UnitSkillFn = void* (*)(Unit*, int32_t skill, uint8_t) noexcept;
 using PetRecordFn = const int32_t* (*)(Unit* owner, int32_t unitId) noexcept;  // 0x4ff2d0: [2] the hireling id
 using GameInfoFn = uint8_t* (*)(uint8_t* out, Game*, Unit*) noexcept;          // 0x48ff40: out[1] 1 = classic rows
 using HirelingRowFn = const uint8_t* (*)(uint32_t bank, int32_t expansion, int32_t id, int32_t level) noexcept;
@@ -104,8 +107,20 @@ auto HasState(Unit* unit, int32_t state) noexcept -> bool {
 auto Distance(Unit* a, Unit* b) noexcept -> int32_t {
 	return d2r::Engine<DistanceFn>(d2r::sig::UnitDistance)(a, b);
 }
+// pd2rX: the SDK gives the base level of the merc's own entry
+const D2RL::PluginContext* g_context = nullptr;
+const D2RL::UnitService* g_units = nullptr;
+const D2RL::SkillService* g_skills = nullptr;
+
+// The merc's own skill: its hireling.txt row gives it a base level (0x5454e0). One an item gives (item_nonclassskill) is
+// listed at base level 0, also after the item is off, and no merc casts it: D2R's skill pick reads the row (0x5bf070).
 auto HasSkill(Unit* unit, int32_t skill) noexcept -> bool {
-	return d2r::Engine<UnitSkillFn>(d2r::sig::GetUnitSkill)(unit, skill, 0) != nullptr;
+	D2RL::UnitHandle handle = D2RL::InvalidUnitHandle;
+	int32_t level = 0;
+	return g_units->handleFromNative(g_context, reinterpret_cast<const D2RL::Native::Unit*>(unit), &handle) == D2RL::Units::Result::Success &&
+	       g_skills->getSkillLevel(g_context, handle, static_cast<uint32_t>(skill), D2RL::InvalidUnitHandle, D2RL::Skills::LevelKind::Base,
+	                               &level) == D2RL::Units::Result::Success &&
+	       level > 0;
 }
 
 // PD2's 0x10356bc0 second half (0x10356c8b-0x10356def), in its order: the party players first, then the pets; the
@@ -310,10 +325,10 @@ constexpr uint8_t SearchRollStock[] = {0x72, 0x74}, SearchRollNop[] = {0x66, 0x9
 
 }  // namespace
 
-sigscan::Entry* const MercAiUses[11] = {&d2r::sig::AiUseSkill,  &d2r::sig::UnitHasState, &d2r::sig::UnitDistance,
-                                        &d2r::sig::GetUnitSkill, &d2r::sig::UnitStat,     &d2r::sig::GetSkillRecord,
-                                        &d2r::sig::RecordOffsets, &d2r::sig::UnitRoom,   &d2r::sig::RoomLevelId,
-                                        &d2r::sig::UnitId,       &d2r::sig::AiIdle};
+sigscan::Entry* const MercAiUses[10] = {&d2r::sig::AiUseSkill,    &d2r::sig::UnitHasState, &d2r::sig::UnitDistance,
+                                        &d2r::sig::UnitStat,      &d2r::sig::GetSkillRecord, &d2r::sig::RecordOffsets,
+                                        &d2r::sig::UnitRoom,      &d2r::sig::RoomLevelId,  &d2r::sig::UnitId,
+                                        &d2r::sig::AiIdle};
 
 static int g_mercAiTotal = 0;
 
@@ -341,7 +356,12 @@ auto InstallMercAi(const D2RL::PluginContext* context, char* report, size_t repo
 	}
 	if (sigscan::ScanUnique(base, OwnerCallPattern, 11, &ownerSite) == 1) {
 		g_owner = reinterpret_cast<OwnerFn>(Callee(base, ownerSite));
-		swapped = monster_ai::SwapThink(context, HireableRow, &MercThink, &g_thinkOriginal);
+		g_context = context;
+		const bool services = context->QueryService(&g_units) == D2RL::ServiceQueryResult::Success &&
+		                      D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceHandleFromNativeFieldEnd) &&
+		                      context->QueryService(&g_skills) == D2RL::ServiceQueryResult::Success &&
+		                      D2RL::HasSkillServiceField(g_skills, D2RL::SkillServiceGetSkillLevelFieldEnd);
+		swapped = services && monster_ai::SwapThink(context, HireableRow, &MercThink, &g_thinkOriginal);
 	} else {
 		plog::Warn("merc ai: skipped the owner call: not one match");
 	}

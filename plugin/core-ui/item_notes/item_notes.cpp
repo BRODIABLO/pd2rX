@@ -19,6 +19,7 @@
 #include "property_ids.h"
 
 #include "item_notes/highlights.h"
+#include "item_notes/map_character.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
@@ -28,6 +29,7 @@
 #include <D2RLPlugin/localization.h>
 #include <D2RLPlugin/plugin_communication.h>
 #include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/skills.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 
@@ -83,6 +85,7 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 const D2RL::StatService* g_stats = nullptr;
+const D2RL::SkillService* g_skills = nullptr;
 const D2RL::InputService* g_input = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::PluginCommunicationService* g_comms = nullptr;
@@ -101,6 +104,9 @@ bool g_maps = false, g_body = false;  // the map tables are read; the body edito
 // the last map text recoloured, for the status command: no log line per hover (docs/features/core-rules/hot-path-log-lines.md)
 std::atomic<uint32_t> g_mapTexts {0}, g_mapRed {0}, g_mapPurple {0}, g_mapMissing {0};
 char g_mapCode[8] {};  // written and read on the UI thread
+// The last hovered map's character, for the status command; written and read on the UI thread
+notes::maps::Character g_judged, g_fromMap;
+int g_judgedLevel = 0;
 // the same for the last highlighted text
 std::atomic<uint32_t> g_marks {0}, g_markLines {0}, g_markMissing {0};
 char g_markCode[8] {};
@@ -236,12 +242,47 @@ auto ReadListSum(D2RL::UnitHandle unit, int stat) noexcept -> int {
 	return sum.total;
 }
 
+// What the map the player is in gives them: the stat in the list of state `map`, which core-events' map stats hold on the
+// player (plugin/core-events/maps/native_stats.cpp); 0 outside a map
+auto ReadMapValue(D2RL::UnitHandle player, int stat) noexcept -> int {
+	constexpr uint32_t MapState = 244;
+	int32_t value = 0;
+	return g_stats->readStateStat(g_context, player, MapState, static_cast<uint32_t>(stat), 0, &value) == D2RL::Stats::Result::Success
+	           ? value
+	           : 0;
+}
+
 auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
 	int32_t value = 0;
 	return stat >= 0 && g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective,
 	                                      &value) == D2RL::Stats::Result::Success
 	           ? value
 	           : 0;
+}
+
+// The shields in the local player's hands, a grimoire included
+template <typename Visit>
+void ForHeldShields(Visit&& visit) {
+	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
+	if (g_inventory->getLocalPlayer(g_context, &owner) != D2RL::Inventory::Result::Success) {
+		return;
+	}
+	for (const int location : {LocationRightArm, LocationLeftArm}) {
+		D2RL::ItemHandle held = D2RL::InvalidItemHandle;
+		D2RL::Items::ItemInfo heldInfo {};
+		heldInfo.structSize = D2RL::Items::ItemInfoSize;
+		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+		if (g_inventory->getEquippedItem(g_context, owner, location, &held) != D2RL::Inventory::Result::Success ||
+		    g_items->getItemInfo(g_context, held, &heldInfo) != D2RL::Items::Result::Success ||
+		    g_units->handleFromItem(g_context, held, &unit) != D2RL::Units::Result::Success) {
+			continue;
+		}
+		notes::Facts shield;
+		shield.types = notes::TypesOf(g_data.tables, pd2rx::upgrade_note::CodeText(heldInfo.code));
+		if (shield.Is("shld")) {
+			visit(unit, shield);
+		}
+	}
 }
 
 // The character's class, level and +to block, without the block of a shield it holds (the shield in the tooltip
@@ -258,27 +299,10 @@ auto ReadWearer() noexcept -> notes::Wearer {
 	out.classId = static_cast<int>(info.classId);
 	out.level = static_cast<int>(info.level);
 	out.otherToBlock = ReadValue(player, g_statIds.toBlock);
-	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
-	if (g_inventory->getLocalPlayer(g_context, &owner) != D2RL::Inventory::Result::Success) {
-		return out;
-	}
-	for (const int location : {LocationRightArm, LocationLeftArm}) {
-		D2RL::ItemHandle held = D2RL::InvalidItemHandle;
-		D2RL::Items::ItemInfo heldInfo {};
-		heldInfo.structSize = D2RL::Items::ItemInfoSize;
-		D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
-		if (g_inventory->getEquippedItem(g_context, owner, location, &held) != D2RL::Inventory::Result::Success ||
-		    g_items->getItemInfo(g_context, held, &heldInfo) != D2RL::Items::Result::Success ||
-		    g_units->handleFromItem(g_context, held, &unit) != D2RL::Units::Result::Success) {
-			continue;
-		}
-		notes::Facts shield;
-		shield.types = notes::TypesOf(g_data.tables, pd2rx::upgrade_note::CodeText(heldInfo.code));
-		if (shield.Is("shld")) {
-			ReadStats(unit, &shield);
-			out.otherToBlock -= shield.stats.toBlock;
-		}
-	}
+	ForHeldShields([&out](D2RL::UnitHandle unit, notes::Facts& shield) {
+		ReadStats(unit, &shield);
+		out.otherToBlock -= shield.stats.toBlock;
+	});
 	return out;
 }
 
@@ -415,13 +439,94 @@ void __cdecl CollectLines(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL:
 	}
 }
 
+struct SkillOfState {
+	int32_t skill = 0, level = 0;
+};
+
+auto __cdecl KeepSkill(const D2RL::PluginContext* context, const D2RL::Stats::StatListInfo*, D2RL::Stats::StatListRef list, void* user) noexcept
+    -> D2RL::Units::Visit {
+	constexpr uint32_t ModifierSkill = 350, ModifierLevel = 351;
+	auto* out = static_cast<SkillOfState*>(user);
+	(void)g_stats->readListStat(context, list, ModifierSkill, 0, &out->skill);
+	(void)g_stats->readListStat(context, list, ModifierLevel, 0, &out->level);
+	return D2RL::Units::Visit::Stop;  // the game reads the state's first list
+}
+
+// Holy Shield's defense percent, as the game's defense adds it (0x347ba2 to 0x347c75, D2RLoader 1.4.2): the calc1 of the
+// skill that gave the state, only while a shield is held
+auto HolyShieldPercent(D2RL::UnitHandle player) noexcept -> int {
+	constexpr uint32_t HolyShieldState = 101;
+	SkillOfState by;
+	uint32_t count = 0;
+	(void)g_stats->forEachStatList(g_context, player, HolyShieldState, KeepSkill, &by, &count);
+	if (by.skill <= 0 || by.level <= 0) {
+		return 0;
+	}
+	bool shielded = false;
+	ForHeldShields([&shielded](D2RL::UnitHandle, notes::Facts&) { shielded = true; });
+	int32_t percent = 0;
+	return shielded && g_skills->evaluateSkillCalc(g_context, player, static_cast<uint32_t>(by.skill), by.level,
+	                                               D2RL::Skills::SkillCalcField::Calc1, &percent) == D2RL::Units::Result::Success
+	           ? percent
+	           : 0;
+}
+
+// The values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in 1/256 as the game
+// stores them
+template <typename Read>
+auto CharacterStats(Read&& read) noexcept -> notes::maps::Character {
+	constexpr int Dexterity = 2, MaxLife = 7, ItemDefensePercent = 16, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41,
+	              MaxLightRes = 42, ColdRes = 43, MaxColdRes = 44, Replenish = 74, HitRecovery = 99, SkillDefensePercent = 171,
+	              DefenseOverride = 182;
+	notes::maps::Character out;
+	out.maxLife256 = read(MaxLife);
+	out.replenish = read(Replenish);
+	out.hitRecovery = read(HitRecovery);
+	out.fireRes = read(FireRes);
+	out.coldRes = read(ColdRes);
+	out.lightRes = read(LightRes);
+	out.maxFireRes = read(MaxFireRes);
+	out.maxColdRes = read(MaxColdRes);
+	out.maxLightRes = read(MaxLightRes);
+	out.baseDefense = read(Defense) + read(Dexterity) / 4;
+	out.defensePercent = read(SkillDefensePercent) + read(ItemDefensePercent);
+	out.defenseOverride = read(DefenseOverride);
+	return out;
+}
+
+// The local player without the map they are in, resistances as the character screen shows them in Hell
+auto ReadCharacter() noexcept -> notes::maps::Character {
+	notes::maps::Character out;
+	g_fromMap = {};
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	D2RL::Units::PlayerInfo info {};
+	info.structSize = D2RL::Units::PlayerInfoSize;
+	if (g_units->getLocalPlayer(g_context, &player) != D2RL::Units::Result::Success ||
+	    g_units->getPlayerInfo(g_context, player, &info) != D2RL::Units::Result::Success) {
+		return out;
+	}
+	out = CharacterStats([player](int stat) noexcept { return ReadValue(player, stat); });
+	out.classId = static_cast<int>(info.classId);
+	out.level = static_cast<int>(info.level);
+	out.fireRes += notes::maps::HellResistPenalty;
+	out.coldRes += notes::maps::HellResistPenalty;
+	out.lightRes += notes::maps::HellResistPenalty;
+	out.defensePercent += HolyShieldPercent(player);
+	g_fromMap = CharacterStats([player](int stat) noexcept { return ReadMapValue(player, stat); });
+	return notes::maps::WithoutMap(out, g_fromMap);
+}
+
 // The map's coloured rolls; none for an item that is not a map, or whose rolls are not shown yet
 auto MapColours(const std::string& code, const notes::Facts& facts) -> notes::maps::Colours {
 	const auto map = g_data.maps.tables.maps.find(code);
 	if (map == g_data.maps.tables.maps.end() || (!facts.identified && facts.quality >= notes::Magic)) {
 		return {};
 	}
-	return notes::maps::DangerColours(code, map->second.kind, facts.rolls);
+	const notes::maps::Character c = ReadCharacter();
+	const int level = notes::maps::MonsterLevel(map->second, facts.rolls);
+	g_judged = c;
+	g_judgedLevel = level;
+	return notes::maps::MapColoursFor(code, map->second, g_data.maps.tables, facts.rolls, &c);
 }
 
 void __cdecl OnTooltip(const D2RL::PluginContext* context, shared::ItemTooltipEvent* event, void*) noexcept {
@@ -643,6 +748,8 @@ auto Listen(const D2RL::PluginContext* context) -> const char* {
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
 	    context->QueryService(&g_stats) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceReadListStatFieldEnd) ||
+	    context->QueryService(&g_skills) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasSkillServiceField(g_skills, D2RL::SkillServiceEvaluateSkillCalcFieldEnd) ||
 	    context->QueryService(&g_input) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasInputServiceField(g_input, D2RL::InputServiceGetInputStateFieldEnd) ||
 	    context->QueryService(&g_inventory) != D2RL::ServiceQueryResult::Success ||
@@ -720,7 +827,22 @@ void Counters(char* out, size_t size) noexcept {
 	              g_mapMissing.load(), g_marks.load(), g_markCode[0] != '\0' ? g_markCode : "none", g_markLines.load(), g_markMissing.load());
 }
 
+// The character the last hovered map was judged against; with `current map` added it is the character screen's
+void MapCounters(char* out, size_t size) noexcept {
+	const notes::maps::Character &c = g_judged, &m = g_fromMap;
+	std::snprintf(out, size,
+	              "item notes: map character class %d level %d life256 %lld replenish %d fhr %d res %d/%d/%d max %d/%d/%d "
+	              "defense %d (base %d percent %d override %d); current map, left out: replenish %d fhr %d res %d/%d/%d "
+	              "max %d/%d/%d defense percent %d; monster level %d attack rating %d",
+	              c.classId, c.level, static_cast<long long>(c.maxLife256), c.replenish, c.hitRecovery, c.fireRes, c.coldRes,
+	              c.lightRes, c.maxFireRes, c.maxColdRes, c.maxLightRes, notes::maps::Defense(c, 0), c.baseDefense,
+	              c.defensePercent, c.defenseOverride, m.replenish, m.hitRecovery, m.fireRes, m.coldRes, m.lightRes, m.maxFireRes,
+	              m.maxColdRes, m.maxLightRes, m.defensePercent, g_judgedLevel,
+	              notes::maps::MonsterToHit(g_data.maps.tables, g_judgedLevel));
+}
+
 parts::PartReg g_part(180, "itemnotes", Install);
 parts::CountersReg g_counters(180, Counters);
+parts::CountersReg g_mapCounters(181, MapCounters);
 
 }  // namespace

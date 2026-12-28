@@ -1,8 +1,7 @@
 // core-ui: map notes (BRODIABLO/Diablo#1538): which of a map's rolls stand out in red or purple. The limits are the
 // numbers of Erazure-Main.filter's map warnings (FiltersBy-Erazure/PD2-Loot-Filter at dd84bfbde, used with permission),
 // matched by effect; the code is ours. The table with pd2rX's ranges is docs/features/map-notes.md.
-// Limits that depend on the hovering character (life drain, resistances, defense, hit recovery, attack rating, block,
-// monster defense) are not here.
+// The limits that depend on the hovering character are in map_character.h.
 #pragma once
 
 #include "map_rolls.h"

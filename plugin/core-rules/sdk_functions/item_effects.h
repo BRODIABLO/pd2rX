@@ -19,6 +19,7 @@ struct Call {
 	int32_t event;
 	uint64_t argument;
 	int32_t arg1, arg2;
+	D2RL::Lifecycle::UnitIdentity targetId;  // `target` for the SDK's services
 
 	// An item stat's node has the stat at bits 32-47 and its layer below; a skill's event has the skill id below.
 	[[nodiscard]] auto Stat() const noexcept -> int32_t { return static_cast<int32_t>(argument >> 32 & 0xffff); }

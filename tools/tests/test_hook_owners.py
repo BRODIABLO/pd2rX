@@ -117,7 +117,7 @@ class HookOwners(unittest.TestCase):
             for handler in re.findall(r"item_effects::Add\(context, ([^,]+),", path.read_text(encoding="utf-8")):
                 owners.setdefault(handler, []).append(path.name)
         self.assertEqual(owners, {"1": ["chilling_armor.cpp"], "6": ["thorns.cpp"], "15": ["crushing_blow.cpp"],
-                                  "16": ["crushing_blow.cpp"], "20": ["spin_splash.cpp"], "23": ["blood_golem.cpp"],
+                                  "16": ["crushing_blow.cpp"], "20": ["spin_splash.cpp"], "23": ["blood_golem.cpp"], "27": ["clay_golem_slow.cpp"],
                                   "d2r::rva::AuraEventUnused": ["revive_events.cpp"]})
         self.assertNotIn("ThornsUnitEvent", installs())
 
