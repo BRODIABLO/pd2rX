@@ -26,6 +26,14 @@ why = "ABI manifest resource and version info."
 verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
 
 [[change]]
+id = "ruff-loot-filter-item-stats"
+kind = "file"
+file = "plugin/ruff-loot-filter/item_stats.h"
+contains = ['ReadEnhanced', 'toItemHandle', 'ValueKind::Effective']
+why = "Item stats for the filter's rules, enhanced defense and damage included, from a unit handle. A failed read shows the item and is not stored."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
 id = "ruff-loot-filter-labels"
 kind = "file"
 file = "plugin/ruff-loot-filter/labels.h"

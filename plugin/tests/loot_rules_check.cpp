@@ -73,6 +73,12 @@ int main() {
     Check(before && before->rules[0].lightBeam.width == 20.0f && before->rules[0].lightBeam.height == 610.0f, "beam defaults");
     Check(!Loads(store, R"({"version":3,"name":"t","rules":[{"show")", &why) && !why.empty(), "a cut-off file is refused");
     Check(store.Current() == before, "the last good rules stay");
+    for (const auto& [stat, enhanced] : {std::pair{"enhancedDefense", true}, {"enhancedDamage", true}, {"item_maxdamage_percent", true},
+                                         {"allResist", false}, {"maxhp", false}}) {
+        const auto text = std::string(R"({"version":3,"name":"t","rules":[{"hide":{"conditions":{"stats":[{"stat":")") + stat +
+                          R"(","gte":15}]}}}]})";
+        Check(Loads(store, text, &why) && store.Current()->usesEnhancedStats == enhanced, std::string(stat) + " rule: " + why);
+    }
     store.Clear();
     Check(!store.Current(), "cleared");
 

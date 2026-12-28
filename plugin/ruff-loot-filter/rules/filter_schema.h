@@ -462,6 +462,7 @@ struct FilterRuleTable {
     bool usesSellPrice{};
     bool usesItemType{};
     bool usesStats{};
+    bool usesEnhancedStats{};  // enhanced defense or damage, which need a read of their own
     bool xrayMode{};
     std::vector<FilterRule> rules;
 };
@@ -1806,6 +1807,12 @@ inline std::shared_ptr<FilterRuleTable> LoadFilterRuleTable(
             if (!rule.conditions.stats.empty()) {
                 fresh->usesStats = true;
                 ++fresh->statRules;
+                for (const auto& stat : rule.conditions.stats) {
+                    if (stat.kind == StatKind::EnhancedDamage ||
+                        (stat.kind == StatKind::Standard && stat.statId >= 16U && stat.statId <= 18U)) {
+                        fresh->usesEnhancedStats = true;
+                    }
+                }
             }
         }
 

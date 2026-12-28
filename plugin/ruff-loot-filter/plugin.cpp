@@ -5,6 +5,7 @@
 #include "drop_sounds.h"
 #include "effects/engine.h"
 #include "effects/hidden_models.h"
+#include "item_stats.h"
 #include "join_labels.h"
 #include "label_text.h"
 #include "labels.h"
@@ -369,59 +370,14 @@ void ConnectSettings() {
     return Pickup::ShowsHidden(g_altPickup.on, pad, !pad && CtrlHeld(), pad && LbHeld());
 }
 
-[[nodiscard]] bool ReadStats(const D2RL::Items::ItemInfo& info, Schema::ItemFacts& facts) noexcept {
-    const auto add = [](const D2RL::PluginContext*, const D2RL::Stats::StatEntry* entry, void* user) noexcept {
-        (void)static_cast<Schema::ItemFacts*>(user)->SetOrAddStat(static_cast<std::uint16_t>(entry->statId),
-                                                                static_cast<std::uint16_t>(entry->layer), entry->value);
-        return D2RL::Units::Visit::Continue;
-    };
-    std::uint32_t count = 0;
-    if (g_stats->forEachStat(g_context, info.unit, D2RL::Stats::ValueKind::Native, add, &facts, &count) !=
-        D2RL::Stats::Result::Success) {
-        return false;
-    }
-    // The game folds enhanced defense and damage into other stats; only the item's own lists still name them.
-    D2RL::Items::ItemDetails details{};
-    details.structSize = D2RL::Items::ItemDetailsSize;
-    std::array<D2RL::Items::ItemStatValue, 128> own{};
-    if (g_items->getItemDetails(g_context, info.handle, &details, own.data(), static_cast<std::uint32_t>(own.size())) ==
-        D2RL::Items::Result::Success) {
-        for (std::uint32_t i = 0; i < details.statCount && i < own.size(); ++i) {
-            if (own[i].statId >= 16U && own[i].statId <= 18U) {
-                (void)facts.SetOrAddStat(static_cast<std::uint16_t>(own[i].statId),
-                                         static_cast<std::uint16_t>(own[i].layer), own[i].value);
-            }
-        }
-    }
-    facts.statsKnown = true;
-    return true;
-}
-
 void Evaluate(const D2RL::Items::ItemInfo& info, const Schema::FilterRuleTable& table, Schema::ItemFacts& facts,
               Schema::EvaluatedDecision& decision) noexcept {
-    const std::uint32_t code = Tables::CanonicalItemCode(info.code);
-    const auto now = GetTickCount64();
-    if (g_cache.Lookup(info.runtimeId, code, info.classId, table.generation, now, false, facts, decision)) return;
-    facts.ResetScalars();
-    facts.code = code;
-    facts.classIdKnown = true;
-    facts.classId = info.classId;
-    facts.quantityKnown = true;
-    facts.quantity = info.quantity > 0 ? static_cast<std::uint32_t>(info.quantity) : 1U;
-    facts.qualityKnown = true;
-    facts.quality = static_cast<std::uint32_t>(info.quality);
-    facts.itemLevelKnown = true;
-    facts.itemLevel = info.itemLevel;
-    facts.socketsKnown = true;
-    facts.sockets = info.socketCount;
-    facts.etherealKnown = true;
-    facts.ethereal = (info.stateFlags & D2RL::Items::ItemStateEthereal) != 0U;
-    facts.identifiedKnown = true;
-    facts.identified = (info.stateFlags & D2RL::Items::ItemStateIdentified) != 0U;
-    if (table.usesStats) (void)ReadStats(info, facts);
-    // The sell price has no SDK service yet: a rule that asks for it stops the search, and the item keeps showing.
-    (void)Schema::ResolveDecision(&table, facts, decision);
-    g_cache.Store(info.runtimeId, code, info.classId, table.generation, now, facts, decision);
+    static std::atomic<bool> told{false};
+    const auto failed = ItemStats::Evaluate({g_context, g_items, g_stats, g_units}, g_cache, info, table, GetTickCount64(), facts, decision);
+    if (failed && !told.exchange(true)) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] First item stats not read: %s (result %u), item %u, row %u. The item keeps showing.",
+                       failed.step, failed.result, info.runtimeId, info.classId);
+    }
 }
 
 void __cdecl OnLabel(const D2RL::PluginContext*, D2RL::SharedEvents::GroundItemLabelEvent* event, void*) noexcept {
@@ -1098,7 +1054,9 @@ void ConnectSounds() {
     (void)D2RL::QueryService(g_context, &g_stats);
     (void)D2RL::QueryService(g_context, &g_input);
     (void)D2RL::QueryService(g_context, &g_units);
-    if (!g_events || g_events->serviceSize < D2RL::SharedEventServiceGroundItemLabelFieldEnd || !g_items || !g_stats ||
+    if (!g_events || g_events->serviceSize < D2RL::SharedEventServiceGroundItemLabelFieldEnd ||
+        !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceDetailsFieldEnd) ||
+        !D2RL::HasStatServiceField(g_stats, D2RL::StatServiceForEachStatFieldEnd) ||
         !g_input || g_input->serviceSize < D2RL::InputServiceUnregisterListenerFieldEnd || !g_units) {
         return "a PluginSDK service is missing";
     }

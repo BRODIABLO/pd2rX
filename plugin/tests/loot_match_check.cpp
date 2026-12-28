@@ -1,11 +1,14 @@
 // Ruff Loot Filter's matching: first match, `continue`, hidden items, and the label text.
 #include "label_text.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 using namespace RuffLootFilter;
 
+#include "item_stats.h"
 #include "join_labels.h"
 #include "map_icons.h"
 #include "pickup.h"
@@ -182,7 +185,152 @@ static void CheckFilterDropdown() {
     Check(H::SavedName(found, 3).empty() && H::SavedName(found, -1).empty(), "an unknown option saves nothing");
 }
 
+// PluginSDK as its headers document it, for one item on the ground.
+struct FakeItem {
+    std::vector<D2RL::Stats::StatEntry> totals;
+    std::vector<D2RL::Items::ItemStatValue> own;
+    D2RL::Items::Result details = D2RL::Items::Result::Success;
+    int handlesMade = 0;
+};
+static FakeItem g_item;
+constexpr D2RL::UnitHandle FakeUnit = 77;
+constexpr D2RL::ItemHandle FakeHandle = 99;
+
+static D2RL::Stats::Result __cdecl FakeForEachStat(const D2RL::PluginContext* context, D2RL::UnitHandle unit, D2RL::Stats::ValueKind kind,
+                                                   D2RL::Stats::StatCallback callback, void* user, std::uint32_t*) noexcept {
+    if (kind != D2RL::Stats::ValueKind::Base && kind != D2RL::Stats::ValueKind::Effective) return D2RL::Stats::Result::Unsupported;
+    if (unit != FakeUnit) return D2RL::Stats::Result::NotFound;
+    for (const auto& entry : g_item.totals) (void)callback(context, &entry, user);
+    return D2RL::Stats::Result::Success;
+}
+static D2RL::Units::Result __cdecl FakeToItemHandle(const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::ItemHandle* item) noexcept {
+    if (unit != FakeUnit) return D2RL::Units::Result::NotFound;
+    ++g_item.handlesMade;
+    *item = FakeHandle;
+    return D2RL::Units::Result::Success;
+}
+static D2RL::Items::Result __cdecl FakeDetails(const D2RL::PluginContext*, D2RL::ItemHandle item, D2RL::Items::ItemDetails* details,
+                                               D2RL::Items::ItemStatValue* stats, std::uint32_t capacity) noexcept {
+    if (item != FakeHandle) return D2RL::Items::Result::InvalidArgument;
+    if (g_item.details != D2RL::Items::Result::Success) return g_item.details;
+    details->statCount = static_cast<std::uint32_t>(g_item.own.size());
+    if (capacity < g_item.own.size()) return D2RL::Items::Result::InvalidArgument;
+    std::copy(g_item.own.begin(), g_item.own.end(), stats);
+    return D2RL::Items::Result::Success;
+}
+
+static void CheckItemStats() {
+    using D2RL::Items::Result;
+    D2RL::ItemService items{};
+    items.serviceSize = sizeof(items);
+    items.serviceVersion = items.AbiVersion;
+    items.getItemDetails = &FakeDetails;
+    D2RL::StatService stats{};
+    stats.serviceSize = sizeof(stats);
+    stats.serviceVersion = stats.AbiVersion;
+    stats.forEachStat = &FakeForEachStat;
+    D2RL::UnitService units{};
+    units.serviceSize = sizeof(units);
+    units.serviceVersion = units.AbiVersion;
+    units.toItemHandle = &FakeToItemHandle;
+    const ItemStats::Services sdk{nullptr, &items, &stats, &units};
+
+    // Hides an item whose stat is at least `least`.
+    const auto hides = [](Schema::StatKind kind, std::uint16_t id, std::int32_t least) {
+        Schema::FilterRule rule{};
+        rule.usesConditions = true;
+        rule.show = false;
+        Schema::StatCondition stat{};
+        stat.kind = kind;
+        stat.statId = id;
+        stat.value.enabled = stat.value.hasMin = true;
+        stat.value.min = least;
+        rule.conditions.stats.push_back(stat);
+        Schema::FilterRuleTable table{};
+        table.generation = 1;
+        table.usesStats = true;
+        table.usesEnhancedStats = kind == Schema::StatKind::EnhancedDamage || (id >= 16 && id <= 18);
+        table.rules.push_back(rule);
+        return table;
+    };
+    const auto defense = hides(Schema::StatKind::Standard, 16, 15);
+    const auto damage = hides(Schema::StatKind::EnhancedDamage, 0, 15);
+    const auto life = hides(Schema::StatKind::Standard, 7, 20);
+
+    D2RL::Items::ItemInfo byUnit{};  // as getItemInfoForUnit fills it: no item handle
+    byUnit.unit = FakeUnit;
+    byUnit.runtimeId = 5;
+    byUnit.code = Tables::PackCode("cap");
+    byUnit.quality = static_cast<D2RL::Items::Quality>(3);
+    auto byHandle = byUnit;
+    byHandle.handle = FakeHandle;
+
+    static Cache::UnitEvaluationCache cache;
+    ItemStats::Failure failed{};
+    const auto hidden = [&](const D2RL::Items::ItemInfo& info, const Schema::FilterRuleTable& table) {
+        Schema::ItemFacts facts{};
+        Schema::EvaluatedDecision decision{};
+        failed = ItemStats::Evaluate(sdk, cache, info, table, 1000, facts, decision);
+        return decision.matched && !decision.show;
+    };
+    const auto fresh = [&](const D2RL::Items::ItemInfo& info, const Schema::FilterRuleTable& table) {
+        cache.Clear();
+        return hidden(info, table);
+    };
+
+    g_item = {.totals = {{31, 0, 5, 0}}, .own = {{16, 0, 15, 0}}};
+    Check(fresh(byUnit, defense) && !failed, "enhanced defense is read from a unit handle");
+    Check(g_item.handlesMade == 1, "a unit read gets its item handle");
+    Check(fresh(byHandle, defense) && g_item.handlesMade == 1, "a label's own item handle is used");
+    g_item.own = {{16, 0, 14, 0}};
+    Check(!fresh(byUnit, defense) && !failed, "a lower enhanced defense does not match");
+    g_item.own = {{16, 0, 10, 0}, {16, 0, 5, 0}};
+    Check(fresh(byUnit, defense), "enhanced defense from two lists is added up");
+    g_item.own = {{17, 0, 15, 0}, {18, 0, 15, 0}};
+    Check(fresh(byUnit, damage), "enhanced damage is read from a unit handle");
+    g_item.totals = {{7, 0, 20 * 256, 0}};
+    Check(fresh(byUnit, life), "20 life is 20 points");
+    g_item.totals = {{7, 0, 19 * 256, 0}};
+    Check(!fresh(byUnit, life) && !failed, "19 life is not 20");
+
+    // A failed read shows the item, is not stored, and is tried again.
+    g_item = {.own = {{16, 0, 15, 0}}, .details = Result::Unavailable};
+    Check(!fresh(byUnit, defense) && failed && std::string(failed.step) == "getItemDetails" &&
+              failed.result == static_cast<std::uint32_t>(Result::Unavailable), "a failed read shows the item and says why");
+    g_item.details = Result::Success;
+    Check(hidden(byUnit, defense) && !failed, "a failed read is not stored");
+    g_item.details = Result::Unavailable;
+    Check(hidden(byUnit, defense) && !failed, "a good read is stored");
+    const auto below = [&] {  // hides an item WITHOUT the stat
+        auto table = defense;
+        auto& value = table.rules[0].conditions.stats[0].value;
+        value.hasMin = false;
+        value.hasMax = true;
+        value.max = 5;
+        return table;
+    }();
+    Check(!fresh(byUnit, below) && failed, "a failed read never counts as no enhanced defense");
+    g_item.own.assign(129, {16, 0, 1, 0});
+    g_item.details = Result::Success;
+    Check(!fresh(byUnit, below) && failed, "an item with too many entries is shown");
+    g_item = {.totals = std::vector<D2RL::Stats::StatEntry>(1)};
+    g_item.totals.clear();
+    for (std::uint32_t i = 0; i <= Schema::MaximumItemStats; ++i) g_item.totals.push_back({100 + i, 0, 1, 0});
+    Check(!fresh(byUnit, below) && failed, "an item with too many totals is shown");
+
+    // Only a rule that asks for enhanced stats needs the second read.
+    g_item = {.totals = {{7, 0, 20 * 256, 0}}, .details = Result::Unavailable};
+    Check(fresh(byUnit, life) && !failed && g_item.handlesMade == 0, "another stat needs no item handle");
+    auto unidentified = byUnit;
+    unidentified.quality = static_cast<D2RL::Items::Quality>(4);
+    Check(!fresh(unidentified, defense) && !failed && g_item.handlesMade == 0, "an unidentified magic item's stats are not read");
+    auto gold = byUnit;
+    gold.code = Tables::PackCode("gld");
+    Check(fresh(gold, below) && !failed && g_item.handlesMade == 0, "gold has no enhanced defense to read");
+}
+
 int main() {
+    CheckItemStats();
     CheckPickup();
     CheckMapIcons();
     CheckJoinLabels();

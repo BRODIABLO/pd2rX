@@ -90,8 +90,8 @@ ServiceQueryResult __cdecl Query(const PluginContext*, ServiceId id, uint32_t, c
     events.serviceSize = SharedEventServiceSize;
     events.registerGroundItemLabelListener = &AddLabel;
     events.unregisterGroundItemLabelListener = &RemoveLabel;
-    static const ItemService items{};
-    static const StatService stats{};
+    static const ItemService items{.serviceSize = sizeof(ItemService), .serviceVersion = ItemService::AbiVersion};
+    static const StatService stats{.serviceSize = sizeof(StatService), .serviceVersion = StatService::AbiVersion};
     static InputService input{};
     input.serviceSize = sizeof(input);
     input.registerWorldActionListener = &AddClick;
