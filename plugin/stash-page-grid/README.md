@@ -28,8 +28,8 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
   <session>` (Visual Studio 2022 x64, PluginSDK 0.6.0 `9345b95`, Dear ImGui 1.91.5), 3,666,944 bytes,
-  from BRODIABLO/Diablo commit `5b8544c70e62ad799f49153cf47a34f0dcd436a6`.
-  SHA-256 `f14012b18c46bac84d1eb85d2f889eb40337c87454a844c3cc151737af25fe44`.
+  from BRODIABLO/Diablo commit `ca993917bac17c7c9d39ca455cdca0e6593116c5`.
+  SHA-256 `a8316604f202ddbb9131d2287e7810b38880114b9d7a289f77c7be4db9b818ff`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.

@@ -9,6 +9,7 @@
 
 #include "part_registry.h"
 #include "crash_guard.h"
+#include "cube_recipes.h"
 #include "entry_uses.h"
 #include "image_gate.h"
 #include "log.h"
@@ -114,6 +115,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	if (off_switch::Words()[0] != '\0') {
 		plog::Info("%s-off.txt leaves out: %s", PluginName, off_switch::Words());
 	}
+	pd2::cuberecipes::Bind(context);  // before the tables load: their listener copies the cubemain rows
 	pd2::whisper::Claim(context);  // outside the image gate and the off list, see whisper/whisper.h
 	size_t count = 0;
 	parts::Part* list = parts::Parts(&count);

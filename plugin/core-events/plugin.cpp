@@ -10,6 +10,7 @@
 #include "ai_hooks.h"
 #include "altar_page.h"
 #include "crash_guard.h"
+#include "cube_recipes.h"
 #include "property_ids.h"
 #include "entry_uses.h"
 #include "image_gate.h"
@@ -171,6 +172,7 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 		plog::Info("core-maps-off.txt leaves out: %s", off_switch::Words());
 	}
 	propids::Init(context);
+	pd2::cuberecipes::Bind(context);  // before the tables load: their listener copies the cubemain rows
 	g_imageKnown = image_gate::Bind(context->exeBase);
 	RegisterAltarPage(context);  // not a part: the page keeps its items when the altar part is off (#2667)
 	InstallParts(context);

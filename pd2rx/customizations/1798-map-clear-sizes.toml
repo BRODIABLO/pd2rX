@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#1798: monsters and clear path per native map, for the map value line. A record and a script; the
+# mod does not change.
+
+[[change]]
+id = "map-clear-sizes-script"
+kind = "file"
+file = "tools/map_clear_sizes.py"
+contains = ["def expected_packs(", "def path_length("]
+why = "Derives each map's monster count and clear path from the layouts and tables."
+verify = "tools/tests/test_map_clear_sizes.py."
+
+[[change]]
+id = "map-clear-sizes-test"
+kind = "file"
+file = "tools/tests/test_map_clear_sizes.py"
+contains = ["class MapClearSizes(unittest.TestCase):"]
+why = "The script's rules on a made-up layout, without a game install."
+verify = "python -m unittest discover -s tools/tests."
+
+[[change]]
+id = "map-clear-sizes-doc"
+kind = "file"
+file = "docs/features/map-clear-sizes.md"
+contains = ["<!-- table: tools/map_clear_sizes.py -->", "Expected error"]
+why = "The table, its sources, model and error."
+verify = "tools/map_clear_sizes.py --game <D2R> --check."

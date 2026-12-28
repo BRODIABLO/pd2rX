@@ -20,6 +20,7 @@
 // through this hook.
 #include "cube_ops.h"
 
+#include "cube_recipes.h"
 #include "cube_refusals.h"
 #include "pd2_engine.h"
 #include "log.h"
@@ -83,9 +84,9 @@ auto BlockingRow(Game* game, Unit* player, int32_t last) noexcept -> int32_t {
 	if (inventory == nullptr) {
 		return -1;
 	}
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
 	for (int32_t i = 0; i <= last; ++i) {
-		const uint8_t* row = record(dataFlag, i);
+		const uint8_t* row = recipes->Row(i);
 		if (row == nullptr) {
 			break;
 		}
@@ -172,8 +173,8 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 	}
 	++g_searches;
 	if (result->found != 0) {
-		const uint8_t* row =
-			d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe)(d2r::DataFlag(game), result->row);
+		const auto recipes = pd2::cuberecipes::Get(d2r::DataFlag(game));
+		const uint8_t* row = recipes->Row(result->row);
 		const auto refusal = RefusedContents(player, row != nullptr && row[d2r::rva::CubeOutQuality] == QualityCrafted);
 		if (refusal != pd2::cuberefuse::Refusal::None) {
 			++g_refusals;
@@ -191,7 +192,7 @@ auto RecipeSearch(SearchResult* result, Game* game, Unit* player, MatchOut* out)
 			++g_soulRuns;
 		}
 	}
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(d2r::DataFlag(game));
+	const int32_t count = pd2::cuberecipes::Get(d2r::DataFlag(game))->Count();
 	const int32_t last = result->found != 0 ? result->row : count - 1;
 	const int32_t block = BlockingRow(game, player, last);
 	if (block < 0) {

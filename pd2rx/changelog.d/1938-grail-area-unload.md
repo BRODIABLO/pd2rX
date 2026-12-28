@@ -1,0 +1,1 @@
+- Holy Grail: a Unique or Set left on the ground still counts after you leave the area and return.
