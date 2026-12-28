@@ -14,6 +14,7 @@
 #include "part_registry.h"
 
 #include "cube_input_match.h"
+#include "cube_recipes.h"
 #include "log.h"
 #include "property_ids.h"
 
@@ -285,10 +286,11 @@ auto CubeRow(const notes::Row& row, void* user) -> bool {
 	using namespace d2r::rva;
 	Unit* item = static_cast<Unit*>(user);
 	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	if (row.index >= static_cast<size_t>(d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag))) {
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	if (row.index >= static_cast<size_t>(recipes->Count())) {
 		return false;
 	}
-	const uint8_t* r = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe)(dataFlag, static_cast<int32_t>(row.index));
+	const uint8_t* r = recipes->Row(static_cast<int32_t>(row.index));
 	// the text row and the engine record must be the same row: enabled, with the same input count
 	return r != nullptr && r[CubeEnabled] != 0 && r[CubeNumInputs] == row.numInputs && pd2::CubeInputMatches(r + CubeInputs, item);
 }
@@ -598,7 +600,7 @@ auto LoadData(const D2RL::PluginContext* context) -> const char* {
 			return "a cube input entry is unresolved";
 		}
 	}
-	for (const sigscan::Entry* entry : {&d2r::sig::UnitDataFlag, &d2r::sig::CubeRecipe, &d2r::sig::CubeRecipeCount}) {
+	for (const sigscan::Entry* entry : {&d2r::sig::UnitDataFlag}) {
 		if (entry->state != sigscan::State::Ok) {
 			return "a cube entry is unresolved";
 		}
