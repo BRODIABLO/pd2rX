@@ -1,0 +1,19 @@
+# --- BRODIABLO/Diablo#1414: melee splash reads the unit's stats, the player's skill and its level, and the skill formulas
+# through PluginSDK 0.6.0. Builds on splash-ladder.toml (#1358) and summon-splash.toml (#1935).
+
+[[change]]
+id = "splash-sdk-reads"
+kind = "file"
+file = "plugin/core-rules/skill/melee_splash.cpp"
+contains = ["g_skills->getActiveSkills(g_context, unit, &active)", "g_skills->getSkillLevel(g_context, unit, active.inUse.skillId, active.inUse.ownerItem, sk::LevelKind::Base,", "g_skills->evaluateSkillCalc(g_context, unit,", "ladder::WeaponTypeSplash({g_context, g_stats, g_items, g_tables}"]
+excludes = ["d2r::sig::UnitStat)", "d2r::sig::CurrentSkill", "d2r::sig::UnitSkillLevel", "d2r::sig::ItemIsType", "d2r::EvalCalc", "d2r::sig::UnitHasState"]
+why = "Melee splash's reads come from the SDK's stat, skill, item and table services (#1414). Still native, each without a service: the owner (D2RLoader/D2RLoader#272), the weapon in use (D2RLoader/PluginSDK#128), the area search (D2RLoader/PluginSDK#93) and the hit (D2RLoader/PluginSDK#82). The skill and item table rows stay on the plugins' shared row readers."
+verify = "`core-rules splash trace on`: the player, a mercenary, a summon and a splashing boss log the same tier, damage % and radius as before the change."
+
+[[change]]
+id = "splash-sdk-weapon-type"
+kind = "file"
+file = "plugin/common/weapon_type_splash.h"
+contains = ["inline auto WeaponTypeSplash(const TypeReads& sdk"]
+why = "One SDK sum of the masteries' splash radius for the weapon in use, shared by melee splash and the panels' splash line (#1414)."
+verify = "With Axe Mastery and an axe, the splash trace's `weapon types` value and the Advanced Stats radius agree."

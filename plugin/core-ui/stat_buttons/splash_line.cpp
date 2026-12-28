@@ -10,6 +10,7 @@
 #include "log.h"
 #include "part_registry.h"
 #include "pd2_engine.h"
+#include "weapon_type_splash.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/item.h>
@@ -25,11 +26,9 @@ namespace splash_line {
 namespace {
 
 namespace un = D2RL::Units;
-namespace dt = D2RL::DataTables;
 using Result = D2RL::Widgets::Result;
 using WidgetHandle = D2RL::Widgets::WidgetHandle;
 
-constexpr uint32_t IncSplashRadius = 531;  // itemstatcost inc_splash_radius
 constexpr const char* Panel = "AdvancedStatsPanel";  // the HD and controller layouts share the name
 constexpr const char* MercPanel = "HirelingInventoryPanel";  // the HD and controller layouts share the name
 constexpr const char* Widget = "SplashTier";
@@ -97,56 +96,15 @@ auto Shown(const D2RL::PluginContext* context, const D2RL::WidgetService* widget
 	       widgets->getWidgetState(context, *root, &state) == Result::Success && state.visible;
 }
 
-struct TypeSum {
-	D2RL::UnitHandle weapon;
-	dt::Bank bank;
-	int32_t sum;
-};
-
-// The code of an ItemTypes row: the row starts with it, and the lookup by that code must give the same row back.
-auto TypeCode(dt::Bank bank, uint32_t type, uint32_t* code) noexcept -> bool {
-	dt::RowView row {.structSize = dt::RowViewSize}, same {.structSize = dt::RowViewSize};
-	if (g_tables->getRow(g_context, bank, dt::TableId::ItemTypes, type, &row) != dt::Result::Success ||
-	    row.row == nullptr || row.rowSize < sizeof(*code)) {
-		return false;
-	}
-	std::memcpy(code, row.row, sizeof(*code));
-	return g_tables->findRowByCode(g_context, bank, dt::TableId::ItemTypes, *code, &same) == dt::Result::Success &&
-	       same.rowIndex == type;
-}
-
-// The table pads a short code with spaces, isItemOfType with zero bytes.
-auto TypeFourCC(uint32_t code) noexcept -> D2RL::Inventory::ItemTypeFourCC {
-	D2RL::Inventory::ItemTypeFourCC type {};
-	std::memcpy(type.value, &code, sizeof(type.value));
-	for (int i = 3; i > 0 && type.value[i] == ' '; --i) {
-		type.value[i] = 0;
-	}
-	return type;
-}
-
-// inc_splash_radius on the layers of the weapon's item types, as melee splash sums it (the masteries' passive stats).
+// The masteries' radius for the unit's weapon, as melee splash sums it.
 auto WeaponTypeSplash(D2RL::UnitHandle unit) noexcept -> int32_t {
-	TypeSum types {};
+	D2RL::UnitHandle weapon = D2RL::InvalidUnitHandle;
 	un::UnitInfo info {.structSize = un::UnitInfoSize};
-	if (g_units->withNativeUnit(g_context, unit, PickWeapon, &types.weapon) != un::Result::Success ||
-	    types.weapon == D2RL::InvalidUnitHandle || g_units->getUnitInfo(g_context, unit, &info) != un::Result::Success) {
+	if (g_units->withNativeUnit(g_context, unit, PickWeapon, &weapon) != un::Result::Success ||
+	    g_units->getUnitInfo(g_context, unit, &info) != un::Result::Success) {
 		return 0;
 	}
-	types.bank = info.bank;
-	const auto visit = [](const D2RL::PluginContext* context, const D2RL::Stats::StatEntry* entry, void* user) noexcept {
-		auto& out = *static_cast<TypeSum*>(user);
-		uint32_t code = 0;
-		bool matches = false;
-		// layer 0 is the stat's own
-		if (entry->statId == IncSplashRadius && entry->layer != 0 && TypeCode(out.bank, entry->layer, &code) &&
-		    g_items->isItemOfType(context, out.weapon, TypeFourCC(code), &matches) == D2RL::Items::Result::Success && matches) {
-			out.sum += entry->value;
-		}
-		return un::Visit::Continue;
-	};
-	g_stats->forEachStat(g_context, unit, D2RL::Stats::ValueKind::Effective, visit, &types, nullptr);
-	return types.sum;
+	return pd2rx::splash::WeaponTypeSplash({g_context, g_stats, g_items, g_tables}, info.bank, unit, weapon);
 }
 
 void __cdecl OnUpdate(const D2RL::PluginContext*, const D2RL::Threads::ClientUpdateEvent* event, void*) noexcept {
@@ -172,7 +130,7 @@ void Write(const D2RL::PluginContext* context, const D2RL::WidgetService* widget
 	if (tierOwner == D2RL::InvalidUnitHandle || splasher == D2RL::InvalidUnitHandle ||
 	    !Shown(context, widgets, panel, &root) ||
 	    widgets->findWidget(context, root, widget, &label) != Result::Success ||
-	    !Stat(tierOwner, pd2rx::splash::TierStat, &tier) || !Stat(splasher, IncSplashRadius, &own)) {
+	    !Stat(tierOwner, pd2rx::splash::TierStat, &tier) || !Stat(splasher, pd2rx::splash::RadiusStat, &own)) {
 		return;
 	}
 	const int32_t types = WeaponTypeSplash(splasher);
