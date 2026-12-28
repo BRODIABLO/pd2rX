@@ -19,6 +19,7 @@
 #include "corruption_lines.h"
 #include "crafted_level_read.h"
 #include "cube_input_match.h"
+#include "cube_recipes.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "property_ids.h"
@@ -153,11 +154,11 @@ auto Collect(Unit* item, std::vector<Lowered>* out, bool* sockets, bool count = 
 		g_corrupted.fetch_add(1, std::memory_order_relaxed);
 	}
 	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const int32_t rows = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	const int32_t rows = recipes->Count();
 	std::map<int32_t, int32_t> by;  // stat -> the smallest minimum among the matching rows
 	for (int32_t i = 0; i < rows; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+		const uint8_t* r = recipes->Row(i);
 		if (r == nullptr || r[CubeEnabled] == 0 || (r[CubeOp] != 16 && r[CubeOp] != 18) ||
 		    At<int32_t>(r, CubeParam) != StatCorruptor || At<int32_t>(r, CubeValue) == 0) {
 			continue;
@@ -288,15 +289,15 @@ void Upgrade(Unit* item, char* out, int32_t size) noexcept {
 		return;
 	}
 	const std::string code = note::CodeText(At<uint32_t>(rec, ItCode));
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const auto rows = static_cast<size_t>(d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag));
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	const auto rows = static_cast<size_t>(recipes->Count());
 	for (const note::Recipe& recipe : g_upgrade.recipes) {
 		note::Tier tier = note::Tier::None;
 		const note::Base* target = note::Target(g_upgrade, code, &tier, recipe.to);
 		if (target == nullptr || tier != recipe.from || recipe.row >= rows) {
 			continue;
 		}
-		const uint8_t* r = record(dataFlag, static_cast<int32_t>(recipe.row));
+		const uint8_t* r = recipes->Row(static_cast<int32_t>(recipe.row));
 		// the text row and the engine record must be the same row: enabled, with the same input count
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != recipe.numInputs || !pd2::CubeInputMatches(r + CubeInputs, item)) {
 			continue;

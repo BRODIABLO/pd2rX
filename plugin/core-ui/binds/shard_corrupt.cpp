@@ -26,6 +26,7 @@
 #include "corruption_lines.h"
 #include "craft_infusion.h"
 #include "cube_input_match.h"
+#include "cube_recipes.h"
 #include "cube_refusals.h"
 #include "demonic_reroll.h"
 #include "hidden_facts.h"
@@ -140,14 +141,11 @@ auto RerollService() noexcept -> const reroll::RerollServiceV1* {
 
 // `item`'s rows with a shard of class `shardClass`, in file order. `uniqueRow`: uniqueitems row, -1 when not unique.
 // `hasSockets` is the caller's: a client's unidentified item does not tell.
-auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow, bool hasSockets) -> std::vector<odds::Row> {
+auto ReadRows(const pd2::cuberecipes::Table& recipes, Unit* item, int32_t shardClass, int32_t uniqueRow, bool hasSockets) -> std::vector<odds::Row> {
 	using namespace d2r::rva;
 	std::vector<odds::Row> rows;
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
-	for (int32_t i = 0; i < count; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+	for (int32_t i = 0; i < recipes.Count(); ++i) {
+		const uint8_t* r = recipes.Row(i);
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 || At<int32_t>(r + CubeInputs + CubeInputSize, 2) != shardClass) {
 			continue;
 		}
@@ -184,14 +182,11 @@ auto ReadRows(Unit* item, int32_t shardClass, int32_t uniqueRow, bool hasSockets
 
 // The orb's or material's rows whose first input takes `item`'s type, whatever quality they ask for (map_orb.h picks by
 // quality). An orb's rows make a new item of the same type (output 0xff); a material's change the item (0xfe) or refuse it.
-auto ReadOrbRows(Unit* item, Unit* orbUnit, bool bonus) -> std::vector<orb::Row> {
+auto ReadOrbRows(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* orbUnit, bool bonus) -> std::vector<orb::Row> {
 	using namespace d2r::rva;
 	std::vector<orb::Row> rows;
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
-	for (int32_t i = 0; i < count; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+	for (int32_t i = 0; i < recipes.Count(); ++i) {
+		const uint8_t* r = recipes.Row(i);
 		const bool refuses = bonus && r != nullptr && r[CubeOp] == odds::OpRefuse;
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 ||
 		    (!refuses && (r[CubeOutType] != (bonus ? 0xfe : 0xff) || (bonus && r[CubeOp] != 0))) ||
@@ -212,13 +207,10 @@ auto ReadOrbRows(Unit* item, Unit* orbUnit, bool bonus) -> std::vector<orb::Row>
 
 // The first row that takes the item and the material, as the Cube picks it, whether or not the item has sockets already. Only
 // a row that adds sockets and nothing else is known.
-auto ReadSocketRow(Unit* item, Unit* material) -> sockets::Row {
+auto ReadSocketRow(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* material) -> sockets::Row {
 	using namespace d2r::rva;
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
-	for (int32_t i = 0; i < count; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+	for (int32_t i = 0; i < recipes.Count(); ++i) {
+		const uint8_t* r = recipes.Row(i);
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 || !pd2::CubeInputMatches(r + CubeInputs + CubeInputSize, material) ||
 		    !pd2::CubeInputMatches(r + CubeInputs, item, false)) {
 			continue;
@@ -231,14 +223,11 @@ auto ReadSocketRow(Unit* item, Unit* material) -> sockets::Row {
 }
 
 // The infusion's rows whose first input takes `item`, whatever quality they ask for (craft_infusion.h picks by quality)
-auto ReadCraftRows(Unit* item, Unit* infusion) -> std::vector<craft::Row> {
+auto ReadCraftRows(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* infusion) -> std::vector<craft::Row> {
 	using namespace d2r::rva;
 	std::vector<craft::Row> rows;
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
-	for (int32_t i = 0; i < count; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+	for (int32_t i = 0; i < recipes.Count(); ++i) {
+		const uint8_t* r = recipes.Row(i);
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != 2 || r[CubeOp] != 0 || r[CubeOutType] != 0xff ||
 		    !pd2::CubeInputMatches(r + CubeInputs + CubeInputSize, infusion)) {
 			continue;
@@ -267,10 +256,9 @@ auto ReadCraftRows(Unit* item, Unit* infusion) -> std::vector<craft::Row> {
 auto HasRerollRow(Unit* item, Unit* cubes) noexcept -> bool {
 	using namespace d2r::rva;
 	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::CubeRecipe);
-	const int32_t count = d2r::Engine<int32_t (*)(uint32_t) noexcept>(d2r::sig::CubeRecipeCount)(dataFlag);
-	for (int32_t i = 0; i < count; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	for (int32_t i = 0; i < recipes->Count(); ++i) {
+		const uint8_t* r = recipes->Row(i);
 		if (r != nullptr && r[CubeOp] == reroll::OpReroll && r[CubeEnabled] != 0 && r[CubeNumInputs] == 2 &&
 		    pd2::CubeInputMatches(r + CubeInputs + CubeInputSize, cubes) && pd2::CubeInputMatches(r + CubeInputs, item)) {
 			return true;
@@ -309,6 +297,7 @@ auto HasSocketed(Unit* item) noexcept -> bool {
 }
 
 struct Judged {
+	pd2::cuberecipes::TablePtr recipes;  // the rows' record pointers live in it
 	std::vector<odds::Row> rows;
 	odds::Plan plan;
 	odds::Target target;
@@ -388,6 +377,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 	using namespace d2r::rva;
 	const uint32_t facts = FactsOf(item) | asked.told;
 	const auto is = [facts](hidden::Fact fact) noexcept { return (facts & fact) != 0; };
+	out->recipes = pd2::cuberecipes::Get(d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item));
 	if (materialCode == reroll::DemonicCube) {
 		out->reroll = true;
 		out->rerollFacts = {.quality = static_cast<int>(info.quality),
@@ -403,7 +393,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 	}
 	if (craft::IsInfusion(materialCode)) {
 		out->craft = true;
-		out->craftRows = material != nullptr ? ReadCraftRows(item, material) : std::vector<craft::Row> {};
+		out->craftRows = material != nullptr ? ReadCraftRows(*out->recipes, item, material) : std::vector<craft::Row> {};
 		out->craftFacts = {.material = materialCode,
 		                   .quality = static_cast<int>(info.quality),
 		                   .mirrored = is(hidden::Mirrored),
@@ -416,7 +406,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 	}
 	if (sockets::IsMaterial(materialCode)) {
 		out->socket = true;
-		out->socketRow = material != nullptr ? ReadSocketRow(item, material) : sockets::Row {};
+		out->socketRow = material != nullptr ? ReadSocketRow(*out->recipes, item, material) : sockets::Row {};
 		out->socketFacts = {.material = materialCode,
 		                    .quality = static_cast<int>(info.quality),
 		                    .mirrored = is(hidden::Mirrored),
@@ -430,7 +420,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 	}
 	if (orb::IsMapItem(materialCode)) {
 		out->orb = true;
-		out->orbRows = material != nullptr ? ReadOrbRows(item, material, orb::IsBonus(materialCode)) : std::vector<orb::Row> {};
+		out->orbRows = material != nullptr ? ReadOrbRows(*out->recipes, item, material, orb::IsBonus(materialCode)) : std::vector<orb::Row> {};
 		out->facts = {.orbCode = materialCode,
 		              .code = info.code,
 		              .quality = static_cast<int>(info.quality),
@@ -447,7 +437,7 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 		out->orbPlan = orb::MakePlan(out->orbRows, out->facts);
 		return;
 	}
-	out->rows = ReadRows(item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1, is(hidden::Sockets));
+	out->rows = ReadRows(*out->recipes, item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1, is(hidden::Sockets));
 	out->plan = odds::MakePlan(out->rows, is(hidden::Corrupted), is(hidden::Mirrored), info.quality == items::Quality::Unique);
 	out->target = {.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeMap) != 0,
 	               .filled = HasSocketed(item)};

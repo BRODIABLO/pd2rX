@@ -21,7 +21,7 @@ verify = "plugin/build.ps1 -Tests runs craft_infusion_check: every guaranteed bo
 id = "right-click-crafts-part"
 kind = "file"
 file = "plugin/core-ui/binds/shard_corrupt.cpp"
-contains = ["auto ReadCraftRows(Unit* item, Unit* infusion) -> std::vector<craft::Row> {", "auto UseInfusion("]
+contains = ["auto ReadCraftRows(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* infusion) -> std::vector<craft::Row> {", "auto UseInfusion("]
 why = "An armed infusion reads its cubemain row and makes the crafted item in the old one's cell, for one infusion."
 verify = "Right-click a Hitpower Craft Infusion and click a rare helm: its tooltip lists the row's bonuses and the new item level, and the crafted helm has them."
 
