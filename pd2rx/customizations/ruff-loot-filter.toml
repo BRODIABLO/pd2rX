@@ -66,6 +66,14 @@ why = "Makes, changes and ends the light beams and glows with the game's own par
 verify = "plugin/build.ps1 -Tests runs loot_effects_check."
 
 [[change]]
+id = "ruff-loot-filter-hidden-models"
+kind = "file"
+file = "plugin/ruff-loot-filter/effects/hidden_models.h"
+contains = ['class List', 'Shrunk(const Placement* given)']
+why = "A ground item that a rule hides loses its 3D model: the game places it with our own, tiny copy of the scale."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
 id = "ruff-loot-filter-label-text"
 kind = "file"
 file = "plugin/ruff-loot-filter/label_text.h"

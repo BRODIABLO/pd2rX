@@ -1,5 +1,6 @@
 // Ruff Loot Filter's light beams and glows: what starts, changes and ends, without the game.
 #include "effects/engine.h"
+#include "effects/hidden_models.h"
 
 #include <cmath>
 #include <cstdio>
@@ -340,6 +341,45 @@ static void Switched() {
     Check(g.Run({Item(1)}, 1060, {false, false}) == "Eb Eg ", "both off");
 }
 
+static void Models() {
+    namespace H = HiddenModels;
+    Schema::EvaluatedDecision rule{};
+    rule.show = false;
+    Check(!H::Hides(rule), "an item without a rule shows");
+    rule.matched = true;
+    Check(H::Hides(rule), "a hide rule hides");
+    rule.show = true;
+    Check(!H::Hides(rule), "a show rule shows");
+
+    const H::List list({{9, 7}, {3, 7}, {5, 8}}, 1000);
+    Check(list.Hides({9, 7}, 3, false, 1000) && list.Hides({3, 7}, 3, false, 1000) && list.Hides({5, 8}, 3, false, 1000),
+          "listed items lose their model, in any order");
+    Check(!list.Hides({4, 7}, 3, false, 1000), "an unknown item shows");
+    Check(!list.Hides({9, 8}, 3, false, 1000), "a unit id used again by another class shows");
+    Check(!list.Hides({9, 7}, 3, true, 1000), "Ctrl or LB brings the model back");
+    Check(!list.Hides({9, 7}, 5, false, 1000) && !list.Hides({9, 7}, 4, false, 1000), "only an item that lies on the ground is hidden");
+    Check(list.Hides({9, 7}, 3, false, 3500) && !list.Hides({9, 7}, 3, false, 3501), "an old list hides nothing");
+    Check(list.Hides({9, 7}, 3, false, 999), "a clock read just before the list is fine");
+
+    H::Latest latest;
+    Check(!latest.Get(), "no list at the start");
+    latest.Publish(std::make_shared<const H::List>(std::vector<H::Item>{{1, 7}}, 1000));
+    const auto held = latest.Get();
+    latest.Publish(std::make_shared<const H::List>(std::vector<H::Item>{}, 1100));
+    Check(held && held->Hides({1, 7}, 3, false, 1100), "a reader keeps its list");
+    Check(latest.Get() && !latest.Get()->Hides({1, 7}, 3, false, 1100), "a new list without the item shows it again");
+
+    const H::Placement given{{1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10}};
+    const H::Placement small = H::Shrunk(&given);
+    Check(small.scale[0] == 0.00001f && small.scale[1] == 0.00001f && small.scale[2] == 0.00001f, "every axis shrinks");
+    Check(small.position[0] == 1 && small.position[2] == 3 && small.rotation[0] == 4 && small.rotation[3] == 7,
+          "position and rotation stay");
+    Check(given.scale[0] == 8 && given.scale[1] == 9 && given.scale[2] == 10, "the game's block is not written");
+    const H::Placement none = H::Shrunk(nullptr);
+    Check(none.position[0] == 0 && none.rotation[0] == 0 && none.rotation[3] == 1 && none.scale[1] == 0.00001f,
+          "without a block the copy is neutral and small");
+}
+
 int main() {
     Create();
     Change();
@@ -350,6 +390,7 @@ int main() {
     Pointers();
     Calls();
     Places();
+    Models();
     if (!g_failed) std::printf("loot_effects_check: ok\n");
     return g_failed ? 1 : 0;
 }

@@ -1,7 +1,8 @@
 // Ruff Loot Filter (plugin id loot-filter): pd2rX's own ground item filter, built from PyreFly's Pyre Loot Filter (see
-// LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, labels on at join and settings (BRODIABLO/Diablo#1932).
+// LICENSE). It reads PD2R's filter files. It covers rules, labels, map icons, light beams and glows, hidden models, labels on at join and settings (BRODIABLO/Diablo#1932).
 
 #include "effects/engine.h"
+#include "effects/hidden_models.h"
 #include "join_labels.h"
 #include "label_text.h"
 #include "labels.h"
@@ -430,7 +431,7 @@ void __cdecl OnLabel(const D2RL::PluginContext*, D2RL::SharedEvents::GroundItemL
     Schema::ItemFacts facts{};
     Schema::EvaluatedDecision decision{};
     Evaluate(info, *table, facts, decision);
-    if (decision.matched && !decision.show && !ShowsHidden()) {
+    if (HiddenModels::Hides(decision) && !ShowsHidden()) {
         event->hidden = 1;
         return;
     }
@@ -464,7 +465,7 @@ void __cdecl OnClick(const D2RL::PluginContext*, D2RL::Input::WorldActionEvent* 
         .standStill = (event->actionFlags & static_cast<std::uint32_t>(I::WorldActionFlags::StandStill)) != 0U,
         .onGroundItem = info.container == D2RL::Items::ItemContainer::Ground,
         .controller = OnController()};
-    if (Pickup::Stops(click, decision.matched && !decision.show, Tables::IsGoldCode(facts.code), ShowsHidden())) {
+    if (Pickup::Stops(click, HiddenModels::Hides(decision), Tables::IsGoldCode(facts.code), ShowsHidden())) {
         event->decision = I::WorldActionDecision::Skip;
     }
 }
@@ -696,7 +697,7 @@ void ConnectJoin() {
     }
 }
 
-// --- Light beams and glows ----------------------------------------------------------------------
+// --- Light beams, glows and hidden models -------------------------------------------------------
 
 // What the UI thread hands to the frame hook, ten times a second.
 struct Scan {
@@ -712,6 +713,8 @@ std::atomic<std::uintptr_t> g_registry{0};
 std::atomic<std::uint64_t> g_frame{0};
 std::atomic<std::uint32_t> g_registryResets{0};
 D2RL::Threads::CallbackHandle g_effectUpdates{};
+HiddenModels::Latest g_hiddenModels;
+std::atomic<bool> g_showsHidden{false};  // Ctrl or LB, read by the UI thread for the model hook
 Effects::Natives g_natives;
 
 using FrameCloseFn = void(__fastcall*)(std::uintptr_t, std::uint8_t) noexcept;
@@ -731,6 +734,7 @@ void Publish(std::shared_ptr<const Scan> scan) noexcept {
 struct ScanJob {
     const Schema::FilterRuleTable* table;
     Scan* scan;
+    std::vector<HiddenModels::Item>* hidden;
 };
 
 D2RL::Units::Visit __cdecl SeeItem(const D2RL::PluginContext*, const D2RL::Units::UnitInfo* unit, void* user) noexcept {
@@ -750,6 +754,7 @@ D2RL::Units::Visit __cdecl SeeItem(const D2RL::PluginContext*, const D2RL::Units
     try {
         job.scan->items.push_back({.unitId = unit->identity.id, .classId = unit->identity.classId, .mode = unit->mode,
                                    .look = Effects::LookOf(decision)});
+        if (HiddenModels::Hides(decision)) job.hidden->push_back({unit->identity.id, unit->identity.classId});
     } catch (...) {
         return D2RL::Units::Visit::Stop;
     }
@@ -766,6 +771,7 @@ void __cdecl OnEffectScan(const D2RL::PluginContext*, const D2RL::Threads::Clien
     static bool hosted = false;
     const auto now = GetTickCount64();
     const bool inGame = (event->flags & D2RL::Threads::ClientUpdateInGame) != 0U;
+    g_showsHidden = inGame && g_enabled && ShowsHidden();
     if (inGame == wasInGame && (!inGame || now - last < ScanMs)) return;
     last = now;
     if (inGame != wasInGame) hosted = false;
@@ -779,16 +785,18 @@ void __cdecl OnEffectScan(const D2RL::PluginContext*, const D2RL::Threads::Clien
         const auto table = g_rules.Current();
         const bool show = g_enabled && hosted && table && (table->lightBeamRules || table->lightGlowRules) &&
                           (event->flags & D2RL::Threads::ClientUpdateLocalPlayerReady) != 0U &&
-                          reinterpret_cast<Labels::IsHdModeFn>(Labels::HdMode.address)();
+                          Labels::HdMode.state == sigscan::State::Ok && reinterpret_cast<Labels::IsHdModeFn>(Labels::HdMode.address)();
         scan->on = {show && g_lightBeams.on, show && g_lightGlows.on};
+        std::vector<HiddenModels::Item> hidden;
         if (inGame && table) {
-            ScanJob job{table.get(), scan.get()};
+            ScanJob job{table.get(), scan.get(), &hidden};
             D2RL::Units::UnitQuery query{};
             query.structSize = D2RL::Units::UnitQuerySize;
             query.kindMask = D2RL::Units::KindItem;
             if (g_units->forEachUnit(g_context, &query, &SeeItem, &job, nullptr) != D2RL::Units::Result::Success) return;
         }
         Publish(std::move(scan));
+        g_hiddenModels.Publish(std::make_shared<const HiddenModels::List>(std::move(hidden), now));
     } catch (...) {
     }
 }
@@ -886,16 +894,17 @@ std::uintptr_t __fastcall HookRegistryTeardown(std::uintptr_t registry) noexcept
     return g_registryTeardown(registry);
 }
 
+struct UnitHead {
+    std::uint32_t type, classId, id, mode;
+};
+
 // Any thread: only notes which entities carry a ground item.
-void NotePlaced(void* entities, std::uint32_t entity, void** model, void* unit) noexcept {
-    struct {
-        std::uint32_t type, classId, id, mode;
-    } head{};
+void NotePlaced(void* entities, std::uint32_t entity, void** model, void* unit, const UnitHead& head) noexcept {
     const auto registry = g_registry.load();
     const auto at = reinterpret_cast<std::uintptr_t>(unit);
     std::uintptr_t body = 0;
     Effects::Placed placed{.parent = entity, .frame = g_frame};
-    if (!registry || reinterpret_cast<std::uintptr_t>(entities) != registry + 0x70 || !Effects::Peek(at, head) || head.type != 4 ||
+    if (!registry || reinterpret_cast<std::uintptr_t>(entities) != registry + 0x70 ||
         !MapIcons::OnGround(head.mode) || !Effects::Peek(at + 0xD8, placed.item) || !placed.item ||
         !Effects::Peek(reinterpret_cast<std::uintptr_t>(model), body) || !body || !Effects::Peek(body + 0xA8, placed.model)) {
         return;
@@ -906,18 +915,63 @@ void NotePlaced(void* entities, std::uint32_t entity, void** model, void* unit) 
     }
 }
 
+// Any thread: only reads the last published list, evaluates no rule. In doubt the item shows.
+[[nodiscard]] bool HidesModel(const UnitHead& head) noexcept {
+    try {
+        const auto list = g_hiddenModels.Get();
+        return list && list->Hides({head.id, head.classId}, head.mode, g_showsHidden, GetTickCount64());
+    } catch (...) {
+        return false;
+    }
+}
+
 void __fastcall HookPlaceModel(void* self, void* entities, std::uint32_t entity, void** model, void* unit, std::uint32_t unitType,
                                void* transform, void* state, void* rotation, void* placement, void* extra, std::uint8_t* out) noexcept {
-    if (unitType == 4 && g_enabled) NotePlaced(entities, entity, model, unit);
+    // The game writes an item's whole matrix on every call, so passing its own block again is all that brings a model back.
+    // Effects hang on `entity`. If that is the model's own entity they shrink too, which is harmless: hidden items have none.
+    alignas(16) HiddenModels::Placement ours;
+    UnitHead head{};
+    if (unitType == 4 && g_enabled && Effects::Peek(reinterpret_cast<std::uintptr_t>(unit), head) && head.type == 4) {
+        NotePlaced(entities, entity, model, unit, head);
+        if (HidesModel(head) && (!placement || Effects::Peek(reinterpret_cast<std::uintptr_t>(placement), ours))) {
+            ours = HiddenModels::Shrunk(placement ? &ours : nullptr);
+            placement = &ours;
+        }
+    }
     g_placeModel(self, entities, entity, model, unit, unitType, transform, state, rotation, placement, extra, out);
+}
+
+// The hook and the item scan, which beams and glows use too. Nothing else is needed to hide models.
+[[nodiscard]] bool ConnectModels() {
+    namespace E = Effects;
+    const auto off = [](const char* why) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] Hidden items keep their models, and no light beams or glows: %s.", why);
+        return false;
+    };
+    if (!g_threads || g_threads->serviceSize < D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd ||
+        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceForEachUnitFieldEnd)) {
+        return off("a PluginSDK service is missing");
+    }
+    sigscan::Resolve(E::PlaceSigs, std::size(E::PlaceSigs), g_context->exeBase, nullptr, 0);
+    if (E::PlaceModel.state != sigscan::State::Ok) return off("signature PlaceModel was not found");
+    if (!g_context->InstallInlineHook(E::PlaceModel.rva, E::PlaceModelBytes.data(),
+                                      static_cast<std::uint32_t>(E::PlaceModelBytes.size()), &HookPlaceModel, &g_placeModel)) {
+        return off("the hook at PlaceModel was refused");
+    }
+    D2RL::Threads::ClientUpdateCallbackRegistration updates{};
+    updates.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize;
+    updates.callback = &OnEffectScan;
+    if (g_threads->registerClientUpdateCallback(g_context, &updates, &g_effectUpdates) != D2RL::Threads::Result::Success) {
+        return off("the update callback was refused");
+    }
+    D2RL::LogInfoF(g_context, "[RuffLootFilter] Hiding item models is ready.");
+    return true;
 }
 
 void ConnectEffects() {
     namespace E = Effects;
     constexpr char Off[] = "No light beams or glows.";
-    if (!g_threads || g_threads->serviceSize < D2RL::ThreadServiceRegisterClientUpdateCallbackFieldEnd ||
-        !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceForEachUnitFieldEnd) ||
-        Labels::HdMode.state != sigscan::State::Ok || !FindAll(E::Sigs)) {
+    if (Labels::HdMode.state != sigscan::State::Ok || !FindAll(E::Sigs)) {
         Warn(Off);
         return;
     }
@@ -932,15 +986,7 @@ void ConnectEffects() {
         return done;
     };
     if (!hook(E::RegistryReset, E::RegistryResetBytes, &HookRegistryReset, &g_registryReset) ||
-        !hook(E::RegistryTeardown, E::RegistryTeardownBytes, &HookRegistryTeardown, &g_registryTeardown) ||
-        !hook(E::PlaceModel, E::PlaceModelBytes, &HookPlaceModel, &g_placeModel)) {
-        return;
-    }
-    D2RL::Threads::ClientUpdateCallbackRegistration updates{};
-    updates.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize;
-    updates.callback = &OnEffectScan;
-    if (g_threads->registerClientUpdateCallback(g_context, &updates, &g_effectUpdates) != D2RL::Threads::Result::Success) {
-        Warn(Off);
+        !hook(E::RegistryTeardown, E::RegistryTeardownBytes, &HookRegistryTeardown, &g_registryTeardown)) {
         return;
     }
     if (hook(E::FrameClose, E::FrameCloseBytes, &HookFrameClose, &g_frameClose)) {
@@ -979,7 +1025,7 @@ void ConnectEffects() {
     }
     ConnectMap();
     ConnectJoin();
-    ConnectEffects();
+    if (ConnectModels()) ConnectEffects();
     ConnectSettings();
     g_worker = new std::thread(Work);
     return nullptr;

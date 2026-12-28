@@ -65,8 +65,8 @@ inline sigscan::Entry PlaceModel {"PlaceModel", "effects", sigscan::Kind::Code, 
                                   "48 89 5c 24 08 55 56 57 41 54 41 55 41 56 41 57 48 8d ac 24 20 ff ff ff 48 81 ec e0 01 00 00 48 "
                                   "8b 05 ?? ?? ?? ?? 48 33 c4 48 89 45 30"};
 inline sigscan::Entry* const Sigs[] = {&SpawnEffect, &EndEffect, &SetEffectValue, &Renderer, &RendererPointer, &Allocator,
-                                       &AttachEntity, &FrameClose, &FrameCall, &FrameReturn, &RegistryReset, &RegistryTeardown,
-                                       &PlaceModel};
+                                       &AttachEntity, &FrameClose, &FrameCall, &FrameReturn, &RegistryReset, &RegistryTeardown};
+inline sigscan::Entry* const PlaceSigs[] = {&PlaceModel};  // on its own: hidden models need nothing else
 
 inline constexpr std::array<std::uint8_t, 18> FrameCloseBytes{{0x40, 0x53, 0x55, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x20,
                                                                0x48, 0x8B, 0xE9, 0x88, 0x91, 0x10, 0x01, 0x00, 0x00}};
