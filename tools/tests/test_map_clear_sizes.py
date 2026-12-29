@@ -25,7 +25,7 @@ BLOCKS = {(0, 0, 0): 0, (0, 30, 0): 0}   # the floors' DT1 keys, every sub-tile 
 
 def mon(**columns) -> dict:
     return {"MinGrp": "0", "MaxGrp": "0", "PartyMin": "0", "PartyMax": "0", "minion1": "", "minion2": "",
-            "sparsePopulate": "", "Rarity": "1", "isSpawn": "1", "npc": "", "killable": "1", **columns}
+            "sparsePopulate": "", "BaseId": "", "Rarity": "1", "isSpawn": "1", "npc": "", "killable": "1", **columns}
 
 
 class MapClearSizes(unittest.TestCase):
@@ -40,17 +40,17 @@ class MapClearSizes(unittest.TestCase):
 
     def test_packs_of_whole_rooms(self):
         whole = sizes.expected_packs(self.width, self.height, self.rooms, 1980)
-        self.assertAlmostEqual(2 * 173 * 1981 / 100000, whole)
+        self.assertAlmostEqual(2 * 13 * 13 * 1981 / 100000, whole)
 
     def test_a_room_without_walls_is_one_box(self):
         boxes = sizes.roll_boxes(ds1(9, 9, lambda x, y: True))
         self.assertEqual({(0, 0): [(0, 0, 40, 40)]}, boxes)
 
     def test_walls_cut_a_room_into_boxes(self):
-        boxes = sizes.roll_boxes(ds1(9, 9, lambda x, y: True, wall=lambda x, y: x == 3))[(0, 0)]
-        # Each box loses the remainder of its own rolls: fewer than the whole room's 173.
+        boxes = sizes.roll_boxes(ds1(9, 9, lambda x, y: True, wall=lambda x, y: x == 4))[(0, 0)]
+        # Each box loses the remainder of its own rolls: fewer than the whole room's 169.
         self.assertGreater(len(boxes), 1)
-        self.assertLess(sum((right - left) // 3 * (bottom - top) // 3 for left, top, right, bottom in boxes), 173)
+        self.assertLess(sum((right - left) // 3 * ((bottom - top) // 3) for left, top, right, bottom in boxes), 169)
 
     def test_a_blank_floor_region_is_not_rolled(self):
         data = ds1(9, 9, lambda x, y: True, style=lambda x, y: 30)
@@ -61,7 +61,7 @@ class MapClearSizes(unittest.TestCase):
         rooms = sizes.room_walk(width, floor, free)
         boxes = {(0, 0): [(0, 0, 20, 40), (20, 0, 40, 40)]}
         packs = sizes.expected_packs(width, height, rooms, 1980, boxes, free)
-        self.assertAlmostEqual(20 // 3 * 40 // 3 * 1981 / 100000, packs)
+        self.assertAlmostEqual(6 * 13 * 1981 / 100000, packs)
 
     def test_path_joins_the_two_rooms(self):
         tiles, areas = sizes.path_length(self.width, self.free, self.rooms)
@@ -77,6 +77,16 @@ class MapClearSizes(unittest.TestCase):
         row = ("m01", "A", 1, 3, [1, 2, 3], [4, 5, 6])
         self.assertIn("| 4-6 | 1-3 |", sizes.render([(*row, [1, 5 / 3, 3])]))
         self.assertIn("| 4-6 | 2 |", sizes.render([(*row, [2, 2, 2])]))
+
+    def test_every_member_of_a_group_brings_its_own_party(self):
+        party = {"MinGrp": "2", "MaxGrp": "4", "PartyMin": "1", "PartyMax": "3"}
+        monstats = {"fetish": mon(**party, minion1="fetish"), "fallen": mon(**party, minion1="fallen", BaseId="fallen1"),
+                    "scarab": mon(**party, minion1="scarab", BaseId="scarab1"), "no minion": mon(**party)}
+        self.assertEqual(3 * (1 + 2), sizes.pack_size("fetish", monstats))
+        # The populator makes one fallen or scarab, whatever its group columns say.
+        self.assertEqual(1 + 2, sizes.pack_size("fallen", monstats))
+        self.assertEqual(1 + 2, sizes.pack_size("scarab", monstats))
+        self.assertEqual(3, sizes.pack_size("no minion", monstats))
 
     def test_monsters(self):
         monstats = {"a": mon(MinGrp="2", MaxGrp="4"), "b": mon(MinGrp="1", MaxGrp="1", minion1="a",
