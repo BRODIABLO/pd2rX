@@ -173,8 +173,27 @@ against the model's packs:
 | m11 | 391 | 442 |
 | m24 | 242 | 281 |
 
-The cause is not found. Not read in the game image yet: the search for a free point (`0x509cc0`) and the cases where the
-maker `0x493cc0` refuses a point. Nothing is corrected by a constant.
+**Points the game refuses.** Read in the same image; the model does not hold these two rules yet:
+
+- The point search `0x509cc0` makes 20 tries, as the model does. The group maker calls it with its warp test on
+  (`0x50b7e0`), and it then refuses a point whose squared distance to a warp room's centre or to the level's arrival point
+  is under `WarpDist` (`levels.txt`, 3000 on m11 and m24, 4500 on m10: 55 and 67 sub-tiles). With `Position` 0 the arrival
+  point is the waypoint object (`0x3da650`, `0x3dad90`). In the clears the nearest normal pack to it began 56 sub-tiles
+  away on m11, 79 on m10 and 46 on m24 (the bot logs a monster when it sees it, so it may have moved).
+- The maker `0x493cc0` tests the monster's whole footprint against walls, objects, doors and other units (mask `0x3c01`
+  at `0x364d50`): one sub-tile, a cross of 5 or a square of 9 for `SizeX` 1, 2 and 3. The model tests one sub-tile.
+
+Counted on the cleared layouts (that a waypoint's room also counts as a warp room is inferred, not read):
+
+| Map | Packs implied by the kills | Model now | With the footprint | With footprint and `WarpDist` |
+| --- | --- | --- | --- | --- |
+| m10 | 309 | 306 | 305 | 297 (-4%) |
+| m11 | 391 | 442 | 433 | 423 (+8%) |
+| m24 | 242 | 281 | 276 | 265 (+10%) |
+
+The two rules give 19 of m11's 51 missing packs and 16 of m24's 39. The rest is 1.4 to 1.6 standard deviations of the
+number of packs (about the square root of the packs): chance can make it, and one clear per map cannot show whether
+another rule is missing. Nothing is corrected by a constant.
 
 **Against other maps** (judgement, not measurement):
 
@@ -188,7 +207,7 @@ maker `0x493cc0` refuses a point. Nothing is corrected by a constant.
 | m30 m31 m32 m33 m39 | 30% | several levels: portals, boss rooms, plugin spawns |
 | m37 | 40% | its bosses come from the plugin's random sets |
 
-`fallen1` and `scarab1` types (m04 m06 m18 m22 m23 m26 m39 m40) rest on the code alone: no such map was cleared.
+`fallen1` and `scarab1` types (m04 m06 m18 m22 m23 m26 m33 m39 m40) rest on the code alone: no such map was cleared.
 
 **Paths.** The clears did not measure a walking route. The bot logged its positions and summed straight lines between
 them, jumps included (teleports and `goto`), while it chased monsters and backtracked: 1809 tiles on m11 and 1564 on m24,
