@@ -20,7 +20,7 @@ verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matc
 id = "altar-cathedral-layout"
 kind = "file"
 file = "files/data/global/ui/layouts/core-maps/SacrificeAltarhd.json"
-contains = ['PANEL\\\\pd2rx\\\\cathedral\\\\altar_bg']
+contains = ['PANEL\\pd2rx\\cathedral\\altar_bg']
 why = "The altar uses pd2rX's Dark Cathedral background. (BRODIABLO/Diablo#1936)"
 verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matches the Cathedral inventory beside it."
 
@@ -28,7 +28,7 @@ verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matc
 id = "altar-cathedral-layout-controller"
 kind = "file"
 file = "files/data/global/ui/layouts/controller/core-maps/SacrificeAltarhd.json"
-contains = ['PANEL\\\\pd2rx\\\\cathedral\\\\altar_bg']
+contains = ['PANEL\\pd2rx\\cathedral\\altar_bg']
 why = "The altar uses pd2rX's Dark Cathedral background. (BRODIABLO/Diablo#1936)"
 verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matches the Cathedral inventory beside it."
 
