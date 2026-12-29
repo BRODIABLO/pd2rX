@@ -68,7 +68,6 @@ constexpr int SrvDoSpinSlot = 76, CltDoSpinSlot = 45;
 // The unit's skill: 0x33cc00 reads and 0x33ec20 writes the flags; srvst 38 stores the path's end at +0x24, +0x28. Zero
 // there means "remove Whirlwind" to srvdo 76 (0x568fc4).
 constexpr int SkillFlags = 0x14, SkillDestX = 0x24, SkillDestY = 0x28;
-constexpr uint32_t FlagActive = 1, FlagFinishing = 2;
 constexpr int32_t StatMana = 8;
 // The dynamic path: 0x341ae0 reads the points, 0x341870 the collision pattern, 0x342740 writes the move mask
 constexpr int PathPointCount = 0x34, PathPattern = 0x5c, PathMoveMask = 0x64, PathVelocity = 0xa0, PathPoints = 0xc8;
@@ -359,7 +358,6 @@ auto __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 
 struct ClientSpin {
 	Unit* unit = nullptr;  // null when the local player does not spin
-	void* skill = nullptr;
 	Source source = Source::None;  // None: nothing reports a hold, so the spin is the game's
 	Hold hold;
 	uint64_t sent = 0;
@@ -388,11 +386,11 @@ auto Send(uint8_t opcode, Point point) noexcept -> net::Result {
 }
 
 // Ends the spin on the client as the game does when the path ends (0xffd06): the Finishing bit, then the skill's client do
-void EndClientSpin(const char* reason, uint64_t now) noexcept {
+void EndClientSpin(void* skill, const char* reason, uint64_t now) noexcept {
 	const ClientSpin spin = g_client;
 	g_client = {};
 	Trace("whirl-trace: client spin ends, %llu ms after the last hold: %s", static_cast<unsigned long long>(now - spin.hold.at), reason);
-	SetFinishing(spin.skill, true);
+	SetFinishing(skill, true);
 	g_cltDo(spin.unit, WhirlwindSkill, 1);  // cltdo 45 reads no level
 }
 
@@ -401,15 +399,19 @@ auto LocalSpin(void*& skill, uint64_t now) noexcept -> ClientSpin& {
 	Unit* unit = LocalPlayer();
 	skill = Spinning(unit);
 	if (skill == nullptr) {
-		// The host ended a held spin (no mana, a killing blow) and took the skill off the player. The client's skill is still
-		// active, and the game refuses every later Whirlwind until its do has run.
-		if (unit != nullptr && g_client.unit == unit && g_client.source != Source::None &&
-		    (At<uint32_t>(g_client.skill, SkillFlags) & FlagActive) != 0) {
-			EndClientSpin("the host ended it", now);
+		// Looked up again as cltdo 45 does (0x22fdee): the skill goes with the item that gives it (BRODIABLO/Diablo#1907)
+		const bool steered = unit != nullptr && g_client.unit == unit && g_client.source != Source::None;
+		void* left = steered ? d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(unit, WhirlwindSkill, 0)
+		                     : nullptr;
+		const uint32_t flags = left != nullptr ? At<uint32_t>(left, SkillFlags) : 0;
+		switch (AfterSpin(steered, left != nullptr ? &flags : nullptr)) {
+			case Leftover::Finish: EndClientSpin(left, "the host ended it", now); break;
+			case Leftover::Gone: Trace("whirl-trace: client steering ends: the skill is gone"); break;
+			case Leftover::Nothing: break;
 		}
 		g_client = {};
 	} else if (g_client.unit != unit) {
-		g_client = {.unit = unit, .skill = skill, .source = g_cast, .hold = {.at = now}};
+		g_client = {.unit = unit, .source = g_cast, .hold = {.at = now}};
 		// Until an aim comes, the heading is the cast's
 		const Point from = Position(unit);
 		const int32_t x = At<int32_t>(skill, SkillDestX), y = At<int32_t>(skill, SkillDestY);
@@ -656,7 +658,7 @@ void __cdecl OnClientUpdate(const D2RL::PluginContext* context, const D2RL::Thre
 	}
 	if (HoldLapsed(spin, now)) {
 		Send(cc::RightSkillXYOpcode, ReleasedMark);
-		EndClientSpin("released", now);
+		EndClientSpin(skill, "released", now);
 	}
 }
 
@@ -701,7 +703,7 @@ auto FindNatives(uint64_t base) noexcept -> const char* {
 	const struct {
 		const char* name;
 		const sigscan::Entry& entry;
-	} shared[] = {{"current skill", d2r::sig::CurrentSkill},   {"skill id", d2r::sig::UnitSkillId},
+	} shared[] = {{"current skill", d2r::sig::CurrentSkill},   {"unit skill", d2r::sig::GetUnitSkill}, {"skill id", d2r::sig::UnitSkillId},
 	              {"unit room", d2r::sig::UnitRoom},           {"clear spot", d2r::sig::ClearSpawnSpot},
 	              {"path target", d2r::sig::PathSetTargetXY},  {"host path", d2r::sig::PathSteer},
 	              {"unit stat", d2r::sig::UnitStat},           {"unit state", d2r::sig::UnitHasState},      {"client player", d2r::sig::ClientPlayer},
