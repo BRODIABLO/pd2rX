@@ -1,7 +1,8 @@
 """The live half of the recorder: open a test slot, play each scene, capture it and always give the slot back.
 
-The slot tools are Diablo's `live_slot.py` and its pinned toolkit's `game_ctl.py`; they are called
-from the Diablo checkout the caller names, never copied here.
+The slot tools are Diablo's `live_slot.py`, its `slot_owner.py` and its pinned toolkit's `game_ctl.py`; they are
+called from the Diablo checkout the caller names, never copied here. Every input and capture goes through
+`slot_owner.OwnedGame`, which refuses a slot whose lock this run does not hold.
 """
 from __future__ import annotations
 
@@ -110,11 +111,11 @@ def overlays_of(root: Path = catalog.ROOT) -> dict[str, str]:
 
 
 class Game:
-    """The game of one open slot, through the toolkit's game_ctl."""
+    """The game of one open slot, through Diablo's slot_owner: the toolkit's game, behind the slot's lock."""
 
-    def __init__(self, game_ctl, config, slot: int, owner: str):
-        self.ctl = game_ctl.Game(config, slot, owner, log=lambda *_: None)
-        self.window = self.ctl.need_window()
+    def __init__(self, slot_owner, config, slot: int, owner: str):
+        self.ctl = slot_owner.OwnedGame(config, slot, owner=owner, log=lambda *_: None)
+        self.ctl.need_window()  # fail at once when the slot is not this run's or has no game
         self.log = Path(config.mod_dir(slot)) / "d2rloader" / "logs" / "test-harness.log"
         self.loader_log = self.log.parents[4] / "d2rloader" / "logs" / "d2rloader.log"
 
@@ -131,6 +132,14 @@ class Game:
         self.check()
         self.ctl.console(command)
         time.sleep(0.25)
+
+    def record(self, window: int, seconds: float) -> tuple[list, list[float]]:
+        """Capture `window` for `seconds`; refused, and the frames dropped, when the slot is not this run's. The caller
+        looks the window up before the cast clock starts: the lookup takes most of a frame."""
+        self.ctl.require_lock()
+        frames = preview_capture.record(window, seconds)
+        self.ctl.require_lock()  # the slot may have changed hands during the capture
+        return frames
 
     def new_lines(self, offset: int) -> str:
         with open(self.log, "rb") as handle:
@@ -239,23 +248,32 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     offset = game.log.stat().st_size
     game.console("cheat monfreeze 0")
     casts: list[float] = []
+    errors: list[Exception] = []
 
     def cast(begin: float) -> None:
-        for after, button, at, hold in clicks:
-            time.sleep(max(0.0, begin + 0.3 + after - time.perf_counter()))
-            casts.append(time.perf_counter() - begin)
-            game.ctl.click(*screen(centre if at == "centre" else at), button, hold=hold)
-            game.ctl.click(*screen((0, 0)), move_only=True)  # a cursor left on the waypoint would show its label
+        try:
+            for after, button, at, hold in clicks:
+                time.sleep(max(0.0, begin + 0.3 + after - time.perf_counter()))
+                casts.append(time.perf_counter() - begin)
+                game.ctl.click(*screen(centre if at == "centre" else at), button, hold=hold)
+                game.ctl.click(*screen((0, 0)), move_only=True)  # a cursor left on the waypoint would show its label
+        except Exception as error:  # a refused click must stop the run, not end this thread unseen
+            errors.append(error)
 
     clip = scene["clip"]
     last_click = 0.3 + max(after + hold for after, _, _, hold in clicks)
     seconds = max(last_click + 0.2, 0.3 + clip["start"] + clip["frames"] / sprite.FPS + 0.1)
+    window = game.ctl.need_window()
     wall, begin = time.time(), time.perf_counter()
     thread = threading.Thread(target=cast, args=(begin,))
     thread.start()
-    frames, times = preview_capture.record(game.window, seconds)
-    thread.join()
-    game.check()
+    try:
+        frames, times = game.record(window, seconds)
+    finally:
+        thread.join()
+    game.check()  # first: a click that failed because the game asserted is reported as Asserted
+    if errors:
+        raise errors[0]
     log = game.new_lines(offset)
     game.console("events off")
     start = casts[0] + clip["start"]
@@ -297,7 +315,7 @@ def live_slot(diablo: Path, *arguments: str) -> tuple[int, str]:
 
 def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, caster: str,
               after_crash: str | None = None) -> tuple:
-    """`live_slot.py open`; (game_ctl module, testing config, slot). A refused open leaves nothing to close."""
+    """`live_slot.py open`; (slot_owner module, testing config, slot). A refused open leaves nothing to close."""
     arguments = ["open", "--owner", owner, "--out", str(out), "--ref", ref,
                  "--character", str(catalog.HERE / caster)]
     arguments += ["--slot", str(slot)] if slot else ["--first-free"]
@@ -314,13 +332,11 @@ def open_slot(diablo: Path, out: Path, owner: str, slot: int | None, ref: str, c
     values = dict(re.findall(r"^(MODKIT_\w+)=(.+?)\s*$", output, re.MULTILINE))
     try:
         os.environ.update(values)
-        toolkit = subprocess.run(["py", "-3.12", "-B", str(diablo / "tools" / "agent-workflow" / "toolkit_harness.py")],
-                                 capture_output=True, text=True, check=True, cwd=diablo).stdout.strip()
-        sys.path[:0] = [toolkit]
-        import game_ctl
+        sys.path[:0] = [str(diablo / "tools" / "agent-workflow")]
+        import slot_owner  # puts the pinned toolkit on sys.path
         import testing_config
 
-        return game_ctl, testing_config.load(), int(values["MODKIT_SLOT"])
+        return slot_owner, testing_config.load(), int(values["MODKIT_SLOT"])
     except BaseException:
         live_slot(diablo, "close", "--owner", owner)
         raise
@@ -336,9 +352,9 @@ def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, 
     for index, (caster, paths) in enumerate(by_caster.items()):
         run = out if len(by_caster) == 1 else out / str(index)
         owner = f"skill-preview-{os.getpid()}-{index}"
-        game_ctl, config, taken = open_slot(diablo, run, owner, slot, ref, caster, after_crash)
+        slot_owner, config, taken = open_slot(diablo, run, owner, slot, ref, caster, after_crash)
         try:
-            game = Game(game_ctl, config, taken, owner)
+            game = Game(slot_owner, config, taken, owner)
             for number, path in enumerate(paths):
                 scene = catalog.load_scene(path)
                 skill = tables.skill(scene["skill"])
@@ -366,6 +382,9 @@ def record(tables: catalog.Tables, scenes: list[Path], diablo: Path, out: Path, 
                 recorded.write_text(catalog.scene_fingerprint(tables, path) + "\n", encoding="ascii", newline="\n")
                 print(f"recorded {scene['skill']}: {len(frames)} frames, {died} monsters died, "
                       f"{size / 1e6:.2f} MB in {folder}, {time.monotonic() - began:.0f}s; preview {gif}", flush=True)
+        except slot_owner.game_ctl.GameCtlError as error:  # OwnedGame's refusal, or a game that is gone
+            failures.append(str(error))
+            print("STOP", error, flush=True)
         finally:
             code, _ = live_slot(diablo, "close", "--owner", owner)
             if code:
