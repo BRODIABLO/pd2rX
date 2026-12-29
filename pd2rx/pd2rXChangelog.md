@@ -104,6 +104,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- [GRAIL] no longer marks every unique and set item when the Grail record cannot be read.
+- Ctrl + Shift + left click on a potion now does nothing while you have no living mercenary, instead of dropping it.
 - Map rolls that are dangerous for your character now show in red or purple.
 - Holy Sword now makes your two-handed sword glow white.
 - New death voices for the Amazon, Assassin, Barbarian, Druid, Necromancer, Paladin and Sorceress, new hurt voices for the Amazon, Assassin, Druid, Necromancer and Sorceress, and new blade hit, block and large one-handed swing sounds, from BKVince Enhanced Effects.
