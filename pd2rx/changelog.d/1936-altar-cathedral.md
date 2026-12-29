@@ -1,0 +1,1 @@
+- The Sacrifice Altar panel now matches the Dark Cathedral look.

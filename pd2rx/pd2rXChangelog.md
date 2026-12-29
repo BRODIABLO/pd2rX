@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
 - An unidentified item's tooltip stays right after a very fast Shift + click with a Puzzlebox.
 - Split Throw weapons fly straight back instead of first sliding out of your hand.
 - A player who leaves with Split Throw weapons in the air no longer stops the host's game.

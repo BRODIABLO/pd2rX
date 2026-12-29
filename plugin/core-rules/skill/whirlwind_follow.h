@@ -31,7 +31,8 @@
 namespace pd2r::whirlwind_follow {
 
 inline constexpr int32_t WhirlwindSkill = 151;  // skills.txt *Id: Blade Dance and the monster Whirlwinds share its functions
-inline constexpr uint64_t HoldGraceMs = 120;    // a held button reports once per frame; this long without one is a release
+inline constexpr uint32_t FlagActive = 1, FlagFinishing = 2;  // the unit's skill flags (+0x14)
+inline constexpr uint64_t HoldGraceMs = 120;   // a held button reports once per frame; this long without one is a release
 // And so many client updates without one, or a single long frame would be a release
 inline constexpr uint32_t HoldGraceUpdates = 2;
 inline constexpr uint64_t AimIntervalMs = 40;   // one game frame between two aims
@@ -161,6 +162,21 @@ struct CastSource {
 		return key != 0 && (keyHeld || (key == lastKey && now - keyAt <= KeyCastMs)) ? Source::Key : Source::None;
 	}
 };
+
+// What the client still has to do once the local player no longer spins
+enum class Leftover : uint8_t { Nothing, Finish, Gone };
+
+// `flags`: those of the unit's Whirlwind as just looked up, null when the unit no longer has it. A skill left active needs its
+// client do, or the game refuses the next cast; one that is gone (its item was taken off) must not be touched.
+inline auto AfterSpin(bool steered, const uint32_t* flags) noexcept -> Leftover {
+	if (!steered) {
+		return Leftover::Nothing;
+	}
+	if (flags == nullptr) {
+		return Leftover::Gone;
+	}
+	return (*flags & FlagActive) != 0 ? Leftover::Finish : Leftover::Nothing;
+}
 
 // One player's spin on the host, in game frames. The first frame counts as an aim.
 struct HostSpin {
