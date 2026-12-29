@@ -21,15 +21,17 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
 - Scroll bar: the page grid's bar is crimson at every resolution, brighter on hover and while dragging
   (BRODIABLO/Diablo#1926).
+- Page numbers: above 1440p they follow the cell height, 36 px at 3840x2160 instead of 24; up to 1440p their
+  size is unchanged (BRODIABLO/Diablo#1957).
 - Low graphics memory: when a D3D12 creation fails, the grid art stays off until the next start, the plugin log names the
   step and the `hr` once, and the stash keeps D2R's own look (BRODIABLO/Diablo#1607).
 - Renderer: the grid draws through D2RLoader's GraphicsService after the game's UI, below other plugins' windows, with
   no Direct3D or DXGI hook of its own. It needs D2RLoader 1.4.2 (BRODIABLO/Diablo#1926).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
-  <session>` (Visual Studio 2022 x64, PluginSDK 0.6.0 `9345b95`, Dear ImGui 1.91.5), 3,666,944 bytes,
-  from BRODIABLO/Diablo commit `ca993917bac17c7c9d39ca455cdca0e6593116c5`.
-  SHA-256 `a8316604f202ddbb9131d2287e7810b38880114b9d7a289f77c7be4db9b818ff`.
+  <session>` (Visual Studio 2022 x64, PluginSDK 0.6.0 `9345b95`, Dear ImGui 1.91.5), 3,666,432 bytes,
+  from BRODIABLO/Diablo commit `462168ebb6ec5cc7852d5608d0772a74d10ba8f1`.
+  SHA-256 `3fe984a120457bb1ad33d2e146661abf88f050b269801c5b9c2ac21962c114ae`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.
