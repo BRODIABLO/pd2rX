@@ -1,0 +1,74 @@
+# --- PD2R's merge up to 1fc673af3529: what pd2rX adapts of it.
+
+[[change]]
+id = "sync-1fc6-slow-missiles-doc"
+kind = "file"
+file = "docs/pd2/patch-table/installer-table-writes.md"
+contains = ["`plugin/core-rules/skill/slow_prime_evil.cpp` ([#2219]"]
+excludes = ["skill/slow_missiles.cpp"]
+why = "PD2R#3985 names its Slow Missiles file; in pd2rX one SDK listener in slow_prime_evil.cpp does that rule (BRODIABLO/Diablo#1420)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[change]]
+id = "sync-1fc6-options-repair-check"
+kind = "file"
+file = "tools/tests/test_prepare_release.py"
+contains = ["so no shipped row may need the host."]
+why = "PD2R#3861 keeps Controller QoL's options through a launcher Repair. pd2rX does not ship that companion, and its own option rows save to configs the release does not ship."
+verify = "py -3 -m unittest discover -s tools/tests -p test_prepare_release.py"
+
+[[change]]
+id = "sync-1fc6-blade-fragment-check"
+kind = "file"
+file = "plugin/tests/blade_fragment_cast_check.cpp"
+contains = ["void ClientMissileStep(d2r::Unit*, float) noexcept {}"]
+why = "Stands in for pd2rX's client missile step."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1fc6-exploding-arrow-check"
+kind = "file"
+file = "plugin/tests/exploding_arrow_draw_check.cpp"
+contains = ["auto missiles::HitSubMissiles("]
+why = "Stands in for pd2rX's guard for a missile whose owner left (BRODIABLO/Diablo#1997)."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1fc6-fire-maker-check"
+kind = "file"
+file = "plugin/tests/fire_maker_seeds_check.cpp"
+contains = ["auto SlotFunction(const sigscan::Entry& table, int slot)"]
+why = "Stands in for pd2rX's read of a stock skill function."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1fc6-padlock-quick-move-check"
+kind = "file"
+file = "plugin/tests/padlock_quick_move_check.cpp"
+contains = ["g_guests.Set(1, GuestPlayer, GuestUnit, 3);"]
+why = "pd2rX ties a guest's lock to its unit too."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1fc6-save-file-check"
+kind = "file"
+file = "plugin/tests/save_file_check.cpp"
+contains = ["void pd2::guest_progress::ProgressNotSaved() noexcept {}"]
+why = "Stands in for pd2rX's guest progress notice."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1fc6-challenge-level-check"
+kind = "file"
+file = "plugin/tests/challenge_level_check.cpp"
+contains = ["namespace pd2::guest_progress {"]
+why = "Stands in for pd2rX's guest progress."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1fc6-save-file-check-build"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["target_link_libraries(save_file_check PRIVATE player_store bcrypt)"]
+why = "pd2rX's player_persistence.cpp hashes the save with BCrypt."
+verify = "plugin/build.ps1 -Tests runs save_file_check."
