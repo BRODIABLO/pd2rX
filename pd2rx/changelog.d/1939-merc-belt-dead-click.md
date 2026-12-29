@@ -1,1 +1,0 @@
-- Ctrl + Shift + left click on a potion now does nothing while you have no living mercenary, instead of dropping it.
