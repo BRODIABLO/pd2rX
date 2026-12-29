@@ -142,6 +142,13 @@ int main() {
 	hold.Seen(1500);
 	CHECK("a report starts it again", !hold.Lapsed(1700) && hold.updates == 0);
 
+	// BRODIABLO/Diablo#1907: the item that gives Whirlwind may be taken off during a held spin
+	const uint32_t running = FlagActive, finishing = FlagActive | FlagFinishing, idle = 0;
+	CHECK("a skill that disappears during a held spin is left alone", AfterSpin(true, nullptr) == Leftover::Gone);
+	CHECK("a skill the host ended is finished", AfterSpin(true, &running) == Leftover::Finish && AfterSpin(true, &finishing) == Leftover::Finish);
+	CHECK("another item's idle Whirlwind is not", AfterSpin(true, &idle) == Leftover::Nothing);
+	CHECK("a spin nobody steered is the game's", AfterSpin(false, &running) == Leftover::Nothing && AfterSpin(false, nullptr) == Leftover::Nothing);
+
 	using namespace pd2r::whirlwind_watch;
 	Inbox inbox;
 	Turn turn;
