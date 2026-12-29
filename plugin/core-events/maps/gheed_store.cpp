@@ -16,6 +16,10 @@
 // Kept all game (BRODIABLO/Diablo#1856): D2R's restock check (0x503290) empties the Act I stores when players leave the
 // Rogue Encampment. PD2 keeps its one store all game, so once his stock is built the check is hooked to skip his record.
 //
+// No refresh (BRODIABLO/Diablo#1956): D2RLoader's Refresh Stock would replace his stock, which PD2 has no button for. The
+// host refuses its command (NetworkService::wrapClientCommand, no hook) for NPC 147 in a map level; town Gheed and every
+// other vendor keep it. A refused press gets no reply.
+//
 // Standing still: PD2's Npc think (0x10357340, monai row 32) idles Gheed for 25 frames (0x103a1910) in a map level; D2R's
 // Npc think lets him walk. His think is registered on row 32 (ai_registry), every other NPC keeps D2R's.
 //
@@ -44,6 +48,7 @@
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/item_interactions.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 
@@ -179,7 +184,7 @@ const D2RL::UnitService* g_units = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 thread_local int32_t g_forceUnique = -1;  // the unique row 0x43d530 makes, only during MakeUnique
 thread_local bool g_forceExact = false;    // the Heirloom: that row as a loaded item's, with no unique roll
-std::atomic<uint32_t> g_stocks {0}, g_uniques {0}, g_idles {0}, g_identified {0}, g_fromTown {0}, g_kept {0};
+std::atomic<uint32_t> g_stocks {0}, g_uniques {0}, g_idles {0}, g_identified {0}, g_fromTown {0}, g_kept {0}, g_refused {0};
 
 // PD2 rolls with the CRT's rand() (map_events.cpp seeds each thread the same way)
 auto Rand() noexcept -> int32_t {
@@ -509,7 +514,7 @@ auto Fill(Game* game, Unit* player, Unit* npc) noexcept -> void {
 		g_fromTown.fetch_add(1, std::memory_order_relaxed);
 	}
 	if (step == FillStep::Plain || !BuildStock(game, npc)) {
-		// after his stock was built, only D2RLoader's Refresh Stock empties the store and asks for a fill again
+		// after his stock was built, only D2RLoader's Refresh Stock at town Gheed empties the store and asks for a fill again
 		if (record != nullptr && HasMapStock(game)) {
 			SetMapEventSpawns(game, pd2::gheed::StockReplaced);
 		}
@@ -556,6 +561,44 @@ auto ThinkNpc(Game* game, Unit* unit, uint8_t* tick) noexcept -> void {
 	ai_registry::Vanilla(NpcAiRow)(game, unit, tick);
 }
 
+// The unit id a refresh names is map Gheed's: class 147 in a map level, in the host's game
+auto IsMapGheedId(uint32_t id) noexcept -> bool {
+	const auto identity = D2RL::Units::Identity(D2RL::Lifecycle::UnitType::Monster, id);
+	D2RL::UnitHandle unit {};
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	const bool map = g_units->handleFromIdentity(g_context, &identity, &unit) == D2RL::Units::Result::Success &&
+	                 g_units->getUnitInfo(g_context, unit, &info) == D2RL::Units::Result::Success &&
+	                 info.identity.classId == GheedClass && IsMapLevel(static_cast<int32_t>(info.levelId));
+	if (map) {
+		g_refused.fetch_add(1, std::memory_order_relaxed);
+	}
+	return map;
+}
+
+auto __cdecl OnVendorCommand(const D2RL::PluginContext*, const D2RL::Network::ClientCommandRequest* request, void*) noexcept
+    -> D2RL::Network::ClientCommandOutcome {
+	return pd2::gheed::FilterRefresh(request, IsMapGheedId);
+}
+
+// Map Gheed has no Refresh Stock (BRODIABLO/Diablo#1956): the host refuses the command, before the gold is taken. The
+// loader removes the wrapper when the plugin unloads
+auto BlockRefresh(const D2RL::PluginContext* context) noexcept -> bool {
+	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
+	const D2RL::NetworkService* network = nullptr;
+	const D2RL::Network::ClientCommandWrapperRegistration registration {
+	    D2RL::Network::ClientCommandWrapperRegistrationSize, D2RL::ClientCommands::SubscribeToVendorOpcode, OnVendorCommand, nullptr};
+	D2RL::Network::ClientCommandWrapperHandle handle {};
+	const bool on = context->QueryService(&network) == Ok &&
+	                D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceWrapClientCommandFieldEnd) &&
+	                context->QueryService(&g_units) == Ok &&
+	                D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
+	                network->wrapClientCommand(context, &registration, &handle) == D2RL::Network::Result::Success;
+	if (!on) {
+		plog::Warn("gheed store: the client command wrapper was refused, Refresh Stock stays on at map Gheed");
+	}
+	return on;
+}
+
 // the target of the e8 at `base + site.offset`, or 0 when the bytes around it differ
 auto CallTarget(uint64_t base, const CallSite& site) noexcept -> uint64_t {
 	const auto* at = reinterpret_cast<const uint8_t*>(base + site.offset);
@@ -572,6 +615,7 @@ auto CallTarget(uint64_t base, const CallSite& site) noexcept -> uint64_t {
 
 auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	g_context = context;
+	const bool blocked = BlockRefresh(context);
 	uint64_t maker = 0, think = 0, fill = 0, open = 0;
 	const bool found = d2r::sig::UnitRoom.state == sigscan::State::Ok && d2r::sig::RoomLevelId.state == sigscan::State::Ok &&
 	                   d2r::sig::ItemSpawn.state == sigscan::State::Ok && d2r::sig::SetItemFlag.state == sigscan::State::Ok &&
@@ -586,7 +630,7 @@ auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t 
 	const uint64_t free = found ? CallTarget(context->exeBase + maker, MakerFree) : 0;
 	if (!found || record == 0 || clear == 0 || now == 0 || free == 0) {
 		plog::Warn("gheed store: a signature or call site was not found (store fill, store opening, item maker, Npc think or a shared entry), off");
-		std::snprintf(report, reportSize, "map Gheed FAILED (signature)");
+		std::snprintf(report, reportSize, "map Gheed FAILED (signature), Refresh Stock blocked%s", blocked ? "" : " FAILED");
 		return 0;
 	}
 	g_maker = reinterpret_cast<MakerFn>(context->exeBase + maker);
@@ -609,12 +653,13 @@ auto InstallGheedStore(const D2RL::PluginContext* context, char* report, size_t 
 	// off on a miss: D2R's restock then replaces his stock, as before BRODIABLO/Diablo#1856
 	const bool kept = store && sigscan::HookBySignature(context, "StoreRestock", RestockPattern, 0, RestockEntry, sizeof(RestockEntry),
 	                                                    &Restock, &g_restock);
-	std::snprintf(report, reportSize, "map Gheed: unique stock%s, kept all game%s, bought identified%s, bought once%s, stands still%s",
-	              store ? "" : " FAILED", kept ? "" : " FAILED", identify ? "" : " FAILED", once ? "" : " FAILED", still ? "" : " FAILED");
-	return store && kept && identify && once && still ? 1 : 0;
+	std::snprintf(report, reportSize, "map Gheed: unique stock%s, kept all game%s, bought identified%s, bought once%s, stands still%s, Refresh Stock blocked%s",
+	              store ? "" : " FAILED", kept ? "" : " FAILED", identify ? "" : " FAILED", once ? "" : " FAILED", still ? "" : " FAILED",
+	              blocked ? "" : " FAILED");
+	return store && kept && identify && once && still && blocked ? 1 : 0;
 }
 
 auto GheedStoreCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "gheed store: %u stocks (%u over town Gheed's), %u uniques, %u identified on buy, %u idles, kept through %u restock checks",
-	              g_stocks.load(), g_fromTown.load(), g_uniques.load(), g_identified.load(), g_idles.load(), g_kept.load());
+	std::snprintf(out, size, "gheed store: %u stocks (%u over town Gheed's), %u uniques, %u identified on buy, %u idles, kept through %u restock checks, %u refreshes refused",
+	              g_stocks.load(), g_fromTown.load(), g_uniques.load(), g_identified.load(), g_idles.load(), g_kept.load(), g_refused.load());
 }
