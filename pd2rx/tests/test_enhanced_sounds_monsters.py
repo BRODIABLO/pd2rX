@@ -23,6 +23,9 @@ COUNTS = {
     "necromancer corpseexp": 7, "necromancer poisonnova": 18, "skeleton raise": 17, "weapon bow": 21,
     "weapon bow draw": 8, "weapon xbow": 20,
 }
+# HD rows that D2R's own animation files name directly (skeleton1 and the mages' timelines, Radament's state machine)
+DIRECT = ("skeleton_walk_hd1", "skeleton_cast_cold_hd1", "skeleton_cast_lightning_hd1", "skeleton_cast_poison_hd1",
+          "fallenshaman_resurrect_hd")
 ELEMENTS = {"fire": "fire", "cold": "cold", "ltng": "lightning", "pois": "poison"}
 
 
@@ -68,6 +71,12 @@ class MonsterSoundTests(unittest.TestCase):
             played.update(SFX + r["FileName"].replace("\\", "/").lower() for r in members)
         self.assertEqual(grouped, {r["Sound"] for r in rows if r["Sound"].endswith("_sov")})
         self.assertEqual({e["file"] for e in self.files} - played, set())
+
+    def test_a_sound_that_an_animation_names_directly_plays_from_the_new_group(self):
+        rows = {r["Sound"]: r for r in table("sounds")}
+        for name in DIRECT:
+            with self.subTest(sound=name):
+                self.assertEqual(rows[name]["Redirect"], f"{name}_sov")
 
     def test_each_skeleton_mage_casts_with_its_element(self):
         profiles = {r["Id"]: r for r in table("monsounds")}

@@ -19532,6 +19532,46 @@ contains = ["Monster, bow, crossbow and Necromancer sounds"]
 why = "Lists the varied monster sounds on the deviation list."
 
 [[change]]
+id = "monster-sound-redirect-skeleton-cast-cold-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "skeleton_cast_cold_hd1" }
+cells = { "Redirect" = "skeleton_cast_cold_hd1_sov" }
+why = "Skmage_cold1's timeline names this D2R row directly; BKVince enlarges that group in place, so it plays the varied group too."
+
+[[change]]
+id = "monster-sound-redirect-skeleton-cast-lightning-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "skeleton_cast_lightning_hd1" }
+cells = { "Redirect" = "skeleton_cast_lightning_hd1_sov" }
+why = "Skmage_ltng1's timeline names this D2R row directly; BKVince enlarges that group in place, so it plays the varied group too."
+
+[[change]]
+id = "monster-sound-redirect-skeleton-cast-poison-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "skeleton_cast_poison_hd1" }
+cells = { "Redirect" = "skeleton_cast_poison_hd1_sov" }
+why = "Skmage_pois1's timeline names this D2R row directly; BKVince enlarges that group in place, so it plays the varied group too."
+
+[[change]]
+id = "monster-sound-redirect-skeleton-walk-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "skeleton_walk_hd1" }
+cells = { "Redirect" = "skeleton_walk_hd1_sov" }
+why = "Skeleton1's timeline names this D2R row directly; BKVince enlarges that group in place, so it plays the varied group too."
+
+[[change]]
+id = "monster-sound-redirect-fallenshaman-resurrect-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "fallenshaman_resurrect_hd" }
+cells = { "Redirect" = "fallenshaman_resurrect_hd_sov" }
+why = "Radament's state machine names this D2R row directly; BKVince enlarges that group in place, so it plays the varied group too."
+
+[[change]]
 id = "monster-sound-deviation-sounds"
 kind = "file"
 file = "docs/deviations/10-gate-sounds.md"

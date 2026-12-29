@@ -5093,7 +5093,7 @@ barpatron_point_hd	5090		sfx/monster_hd	monster\barpatrons\monster_barpatron_poi
 barpatron_turn_hd	5091		sfx/monster_hd	monster\barpatrons\monster_barpatron_turn_hd.flac	0	0	0	0	0	127	127	100	100	0	0	0	0	0	0	1	0	8	0	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 bighead_cast_hd	5092		sfx/monster_hd	monster\bighead\monster_bighead_launch_hd.flac	0	0	0	0	0	167	210	100	100	0	0	0	0	0	1	0	0	0	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 charsi_work_hd	5093		sfx/monster_hd	monster\charsi\charsiwork_hd.flac	0	0	0	0	0	201	255	100	100	0	0	0	0	0	0	1	0	0	6	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-fallenshaman_resurrect_hd	5094		sfx/monster_hd	monster\fallenshaman\resurrect_hd.flac	0	0	0	0	0	94	128	98	102	0	0	0	0	0	0	0	0	3	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
+fallenshaman_resurrect_hd	5094	fallenshaman_resurrect_hd_sov	sfx/monster_hd	monster\fallenshaman\resurrect_hd.flac	0	0	0	0	0	94	128	98	102	0	0	0	0	0	0	0	0	3	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 fallenshaman_resurrect_cast_hd	5095		sfx/monster_hd	monster\fallenshaman\resurrectcast_hd.flac	0	0	0	0	0	78	112	98	102	0	0	0	0	0	1	0	0	3	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 monster_fireball_hd	5096		sfx/player-skills_hd	monster\fallenshaman\fireball_hd.flac	0	0	0	0	0	80	127	90	110	0	0	1	0	6	0	0	0	8	1	10	90	100	0	0	1	0	0	86628	-1	-1	0	0	
 mosquito_loop_hd	5097		sfx/monster_hd	monster\mosquito\loop_hd.flac	0	0	0	0	0	125	125	100	100	0	0	1	12	12	0	0	0	-1	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
@@ -9563,12 +9563,12 @@ siegebeast_neutral_hd2	9560		sfx/eax/monster_neutral_hd	monster\siegebeast\monst
 siegebeast_neutral_hd3	9561		sfx/eax/monster_neutral_hd	monster\siegebeast\monster_siegebeast_neutral_3_hd.flac	0	0	0	0	0	200	255	90	110	0	0	0	0	0	0	1	0	0	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 siegebeast_neutral_hd4	9562		sfx/eax/monster_neutral_hd	monster\siegebeast\monster_siegebeast_neutral_4_hd.flac	0	0	0	0	0	200	255	90	110	0	0	0	0	0	0	1	0	0	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 siegebeast_neutral_hd5	9563		sfx/eax/monster_neutral_hd	monster\siegebeast\monster_siegebeast_neutral_5_hd.flac	0	0	0	0	0	200	255	90	110	0	0	0	0	0	0	1	0	0	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
-skeleton_cast_cold_hd1	9564		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_cold_1_hd.flac	0	0	0	0	0	143	177	90	110	5	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+skeleton_cast_cold_hd1	9564	skeleton_cast_cold_hd1_sov	sfx/monster_hd	monster\skeleton\monster_skeleton_cast_cold_1_hd.flac	0	0	0	0	0	143	177	90	110	5	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_cold_hd2	9565		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_cold_2_hd.flac	0	0	0	0	0	143	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_cold_hd3	9566		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_cold_3_hd.flac	0	0	0	0	0	143	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_cold_hd4	9567		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_cold_4_hd.flac	0	0	0	0	0	143	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_cold_hd5	9568		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_cold_5_hd.flac	0	0	0	0	0	143	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-skeleton_cast_poison_hd1	9569		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_poison_1_hd.flac	0	0	0	0	0	113	177	90	110	5	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+skeleton_cast_poison_hd1	9569	skeleton_cast_poison_hd1_sov	sfx/monster_hd	monster\skeleton\monster_skeleton_cast_poison_1_hd.flac	0	0	0	0	0	113	177	90	110	5	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_poison_hd2	9570		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_poison_2_hd.flac	0	0	0	0	0	113	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_poison_hd3	9571		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_poison_3_hd.flac	0	0	0	0	0	113	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_poison_hd4	9572		sfx/monster_hd	monster\skeleton\monster_skeleton_cast_poison_4_hd.flac	0	0	0	0	0	113	177	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
@@ -9590,7 +9590,7 @@ skeleton_hit_hd4	9587		sfx/monster_hd	monster\skeleton\monster_skeleton_gethit_4
 skeleton_hit_hd5	9588		sfx/monster_hd	monster\skeleton\monster_skeleton_gethit_5_hd.flac	0	0	0	0	0	200	255	90	110	0	0	0	0	0	1	0	0	0	1	0	60	80	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_hit_hd6	9589		sfx/monster_hd	monster\skeleton\monster_skeleton_gethit_6_hd.flac	0	0	0	0	0	200	255	90	110	0	0	0	0	0	1	0	0	0	1	0	60	80	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_hit_hd7	9590		sfx/monster_hd	monster\skeleton\monster_skeleton_gethit_7_hd.flac	0	0	0	0	0	200	255	90	110	0	0	0	0	0	1	0	0	0	1	0	60	80	0	0	1	0	0	-1	-1	-1	0	0	
-skeleton_walk_hd1	9591		sfx/ambient/footsteps_hd	monster\skeleton\monster_skeleton_walk_1_hd.flac	0	0	0	0	0	55	78	90	112	6	0	0	0	0	0	1	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
+skeleton_walk_hd1	9591	skeleton_walk_hd1_sov	sfx/ambient/footsteps_hd	monster\skeleton\monster_skeleton_walk_1_hd.flac	0	0	0	0	0	55	78	90	112	6	0	0	0	0	0	1	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
 skeleton_walk_hd2	9592		sfx/ambient/footsteps_hd	monster\skeleton\monster_skeleton_walk_2_hd.flac	0	0	0	0	0	55	78	90	112	0	0	0	0	0	0	1	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
 skeleton_walk_hd3	9593		sfx/ambient/footsteps_hd	monster\skeleton\monster_skeleton_walk_3_hd.flac	0	0	0	0	0	55	78	90	112	0	0	0	0	0	0	1	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
 skeleton_walk_hd4	9594		sfx/ambient/footsteps_hd	monster\skeleton\monster_skeleton_walk_4_hd.flac	0	0	0	0	0	55	78	90	112	0	0	0	0	0	0	1	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
@@ -9616,7 +9616,7 @@ spikefiend_shoot_hd1	9613		sfx/monster_hd	monster\spikefiend\monster_spikefiend_
 spikefiend_shoot_hd2	9614		sfx/monster_hd	monster\spikefiend\monster_spikefiend_shoot_2_hd.flac	0	0	0	0	0	127	200	95	110	0	0	0	0	0	1	0	0	0	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 spikefiend_shoot_hd3	9615		sfx/monster_hd	monster\spikefiend\monster_spikefiend_shoot_3_hd.flac	0	0	0	0	0	127	200	95	110	0	0	0	0	0	1	0	0	0	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 spikefiend_shoot_hd4	9616		sfx/monster_hd	monster\spikefiend\monster_spikefiend_shoot_4_hd.flac	0	0	0	0	0	127	200	95	110	0	0	0	0	0	1	0	0	0	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
-skeleton_cast_lightning_hd1	9617		sfx/monster_hd	monster\skeleton\monster_skeleton_castelectric_1_hd.flac	0	0	0	0	0	99	148	90	110	5	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+skeleton_cast_lightning_hd1	9617	skeleton_cast_lightning_hd1_sov	sfx/monster_hd	monster\skeleton\monster_skeleton_castelectric_1_hd.flac	0	0	0	0	0	99	148	90	110	5	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_lightning_hd2	9618		sfx/monster_hd	monster\skeleton\monster_skeleton_castelectric_2_hd.flac	0	0	0	0	0	99	148	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_lightning_hd3	9619		sfx/monster_hd	monster\skeleton\monster_skeleton_castelectric_3_hd.flac	0	0	0	0	0	99	148	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 skeleton_cast_lightning_hd4	9620		sfx/monster_hd	monster\skeleton\monster_skeleton_castelectric_4_hd.flac	0	0	0	0	0	99	148	90	110	0	0	0	0	0	0	1	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
