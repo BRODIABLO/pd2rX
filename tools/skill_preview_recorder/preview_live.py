@@ -115,7 +115,7 @@ class Game:
 
     def __init__(self, slot_owner, config, slot: int, owner: str):
         self.ctl = slot_owner.OwnedGame(config, slot, owner=owner, log=lambda *_: None)
-        self.window = self.ctl.need_window()
+        self.ctl.need_window()  # fail at once when the slot is not this run's or has no game
         self.log = Path(config.mod_dir(slot)) / "d2rloader" / "logs" / "test-harness.log"
         self.loader_log = self.log.parents[4] / "d2rloader" / "logs" / "d2rloader.log"
 
@@ -133,9 +133,11 @@ class Game:
         self.ctl.console(command)
         time.sleep(0.25)
 
-    def record(self, seconds: float) -> tuple[list, list[float]]:
-        """Capture the window for `seconds`; refused, and the frames dropped, when the slot is not this run's."""
-        frames = preview_capture.record(self.ctl.need_window(), seconds)
+    def record(self, window: int, seconds: float) -> tuple[list, list[float]]:
+        """Capture `window` for `seconds`; refused, and the frames dropped, when the slot is not this run's. The caller
+        looks the window up before the cast clock starts: the lookup takes most of a frame."""
+        self.ctl.require_lock()
+        frames = preview_capture.record(window, seconds)
         self.ctl.require_lock()  # the slot may have changed hands during the capture
         return frames
 
@@ -261,16 +263,17 @@ def play(game: Game, scene: dict, first: bool) -> tuple[list, int]:
     clip = scene["clip"]
     last_click = 0.3 + max(after + hold for after, _, _, hold in clicks)
     seconds = max(last_click + 0.2, 0.3 + clip["start"] + clip["frames"] / sprite.FPS + 0.1)
+    window = game.ctl.need_window()
     wall, begin = time.time(), time.perf_counter()
     thread = threading.Thread(target=cast, args=(begin,))
     thread.start()
     try:
-        frames, times = game.record(seconds)
+        frames, times = game.record(window, seconds)
     finally:
         thread.join()
+    game.check()  # first: a click that failed because the game asserted is reported as Asserted
     if errors:
         raise errors[0]
-    game.check()
     log = game.new_lines(offset)
     game.console("events off")
     start = casts[0] + clip["start"]

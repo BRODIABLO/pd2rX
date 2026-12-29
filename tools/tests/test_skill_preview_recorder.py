@@ -256,7 +256,7 @@ class SlotOwner(unittest.TestCase):
         game = self.game(slots)
         game.console("god 1")
         game.ctl.click(0.5, 0.5)
-        game.record(1.5)
+        game.record(77, 1.5)
         self.assertEqual(slots.sent, ["god 1", "click"])
         self.record.assert_called_once_with(77, 1.5)
 
@@ -266,7 +266,7 @@ class SlotOwner(unittest.TestCase):
             game = self.game(slots)
             slots.locks[3] = holder
             for call in (lambda: game.console("god 1"), lambda: game.ctl.click(0.5, 0.5),
-                         lambda: game.ctl.key("esc"), lambda: game.record(1.0)):
+                         lambda: game.ctl.key("esc"), lambda: game.record(77, 1.0)):
                 with self.assertRaisesRegex(FakeSlots.Error, f"slot 3: holder {holder}, caller me"):
                     call()
             self.assertEqual(slots.sent, [])
@@ -277,10 +277,10 @@ class SlotOwner(unittest.TestCase):
         game = self.game(slots)
         self.record.side_effect = lambda *_: slots.locks.update({3: "another-lane"}) or ([], [])
         with self.assertRaisesRegex(FakeSlots.Error, "another-lane"):
-            game.record(1.0)
+            game.record(77, 1.0)
 
-    def test_a_refused_cast_click_stops_the_scene(self):
-        slots = FakeSlots("me")
+    def scene_game(self, slots, on_cast_click=lambda: None):
+        """A game ready for `play`, and a scene of one cast; `on_cast_click` runs at the cast's click."""
         game = self.game(slots)
         game.log = self.folder / "test-harness.log"
         game.log.write_text("", encoding="utf-8")
@@ -289,13 +289,51 @@ class SlotOwner(unittest.TestCase):
 
         def click(*at, **options):
             if "hold" in options:
-                raise FakeSlots.Error("cast refused")
+                on_cast_click()
 
         game.ctl.click = click
         scene = {"skill_icon": [0.5, 0.5], "setup": [], "monsters": [], "cast": {"at": [1, 1]},
                  "clip": {"start": 0, "frames": 1}}
-        with mock.patch.object(live, "enter"), self.assertRaisesRegex(FakeSlots.Error, "cast refused"):
+        return game, scene
+
+    def play(self, game, scene):
+        with mock.patch.object(live, "enter"), mock.patch.object(live, "cut", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()):
             live.play(game, scene, first=True)
+
+    def refuse(self):
+        raise FakeSlots.Error("cast refused")
+
+    def test_a_refused_cast_click_stops_the_scene(self):
+        game, scene = self.scene_game(FakeSlots("me"), self.refuse)
+        with self.assertRaisesRegex(FakeSlots.Error, "cast refused"):
+            self.play(game, scene)
+
+    def test_a_cast_click_that_fails_on_an_assertion_is_reported_as_asserted(self):
+        asserted = []
+
+        def fail():
+            asserted.append(True)
+            self.refuse()
+
+        def check():
+            if asserted:
+                raise live.Asserted("the loader log shows ASSERTION")
+
+        game, scene = self.scene_game(FakeSlots("me"), fail)
+        game.check = check
+        with self.assertRaisesRegex(live.Asserted, "ASSERTION"):
+            self.play(game, scene)
+
+    def test_the_window_is_not_looked_up_between_the_cast_clock_and_the_capture(self):
+        events = []
+        game, scene = self.scene_game(FakeSlots("me"))
+        look_up = game.ctl.need_window
+        game.ctl.need_window = lambda *_: events.append("window") or look_up()
+        self.record.side_effect = lambda *_: events.append("capture") or ([], [])
+        with mock.patch.object(live.time, "time", side_effect=lambda: events.append("begin") or 0.0):
+            self.play(game, scene)
+        self.assertEqual(events, ["window", "begin", "capture"])
 
     def test_a_refusal_fails_the_run_with_its_message_and_still_closes(self):
         slots = FakeSlots("another-lane")
