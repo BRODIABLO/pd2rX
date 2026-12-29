@@ -234,7 +234,7 @@ them, jumps included (teleports and `goto`), while it chased monsters and backtr
 of which 910 and 841 were jumps over 8 tiles. The model says 1052 and 876. The two ratios between the maps agree
 to about 4%, which is one pair and no error estimate.
 
-Three routes were walked, each after a clear: a tour of every walkable room, nearest unreached room next, on foot
+Four maps were walked, each after a clear: a tour of every walkable room, nearest unreached room next, on foot
 only.
 
 | Map, layout | Rooms | Walked | Model | Walked / model | Same tour in 4 directions | That / model |
@@ -242,20 +242,30 @@ only.
 | m10 `ashenplains3.ds1` | 143 | 1326 | 978 | 1.36 | 1417 | 1.45 |
 | m09 `siege1.ds1` | 165 | 1526 | 1175 | 1.30 | 1836 | 1.56 |
 | m20 `library_v2.ds1` | 166 | 1656 | 1177 | 1.41 | 1801 | 1.53 |
+| m31 level 194 `sanctuaryofsin.ds1` | 141 | 1219 | 983 | 1.24 | 1366 | 1.39 |
+| m31 level 195 `blackabyss.ds1` | 32 | 187 | 198 | 0.94 | 236 | 1.19 |
+| m31, both levels | 173 | 1405 | 1181 | 1.19 | 1602 | 1.36 |
 
 Lengths are in tiles. The walk moves at any angle and the model in 4 directions, so the two differ in measure as well as
-in shape. m09 is the narrower map: 0.42 of each room is walkable, against 0.61 on m10's layout. m20
-is the indoor one: one level of the Catacombs tile set, 0.49 of each room walkable. Runs `20261229-1798-m10-clear`,
-`20261229-1798-second-walk-r2` and `20261229-1798-indoor-walk`; every tour reached every room without a warp or a stop.
-m10 and m20 were empty; on m09 six flying monsters were still alive. The m20 log has eight sampling gaps of 0.5 to 1.7 s, joined
-by straight lines, so its walk may be up to about 3% longer than written.
+in shape. m09 is the narrower of the two outdoor maps: 0.42 of each room is walkable, against 0.61 on m10's layout. m20
+is the indoor one: one level of the Catacombs tile set, 0.49 of each room walkable. m31 is the one with two levels, joined
+by the game's own stairs. Runs `20261229-1798-m10-clear`, `20261229-1798-second-walk-r2`, `20261229-1798-indoor-walk` and
+`20261229-1798-levels-walk`; every tour reached every room point of the model on foot, with no warp and none skipped. On
+m31's level 195 the walk stalled four times, pressed again and planned around 18 sub-tiles. m10, m20 and m31 were empty;
+on m09 six flying monsters were still alive.
 
-- **As an index**, the model compares the two outdoor maps to about 4% of the walks (1.36 against 1.30). With m20 the
-  widest pair is about 8% apart (1.41 against 1.30), and about 8% in the 4-direction tours too (1.45 against 1.56).
-- **As a distance**, the model is short by 23% to 29% of the walked tour, or 31% to 36% of the 4-direction one. No factor
-  is applied: three walks give a range, not an error distribution.
+- **The way between levels** is in no number above. The tour of level 194 ended beside the stairs, so the walk to them was
+  1.7 tiles. That is this start and this order, not a measure of what a player walks to the stairs; the model leaves it out.
+- **Sampling gaps** are joined by straight lines, so a walk may be longer than written: by up to about 1% on m09, 2% on
+  m10, 3% on m20 and 2% on m31 (all four gaps on level 194).
+- **As an index**, the four maps read 1.19 to 1.41, so two maps can be up to about 18% apart (1.41 against 1.19), and
+  about 15% in the 4-direction tours (1.56 against 1.36). With the sampling gaps, take about 20%. The first three, all one
+  level, are within 8%.
+- **As a distance**, the model is short by 16% to 29% of the walked tour (up to about 31% with the sampling gaps), or 26%
+  to 36% of the 4-direction one. No factor is applied: four walks give a range, not an error distribution.
 - **One tour is one order.** Calculated from five start rooms, the same rule gives 1248 to 1433 tiles on m10, 1756 to
-  1872 on m09 and 1687 to 1792 on m20 (4 directions), so part of each ratio is where the walk began.
+  1872 on m09, 1687 to 1792 on m20, and on m31 1428 to 1518 on level 194 plus 215 to 235 on level 195 (4 directions), so
+  part of each ratio is where the walk began.
 - A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
 **`ClearTable`: do not fill it yet.**
@@ -264,12 +274,13 @@ by straight lines, so its walk may be up to about 3% longer than written.
   read m01 0%, m10 -3%, m11 +9% and m24 +6%. Three came closer with the rules; m10 moved from 0% to -3%, inside the chance
   of one clear. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet read, and
   the arrival point of the maps marked "no" or "partly". A fifth clear, m20 (1031 kills, 0 left, `library_v2.ds1`), reads
-  -3% (model 1002).
-- Paths: **not good enough for all 40 maps**. The three walks, one of them indoors, agree as an index to about 8%, but all
-  are on maps of one level in one piece. Missing: a walked tour of a map with several levels (m30 to m36, m38, m39), where
-  the model leaves out the way between levels, and one of a single-level map with separate areas (m01, m22, m37), where it
-  leaves out the links. Until then the path error of those maps is unknown, and the spanning tree stays an index, not a
-  walking distance.
+  -3% (model 1002). The m31 clear is not a count: that map had +104% monster density.
+- Paths: **not yet for all 40 maps**. Four maps agree as an index to about 20% and read short as a distance. All are maps
+  whose walkable ground is in one piece per level. Missing: a walked tour of a map with separate areas (m01, m22, m37),
+  where the model leaves out the links. m31 is the only walked map with several levels, and its levels are joined by
+  stairs; the other maps of several levels (m30, m32 to m36, m38, m39) were not walked. Until then the path error of the
+  maps with separate areas is unknown, and the spanning tree stays an index, not a walking distance.
+- m31's level 194 has no arrival point the model knows. That affects its monster count, not its path.
 
 Later clears:
 
