@@ -50,7 +50,7 @@ class MapClearSizes(unittest.TestCase):
         boxes = sizes.roll_boxes(ds1(9, 9, lambda x, y: True, wall=lambda x, y: x == 3))[(0, 0)]
         # Each box loses the remainder of its own rolls: fewer than the whole room's 173.
         self.assertGreater(len(boxes), 1)
-        self.assertLess(sum((r - l) // 3 * (b - t) // 3 for l, t, r, b in boxes), 173)
+        self.assertLess(sum((right - left) // 3 * (bottom - top) // 3 for left, top, right, bottom in boxes), 173)
 
     def test_a_blank_floor_region_is_not_rolled(self):
         data = ds1(9, 9, lambda x, y: True, style=lambda x, y: 30)
