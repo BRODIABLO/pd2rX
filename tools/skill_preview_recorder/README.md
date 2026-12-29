@@ -17,6 +17,9 @@ clip and `receipt.json`. A recorder that is killed (not one that fails) cannot c
 The same holds for Ctrl+C while the slot is still opening, which the recorder cannot close: release it with
 `py -3.12 -B <Diablo checkout>/tools/agent-workflow/live_slot.py close --owner skill-preview-<pid>-<n>`, the name in the
 `slot <N> locked by ...` line. With no such line, no slot was taken.
+Every input and capture goes through Diablo's `slot_owner.OwnedGame`: when the run no longer holds the slot's lock, the
+recorder sends and captures nothing more and prints `STOP` with the slot, its holder and the caller.
+
 `--ref` is refused when its skill, missile or skill description table differs from this checkout's, which the
 fingerprint is read from.
 
