@@ -262,9 +262,18 @@ Not verified in game; from the console guide of the `d2rloader-console` skill.
 - Corrupted: apply a Worldstone Shard (`wss`) to the map, as a player does, until it rolls the line wanted.
   `cheat testmagicprefixes <row>` spawns one magic item per prefix row, but its base is not a map.
 
-No console command that kills a whole map is known. `cheat killmonster` kills one nearby monster,
-`cheat skillTestCleanup` removes the room's monsters without a death, and pd2rX's `core-events kill <class>` or
-`kill unit <id>` kills one monster through the death path. Whether any of these awards experience is not verified.
+No console command that kills a whole map is known. `cheat killmonster` kills one nearby monster, and pd2rX's
+`core-events kill <class>` or `kill unit <id>` kills one monster through the normal death path. Whether either awards
+experience is not verified.
+
+Do not use `cheat skillTestCleanup`: beside a living town character it can crash the game at `D2R.exe+0x2EFDE0`
+([BRODIABLO/Diablo#1906](https://github.com/BRODIABLO/Diablo/issues/1906)). It takes living monsters out of their room
+without a death, and their AI can still run. Use these instead:
+
+- Monsters: `core-events kill`, one at a time. The monster dies normally and is not taken out of its room.
+- Items on the ground: `clearitems`, without `cheat` in front (`cheat clearitems` does nothing). It removes only items.
+- Missiles: no command clears only these. Let them end.
+- Everything at once: Recreate Game in the Esc menu. It builds a new game, so set the check up again.
 
 | Criterion | Action | Proof |
 | --- | --- | --- |
