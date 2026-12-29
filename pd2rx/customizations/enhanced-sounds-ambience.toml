@@ -1,0 +1,125 @@
+# The cave, crypt, harem, lava, mesa and sewer ambience and the Act 5 town track in BKVince's version, from BKVince,
+# Vincent's own mod (BRODIABLO/Diablo#1872). BKVince's recordings are 5 to 15 dB louder than D2R's at the same volume
+# cell, so each row's volume is lowered by the measured difference. Only the HD rows change: classic audio keeps D2R's.
+# The files are new ones at the classic names under hd/global/sfx, so maggot_lair_hd and the other rows that play D2R's
+# `*_hd` files keep them. The Act 5 track replaces D2R's file, which only music_xtown_hd plays.
+# Remake the FLACs with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
+
+[[change]]
+id = "ambience-row-cave-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "cave_hd" }
+cells = { "Volume Min" = "12", "Volume Max" = "12", "FileName" = "ambient\\scene\\cave.flac" }
+why = "Plays cave_hd's BKVince file, at the volume that matches D2R's loudness."
+
+[[change]]
+id = "ambience-file-cave-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/ambient/scene/cave.flac"
+why = "BKVince's sound for cave_hd."
+
+[[change]]
+id = "ambience-row-crypt-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "crypt_hd" }
+cells = { "Volume Min" = "24", "Volume Max" = "24", "FileName" = "ambient\\scene\\crypt.flac" }
+why = "Plays crypt_hd's BKVince file, at the volume that matches D2R's loudness."
+
+[[change]]
+id = "ambience-file-crypt-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/ambient/scene/crypt.flac"
+why = "BKVince's sound for crypt_hd."
+
+[[change]]
+id = "ambience-row-harem-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "harem_hd" }
+cells = { "Volume Min" = "12", "Volume Max" = "12", "FileName" = "ambient\\scene\\harem.flac" }
+why = "Plays harem_hd's BKVince file, at the volume that matches D2R's loudness."
+
+[[change]]
+id = "ambience-file-harem-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/ambient/scene/harem.flac"
+why = "BKVince's sound for harem_hd."
+
+[[change]]
+id = "ambience-row-lava-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "lava_hd" }
+cells = { "Volume Min" = "28", "Volume Max" = "28", "FileName" = "ambient\\scene\\lava.flac" }
+why = "Plays lava_hd's BKVince file, at the volume that matches D2R's loudness."
+
+[[change]]
+id = "ambience-file-lava-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/ambient/scene/lava.flac"
+why = "BKVince's sound for lava_hd."
+
+[[change]]
+id = "ambience-row-mesa-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "mesa_hd" }
+cells = { "Volume Min" = "21", "Volume Max" = "21", "FileName" = "ambient\\scene\\hell1.flac" }
+why = "Plays mesa_hd's BKVince file, at the volume that matches D2R's loudness."
+
+[[change]]
+id = "ambience-file-mesa-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/ambient/scene/hell1.flac"
+why = "BKVince's sound for mesa_hd."
+
+[[change]]
+id = "ambience-row-sewer-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "sewer_hd" }
+cells = { "Volume Min" = "9", "Volume Max" = "9", "FileName" = "ambient\\scene\\sewer.flac" }
+why = "Plays sewer_hd's BKVince file, at the volume that matches D2R's loudness."
+
+[[change]]
+id = "ambience-file-sewer-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/ambient/scene/sewer.flac"
+why = "BKVince's sound for sewer_hd."
+
+[[change]]
+id = "ambience-row-music-xtown-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "music_xtown_hd" }
+cells = { "Volume Min" = "68", "Volume Max" = "68", "Block 1" = "-1" }
+why = "BKVince's Act 5 town track at D2R's loudness; D2R's loop mark belongs to its own composition."
+
+[[change]]
+id = "ambience-file-music-xtown-hd"
+kind = "file"
+file = "files/data/hd/global/music/act5/xtown_hd.flac"
+why = "BKVince's sound for music_xtown_hd."
+
+[[change]]
+id = "ambience-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["Cave, crypt, harem, lava, mesa and sewer ambience"]
+why = "Credits the source of the sounds."
+
+[[change]]
+id = "ambience-deviation-list"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["sewer ambience and the Act 5 town track"]
+why = "Lists the new ambience and Act 5 track on the deviation list."
+
+[[change]]
+id = "ambience-deviation-sounds"
+kind = "file"
+file = "docs/deviations/10-gate-sounds.md"
+contains = ["sewer ambience and the Act 5 town track"]
+why = "Lists the new ambience and Act 5 track on the deviation list."
