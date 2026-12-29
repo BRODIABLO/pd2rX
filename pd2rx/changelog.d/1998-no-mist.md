@@ -1,1 +1,0 @@
-- Character Create's extra fog layer is gone, and opening Options after it no longer crashes.

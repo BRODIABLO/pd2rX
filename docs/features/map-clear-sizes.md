@@ -129,13 +129,13 @@ Read in the same image:
   point is the waypoint object (`0x3da650`, `0x3dad90`).
 - The maker `0x493cc0` tests the monster's whole footprint against walls, objects, doors and other units (mask `0x3c01`
   at `0x364d50`): one sub-tile, a cross of 5 or a square of 9 for `SizeX` 1, 2 and 3.
+- A footprint refusal costs one of the 20 tries. Each try asks the maker about its point with flag 1 and radius -1 (calls
+  at `0x509fb7` and `0x509fe2`, through `0x492d60` and `0x492cf0`). With that radius the maker tests the one point
+  (`0x493f13`), and with flag 1 it answers right after the test, before it makes a monster (`0x494271`). A refusal sends
+  the search to its next try (`0x509fec`).
 
-Inferred, not read:
-
-- That a waypoint's room counts as a warp room. The model refuses around the waypoint's tile and its room's centre, and
-  knows no other warp room.
-- That a footprint refusal costs one of the 20 tries. If it came after the search, it would drop the pack and take more
-  packs off than the model does.
+Inferred, not read: that a waypoint's room counts as a warp room. The model refuses around the waypoint's tile and its room's
+centre, and knows no other warp room.
 
 The model holds both rules. The footprint is tested on the walk grid (no objects placed at run time, no other units) and
 weighed by the `Rarity` of the `nmon` pool's sizes. A type's `Rarity` is then cut by the share of its size's packs that
@@ -234,12 +234,25 @@ them, jumps included (teleports and `goto`), while it chased monsters and backtr
 of which 910 and 841 were jumps over 8 tiles. The model says 1052 and 876. The two ratios between the maps agree
 within 4%, which is one pair and no error estimate.
 
-One route was walked, on m10's `ashenplains3.ds1` after its clear: a tour of the 143 walkable rooms, nearest unreached
-room next, on foot only. It is **1326 tiles**, moving at any angle. The model's 978 for that layout is a spanning tree in
-4 directions, so the two differ in shape and in measure: the same tour counted in 4 directions is 1417 tiles, **1.45
-times** the tree. A tour of
-the emptied map is not a clear: nothing blocks the way and nothing draws the character back. It is one walk on one
-layout, so the path error of every map stays unknown.
+Two routes were walked, each on the emptied map: a tour of every walkable room, nearest unreached room next, on foot
+only.
+
+| Map, layout | Rooms | Walked | Model | Walked / model | Same tour in 4 directions | That / model |
+| --- | --- | --- | --- | --- | --- | --- |
+| m10 `ashenplains3.ds1` | 143 | 1326 | 978 | 1.36 | 1417 | 1.45 |
+| m09 `siege1.ds1` | 165 | 1526 | 1175 | 1.30 | 1836 | 1.56 |
+
+Lengths are in tiles. The walk moves at any angle and the model in 4 directions, so the two differ in measure as well as
+in shape. m09 is the narrower map: 0.42 of each room is walkable, against 0.61 on m10's layout. Runs
+`20261229-1798-m10-clear` and `20261229-1798-second-walk-r2`; both tours reached every room without a warp or a stop.
+
+- **As an index**, the model compares these two maps to within 4% of the walks (1.36 against 1.30), and to within 8%,
+  the other way, of the 4-direction tours (1.45 against 1.56).
+- **As a distance**, the model is short by 23% to 26% of the walked tour, or 31% to 36% of the 4-direction one. No factor
+  is applied: two walks give a range, not an error distribution.
+- **One tour is one order.** Calculated from five start rooms, the same rule gives 1248 to 1433 tiles on m10 and 1756 to
+  1872 on m09 (4 directions), so part of each ratio is where the walk began.
+- A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
 **`ClearTable`: do not fill it yet.**
 
@@ -247,9 +260,10 @@ layout, so the path error of every map stays unknown.
   read m01 0%, m10 -3%, m11 +9% and m24 +6%. Three came closer with the rules; m10 moved from 0% to -3%, inside the chance
   of one clear. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet read, and
   the arrival point of the maps marked "no" or "partly".
-- Paths: **not good enough**. One walk on one layout (above) gives no error estimate. The spanning tree stays an index
-  that compares maps, not a walking distance. A second walked tour, on a map of another shape, would show whether the
-  ratio of 1.45 holds.
+- Paths: **not good enough for all 40 maps**. The two walks agree as an index, but both are outdoor maps of one level in
+  one piece. Missing: a walked tour of an indoor map (m20, for example) and one of a map with several
+  levels (m30 to m36, m38, m39), where the model leaves out the way between levels. Until then the path error of those
+  maps is unknown, and the spanning tree stays an index, not a walking distance.
 
 Later clears:
 
