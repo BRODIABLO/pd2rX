@@ -1,1 +1,1 @@
-- Arrows, Meteor, leap landings and several skills have new sounds from Enhanced Effects.
+- Arrows, Meteor, Blade Fury and several other skills have new sounds from Enhanced Effects.

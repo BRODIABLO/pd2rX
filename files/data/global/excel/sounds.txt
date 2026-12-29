@@ -11975,10 +11975,6 @@ shockwavedust_hd3	11972		sfx/eax/player-skills_shouts	spawnclay3_hd.flac	0	0	0	0
 meteorstomp_hd1	11973		sfx/combat/impacts_hd	meteorstomp1_hd.flac	0	0	0	0	0	125	125	100	100	3	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 meteorstomp_hd2	11974		sfx/combat/impacts_hd	meteorstomp2_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 meteorstomp_hd3	11975		sfx/combat/impacts_hd	meteorstomp3_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-leapstomp_hd1	11976		sfx/combat/impacts_hd	leapstomp1_hd.flac	0	0	0	0	0	125	125	100	100	4	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-leapstomp_hd2	11977		sfx/combat/impacts_hd	leapstomp2_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-leapstomp_hd3	11978		sfx/combat/impacts_hd	leapstomp3_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-leapstomp_hd4	11979		sfx/combat/impacts_hd	leapstomp4_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-warstomp_hd1	11980		sfx/combat/impacts_hd	warstomp1_hd.flac	0	0	0	0	0	125	125	100	100	3	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-warstomp_hd2	11981		sfx/combat/impacts_hd	warstomp2_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-warstomp_hd3	11982		sfx/combat/impacts_hd	warstomp3_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+warstomp_hd1	11976		sfx/combat/impacts_hd	warstomp1_hd.flac	0	0	0	0	0	125	125	100	100	3	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+warstomp_hd2	11977		sfx/combat/impacts_hd	warstomp2_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+warstomp_hd3	11978		sfx/combat/impacts_hd	warstomp3_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
