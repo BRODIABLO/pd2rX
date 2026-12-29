@@ -266,72 +266,72 @@ id = "skill-sound-volume-coldarrow-1"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_coldarrow_hd1" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-coldarrow-2"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_coldarrow_hd2" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-coldarrow-3"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_coldarrow_hd3" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-firearrow-1"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_firearrow_hd1" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-firearrow-2"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_firearrow_hd2" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-firearrow-3"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_firearrow_hd3" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-magicarrow-1"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_magicarrow_hd1" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-magicarrow-2"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_magicarrow_hd2" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-magicarrow-3"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "amazon_magicarrow_hd3" }
-cells = { "Volume Min" = "100", "Volume Max" = "100" }
-why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
 
 [[change]]
 id = "skill-sound-volume-multi-arrow-1"

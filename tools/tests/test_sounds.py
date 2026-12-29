@@ -62,6 +62,14 @@ class SoundTableTests(unittest.TestCase):
             values = [row[head.index(column)].lower() for row in rows if row[head.index(column)]]
             self.assertEqual(sorted(v for v, n in Counter(values).items() if n > 1), [], column)
 
+    def test_the_enhanced_effects_arrow_sounds_do_not_loop(self):
+        # One-shot files of under a second: vanilla's Loop 1 would repeat them while the arrow flies.
+        table = Path(__file__).resolve().parents[2] / "files" / "data" / "global" / "excel" / "sounds.txt"
+        head, *rows = [line.split("\t") for line in table.read_text("latin-1").splitlines()]
+        loop = {row[0]: row[head.index("Loop")] for row in rows}
+        names = [f"amazon_{kind}arrow_hd{n}" for kind in ("cold", "fire", "magic") for n in (1, 2, 3)]
+        self.assertEqual({name: loop[name] for name in names}, dict.fromkeys(names, "0"))
+
 
 class RuleTests(unittest.TestCase):
     def test_listed_sound_appends_with_like_columns_and_a_flac(self):
