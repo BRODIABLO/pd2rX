@@ -4,7 +4,7 @@
 id = "compendium-tooltips-readme"
 kind = "file"
 file = "plugin/compendium/README.md"
-contains = ["8ce4e2361aa6ea922cc29d7835f1c4b6c52d65d41702093b13cd381adadf146c"]
+contains = ["782b63e281e6d9b31e402f10077b47ded119abe4b16d0504bbc1d500ca7418af"]
 why = "The README names the shipped Compendium build: since 0.3.6 it follows D2RLoader's own relays and wraps the tooltip builder through the SDK, so hover tooltips on empty stash cells and on Maps and Bossing cells work on D2RLoader 1.4.2."
 verify = "Open the stash on D2RLoader 1.4.2 and hover an empty rune, an empty map and an empty Bossing cell: each shows the item's tooltip, and ruffneckk-pd2rx-compendium.log says 'Native storage: advanced=1 reserved=1'."
 
@@ -12,7 +12,7 @@ verify = "Open the stash on D2RLoader 1.4.2 and hover an empty rune, an empty ma
 id = "compendium-tooltips-reviewed-pin"
 kind = "file"
 file = "tools/tests/test_no_game_files.py"
-contains = ['COMPENDIUM: "8ce4e2361aa6ea922cc29d7835f1c4b6c52d65d41702093b13cd381adadf146c"']
+contains = ['COMPENDIUM: "782b63e281e6d9b31e402f10077b47ded119abe4b16d0504bbc1d500ca7418af"']
 why = "BRODIABLO/Diablo#1404: the public check admits only reviewed DLL builds, named by hash."
 verify = "python -m unittest tools.tests.test_no_game_files passes."
 
@@ -25,3 +25,13 @@ file = "files/data/global/ui/layouts/controller/bankexpansionlayouthd.json"
 contains = ['"CollectionHit0"', '"CollectionHit5"']
 why = "BRODIABLO/Diablo#1614: the six cards are ButtonWidgets in the controller layout, because the D-pad skips a FocusableWidget. The mouse layout keeps FocusableWidget."
 verify = "tools/tests/test_maps_tab.py passes. With a controller, open Uniques from Personal: the D-pad reaches all six cards, each shows its tooltip, and the focus never goes under the cards."
+
+# --- BRODIABLO/Diablo#1978: a Grail history that cannot be read is not shown as nothing found.
+
+[[change]]
+id = "compendium-grail-unread"
+kind = "file"
+file = "plugin/compendium/README.md"
+contains = ["0.3.11: while core-events holds no Grail history"]
+why = "BRODIABLO/Diablo#1978: a failed history read looked like 0 progress and every card unfound, as if the record were lost."
+verify = "On a test character only, make its Grail history unreadable, start a game and open Uniques, Sets and Runewords: each says 'Grail history unreadable' and shows no card."
