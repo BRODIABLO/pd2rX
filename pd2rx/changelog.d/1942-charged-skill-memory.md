@@ -1,0 +1,1 @@
+- An automatic pickup no longer puts an empty charged skill back over Attack.

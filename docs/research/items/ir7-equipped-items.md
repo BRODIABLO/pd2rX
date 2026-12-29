@@ -77,9 +77,17 @@ That plan does not run the callback either: it has its own copy of the cases. It
 0-charge skill off the server's list until the next charge ran the callback's add. core-rules listens for the finished pickup
 (`registerItemChangeListener`, `PickedUp`, host) and lists the worn items' 0-charge skills again.
 
-The same path takes the skill off the server's hand, and the client keeps showing it selected. core-rules remembers each hand's
-item skill from the SDK's active-skill listener and, at the next game update after the pickup, calls `setActiveSkill` when that
-hand is still empty. Another choice by the player, putting the item on or taking it off, and leaving the game drop the memory.
+The same path takes the skill off the server's hand, and the client keeps showing it selected. core-rules takes the
+item skill from the SDK's active-skill notice of that clear (`ItemRemoved`) and, at the next game update after the pickup, calls
+`setActiveSkill` when that hand is still empty. Nothing is remembered past that update, so a hand emptied at another time or by
+another plugin stays as it is. A choice by the player ends the memory too, and so do putting the item on, taking it off and
+leaving the game. Attack chosen on a hand that already holds it sends no notice, so the host also watches the client's select
+command (0x3C).
+
+Only two callers reach that plan in D2RCore 1.4.2: `+0x656e2d` (in `+0x656d10`) and `+0x6ac45d` (in `+0x6abfd0`). Both work on the
+planned copy of the player, whose constructor (`+0x69d270`) only `pickUpGroundItem` (`+0x612700`) and
+`executeExistingItemTransaction` (`+0x608120`) reach. `createItem` (`+0x604370`) and `withdrawAdvancedStashItem` (`+0x618310`) do
+not (read in the captured `D2RCore.dll`, BRODIABLO/Diablo#1942).
 
 The wrapper:
 
