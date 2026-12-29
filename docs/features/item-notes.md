@@ -121,12 +121,14 @@ No line when your level already reaches it or no level can.
 | 65 | helms; barbarian, druid and necromancer headgear; boots |
 | 59 | gloves |
 | 56 | swords, axes, polearms, spears and other javelins; hammers and mauls; the Truncheon and the Tyrant Club |
-| 50 | staves, orbs, wands other than the basic three, assassin claws; the Club, Spiked Club, Cudgel and Barbed Club |
+| 50 | staves, orbs, wands other than the basic three; the claws Hatchet Hands, Fascia, War Fist, Blade Talons, Greater Talons and Runic Talons; the War Scepter; the Club, Spiked Club, Cudgel and Barbed Club |
 
-The weapon groups follow `Erazure-Main.filter` at commit `dd84bfbde`. Its 56 rule reads
+Other claws, other scepters, daggers and circlets have no line.
+
+The weapon groups follow `Erazure-Main.filter` at commit `dd84bfbde`. Its 56 rule (line 11476) reads
 `MACE !TMACE !(clb OR 9cl OR spc OR 9sp)`: `MACE` is every club, mace and hammer, `TMACE` is the item type mace (its
-75 rule), and the four named clubs are in its 50 rule. The group names are those of Project Diablo 2's filter engine
-(`Project-Diablo-2/BH` at `66acd03d`, `Item.cpp`).
+75 rule, line 11470), and the four named clubs are in its 50 rule. The group names are those of Project Diablo 2's
+filter engine (`Project-Diablo-2/BH` at `66acd03d`, `Item.cpp`).
 
 ## The upgrade note (BRODIABLO/Diablo#1385, #1540)
 
