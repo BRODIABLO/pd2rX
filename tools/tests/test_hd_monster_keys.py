@@ -56,7 +56,7 @@ class HdMonsterKeys(unittest.TestCase):
         for col, tags in variants.items():
             self.assertEqual(set(invader[col].split(",")), set(tags.split()), col)
             self.assertEqual(invader[col], by_id["necroskeleton"][col], col)
-        # RHv too: the summon's hand list is mostly not weapons, and an area shares at most three looks.
+        # RHv is skeleton4's list instead: most of the summon's hand entries are not weapons.
         self.assertEqual(set(invader["RHv"].split(",")), {"axe", "fla", "hax", "mac", "scm"})
         # The player summon would change corpse selection, Revive and SkeletonRaise.
         for col in invader.keys() - variants.keys() - {"Id", "*hcIdx"}:

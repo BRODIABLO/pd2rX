@@ -16,7 +16,7 @@ kind = "row"
 file = "files/data/global/excel/monstats2.txt"
 key = { "Id" = "InvaderNecromancerSkeleton" }
 cells = { "RHv" = "axe,fla,hax,hax,hax,mac,mac,mac,scm,scm" }
-why = "PD2R#3888 copied necroskeleton's hand list. Raise Skeleton picks from it by skill level; a monster picks at random, and nil, lrg, kit and lit have no HD art. An area shares at most three looks per monster, so one bad roll disarms every skeleton there. This is skeleton4's list, as before 3888: weapons only, all with HD art in necroskeleton.json."
+why = "PD2R#3888 copied necroskeleton's hand list. Six of its eleven entries are not weapons: nil, lrg, kit and lit attach nothing in necroskeleton.json, and buc is a shield. In live checks every skeleton in an area shared one kind of hand look, so a roll that was not a weapon left all 20 unarmed. This is skeleton4's list, as before 3888: weapons only, all with HD art in necroskeleton.json."
 verify = "In HD, spawn 20 in several areas: every skeleton holds a weapon and has its head, torso, arms and legs."
 
 [[change]]
