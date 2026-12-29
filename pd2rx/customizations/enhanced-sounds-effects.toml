@@ -1,0 +1,913 @@
+# Skill, hit and menu sounds from D2Pack, through Vincent's own BKVince mod, and Eye of Zeus for Uber Madawc
+# (BRODIABLO/Diablo#1873). The files are new ones at the classic names under hd/global/sfx, so classic audio keeps D2R's;
+# only the lobby gem replaces D2R's file at its own path. Each HD row takes BKVince's volume; D2R's other columns stay.
+# Remake the FLACs with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
+
+[[change]]
+id = "effect-sound-file-identifyready"
+kind = "file"
+file = "files/data/hd/global/sfx/cursor/identifyready.flac"
+why = "D2Pack identifyready sound."
+
+[[change]]
+id = "effect-sound-file-leveluphireling"
+kind = "file"
+file = "files/data/hd/global/sfx/cursor/leveluphireling.flac"
+why = "D2Pack leveluphireling sound."
+
+[[change]]
+id = "effect-sound-file-cursor-lobby-gem-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/cursor/cursor_lobby_gem_hd.flac"
+why = "D2Pack cursor_lobby_gem_hd sound."
+
+[[change]]
+id = "effect-sound-file-valkyrieappear1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyrieappear1.flac"
+why = "D2Pack valkyrieappear1 sound."
+
+[[change]]
+id = "effect-sound-file-valkyriecast"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyriecast.flac"
+why = "D2Pack valkyriecast sound."
+
+[[change]]
+id = "effect-sound-file-valkyrieattack1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyrieattack1.flac"
+why = "D2Pack valkyrieattack1 sound."
+
+[[change]]
+id = "effect-sound-file-valkyrieattack2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyrieattack2.flac"
+why = "D2Pack valkyrieattack2 sound."
+
+[[change]]
+id = "effect-sound-file-valkyrieattack3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyrieattack3.flac"
+why = "D2Pack valkyrieattack3 sound."
+
+[[change]]
+id = "effect-sound-file-valkyrieattack4"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyrieattack4.flac"
+why = "D2Pack valkyrieattack4 sound."
+
+[[change]]
+id = "effect-sound-file-valkyriehit1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyriehit1.flac"
+why = "D2Pack valkyriehit1 sound."
+
+[[change]]
+id = "effect-sound-file-valkyriehit2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyriehit2.flac"
+why = "D2Pack valkyriehit2 sound."
+
+[[change]]
+id = "effect-sound-file-valkyriehit3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyriehit3.flac"
+why = "D2Pack valkyriehit3 sound."
+
+[[change]]
+id = "effect-sound-file-valkyriehit4"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyriehit4.flac"
+why = "D2Pack valkyriehit4 sound."
+
+[[change]]
+id = "effect-sound-file-valkyriedeath1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/valkyriedeath1.flac"
+why = "D2Pack valkyriedeath1 sound."
+
+[[change]]
+id = "effect-sound-file-largefireimpact1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/sorceress/largefireimpact1.flac"
+why = "D2Pack largefireimpact1 sound."
+
+[[change]]
+id = "effect-sound-file-largefireimpact2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/sorceress/largefireimpact2.flac"
+why = "D2Pack largefireimpact2 sound."
+
+[[change]]
+id = "effect-sound-file-largefireimpact3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/sorceress/largefireimpact3.flac"
+why = "D2Pack largefireimpact3 sound."
+
+[[change]]
+id = "effect-sound-file-explosionlarge5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/explosion/explosionlarge5.flac"
+why = "D2Pack explosionlarge5 sound."
+
+[[change]]
+id = "effect-sound-file-explosionlarge2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/explosion/explosionlarge2.flac"
+why = "D2Pack explosionlarge2 sound."
+
+[[change]]
+id = "effect-sound-file-explosionlarge4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/explosion/explosionlarge4.flac"
+why = "D2Pack explosionlarge4 sound."
+
+[[change]]
+id = "effect-sound-file-shockwave"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/druid/shockwave.flac"
+why = "D2Pack shockwave sound."
+
+[[change]]
+id = "effect-sound-file-handofgodbolt"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/paladin/handofgodbolt.flac"
+why = "D2Pack handofgodbolt sound."
+
+[[change]]
+id = "effect-sound-file-thundercast"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/sorceress/thundercast.flac"
+why = "D2Pack thundercast sound."
+
+[[change]]
+id = "effect-sound-file-sizzle1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/sizzle1.flac"
+why = "D2Pack sizzle1 sound."
+
+[[change]]
+id = "effect-sound-file-sizzle2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/sizzle2.flac"
+why = "D2Pack sizzle2 sound."
+
+[[change]]
+id = "effect-sound-file-sizzle3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/sizzle3.flac"
+why = "D2Pack sizzle3 sound."
+
+[[change]]
+id = "effect-sound-file-singe1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/singe1.flac"
+why = "D2Pack singe1 sound."
+
+[[change]]
+id = "effect-sound-file-singe2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/singe2.flac"
+why = "D2Pack singe2 sound."
+
+[[change]]
+id = "effect-sound-file-singe3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/singe3.flac"
+why = "D2Pack singe3 sound."
+
+[[change]]
+id = "effect-sound-file-stone1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/stone1.flac"
+why = "D2Pack stone1 sound."
+
+[[change]]
+id = "effect-sound-file-stone2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/stone2.flac"
+why = "D2Pack stone2 sound."
+
+[[change]]
+id = "effect-sound-file-stone3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/stone3.flac"
+why = "D2Pack stone3 sound."
+
+[[change]]
+id = "effect-sound-file-goohit1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/goohit1.flac"
+why = "D2Pack goohit1 sound."
+
+[[change]]
+id = "effect-sound-file-goohit2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/goohit2.flac"
+why = "D2Pack goohit2 sound."
+
+[[change]]
+id = "effect-sound-file-goohit3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/goohit3.flac"
+why = "D2Pack goohit3 sound."
+
+[[change]]
+id = "effect-sound-file-goohit4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/goohit4.flac"
+why = "D2Pack goohit4 sound."
+
+[[change]]
+id = "effect-sound-file-goohit5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/goohit5.flac"
+why = "D2Pack goohit5 sound."
+
+[[change]]
+id = "effect-sound-file-arrow1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow1.flac"
+why = "D2Pack arrow1 sound."
+
+[[change]]
+id = "effect-sound-file-arrow2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow2.flac"
+why = "D2Pack arrow2 sound."
+
+[[change]]
+id = "effect-sound-file-arrow3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow3.flac"
+why = "D2Pack arrow3 sound."
+
+[[change]]
+id = "effect-sound-file-arrow4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow4.flac"
+why = "D2Pack arrow4 sound."
+
+[[change]]
+id = "effect-sound-file-arrow5"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow5.flac"
+why = "D2Pack arrow5 sound."
+
+[[change]]
+id = "effect-sound-file-arrow6"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow6.flac"
+why = "D2Pack arrow6 sound."
+
+[[change]]
+id = "effect-sound-file-arrow8"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/arrow8.flac"
+why = "D2Pack arrow8 sound."
+
+[[change]]
+id = "effect-sound-file-blow1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow1.flac"
+why = "D2Pack blow1 sound."
+
+[[change]]
+id = "effect-sound-file-blow2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow2.flac"
+why = "D2Pack blow2 sound."
+
+[[change]]
+id = "effect-sound-file-blow3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow3.flac"
+why = "D2Pack blow3 sound."
+
+[[change]]
+id = "effect-sound-file-blow4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow4.flac"
+why = "D2Pack blow4 sound."
+
+[[change]]
+id = "effect-sound-file-blow-heavy1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow_heavy1.flac"
+why = "D2Pack blow_heavy1 sound."
+
+[[change]]
+id = "effect-sound-file-blow-heavy2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow_heavy2.flac"
+why = "D2Pack blow_heavy2 sound."
+
+[[change]]
+id = "effect-sound-file-blow-heavy3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow_heavy3.flac"
+why = "D2Pack blow_heavy3 sound."
+
+[[change]]
+id = "effect-sound-file-blow-heavy4"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/blow_heavy4.flac"
+why = "D2Pack blow_heavy4 sound."
+
+[[change]]
+id = "effect-sound-file-critical-shot"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/critical_shot.flac"
+why = "D2Pack critical_shot sound."
+
+[[change]]
+id = "effect-sound-file-double1"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/double1.flac"
+why = "D2Pack double1 sound."
+
+[[change]]
+id = "effect-sound-file-double2"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/double2.flac"
+why = "D2Pack double2 sound."
+
+[[change]]
+id = "effect-sound-file-double3"
+kind = "file"
+file = "files/data/hd/global/sfx/combat/impact/double3.flac"
+why = "D2Pack double3 sound."
+
+[[change]]
+id = "effect-sound-file-eyeofzeus"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/eyeofzeus.flac"
+why = "D2Pack eyeofzeus sound."
+
+[[change]]
+id = "effect-sound-row-cursor-identify-ready-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "cursor_identify_ready_hd_1" }
+cells = { "FileName" = "cursor\\identifyready.flac", "Group Size" = "0" }
+why = "BKVince's identify cursor sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-cursor-level-up-hireling-hd-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "cursor_level_up_hireling_hd_3" }
+cells = { "FileName" = "cursor\\leveluphireling.flac", "Group Size" = "0" }
+why = "BKVince's hireling level up sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-appear-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_appear_hd" }
+cells = { "FileName" = "skill\\amazon\\valkyrieappear1.flac", "Volume Max" = "179" }
+why = "BKVince's Valkyrie appearance sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-cast-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_cast_hd" }
+cells = { "FileName" = "skill\\amazon\\valkyriecast.flac", "Volume Min" = "160", "Volume Max" = "201" }
+why = "BKVince's Valkyrie cast sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-attack-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_attack_hd1" }
+cells = { "FileName" = "skill\\amazon\\valkyrieattack1.flac" }
+why = "BKVince's Valkyrie attack sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-attack-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_attack_hd2" }
+cells = { "FileName" = "skill\\amazon\\valkyrieattack2.flac" }
+why = "BKVince's Valkyrie attack sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-attack-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_attack_hd3" }
+cells = { "FileName" = "skill\\amazon\\valkyrieattack3.flac" }
+why = "BKVince's Valkyrie attack sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-attack-hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_attack_hd4" }
+cells = { "FileName" = "skill\\amazon\\valkyrieattack4.flac" }
+why = "BKVince's Valkyrie attack sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-hit-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_hit_hd1" }
+cells = { "FileName" = "skill\\amazon\\valkyriehit1.flac" }
+why = "BKVince's Valkyrie hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-hit-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_hit_hd2" }
+cells = { "FileName" = "skill\\amazon\\valkyriehit2.flac" }
+why = "BKVince's Valkyrie hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-hit-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_hit_hd3" }
+cells = { "FileName" = "skill\\amazon\\valkyriehit3.flac" }
+why = "BKVince's Valkyrie hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-hit-hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_hit_hd4" }
+cells = { "FileName" = "skill\\amazon\\valkyriehit4.flac" }
+why = "BKVince's Valkyrie hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-amazon-valkyrie-death-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_valkyrie_death_hd_1" }
+cells = { "FileName" = "skill\\amazon\\valkyriedeath1.flac", "Group Size" = "0" }
+why = "BKVince's Valkyrie death sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-meteor-explode-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_meteor_explode_hd1" }
+cells = { "FileName" = "skill\\sorceress\\largefireimpact1.flac", "Volume Min" = "255" }
+why = "BKVince's druid Meteor impact sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-meteor-explode-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_meteor_explode_hd2" }
+cells = { "FileName" = "skill\\sorceress\\largefireimpact2.flac", "Volume Min" = "255" }
+why = "BKVince's druid Meteor impact sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-meteor-explode-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_meteor_explode_hd3" }
+cells = { "FileName" = "skill\\sorceress\\largefireimpact3.flac", "Volume Min" = "255" }
+why = "BKVince's druid Meteor impact sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-meteor-explode-hd6"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_meteor_explode_hd6" }
+cells = { "FileName" = "combat\\explosion\\explosionlarge5.flac" }
+why = "BKVince's large explosion sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-meteor-explode-hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_meteor_explode_hd4" }
+cells = { "FileName" = "combat\\explosion\\explosionlarge2.flac" }
+why = "BKVince's large explosion sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-meteor-explode-hd5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_meteor_explode_hd5" }
+cells = { "FileName" = "combat\\explosion\\explosionlarge4.flac" }
+why = "BKVince's large explosion sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-druid-shockwave-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "druid_shockwave_hd" }
+cells = { "FileName" = "skill\\druid\\shockwave.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's Shock Wave sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-paladin-handofgod-bolt-hd"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "paladin_handofgod_bolt_hd" }
+cells = { "FileName" = "skill\\paladin\\handofgodbolt.flac", "Volume Min" = "224", "Volume Max" = "224" }
+why = "BKVince's Fist of the Heavens bolt sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-sorceress-thunder-cast-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "sorceress_thunder_cast_hd1" }
+cells = { "FileName" = "skill\\sorceress\\thundercast.flac", "Volume Min" = "255", "Volume Max" = "255", "Group Size" = "0" }
+why = "BKVince's Thunder Storm cast sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-explosionlarge-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "explosionlarge_hd_1" }
+cells = { "FileName" = "combat\\explosion\\explosionlarge2.flac", "Volume Min" = "255", "Volume Max" = "255", "Group Size" = "3" }
+why = "BKVince's large explosion sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-explosionlarge-hd-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "explosionlarge_hd_2" }
+cells = { "FileName" = "combat\\explosion\\explosionlarge4.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's large explosion sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-explosionlarge-hd-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "explosionlarge_hd_3" }
+cells = { "FileName" = "combat\\explosion\\explosionlarge5.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's large explosion sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-fire-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_fire_hd_1" }
+cells = { "FileName" = "combat\\impact\\sizzle1.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's impact_fire hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-fire-hd-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_fire_hd_2" }
+cells = { "FileName" = "combat\\impact\\sizzle2.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's impact_fire hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-fire-hd-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_fire_hd_3" }
+cells = { "FileName" = "combat\\impact\\sizzle3.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's impact_fire hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-fire-layer-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_fire_layer_hd_1" }
+cells = { "FileName" = "combat\\impact\\singe1.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's impact_fire_layer hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-fire-layer-hd-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_fire_layer_hd_2" }
+cells = { "FileName" = "combat\\impact\\singe2.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's impact_fire_layer hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-fire-layer-hd-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_fire_layer_hd_3" }
+cells = { "FileName" = "combat\\impact\\singe3.flac", "Volume Min" = "255", "Volume Max" = "255" }
+why = "BKVince's impact_fire_layer hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-stone-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_stone_hd_1" }
+cells = { "FileName" = "combat\\impact\\stone1.flac" }
+why = "BKVince's impact_stone hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-stone-hd-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_stone_hd_2" }
+cells = { "FileName" = "combat\\impact\\stone2.flac" }
+why = "BKVince's impact_stone hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-stone-hd-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_stone_hd_3" }
+cells = { "FileName" = "combat\\impact\\stone3.flac" }
+why = "BKVince's impact_stone hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-goohit-hd-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_goohit_hd_1" }
+cells = { "FileName" = "combat\\impact\\goohit1.flac", "Volume Min" = "200", "Volume Max" = "200" }
+why = "BKVince's goo hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-goohit-hd-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_goohit_hd_2" }
+cells = { "FileName" = "combat\\impact\\goohit2.flac", "Volume Min" = "200", "Volume Max" = "200" }
+why = "BKVince's goo hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-goohit-hd-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_goohit_hd_3" }
+cells = { "FileName" = "combat\\impact\\goohit3.flac", "Volume Min" = "200", "Volume Max" = "200" }
+why = "BKVince's goo hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-goohit-hd-4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_goohit_hd_4" }
+cells = { "FileName" = "combat\\impact\\goohit4.flac", "Volume Min" = "200", "Volume Max" = "200" }
+why = "BKVince's goo hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-goohit-hd-5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_goohit_hd_5" }
+cells = { "FileName" = "combat\\impact\\goohit5.flac", "Volume Min" = "200", "Volume Max" = "200" }
+why = "BKVince's goo hit sound on the HD row."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd1-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd1_d2p" }
+cells = { "*Index" = "13408", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow1.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "7", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd2-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd2_d2p" }
+cells = { "*Index" = "13409", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow2.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd3-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd3_d2p" }
+cells = { "*Index" = "13410", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow3.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd4-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd4_d2p" }
+cells = { "*Index" = "13411", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow4.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd5-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd5_d2p" }
+cells = { "*Index" = "13412", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow5.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd6-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd6_d2p" }
+cells = { "*Index" = "13413", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow6.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-hd7-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_hd7_d2p" }
+cells = { "*Index" = "13414", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\arrow8.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "224", "Volume Max" = "224", "Pitch Min" = "90", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's arrow impact sounds, a group of 7: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-arrow-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_arrow_1" }
+cells = { "Redirect" = "impact_arrow_hd1_d2p" }
+why = "The arrow impact sound plays BKVince's group."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd1-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd1_d2p" }
+cells = { "*Index" = "13415", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow1.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "8", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd2-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd2_d2p" }
+cells = { "*Index" = "13416", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow2.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd3-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd3_d2p" }
+cells = { "*Index" = "13417", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow3.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd4-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd4_d2p" }
+cells = { "*Index" = "13418", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow4.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd5-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd5_d2p" }
+cells = { "*Index" = "13419", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow_heavy1.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd6-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd6_d2p" }
+cells = { "*Index" = "13420", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow_heavy2.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd7-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd7_d2p" }
+cells = { "*Index" = "13421", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow_heavy3.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-hd8-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_hd8_d2p" }
+cells = { "*Index" = "13422", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\blow_heavy4.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's punch impact sounds, a group of 8: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-punch-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_punch_1" }
+cells = { "Redirect" = "impact_punch_hd1_d2p" }
+why = "The punch impact sound plays BKVince's group."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-double-hd1-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_double_hd1_d2p" }
+cells = { "*Index" = "13423", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\critical_shot.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "4", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "1", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's double hit sounds, a group of 4: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-double-hd2-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_double_hd2_d2p" }
+cells = { "*Index" = "13424", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\double1.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "1", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's double hit sounds, a group of 4: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-double-hd3-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_double_hd3_d2p" }
+cells = { "*Index" = "13425", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\double2.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "1", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's double hit sounds, a group of 4: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-double-hd4-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_double_hd4_d2p" }
+cells = { "*Index" = "13426", "Channel" = "sfx/combat/impacts_hd", "FileName" = "combat\\impact\\double3.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "200", "Volume Max" = "200", "Pitch Min" = "90", "Pitch Max" = "110", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "1", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "20", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "0", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "BKVince's double hit sounds, a group of 4: more files than D2R's group holds."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-impact-double-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "impact_double_1" }
+cells = { "Redirect" = "impact_double_hd1_d2p" }
+why = "The double hit sound plays BKVince's group."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-row-ubermadawc-lightningstorm-d2p"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "ubermadawc_lightningstorm_d2p" }
+cells = { "*Index" = "13427", "Channel" = "sfx/player-skills_hd", "FileName" = "skill\\amazon\\eyeofzeus.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "1", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "Eye of Zeus for Uber Madawc's lightning storm alone; Defer Inst keeps a recast from starting a second copy while one plays."
+verify = "Trigger the sound in HD: it plays BKVince's recording."
+
+[[change]]
+id = "effect-sound-skill-ubermadawc-lightning-storm"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "UberMadawcLightningStorm" }
+cells = { "stsound" = "ubermadawc_lightningstorm_d2p" }
+why = "Uber Madawc's lightning storm casts with Eye of Zeus."
+verify = "Fight Uber Madawc: the lightning storm casts with Eye of Zeus."
