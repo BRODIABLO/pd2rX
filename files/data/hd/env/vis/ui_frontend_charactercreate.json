@@ -88,7 +88,7 @@
             "y": 0.145,
             "z": 0.18
           },
-          "fogDensity": 0.027,
+          "fogDensity": 0.0,
           "fogDensityGrain": 0.25,
           "fogHeightFade": 0.5,
           "fogPlayerRadius": 10.0,

@@ -10,6 +10,10 @@
 #include <string>
 #include <vector>
 
+namespace missiles {  // pd2rX: sub_missiles.cpp
+auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }
+}  // namespace missiles
+
 namespace {
 constexpr int32_t SkillPierce = 0xa6, PiercesLeft = 0x148, MultipleShot = 12;
 std::array<uint8_t, 0x200> gameBytes {}, arrowBytes {}, archerBytes {};
