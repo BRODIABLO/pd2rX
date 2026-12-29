@@ -440,7 +440,7 @@ int Deposits(D2RL::InventoryService& inventory, D2RL::ItemService& service) {
 }
 
 // The loader refuses unknown mask bits, and a missing one drops the mouse or the pad without a word.
-in::InputListenerRegistration g_registered {};
+std::vector<in::InputListenerRegistration> g_registered;
 template <class Service>
 const void* Full() {
 	static Service service {.serviceSize = sizeof(Service), .serviceVersion = Service::AbiVersion};
@@ -449,7 +449,7 @@ const void* Full() {
 int Installs() {
 	static D2RL::InputService input {.serviceSize = sizeof(D2RL::InputService), .serviceVersion = D2RL::InputService::AbiVersion};
 	input.registerInputListener = [](const PluginContext*, const in::InputListenerRegistration* registration, in::ListenerHandle*) noexcept {
-		g_registered = *registration;
+		g_registered.push_back(*registration);
 		return in::Result::Success;
 	};
 	static D2RL::PluginApi api {.apiSize = sizeof(D2RL::PluginApi)};
@@ -468,7 +468,17 @@ int Installs() {
 	};
 	static PluginContext context {.contextSize = sizeof(PluginContext), .api = &api};
 	if (!Install(&context)) return 60;
-	return g_registered.devices == (2u | 4u) && g_registered.events == (0x02u | 0x10u) && g_registered.stage == in::InputStage::First ? 0 : 61;
+	// BRODIABLO/Diablo#1951: the stash page grid's pointer listener (INT_MIN + 1) owns a press on what it draws over the stash,
+	// so the mouse listener runs after it: a higher priority runs first and a consumed press goes no further. The pad stays at 50.
+	constexpr int32_t GridPriority = INT32_MIN + 1;
+	uint32_t devices = 0;
+	for (const auto& listener : g_registered) {
+		if (listener.stage != in::InputStage::First) return 61;
+		if ((listener.devices & 2u) != 0 && (listener.priority >= GridPriority || listener.events != 0x02u)) return 62;
+		if ((listener.devices & 4u) != 0 && (listener.priority != 50 || listener.events != 0x10u)) return 63;
+		devices |= listener.devices;
+	}
+	return g_registered.size() == 2 && devices == (2u | 4u) ? 0 : 64;
 }
 }  // namespace
 

@@ -509,13 +509,18 @@ bool Install(const D2RL::PluginContext* context) noexcept {
 	    context->QueryService(&g_widgets) != ServiceQueryResult::Success || context->QueryService(&g_tables) != ServiceQueryResult::Success) return false;
 	g_inventory = inventory;
 	g_units = units;
-	const in::InputListenerRegistration listener {
-	    .structSize = in::InputListenerRegistrationSize, .priority = 50, .stage = in::InputStage::First,
-	    .devices = static_cast<uint32_t>(in::InputDeviceMask::Mouse) | static_cast<uint32_t>(in::InputDeviceMask::Controller),
-	    .events = static_cast<uint32_t>(in::InputEventMask::MouseButton) | static_cast<uint32_t>(in::InputEventMask::ControllerButton),
-	    .callback = OnInput};
-	in::ListenerHandle handle {};
-	return g_input->registerInputListener(context, &listener, &handle) == in::Result::Success;
+	// BRODIABLO/Diablo#1951: the stash page grid draws its search list over the stash, and its pointer listener (INT_MIN + 1)
+	// consumes a press there. The mouse listener runs after it, so it never acts on the cell behind the list. The pad has no
+	// pointer on the list and keeps its place among the other pad listeners.
+	const auto listen = [context](int32_t priority, in::InputDeviceMask device, in::InputEventMask events) noexcept {
+		const in::InputListenerRegistration listener {
+		    .structSize = in::InputListenerRegistrationSize, .priority = priority, .stage = in::InputStage::First,
+		    .devices = static_cast<uint32_t>(device), .events = static_cast<uint32_t>(events), .callback = OnInput};
+		in::ListenerHandle handle {};
+		return g_input->registerInputListener(context, &listener, &handle) == in::Result::Success;
+	};
+	return listen(INT32_MIN, in::InputDeviceMask::Mouse, in::InputEventMask::MouseButton) &&
+	       listen(50, in::InputDeviceMask::Controller, in::InputEventMask::ControllerButton);
 }
 
 }  // namespace item_moves
