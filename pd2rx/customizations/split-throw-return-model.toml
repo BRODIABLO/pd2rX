@@ -1,0 +1,19 @@
+# Split Throw's returning weapons start where the weapon is, not in the thrower's hand (BRODIABLO/Diablo#1988).
+# Reported to PD2R as Project-Resurrected/pd2-resurrected#4031: once PD2R ships a fix, take PD2R's files and delete this one.
+
+[[change]]
+id = "split-throw-return-model"
+kind = "file"
+file = "plugin/core-rules/missile/return_missiles.cpp"
+contains = ["params.owner = missile;", "constexpr int32_t ModelSteps = 3;"]
+excludes = ["params.owner = owner;"]
+why = "A client builds a missile's model at the hand of the owner it names, so a return that names the thrower slid out of the thrower's hand first."
+verify = "plugin/build.ps1 -Tests runs split_throw_return_check; in game, a Split Throw weapon turns around at the monster and flies straight home."
+
+[[change]]
+id = "split-throw-return-model-check"
+kind = "file"
+file = "plugin/tests/split_throw_return_check.cpp"
+contains = ["the third step names the thrower"]
+why = "Expects the thrown weapon as the return's owner until its model exists."
+verify = "plugin/build.ps1 -Tests runs it."
