@@ -391,11 +391,9 @@ why = "Shock Wave plays BKVince's dust and stomp sounds."
 
 [[change]]
 id = "skill-sound-blade-fury"
-kind = "row"
-file = "files/data/global/excel/skills.txt"
-key = { "skill" = "Blade Fury" }
-cells = { "stsound" = "bladefury_start" }
-why = "Blade Fury plays BKVince's sound when it starts."
+kind = "file"
+file = "files/data/hd/character/player/assassin/animation/combined.timelines"
+why = "Vanilla 3.4's file plus only BKVince's bladefury_start sound event, on the clip that opens Blade Fury once per press. The skill repeats, so stsound would play the sound on every repeat."
 
 [[change]]
 id = "skill-sound-bear"

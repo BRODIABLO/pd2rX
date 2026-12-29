@@ -1,5 +1,6 @@
 """pd2_sounds on synthetic tables and WAVs (no PD2 or D2R data)."""
 import io
+import json
 import sys
 import tempfile
 import unittest
@@ -69,6 +70,31 @@ class SoundTableTests(unittest.TestCase):
         loop = {row[0]: row[head.index("Loop")] for row in rows}
         names = [f"amazon_{kind}arrow_hd{n}" for kind in ("cold", "fire", "magic") for n in (1, 2, 3)]
         self.assertEqual({name: loop[name] for name in names}, dict.fromkeys(names, "0"))
+
+
+class SkillAnimationSoundTests(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[2] / "files" / "data"
+
+    def starts(self, hero, skill, step):
+        """The sound IDs each clip of one skill step starts, by weapon class."""
+        folder = self.ROOT / "hd" / "character" / "player" / hero
+        machine = json.loads((folder / f"{hero}_state_machine.json").read_text("utf-8-sig"))
+        timelines = json.loads((folder / "animation" / "combined.timelines").read_text("utf-8-sig"))["timelines"]
+        state = next(s for s in machine["states"] if (s["skillIndex"], s["stepIndex"]) == (skill, step))
+        return {weapon: [p["value"] for e in timelines.get(clip, {}).get("animationEvents", [])
+                         for p in e["eventParams"] if e["type"] == "PlaySoundById" and p["parameterName"] == "id"]
+                for weapon, (clip,) in state["animationBindings"].items()}
+
+    def test_blade_fury_sounds_once_per_press(self):
+        # The skill repeats while held, and stsound plays on every repeat: only the opening clip may play the sound.
+        head, *rows = [line.split("\t") for line in
+                       (self.ROOT / "global" / "excel" / "skills.txt").read_text("latin-1").splitlines()]
+        row = next(r for r in rows if r[0] == "Blade Fury")
+        self.assertEqual((row[head.index("repeat")], row[head.index("stsound")]), ("1", ""))
+        opening = self.starts("assassin", 266, 0)
+        self.assertEqual(opening, dict.fromkeys(opening, ["bladefury_start"]))
+        held = self.starts("assassin", 266, 1)
+        self.assertEqual(held, dict.fromkeys(held, []))
 
 
 class RuleTests(unittest.TestCase):
