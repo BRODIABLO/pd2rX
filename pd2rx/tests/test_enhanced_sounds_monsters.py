@@ -38,7 +38,7 @@ def register() -> list[dict]:
 class MonsterSoundTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.files = [e for e in register() if e["kind"] == "file"]
+        cls.files = [e for e in register() if e["file"].startswith(SFX)]
 
     def test_every_listed_sound_is_a_16_bit_flac_at_the_ticket_counts(self):
         counts = Counter(re.fullmatch(r"The Sounds of Variation (.+) sound, from BKVince\.", e["why"])[1]
