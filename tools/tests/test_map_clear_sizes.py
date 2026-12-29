@@ -23,6 +23,12 @@ def ds1(width: int, height: int, drawn, wall=lambda x, y: False, style=lambda x,
 BLOCKS = {(0, 0, 0): 0, (0, 30, 0): 0}   # the floors' DT1 keys, every sub-tile walkable
 
 
+def placed(width: int, height: int, objects: list) -> bytes:
+    """A DS1 of blank cells with these objects [(type, id, x, y in sub-tiles)]."""
+    records = b"".join(struct.pack("<5i", *o, 0) for o in objects)
+    return ds1(width, height, lambda x, y: False) + bytes(4 * width * height) + struct.pack("<i", len(objects)) + records
+
+
 def mon(**columns) -> dict:
     return {"MinGrp": "0", "MaxGrp": "0", "PartyMin": "0", "PartyMax": "0", "minion1": "", "minion2": "",
             "sparsePopulate": "", "BaseId": "", "Rarity": "1", "isSpawn": "1", "npc": "", "killable": "1", **columns}
@@ -39,7 +45,7 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual([(64, 1600), (64, 1600)], [(c, len(t)) for c, t in self.rooms.values()])
 
     def test_packs_of_whole_rooms(self):
-        whole = sizes.expected_packs(self.width, self.height, self.rooms, 1980)
+        whole = sizes.expected_packs(self.width, self.height, self.rooms, 1980, self.free)
         self.assertAlmostEqual(2 * 13 * 13 * 1981 / 100000, whole)
 
     def test_a_room_without_walls_is_one_box(self):
@@ -60,8 +66,56 @@ class MapClearSizes(unittest.TestCase):
         width, height, floor, free = sizes.layout(ds1(8, 8, lambda x, y: x < 4), BLOCKS)
         rooms = sizes.room_walk(width, floor, free)
         boxes = {(0, 0): [(0, 0, 20, 40), (20, 0, 40, 40)]}
-        packs = sizes.expected_packs(width, height, rooms, 1980, boxes, free)
+        packs = sizes.expected_packs(width, height, rooms, 1980, free, boxes)
         self.assertAlmostEqual(6 * 13 * 1981 / 100000, packs)
+
+    def test_a_pack_needs_room_for_its_footprint(self):
+        # A passage one sub-tile wide holds a monster of SizeX 1, and no cross or square.
+        free = bytearray(40 * 40)
+        free[10 * 40:11 * 40] = bytes([1]) * 40
+        rooms = {(0, 0): (64, list(range(400, 440)))}
+
+        def packs(footprints):
+            return sizes.expected_packs(8, 8, rooms, 1980, free, footprints=footprints)
+        small = packs({1: 1})
+        self.assertGreater(small, 0)
+        self.assertEqual((0, 0), (packs({2: 1}), packs({3: 1})))
+        self.assertAlmostEqual(small / 4, packs({1: 1, 3: 3}))
+        # Three sub-tiles wide: the square finds its centre line.
+        free[9 * 40:12 * 40] = bytes([1]) * 120
+        self.assertGreater(packs({3: 1}), 0)
+
+    def test_no_pack_near_the_arrival_point(self):
+        def packs(refused, warp_dist, boxes=None):
+            return sizes.expected_packs(8, 8, {(0, 0): self.rooms[(0, 0)]}, 1980, self.free, boxes,
+                                        refused=refused, warp_dist=warp_dist)
+        whole = packs([], 0)
+        self.assertGreater(whole, 0)
+        self.assertEqual(0, packs([(20, 20)], 3000))
+        self.assertEqual(whole, packs([(2000, 2000)], 3000))
+        # The squared distance is compared: a point WarpDist away is allowed, a nearer one is not.
+        one = {(0, 0): [(0, 0, 3, 3)]}   # its inner points: (1, 1), (1, 2), (2, 1), (2, 2)
+        self.assertEqual(packs([], 0, one), packs([(11, 1)], 81, one))
+        self.assertEqual(0, packs([(1, 1)], 3, one))
+
+    def test_footprints_of_a_level(self):
+        monstats = {"a": mon(MonStatsEx="a", Rarity="1"), "b": mon(MonStatsEx="big", Rarity="3"),
+                    "c": mon(MonStatsEx="big", isSpawn="")}
+        monstats2 = {"a": {"SizeX": "1"}, "big": {"SizeX": "3"}}
+        level = {"nmon1": "a", "nmon2": "b", "nmon3": "c"}
+        self.assertEqual({1: 1, 3: 3}, sizes.footprints(level, monstats, monstats2))
+        self.assertEqual({1: 1}, sizes.footprints({"nmon1": ""}, monstats, monstats2))
+
+    def test_the_arrival_point_of_a_waypoint(self):
+        objects = [{"Class": "Chest", "SubClass": "1"}, {"Class": "Waypoint", "SubClass": "64"}]
+        preset = [{"Index": "7", "Act": "1", "ObjectClass": "Waypoint"},
+                  {"Index": "3", "Act": "1", "ObjectClass": "Chest"}]
+        ids = sizes.waypoint_ids(preset, objects)
+        self.assertEqual({(1, 7)}, ids)
+        data = placed(24, 16, [(2, 7, 93, 47), (2, 3, 1, 1), (1, 7, 2, 2)])
+        # The waypoint's cell (a multiple of 5 sub-tiles) and the centre of its room of 40 sub-tiles.
+        self.assertEqual([(90, 45), (100, 60)], sizes.arrival_points(data, ids))
+        self.assertEqual([], sizes.arrival_points(placed(24, 16, []), ids))
 
     def test_path_joins_the_two_rooms(self):
         tiles, areas = sizes.path_length(self.width, self.free, self.rooms)
@@ -75,8 +129,8 @@ class MapClearSizes(unittest.TestCase):
 
     def test_separate_areas_are_printed_as_a_range(self):
         row = ("m01", "A", 1, 3, [1, 2, 3], [4, 5, 6])
-        self.assertIn("| 4-6 | 1-3 |", sizes.render([(*row, [1, 5 / 3, 3])]))
-        self.assertIn("| 4-6 | 2 |", sizes.render([(*row, [2, 2, 2])]))
+        self.assertIn("| 4-6 | 1-3 | yes |", sizes.render([(*row, [1, 5 / 3, 3], "yes")]))
+        self.assertIn("| 4-6 | 2 | no |", sizes.render([(*row, [2, 2, 2], "no")]))
 
     def test_every_member_of_a_group_brings_its_own_party(self):
         party = {"MinGrp": "2", "MaxGrp": "4", "PartyMin": "1", "PartyMax": "3"}

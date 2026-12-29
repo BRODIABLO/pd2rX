@@ -8,66 +8,68 @@ tile by the mean of the plain T1-T3 maps. This is a record: nothing in the mod r
 py -3.12 tools/map_clear_sizes.py --game "<D2R install>" [--check]
 ```
 
-The install is only read, for the stock DT1 tiles (toolkit `modkit/casc.py`; `MODKIT_CASCLIB` names the DLL). `--check`
+The install is only read, for the stock DT1 tiles and `objpreset.txt` (toolkit `modkit/casc.py`; `MODKIT_CASCLIB` names the DLL). `--check`
 exits 1 when the table below is out of date. `tools/tests/test_map_clear_sizes.py` runs without an install.
 
 ## Table
 
 A layout is one of the DS1 files D2R picks from. "Monsters" and "Path tiles" are the mean over the layouts, "Range" the
 lowest and highest. A map of several levels adds its levels. "Separate areas" counts the walkable parts that no walk
-joins: the fewest and most of the layouts.
+joins: the fewest and most of the layouts. "Arrival rule" says whether the count leaves out the points near the level's
+arrival point ([points the game refuses](#points-the-game-refuses)): "no" and "partly" maps may read high.
 
 <!-- table: tools/map_clear_sizes.py -->
 
-| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m01 | Fall of Caldeum | 1 | 3 | 938 | 878-1000 | 703 | 651-735 | 1-3 |
-| m02 | Throne Map | 1 | 3 | 1368 | 1232-1456 | 817 | 753-865 | 1 |
-| m03 | Ice Map | 1 | 3 | 1337 | 1155-1442 | 952 | 810-1046 | 1 |
-| m04 | Jungle Map | 1 | 3 | 1360 | 1244-1545 | 1240 | 1081-1403 | 1 |
-| m05 | Canyon Map | 1 | 3 | 1569 | 1498-1660 | 962 | 927-1031 | 1 |
-| m06 | Lava | 1 | 3 | 1730 | 1443-2119 | 1133 | 962-1332 | 1 |
-| m07 | River Of Blood | 1 | 4 | 1170 | 1146-1189 | 952 | 927-982 | 1 |
-| m08 | ArcaneMap | 1 | 2 | 1670 | 1670-1670 | 1036 | 1036-1036 | 1 |
-| m09 | Siege Map | 1 | 2 | 1232 | 1203-1260 | 1165 | 1155-1175 | 1 |
-| m10 | Ashen Plains | 1 | 3 | 1171 | 1124-1215 | 901 | 811-978 | 1 |
-| m11 | Desert Map | 1 | 1 | 1191 | 1191-1191 | 1052 | 1052-1052 | 1 |
-| m12 | Graveyard Map | 1 | 3 | 1745 | 1616-1842 | 1027 | 966-1077 | 1 |
-| m13 | Kurast | 1 | 3 | 1466 | 1440-1508 | 1062 | 1059-1066 | 1 |
-| m14 | Skovos Stronghold | 1 | 2 | 1094 | 1093-1094 | 900 | 899-901 | 1 |
-| m15 | Pandemonium Citadel | 1 | 3 | 865 | 835-894 | 755 | 721-776 | 1 |
-| m16 | WestmarchMap | 1 | 3 | 1156 | 1070-1199 | 904 | 816-949 | 1 |
-| m17 | Sewers | 1 | 3 | 1053 | 967-1156 | 887 | 844-930 | 1 |
-| m18 | Fortress Map | 1 | 3 | 1240 | 1174-1275 | 789 | 742-815 | 1 |
-| m19 | KyovashadMap | 1 | 2 | 1136 | 1125-1146 | 972 | 960-984 | 1 |
-| m20 | LibraryMap | 1 | 3 | 1101 | 1076-1135 | 1180 | 1165-1198 | 1 |
-| m21 | Ruined Cistern | 1 | 3 | 1010 | 982-1034 | 808 | 784-826 | 1 |
-| m22 | CryptsMap | 1 | 3 | 1119 | 1008-1209 | 1009 | 926-1084 | 3-4 |
-| m23 | Tomb Map | 1 | 4 | 1392 | 1358-1454 | 798 | 761-878 | 1 |
-| m24 | Lost Temple | 1 | 3 | 980 | 920-1046 | 837 | 806-876 | 1 |
-| m25 | HallsOfTortureMap | 1 | 3 | 1500 | 1482-1524 | 1251 | 1228-1268 | 1 |
-| m26 | PoisonedWellMap | 1 | 3 | 1188 | 1164-1205 | 851 | 844-857 | 1 |
-| m27 | Demon Road | 1 | 4 | 1101 | 1091-1117 | 925 | 921-931 | 1 |
-| m28 | DarkTempleMap | 1 | 3 | 1721 | 1672-1754 | 1088 | 1075-1095 | 1 |
-| m29 | DescentMap | 1 | 4 | 1261 | 1229-1282 | 885 | 852-910 | 1 |
-| m30 | Torment Map | 2 | 3 | 2376 | 2328-2471 | 1463 | 1417-1542 | 2 |
-| m31 | SanctuaryOfSinMap | 2 | 3 | 1614 | 1600-1624 | 1220 | 1181-1246 | 2 |
-| m32 | KanemithOutside | 2 | 1 | 1917 | 1917-1917 | 1169 | 1169-1169 | 5 |
-| m33 | ZharLibraryMap | 4 | 1 | 1273 | 1273-1273 | 1449 | 1449-1449 | 6 |
-| m34 | HellcavesMap | 2 | 1 | 2484 | 2484-2484 | 1719 | 1719-1719 | 3 |
-| m35 | FallenGardensMap | 2 | 1 | 854 | 854-854 | 1186 | 1186-1186 | 4 |
-| m36 | ImperialPalaceMap | 2 | 1 | 834 | 834-834 | 1278 | 1278-1278 | 2 |
-| m37 | OuterVoidMap | 1 | 1 | 487 | 487-487 | 812 | 812-812 | 3 |
-| m38 | UrehCityMap | 2 | 1 | 923 | 923-923 | 1296 | 1296-1296 | 2 |
-| m39 | DjinnsDomainMap | 3 | 1 | 1380 | 1380-1380 | 1456 | 1456-1456 | 15 |
-| m40 | NaKrulAbyssMap | 1 | 2 | 1264 | 1263-1265 | 859 | 849-870 | 1 |
+| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas | Arrival rule |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| m01 | Fall of Caldeum | 1 | 3 | 885 | 822-941 | 703 | 651-735 | 1-3 | yes |
+| m02 | Throne Map | 1 | 3 | 1289 | 1170-1360 | 817 | 753-865 | 1 | yes |
+| m03 | Ice Map | 1 | 3 | 1246 | 1065-1342 | 952 | 810-1046 | 1 | yes |
+| m04 | Jungle Map | 1 | 3 | 1281 | 1173-1465 | 1240 | 1081-1403 | 1 | yes |
+| m05 | Canyon Map | 1 | 3 | 1451 | 1389-1534 | 962 | 927-1031 | 1 | yes |
+| m06 | Lava | 1 | 3 | 1611 | 1361-1952 | 1133 | 962-1332 | 1 | yes |
+| m07 | River Of Blood | 1 | 4 | 1081 | 1053-1109 | 952 | 927-982 | 1 | yes |
+| m08 | ArcaneMap | 1 | 2 | 1612 | 1612-1612 | 1036 | 1036-1036 | 1 | yes |
+| m09 | Siege Map | 1 | 2 | 1180 | 1146-1214 | 1165 | 1155-1175 | 1 | yes |
+| m10 | Ashen Plains | 1 | 3 | 1133 | 1088-1170 | 901 | 811-978 | 1 | yes |
+| m11 | Desert Map | 1 | 1 | 1144 | 1144-1144 | 1052 | 1052-1052 | 1 | yes |
+| m12 | Graveyard Map | 1 | 3 | 1674 | 1546-1779 | 1027 | 966-1077 | 1 | yes |
+| m13 | Kurast | 1 | 3 | 1414 | 1385-1446 | 1062 | 1059-1066 | 1 | yes |
+| m14 | Skovos Stronghold | 1 | 2 | 1070 | 1068-1072 | 900 | 899-901 | 1 | no |
+| m15 | Pandemonium Citadel | 1 | 3 | 818 | 799-842 | 755 | 721-776 | 1 | yes |
+| m16 | WestmarchMap | 1 | 3 | 1096 | 1027-1130 | 904 | 816-949 | 1 | yes |
+| m17 | Sewers | 1 | 3 | 993 | 898-1083 | 887 | 844-930 | 1 | yes |
+| m18 | Fortress Map | 1 | 3 | 1178 | 1110-1229 | 789 | 742-815 | 1 | yes |
+| m19 | KyovashadMap | 1 | 2 | 1071 | 1059-1083 | 972 | 960-984 | 1 | yes |
+| m20 | LibraryMap | 1 | 3 | 1042 | 1002-1097 | 1180 | 1165-1198 | 1 | yes |
+| m21 | Ruined Cistern | 1 | 3 | 977 | 949-1001 | 808 | 784-826 | 1 | yes |
+| m22 | CryptsMap | 1 | 3 | 1069 | 966-1158 | 1009 | 926-1084 | 3-4 | yes |
+| m23 | Tomb Map | 1 | 4 | 1306 | 1260-1374 | 798 | 761-878 | 1 | yes |
+| m24 | Lost Temple | 1 | 3 | 939 | 892-989 | 837 | 806-876 | 1 | yes |
+| m25 | HallsOfTortureMap | 1 | 3 | 1404 | 1392-1424 | 1251 | 1228-1268 | 1 | yes |
+| m26 | PoisonedWellMap | 1 | 3 | 1151 | 1130-1168 | 851 | 844-857 | 1 | no |
+| m27 | Demon Road | 1 | 4 | 1058 | 1043-1079 | 925 | 921-931 | 1 | yes |
+| m28 | DarkTempleMap | 1 | 3 | 1678 | 1621-1715 | 1088 | 1075-1095 | 1 | no |
+| m29 | DescentMap | 1 | 4 | 1187 | 1151-1218 | 885 | 852-910 | 1 | yes |
+| m30 | Torment Map | 2 | 3 | 2292 | 2240-2388 | 1463 | 1417-1542 | 2 | no |
+| m31 | SanctuaryOfSinMap | 2 | 3 | 1540 | 1521-1550 | 1220 | 1181-1246 | 2 | partly |
+| m32 | KanemithOutside | 2 | 1 | 1838 | 1838-1838 | 1169 | 1169-1169 | 5 | no |
+| m33 | ZharLibraryMap | 4 | 1 | 1250 | 1250-1250 | 1449 | 1449-1449 | 6 | no |
+| m34 | HellcavesMap | 2 | 1 | 2437 | 2437-2437 | 1719 | 1719-1719 | 3 | no |
+| m35 | FallenGardensMap | 2 | 1 | 816 | 816-816 | 1186 | 1186-1186 | 4 | yes |
+| m36 | ImperialPalaceMap | 2 | 1 | 805 | 805-805 | 1278 | 1278-1278 | 2 | yes |
+| m37 | OuterVoidMap | 1 | 1 | 455 | 455-455 | 812 | 812-812 | 3 | yes |
+| m38 | UrehCityMap | 2 | 1 | 912 | 912-912 | 1296 | 1296-1296 | 2 | no |
+| m39 | DjinnsDomainMap | 3 | 1 | 1303 | 1303-1303 | 1456 | 1456-1456 | 15 | no |
+| m40 | NaKrulAbyssMap | 1 | 2 | 1135 | 1111-1159 | 859 | 849-870 | 1 | yes |
 
 <!-- end of table -->
 
 ## Sources
 
 - `misc.txt`: the map items and their entry level (`len`); `native_area.h` `MultiLevels`: the other levels.
-- `levels.txt`: `MonDen(H)`, `MonUMin(H)`, `MonUMax(H)`, `NumMon`, `nmon1-25`.
+- `levels.txt`: `MonDen(H)`, `MonUMin(H)`, `MonUMax(H)`, `NumMon`, `nmon1-25`, `Position`, `WarpDist`.
+- `monstats2.txt` (`SizeX`), the game's `objpreset.txt` and `objects.txt` (which DS1 object is a waypoint).
 - `lvlprest.txt` (the level's first row: DS1 files, `Dt1Mask`, `Logicals`), `lvltypes.txt` (DT1 files), the DS1s and
   DT1s. Every native map is one preset, so `lvlmaze.txt` plays no part.
 - `monstats.txt` (group and party sizes, `Rarity`, `sparsePopulate`), `monpreset.txt` and `superuniques.txt` (placed
@@ -85,7 +87,8 @@ rounded down before they are multiplied (D2R `0x50ae84`):
   is covered by rectangles (D2MOO `DrlgDrlgLogic.cpp`). Empty cells inside a region are rolled too. Object walls (barrels,
   crates) are not told apart and cut like other walls.
 
-A roll spawns a pack with `MonDen(H) + 1` chances in 100,000, if 20 random tries find a free point in the rectangle. A
+A roll spawns a pack with `MonDen(H) + 1` chances in 100,000, if 20 random tries find an open point inside the rectangle
+(never on its edge; [points the game refuses](#points-the-game-refuses)). A
 pack is the `Rarity`-weighted mean pack of the `nmon` pool ([Groups and parties](#groups-and-parties)). `MonUMin` boss monsters, plus 6% of the other
 packs up to `MonUMax`, are unique (1 + 3 to 6) or champion (2 to 4) packs. The two columns count boss monsters, not
 packs (D2MOO `MonsterUnique.cpp`): a unique pack is one, a champion pack three. The champion share of 20% is assumed.
@@ -116,23 +119,54 @@ by the kills, per rarity weight (boss packs left out):
 | m10 `fetish3Ash` | 290 | 58 | 32 | 22 to 39 |
 | m24 `fetishblowSpider` | 180 | 45 | 30 | 13 to 37 |
 
+### Points the game refuses
+
+Read in the same image:
+
+- The point search `0x509cc0` makes 20 tries, as the model does. The group maker calls it with its warp test on
+  (`0x50b7e0`), and it then refuses a point whose squared distance to a warp room's centre or to the level's arrival point
+  is under `WarpDist` (`levels.txt`, 3000 on m11 and m24, 4500 on m10: 55 and 67 sub-tiles). With `Position` 0 the arrival
+  point is the waypoint object (`0x3da650`, `0x3dad90`).
+- The maker `0x493cc0` tests the monster's whole footprint against walls, objects, doors and other units (mask `0x3c01`
+  at `0x364d50`): one sub-tile, a cross of 5 or a square of 9 for `SizeX` 1, 2 and 3.
+
+Inferred, not read:
+
+- That a waypoint's room counts as a warp room. The model refuses around the waypoint's tile and its room's centre, and
+  knows no other warp room.
+- That a footprint refusal costs one of the 20 tries. If it came after the search, it would drop the pack and take more
+  packs off than the model does.
+
+The model holds both rules. The footprint is tested on the walk grid (no objects placed at run time, no other units) and
+weighed by the `Rarity` of the `nmon` pool's sizes. It takes 0% to 6% off a map's random monsters. The distance rule takes
+1% to 5% more, 3% on the middle map. In the clears the nearest normal pack to the waypoint began 56 sub-tiles away on m11,
+79 on m10 and 46 on m24, inside the 55 of its radius (the bot logs a monster when it sees it, so it may have moved).
+
+**Where the arrival point is missing** the distance rule is left out, so the map may read up to about 5% high (the range
+of the rule on the other maps; these maps' own share is unknown):
+
+- m14, m26, m28, m32, m33, m34, m38, one level of m30 and one of m31: `Position` 1 finds the arrival point by a tile
+  search that is not modelled.
+- m39, and the other level of m30: `Position` 0, but the DS1 holds no waypoint. What the game takes then was not read.
+
 ### Which wall layer cuts
 
 In D2MOO the fill stops at the wall tiles whose layer field is 1 (roofs and object walls excepted). Read against its DS1
 loader, that is a DS1's second wall layer. The clears say otherwise, so the script takes the **first** wall layer. This
 is a choice made from the measurements, not an established fact. Monsters on the measured layout, each rule with the
-same boss count:
+same boss count and both refusal rules:
 
 | Map | Drawn floor, no cuts | First wall layer cuts (now) | Measured |
 | --- | --- | --- | --- |
-| m01 | 947 (+16%) | 878 (+7%) | 819 |
-| m10 | 1838 (+56%) | 1176 (0%) | 1180 |
-| m24 | 885 (-5%) | 1046 (+12%) | 933 |
-| m11 (`Logicals` 0: no cuts) | 1191 (+14%) | 1191 (+14%) | 1048 |
+| m01 | 887 (+8%) | 822 (0%) | 819 |
+| m10 | 1772 (+50%) | 1142 (-3%) | 1180 |
+| m24 | 856 (-8%) | 989 (+6%) | 933 |
+| m11 (`Logicals` 0: no cuts) | 1144 (+9%) | 1144 (+9%) | 1048 |
 
-- The floor count is out: its errors run from -5% to +56%. The first layer's run from 0% to +14%.
+- The floor count is out: its errors run from -8% to +50%. The first layer's run from -3% to +9%.
+- m10 tells the two apart clearly; on m01 and m24 both stay within 8%.
 - m24 picked the rule and is no independent test of it. m10, cleared afterwards, is one, and it supports the rule.
-- The second layer was dropped on m24, which it read 60% high with the older, smaller packs. Larger packs only add to that.
+- The second layer was dropped on m24, which it read 60% high with the older, smaller packs and without the refusal rules.
 
 ## Path model
 
@@ -147,10 +181,10 @@ Four maps were measured, each as a plain white clear brought to density 0:
 
 | Map | Layout | `Logicals` | Model | Measured | Difference |
 | --- | --- | --- | --- | --- | --- |
-| m01 Fall of Caldeum | 0 of 3 | 1 | 878 | 819 (781 to 882, four clears) | +7% |
-| m10 Ashen Plains | 2 of 3 | 1 | 1176 | 1180 (one clear) | 0% |
-| m11 Desert Map | the only one | 0 | 1191 | 1048 (one clear) | +14% |
-| m24 Lost Temple | 0 of 3 | 1 | 1046 | 933 (one clear) | +12% |
+| m01 Fall of Caldeum | 0 of 3 | 1 | 822 | 819 (781 to 882, four clears) | 0% |
+| m10 Ashen Plains | 2 of 3 | 1 | 1142 | 1180 (one clear) | -3% |
+| m11 Desert Map | the only one | 0 | 1144 | 1048 (one clear) | +9% |
+| m24 Lost Temple | 0 of 3 | 1 | 989 | 933 (one clear) | +6% |
 
 - m01: all four clears ran on `caldeum.ds1` (88 of the 92 rooms the game counted fit it, against 52 and 60 for the other
   two); run `20261226-1538-map-clears`.
@@ -160,32 +194,13 @@ Four maps were measured, each as a plain white clear brought to density 0:
   layouts: 51 and 43). 1179 monsters of the level's eight types and its boss.
 
 **Chance.** The model's own random parts (the pack rolls, the type and size of each pack) give one clear a standard
-deviation of about 5% to 6% of the count. m01's two white clears differed by 13%. The four maps now read 0% to 14% high,
-8% on average, and lie within 9 points of it: one common error with chance on top would look like this, but four maps do
-not prove it.
+deviation of about 5% to 6% of the count. m01's two white clears differed by 13%. The four maps now read 3% low to 9%
+high, 3% on average: chance alone can make most of that, and four maps cannot show a smaller common error.
 
 **What is left is the number of packs, not their size.** Normal kills divided by the pack size, plus the boss packs,
 against the model's packs:
 
-| Map | Packs implied by the kills | Packs in the model |
-| --- | --- | --- |
-| m10 | 309 | 306 |
-| m11 | 391 | 442 |
-| m24 | 242 | 281 |
-
-**Points the game refuses.** Read in the same image; the model does not hold these two rules yet:
-
-- The point search `0x509cc0` makes 20 tries, as the model does. The group maker calls it with its warp test on
-  (`0x50b7e0`), and it then refuses a point whose squared distance to a warp room's centre or to the level's arrival point
-  is under `WarpDist` (`levels.txt`, 3000 on m11 and m24, 4500 on m10: 55 and 67 sub-tiles). With `Position` 0 the arrival
-  point is the waypoint object (`0x3da650`, `0x3dad90`). In the clears the nearest normal pack to it began 56 sub-tiles
-  away on m11, 79 on m10 and 46 on m24 (the bot logs a monster when it sees it, so it may have moved).
-- The maker `0x493cc0` tests the monster's whole footprint against walls, objects, doors and other units (mask `0x3c01`
-  at `0x364d50`): one sub-tile, a cross of 5 or a square of 9 for `SizeX` 1, 2 and 3. The model tests one sub-tile.
-
-Counted on the cleared layouts (that a waypoint's room also counts as a warp room is inferred, not read):
-
-| Map | Packs implied by the kills | Model now | With the footprint | With footprint and `WarpDist` |
+| Map | Packs implied by the kills | Packs without the refusal rules | With the footprint | With both (now) |
 | --- | --- | --- | --- | --- |
 | m10 | 309 | 306 | 305 | 297 (-4%) |
 | m11 | 391 | 442 | 433 | 423 (+8%) |
@@ -202,10 +217,13 @@ another rule is missing. Nothing is corrected by a constant.
 | m01 m10 m11 m24 | 15% | measured; chance of a single clear |
 | `Logicals` 0: m02 m03 m05 m07 m08 m12 m15 m23 m25 m28 m29 m40 | 15% | m11's kind: the whole-room roll |
 | m06 m09 m16 m19 m20 m21 m22 m26 | 15% | the wall-layer rule moves them little from the floor count |
-| m04 m13 m14 m17 m18 m27 | 30% | the wall-layer rule moves them 12% to 28% from the floor count; one such map was cleared (m10) and fits |
-| m34 m35 m36 m38 | 45% | the wall-layer rule moves them 23% to 44%, and they have two levels |
+| m04 m13 m14 m17 m18 m27 | 30% | the wall-layer rule moves them 14% to 25% from the floor count; one such map was cleared (m10) and fits |
+| m34 m35 m36 m38 | 45% | the wall-layer rule moves them 24% to 45%, and they have two levels |
 | m30 m31 m32 m33 m39 | 30% | several levels: portals, boss rooms, plugin spawns |
 | m37 | 40% | its bosses come from the plugin's random sets |
+
+These are not narrowed for the two refusal rules. A map without the [arrival rule](#points-the-game-refuses) leans high
+inside its range.
 
 `fallen1` and `scarab1` types (m04 m06 m18 m22 m23 m26 m33 m39 m40) rest on the code alone: no such map was cleared.
 
@@ -223,10 +241,10 @@ layout, so the path error of every map stays unknown.
 
 **`ClearTable`: do not fill it yet.**
 
-- Counts: close, not settled. With a party for each group member the wall-layer rule reads m10 at 0%. Before the run the
-  record said about 1150 or more would mean the old floor count; that reading used packs that were too small. The floor
-  count for m10's cleared layout (layout 2) alone was 1672, 42% high, and is 1838 with the right packs. Still open: why
-  m11 and m24 hold 12% to 14% fewer packs than the model.
+- Counts: **good enough as an estimate**. With a party for each group member and the two refusal rules the four clears
+  read m01 0%, m10 -3%, m11 +9% and m24 +6%. Three came closer with the rules; m10 moved from 0% to -3%, inside the chance
+  of one clear. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet read, and
+  the arrival point of the maps marked "no" or "partly".
 - Paths: **not good enough**. One walk on one layout (above) gives no error estimate. The spanning tree stays an index
   that compares maps, not a walking distance. A second walked tour, on a map of another shape, would show whether the
   ratio of 1.45 holds.
