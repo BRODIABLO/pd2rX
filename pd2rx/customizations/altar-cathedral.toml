@@ -1,0 +1,41 @@
+# The Sacrifice Altar panel in the Dark Cathedral style (BRODIABLO/Diablo#1936).
+
+[[change]]
+id = "altar-cathedral-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.sprite"
+contains = ["SpA1"]
+why = "The Sacrifice Altar's Dark Cathedral background, built by pd2rx/tools/build_altar_panel.py. PD2R's altar_bg stays as it is. (BRODIABLO/Diablo#1936)"
+verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matches the Cathedral inventory beside it."
+
+[[change]]
+id = "altar-cathedral-lowend-sprite"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.lowend.sprite"
+contains = ["SpA1"]
+why = "The Sacrifice Altar's Dark Cathedral background, built by pd2rx/tools/build_altar_panel.py. PD2R's altar_bg stays as it is. (BRODIABLO/Diablo#1936)"
+verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matches the Cathedral inventory beside it."
+
+[[change]]
+id = "altar-cathedral-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/core-maps/SacrificeAltarhd.json"
+contains = ['PANEL\\\\pd2rx\\\\cathedral\\\\altar_bg']
+why = "The altar uses pd2rX's Dark Cathedral background. (BRODIABLO/Diablo#1936)"
+verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matches the Cathedral inventory beside it."
+
+[[change]]
+id = "altar-cathedral-layout-controller"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/core-maps/SacrificeAltarhd.json"
+contains = ['PANEL\\\\pd2rx\\\\cathedral\\\\altar_bg']
+why = "The altar uses pd2rX's Dark Cathedral background. (BRODIABLO/Diablo#1936)"
+verify = "Open the Sacrifice Altar (Harrogath, Uber portal area): its panel matches the Cathedral inventory beside it."
+
+[[change]]
+id = "altar-cathedral-test"
+kind = "file"
+file = "tools/tests/test_altar_panel.py"
+contains = ["test_the_committed_art_is_what_the_builder_makes"]
+why = "Pin the altar's Cathedral art in both HD layouts and its builder. (BRODIABLO/Diablo#1936)"
+verify = "Run the test module."
