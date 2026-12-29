@@ -232,26 +232,30 @@ inside its range.
 **Paths.** The clears did not measure a walking route. The bot logged its positions and summed straight lines between
 them, jumps included (teleports and `goto`), while it chased monsters and backtracked: 1809 tiles on m11 and 1564 on m24,
 of which 910 and 841 were jumps over 8 tiles. The model says 1052 and 876. The two ratios between the maps agree
-within 4%, which is one pair and no error estimate.
+to about 4%, which is one pair and no error estimate.
 
-Two routes were walked, each on the emptied map: a tour of every walkable room, nearest unreached room next, on foot
+Three routes were walked, each after a clear: a tour of every walkable room, nearest unreached room next, on foot
 only.
 
 | Map, layout | Rooms | Walked | Model | Walked / model | Same tour in 4 directions | That / model |
 | --- | --- | --- | --- | --- | --- | --- |
 | m10 `ashenplains3.ds1` | 143 | 1326 | 978 | 1.36 | 1417 | 1.45 |
 | m09 `siege1.ds1` | 165 | 1526 | 1175 | 1.30 | 1836 | 1.56 |
+| m20 `library_v2.ds1` | 166 | 1656 | 1177 | 1.41 | 1801 | 1.53 |
 
 Lengths are in tiles. The walk moves at any angle and the model in 4 directions, so the two differ in measure as well as
-in shape. m09 is the narrower map: 0.42 of each room is walkable, against 0.61 on m10's layout. Runs
-`20261229-1798-m10-clear` and `20261229-1798-second-walk-r2`; both tours reached every room without a warp or a stop.
+in shape. m09 is the narrower map: 0.42 of each room is walkable, against 0.61 on m10's layout. m20
+is the indoor one: one level of the Catacombs tile set, 0.49 of each room walkable. Runs `20261229-1798-m10-clear`,
+`20261229-1798-second-walk-r2` and `20261229-1798-indoor-walk`; every tour reached every room without a warp or a stop.
+m10 and m20 were empty; on m09 six flying monsters were still alive. The m20 log has eight sampling gaps of 0.5 to 1.7 s, joined
+by straight lines, so its walk may be up to about 3% longer than written.
 
-- **As an index**, the model compares these two maps to within 4% of the walks (1.36 against 1.30), and to within 8%,
-  the other way, of the 4-direction tours (1.45 against 1.56).
-- **As a distance**, the model is short by 23% to 26% of the walked tour, or 31% to 36% of the 4-direction one. No factor
-  is applied: two walks give a range, not an error distribution.
-- **One tour is one order.** Calculated from five start rooms, the same rule gives 1248 to 1433 tiles on m10 and 1756 to
-  1872 on m09 (4 directions), so part of each ratio is where the walk began.
+- **As an index**, the model compares the two outdoor maps to about 4% of the walks (1.36 against 1.30). With m20 the
+  widest pair is about 8% apart (1.41 against 1.30), and about 8% in the 4-direction tours too (1.45 against 1.56).
+- **As a distance**, the model is short by 23% to 29% of the walked tour, or 31% to 36% of the 4-direction one. No factor
+  is applied: three walks give a range, not an error distribution.
+- **One tour is one order.** Calculated from five start rooms, the same rule gives 1248 to 1433 tiles on m10, 1756 to
+  1872 on m09 and 1687 to 1792 on m20 (4 directions), so part of each ratio is where the walk began.
 - A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
 **`ClearTable`: do not fill it yet.**
@@ -259,11 +263,13 @@ in shape. m09 is the narrower map: 0.42 of each room is walkable, against 0.61 o
 - Counts: **good enough as an estimate**. With a party for each group member and the two refusal rules the four clears
   read m01 0%, m10 -3%, m11 +9% and m24 +6%. Three came closer with the rules; m10 moved from 0% to -3%, inside the chance
   of one clear. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet read, and
-  the arrival point of the maps marked "no" or "partly".
-- Paths: **not good enough for all 40 maps**. The two walks agree as an index, but both are outdoor maps of one level in
-  one piece. Missing: a walked tour of an indoor map (m20, for example) and one of a map with several
-  levels (m30 to m36, m38, m39), where the model leaves out the way between levels. Until then the path error of those
-  maps is unknown, and the spanning tree stays an index, not a walking distance.
+  the arrival point of the maps marked "no" or "partly". A fifth clear, m20 (1031 kills, 0 left, `library_v2.ds1`), reads
+  -3% (model 1002).
+- Paths: **not good enough for all 40 maps**. The three walks, one of them indoors, agree as an index to about 8%, but all
+  are on maps of one level in one piece. Missing: a walked tour of a map with several levels (m30 to m36, m38, m39), where
+  the model leaves out the way between levels, and one of a single-level map with separate areas (m01, m22, m37), where it
+  leaves out the links. Until then the path error of those maps is unknown, and the spanning tree stays an index, not a
+  walking distance.
 
 Later clears:
 
