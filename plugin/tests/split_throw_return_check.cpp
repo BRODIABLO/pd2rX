@@ -9,6 +9,7 @@ auto CltMissileRecord(Unit* missile) noexcept -> const uint8_t* { return d2r::At
 auto MissileInt(const sigscan::Entry& getter, Unit* missile) noexcept -> int32_t {
 	return d2r::Engine<int32_t (*)(Unit*) noexcept>(getter)(missile);
 }
+auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }
 }  // namespace missiles
 
 namespace sdk_functions {  // pd2rX: outside a loader call the step is D2R's

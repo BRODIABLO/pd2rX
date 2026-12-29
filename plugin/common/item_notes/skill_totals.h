@@ -79,18 +79,16 @@ inline auto ParseSkillData(std::string_view skills, std::string_view skilldesc, 
 	return out;
 }
 
-// "+%d to Poison and Bone Skills" -> "Poison and Bone"
+// "%+d to Poison and Bone Skills" -> "Poison and Bone skills", "%+d to Curses" -> "Curses": no word the game does not say
 inline auto TabName(std::string_view text) -> std::string {
 	if (const size_t to = text.find(" to "); to != std::string_view::npos) {
 		text.remove_prefix(to + 4);
 	}
-	for (const std::string_view tail : {std::string_view(" Skills"), std::string_view(" skills")}) {
-		if (text.size() > tail.size() && text.substr(text.size() - tail.size()) == tail) {
-			text.remove_suffix(tail.size());
-			break;
-		}
+	std::string name(text);
+	if (name.ends_with(" Skills")) {
+		name[name.size() - 6] = 's';
 	}
-	return std::string(text);
+	return name;
 }
 
 inline auto ValueOf(const std::map<int, int>& values, int key) -> int {
@@ -98,31 +96,16 @@ inline auto ValueOf(const std::map<int, int>& values, int key) -> int {
 	return it != values.end() ? it->second : 0;
 }
 
+// One bonus alone is nothing to add up: a total is shown only for a skill that two or more of these raise
+inline auto Adds(std::initializer_list<int> bonuses) -> bool {
+	return std::count_if(bonuses.begin(), bonuses.end(), [](int value) { return value > 0; }) >= 2;
+}
+
 // "Total: +6 Bone Spear, +4 Attract": up to 3 entries of +4 or more, highest first; a tab whose skills all have the same
-// total is named once. Empty when nothing reaches +4 or fewer than two bonuses count for the reader.
+// total is named once. Empty when no skill that two bonuses raise reaches +4.
 inline auto TotalLine(const SkillData& data, const Facts& facts, int classId, const Strings& strings) -> std::string {
 	const Stats& s = facts.stats;
 	if (classId < 0 || classId >= BlockClasses) {
-		return {};
-	}
-	const auto own = [&](int id) {
-		return std::find_if(data.skills.begin(), data.skills.end(),
-		                    [&](const ClassSkill& k) { return k.id == id && k.classId == classId; }) != data.skills.end();
-	};
-	int bonuses = (s.allSkills > 0 ? 1 : 0) + (s.classSkills[static_cast<size_t>(classId)] > 0 ? 1 : 0);
-	for (const auto& [layer, value] : s.tabSkills) {
-		bonuses += layer / 8 == classId && value > 0 ? 1 : 0;
-	}
-	for (const auto& [id, value] : facts.singleSkills) {
-		bonuses += value > 0 && own(id) ? 1 : 0;
-	}
-	for (const auto& [id, value] : facts.grantedSkills) {
-		bonuses += value > 0 ? 1 : 0;
-	}
-	for (const auto& [element, value] : facts.elementSkills) {
-		bonuses += value > 0 ? 1 : 0;
-	}
-	if (bonuses < 2) {
 		return {};
 	}
 	struct Entry {
@@ -131,27 +114,34 @@ inline auto TotalLine(const SkillData& data, const Facts& facts, int classId, co
 	};
 	std::vector<Entry> entries;
 	for (int tab = 0; tab < 3; ++tab) {
-		std::vector<std::pair<const ClassSkill*, int>> totals;
+		struct Total {
+			const ClassSkill* skill;
+			int levels;
+			bool adds;
+		};
+		std::vector<Total> totals;
 		for (const ClassSkill& k : data.skills) {
 			if (k.classId != classId || k.tab != tab) {
 				continue;
 			}
-			const int total = s.allSkills + s.classSkills[static_cast<size_t>(classId)] + ValueOf(s.tabSkills, classId * 8 + tab) +
-			                  ValueOf(facts.singleSkills, k.id) + std::min(ValueOf(facts.grantedSkills, k.id), OwnGrantCap) +
-			                  (k.element != 0 ? ValueOf(facts.elementSkills, k.element) : 0);
-			totals.emplace_back(&k, total);
+			const int cls = s.classSkills[static_cast<size_t>(classId)], page = ValueOf(s.tabSkills, classId * 8 + tab),
+			          single = ValueOf(facts.singleSkills, k.id), granted = std::min(ValueOf(facts.grantedSkills, k.id), OwnGrantCap),
+			          element = k.element != 0 ? ValueOf(facts.elementSkills, k.element) : 0;
+			totals.push_back({&k, s.allSkills + cls + page + single + granted + element,
+			                  Adds({s.allSkills, cls, page, single, granted, element})});
 		}
-		const bool same = totals.size() > 1 && totals.front().second >= TotalFloor &&
-		                  std::all_of(totals.begin(), totals.end(), [&](const auto& t) { return t.second == totals.front().second; });
+		const bool same = totals.size() > 1 && totals.front().levels >= TotalFloor &&
+		                  std::all_of(totals.begin(), totals.end(),
+		                              [&](const Total& t) { return t.adds && t.levels == totals.front().levels; });
 		const size_t key = static_cast<size_t>(classId * 3 + tab);
 		if (same && key < data.tabKeys.size()) {
 			if (const std::string name = TabName(strings(data.tabKeys[key], {})); !name.empty()) {
-				entries.push_back({totals.front().second, name + " skills"});
+				entries.push_back({totals.front().levels, name});
 				continue;
 			}
 		}
-		for (const auto& [k, total] : totals) {
-			if (total >= TotalFloor) {
+		for (const auto& [k, total, adds] : totals) {
+			if (adds && total >= TotalFloor) {
 				entries.push_back({total, strings(k->key, k->fallback)});
 			}
 		}
@@ -162,8 +152,9 @@ inline auto TotalLine(const SkillData& data, const Facts& facts, int classId, co
 		if (k == data.skills.end() || k->classId == classId) {
 			continue;
 		}
-		const int total = value + s.allSkills + (k->element != 0 ? ValueOf(facts.elementSkills, k->element) : 0);
-		if (total >= TotalFloor) {
+		const int element = k->element != 0 ? ValueOf(facts.elementSkills, k->element) : 0;
+		const int total = value + s.allSkills + element;
+		if (total >= TotalFloor && Adds({value, s.allSkills, element})) {
 			entries.push_back({total, strings(k->key, k->fallback)});
 		}
 	}

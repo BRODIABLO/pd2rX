@@ -4,13 +4,15 @@ Writes the table of docs/features/map-clear-sizes.md, which also describes the m
 
     py -3.12 tools/map_clear_sizes.py --game "C:/.../Diablo II Resurrected" [--check]
 
---game: a D2R install. Its stock .dt1 tiles are read from its CASC storage (read only) with the toolkit's
-modkit/casc.py (set MODKIT_CASCLIB when the DLL is elsewhere). No game file is written or committed. --check writes
+--game: a D2R install. Its stock .dt1 tiles and objpreset.txt are read from its CASC storage (read only) with the
+toolkit's modkit/casc.py (set MODKIT_CASCLIB when the DLL is elsewhere). No game file is written or committed. --check writes
 nothing and exits 1 when the committed table is out of date.
 """
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import re
 import struct
 import sys
@@ -27,6 +29,7 @@ UNIQUE_PACK = 1 + 4.5   # a unique and 3 to 6 minions
 CHAMPION_PACK = 3.0     # 2 to 4 champions
 CHAMPION_SHARE = 0.2    # assumed share of the boss packs that are champions
 ONE_LEADER = ("fallen1", "scarab1")   # BaseId of the classes whose MinGrp and MaxGrp the game ignores
+WAYPOINT = 64           # objects.txt SubClass bit
 CHAMPIONS = 3           # MonUMin and MonUMax count boss monsters: a unique pack holds one, a champion pack each champion
 
 # D2MOO DRLGLOGIC_SetTileGridFlags: what the fill does on a wall cell, by the class of the cell's orientation and the
@@ -207,25 +210,93 @@ def room_walk(width: int, floor: list, free: bytearray) -> dict:
     return {key: (cells[key], tiles) for key, tiles in rooms.items()}
 
 
-def expected_packs(width: int, height: int, rooms: dict, density: int, boxes: dict = None,
-                   free: bytearray = None) -> float:
-    """Expected monster packs of a full clear, as D2GAME_PopulateRoom rolls them: one roll per 3 x 3 sub-tiles of each
+def open_points(width: int, free: bytearray, size: int, refused: list, warp_dist: int) -> bytearray:
+    """The sub-tiles the game accepts for a monster of `SizeX` size: its footprint (one sub-tile, a cross of 5 or a square
+    of 9) is walkable, and their squared distance to every refused point is at least warp_dist."""
+    sw = width * 5
+    height = len(free) // sw
+    around = {1: (), 2: ((1, 0), (-1, 0), (0, 1), (0, -1)),
+              3: tuple((i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)}[size]
+    found = bytearray(free)
+    if around:
+        for at, walkable in enumerate(free):
+            if walkable:
+                x, y = at % sw, at // sw
+                found[at] = all(0 <= x + i < sw and 0 <= y + j < height and free[at + j * sw + i] for i, j in around)
+    reach = int(warp_dist ** 0.5) + 1
+    for a, b in refused:
+        for y in range(max(0, b - reach), min(height, b + reach + 1)):
+            for x in range(max(0, a - reach), min(sw, a + reach + 1)):
+                if (x - a) ** 2 + (y - b) ** 2 < warp_dist:
+                    found[y * sw + x] = 0
+    return found
+
+
+def expected_packs(width: int, height: int, rooms: dict, density: int, free: bytearray, boxes: dict = None,
+                   footprints: dict = None, refused: list = (), warp_dist: int = 0) -> dict:
+    """{SizeX: expected monster packs} of a full clear, as D2GAME_PopulateRoom rolls them: one roll per 3 x 3 sub-tiles of each
     room's spawn rectangles (the whole room, or with lvlprest Logicals its roll_boxes), each spawning with MonDen + 1 in
-    100000, at a free point found in 20 random tries. `free` is the walk grid, needed with `boxes`."""
-    packs = 0.0
-    for (column, row), (_cells, tiles) in rooms.items():
-        if boxes is None:
-            w, h = min(ROOM, width - column * ROOM) * 5, min(ROOM, height - row * ROOM) * 5
-            found = [((w // 3) * (h // 3), len(tiles) / (w * h))]
-        else:
-            found = []
-            for left, top, right, bottom in boxes.get((column, row), []):
+    100000, at an open point (open_points) found in 20 random tries. `footprints` weighs the sizes of the level's
+    monsters (footprints), `refused` holds the arrival points (arrival_points) and `warp_dist` the level's WarpDist."""
+    sizes = footprints or {1: 1}
+    sw, total = width * 5, sum(sizes.values())
+    packs = dict.fromkeys(sizes, 0.0)
+    for size, weight in sizes.items():
+        found = open_points(width, free, size, refused, warp_dist)
+        for column, row in rooms:
+            if boxes is None:
+                w, h = min(ROOM, width - column * ROOM) * 5, min(ROOM, height - row * ROOM) * 5
+                rects = [(column * ROOM * 5, row * ROOM * 5, column * ROOM * 5 + w, row * ROOM * 5 + h)]
+            else:
+                rects = boxes.get((column, row), [])
+            for left, top, right, bottom in rects:
                 points = (right - left - 1) * (bottom - top - 1)   # the game draws no point on the rectangle's edge
-                walkable = sum(sum(free[y * width * 5 + left + 1:y * width * 5 + right]) for y in range(top + 1, bottom))
-                found.append(((right - left) // 3 * ((bottom - top) // 3), walkable / points))
-        for trials, share in found:
-            packs += trials * (density + 1) / 100000 * (1 - (1 - min(1.0, share)) ** 20)
+                share = sum(sum(found[y * sw + left + 1:y * sw + right]) for y in range(top + 1, bottom)) / points
+                trials = (right - left) // 3 * ((bottom - top) // 3)
+                packs[size] += weight / total * trials * (density + 1) / 100000 * (1 - (1 - share) ** 20)
     return packs
+
+
+def size_of(row: dict, monstats2: dict) -> int:
+    """The footprint size of a monstats row, 1 to 3."""
+    return min(3, max(1, int(monstats2[row["MonStatsEx"]]["SizeX"] or 1)))
+
+
+def footprints(level: dict, monstats: dict, monstats2: dict) -> dict:
+    """{SizeX: summed Rarity} of the level's nmon pool."""
+    out: dict = {}
+    for i in range(1, 26):
+        row = monstats.get(level.get(f"nmon{i}"))
+        if row and row["isSpawn"] == "1":
+            size = size_of(row, monstats2)
+            out[size] = out.get(size, 0) + int(row["Rarity"] or 0)
+    return out if sum(out.values()) else {1: 1}
+
+
+def waypoint_ids(preset: list, objects: list) -> set:
+    """{(act, id)} of the DS1 object ids that are waypoints: objpreset.txt rows whose class has the waypoint bit."""
+    classes = {r["Class"] for r in objects if int(r["SubClass"] or 0) & WAYPOINT}
+    return {(int(r["Act"]), int(r["Index"])) for r in preset if r["ObjectClass"] in classes}
+
+
+def arrival_points(data: bytes, waypoints: set) -> list:
+    """The points near which a version 18 DS1's waypoint keeps packs away, in sub-tiles: the waypoint's cell, which is a
+    `Position` 0 level's arrival point, and the centre of its room (that the room counts as a warp room is inferred)."""
+    version, width, height, act, tag, files = struct.unpack_from("<6i", data)
+    if version != 18:
+        raise ValueError(f"DS1 version {version}")
+    at = 24
+    for _ in range(files):
+        at = data.index(b"\0", at) + 1
+    walls, floors = struct.unpack_from("<2i", data, at)
+    at += 8 + (walls * 2 + floors + 1 + (tag in (1, 2))) * (width + 1) * (height + 1) * 4
+    out = set()
+    for i in range(struct.unpack_from("<i", data, at)[0]):
+        kind, ident, x, y = struct.unpack_from("<4i", data, at + 4 + i * 20)
+        if kind == 2 and (act + 1, ident) in waypoints:
+            out.add((x // 5 * 5, y // 5 * 5))
+            out.add((x // (ROOM * 5) * ROOM * 5 + ROOM * 5 // 2, y // (ROOM * 5) * ROOM * 5 + ROOM * 5 // 2))
+    return sorted(out)
 
 
 def pack_size(row: dict, monstats: dict) -> float:
@@ -240,12 +311,19 @@ def pack_size(row: dict, monstats: dict) -> float:
     return group * (1 + party) * (int(mon["sparsePopulate"] or 0) or 100) / 100
 
 
-def random_monsters(level: dict, packs: float, monstats: dict) -> float:
+def random_monsters(level: dict, packs_of_size: dict, monstats: dict, monstats2: dict) -> float:
     """Expected monsters of a level's random packs: the Rarity-weighted mean pack of its nmon pool (the game picks NumMon
-    of them uniformly). MonUMin to MonUMax boss monsters turn that many packs less into unique or champion packs."""
+    of them uniformly), each row's Rarity cut by the share of its footprint size's packs that found
+    room (`packs_of_size`, from expected_packs). MonUMin to MonUMax boss monsters turn that many packs less into unique or champion packs."""
     pool = [level[f"nmon{i}"] for i in range(1, 26) if level.get(f"nmon{i}")]
     pool = [m for m in pool if monstats[m]["isSpawn"] == "1"]
-    weights = [int(monstats[m]["Rarity"] or 0) for m in pool]
+    rarity = [int(monstats[m]["Rarity"] or 0) for m in pool]
+    drawn: dict = {}
+    for m, w in zip(pool, rarity):
+        drawn[size_of(monstats[m], monstats2)] = drawn.get(size_of(monstats[m], monstats2), 0) + w
+    weights = [w * packs_of_size.get(size, 0) / drawn[size] if w else 0
+               for m, w in zip(pool, rarity) for size in [size_of(monstats[m], monstats2)]]
+    packs = sum(packs_of_size.values())
     if not int(level["NumMon"] or 0) or not sum(weights):
         return 0.0
     normal = sum(w * pack_size(m, monstats) for m, w in zip(pool, weights)) / sum(weights)
@@ -317,14 +395,18 @@ def path_length(width: int, free: bytearray, rooms: dict) -> tuple:
 
 
 def table(stock) -> list:
-    """[(map code, map name, [monsters per layout], [path tiles per layout], [separate areas per layout])], a map of
-    several levels summed by taking each level's mean, lowest and highest layout; `stock` returns a game tile's bytes or
-    None."""
+    """[(map code, map name, layouts, levels, [monsters], [path tiles], [separate areas], arrival rule)], a map of
+    several levels summed by taking each level's mean, lowest and highest layout; `stock` returns the bytes of a game
+    file under data/global, or None. The arrival rule reads "yes", "no" or "partly": whether the levels that roll packs
+    have a known arrival point."""
     tiles = DATA / "global/tiles"
     levels = {r["Id"]: r for r in _rows(EXCEL / "levels.txt")}
     types = {r["Id"]: r for r in _rows(EXCEL / "lvltypes.txt")}
     prests = _rows(EXCEL / "lvlprest.txt")
     monstats = {r["Id"]: r for r in _rows(EXCEL / "monstats.txt")}
+    monstats2 = {r["Id"]: r for r in _rows(EXCEL / "monstats2.txt")}
+    preset = stock("excel/objpreset.txt").decode("utf-8-sig")   # the mod ships none, so D2R reads the game's
+    waypoints = waypoint_ids(list(csv.DictReader(io.StringIO(preset), delimiter="\t")), _rows(EXCEL / "objects.txt"))
     supers = {r["Superunique"]: r for r in _rows(EXCEL / "superuniques.txt")}
     places: dict = {}
     for r in _rows(EXCEL / "monpreset.txt"):
@@ -335,7 +417,7 @@ def table(stock) -> list:
 
     def dt1(name: str) -> dict:
         if name not in dt1s:
-            data = stock(name)   # D2R reads CASC first
+            data = stock(f"tiles/{name}")   # D2R reads CASC first
             if data is None:
                 data = (tiles / name).read_bytes()
             dt1s[name] = {}
@@ -351,28 +433,36 @@ def table(stock) -> list:
             if int(prest["Dt1Mask"]) >> (i - 1) & 1 and name not in ("0", ""):
                 for key, bits in dt1(name).items():
                     blocks[key] = blocks.get(key, 0) | bits
-        out = []
+        out, arrivals = [], set()
+        sizes = footprints(level, monstats, monstats2)
         for k in range(1, int(prest["Files"]) + 1):
             path = tiles / prest[f"File{k}"].lower()
             width, height, floor, free = layout(path.read_bytes(), blocks)
             rooms = room_walk(width, floor, free)
             boxes = roll_boxes(path.read_bytes()) if prest["Logicals"] == "1" else None
-            packs = expected_packs(width, height, rooms, int(level["MonDen(H)"] or 0), boxes, free)
+            # Position 1 finds its arrival point by a tile search, which is not modelled.
+            refused = arrival_points(path.read_bytes(), waypoints) if level["Position"] == "0" else []
+            packs = expected_packs(width, height, rooms, int(level["MonDen(H)"] or 0), free, boxes, sizes, refused,
+                                   int(level["WarpDist"] or 0))
+            if int(level["MonDen(H)"] or 0) and int(level["NumMon"] or 0):
+                arrivals.add(bool(refused))
             ids = [i for kind, i in ds1_objects(path)[1] if kind == 1]
-            monsters = random_monsters(level, packs, monstats) if level["MonDen(H)"] else 0.0
+            monsters = random_monsters(level, packs, monstats, monstats2) if level["MonDen(H)"] else 0.0
             monsters += placed_monsters(ids, places[int(level["Act"]) + 1], monstats, supers)
             out.append((monsters, *path_length(width, free, rooms)))
-        return out
+        return out, arrivals
 
     out = []
     for item in _rows(EXCEL / "misc.txt"):
         if re.fullmatch(r"m\d\d", item["code"]):
             entry = int(item["len"])
-            parts = [level_layouts(n) for n in (entry, *multi.get(entry, []))]
+            found = [level_layouts(n) for n in (entry, *multi.get(entry, []))]
+            parts, arrivals = [layouts for layouts, _ in found], set().union(*(a for _, a in found))
+            arrival = "partly" if len(arrivals) > 1 else "yes" if True in arrivals else "no"
             monsters, path, areas = ([sum(pick(v[c] for v in p) for p in parts)
                                       for pick in (min, lambda v: mean(v), max)] for c in range(3))
             out.append((item["code"], levels[str(entry)]["LevelName"], max(len(p) for p in parts), len(parts),
-                        monsters, path, areas))
+                        monsters, path, areas, arrival))
             print(f"{item['code']}: {monsters[1]:.0f} monsters, {path[1]:.0f} tiles", flush=True)
     return out
 
@@ -384,17 +474,19 @@ def mean(values) -> float:
 
 def render(rows: list) -> str:
     lines = [BEGIN, "",
-             "| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for code, name, layouts, count, monsters, path, areas in rows:
+             "| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas "
+             "| Arrival rule |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for code, name, layouts, count, monsters, path, areas, arrival in rows:
         parts = f"{areas[0]}" if areas[0] == areas[2] else f"{areas[0]}-{areas[2]}"
         lines.append(f"| {code} | {name} | {count} | {layouts} | {monsters[1]:.0f} | {monsters[0]:.0f}-{monsters[2]:.0f} "
-                     f"| {path[1]:.0f} | {path[0]:.0f}-{path[2]:.0f} | {parts} |")
+                     f"| {path[1]:.0f} | {path[0]:.0f}-{path[2]:.0f} | {parts} "
+                     f"| {arrival} |")
     return "\n".join([*lines, "", END])
 
 
 def game_reader(game: Path):
-    """`name -> bytes or None` over the install's data/global/tiles, through the toolkit's CascLib reader."""
+    """`name -> bytes or None` over the install's data/global, through the toolkit's CascLib reader."""
     from pd2_table import toolkit
     sys.path.insert(0, str(Path(toolkit(ROOT)) / "modkit"))
     import casc
@@ -403,7 +495,7 @@ def game_reader(game: Path):
 
     def read(name: str):
         try:
-            return storage.read(f"data:data/global/tiles/{name}")
+            return storage.read(f"data:data/global/{name}")
         except FileNotFoundError:
             return None
     return read
