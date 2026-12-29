@@ -1,0 +1,42 @@
+# --- BRODIABLO/Diablo#1956: map Gheed has no Refresh Stock, as PD2's Gheed has none.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "map-gheed-refresh"
+kind = "file"
+file = "plugin/core-events/maps/gheed_store.cpp"
+contains = ["return pd2::gheed::FilterRefresh(request, IsMapGheedId);", "network->wrapClientCommand(context, &registration, &handle)"]
+why = "D2RLoader's Refresh Stock replaced map Gheed's uniques with plain stock for gold; PD2 has no such button."
+verify = "In game, press Refresh Stock at map Gheed: same stock, same gold. Press it at Akara: new stock, gold taken."
+
+[[change]]
+id = "map-gheed-refresh-rule"
+kind = "file"
+file = "plugin/common/gheed_restock.h"
+contains = ["auto FilterRefresh(const D2RL::Network::ClientCommandRequest* request, IsMapGheed&& isMapGheed) noexcept"]
+why = "The refresh command's layout and the refusal, without engine types (BRODIABLO/Diablo#1956)."
+verify = "plugin/tests/gheed_restock_check.cpp."
+
+[[change]]
+id = "map-gheed-refresh-check"
+kind = "file"
+file = "plugin/tests/gheed_restock_check.cpp"
+contains = ["Refresh Stock at map Gheed is refused before the handler", "a vendor subscription runs"]
+why = "Host check that only map Gheed's refresh is refused and every other command runs (BRODIABLO/Diablo#1956)."
+verify = "plugin/build.ps1 -Tests runs gheed_restock_check."
+
+[[change]]
+id = "map-gheed-refresh-doc"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["In the map Gheed's window the host refuses that button's command"]
+why = "Says Refresh Stock is refused at map Gheed."
+verify = "Read the map event's Gheed section."
+
+[[change]]
+id = "map-gheed-refresh-deviation-row"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["is refused in the map Gheed's window"]
+why = "The row said the button still replaced his stock."
+verify = "Read the row."
