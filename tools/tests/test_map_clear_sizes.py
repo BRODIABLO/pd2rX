@@ -8,15 +8,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import map_clear_sizes as sizes   # noqa: E402
 
 
-def ds1(width: int, height: int, drawn) -> bytes:
-    """A version 18 DS1 with one empty wall layer and a floor tile on every cell `drawn` accepts."""
+def ds1(width: int, height: int, drawn, wall=lambda x, y: False, style=lambda x, y: 0) -> bytes:
+    """A version 18 DS1 with one wall layer (a straight wall on every cell `wall` accepts) and a floor tile of
+    `style` on every cell `drawn` accepts."""
     cells = width * height
+    at = [(i % width, i // width) for i in range(cells)]
     head = struct.pack("<8i", 18, width - 1, height - 1, 0, 0, 0, 1, 1)
-    floor = [1 if drawn(i % width, i // width) else 0 for i in range(cells)]
-    return head + bytes(8 * cells) + struct.pack(f"<{cells}I", *floor)
+    walls = struct.pack(f"<{cells}I", *[1 if wall(x, y) else 0 for x, y in at])
+    orientations = struct.pack(f"<{cells}I", *[1 if wall(x, y) else 0 for x, y in at])
+    floor = [1 | style(x, y) << 20 if drawn(x, y) else 0 for x, y in at]
+    return head + walls + orientations + struct.pack(f"<{cells}I", *floor)
 
 
-BLOCKS = {(0, 0, 0): 0}   # the floor's DT1 key, every sub-tile walkable
+BLOCKS = {(0, 0, 0): 0, (0, 30, 0): 0}   # the floors' DT1 keys, every sub-tile walkable
 
 
 def mon(**columns) -> dict:
@@ -34,11 +38,30 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual({(0, 0), (1, 0)}, set(self.rooms))
         self.assertEqual([(64, 1600), (64, 1600)], [(c, len(t)) for c, t in self.rooms.values()])
 
-    def test_packs_of_whole_rooms_and_of_floor_tiles(self):
-        whole = sizes.expected_packs(self.width, self.height, self.rooms, False, 1980)
-        tiles = sizes.expected_packs(self.width, self.height, self.rooms, True, 1980)
+    def test_packs_of_whole_rooms(self):
+        whole = sizes.expected_packs(self.width, self.height, self.rooms, 1980)
         self.assertAlmostEqual(2 * 173 * 1981 / 100000, whole)
-        self.assertAlmostEqual(2 * 1600 / 9 * 1981 / 100000, tiles)
+
+    def test_a_room_without_walls_is_one_box(self):
+        boxes = sizes.roll_boxes(ds1(9, 9, lambda x, y: True))
+        self.assertEqual({(0, 0): [(0, 0, 40, 40)]}, boxes)
+
+    def test_walls_cut_a_room_into_boxes(self):
+        boxes = sizes.roll_boxes(ds1(9, 9, lambda x, y: True, wall=lambda x, y: x == 3))[(0, 0)]
+        # Each box loses the remainder of its own rolls: fewer than the whole room's 173.
+        self.assertGreater(len(boxes), 1)
+        self.assertLess(sum((right - left) // 3 * (bottom - top) // 3 for left, top, right, bottom in boxes), 173)
+
+    def test_a_blank_floor_region_is_not_rolled(self):
+        data = ds1(9, 9, lambda x, y: True, style=lambda x, y: 30)
+        self.assertEqual({(0, 0): []}, sizes.roll_boxes(data))
+
+    def test_packs_of_boxes_need_a_free_point(self):
+        width, height, floor, free = sizes.layout(ds1(8, 8, lambda x, y: x < 4), BLOCKS)
+        rooms = sizes.room_walk(width, floor, free)
+        boxes = {(0, 0): [(0, 0, 20, 40), (20, 0, 40, 40)]}
+        packs = sizes.expected_packs(width, height, rooms, 1980, boxes, free)
+        self.assertAlmostEqual(20 // 3 * 40 // 3 * 1981 / 100000, packs)
 
     def test_path_joins_the_two_rooms(self):
         tiles, areas = sizes.path_length(self.width, self.free, self.rooms)
@@ -63,7 +86,8 @@ class MapClearSizes(unittest.TestCase):
         level = {"NumMon": "2", "nmon1": "a", "nmon2": "b", "MonUMin(H)": "0", "MonUMax(H)": "0"}
         self.assertAlmostEqual(100 * 3.75, sizes.random_monsters(level, 100, monstats))
         boss = {**level, "MonUMin(H)": "10", "MonUMax(H)": "10"}
-        self.assertAlmostEqual(90 * 3.75 + 10 * 5.0, sizes.random_monsters(boss, 100, monstats))
+        # MonUMin and MonUMax count boss monsters, and a champion pack holds three of them: 10 are 10 / 1.4 packs.
+        self.assertAlmostEqual((100 - 10 / 1.4) * 3.75 + 10 / 1.4 * 5.0, sizes.random_monsters(boss, 100, monstats))
         supers = {"Boss": {"MinGrp": "2", "MaxGrp": "4"}}
         places = ["a", "Boss", "place_champion", "place_reanimateddead", "place_nothing"]
         self.assertEqual(1 + 4 + 3 + 1, sizes.placed_monsters([0, 1, 2, 3, 4], places, monstats, supers))
