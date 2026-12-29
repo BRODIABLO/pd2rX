@@ -34,7 +34,7 @@ It does **not** cover, and grants no rights to:
 - **Cave, crypt, harem, lava, mesa and sewer ambience and the Act 5 town track** (the FLACs
   `pd2rx/customizations/enhanced-sounds-ambience.toml` names under `files/data/hd/global/`) are taken from BKVince (the ambiences are D2Pack's),
   RuffDood's own mod. pd2rX ships them with permission. The MIT license does not cover them.
-- **Skill, hit and menu sounds and Uber Madawc's storm** (the FLACs `pd2rx/customizations/enhanced-sounds-effects.toml`
+- **Skill, hit and menu sounds and the Colossal Ancients' Madawc's storm** (the FLACs `pd2rx/customizations/enhanced-sounds-effects.toml`
   names under `files/data/hd/global/sfx/`) are D2Pack's sounds (the lobby gem is from BKVince's set), taken from BKVince,
   RuffDood's own mod. pd2rX ships them with permission. The MIT license does not cover them.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.

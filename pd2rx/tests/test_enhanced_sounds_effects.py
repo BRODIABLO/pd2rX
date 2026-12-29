@@ -1,4 +1,4 @@
-"""The D2Pack skill, hit and menu sounds and Uber Madawc's Eye of Zeus (BRODIABLO/Diablo#1873)."""
+"""The D2Pack skill, hit and menu sounds and the Colossal Ancients' Madawc's Eye of Zeus (BRODIABLO/Diablo#1873)."""
 import csv
 import tomllib
 import unittest
@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REGISTER = ROOT / "pd2rx/customizations/enhanced-sounds-effects.toml"
 EXCEL = ROOT / "files/data/global/excel"
-NEW = "ubermadawc_lightningstorm_d2p"
+NEW = "colossal_thunderstorm_d2p"
 
 
 def table(name, key):
@@ -65,9 +65,13 @@ class EffectSoundTests(unittest.TestCase):
             with self.subTest(sound=classic):
                 self.assertEqual(self.group(classic), files)
 
-    def test_only_uber_madawcs_storm_plays_eye_of_zeus_on_its_own_row(self):
+    def test_only_the_colossal_madawcs_storm_plays_eye_of_zeus_on_its_own_row(self):
         using = [(name, column) for name, row in self.skills.items() for column, value in row.items() if value == NEW]
-        self.assertEqual(using, [("UberMadawcLightningStorm", "stsound")])
+        self.assertEqual(using, [("Colossal Thunder Storm", "stsound")])
+        monsters = table("monstats.txt", "Id")
+        casters = [name for name, row in monsters.items() if "Colossal Thunder Storm" in row.values()]
+        self.assertEqual(casters, ["colossal2"])
+        self.assertEqual(self.skills["UberMadawcLightningStorm"]["stsound"], "sorceress_cast_lightning")
         row = self.sounds[NEW]
         self.assertEqual((row["FileName"], row["Defer Inst"], row["Redirect"]), ("skill\\amazon\\eyeofzeus.flac", "1", ""))
 

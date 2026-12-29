@@ -1,4 +1,4 @@
-# Skill, hit and menu sounds from D2Pack, through Vincent's own BKVince mod, and Eye of Zeus for Uber Madawc
+# Skill, hit and menu sounds from D2Pack, through Vincent's own BKVince mod, and Eye of Zeus for the Colossal Ancients' Madawc
 # (BRODIABLO/Diablo#1873). The files are new ones at the classic names under hd/global/sfx, so classic audio keeps D2R's;
 # only the lobby gem replaces D2R's file at its own path. Each HD row takes BKVince's volume; D2R's other columns stay.
 # Remake the FLACs with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
@@ -19,7 +19,7 @@ why = "D2Pack leveluphireling sound."
 id = "effect-sound-file-cursor-lobby-gem-hd"
 kind = "file"
 file = "files/data/hd/global/sfx/cursor/cursor_lobby_gem_hd.flac"
-why = "D2Pack cursor_lobby_gem_hd sound."
+why = "BKVince's cursor_lobby_gem_hd sound."
 
 [[change]]
 id = "effect-sound-file-valkyrieappear1"
@@ -895,19 +895,19 @@ why = "The double hit sound plays BKVince's group."
 verify = "Trigger the sound in HD: it plays BKVince's recording."
 
 [[change]]
-id = "effect-sound-row-ubermadawc-lightningstorm-d2p"
+id = "effect-sound-row-colossal-thunderstorm-d2p"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "ubermadawc_lightningstorm_d2p" }
+key = { "Sound" = "colossal_thunderstorm_d2p" }
 cells = { "*Index" = "13427", "Channel" = "sfx/player-skills_hd", "FileName" = "skill\\amazon\\eyeofzeus.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "1", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
-why = "Eye of Zeus for Uber Madawc's lightning storm alone; Defer Inst keeps a recast from starting a second copy while one plays."
+why = "Eye of Zeus for the Colossal Ancients' Madawc's lightning storm alone; Defer Inst keeps a recast from starting a second copy while one plays."
 verify = "Trigger the sound in HD: it plays BKVince's recording."
 
 [[change]]
-id = "effect-sound-skill-ubermadawc-lightning-storm"
+id = "effect-sound-skill-colossal-thunder-storm"
 kind = "row"
 file = "files/data/global/excel/skills.txt"
-key = { "skill" = "UberMadawcLightningStorm" }
-cells = { "stsound" = "ubermadawc_lightningstorm_d2p" }
-why = "Uber Madawc's lightning storm casts with Eye of Zeus."
-verify = "Fight Uber Madawc: the lightning storm casts with Eye of Zeus."
+key = { "skill" = "Colossal Thunder Storm" }
+cells = { "stsound" = "colossal_thunderstorm_d2p" }
+why = "The Colossal Ancients' Madawc casts his lightning storm with Eye of Zeus."
+verify = "Fight the Colossal Ancients: Madawc's lightning storm casts with Eye of Zeus."

@@ -43,4 +43,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | pd2rX Chilling Armor: no bolt copy on the wearer | `skills.Chilling Armor.cltmissilea` `skills.MonChillingArmor.cltmissilea` `skills.Chilling Armor SelfAura.cltmissilea` |
 | Raise Skeletal Mage keeps its missile at levels 1 to 3 without Skeleton Mastery | `skills.Raise Skeletal Mage.sumsk1calc` |
 | Skill sounds from Enhanced Effects (BRODIABLO/Diablo#1870) | `skills.Multiple Shot.dosound` `skills.Shock Wave.dosound` `skills.Shock Wave.stsound` |
-| D2Pack skill, hit and menu sounds (BRODIABLO/Diablo#1873) | `skills.UberMadawcLightningStorm.stsound` |
+| D2Pack skill, hit and menu sounds (BRODIABLO/Diablo#1873) | `skills.Colossal Thunder Storm.stsound` |

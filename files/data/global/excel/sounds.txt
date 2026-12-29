@@ -13426,4 +13426,4 @@ impact_double_hd1_d2p	13423		sfx/combat/impacts_hd	combat\impact\critical_shot.f
 impact_double_hd2_d2p	13424		sfx/combat/impacts_hd	combat\impact\double1.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_hd3_d2p	13425		sfx/combat/impacts_hd	combat\impact\double2.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_hd4_d2p	13426		sfx/combat/impacts_hd	combat\impact\double3.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-ubermadawc_lightningstorm_d2p	13427		sfx/player-skills_hd	skill\amazon\eyeofzeus.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+colossal_thunderstorm_d2p	13427		sfx/player-skills_hd	skill\amazon\eyeofzeus.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
