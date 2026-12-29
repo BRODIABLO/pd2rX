@@ -84,7 +84,7 @@ static std::atomic<uint64_t> nextPump{};
 struct Award { uint32_t player, quality, record; };
 static std::mutex historyLock;
 static std::filesystem::path saveProfile, historyScope;
-static DiscoverySnapshot history{};
+static HistoryRecord history{};
 
 static std::filesystem::path profileDirectory(const Ctx* ctx) {
     const std::filesystem::path mod=ctx->modDirectory;
@@ -119,7 +119,7 @@ static std::optional<CharacterScope> localHistoryScope(const std::string& name) 
 }
 
 static void loadHistory(const life::GameplayEvent& event) noexcept {
-    history={};
+    history.clear();
     historyScope.clear();
     localToken.store(0);
     if(saveProfile.empty()) {
@@ -140,8 +140,7 @@ static void loadHistory(const life::GameplayEvent& event) noexcept {
             return;
         }
         auto path=historyDirectory(saveProfile,*scope);
-        auto rows=readHistory(path);
-        if(!rows) {
+        if(!history.load(path)) {
             plog::Warn("Grail history unavailable: scoped records could not be read");
             return;
         }
@@ -152,10 +151,9 @@ static void loadHistory(const life::GameplayEvent& event) noexcept {
                        scope->name.c_str(),relative.c_str());
         }
         historyScope=std::move(path);
-        history=*rows;
         plog::Info("Grail history ready character=%s instance=%s hardcore=%d unique=%zu set=%zu runeword=%zu",
                    scope->name.c_str(),managed?"managed":scope->instance.starts_with("file-")?"file":"native",
-                   int(scope->hardcore),history[0].count(),history[1].count(),history[2].count());
+                   int(scope->hardcore),history.rows[0].count(),history.rows[1].count(),history.rows[2].count());
     } catch(...) {
         plog::Warn("Grail history unavailable: scope initialization failed");
     }
@@ -213,11 +211,11 @@ static SaveResult persist(Award award,uint64_t epoch,uint64_t token=0) noexcept 
         if(historyScope.empty()) return SaveResult::Failed;
         switch(writeMarker(historyScope,type,identity)) {
             case WriteResult::Saved:
-                history[type].insert(identity);
+                history.rows[type].insert(identity);
                 plog::Info("Grail discovery saved quality=%u row=%d",award.quality,identity);
                 return SaveResult::Saved;
             case WriteResult::Duplicate:
-                history[type].insert(identity);
+                history.rows[type].insert(identity);
                 return SaveResult::Duplicate;
             case WriteResult::Failed:
                 break;
@@ -365,7 +363,7 @@ static void session(const Ctx* ctx,const life::GameplayEvent* e,void*) noexcept 
             loadHistory(*e);
         } else {
             generation.fetch_add(1);
-            history={};
+            history.clear();
             historyScope.clear();
             localToken.store(0);
             pendingFeedback.clear();
@@ -941,5 +939,12 @@ D2RL_PLUGIN_EXPORT uint64_t Pd2rXDiscoveryRevision() noexcept {
 D2RL_PLUGIN_EXPORT void Pd2rXReadDiscoveryHistory(grail::DiscoverySnapshot* output,size_t size) noexcept {
     if(!output || size!=sizeof(*output)) return;
     std::lock_guard lock(grail::historyLock);
-    *output=grail::history;
+    *output=grail::history.rows;  // empty while nothing is loaded: the Compendium reads this one
+}
+
+// As above, but false, with `output` left as it is, while no record is loaded: none read yet, or the read failed.
+D2RL_PLUGIN_EXPORT bool Pd2rXReadLoadedDiscoveryHistory(grail::DiscoverySnapshot* output,size_t size) noexcept {
+    if(!output || size!=sizeof(*output)) return false;
+    std::lock_guard lock(grail::historyLock);
+    return grail::history.copyTo(*output);
 }
