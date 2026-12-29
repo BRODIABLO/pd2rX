@@ -1,8 +1,12 @@
 // core-rules' stat callback (BRODIABLO/Diablo#1828): both sides run through the SDK's function wrap on the game's own functions, so
 // a unit keeps the callback address D2RCore accepts; each stat still goes where PD2's rule sends it; a refused wrap turns off
 // only its own rules. A finished pickup lists the worn items' 0-charge skills again, once each, and selects again the one it took
-// off a hand, unless the player chose another skill, the item came off or the player left.
+// off a hand, unless the player chose another skill, Attack too, the item came off or the player left. Only what that pickup
+// took off is remembered: not an earlier clear, nor another plugin's (BRODIABLO/Diablo#1942).
 #include "../core-rules/item/equip.cpp"
+
+#include <D2RLPlugin/client_commands.h>
+#include <D2RLPlugin/network.h>
 
 #include <utility>
 #include <vector>
@@ -227,6 +231,10 @@ D2RL::CombatService g_combatService {};
 D2RL::SkillService g_skillService {};
 D2RL::LifecycleService g_lifecycleService {};
 D2RL::ThreadService g_threadService {};
+D2RL::NetworkService g_networkService {};
+D2RL::Network::ClientCommandObserverRegistration g_commands {};
+D2RL::Combat::Result g_selectResult = D2RL::Combat::Result::Success;
+int g_errors = 0;
 D2RL::Combat::ActiveSkillListener g_selection {};
 D2RL::Lifecycle::HostPlayerListener g_leaving {};
 D2RL::Skills::ActiveSkill g_hands[2] {};
@@ -241,10 +249,13 @@ std::vector<Selected> g_selected;
 auto QuerySelections(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
 	*service = id == D2RL::CombatService::Id  ? static_cast<const void*>(&g_combatService)
 	           : id == D2RL::SkillService::Id ? static_cast<const void*>(&g_skillService)
+	           : id == D2RL::NetworkService::Id ? static_cast<const void*>(&g_networkService)
 	                                          : &g_lifecycleService;
 	return D2RL::ServiceQueryResult::Success;
 }
-const D2RL::PluginApi SelectionApi {.apiSize = D2RL::PluginApiSize, .queryService = QuerySelections};
+const D2RL::PluginApi SelectionApi {.apiSize = D2RL::PluginApiSize,
+                                    .logError = [](const D2RL::PluginContext*, const char*) noexcept { ++g_errors; },
+                                    .queryService = QuerySelections};
 const D2RL::PluginContext SelectionContext {.contextSize = D2RL::PluginContextSize, .api = &SelectionApi};
 
 using Reason = D2RL::Combat::ActiveSkillReason;
@@ -266,6 +277,19 @@ void Change(D2RL::ItemInteractions::ItemChangeKind kind, D2RL::UnitHandle item) 
 	const D2RL::ItemInteractions::ItemChangeEvent event {
 		.structSize = D2RL::ItemInteractions::ItemChangeEventSize, .kind = kind, .item = item, .player = 5};
 	g_listener.callback(&PickupContext, &event, nullptr);
+}
+// The client's select command for Attack, once the host handled it. On a hand that already holds Attack no notice comes with it.
+void PickAttack(D2RL::Network::ClientCommandFlags flags = D2RL::Network::ClientCommandFlags::Handled, D2RL::PlayerHandle player = 50) {
+	const uint8_t bytes[9] {D2RL::ClientCommands::SetSkillOpcode};
+	const D2RL::Network::ClientCommandEvent event {.structSize = sizeof(D2RL::Network::ClientCommandEvent),
+	                                               .opcode = bytes[0],
+	                                               .size = sizeof(bytes),
+	                                               .bytes = bytes,
+	                                               .flags = flags,
+	                                               .player = player};
+	if (g_commands.callback != nullptr) {
+		g_commands.callback(&SelectionContext, &event, nullptr);
+	}
 }
 // The game's next update
 void Update() {
@@ -294,6 +318,9 @@ void Selections() {
 	g_combatService.setActiveSkill = [](const D2RL::PluginContext*, D2RL::UnitHandle player, D2RL::Combat::SkillHand hand, uint32_t skill,
 	                                    D2RL::UnitHandle item) noexcept {
 		g_selected.push_back({player, item, static_cast<uint32_t>(hand), skill});
+		if (g_selectResult != D2RL::Combat::Result::Success) {
+			return g_selectResult;
+		}
 		Select(static_cast<uint32_t>(hand), {.skillId = skill, .ownerItem = item}, Reason::Plugin);
 		return D2RL::Combat::Result::Success;
 	};
@@ -316,6 +343,18 @@ void Selections() {
 		g_queuedData = data;
 		return D2RL::Threads::Result::Success;
 	};
+	g_networkService.serviceSize = D2RL::NetworkServiceSize;
+	g_networkService.serviceVersion = D2RL::NetworkService::AbiVersion;
+	g_networkService.observeClientCommands = [](const D2RL::PluginContext*, const D2RL::Network::ClientCommandObserverRegistration* observer,
+	                                            D2RL::Network::ClientCommandObserverHandle*) noexcept {
+		g_commands = *observer;
+		return D2RL::Network::Result::Success;
+	};
+	g_unitService.handleFromPlayer = [](const D2RL::PluginContext*, D2RL::PlayerHandle player, D2RL::UnitHandle* unit) noexcept {
+		*unit = player / 10;
+		return D2RL::Units::Result::Success;
+	};
+	plog::Init(&SelectionContext, "check");
 	g_threads = &g_threadService;
 	g_itemSkill = [](Unit*, uint32_t, int32_t, int32_t, int32_t, int32_t) noexcept -> void* { return nullptr; };
 	Check(ListenForSelections(&SelectionContext) && g_selection.callback != nullptr &&
@@ -375,6 +414,65 @@ void Selections() {
 	Check(stays(Learned, true), "a skill the player chose before the next update stays");
 
 	Reset();
+	Select(1, Blink, Reason::Command);
+	Select(1, Attack, Reason::ItemRemoved);
+	Update();
+	Change(Kind::PickedUp, 90);
+	Update();
+	Check(g_selected.empty(), "a hand the game emptied before the pickup, the item still worn, keeps Attack");
+
+	for (const bool clearFirst : {true, false}) {
+		Reset();
+		Select(1, Blink, Reason::Command);
+		if (clearFirst) {
+			Select(1, Attack, Reason::ItemRemoved);
+		}
+		Change(Kind::PickedUp, 90);
+		if (!clearFirst) {
+			Select(1, Attack, Reason::ItemRemoved);
+		}
+		PickAttack();
+		Update();
+		Check(g_selected.empty(), "Attack picked between the pickup and the next update stays, though the hand does not change");
+	}
+	const auto returns = [](auto between) {
+		Reset();
+		Select(1, Blink, Reason::Command);
+		Change(Kind::PickedUp, 90);
+		Select(1, Attack, Reason::ItemRemoved);
+		between();
+		Update();
+		return g_selected.size() == 1 && g_hands[1].skillId == 429;
+	};
+	Check(returns([] { PickAttack(D2RL::Network::ClientCommandFlags::Ignored); }), "a select command the host ignored is no choice");
+	Check(returns([] { PickAttack(D2RL::Network::ClientCommandFlags::Handled, 60); }), "nor is another player's");
+
+	for (const Reason reason : {Reason::Plugin, Reason::Other}) {
+		Reset();
+		Select(1, Blink, Reason::Command);
+		Select(1, Attack, reason);
+		Change(Kind::PickedUp, 90);
+		Update();
+		const bool before = g_selected.empty();
+		Reset();
+		Select(1, Blink, Reason::Command);
+		Change(Kind::PickedUp, 90);
+		Select(1, Attack, reason);
+		Update();
+		Check(before && g_selected.empty(), reason == Reason::Plugin ? "a hand another plugin emptied stays empty" : "so does one emptied for an unnamed reason");
+	}
+
+	for (const D2RL::Combat::Result result : {D2RL::Combat::Result::NotFound, D2RL::Combat::Result::Refused}) {
+		g_errors = 0;
+		g_selectResult = result;
+		(void)returns([] {});
+		g_selectResult = D2RL::Combat::Result::Success;
+		const bool expected = result == D2RL::Combat::Result::NotFound;
+		Check(g_selected.size() == 1 && g_errors == (expected ? 0 : 1),
+		      expected ? "a skill that is gone (NotFound) logs no error" : "any other refusal logs one");
+	}
+
+	Reset();
 	g_hands[1] = Blink;
 	Select(1, Attack, Reason::ItemRemoved);
 	Change(Kind::Unequipped, 77);
@@ -404,8 +502,14 @@ void Selections() {
 	Select(1, Attack, Reason::ItemRemoved, D2RL::Combat::SkillEventClient);
 	Check(HeldBy(5) == nullptr, "the client's notices are not used");
 
+	constexpr auto onlySelect = D2RL::ClientCommands::MakeOpcodeMask(D2RL::ClientCommands::SetSkillOpcode);
+	Check(std::memcmp(&g_commands.opcodes, &onlySelect, sizeof(onlySelect)) == 0, "only the select command is watched");
+	g_networkService.serviceSize = D2RL::NetworkServiceObserveClientCommandsFieldEnd - 1;
+	Check(!ListenForSelections(&SelectionContext), "a loader without the command observer is reported");
+	g_networkService.serviceSize = D2RL::NetworkServiceSize;
 	g_combatService.serviceSize = D2RL::CombatServiceRegisterActiveSkillListenerFieldEnd;
 	Check(!ListenForSelections(&SelectionContext), "a loader without setActiveSkill is reported");
+	plog::Init(nullptr, nullptr);
 	g_itemSkill = nullptr;
 	g_threads = nullptr;
 }
