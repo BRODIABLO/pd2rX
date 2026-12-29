@@ -523,10 +523,13 @@ auto __cdecl OnInput(const D2RL::PluginContext* context, input::InputEvent* even
 	}
 	const items::ItemContainer from = slot.place.container;
 	const bool back = from == items::ItemContainer::CustomPage && slot.place.customPageHandle == g_page;
-	const bool send = (items::ContainerBit(from) & ClickSources) != 0 && g_life.load() >= 0 && g_clientPlace != nullptr;  // a living mercenary
+	const bool send = (items::ContainerBit(from) & ClickSources) != 0 && g_clientPlace != nullptr;
 	const uint64_t click = info.runtimeId | (back ? BackOut : 0);
 	if (!back && !send) {
 		return input::InputEventResult::Native;
+	}
+	if (send && g_life.load() < 0) {  // no living mercenary: do nothing, where the game would drop the potion
+		return input::InputEventResult::Consume;
 	}
 	bool taken = false;
 	if (session.role != units::SessionRole::MultiplayerClient) {
