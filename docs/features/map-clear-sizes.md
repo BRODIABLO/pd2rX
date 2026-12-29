@@ -108,6 +108,7 @@ same boss count:
 - The first layer reads all three maps 10% to 16% high, one common error. The floor count reads m01 16% high and m24 10%
   low, which no common factor mends.
 - m24 therefore picked the rule and is no independent test of it. m01 barely tells the three apart.
+- m10, cleared afterwards, chose nothing: the first layer reads it 7% low ([Expected error](#expected-error)).
 
 ## Path model
 
@@ -118,11 +119,12 @@ a distance a player walks. Links between separate areas (portals) are not counte
 
 ## Expected error
 
-Three maps were measured, each as a plain white clear brought to density 0:
+Four maps were measured, each as a plain white clear brought to density 0:
 
 | Map | Layout | `Logicals` | Model | Measured | Difference |
 | --- | --- | --- | --- | --- | --- |
 | m01 Fall of Caldeum | 0 of 3 | 1 | 900 | 819 (781 to 882, four clears) | +10% |
+| m10 Ashen Plains | 2 of 3 | 1 | 1095 | 1180 (one clear) | -7% |
 | m11 Desert Map | the only one | 0 | 1217 | 1048 (one clear) | +16% |
 | m24 Lost Temple | 0 of 3 | 1 | 1028 | 933 (one clear) | +10% |
 
@@ -130,20 +132,22 @@ Three maps were measured, each as a plain white clear brought to density 0:
   two); run `20261226-1538-map-clears`.
 - m11 and m24: run `20261228-1798-map-clears`. The clear's rooms fit m11's DS1 on 142 of 143 and m24's
   `spider_dungeon1.ds1` on 115 of 115 (the other two layouts: 68 and 8).
+- m10: run `20261229-1798-m10-clear`, Hell. The clear's rooms fit `ashenplains3.ds1` on 142 of 143 (the other two
+  layouts: 51 and 43). 1179 monsters of the level's eight types and its boss.
 
 **Chance.** The model's own random parts (the pack rolls, the type and size of each pack) give one clear a standard
-deviation of about 5% to 6% of the count. m01's two white clears differed by 13%. The three differences above lie within
-4% of their mean, +12%, so they are one common error as far as three clears can tell. Its cause is not found. It is not
-corrected: a factor shared by all maps cancels in the value line.
+deviation of about 5% to 6% of the count. m01's two white clears differed by 13%. m01, m11 and m24 lie within 4% of
+their mean, +12%. m10 lies 19 points under it, more than chance explains: the error is **not one common factor**, so it
+does not cancel in the value line. Its cause is not found. Nothing is corrected.
 
 **Against other maps** (judgement, not measurement):
 
 | Maps | Expected error | Why |
 | --- | --- | --- |
-| m01 m11 m24 | 10% | measured; chance of a single clear |
+| m01 m10 m11 m24 | 10% | measured; chance of a single clear |
 | `Logicals` 0: m02 m03 m05 m07 m08 m12 m15 m23 m25 m28 m29 m40 | 15% | m11's kind: the whole-room roll |
 | m06 m09 m16 m19 m20 m21 m22 m26 | 15% | the two model changes move them under 9% from the record before |
-| m04 m10 m13 m14 m17 m18 m27 | 30% | the two model changes move them 12% to 28% from the record before; no clear has tested the cuts on them |
+| m04 m13 m14 m17 m18 m27 | 30% | the two model changes move them 12% to 28% from the record before; the one clear that tested the cuts on such a map (m10) did not confirm them |
 | m34 m35 m36 m38 | 45% | the changes move them 23% to 44%, and they have two levels |
 | m30 m31 m32 m33 m39 | 30% | several levels: portals, boss rooms, plugin spawns |
 | m37 | 40% | its bosses come from the plugin's random sets |
@@ -151,16 +155,19 @@ corrected: a factor shared by all maps cancels in the value line.
 **Paths.** The clears did not measure a walking route. The bot logged its positions and summed straight lines between
 them, jumps included (teleports and `goto`), while it chased monsters and backtracked: 1809 tiles on m11 and 1564 on m24,
 of which 910 and 841 were jumps over 8 tiles. The model says 1052 and 876. The two ratios between the maps agree
-within 4%, which is one pair and no error estimate. The path error of every map is unknown.
+within 4%, which is one pair and no error estimate.
+
+One route was walked, on m10's `ashenplains3.ds1` after its clear: a tour of the 143 walkable rooms, nearest unreached
+room next, on foot only. It is **1326 tiles** against the model's 978 for that layout, **1.36 times** as long. A tour of
+the emptied map is not a clear: nothing blocks the way and nothing draws the character back. It is one walk on one
+layout, so the path error of every map stays unknown.
 
 **`ClearTable`: do not fill it yet.**
 
-- Counts: the wall-layer rule rests on the same clears that chose it. Missing: one plain full clear of **m10** (Ashen
-  Plains, one level, `Logicals` 1), which chose nothing and where the rules part. The model says 1050 / 1123 / 1095 by
-  layout; with the common +12%, about 940 to 1000 kills confirms it. The floor count said 1335 to 1672, about 1150 or more
-  after the same error. Note which layout the clear ran on.
-- Paths: unmeasured. A walking measurement needs a clear on foot, or a decision that the model's spanning tree is only an
-  index and is used as such.
+- Counts: the m10 clear did **not confirm** the wall-layer rule. Written before the run: about 940 to 1000 kills
+  confirms it, about 1150 or more the old floor count. It measured 1180. The floor count's 1335 to 1672 for m10 is 13% to
+  42% above that, so neither rule explains all four maps. The difference is to be explained before the counts are used.
+- Paths: one walk (above). The model's spanning tree stays an index that compares maps, not a walking distance.
 
 Later clears:
 
