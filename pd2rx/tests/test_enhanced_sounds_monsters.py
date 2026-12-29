@@ -78,6 +78,10 @@ class MonsterSoundTests(unittest.TestCase):
             with self.subTest(sound=name):
                 self.assertEqual(rows[name]["Redirect"], f"{name}_sov")
 
+    def test_a_goatman_has_its_idle_sound(self):
+        profile = {r["Id"]: r for r in table("monsounds")}["goatman"]
+        self.assertEqual((profile["Neutral"], profile["NeuTime"]), ("goatman_neutral_1", "600"))
+
     def test_each_skeleton_mage_casts_with_its_element(self):
         profiles = {r["Id"]: r for r in table("monsounds")}
         for element, word in ELEMENTS.items():

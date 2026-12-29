@@ -1,11 +1,12 @@
 """Scope check of BRODIABLO/Diablo#1871 against a git ref: outside new rows, the sound tables differ only in a sound's
-Redirect and a skeleton mage's two sound columns. Usage: python pd2rx/tests/check_monster_sound_scope.py origin/main"""
+Redirect, a skeleton mage's two sound columns and the goatman's idle sound. Usage: python pd2rx/tests/check_monster_sound_scope.py origin/main"""
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = {"sounds": {"Redirect"}, "monsounds": set(), "monstats": {"MonSound", "UMonSound"}}
+ALLOWED_ROWS = {("monsounds", "goatman"): {"Neutral", "NeuTime"}}
 
 
 def rows(raw: bytes) -> list[list[str]]:
@@ -29,10 +30,10 @@ def main(ref: str) -> int:
             if a == b:
                 continue
             diff = {header[i] for i in range(len(header)) if a[i] != b[i]}
-            if len(a) != len(b) or a[0] != b[0] or diff - columns:
+            if len(a) != len(b) or a[0] != b[0] or diff - columns - ALLOWED_ROWS.get((name, a[0]), set()):
                 failures.append(f"{name} line {line} ({a[0]}): changed {sorted(diff)}")
             cells, edited = cells + len(diff), edited + 1
-        print(f"{name}: {len(old) - 1} old rows, {edited} with {cells} changed cells in {sorted(columns)}, "
+        print(f"{name}: {len(old) - 1} old rows, {edited} with {cells} changed cells in {sorted(columns)} and {sorted(k for n, k in ALLOWED_ROWS if n == name)}, "
               f"{len(new) - len(old)} appended")
     print("\n".join(failures) or "OK")
     return 1 if failures else 0

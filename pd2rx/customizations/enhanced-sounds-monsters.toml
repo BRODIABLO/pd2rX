@@ -11749,6 +11749,14 @@ cells = { "Redirect" = "zombie_unique_neutral_hd1_sov" }
 why = "Plays the varied group zombie_unique_neutral_hd1_sov instead of zombie_unique_neutral_hd1."
 
 [[change]]
+id = "monster-sound-goatman-neutral"
+kind = "row"
+file = "files/data/global/excel/monsounds.txt"
+key = { Id = "goatman" }
+cells = { "Neutral" = "goatman_neutral_1", "NeuTime" = "600" }
+why = "Goatmen have their idle sound, as in D2R and BKVince: Vincent put 'goatman neutral' on his pick list for BRODIABLO/Diablo#1871, which outranks PD2R's inherited rule."
+
+[[change]]
 id = "monster-sound-profile-sk-mage-fire"
 kind = "row"
 file = "files/data/global/excel/monsounds.txt"
