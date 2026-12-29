@@ -1,3 +1,3 @@
 #### Bug Fixes
 
-- Losing the item that grants Whirlwind during a held spin can no longer make the game unstable.
+- Held Whirlwind stops steering cleanly when the item that grants it is removed mid-spin.
