@@ -35,7 +35,7 @@ It does **not** cover, and grants no rights to:
   `pd2rx/customizations/enhanced-sounds-ambience.toml` names under `files/data/hd/global/`) are taken from BKVince (the ambiences are D2Pack's),
   RuffDood's own mod. pd2rX ships them with permission. The MIT license does not cover them.
 - **Skill, hit and menu sounds and the Colossal Ancients' Madawc's storm** (the FLACs `pd2rx/customizations/enhanced-sounds-effects.toml`
-  names under `files/data/hd/global/sfx/`) are D2Pack's sounds (the lobby gem is from BKVince's set), taken from BKVince,
+  names under `files/data/hd/global/sfx/`) are D2Pack's sounds, taken from BKVince,
   RuffDood's own mod. pd2rX ships them with permission. The MIT license does not cover them.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
 - **Monocypher** 4.0.2 by Loup Vaillant and contributors, used under its [CC0 option](https://monocypher.org/), is statically linked

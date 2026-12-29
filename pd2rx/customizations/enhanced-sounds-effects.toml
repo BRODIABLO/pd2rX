@@ -1,6 +1,6 @@
 # Skill, hit and menu sounds from D2Pack, through Vincent's own BKVince mod, and Eye of Zeus for the Colossal Ancients' Madawc
-# (BRODIABLO/Diablo#1873). The files are new ones at the classic names under hd/global/sfx, so classic audio keeps D2R's;
-# only the lobby gem replaces D2R's file at its own path. Each HD row takes BKVince's volume; D2R's other columns stay.
+# (BRODIABLO/Diablo#1873). The files are new ones at the classic names under hd/global/sfx, so classic audio keeps D2R's.
+# Each HD row takes BKVince's volume; D2R's other columns stay.
 # Remake the FLACs with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
 
 [[change]]
@@ -14,12 +14,6 @@ id = "effect-sound-file-leveluphireling"
 kind = "file"
 file = "files/data/hd/global/sfx/cursor/leveluphireling.flac"
 why = "D2Pack leveluphireling sound."
-
-[[change]]
-id = "effect-sound-file-cursor-lobby-gem-hd"
-kind = "file"
-file = "files/data/hd/global/sfx/cursor/cursor_lobby_gem_hd.flac"
-why = "BKVince's cursor_lobby_gem_hd sound."
 
 [[change]]
 id = "effect-sound-file-valkyrieappear1"

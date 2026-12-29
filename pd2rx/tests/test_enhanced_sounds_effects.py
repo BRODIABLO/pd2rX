@@ -23,7 +23,7 @@ class EffectSoundTests(unittest.TestCase):
 
     def test_every_registered_sound_is_a_16_bit_flac(self):
         files = [e["file"] for e in tomllib.loads(REGISTER.read_text("utf-8"))["change"] if e["kind"] == "file"]
-        self.assertEqual(len(files), 57)
+        self.assertEqual(len(files), 56)
         for name in files:
             data = (ROOT / name).read_bytes()
             with self.subTest(file=name):
@@ -64,6 +64,9 @@ class EffectSoundTests(unittest.TestCase):
         for classic, files in expected.items():
             with self.subTest(sound=classic):
                 self.assertEqual(self.group(classic), files)
+
+    def test_the_lobby_gem_keeps_d2rs_own_sound(self):
+        self.assertFalse((ROOT / "files/data/hd/global/sfx/cursor/cursor_lobby_gem_hd.flac").exists())
 
     def test_only_the_colossal_madawcs_storm_plays_eye_of_zeus_on_its_own_row(self):
         using = [(name, column) for name, row in self.skills.items() for column, value in row.items() if value == NEW]
