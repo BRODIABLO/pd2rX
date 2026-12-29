@@ -26,6 +26,7 @@ BEGIN, END = "<!-- table: tools/map_clear_sizes.py -->", "<!-- end of table -->"
 UNIQUE_PACK = 1 + 4.5   # a unique and 3 to 6 minions
 CHAMPION_PACK = 3.0     # 2 to 4 champions
 CHAMPION_SHARE = 0.2    # assumed share of the boss packs that are champions
+ONE_LEADER = ("fallen1", "scarab1")   # BaseId of the classes whose MinGrp and MaxGrp the game ignores
 CHAMPIONS = 3           # MonUMin and MonUMax count boss monsters: a unique pack holds one, a champion pack each champion
 
 # D2MOO DRLGLOGIC_SetTileGridFlags: what the fill does on a wall cell, by the class of the cell's orientation and the
@@ -215,29 +216,28 @@ def expected_packs(width: int, height: int, rooms: dict, density: int, boxes: di
     for (column, row), (_cells, tiles) in rooms.items():
         if boxes is None:
             w, h = min(ROOM, width - column * ROOM) * 5, min(ROOM, height - row * ROOM) * 5
-            found = [((w // 3) * h // 3, len(tiles) / (w * h))]
+            found = [((w // 3) * (h // 3), len(tiles) / (w * h))]
         else:
             found = []
             for left, top, right, bottom in boxes.get((column, row), []):
                 points = (right - left - 1) * (bottom - top - 1)   # the game draws no point on the rectangle's edge
                 walkable = sum(sum(free[y * width * 5 + left + 1:y * width * 5 + right]) for y in range(top + 1, bottom))
-                found.append(((right - left) // 3 * (bottom - top) // 3, walkable / points))
+                found.append(((right - left) // 3 * ((bottom - top) // 3), walkable / points))
         for trials, share in found:
             packs += trials * (density + 1) / 100000 * (1 - (1 - min(1.0, share)) ** 20)
     return packs
 
 
 def pack_size(row: dict, monstats: dict) -> float:
-    """Expected monsters of one normal pack of a nmon row."""
+    """Expected monsters of one normal pack of a nmon row: a group of MinGrp to MaxGrp, each of whose members then rolls
+    its own party of minions. The populator makes a single leader of the ONE_LEADER classes."""
     mon = monstats[row]
-    def number(column):
-        return int(mon[column] or 0)
 
-
-    size = (number("MinGrp") + number("MaxGrp")) / 2
-    if mon["minion1"] or mon["minion2"]:
-        size += (number("PartyMin") + number("PartyMax")) / 2
-    return size * (number("sparsePopulate") / 100 if number("sparsePopulate") else 1)
+    def middle(low, high):
+        return (int(mon[low] or 0) + int(mon[high] or 0)) / 2
+    group = 1 if mon["BaseId"] in ONE_LEADER else middle("MinGrp", "MaxGrp")
+    party = middle("PartyMin", "PartyMax") if mon["minion1"] else 0
+    return group * (1 + party) * (int(mon["sparsePopulate"] or 0) or 100) / 100
 
 
 def random_monsters(level: dict, packs: float, monstats: dict) -> float:
