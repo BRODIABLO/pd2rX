@@ -66,7 +66,7 @@ class EffectSoundTests(unittest.TestCase):
                 self.assertEqual(self.group(classic), files)
 
     def test_the_lobby_gem_keeps_d2rs_own_sound(self):
-        self.assertFalse((ROOT / "files/data/hd/global/sfx/cursor/cursor_lobby_gem_hd.flac").exists())
+        self.assertFalse((ROOT / "files/data/hd/global/sfx/cursor" / "cursor_lobby_gem_hd.flac").exists())
 
     def test_only_the_colossal_madawcs_storm_plays_eye_of_zeus_on_its_own_row(self):
         using = [(name, column) for name, row in self.skills.items() for column, value in row.items() if value == NEW]
