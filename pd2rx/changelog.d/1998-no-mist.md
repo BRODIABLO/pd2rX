@@ -1,0 +1,1 @@
+- Character Create's drifting mist is gone, and opening Options after it no longer crashes.
