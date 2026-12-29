@@ -26,11 +26,19 @@ BEGIN, END = "<!-- table: tools/map_clear_sizes.py -->", "<!-- end of table -->"
 UNIQUE_PACK = 1 + 4.5   # a unique and 3 to 6 minions
 CHAMPION_PACK = 3.0     # 2 to 4 champions
 CHAMPION_SHARE = 0.2    # assumed share of the boss packs that are champions
+CHAMPIONS = 3           # MonUMin and MonUMax count boss monsters: a unique pack holds one, a champion pack each champion
+
+# D2MOO DRLGLOGIC_SetTileGridFlags: what the fill does on a wall cell, by the class of the cell's orientation and the
+# side it came from (none, west, north, east, south): 1 take the cell, 2/4/8/16 go on east/south/west/north, 32 step
+# to the south-east cell. UNKEPT is what the game reads for orientations of class -1, before the table's start.
+WALL_FILL = (23, 0, 5, 21, 17, 15, 3, 0, 9, 7, 39, 0, 0, 5, 3, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31)
+UNKEPT = (-1, 0, 0, -1, 0)
+FILL_CLASS = (-1, 0, 1, 2, 2, 0, 1, 3, 0, 1, 0, 1, 4, -1, 4, 0, 0, 0, 0, 0)
+STEPS = ((2, 1, 0, 0, 2), (4, 0, 1, 1, 3), (8, -1, 0, 2, 0), (16, 0, -1, 3, 1))   # flag, dx, dy, side, not from
 
 
-def layout(data: bytes, blocks: dict) -> tuple:
-    """(width, height, drawn floor cells, walkable sub-tiles) of a .ds1: both grids in row order, the second 5 x 5 per
-    cell. The walk rule is native_map_rooms.ds1_rooms'; areas smaller than a room are left out."""
+def ds1_layers(data: bytes) -> tuple:
+    """(width, height, [(wall cells, orientation cells)], [floor cells]) of a .ds1, every grid in row order."""
     o = 0
 
     def i32():
@@ -51,17 +59,90 @@ def layout(data: bytes, blocks: dict) -> tuple:
     walls = i32() if version >= 4 else 1
     floors = i32() if version >= 16 else 1
     n = width * height
+    grids = [struct.unpack_from(f"<{n}I", data, o + i * n * 4) for i in range(2 * walls + floors)]
+    return width, height, [(grids[2 * j], grids[2 * j + 1]) for j in range(walls)], grids[2 * walls:]
 
-    def layer(i):
-        return struct.unpack_from(f"<{n}I", data, o + i * n * 4)
 
+def fill(region: dict, seed: tuple, number: int, size: tuple, walls: set, orientations: dict) -> None:
+    """Marks `number` on the cells of one spawn region, as D2MOO's DRLGLOGIC_SetTileGridFlags walks them."""
+    todo = [(*seed, -1)]
+    while todo:
+        x, y, side = todo.pop()
+        while 0 <= x < size[0] and 0 <= y < size[1] and (x, y) not in region:
+            if (x, y) not in walls:
+                region[(x, y)] = number
+                todo += [(x + dx, y + dy, to) for _flag, dx, dy, to, _from in reversed(STEPS)]
+                break
+            kind = FILL_CLASS[orientations[(x, y)]] if orientations[(x, y)] < len(FILL_CLASS) else 0
+            flags = WALL_FILL[side + 1 + 5 * kind] if kind >= 0 else UNKEPT[side + 1]
+            if flags & 1:
+                region[(x, y)] = number
+            todo += [(x + dx, y + dy, to) for flag, dx, dy, to, back in reversed(STEPS) if flags & flag and side != back]
+            if not flags & 32:
+                break
+            x, y, side = x + 1, y + 1, -1
+
+
+def roll_boxes(data: bytes) -> dict:
+    """{(column, row): [(left, top, right, bottom) in sub-tiles]} of a `Logicals` 1 .ds1: the rectangles the game rolls
+    packs in. Walls cut each room into regions, a region whose first cell has a blank floor is left out, and every region
+    is covered by rectangles (D2MOO DrlgDrlgLogic.cpp). The walls that cut are those of the first wall layer: see the
+    record for why."""
+    width, height, walls, floors = ds1_layers(data)
+    cut, orientation, floor = *walls[0], floors[0]
+    out = {}
+    for row in range((height - 2) // ROOM + 1):
+        for column in range((width - 2) // ROOM + 1):
+            left, top = column * ROOM, row * ROOM
+            inside = min(ROOM, width - 1 - left), min(ROOM, height - 1 - top)
+            size = inside[0] + 1, inside[1] + 1   # the game's grid also holds the next room's first column and row
+            cells = [(x, y) for y in range(size[1]) for x in range(size[0])]
+            at = {(x, y): (top + y) * width + left + x for x, y in cells}
+            blocked = {c for c in cells if cut[at[c]] and not cut[at[c]] & HIDDEN
+                       and orientation[at[c]] & 0xFF not in (10, 11, 15)}   # special tiles and roofs
+            orientations = {c: orientation[at[c]] & 0xFF for c in cells}
+            region, blank, number = {}, set(), 0
+            for c in cells:
+                if c not in region:
+                    number += 1
+                    value = floor[at[c]]
+                    if value & HIDDEN or ((value >> 20) & 0x3F, (value >> 18) & 3) == (30, 0):
+                        blank.add(number)
+                    fill(region, c, number, size, blocked, orientations)
+            done, boxes = set(), []
+            for x, y in cells:
+                if (x, y) in done:
+                    continue
+                mine = region.get((x, y), 0)
+
+                def free(cell):
+                    return region.get(cell, 0) == mine and cell not in done
+
+                right, bottom = x, y
+                while right < size[0] and free((right, y)):
+                    right += 1
+                while bottom < size[1] and all(free((i, bottom)) for i in range(x, right)):
+                    bottom += 1
+                done.update((i, j) for i in range(x, right) for j in range(y, bottom))
+                if mine and mine not in blank and x < inside[0] and y < inside[1]:
+                    boxes.append(((left + x) * 5, (top + y) * 5, (left + min(right, inside[0])) * 5,
+                                  (top + min(bottom, inside[1])) * 5))
+            out[(column, row)] = boxes
+    return out
+
+
+def layout(data: bytes, blocks: dict) -> tuple:
+    """(width, height, drawn floor cells, walkable sub-tiles) of a .ds1: both grids in row order, the second 5 x 5 per
+    cell. The walk rule is native_map_rooms.ds1_rooms'; areas smaller than a room are left out."""
+    width, height, walls, floors = ds1_layers(data)
+    n = width * height
     floor, blocked = [False] * n, [0] * n
-    for j in range(walls):
-        for i, (c, oc) in enumerate(zip(layer(2 * j), layer(2 * j + 1))):
+    for cells, orientations in walls:
+        for i, (c, oc) in enumerate(zip(cells, orientations)):
             if c and not c & HIDDEN:
                 blocked[i] |= blocks.get((oc & 0xFF, (c >> 20) & 0x3F, (c >> 8) & 0x3F), 0)
-    for j in range(floors):
-        for i, c in enumerate(layer(2 * walls + j)):
+    for cells in floors:
+        for i, c in enumerate(cells):
             if c and not c & HIDDEN and not hidden_floor(c):
                 key = (0, (c >> 20) & 0x3F, (c >> 8) & 0x3F)
                 floor[i] = floor[i] or key in blocks
@@ -125,17 +206,24 @@ def room_walk(width: int, floor: list, free: bytearray) -> dict:
     return {key: (cells[key], tiles) for key, tiles in rooms.items()}
 
 
-def expected_packs(width: int, height: int, rooms: dict, logicals: bool, density: int) -> float:
+def expected_packs(width: int, height: int, rooms: dict, density: int, boxes: dict = None,
+                   free: bytearray = None) -> float:
     """Expected monster packs of a full clear, as D2GAME_PopulateRoom rolls them: one roll per 3 x 3 sub-tiles of each
-    room's spawn boxes (the whole room, or with lvlprest Logicals its floor tiles), each spawning with MonDen + 1 in
-    100000, at a free point found in 20 random tries."""
+    room's spawn rectangles (the whole room, or with lvlprest Logicals its roll_boxes), each spawning with MonDen + 1 in
+    100000, at a free point found in 20 random tries. `free` is the walk grid, needed with `boxes`."""
     packs = 0.0
-    for (column, row), (cells, tiles) in rooms.items():
-        w, h = min(ROOM, width - column * ROOM) * 5, min(ROOM, height - row * ROOM) * 5
-        area = cells * 25 if logicals else w * h
-        trials = area / 9 if logicals else (w // 3) * h // 3
-        placed = 1 - (1 - min(1.0, len(tiles) / area)) ** 20
-        packs += trials * (density + 1) / 100000 * placed
+    for (column, row), (_cells, tiles) in rooms.items():
+        if boxes is None:
+            w, h = min(ROOM, width - column * ROOM) * 5, min(ROOM, height - row * ROOM) * 5
+            found = [((w // 3) * h // 3, len(tiles) / (w * h))]
+        else:
+            found = []
+            for left, top, right, bottom in boxes.get((column, row), []):
+                points = (right - left - 1) * (bottom - top - 1)   # the game draws no point on the rectangle's edge
+                walkable = sum(sum(free[y * width * 5 + left + 1:y * width * 5 + right]) for y in range(top + 1, bottom))
+                found.append(((right - left) // 3 * (bottom - top) // 3, walkable / points))
+        for trials, share in found:
+            packs += trials * (density + 1) / 100000 * (1 - (1 - min(1.0, share)) ** 20)
     return packs
 
 
@@ -154,7 +242,7 @@ def pack_size(row: dict, monstats: dict) -> float:
 
 def random_monsters(level: dict, packs: float, monstats: dict) -> float:
     """Expected monsters of a level's random packs: the Rarity-weighted mean pack of its nmon pool (the game picks NumMon
-    of them uniformly), with MonUMin to MonUMax of the packs turned into unique or champion packs."""
+    of them uniformly). MonUMin to MonUMax boss monsters turn that many packs less into unique or champion packs."""
     pool = [level[f"nmon{i}"] for i in range(1, 26) if level.get(f"nmon{i}")]
     pool = [m for m in pool if monstats[m]["isSpawn"] == "1"]
     weights = [int(monstats[m]["Rarity"] or 0) for m in pool]
@@ -162,7 +250,8 @@ def random_monsters(level: dict, packs: float, monstats: dict) -> float:
         return 0.0
     normal = sum(w * pack_size(m, monstats) for m, w in zip(pool, weights)) / sum(weights)
     low, high = int(level["MonUMin(H)"] or 0), int(level["MonUMax(H)"] or 0)
-    boss = min(packs, high, low + 0.06 * max(0.0, packs - low))
+    bosses = min(high, low + 0.06 * max(0.0, packs - low))
+    boss = min(packs, bosses / (CHAMPION_SHARE * CHAMPIONS + 1 - CHAMPION_SHARE))
     boss_size = CHAMPION_SHARE * CHAMPION_PACK + (1 - CHAMPION_SHARE) * UNIQUE_PACK
     return (packs - boss) * normal + boss * boss_size
 
@@ -267,7 +356,8 @@ def table(stock) -> list:
             path = tiles / prest[f"File{k}"].lower()
             width, height, floor, free = layout(path.read_bytes(), blocks)
             rooms = room_walk(width, floor, free)
-            packs = expected_packs(width, height, rooms, prest["Logicals"] == "1", int(level["MonDen(H)"] or 0))
+            boxes = roll_boxes(path.read_bytes()) if prest["Logicals"] == "1" else None
+            packs = expected_packs(width, height, rooms, int(level["MonDen(H)"] or 0), boxes, free)
             ids = [i for kind, i in ds1_objects(path)[1] if kind == 1]
             monsters = random_monsters(level, packs, monstats) if level["MonDen(H)"] else 0.0
             monsters += placed_monsters(ids, places[int(level["Act"]) + 1], monstats, supers)
