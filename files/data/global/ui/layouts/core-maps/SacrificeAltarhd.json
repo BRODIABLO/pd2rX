@@ -15,7 +15,7 @@
         {
             "type": "ImageWidget", "name": "background",
             "fields": {
-                "filename": "PANEL\\pd2r\\altar_bg"
+                "filename": "PANEL\\pd2rx\\cathedral\\altar_bg"
             }
         },
         {
