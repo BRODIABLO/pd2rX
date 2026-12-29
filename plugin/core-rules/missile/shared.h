@@ -50,6 +50,8 @@ extern std::atomic<uint32_t> g_holyBoltHeals;
 
 auto CltMissileRecord(Unit* missile) noexcept -> const uint8_t*;
 auto MissileInt(const sigscan::Entry& getter, Unit* missile) noexcept -> int32_t;
+// D2R's srvhit 4 (HitSubMissile1-4), or 1 for a missile whose owner left the game (sub_missiles.cpp)
+auto HitSubMissiles(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t;
 
 }  // namespace missiles
 
