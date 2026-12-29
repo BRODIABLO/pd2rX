@@ -10,7 +10,7 @@ id = "ambience-row-cave-hd"
 kind = "row"
 file = "files/data/global/excel/sounds.txt"
 key = { Sound = "cave_hd" }
-cells = { "Volume Min" = "14", "Volume Max" = "14", "FileName" = "ambient\\scene\\cave.flac" }
+cells = { "Volume Min" = "12", "Volume Max" = "12", "FileName" = "ambient\\scene\\cave.flac" }
 why = "Plays cave_hd's BKVince file, at the volume that matches D2R's loudness."
 
 [[change]]

@@ -4914,7 +4914,7 @@ music_town_2_hd	4911		music_hd	act2\town2_hd.flac	0	1	0	0	0	127	127	100	100	0	0	
 music_valley_hd	4912		music_hd	act2\valley_hd.flac	0	1	0	0	0	127	127	100	100	0	0	1	125	125	1	0	0	0	0	100	0	255	1	1	0	0	1	-1	-1	-1	0	0	
 catacombs_hd	4913		sfx/ambient/scene-2d_hd	ambient\scene\catacombs_hd.flac	0	0	1	0	0	63	63	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
 cathedral_hd	4914		sfx/ambient/scene-2d_hd	ambient\scene\cathedral_hd.flac	0	0	1	0	0	24	24	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
-cave_hd	4915		sfx/ambient/scene-2d_hd	ambient\scene\cave.flac	0	0	1	0	0	14	14	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
+cave_hd	4915		sfx/ambient/scene-2d_hd	ambient\scene\cave.flac	0	0	1	0	0	12	12	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
 monastery_hd	4916		sfx/ambient/scene-2d_hd	ambient\scene\creepywind_hd.flac	0	0	1	0	0	160	160	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
 crypt_hd	4917		sfx/ambient/scene-2d_hd	ambient\scene\crypt.flac	0	0	1	0	0	24	24	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
 desertday_hd	4918		sfx/ambient/scene-2d_hd	ambient\scene\desertday_hd.flac	0	0	1	0	0	127	127	100	100	0	0	1	12	12	0	0	0	0	1	100	0	100	1	1	0	0	0	-1	-1	-1	0	0	
