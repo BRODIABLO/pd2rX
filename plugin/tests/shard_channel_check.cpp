@@ -1,7 +1,8 @@
 // Runs right-click corruption's real channel callbacks: who may ask, delayed and repeated requests, a changed game, and a
 // tooltip's questions around a click (BRODIABLO/Diablo#1880).
+#include "hidden_facts.h"  // before windows.h and its min and max
+
 #include "../core-ui/binds/shard_channel.cpp"
-#include "hidden_facts.h"
 
 #include <cstdio>
 #include <vector>
