@@ -44,7 +44,7 @@ class AltarPanel(unittest.TestCase):
                 self.assertEqual(kids["background"]["fields"]["filename"], ART)
                 self.assertIn(constant("SlotName"), kids)
                 self.assertEqual(kids["confirm"]["fields"]["onClickMessage"], "PanelManager:OpenPanel:" + constant("ConfirmText"))
-        art = ROOT / "files/data/hd/global/ui" / ART.replace("\\", "/")
+        art = ROOT / "files/data/hd/global/ui" / ART.replace("\\", "/").replace("PANEL/", "panel/", 1)
         for suffix in (".sprite", ".lowend.sprite"):
             self.assertTrue(art.with_name(art.name + suffix).is_file(), suffix)
 
