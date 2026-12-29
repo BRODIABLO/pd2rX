@@ -320,7 +320,7 @@ weapon_xbow_1	317	weapon_xbow_hd_1_sov	sfx/combat/weapon_sd	combat\weapon\xbow1.
 weapon_xbow_2	318		sfx/combat/weapon_sd	combat\weapon\xbow2.flac	0	0	0	0	0	206	206	100	100	0	0	0	0	0	0	0	0	4	1	5	60	80	0	0	1	0	0	-1	-1	-1	0	0	
 weapon_xbow_3	319		sfx/combat/weapon_sd	combat\weapon\xbow3.flac	0	0	0	0	0	206	206	100	100	0	0	0	0	0	0	0	0	4	1	5	60	80	0	0	1	0	0	-1	-1	-1	0	0	
 weapon_xbow_4	320		sfx/combat/weapon_sd	combat\weapon\xbow4.flac	0	0	0	0	0	206	206	100	100	0	0	0	0	0	0	0	0	4	1	5	60	80	0	0	1	0	0	-1	-1	-1	0	0	
-impact_punch_1	321	impact_punch_hd_1	sfx/combat/impacts_sd	combat\impact\blow1.flac	0	0	0	0	0	200	200	100	100	4	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_1	321	impact_punch_hd1_d2p	sfx/combat/impacts_sd	combat\impact\blow1.flac	0	0	0	0	0	200	200	100	100	4	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_punch_2	322		sfx/combat/impacts_sd	combat\impact\blow2.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_punch_3	323		sfx/combat/impacts_sd	combat\impact\blow3.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_punch_4	324		sfx/combat/impacts_sd	combat\impact\blow4.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
@@ -346,7 +346,7 @@ impact_blade_swing_3	343		sfx/combat/impacts_sd	combat\impact\sword3.flac	0	0	0	
 impact_blade_swing_4	344		sfx/combat/impacts_sd	combat\impact\sword4.flac	0	0	0	0	0	180	180	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_blade_swing_5	345		sfx/combat/impacts_sd	combat\impact\sword5.flac	0	0	0	0	0	180	180	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_blade_swing_6	346		sfx/combat/impacts_sd	combat\impact\sword6.flac	0	0	0	0	0	180	180	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_arrow_1	347	impact_arrow_hd_1	sfx/combat/impacts_sd	combat\impact\arrow1.flac	0	0	0	0	0	224	224	100	100	6	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_1	347	impact_arrow_hd1_d2p	sfx/combat/impacts_sd	combat\impact\arrow1.flac	0	0	0	0	0	224	224	100	100	6	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_arrow_2	348		sfx/combat/impacts_sd	combat\impact\arrow3.flac	0	0	0	0	0	224	224	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_arrow_3	349		sfx/combat/impacts_sd	combat\impact\arrow4.flac	0	0	0	0	0	224	224	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_arrow_4	350		sfx/combat/impacts_sd	combat\impact\arrow5.flac	0	0	0	0	0	224	224	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
@@ -378,7 +378,7 @@ impact_lightning_layer_4	375		sfx/combat/impacts_sd	combat\impact\static4.flac	0
 impact_poison_1	376	impact_poison_hd_1	sfx/combat/impacts_sd	combat\impact\green1.flac	0	0	0	0	0	255	255	100	100	3	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_poison_2	377		sfx/combat/impacts_sd	combat\impact\green2.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_poison_3	378		sfx/combat/impacts_sd	combat\impact\green3.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_double_1	379	impact_double_hd_1	sfx/combat/impacts_sd	combat\impact\double1.flac	0	0	0	0	0	200	200	100	100	3	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_double_1	379	impact_double_hd1_d2p	sfx/combat/impacts_sd	combat\impact\double1.flac	0	0	0	0	0	200	200	100	100	3	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_2	380		sfx/combat/impacts_sd	combat\impact\double2.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_3	381		sfx/combat/impacts_sd	combat\impact\double3.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	1	0	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_stun_1	382	impact_stun_hd_1	sfx/combat/impacts_sd	combat\impact\stun1.flac	0	0	0	0	0	200	200	100	100	3	0	0	0	0	0	1	0	0	1	15	90	100	0	0	0	0	0	-1	-1	-1	0	0	
@@ -6597,8 +6597,8 @@ scene_arcane_hd	6594		sfx/ambient/scene-2d_hd	ambient\scene\scene_arcane_hd.flac
 amazon_eyeofzeus_hd	6595		sfx/player-skills_hd	skill\amazon\eyeofzeus_hd.flac	0	0	0	0	0	155	199	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_fistofares_hd	6596		sfx/player-skills_hd	skill\amazon\fistofares_hd.flac	0	0	0	0	0	201	255	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_handofathena_hd	6597		sfx/player-skills_hd	skill\amazon\handofathena_hd.flac	0	0	0	0	0	201	255	100	100	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_appear_hd	6598		sfx/player-skills_hd	skill\amazon\valkyrieappear_hd1.flac	0	0	0	0	0	142	160	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_cast_hd	6599		sfx/player-skills_hd	skill\amazon\valkyriecast_hd.flac	0	0	0	0	0	100	127	97	101	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_appear_hd	6598		sfx/player-skills_hd	skill\amazon\valkyrieappear1.flac	0	0	0	0	0	142	179	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_cast_hd	6599		sfx/player-skills_hd	skill\amazon\valkyriecast.flac	0	0	0	0	0	160	201	97	101	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 object_bonfire_embers_loop_hd	6600		sfx/ambient/environment-objects_hd	ambient\event\bonfire_embers_loop_hd.flac	0	0	0	0	0	112	113	100	100	0	0	0	12	12	0	0	0	0	6	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 object_charsi_forge_active_loop_hd	6601		sfx/ambient/environment-objects_hd	ambient\event\charsi_forge_active_loop_hd.flac	0	0	0	0	0	63	63	100	110	0	0	0	12	12	0	0	0	0	6	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 item_auto_gold_large_pickup_hd	6602		sfx/items_hd	item\Item_auto_gold_large_pile.flac	0	0	0	0	0	255	255	100	101	0	0	0	0	0	0	1	0	4	1	0	70	100	0	0	0	0	0	-1	-1	-1	0	0	
@@ -6622,7 +6622,7 @@ druid_firecast_a_hd	6619		sfx/player-skills_hd	skill\druid\firecasta_hd.flac	0	0
 druid_firecast_b_hd	6620		sfx/player-skills_hd	skill\druid\firecastb_hd.flac	0	0	0	0	0	201	255	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_hurricane_hd	6621		sfx/player-skills_hd	skill\druid\hurricane_hd.flac	0	0	0	0	0	150	150	100	100	0	0	1	3	15	0	0	0	-1	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_morph_hd	6622		sfx/eax/player-skills_shouts	skill\druid\morph_hd.flac	0	0	0	0	0	142	180	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_shockwave_hd	6623		sfx/eax/player-skills_shouts	skill\druid\shockwave_hd.flac	0	0	0	0	0	127	160	100	100	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_shockwave_hd	6623		sfx/eax/player-skills_shouts	skill\druid\shockwave.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_summon_hd	6624		sfx/player-skills_hd	skill\druid\summon_hd.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_tornado_hd	6625		sfx/player-skills_hd	skill\druid\tornado_hd.flac	0	0	0	0	0	120	120	100	100	0	0	1	8	9	0	0	0	-1	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_twister_hd	6626		sfx/player-skills_hd	monster\countess\monster_countess_mistloop_hd.flac	0	0	0	0	0	100	100	100	100	0	0	1	8	9	0	0	0	-1	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
@@ -6657,7 +6657,7 @@ paladin_aura_stamina_hd	6654		sfx/player-skills_hd	skill\paladin\stamina_hd.flac
 paladin_aura_thorns_hd	6655		sfx/player-skills_hd	skill\paladin\thorns_hd.flac	0	0	0	0	0	83	83	100	100	0	0	0	0	0	1	0	0	4	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 paladin_charge_hd	6656		sfx/player-skills_hd	skill\paladin\charge_hd.flac	0	0	0	0	0	0	0	98	102	0	0	0	0	0	0	1	0	4	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 paladin_conversion_hd	6657		sfx/player-skills_hd	skill\paladin\conversion_hd.flac	0	0	0	0	0	191	201	100	100	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-paladin_handofgod_bolt_hd	6658		sfx/player-skills_hd	skill\paladin\handofgodbolt_hd.flac	0	0	0	0	0	100	127	98	101	0	0	0	0	0	0	0	0	1	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+paladin_handofgod_bolt_hd	6658		sfx/player-skills_hd	skill\paladin\handofgodbolt.flac	0	0	0	0	0	224	224	98	101	0	0	0	0	0	0	0	0	1	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 paladin_handofgod_cast_hd	6659		sfx/player-skills_hd	skill\paladin\handofgod_hd.flac	0	0	0	0	0	179	226	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 paladin_holybolt_cast_hd	6660		sfx/player-skills_hd	skill\paladin\bolthammercast_hd.flac	0	0	0	0	0	158	158	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 paladin_holyshield_hd	6661		sfx/player-skills_hd	skill\paladin\holyshield_hd.flac	0	0	0	0	0	158	158	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
@@ -7475,17 +7475,17 @@ impact_cold_layer_hd_4	7472		sfx/combat/impacts_hd	combat\impact\impact_cold_lay
 impact_double_hd_1	7473		sfx/combat/impacts_hd	combat\impact\impact_double_1_hd.flac	0	0	0	0	0	160	255	90	110	3	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_hd_3	7474		sfx/combat/impacts_hd	combat\impact\impact_double_3_hd.flac	0	0	0	0	0	160	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_hd_2	7475		sfx/combat/impacts_hd	combat\impact\impact_double_2_hd.flac	0	0	0	0	0	160	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_fire_hd_1	7476		sfx/combat/impacts_hd	combat\impact\impact_fire_1_hd.flac	0	0	0	0	0	127	160	100	130	3	0	0	0	0	1	0	0	4	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_fire_hd_2	7477		sfx/combat/impacts_hd	combat\impact\impact_fire_2_hd.flac	0	0	0	0	0	127	160	100	130	0	0	0	0	0	1	0	0	4	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_fire_hd_3	7478		sfx/combat/impacts_hd	combat\impact\impact_fire_3_hd.flac	0	0	0	0	0	127	160	100	130	0	0	0	0	0	1	0	0	4	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_fire_layer_hd_1	7479		sfx/combat/impacts_hd	combat\impact\impact_fire_layer_1_hd.flac	0	0	0	0	0	99	157	84	125	3	0	0	0	0	0	1	0	2	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_fire_layer_hd_2	7480		sfx/combat/impacts_hd	combat\impact\impact_fire_layer_2_hd.flac	0	0	0	0	0	99	157	84	125	0	0	0	0	0	0	1	0	2	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_fire_layer_hd_3	7481		sfx/combat/impacts_hd	combat\impact\impact_fire_layer_3_hd.flac	0	0	0	0	0	99	157	84	125	0	0	0	0	0	0	1	0	2	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_goohit_hd_1	7482		sfx/combat/impacts_hd	combat\impact\impact_goohit_1_hd.flac	0	0	0	0	0	160	255	90	110	5	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_goohit_hd_2	7483		sfx/combat/impacts_hd	combat\impact\impact_goohit_2_hd.flac	0	0	0	0	0	160	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_goohit_hd_3	7484		sfx/combat/impacts_hd	combat\impact\impact_goohit_3_hd.flac	0	0	0	0	0	160	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_goohit_hd_4	7485		sfx/combat/impacts_hd	combat\impact\impact_goohit_4_hd.flac	0	0	0	0	0	160	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_goohit_hd_5	7486		sfx/combat/impacts_hd	combat\impact\impact_goohit_5_hd.flac	0	0	0	0	0	160	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_fire_hd_1	7476		sfx/combat/impacts_hd	combat\impact\sizzle1.flac	0	0	0	0	0	255	255	100	130	3	0	0	0	0	1	0	0	4	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_fire_hd_2	7477		sfx/combat/impacts_hd	combat\impact\sizzle2.flac	0	0	0	0	0	255	255	100	130	0	0	0	0	0	1	0	0	4	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_fire_hd_3	7478		sfx/combat/impacts_hd	combat\impact\sizzle3.flac	0	0	0	0	0	255	255	100	130	0	0	0	0	0	1	0	0	4	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_fire_layer_hd_1	7479		sfx/combat/impacts_hd	combat\impact\singe1.flac	0	0	0	0	0	255	255	84	125	3	0	0	0	0	0	1	0	2	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_fire_layer_hd_2	7480		sfx/combat/impacts_hd	combat\impact\singe2.flac	0	0	0	0	0	255	255	84	125	0	0	0	0	0	0	1	0	2	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_fire_layer_hd_3	7481		sfx/combat/impacts_hd	combat\impact\singe3.flac	0	0	0	0	0	255	255	84	125	0	0	0	0	0	0	1	0	2	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_goohit_hd_1	7482		sfx/combat/impacts_hd	combat\impact\goohit1.flac	0	0	0	0	0	200	200	90	110	5	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_goohit_hd_2	7483		sfx/combat/impacts_hd	combat\impact\goohit2.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_goohit_hd_3	7484		sfx/combat/impacts_hd	combat\impact\goohit3.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_goohit_hd_4	7485		sfx/combat/impacts_hd	combat\impact\goohit4.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_goohit_hd_5	7486		sfx/combat/impacts_hd	combat\impact\goohit5.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_lightning_hd_1	7487		sfx/combat/impacts_hd	combat\impact\impact_lightning_1_hd.flac	0	0	0	0	0	99	202	90	110	4	0	0	0	0	0	1	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_lightning_hd_2	7488		sfx/combat/impacts_hd	combat\impact\impact_lightning_2_hd.flac	0	0	0	0	0	99	202	90	110	0	0	0	0	0	0	1	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_lightning_hd_3	7489		sfx/combat/impacts_hd	combat\impact\impact_lightning_3_hd.flac	0	0	0	0	0	99	202	90	110	0	0	0	0	0	0	1	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
@@ -7505,15 +7505,15 @@ impact_punch_hd_4	7502		sfx/combat/impacts_hd	combat\impact\impact_punch_4_hd.fl
 impact_shatter_hd_1	7503		sfx/combat/impacts_hd	combat\impact\impact_shatter_1_hd.flac	0	0	0	0	0	201	255	90	110	3	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_shatter_hd_2	7504		sfx/combat/impacts_hd	combat\impact\impact_shatter_2_hd.flac	0	0	0	0	0	201	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_shatter_hd_3	7505		sfx/combat/impacts_hd	combat\impact\impact_shatter_3_hd.flac	0	0	0	0	0	201	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_stone_hd_1	7506		sfx/combat/impacts_hd	combat\impact\impact_stone_1_hd.flac	0	0	0	0	0	255	255	90	110	3	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_stone_hd_2	7507		sfx/combat/impacts_hd	combat\impact\impact_stone_2_hd.flac	0	0	0	0	0	255	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-impact_stone_hd_3	7508		sfx/combat/impacts_hd	combat\impact\impact_stone_3_hd.flac	0	0	0	0	0	255	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_stone_hd_1	7506		sfx/combat/impacts_hd	combat\impact\stone1.flac	0	0	0	0	0	255	255	90	110	3	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_stone_hd_2	7507		sfx/combat/impacts_hd	combat\impact\stone2.flac	0	0	0	0	0	255	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_stone_hd_3	7508		sfx/combat/impacts_hd	combat\impact\stone3.flac	0	0	0	0	0	255	255	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_stun_hd_1	7509		sfx/combat/impacts_hd	combat\impact\impact_stun_1_hd.flac	0	0	0	0	0	201	255	90	110	3	0	0	0	0	0	1	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_stun_hd_2	7510		sfx/combat/impacts_hd	combat\impact\impact_stun_2_hd.flac	0	0	0	0	0	201	255	90	110	0	0	0	0	0	0	1	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_stun_hd_3	7511		sfx/combat/impacts_hd	combat\impact\impact_stun_3_hd.flac	0	0	0	0	0	201	255	90	110	0	0	0	0	0	0	1	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-explosionlarge_hd_1	7512		sfx/combat/explosion_hd	combat\explosion\explosionlarge_1_hd.flac	0	0	0	0	0	100	127	90	110	9	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-explosionlarge_hd_2	7513		sfx/combat/explosion_hd	combat\explosion\explosionlarge_2_hd.flac	0	0	0	0	0	100	127	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
-explosionlarge_hd_3	7514		sfx/combat/explosion_hd	combat\explosion\explosionlarge_3_hd.flac	0	0	0	0	0	100	127	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+explosionlarge_hd_1	7512		sfx/combat/explosion_hd	combat\explosion\explosionlarge2.flac	0	0	0	0	0	255	255	90	110	3	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+explosionlarge_hd_2	7513		sfx/combat/explosion_hd	combat\explosion\explosionlarge4.flac	0	0	0	0	0	255	255	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+explosionlarge_hd_3	7514		sfx/combat/explosion_hd	combat\explosion\explosionlarge5.flac	0	0	0	0	0	255	255	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 explosionlarge_hd_4	7515		sfx/combat/explosion_hd	combat\explosion\explosionlarge_4_hd.flac	0	0	0	0	0	100	127	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 explosionlarge_hd_5	7516		sfx/combat/explosion_hd	combat\explosion\explosionlarge_5_hd.flac	0	0	0	0	0	100	127	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 explosionlarge_hd_6	7517		sfx/combat/explosion_hd	combat\explosion\explosionlarge_6_hd.flac	0	0	0	0	0	100	127	90	110	0	0	0	0	0	0	0	0	4	1	25	90	100	0	0	0	0	0	-1	-1	-1	0	0	
@@ -7903,7 +7903,7 @@ cursor_identify_item_hd_2	7900		sfx/cursor-ui_hd	cursor\cursor_identify_item_2_h
 cursor_identify_item_hd_3	7901		sfx/cursor-ui_hd	cursor\cursor_identify_item_3_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	0	0	0	4	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_identify_item_hd_4	7902		sfx/cursor-ui_hd	cursor\cursor_identify_item_4_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	0	0	0	4	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_identify_item_hd_5	7903		sfx/cursor-ui_hd	cursor\cursor_identify_item_5_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	0	0	0	4	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
-cursor_identify_ready_hd_1	7904		sfx/cursor-ui_hd	cursor\cursor_identify_ready_1_hd.flac	0	0	0	0	1	255	255	100	100	5	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
+cursor_identify_ready_hd_1	7904		sfx/cursor-ui_hd	cursor\identifyready.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_identify_ready_hd_5	7905		sfx/cursor-ui_hd	cursor\cursor_identify_ready_5_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_identify_ready_hd_2	7906		sfx/cursor-ui_hd	cursor\cursor_identify_ready_2_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_identify_ready_hd_3	7907		sfx/cursor-ui_hd	cursor\cursor_identify_ready_3_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
@@ -7911,7 +7911,7 @@ cursor_identify_ready_hd_4	7908		sfx/cursor-ui_hd	cursor\cursor_identify_ready_4
 cursor_level_up_hd_2	7909		sfx/eax/player-skills_shouts	cursor\cursor_level_up_1_hd.flac	0	0	0	0	1	119	119	100	100	3	100	0	0	0	1	0	0	0	1	0	120	255	0	0	0	1	0	-1	-1	-1	0	0	
 cursor_level_up_hd_1	7910		sfx/eax/player-skills_shouts	cursor\cursor_level_up_1_hd.flac	0	0	0	0	1	119	119	100	100	0	100	0	0	0	1	0	0	0	1	0	120	255	0	0	0	1	0	-1	-1	-1	0	0	
 cursor_level_up_hd_3	7911		sfx/eax/player-skills_shouts	cursor\cursor_level_up_1_hd.flac	0	0	0	0	1	119	119	100	100	0	100	0	0	0	1	0	0	0	1	0	120	255	0	0	0	1	0	-1	-1	-1	0	0	
-cursor_level_up_hireling_hd_3	7912		sfx/eax/player-skills_shouts	cursor\cursor_level_up_hireling_3_hd.flac	0	0	0	0	1	255	255	100	100	3	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
+cursor_level_up_hireling_hd_3	7912		sfx/eax/player-skills_shouts	cursor\leveluphireling.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_level_up_hireling_hd_1	7913		sfx/eax/player-skills_shouts	cursor\cursor_level_up_hireling_1_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_level_up_hireling_hd_2	7914		sfx/eax/player-skills_shouts	cursor\cursor_level_up_hireling_2_hd.flac	0	0	0	0	1	255	255	100	100	0	0	0	0	0	1	0	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
 cursor_pass_hd_4	7915		sfx/cursor-ui_hd	cursor\cursor_pass_4_hd.flac	0	0	0	0	1	63	100	100	100	5	0	0	0	0	0	1	0	0	1	0	120	255	0	0	0	0	0	-1	-1	-1	0	0	
@@ -8008,7 +8008,7 @@ gore_med_short_hd1	8005		sfx/combat/gore_hd	combat\gore\gore_med_short_01_hd.fla
 gore_med_short_hd2	8006		sfx/combat/gore_hd	combat\gore\gore_med_short_02_hd.flac	0	0	0	0	0	63	127	90	110	0	0	0	0	0	0	0	0	4	0	0	90	75	0	0	1	0	0	-1	-1	-1	0	0	
 gore_med_short_hd3	8007		sfx/combat/gore_hd	combat\gore\gore_med_short_03_hd.flac	0	0	0	0	0	63	127	90	110	0	0	0	0	0	0	0	0	4	0	0	90	75	0	0	1	0	0	-1	-1	-1	0	0	
 gore_med_short_hd4	8008		sfx/combat/gore_hd	combat\gore\gore_med_short_04_hd.flac	0	0	0	0	0	63	127	90	110	0	0	0	0	0	0	0	0	4	0	0	90	75	0	0	1	0	0	-1	-1	-1	0	0	
-sorceress_thunder_cast_hd1	8009		sfx/eax/player-skills_shouts	skill\sorceress\sorceress_thundercast_1_hd.flac	0	0	0	0	0	159	160	100	100	5	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+sorceress_thunder_cast_hd1	8009		sfx/eax/player-skills_shouts	skill\sorceress\thundercast.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 sorceress_thunder_cast_hd2	8010		sfx/eax/player-skills_shouts	skill\sorceress\sorceress_thundercast_2_hd.flac	0	0	0	0	0	159	160	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 sorceress_thunder_cast_hd3	8011		sfx/eax/player-skills_shouts	skill\sorceress\sorceress_thundercast_3_hd.flac	0	0	0	0	0	159	160	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 sorceress_thunder_cast_hd4	8012		sfx/eax/player-skills_shouts	skill\sorceress\sorceress_thundercast_4_hd.flac	0	0	0	0	0	159	160	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
@@ -10894,17 +10894,17 @@ amazon_multi_arrow_hd2	10891		sfx/player-skills_hd	skill\amazon\multi_hd2.flac	0
 amazon_multi_arrow_hd3	10892		sfx/player-skills_hd	skill\amazon\multi_hd3.flac	0	0	0	0	0	110	110	94	104	0	0	0	0	0	0	0	0	4	1	25	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_multi_arrow_hd4	10893		sfx/player-skills_hd	skill\amazon\multi_hd4.flac	0	0	0	0	0	110	110	94	104	0	0	0	0	0	0	0	0	4	1	25	90	80	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_multi_arrow_hd5	10894		sfx/player-skills_hd	skill\amazon\multi_hd5.flac	0	0	0	0	0	110	110	94	104	0	0	0	0	0	0	0	0	4	1	0	90	80	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_attack_hd1	10895		sfx/combat/weapon_hd	skill\amazon\valkyrieattack_hd1.flac	0	0	0	0	0	50	80	97	100	4	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_attack_hd2	10896		sfx/combat/weapon_hd	skill\amazon\valkyrieattack_hd2.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_attack_hd3	10897		sfx/combat/weapon_hd	skill\amazon\valkyrieattack_hd3.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_attack_hd4	10898		sfx/combat/weapon_hd	skill\amazon\valkyrieattack_hd4.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_death_hd_1	10899		sfx/combat/impacts_hd	skill\amazon\valkyriedeath_hd1.flac	0	0	0	0	0	63	100	97	100	3	100	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_attack_hd1	10895		sfx/combat/weapon_hd	skill\amazon\valkyrieattack1.flac	0	0	0	0	0	50	80	97	100	4	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_attack_hd2	10896		sfx/combat/weapon_hd	skill\amazon\valkyrieattack2.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_attack_hd3	10897		sfx/combat/weapon_hd	skill\amazon\valkyrieattack3.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_attack_hd4	10898		sfx/combat/weapon_hd	skill\amazon\valkyrieattack4.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	1	0	0	0	4	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_death_hd_1	10899		sfx/combat/impacts_hd	skill\amazon\valkyriedeath1.flac	0	0	0	0	0	63	100	97	100	0	100	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_valkyrie_death_hd_3	10900		sfx/combat/impacts_hd	skill\amazon\valkyriedeath_hd3.flac	0	0	0	0	0	50	89	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_valkyrie_death_hd_2	10901		sfx/combat/impacts_hd	skill\amazon\valkyriedeath_hd2.flac	0	0	0	0	0	50	89	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_hit_hd1	10902		sfx/combat/impacts_hd	skill\amazon\valkyriehit_hd1.flac	0	0	0	0	0	50	80	97	100	4	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_hit_hd2	10903		sfx/combat/impacts_hd	skill\amazon\valkyriehit_hd2.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_hit_hd3	10904		sfx/combat/impacts_hd	skill\amazon\valkyriehit_hd3.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-amazon_valkyrie_hit_hd4	10905		sfx/combat/impacts_hd	skill\amazon\valkyriehit_hd4.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_hit_hd1	10902		sfx/combat/impacts_hd	skill\amazon\valkyriehit1.flac	0	0	0	0	0	50	80	97	100	4	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_hit_hd2	10903		sfx/combat/impacts_hd	skill\amazon\valkyriehit2.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_hit_hd3	10904		sfx/combat/impacts_hd	skill\amazon\valkyriehit3.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+amazon_valkyrie_hit_hd4	10905		sfx/combat/impacts_hd	skill\amazon\valkyriehit4.flac	0	0	0	0	0	50	80	97	100	0	0	0	0	0	1	0	0	0	1	0	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_cast_poison_hd1	10906		sfx/player-skills_hd	skill\amazon\poisoncast_hd1.flac	0	0	0	0	0	125	159	99	101	3	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_cast_poison_hd2	10907		sfx/player-skills_hd	skill\amazon\poisoncast_hd2.flac	0	0	0	0	0	125	159	99	101	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 amazon_cast_poison_hd3	10908		sfx/player-skills_hd	skill\amazon\poisoncast_hd3.flac	0	0	0	0	0	125	159	99	101	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
@@ -11052,12 +11052,12 @@ medium_settle_hd10	11049		sfx/ambient/footsteps_hd	ambient\footstep\Med_Footstep
 druid_boulderexplode_hd1	11050		sfx/player-skills_hd	skill\druid\explode1_hd.flac	0	0	0	0	0	202	255	100	100	3	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_boulderexplode_hd2	11051		sfx/player-skills_hd	skill\druid\explode2_hd.flac	0	0	0	0	0	202	255	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 druid_boulderexplode_hd3	11052		sfx/player-skills_hd	skill\druid\explode3_hd.flac	0	0	0	0	0	202	255	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_meteor_explode_hd6	11053		sfx/player-skills_hd	combat\explosion\explosionlarge_5_hd.flac	0	0	0	0	0	200	200	100	100	6	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_meteor_explode_hd1	11054		sfx/combat/impacts_hd	skill\sorceress\sorceress_largefireimpact_1_hd.flac	0	0	0	0	0	127	255	94	120	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_meteor_explode_hd2	11055		sfx/combat/impacts_hd	skill\sorceress\sorceress_largefireimpact_2_hd.flac	0	0	0	0	0	127	255	94	120	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_meteor_explode_hd3	11056		sfx/combat/impacts_hd	skill\sorceress\sorceress_largefireimpact_3_hd.flac	0	0	0	0	0	127	255	94	120	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_meteor_explode_hd4	11057		sfx/player-skills_hd	combat\explosion\explosionlarge_2_hd.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
-druid_meteor_explode_hd5	11058		sfx/player-skills_hd	combat\explosion\explosionlarge_4_hd.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_meteor_explode_hd6	11053		sfx/player-skills_hd	combat\explosion\explosionlarge5.flac	0	0	0	0	0	200	200	100	100	6	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_meteor_explode_hd1	11054		sfx/combat/impacts_hd	skill\sorceress\largefireimpact1.flac	0	0	0	0	0	255	255	94	120	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_meteor_explode_hd2	11055		sfx/combat/impacts_hd	skill\sorceress\largefireimpact2.flac	0	0	0	0	0	255	255	94	120	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_meteor_explode_hd3	11056		sfx/combat/impacts_hd	skill\sorceress\largefireimpact3.flac	0	0	0	0	0	255	255	94	120	0	0	0	0	0	0	0	0	0	1	15	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_meteor_explode_hd4	11057		sfx/player-skills_hd	combat\explosion\explosionlarge2.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+druid_meteor_explode_hd5	11058		sfx/player-skills_hd	combat\explosion\explosionlarge4.flac	0	0	0	0	0	200	200	100	100	0	0	0	0	0	0	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
 light_pivot_hd1	11059		sfx/ambient/footsteps_hd	ambient\footstep\Med_Footstep_Pivot_01.flac	0	0	0	0	0	10	15	100	100	12	90	0	0	0	0	0	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
 light_pivot_hd2	11060		sfx/ambient/footsteps_hd	ambient\footstep\Med_Footstep_Pivot_01.flac	0	0	0	0	0	10	15	100	100	0	90	0	0	0	0	0	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
 light_pivot_hd3	11061		sfx/ambient/footsteps_hd	ambient\footstep\Med_Footstep_Pivot_03.flac	0	0	0	0	0	10	15	100	100	0	90	0	0	0	0	0	0	0	1	0	90	0	0	0	0	0	0	-1	-1	-1	0	0	
@@ -13407,3 +13407,23 @@ zombie_unique_neutral_hd11_sov	13404		sfx/eax/monster_neutral_hd	monster\zombie\
 zombie_unique_neutral_hd12_sov	13405		sfx/eax/monster_neutral_hd	monster\zombie\monster_zombieunique_neutral_12_hd.flac	0	0	0	0	0	112	142	95	105	0	0	0	0	0	1	0	0	0	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 zombie_unique_neutral_hd13_sov	13406		sfx/eax/monster_neutral_hd	monster\zombie\monster_zombieunique_neutral_13_hd.flac	0	0	0	0	0	112	142	95	105	0	0	0	0	0	1	0	0	0	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
 zombie_unique_neutral_hd14_sov	13407		sfx/eax/monster_neutral_hd	monster\zombie\monster_zombieunique_neutral_14_hd.flac	0	0	0	0	0	112	142	95	105	0	0	0	0	0	1	0	0	0	1	0	60	100	0	0	1	0	0	-1	-1	-1	0	0	
+impact_arrow_hd1_d2p	13408		sfx/combat/impacts_hd	combat\impact\arrow1.flac	0	0	0	0	0	224	224	90	104	7	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_hd2_d2p	13409		sfx/combat/impacts_hd	combat\impact\arrow2.flac	0	0	0	0	0	224	224	90	104	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_hd3_d2p	13410		sfx/combat/impacts_hd	combat\impact\arrow3.flac	0	0	0	0	0	224	224	90	104	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_hd4_d2p	13411		sfx/combat/impacts_hd	combat\impact\arrow4.flac	0	0	0	0	0	224	224	90	104	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_hd5_d2p	13412		sfx/combat/impacts_hd	combat\impact\arrow5.flac	0	0	0	0	0	224	224	90	104	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_hd6_d2p	13413		sfx/combat/impacts_hd	combat\impact\arrow6.flac	0	0	0	0	0	224	224	90	104	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_arrow_hd7_d2p	13414		sfx/combat/impacts_hd	combat\impact\arrow8.flac	0	0	0	0	0	224	224	90	104	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd1_d2p	13415		sfx/combat/impacts_hd	combat\impact\blow1.flac	0	0	0	0	0	200	200	90	110	8	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd2_d2p	13416		sfx/combat/impacts_hd	combat\impact\blow2.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd3_d2p	13417		sfx/combat/impacts_hd	combat\impact\blow3.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd4_d2p	13418		sfx/combat/impacts_hd	combat\impact\blow4.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd5_d2p	13419		sfx/combat/impacts_hd	combat\impact\blow_heavy1.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd6_d2p	13420		sfx/combat/impacts_hd	combat\impact\blow_heavy2.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd7_d2p	13421		sfx/combat/impacts_hd	combat\impact\blow_heavy3.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_punch_hd8_d2p	13422		sfx/combat/impacts_hd	combat\impact\blow_heavy4.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	0	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_double_hd1_d2p	13423		sfx/combat/impacts_hd	combat\impact\critical_shot.flac	0	0	0	0	0	200	200	90	110	4	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_double_hd2_d2p	13424		sfx/combat/impacts_hd	combat\impact\double1.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_double_hd3_d2p	13425		sfx/combat/impacts_hd	combat\impact\double2.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+impact_double_hd4_d2p	13426		sfx/combat/impacts_hd	combat\impact\double3.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
+colossal_thunderstorm_d2p	13427		sfx/player-skills_hd	skill\amazon\eyeofzeus.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
