@@ -1016,25 +1016,6 @@ void Watch(const D2RL::PluginContext* context, void* token) noexcept {
 	g_arm.uncounted = CountOf(material, ClientUnit(g_arm.id)) != sockets::Count::Known;
 }
 
-// One local question at a time, the newest: the game thread answers it as it would a guest's
-Question g_question {};
-D2RL::PlayerHandle g_questionPlayer = D2RL::InvalidPlayerHandle;
-std::mutex g_questionGuard;
-
-void AnswerLocal(const D2RL::PluginContext*, void* session) noexcept {
-	Question question;
-	D2RL::PlayerHandle player;
-	{
-		std::lock_guard lock(g_questionGuard);
-		question = std::exchange(g_question, {});
-		player = g_questionPlayer;
-	}
-	if (Reply reply {.serial = question.serial};
-	    question.serial != 0 && reinterpret_cast<uintptr_t>(session) == Session() && ReadFacts(player, question.request, &reply.facts)) {
-		Learn(reply);
-	}
-}
-
 // What the host says of an item this game does not fully know, for the armed material. Called each time the tooltip is drawn.
 auto Hidden(const items::ItemInfo& info, Unit* unit) -> hidden::View {
 	if ((info.stateFlags & items::ItemStateIdentified) != 0 && !(craft::IsInfusion(g_arm.code) && hidden::LevelMissing(info.itemLevel))) {
@@ -1057,12 +1038,7 @@ auto Hidden(const items::ItemInfo& info, Unit* unit) -> hidden::View {
 	if (CurrentRole() == Role::Guest) {
 		AskHost(question);
 	} else if (CurrentRole() == Role::Host && g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success) {
-		{
-			std::lock_guard lock(g_questionGuard);
-			g_question = question;
-			g_questionPlayer = player;
-		}
-		g_threads->runOnGameThread(g_context, AnswerLocal, reinterpret_cast<void*>(Session()));
+		AskSelf(player, question);
 	}
 	return view;
 }

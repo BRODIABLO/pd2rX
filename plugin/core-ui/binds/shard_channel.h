@@ -46,5 +46,6 @@ auto CurrentRole() noexcept -> Role;
 auto Session() noexcept -> uintptr_t;  // changes with every game entered or left
 auto SendToHost(const Request& request) noexcept -> bool;
 auto AskHost(const Question& question) noexcept -> bool;
+void AskSelf(D2RL::PlayerHandle player, const Question& question) noexcept;  // the host's own question
 
 }  // namespace hotkeys::shard

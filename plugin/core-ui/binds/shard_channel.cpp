@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cstring>
 #include <mutex>
+#include <utility>
 
 namespace hotkeys::shard {
 namespace {
@@ -27,7 +28,8 @@ std::atomic<uintptr_t> g_session {0};
 std::atomic<bool> g_inGame {false}, g_guest {false};
 ULONGLONG g_since = 0, g_lastTry = 0;  // UI thread
 
-// One waiting click and one waiting question per guest; a ticket no job owns runs nothing
+// Jobs run in ticket order. Per guest: one waiting click, and one waiting question on each side of it, so three at most. A
+// ticket no job owns runs nothing.
 struct Waiting {
 	net::PeerHandle peer;
 	uintptr_t ticket, session;
@@ -35,7 +37,7 @@ struct Waiting {
 	bool asks;
 	uint32_t serial;
 };
-std::array<Waiting, 16> g_waiting {};
+std::array<Waiting, 24> g_waiting {};  // seven guests
 std::mutex g_guard;
 uintptr_t g_nextTicket = 0;
 
@@ -82,18 +84,23 @@ void Receive(const D2RL::PluginContext* context, net::ChannelHandle channel, net
 	uintptr_t ticket = 0;
 	{
 		std::lock_guard lock(g_guard);
-		Waiting* open = nullptr;
+		Waiting *open = nullptr, *last = nullptr;  // last: this guest's newest job
 		for (auto& w : g_waiting) {
-			if (w.ticket != 0 && w.peer == peer && w.asks == asks) {
-				if (asks) {  // the mouse is on another item by now
-					w.serial = message.serial;
-					w.request = message.request;
+			if (w.ticket == 0) {
+				open = open == nullptr ? &w : open;
+			} else if (w.peer == peer) {
+				if (!asks && !w.asks) {
+					return;  // its last click has not run yet
 				}
-				return;  // its last click has not run yet
+				last = last == nullptr || w.ticket > last->ticket ? &w : last;
 			}
-			if (w.ticket == 0 && open == nullptr) {
-				open = &w;
-			}
+		}
+		// The mouse is on another item by now. Behind a click the question needs its own job, or it is answered before the
+		// click changes the item.
+		if (asks && last != nullptr && last->asks) {
+			last->serial = message.serial;
+			last->request = message.request;
+			return;
 		}
 		if (open == nullptr) {
 			return;
@@ -107,6 +114,28 @@ void Receive(const D2RL::PluginContext* context, net::ChannelHandle channel, net
 				w = {};
 			}
 		}
+	}
+}
+
+// One question of the host's own at a time, the newest: the game thread answers it as it would a guest's. The job names its
+// question, so a job queued before a click never answers one asked after it.
+Question g_own {};
+D2RL::PlayerHandle g_ownPlayer = D2RL::InvalidPlayerHandle;
+uintptr_t g_ownSession = 0;
+
+void AnswerSelf(const D2RL::PluginContext*, void* serial) noexcept {
+	Question question;
+	D2RL::PlayerHandle player;
+	{
+		std::lock_guard lock(g_guard);
+		if (g_own.serial != reinterpret_cast<uintptr_t>(serial) || g_ownSession != g_session) {
+			return;
+		}
+		question = std::exchange(g_own, {});
+		player = g_ownPlayer;
+	}
+	if (Reply reply {.serial = question.serial}; question.serial != 0 && ReadFacts(player, question.request, &reply.facts)) {
+		Learn(reply);
 	}
 }
 
@@ -180,6 +209,16 @@ auto SendToHost(const Request& request) noexcept -> bool {
 auto AskHost(const Question& question) noexcept -> bool {
 	return Valid(question.request) && CurrentRole() == Role::Guest &&
 	       g_network->sendToHost(g_context, g_channel, Ask, &question, sizeof(question)) == net::Result::Success;
+}
+
+void AskSelf(D2RL::PlayerHandle player, const Question& question) noexcept {
+	{
+		std::lock_guard lock(g_guard);
+		g_own = question;
+		g_ownPlayer = player;
+		g_ownSession = g_session;
+	}
+	g_threads->runOnGameThread(g_context, AnswerSelf, reinterpret_cast<void*>(static_cast<uintptr_t>(question.serial)));
 }
 
 auto InstallChannel(const D2RL::PluginContext* context, const D2RL::ThreadService* threads) noexcept -> bool {

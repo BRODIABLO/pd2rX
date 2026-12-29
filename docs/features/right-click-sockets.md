@@ -43,7 +43,8 @@ corrupted for a shard; mirrored, corrupted, fortified and random event for a map
   sockets for a craft infusion; sockets, filled sockets, mirrored and corrupted for a Demonic Cube.
 
 - One question an item. The answer is kept until the material is put away, the item moves, is identified or is clicked. A
-  serial in each question drops an answer from before a click.
+  serial in each question drops an answer from before a click. The host answers in the order it was asked: a question sent after
+  a click is answered after that click has run, never in the place of an older question that still waits.
 - Until the answer comes the tooltip adds no line, except a refusal the player's game is sure of.
 - Without an answer after three tries (a host with an older pd2rX), the line is "Unidentified - the click may be refused".
 - The click still goes to the host, which checks everything again.
@@ -57,4 +58,4 @@ A TCP/IP guest sends the same request as for a shard, on core-ui's channel 5. Th
 
 `larzuk_sockets_check` covers the tooltip lines, the refusals, the order of the edit and the cost, a failed edit, and each material on
 every base of the committed tables. `hidden_facts_check` covers when the tooltip asks, which answers it takes and its lines, and
-`shard_channel_check` the question and the reply on the channel.
+`shard_channel_check` the question and the reply on the channel, and the order question, click, question.
