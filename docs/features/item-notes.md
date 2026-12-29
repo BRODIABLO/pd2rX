@@ -86,8 +86,10 @@ four count here. Warlock skills count like any class's.
 ## Skill totals, weapon swap and boss entry items (BRODIABLO/Diablo#1540)
 
 `Total: +6 Bone Spear, +4 Attract` adds the all skills, class, skill tab, single skill, granted skill and element bonuses
-of one identified item for your class. It shows the skills that reach +4, highest first, at most 3, and names a tab
-once (`+4 Poison and Bone skills`) when all of its skills have the same total. An item with a single bonus has no line.
+of one identified item for your class. It shows the skills that reach +4, highest first, at most 3. A skill is a
+total only when at least two of those bonuses raise it: one bonus alone, or two that raise different skills, gives no
+line. A tab whose skills all have the same total is named once, as the game names it: `+4 Poison and Bone skills`,
+`+4 Curses`.
 A granted skill of your own class counts 3 at most, as in the game.
 
 `Weapon swap: <skill>, <why>` shows on a normal or magic item that is not a runeword, below the character level:
@@ -107,11 +109,24 @@ is set to. Uber Tristram's Pandemonium Talisman and the Uber Ancients map have n
 
 ## Craft levels
 
-The level is the lowest at which the first craft row that takes the item reaches the affix level wanted: amulets 90;
-belts 80; rings 76; body armor, shields, bows, crossbows, throwing axes and knives and Amazon javelins 75; helms,
-barbarian, druid and necromancer headgear and boots 65; gloves 59; other melee weapons and javelins 56; staves, orbs,
-wands other than the basic three, assassin claws and druid clubs 50. No line when your level already reaches it or no
-level can.
+The level is the lowest at which the first craft row that takes the item reaches the affix level wanted on its kind.
+No line when your level already reaches it or no level can.
+
+| Affix level wanted | Kinds |
+| --- | --- |
+| 90 | amulets |
+| 80 | belts |
+| 76 | rings |
+| 75 | body armor and shields; bows, crossbows, throwing axes and knives, Amazon javelins; maces, morning stars and flails |
+| 65 | helms; barbarian, druid and necromancer headgear; boots |
+| 59 | gloves |
+| 56 | swords, axes, polearms, spears and other javelins; hammers and mauls; the Truncheon and the Tyrant Club |
+| 50 | staves, orbs, wands other than the basic three, assassin claws; the Club, Spiked Club, Cudgel and Barbed Club |
+
+The weapon groups follow `Erazure-Main.filter` at commit `dd84bfbde`. Its 56 rule reads
+`MACE !TMACE !(clb OR 9cl OR spc OR 9sp)`: `MACE` is every club, mace and hammer, `TMACE` is the item type mace (its
+75 rule), and the four named clubs are in its 50 rule. The group names are those of Project Diablo 2's filter engine
+(`Project-Diablo-2/BH` at `66acd03d`, `Item.cpp`).
 
 ## The upgrade note (BRODIABLO/Diablo#1385, #1540)
 

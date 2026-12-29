@@ -64,6 +64,19 @@ static auto Name(std::string_view code) -> std::string {
 // The share of the shard's rolls that make a picked base a rare
 static constexpr const char* Chance = "50%";
 
+// The committed tables' types give the craft level's weapon groups (BRODIABLO/Diablo#1883)
+static void CraftWeapons() {
+	static constexpr std::pair<const char*, int> Expected[] = {
+	    {"clb", 50}, {"9sp", 50}, {"7cl", 56}, {"7sp", 56}, {"whm", 56}, {"mau", 56}, {"mac", 75}, {"7fl", 75},
+	};
+	for (const auto& [code, wanted] : Expected) {
+		Facts f;
+		f.code = code;
+		f.types = TypesOf(g_data.tables, code);
+		check(std::string("craft level wanted on ") + code, WantedAffixLevel(f) == wanted);
+	}
+}
+
 static void Bases() {
 	static constexpr std::pair<const char*, const char*> Expected[] = {
 	    {"glv", "Glaive"}, {"9gl", "Spiculum"}, {"7gl", "Ghost Glaive"}, {"mau", "Maul"}, {"9m9", "War Club"},
@@ -168,6 +181,7 @@ int main() {
 		g_inputs.push_back(std::move(in));
 	}
 	Bases();
+	CraftWeapons();
 	SocketRows();
 	std::printf(g_fail == 0 ? "all passed\n" : "%d failed\n", g_fail);
 	return g_fail == 0 ? 0 : 1;
