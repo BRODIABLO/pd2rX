@@ -1,4 +1,4 @@
-"""No shipped HD lighting file may run D2R's drifting fog pass (BRODIABLO/Diablo#1875)."""
+"""No shipped HD lighting file may run D2R's volumetric fog pass (BRODIABLO/Diablo#1875)."""
 from pathlib import Path
 import re
 import unittest

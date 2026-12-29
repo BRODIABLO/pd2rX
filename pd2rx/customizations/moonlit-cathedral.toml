@@ -905,7 +905,7 @@ verify = "Run pd2rx/tests/test_moonlit_cathedral.py and inspect the transition f
 id = "moonlit-cathedral-ui-frontend-charactercreate-json"
 kind = "file"
 file = "files/data/hd/env/vis/ui_frontend_charactercreate.json"
-why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation. fogDensity stays 0.0 (no drifting mist): a value above 0 can crash Options > Video (BRODIABLO/Diablo#1875)."
+why = "Integrate the 12D.14 Moonlit Cathedral environment and playback for HD character creation. fogDensity stays 0.0 (D2R's volumetric fog pass stays off; the haze particles remain): a value above 0 can crash Options > Video (BRODIABLO/Diablo#1875)."
 verify = "Run pd2rx/tests/test_moonlit_cathedral.py and pd2rx/tests/test_vis_fog.py, and inspect the transition from Moonrise at 4K."
 
 [[change]]
