@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Split Throw: returning weapons no longer fly to the wrong player in multiplayer.
 - The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
 - An unidentified item's tooltip stays right after a very fast Shift + click with a Puzzlebox.
 - Split Throw weapons fly straight back instead of first sliding out of your hand.
@@ -108,6 +109,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- New D2Pack skill, hit and menu sounds; the Colossal Madawc's storm plays Eye of Zeus.
+- The Sacrifice Altar panel now matches the Dark Cathedral look.
 - Arrows, Meteor, Blade Fury and several other skills have new sounds from Enhanced Effects.
 - Many more monster, bow, crossbow and Necromancer sounds (The Sounds of Variation by WyRuZzaH).
 - Six area ambiences (D2Pack) and the Act 5 town music now play BKVince's versions.
