@@ -233,14 +233,14 @@ def open_points(width: int, free: bytearray, size: int, refused: list, warp_dist
 
 
 def expected_packs(width: int, height: int, rooms: dict, density: int, free: bytearray, boxes: dict = None,
-                   footprints: dict = None, refused: list = (), warp_dist: int = 0) -> float:
-    """Expected monster packs of a full clear, as D2GAME_PopulateRoom rolls them: one roll per 3 x 3 sub-tiles of each
+                   footprints: dict = None, refused: list = (), warp_dist: int = 0) -> dict:
+    """{SizeX: expected monster packs} of a full clear, as D2GAME_PopulateRoom rolls them: one roll per 3 x 3 sub-tiles of each
     room's spawn rectangles (the whole room, or with lvlprest Logicals its roll_boxes), each spawning with MonDen + 1 in
     100000, at an open point (open_points) found in 20 random tries. `footprints` weighs the sizes of the level's
     monsters (footprints), `refused` holds the arrival points (arrival_points) and `warp_dist` the level's WarpDist."""
     sizes = footprints or {1: 1}
     sw, total = width * 5, sum(sizes.values())
-    packs = 0.0
+    packs = dict.fromkeys(sizes, 0.0)
     for size, weight in sizes.items():
         found = open_points(width, free, size, refused, warp_dist)
         for column, row in rooms:
@@ -253,8 +253,13 @@ def expected_packs(width: int, height: int, rooms: dict, density: int, free: byt
                 points = (right - left - 1) * (bottom - top - 1)   # the game draws no point on the rectangle's edge
                 share = sum(sum(found[y * sw + left + 1:y * sw + right]) for y in range(top + 1, bottom)) / points
                 trials = (right - left) // 3 * ((bottom - top) // 3)
-                packs += weight / total * trials * (density + 1) / 100000 * (1 - (1 - share) ** 20)
+                packs[size] += weight / total * trials * (density + 1) / 100000 * (1 - (1 - share) ** 20)
     return packs
+
+
+def size_of(row: dict, monstats2: dict) -> int:
+    """The footprint size of a monstats row, 1 to 3."""
+    return min(3, max(1, int(monstats2[row["MonStatsEx"]]["SizeX"] or 1)))
 
 
 def footprints(level: dict, monstats: dict, monstats2: dict) -> dict:
@@ -263,7 +268,7 @@ def footprints(level: dict, monstats: dict, monstats2: dict) -> dict:
     for i in range(1, 26):
         row = monstats.get(level.get(f"nmon{i}"))
         if row and row["isSpawn"] == "1":
-            size = min(3, max(1, int(monstats2[row["MonStatsEx"]]["SizeX"] or 1)))
+            size = size_of(row, monstats2)
             out[size] = out.get(size, 0) + int(row["Rarity"] or 0)
     return out if sum(out.values()) else {1: 1}
 
@@ -306,12 +311,19 @@ def pack_size(row: dict, monstats: dict) -> float:
     return group * (1 + party) * (int(mon["sparsePopulate"] or 0) or 100) / 100
 
 
-def random_monsters(level: dict, packs: float, monstats: dict) -> float:
+def random_monsters(level: dict, packs_of_size: dict, monstats: dict, monstats2: dict) -> float:
     """Expected monsters of a level's random packs: the Rarity-weighted mean pack of its nmon pool (the game picks NumMon
-    of them uniformly). MonUMin to MonUMax boss monsters turn that many packs less into unique or champion packs."""
+    of them uniformly), each row's Rarity cut by the share of its footprint size's packs that found
+    room (`packs_of_size`, from expected_packs). MonUMin to MonUMax boss monsters turn that many packs less into unique or champion packs."""
     pool = [level[f"nmon{i}"] for i in range(1, 26) if level.get(f"nmon{i}")]
     pool = [m for m in pool if monstats[m]["isSpawn"] == "1"]
-    weights = [int(monstats[m]["Rarity"] or 0) for m in pool]
+    rarity = [int(monstats[m]["Rarity"] or 0) for m in pool]
+    drawn: dict = {}
+    for m, w in zip(pool, rarity):
+        drawn[size_of(monstats[m], monstats2)] = drawn.get(size_of(monstats[m], monstats2), 0) + w
+    weights = [w * packs_of_size.get(size, 0) / drawn[size] if w else 0
+               for m, w in zip(pool, rarity) for size in [size_of(monstats[m], monstats2)]]
+    packs = sum(packs_of_size.values())
     if not int(level["NumMon"] or 0) or not sum(weights):
         return 0.0
     normal = sum(w * pack_size(m, monstats) for m, w in zip(pool, weights)) / sum(weights)
@@ -435,7 +447,7 @@ def table(stock) -> list:
             if int(level["MonDen(H)"] or 0) and int(level["NumMon"] or 0):
                 arrivals.add(bool(refused))
             ids = [i for kind, i in ds1_objects(path)[1] if kind == 1]
-            monsters = random_monsters(level, packs, monstats) if level["MonDen(H)"] else 0.0
+            monsters = random_monsters(level, packs, monstats, monstats2) if level["MonDen(H)"] else 0.0
             monsters += placed_monsters(ids, places[int(level["Act"]) + 1], monstats, supers)
             out.append((monsters, *path_length(width, free, rooms)))
         return out, arrivals

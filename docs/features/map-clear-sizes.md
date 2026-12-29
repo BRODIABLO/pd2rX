@@ -22,46 +22,46 @@ arrival point ([points the game refuses](#points-the-game-refuses)): "no" and "p
 
 | Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas | Arrival rule |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m01 | Fall of Caldeum | 1 | 3 | 885 | 822-941 | 703 | 651-735 | 1-3 | yes |
+| m01 | Fall of Caldeum | 1 | 3 | 887 | 823-944 | 703 | 651-735 | 1-3 | yes |
 | m02 | Throne Map | 1 | 3 | 1289 | 1170-1360 | 817 | 753-865 | 1 | yes |
 | m03 | Ice Map | 1 | 3 | 1246 | 1065-1342 | 952 | 810-1046 | 1 | yes |
-| m04 | Jungle Map | 1 | 3 | 1281 | 1173-1465 | 1240 | 1081-1403 | 1 | yes |
-| m05 | Canyon Map | 1 | 3 | 1451 | 1389-1534 | 962 | 927-1031 | 1 | yes |
-| m06 | Lava | 1 | 3 | 1611 | 1361-1952 | 1133 | 962-1332 | 1 | yes |
+| m04 | Jungle Map | 1 | 3 | 1281 | 1172-1465 | 1240 | 1081-1403 | 1 | yes |
+| m05 | Canyon Map | 1 | 3 | 1452 | 1390-1535 | 962 | 927-1031 | 1 | yes |
+| m06 | Lava | 1 | 3 | 1612 | 1361-1953 | 1133 | 962-1332 | 1 | yes |
 | m07 | River Of Blood | 1 | 4 | 1081 | 1053-1109 | 952 | 927-982 | 1 | yes |
-| m08 | ArcaneMap | 1 | 2 | 1612 | 1612-1612 | 1036 | 1036-1036 | 1 | yes |
+| m08 | ArcaneMap | 1 | 2 | 1614 | 1614-1614 | 1036 | 1036-1036 | 1 | yes |
 | m09 | Siege Map | 1 | 2 | 1180 | 1146-1214 | 1165 | 1155-1175 | 1 | yes |
 | m10 | Ashen Plains | 1 | 3 | 1133 | 1088-1170 | 901 | 811-978 | 1 | yes |
-| m11 | Desert Map | 1 | 1 | 1144 | 1144-1144 | 1052 | 1052-1052 | 1 | yes |
+| m11 | Desert Map | 1 | 1 | 1145 | 1145-1145 | 1052 | 1052-1052 | 1 | yes |
 | m12 | Graveyard Map | 1 | 3 | 1674 | 1546-1779 | 1027 | 966-1077 | 1 | yes |
 | m13 | Kurast | 1 | 3 | 1414 | 1385-1446 | 1062 | 1059-1066 | 1 | yes |
 | m14 | Skovos Stronghold | 1 | 2 | 1070 | 1068-1072 | 900 | 899-901 | 1 | no |
 | m15 | Pandemonium Citadel | 1 | 3 | 818 | 799-842 | 755 | 721-776 | 1 | yes |
-| m16 | WestmarchMap | 1 | 3 | 1096 | 1027-1130 | 904 | 816-949 | 1 | yes |
-| m17 | Sewers | 1 | 3 | 993 | 898-1083 | 887 | 844-930 | 1 | yes |
+| m16 | WestmarchMap | 1 | 3 | 1095 | 1027-1130 | 904 | 816-949 | 1 | yes |
+| m17 | Sewers | 1 | 3 | 994 | 898-1083 | 887 | 844-930 | 1 | yes |
 | m18 | Fortress Map | 1 | 3 | 1178 | 1110-1229 | 789 | 742-815 | 1 | yes |
-| m19 | KyovashadMap | 1 | 2 | 1071 | 1059-1083 | 972 | 960-984 | 1 | yes |
+| m19 | KyovashadMap | 1 | 2 | 1071 | 1060-1083 | 972 | 960-984 | 1 | yes |
 | m20 | LibraryMap | 1 | 3 | 1042 | 1002-1097 | 1180 | 1165-1198 | 1 | yes |
 | m21 | Ruined Cistern | 1 | 3 | 977 | 949-1001 | 808 | 784-826 | 1 | yes |
-| m22 | CryptsMap | 1 | 3 | 1069 | 966-1158 | 1009 | 926-1084 | 3-4 | yes |
+| m22 | CryptsMap | 1 | 3 | 1069 | 966-1157 | 1009 | 926-1084 | 3-4 | yes |
 | m23 | Tomb Map | 1 | 4 | 1306 | 1260-1374 | 798 | 761-878 | 1 | yes |
-| m24 | Lost Temple | 1 | 3 | 939 | 892-989 | 837 | 806-876 | 1 | yes |
+| m24 | Lost Temple | 1 | 3 | 939 | 892-990 | 837 | 806-876 | 1 | yes |
 | m25 | HallsOfTortureMap | 1 | 3 | 1404 | 1392-1424 | 1251 | 1228-1268 | 1 | yes |
-| m26 | PoisonedWellMap | 1 | 3 | 1151 | 1130-1168 | 851 | 844-857 | 1 | no |
-| m27 | Demon Road | 1 | 4 | 1058 | 1043-1079 | 925 | 921-931 | 1 | yes |
+| m26 | PoisonedWellMap | 1 | 3 | 1152 | 1130-1169 | 851 | 844-857 | 1 | no |
+| m27 | Demon Road | 1 | 4 | 1059 | 1043-1080 | 925 | 921-931 | 1 | yes |
 | m28 | DarkTempleMap | 1 | 3 | 1678 | 1621-1715 | 1088 | 1075-1095 | 1 | no |
 | m29 | DescentMap | 1 | 4 | 1187 | 1151-1218 | 885 | 852-910 | 1 | yes |
-| m30 | Torment Map | 2 | 3 | 2292 | 2240-2388 | 1463 | 1417-1542 | 2 | no |
-| m31 | SanctuaryOfSinMap | 2 | 3 | 1540 | 1521-1550 | 1220 | 1181-1246 | 2 | partly |
-| m32 | KanemithOutside | 2 | 1 | 1838 | 1838-1838 | 1169 | 1169-1169 | 5 | no |
+| m30 | Torment Map | 2 | 3 | 2294 | 2241-2389 | 1463 | 1417-1542 | 2 | no |
+| m31 | SanctuaryOfSinMap | 2 | 3 | 1540 | 1521-1551 | 1220 | 1181-1246 | 2 | partly |
+| m32 | KanemithOutside | 2 | 1 | 1839 | 1839-1839 | 1169 | 1169-1169 | 5 | no |
 | m33 | ZharLibraryMap | 4 | 1 | 1250 | 1250-1250 | 1449 | 1449-1449 | 6 | no |
-| m34 | HellcavesMap | 2 | 1 | 2437 | 2437-2437 | 1719 | 1719-1719 | 3 | no |
+| m34 | HellcavesMap | 2 | 1 | 2438 | 2438-2438 | 1719 | 1719-1719 | 3 | no |
 | m35 | FallenGardensMap | 2 | 1 | 816 | 816-816 | 1186 | 1186-1186 | 4 | yes |
 | m36 | ImperialPalaceMap | 2 | 1 | 805 | 805-805 | 1278 | 1278-1278 | 2 | yes |
 | m37 | OuterVoidMap | 1 | 1 | 455 | 455-455 | 812 | 812-812 | 3 | yes |
 | m38 | UrehCityMap | 2 | 1 | 912 | 912-912 | 1296 | 1296-1296 | 2 | no |
-| m39 | DjinnsDomainMap | 3 | 1 | 1303 | 1303-1303 | 1456 | 1456-1456 | 15 | no |
-| m40 | NaKrulAbyssMap | 1 | 2 | 1135 | 1111-1159 | 859 | 849-870 | 1 | yes |
+| m39 | DjinnsDomainMap | 3 | 1 | 1305 | 1305-1305 | 1456 | 1456-1456 | 15 | no |
+| m40 | NaKrulAbyssMap | 1 | 2 | 1138 | 1114-1162 | 859 | 849-870 | 1 | yes |
 
 <!-- end of table -->
 
@@ -138,7 +138,9 @@ Inferred, not read:
   packs off than the model does.
 
 The model holds both rules. The footprint is tested on the walk grid (no objects placed at run time, no other units) and
-weighed by the `Rarity` of the `nmon` pool's sizes. It takes 0% to 6% off a map's random monsters. The distance rule takes
+weighed by the `Rarity` of the `nmon` pool's sizes. A type's `Rarity` is then cut by the share of its size's packs that
+found room, so that the monsters follow the mix that survives. The footprint takes 0% to 6% off a map's random monsters.
+The distance rule takes
 1% to 5% more, 3% on the middle map. In the clears the nearest normal pack to the waypoint began 56 sub-tiles away on m11,
 79 on m10 and 46 on m24, inside the 55 of its radius (the bot logs a monster when it sees it, so it may have moved).
 
@@ -158,13 +160,13 @@ same boss count and both refusal rules:
 
 | Map | Drawn floor, no cuts | First wall layer cuts (now) | Measured |
 | --- | --- | --- | --- |
-| m01 | 887 (+8%) | 822 (0%) | 819 |
+| m01 | 889 (+9%) | 823 (0%) | 819 |
 | m10 | 1772 (+50%) | 1142 (-3%) | 1180 |
-| m24 | 856 (-8%) | 989 (+6%) | 933 |
-| m11 (`Logicals` 0: no cuts) | 1144 (+9%) | 1144 (+9%) | 1048 |
+| m24 | 856 (-8%) | 990 (+6%) | 933 |
+| m11 (`Logicals` 0: no cuts) | 1145 (+9%) | 1145 (+9%) | 1048 |
 
 - The floor count is out: its errors run from -8% to +50%. The first layer's run from -3% to +9%.
-- m10 tells the two apart clearly; on m01 and m24 both stay within 8%.
+- m10 tells the two apart clearly; on m01 and m24 both stay within 9%.
 - m24 picked the rule and is no independent test of it. m10, cleared afterwards, is one, and it supports the rule.
 - The second layer was dropped on m24, which it read 60% high with the older, smaller packs and without the refusal rules.
 
@@ -181,10 +183,10 @@ Four maps were measured, each as a plain white clear brought to density 0:
 
 | Map | Layout | `Logicals` | Model | Measured | Difference |
 | --- | --- | --- | --- | --- | --- |
-| m01 Fall of Caldeum | 0 of 3 | 1 | 822 | 819 (781 to 882, four clears) | 0% |
+| m01 Fall of Caldeum | 0 of 3 | 1 | 823 | 819 (781 to 882, four clears) | 0% |
 | m10 Ashen Plains | 2 of 3 | 1 | 1142 | 1180 (one clear) | -3% |
-| m11 Desert Map | the only one | 0 | 1144 | 1048 (one clear) | +9% |
-| m24 Lost Temple | 0 of 3 | 1 | 989 | 933 (one clear) | +6% |
+| m11 Desert Map | the only one | 0 | 1145 | 1048 (one clear) | +9% |
+| m24 Lost Temple | 0 of 3 | 1 | 990 | 933 (one clear) | +6% |
 
 - m01: all four clears ran on `caldeum.ds1` (88 of the 92 rooms the game counted fit it, against 52 and 60 for the other
   two); run `20261226-1538-map-clears`.

@@ -29,8 +29,16 @@ def placed(width: int, height: int, objects: list) -> bytes:
     return ds1(width, height, lambda x, y: False) + bytes(4 * width * height) + struct.pack("<i", len(objects)) + records
 
 
+SIZES = {"1": {"SizeX": "1"}, "3": {"SizeX": "3"}}   # monstats2.txt
+
+
+def total(*args, **kwargs) -> float:
+    """The packs of every footprint size."""
+    return sum(sizes.expected_packs(*args, **kwargs).values())
+
+
 def mon(**columns) -> dict:
-    return {"MinGrp": "0", "MaxGrp": "0", "PartyMin": "0", "PartyMax": "0", "minion1": "", "minion2": "",
+    return {"MonStatsEx": "1", "MinGrp": "0", "MaxGrp": "0", "PartyMin": "0", "PartyMax": "0", "minion1": "", "minion2": "",
             "sparsePopulate": "", "BaseId": "", "Rarity": "1", "isSpawn": "1", "npc": "", "killable": "1", **columns}
 
 
@@ -45,7 +53,7 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual([(64, 1600), (64, 1600)], [(c, len(t)) for c, t in self.rooms.values()])
 
     def test_packs_of_whole_rooms(self):
-        whole = sizes.expected_packs(self.width, self.height, self.rooms, 1980, self.free)
+        whole = total(self.width, self.height, self.rooms, 1980, self.free)
         self.assertAlmostEqual(2 * 13 * 13 * 1981 / 100000, whole)
 
     def test_a_room_without_walls_is_one_box(self):
@@ -66,7 +74,7 @@ class MapClearSizes(unittest.TestCase):
         width, height, floor, free = sizes.layout(ds1(8, 8, lambda x, y: x < 4), BLOCKS)
         rooms = sizes.room_walk(width, floor, free)
         boxes = {(0, 0): [(0, 0, 20, 40), (20, 0, 40, 40)]}
-        packs = sizes.expected_packs(width, height, rooms, 1980, free, boxes)
+        packs = total(width, height, rooms, 1980, free, boxes)
         self.assertAlmostEqual(6 * 13 * 1981 / 100000, packs)
 
     def test_a_pack_needs_room_for_its_footprint(self):
@@ -76,7 +84,7 @@ class MapClearSizes(unittest.TestCase):
         rooms = {(0, 0): (64, list(range(400, 440)))}
 
         def packs(footprints):
-            return sizes.expected_packs(8, 8, rooms, 1980, free, footprints=footprints)
+            return total(8, 8, rooms, 1980, free, footprints=footprints)
         small = packs({1: 1})
         self.assertGreater(small, 0)
         self.assertEqual((0, 0), (packs({2: 1}), packs({3: 1})))
@@ -87,8 +95,8 @@ class MapClearSizes(unittest.TestCase):
 
     def test_no_pack_near_the_arrival_point(self):
         def packs(refused, warp_dist, boxes=None):
-            return sizes.expected_packs(8, 8, {(0, 0): self.rooms[(0, 0)]}, 1980, self.free, boxes,
-                                        refused=refused, warp_dist=warp_dist)
+            return total(8, 8, {(0, 0): self.rooms[(0, 0)]}, 1980, self.free, boxes, refused=refused,
+                         warp_dist=warp_dist)
         whole = packs([], 0)
         self.assertGreater(whole, 0)
         self.assertEqual(0, packs([(20, 20)], 3000))
@@ -97,6 +105,17 @@ class MapClearSizes(unittest.TestCase):
         one = {(0, 0): [(0, 0, 3, 3)]}   # its inner points: (1, 1), (1, 2), (2, 1), (2, 2)
         self.assertEqual(packs([], 0, one), packs([(11, 1)], 81, one))
         self.assertEqual(0, packs([(1, 1)], 3, one))
+
+    def test_a_refused_footprint_leaves_the_smaller_monsters(self):
+        # A pack of 4 small monsters or of 1 large one, equally rare: where the large one rarely finds room, the packs
+        # that do appear are mostly the small ones.
+        monstats = {"small": mon(MinGrp="4", MaxGrp="4"), "large": mon(MinGrp="1", MaxGrp="1", MonStatsEx="3")}
+        level = {"NumMon": "2", "nmon1": "small", "nmon2": "large", "MonUMin(H)": "0", "MonUMax(H)": "0"}
+
+        def monsters(packs):
+            return sizes.random_monsters(level, packs, monstats, SIZES)
+        self.assertAlmostEqual(10 * 4, monsters({1: 10, 3: 0}))
+        self.assertAlmostEqual(8 * 4 + 2 * 1, monsters({1: 8, 3: 2}))
 
     def test_footprints_of_a_level(self):
         monstats = {"a": mon(MonStatsEx="a", Rarity="1"), "b": mon(MonStatsEx="big", Rarity="3"),
@@ -148,10 +167,10 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual(3, sizes.pack_size("a", monstats))
         self.assertEqual(4, sizes.pack_size("b", monstats))
         level = {"NumMon": "2", "nmon1": "a", "nmon2": "b", "MonUMin(H)": "0", "MonUMax(H)": "0"}
-        self.assertAlmostEqual(100 * 3.75, sizes.random_monsters(level, 100, monstats))
+        self.assertAlmostEqual(100 * 3.75, sizes.random_monsters(level, {1: 100}, monstats, SIZES))
         boss = {**level, "MonUMin(H)": "10", "MonUMax(H)": "10"}
         # MonUMin and MonUMax count boss monsters, and a champion pack holds three of them: 10 are 10 / 1.4 packs.
-        self.assertAlmostEqual((100 - 10 / 1.4) * 3.75 + 10 / 1.4 * 5.0, sizes.random_monsters(boss, 100, monstats))
+        self.assertAlmostEqual((100 - 10 / 1.4) * 3.75 + 10 / 1.4 * 5.0, sizes.random_monsters(boss, {1: 100}, monstats, SIZES))
         supers = {"Boss": {"MinGrp": "2", "MaxGrp": "4"}}
         places = ["a", "Boss", "place_champion", "place_reanimateddead", "place_nothing"]
         self.assertEqual(1 + 4 + 3 + 1, sizes.placed_monsters([0, 1, 2, 3, 4], places, monstats, supers))
