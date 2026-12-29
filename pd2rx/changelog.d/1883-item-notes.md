@@ -1,1 +1,0 @@
-- Item notes fix the craft level on maces, hammers and clubs, tab names and skill totals.
