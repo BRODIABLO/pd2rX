@@ -133,5 +133,34 @@ int main() {
 	check("a plain or forced map has no extra stat", pd2::mapstack::FirstExtra(sp2, 564, 553) == -1 &&
 	                                                     pd2::mapstack::FirstExtra(saved, 564, 553) == -1);
 	check("a fortified map has", pd2::mapstack::FirstExtra(sf, 564, 553) == 546);
+	// BRODIABLO/Diablo#1971: a map used from a stack is made with the stack's stats as properties
+	const auto resolve = [](const char* code) {
+		return std::strcmp(code, "map-force-event-l") == 0          ? 11
+		       : std::strcmp(code, "map-glob-skirmish-mode") == 0   ? 12
+		       : std::strcmp(code, "map-play-velocitypercent") == 0 ? 13
+		                                                            : -1;
+	};
+	const auto gives = [](const pd2::mapstack::PieceProperties& p, uint32_t id, int32_t value, int32_t param) {
+		int found = 0;
+		for (int i = 0; i < p.count; ++i) {
+			found += p.property[i].id == id && p.property[i].value == value && p.property[i].param == param;
+		}
+		return found == 1;
+	};
+	fortified.stats[70] = {0, 70, 2, 0};
+	fortified.stats[510] = {0, 510, 30, 0};
+	fortified.stats[553] = {1, 553, 63, 0};
+	pd2::mapstack::Collect(&fortified, 600, 70, Read, sf);
+	const auto fort = pd2::mapstack::ToProperties(sf, 564, resolve);
+	check("a fortified stack gives its skirmish mark", gives(fort, 12, 50, 0));
+	check("a fortified stack gives its player speed", gives(fort, 13, 30, 0));
+	check("the forced event keeps its layer", gives(fort, 11, 63, 1));
+	check("the Area Level is given by neither way", fort.count == 3 && fort.rest.count == 0);
+	const auto plainGiven = pd2::mapstack::ToProperties(sp2, 564, resolve);
+	check("a plain stack gives nothing", plainGiven.count == 0 && plainGiven.rest.count == 0);
+	const auto unknown = pd2::mapstack::ToProperties(sr, 564, resolve);
+	check("a stat with no property is left to be set", unknown.count == 0 && unknown.rest.count == 1 && unknown.rest.entry[0].stat == 100);
+	const auto missing = pd2::mapstack::ToProperties(sf, 564, [](const char*) { return -1; });
+	check("nor is one whose row is missing lost", missing.count == 0 && missing.rest.count == 3);
 	return fail;
 }

@@ -93,6 +93,48 @@ auto Apply(Unit* dst, const Saved& saved, SetStat set) noexcept -> int32_t {
 	return saved.count;
 }
 
+// A stack's saved stats as the properties.txt rows that give them to a newly made map (BRODIABLO/Diablo#1971): a stat written
+// with SetUnitStat reaches neither the item's stat list, which a map's use reads, nor its tooltip and save. The Area Level is
+// in neither list: the made map has its own (#1504). `resolve(code)` is propids::Resolve, -1 for no such row; what has no row
+// goes to `rest`, so a stat is in exactly one list and never written twice.
+struct PieceProperties {
+	struct Property {
+		uint32_t id;
+		int32_t value, param;
+	} property[64];
+	int32_t count = 0;
+	Saved rest;
+};
+template <class Resolve>
+auto ToProperties(const Saved& saved, int32_t mapLevelStat, Resolve resolve) noexcept -> PieceProperties {
+	// The stats a stack a player made can hold: the forced event (its row's param is the layer) and an Orb of
+	// Fortification's two, on stacks made before #3902
+	static constexpr struct {
+		int32_t stat;
+		const char* code;
+		bool layered;
+	} Rows[] = {{553, "map-force-event-l", true}, {546, "map-glob-skirmish-mode", false}, {510, "map-play-velocitypercent", false}};
+	PieceProperties out;
+	for (int32_t i = 0; i < saved.count; ++i) {
+		const Entry& e = saved.entry[i];
+		if (e.stat == mapLevelStat) {
+			continue;
+		}
+		int32_t id = -1;
+		for (const auto& row : Rows) {
+			if (row.stat == e.stat && (row.layered || e.layer == 0)) {
+				id = resolve(row.code);
+			}
+		}
+		if (id >= 0) {
+			out.property[out.count++] = {static_cast<uint32_t>(id), e.value, e.layer};
+		} else {
+			out.rest.entry[out.rest.count++] = e;
+		}
+	}
+	return out;
+}
+
 // The first entry's value, 0 for none: a forced event (stat 553) is one entry on layer 1
 constexpr auto FirstValue(const Saved& saved) noexcept -> int32_t {
 	return saved.count > 0 ? saved.entry[0].value : 0;
