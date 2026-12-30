@@ -5,6 +5,8 @@
 
 #include <map>
 
+#include <map>
+
 namespace missiles {
 
 std::atomic<uint32_t> g_returnSpawns {0};
@@ -45,7 +47,7 @@ void SteerHome(Unit* missile, Unit* owner, int32_t framesLeft) noexcept {
 // ProjectDiablo.dll. Returns srvhit 4's result, so the collision deals the missile's damage as srvhit 4's do.
 auto SrvHitSpawnReturn(Game* game, Unit* missile, Unit* hit) noexcept -> int32_t {
 	const int32_t result = HitSubMissiles(game, missile, hit);
-	if (result != 1) {  // 1: no missile row, or the thrower left (pd2rX, Diablo#1997)
+	if (result != 1) {  // 1: no missile row, or the thrower left the game
 		++g_returnSpawns;
 	}
 	return result;
@@ -69,9 +71,9 @@ auto SrvDoReturn(Game* game, Unit* missile) noexcept -> int64_t {
 	return fallback(game, missile);
 }
 
-// pd2rX (Diablo#1988): a client builds a missile's model at the hand of the unit the missile names as its owner (0x750fb0 ->
+// A client builds a missile's model at the hand of the unit the missile names as its owner (0x750fb0 ->
 // 0x771a10), so a return that names the thrower appears in the thrower's hand and slides out to its place. The return names
-// the thrown weapon until its model exists; these are the throwers, by return missile id. An entry holds only for a
+// the thrown weapon until its model exists; these are the throwers, by return missile id (#4031). An entry holds only for a
 // missile that still names that weapon: the host's missiles have ids of their own, so one of its returns can have the same.
 struct Thrower {
 	int32_t type;

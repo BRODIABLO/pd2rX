@@ -10,7 +10,7 @@ auto CltMissileRecord(Unit* missile) noexcept -> const uint8_t* { return d2r::At
 auto MissileInt(const sigscan::Entry& getter, Unit* missile) noexcept -> int32_t {
 	return d2r::Engine<int32_t (*)(Unit*) noexcept>(getter)(missile);
 }
-auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }
+auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }  // sub_missiles.cpp's, not reached here
 }  // namespace missiles
 
 namespace sdk_functions {  // pd2rX: outside a loader call the step is D2R's
@@ -118,7 +118,7 @@ int main() {
 	CltDoReturn(axe, 1.0f);
 	Check(framesLeft == 0 && stepCount == 3, "and ends at the thrower, as on the server");
 
-	// The return's first steps (Diablo#1988): it flies to the thrower, and names the weapon until its model exists.
+	// The return's first steps (#4031): it flies to the thrower, and names the weapon until its model exists.
 	constexpr int32_t WeaponId = 55, ThrowerId = 7;
 	Put(axeBytes.data(), 0x08, int32_t {90});
 	Put(throwerBytes.data(), 0x08, ThrowerId);

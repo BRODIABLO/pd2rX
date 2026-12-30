@@ -1,7 +1,7 @@
-// pd2rX (BRODIABLO/Diablo#1997): a missile whose owner left the game starts no sub-missiles.
-// D2R's srvhit 4 (0x45ddb0) names the missile's owner as the source of HitSubMissile1-4 without checking that there is one, and
-// the create call stops the host's game on it (Missiles.cpp:202 ptCreate->hSource). A guest who leaves with the missile in
-// the air is enough.
+// A missile whose owner left the game starts no sub-missiles (#4032).
+// D2R's srvhit 4 (0x45ddb0) names the missile's owner as the source of HitSubMissile1-4 without checking that there is one,
+// and the create call stops the host's game on it (Missiles.cpp:202 ptCreate->hSource). A guest who leaves with the missile
+// in the air is enough.
 #include "shared.h"
 
 #include "../sdk_functions/sdk_functions.h"
@@ -33,4 +33,4 @@ auto InstallSubMissileOwner(const D2RL::PluginContext*, char* report, size_t rep
 	return ok;
 }
 
-PD2R_RULE(InstallSubMissileOwner, 10190)
+PD2R_RULE(InstallSubMissileOwner, 880)

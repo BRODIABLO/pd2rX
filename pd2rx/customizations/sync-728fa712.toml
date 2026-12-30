@@ -1,0 +1,20 @@
+# --- PD2R's merge up to 728fa712edeb: what pd2rX adapts of it.
+# PD2R now ships three fixes pd2rX carried early: Split Throw's returns (PD2R#4031), a missile whose thrower left (PD2R#4032)
+# and the Invader Necromancer's skeletons (PD2R#3884). Their register files are gone.
+
+[[change]]
+id = "sync-728f-sub-missile-owner-sdk"
+kind = "file"
+file = "plugin/core-rules/missile/sub_missiles.cpp"
+contains = ["sdk_functions::Wrap<MissileSrvHitFn>(d2r::sig::MissileSrvHitTable, StockSlot, g_stock, &HitSubMissiles)", "PD2R_RULE(InstallSubMissileOwner, 880)"]
+excludes = ["PatchWriteU64"]
+why = "PD2R#4032 writes D2R's hit function table; D2RLoader 1.4.2 runs hit functions from its own, so pd2rX registers the guard through sdk_functions."
+verify = "plugin/build.ps1 -Tests runs sub_missile_owner_check; on a TCP/IP pair, the guest throws Split Throw and uses Save and Exit at once, and the host plays on."
+
+[[change]]
+id = "sync-728f-sub-missile-owner-check"
+kind = "file"
+file = "plugin/tests/sub_missile_owner_check.cpp"
+contains = ["the rule takes D2R's srvhit 4"]
+why = "Checks the guard as sdk_functions registers it."
+verify = "plugin/build.ps1 -Tests runs it."
