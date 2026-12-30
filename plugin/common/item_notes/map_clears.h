@@ -1,4 +1,4 @@
-// core-ui: map notes (BRODIABLO/Diablo#1798): the data of the "at Level" line and the maps without it. The calculation
+// core-ui: map notes (BRODIABLO/Diablo#1798): the data of the "at Level" line and the map without it. The calculation
 // is in map_value.h. No engine or Windows types (host check plugin/tests/map_notes_wiring_check.cpp).
 #pragma once
 
@@ -27,8 +27,8 @@ inline const ClearTable MapClears = {
     {"m28", {1678, 1088, 26, 34, 154}}, {"m29", {1187, 885, 26, 34, 154}}};
 
 // The T1-T3 maps without the line: at character level 90 their plain value is more than 20% from that of Erazure's loot
-// filter (map-notes.md, "Which maps show it"). Each waits for a full test clear.
-inline constexpr std::string_view NoLevelLineMaps[] = {"m25", "m26"};
+// filter and their full test clear did not bear ours out (map-notes.md, "Which maps show it").
+inline constexpr std::string_view NoLevelLineMaps[] = {"m26"};
 
 // "~1.2x at Level 98"; nothing on a map without clear data, or for a character outside level 80 to 98
 inline auto LevelNote(const MapTables& tables, std::string_view code, const Rolls& r, const Viewer& v)
