@@ -779,6 +779,7 @@ void SyncGuest(const D2RL::PluginContext* context) noexcept {
 		g_rows = 1;
 		g_life = -1;
 		g_filled = 0;
+		g_thanks = 0;
 	}
 	net::ChannelInfo info {};
 	info.structSize = net::ChannelInfoSize;

@@ -32,7 +32,7 @@ inline constexpr auto IsHireling(uint32_t monster) noexcept -> bool {
 	return false;
 }
 
-// The game's own thank-you lines of the mercenaries (sounds.txt): the Rogue has one, the others share four. `roll` is any
+// The game's own thank-you recordings of the mercenaries (sounds.txt): one female, four male. `roll` is any
 // number; the line after `last` replaces a repeat of it.
 inline constexpr uint32_t RogueHireling = 271;
 inline constexpr const char* MaleThanks[] = {"hireable_male_thanks_1", "hireable_male_thanks_2", "hireable_male_thanks_3",
