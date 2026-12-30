@@ -374,15 +374,22 @@ def shrunk(wiki):
             if p and size("HEAD", p) * 2 < size("origin/main", p)]
 
 
-def move_pin(hub, root, sha):
+def move_pin(hub, root, tables, wiki, sha):
+    """Point main at the wiki text `sha`, checked against main as it is now; a push that main outran fails."""
+    git(wiki, "fetch", "--quiet", "origin")
+    git(root, *BOT, "pull", "--quiet", "--rebase", "origin", "main")
     pin = root / "pd2rx/wiki/pin.txt"
     if pin.read_text(encoding="utf-8").strip() == sha:
+        print("nothing to update")
+        return
+    waiting = problems(root, tables, wiki, sha)
+    if waiting:
+        print("the pin stays:", *waiting, sep="\n  ")
         return
     pin.write_text(sha + "\n", encoding="utf-8", newline="\n")
     git(root, "add", "pd2rx/wiki/pin.txt")
     git(root, *BOT, "commit", "--quiet", "-m", f"chore(wiki): move the PD2 wiki text pin to {sha[:12]}",
         "-m", "Changelog: none")
-    git(root, *BOT, "pull", "--quiet", "--rebase", "origin", "main")
     hub.push(root, "main", force=False)
     print(f"pin moved to {sha}")
 
@@ -426,14 +433,7 @@ def update(root, wiki, hub, http=fetch, sleep=time.sleep, tables=None):
     main = git(wiki, "rev-parse", "origin/main").stdout.strip()
     if not (changed or number):
         # A person merged the pull request, or an earlier run stopped before it moved the pin.
-        if main != (root / "pd2rx/wiki/pin.txt").read_text(encoding="utf-8").strip():
-            waiting = problems(root, tables, wiki, main)
-            if waiting:
-                print("the pin stays:", *waiting, sep="\n  ")
-            else:
-                move_pin(hub, root, main)
-        else:
-            print("nothing to update")
+        move_pin(hub, root, tables, wiki, main)
         return 0
 
     waiting = problems(root, tables, wiki, head) + shrunk(wiki)
@@ -458,7 +458,7 @@ def update(root, wiki, hub, http=fetch, sleep=time.sleep, tables=None):
             state not in ("SUCCESS", "NEUTRAL", "SKIPPED") for state in states):
         print(f"pull request {number} waits for its checks: {states}")
         return 0
-    move_pin(hub, root, hub.merge(repo, number, head))
+    move_pin(hub, root, tables, wiki, hub.merge(repo, number, head))
     return 0
 
 

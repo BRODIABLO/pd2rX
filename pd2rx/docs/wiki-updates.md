@@ -28,7 +28,8 @@ the wiki, any `git` or `gh` call and any use of the token. To stop the job, set 
    more than half its text and the pull request's checks passed. Otherwise the pull request says why and waits. A
    later run merges it once the reasons are gone, for example after `pd2rx/wiki/corrections.json` was updated.
 
-If a person merges the pull request, the next run moves the pin, provided the text builds with no flagged correction.
+The pin moves only when the text also builds against `main` as it is at that moment. If a person merges the pull
+request, the next run moves the pin, provided the text builds with no flagged correction.
 A run that cannot read the wiki fails, so its Actions run is red. The published website builds from pd2rX's `main`
 and the pin, so it does not change.
 

@@ -272,6 +272,32 @@ class Changes(Job):
         self.assertEqual(self.hub.merges, [1], self.out)
         self.assertEqual(self.pinned(), git(self.wiki_bare, "rev-parse", "main"))
 
+    def test_a_correction_that_reaches_main_during_the_run_keeps_the_pin(self):
+        other = self.folder / "other"
+        run(["git", "clone", "-q", "-c", "core.autocrlf=false", str(self.root_bare), str(other)], check=True,
+            capture_output=True)
+
+        def correct(entries):
+            write(other / "pd2rx/wiki/corrections.json", json.dumps(entries))
+            git(other, "commit", "-qam", "corrections")
+            git(other, "push", "-q", "origin", "HEAD:main")
+
+        correct([])
+        git(self.root, "pull", "-q")
+        self.site.edit("Elemental Skills", ELEMENTAL.replace("lasts a while", "lasts a long while"))
+        merge = self.hub.merge
+
+        def merge_while_a_person_corrects_the_old_text(*args):
+            correct([self.entry])
+            return merge(*args)
+
+        self.hub.merge = merge_while_a_person_corrects_the_old_text
+        self.assertEqual(self.daily(), 0, self.out)
+        self.assertEqual((self.hub.merges, self.pinned()), ([1], self.pin), self.out)
+        self.assertIn("correction flagged: Elemental Skills / Hurricane", self.out)
+        self.assertEqual(self.daily(), 0, self.out)
+        self.assertEqual(self.pinned(), self.pin, self.out)
+
     def test_text_that_does_not_build_waits(self):
         self.site.edit("MediaWiki:Sidebar", "no menu at all\n* Skills\n** Mercenary Skills|x\n", listed="Main Page")
         with unittest.mock.patch.object(wiki_updates.site, "write", side_effect=KeyError("Skills")):
