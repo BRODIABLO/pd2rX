@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "source": {
+    "file": "source.png",
+    "size": [
+      1101,
+      1429
+    ],
+    "sha256": "510f25e6226a8d54b89308ac3fcd389e00ae02e5e136b20c2b0ee86f23f21a0b",
+    "description": "Approved Dark Cathedral painting, with only its baked title removed for the native localized title widget."
+  },
+  "registration": {
+    "source_grid_x": [
+      357,
+      455,
+      548,
+      644,
+      742
+    ],
+    "source_grid_y": [
+      503,
+      599,
+      692,
+      784,
+      882
+    ],
+    "source_x": [
+      0,
+      357,
+      455,
+      548,
+      644,
+      742,
+      1101
+    ],
+    "source_y": [
+      0,
+      503,
+      599,
+      692,
+      784,
+      882,
+      1429
+    ],
+    "method": "Global grid-only registration preserves the architecture. A feathered local registration fits the empty transmute socket without carrying its bevel compression into the rose window or lower seal.",
+    "local_socket": {
+      "source_outer": [
+        489,
+        910,
+        612,
+        1035
+      ],
+      "source_inner": [
+        499,
+        923,
+        602,
+        1021
+      ],
+      "source_patch": [
+        470,
+        895,
+        628,
+        1055
+      ],
+      "feather": 12
+    }
+  },
+  "panels": {
+    "desktop": {
+      "size": [
+        1162,
+        1507
+      ],
+      "destination_x": [
+        0,
+        382,
+        480,
+        578,
+        676,
+        774,
+        1162
+      ],
+      "destination_y": [
+        0,
+        534,
+        632,
+        730,
+        828,
+        926,
+        1507
+      ],
+      "grid_origin": [
+        382,
+        534
+      ],
+      "grid_size": [
+        4,
+        4
+      ],
+      "cell_size": [
+        98,
+        98
+      ],
+      "button_rect": [
+        520,
+        969,
+        117,
+        116
+      ],
+      "sprite": "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_bg.sprite",
+      "layout": "files/data/global/ui/layouts/horadriccubelayouthd.json",
+      "socket_outer": [
+        516,
+        965,
+        641,
+        1089
+      ]
+    },
+    "controller": {
+      "size": [
+        1302,
+        1414
+      ],
+      "destination_x": [
+        0,
+        449,
+        547,
+        645,
+        743,
+        841,
+        1302
+      ],
+      "destination_y": [
+        0,
+        448,
+        546,
+        644,
+        742,
+        840,
+        1414
+      ],
+      "grid_origin": [
+        449,
+        448
+      ],
+      "grid_size": [
+        4,
+        4
+      ],
+      "cell_size": [
+        98,
+        98
+      ],
+      "button_rect": [
+        589,
+        882,
+        117,
+        116
+      ],
+      "sprite": "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_controller_bg.sprite",
+      "layout": "files/data/global/ui/layouts/controller/horadriccubelayouthd.json",
+      "socket_outer": [
+        585,
+        878,
+        710,
+        1002
+      ]
+    }
+  },
+  "native_layers": {
+    "title": "@box",
+    "transmute": "PANEL\\Horadric_Cube\\TransmuteButton",
+    "transmute_hover_frame": 2,
+    "desktop_close_origin": [
+      1075,
+      9
+    ],
+    "desktop_close": "PANEL\\closebtn_4x",
+    "desktop_close_hover_frame": 3
+  }
+}

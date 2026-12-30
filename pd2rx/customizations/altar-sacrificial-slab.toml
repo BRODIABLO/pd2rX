@@ -1,0 +1,51 @@
+# Sacrifice Altar: approved painted slab with a quiet native item cell.
+
+[[change]]
+id = "altar-sacrificial-slab-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/core-maps/SacrificeAltarhd.json"
+contains = ['PANEL\\pd2rx\\cathedral\\altar_bg', '"name": "core-maps/AltarSlot"']
+excludes = ['"name": "slot_bg"']
+why = "Let the approved painted Altar supply the empty slot while retaining its real inventory cell and actions. (BRODIABLO/Diablo#2102)"
+verify = "Run the focused Altar layout tests and check desktop slot, confirmation and close behavior in game."
+
+[[change]]
+id = "altar-sacrificial-slab-controller-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/core-maps/SacrificeAltarhd.json"
+contains = ['PANEL\\pd2rx\\cathedral\\altar_bg', '"name": "core-maps/AltarSlot"']
+excludes = ['"name": "slot_bg"']
+why = "Use the painted Altar slot on controller with the existing native cell, focus links and confirmation action. (BRODIABLO/Diablo#2102)"
+verify = "Run the focused Altar layout tests and check controller slot alignment, focus and confirmation in game."
+
+[[change]]
+id = "altar-sacrificial-slab-background"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.sprite"
+contains = ["SpA1"]
+why = "Ship the approved Sacrifice Altar artwork at the shared desktop and controller background dimensions. (BRODIABLO/Diablo#2102)"
+verify = "Run the Altar artwork reproducibility test and compare the panel in game at full texture quality."
+
+[[change]]
+id = "altar-sacrificial-slab-background-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the matching low-end Sacrifice Altar background. (BRODIABLO/Diablo#2102)"
+verify = "Run the Altar artwork reproducibility test and compare the panel in game at low texture quality."
+
+[[change]]
+id = "altar-sacrificial-slab-tests"
+kind = "file"
+file = "tools/tests/test_altar_panel.py"
+contains = ["test_the_committed_art_is_what_the_builder_makes", "build.panel_bc3.check(", 'self.assertNotIn("slot_bg", kids)']
+why = "Verify the new artwork build and the unchanged real item cell in both HD layouts without a paperdoll overlay. (BRODIABLO/Diablo#2102)"
+verify = "Run the focused Altar art and layout tests."
+
+[[change]]
+id = "altar-sacrificial-slab-controller-doc"
+kind = "file"
+file = "docs/controller.md"
+contains = ["## Dark Cathedral Sacrifice Altar", "1162 x 1507", "581 x 753"]
+why = "Document the shared Altar artwork, preserved controller geometry and pending live appearance check. (BRODIABLO/Diablo#2102)"
+verify = "Compare the documented geometry with both HD SacrificeAltar layouts."

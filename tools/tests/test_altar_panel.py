@@ -2,6 +2,7 @@
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -50,25 +51,28 @@ class AltarPanel(unittest.TestCase):
 
     def test_the_committed_art_is_what_the_builder_makes(self):
         import build_altar_panel as build
-        images = build.pd2_art.modkit()[2]
-        hd = images.read_sprite(build.OUT)[0]
-        self.assertEqual(hd, build.compose(images.read_sprite(build.CUBE)[0], images.read_sprite(build.INVENTORY)[0]))
-        low = images.read_sprite(build.OUT.with_name("altar_bg.lowend.sprite"))[0]
-        self.assertEqual(low, images.scale(hd, hd[0] // 2, hd[1] // 2))
+        with tempfile.TemporaryDirectory() as raw:
+            build.build(Path(raw))
+            build.panel_bc3.check(Path(raw), ROOT, build.ART / "outputs.json")
 
     def test_amulet_slot_in_cube_square(self):  # #1398: cube panel, bordered amulet slot centred in its square, no inner X
-        kids = {c["name"]: c for c in json.loads(LAYOUT.read_text("utf-8"))["children"]}
-        self.assertNotIn("cancel", kids)
         self.assertTrue((ROOT / "files/data/global/ui/panel/pd2r_altar.dc6").is_file())  # #1413: the legacy panel art
-        self.assertEqual(kids["slot_bg"]["fields"]["filename"], r"PANEL\Inventory\Inventory_Paperdoll_Amulet")
-        self.assertEqual(kids["slot_bg"]["fields"]["rect"], kids[constant("SlotName")]["fields"]["rect"])
         cell, button = 98, 117  # $ItemCellSize, TransmuteButton frame
-        # altar_bg's slot frame is baked around the cell at (529, 683) (pd2rx/tools/build_altar_panel.py)
-        self.assertEqual(kids["slot_bg"]["fields"]["rect"], {"x": 529, "y": 683})
-        self.assertAlmostEqual(kids["confirm"]["fields"]["rect"]["x"] + button / 2, 529 + cell / 2, delta=0.5)  # 117 is odd
         centre = 1162 / 2  # $LeftPanelRect width, _profilehd.json
-        prompt = kids["prompt"]["fields"]["rect"]
-        self.assertEqual(prompt["x"] + prompt["width"] / 2, centre)
+        for layout in (LAYOUT, CONTROLLER):
+            with self.subTest(layout=layout.relative_to(ROOT)):
+                kids = {c["name"]: c for c in json.loads(layout.read_text("utf-8"))["children"]}
+                self.assertNotIn("cancel", kids)
+                self.assertNotIn("slot_bg", kids)  # The painting supplies the empty slot, without a paperdoll overlay.
+                slot = kids[constant("SlotName")]
+                self.assertEqual(slot["type"], "InventoryGridWidget")
+                self.assertEqual(slot["fields"]["rect"], {"x": 529, "y": 683})
+                self.assertEqual(slot["fields"]["cellCount"], {"x": 1, "y": 1})
+                self.assertEqual(slot["fields"]["cellSize"], "$ItemCellSize")
+                self.assertAlmostEqual(kids["confirm"]["fields"]["rect"]["x"] + button / 2,
+                                       slot["fields"]["rect"]["x"] + cell / 2, delta=0.5)  # 117 is odd
+                prompt = kids["prompt"]["fields"]["rect"]
+                self.assertEqual(prompt["x"] + prompt["width"] / 2, centre)
 
     def test_sacrifice_tooltip(self):
         for layout, folder in ((LAYOUT, "strings"), (LEGACY, "strings-legacy")):
