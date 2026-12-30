@@ -149,6 +149,11 @@ class SummedLines(unittest.TestCase):
         self.assertEqual(self.merged([["dmg-pois", "50", "1024", "1024"], ["dmg-pois", "125", "154", "154"]]),
                          [("dmg-pois", "87", "1178", "1178")])
 
+    def test_cold_damage_adds_up_whatever_its_duration(self):
+        self.assertEqual(self.merged([["dmg-elem", "", "430", "500"], ["dmg-cold", "75", "3", "14"]]),
+                         [("dmg-fire", "", "430", "500"), ("dmg-ltng", "", "430", "500"),
+                          ("dmg-cold", "", "433", "514")])
+
     def test_a_flag_that_two_sources_give_shows_once(self):
         self.assertEqual(self.merged([["ignore-ac", "", "1", "1"]] * 2), [("ignore-ac", "", "1", "1")])
 

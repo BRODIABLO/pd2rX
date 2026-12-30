@@ -38,7 +38,7 @@ def merged(properties, prefix, own, runes, gems):
             function = properties.gen.props.get(part, {}).get("func1")
             fixed = part in NEVER_SUM or part == "dmg-pois" or function == "17" \
                 or (function in ("11", "19", "22") and part not in ("skill", "oskill"))
-            text = "" if code == "dmg-elem" else param
+            text = "" if part in SPLIT["dmg-elem"] else param  # a chill's length does not tell two amounts apart
             entry = next((e for e in found if not fixed and e[4] and e[:2] == [part, text]), None)
             if entry:
                 entry[2] = str(db.number(entry[2]) + db.number(low))
