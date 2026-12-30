@@ -1,1 +1,0 @@
-- The Chronicle now matches the Dark Cathedral look, and its filter dropdown is no longer broken.

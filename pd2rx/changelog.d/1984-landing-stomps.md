@@ -1,1 +1,0 @@
-- Leap and Leap Attack now stomp on every landing.

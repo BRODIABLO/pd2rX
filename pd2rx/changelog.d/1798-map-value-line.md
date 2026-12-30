@@ -1,1 +1,0 @@
-- Most tier 1 to 3 maps now estimate their experience at your level, such as ~1.2x at Level 98.
