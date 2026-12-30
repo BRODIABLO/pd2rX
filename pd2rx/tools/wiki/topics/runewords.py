@@ -227,6 +227,9 @@ def imported(context, page, entry, body):
         variant["compared"] = compare(context, f"{page} / {entry['name']} ({', '.join(types)})",
                                       [x["text"] for x in variant["lines"]],
                                       for_types(rows, types, [kind for kind in every if kind not in types]))
+        for row in variant["compared"]:
+            if "wiki" in row:
+                row.update(context.value_marks(page, entry["name"], row["wiki"], row["wiki"]))
     level = re.search(r"Required Level:(?:</b>)?\s*(\d+)", body)
     if level and int(level[1]) != entry["required_level"]:
         context.report["differences"].append(
@@ -239,17 +242,20 @@ def imported(context, page, entry, body):
     return {"notes": context.notes(page, entry["name"], notes), "changelog": markup.changelog(body)}
 
 
-def intro(text):
-    """[{heading, blocks: [{depth, text}]}]: the wiki's sections before the first runeword; depth 0 is a paragraph."""
+def intro(context, page, text):
+    """[{heading, blocks: [{depth, text}]}]: the wiki's sections before the first runeword; depth 0 is a paragraph.
+
+    A correction or "checked" entry names the heading as its section."""
     lead = re.split(r"^===(?!=)", text, maxsplit=1, flags=re.M)[0]
     found = []
     for heading, body in source.sections(lead, 2).items():
-        blocks = []
+        title, blocks = markup.plain(heading), []
+        body = context.corrected(page, title, body)
         for line in map(markup.plain, body.split("\n")):
             words = line.lstrip("*").strip()
             if words:
-                blocks.append({"depth": len(line) - len(line.lstrip("*")), "text": words})
-        found.append({"heading": markup.plain(heading), "blocks": blocks})
+                blocks.append({"depth": len(line) - len(line.lstrip("*")), **context.notes(page, title, [words])[0]})
+        found.append({"heading": title, "blocks": blocks})
     return found
 
 
@@ -271,5 +277,5 @@ def build(context):
                                               for n in order if n not in names]
         pages.append({"id": page, "title": title, "label": page[2:], "wiki_page": page, "entries": found[page]})
         if text is not None:
-            pages[-1]["imported_intro"] = intro(text)
+            pages[-1]["imported_intro"] = intro(context, page, text)
     return {"id": "runewords", "title": "Runewords", "kind": "runewords", "all_page": ALL_PAGE, "pages": pages}

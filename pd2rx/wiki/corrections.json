@@ -150,5 +150,1049 @@
     "find": "\n|-\n| <span class=\"nmod\">+50% Damage to Undead</span>\n|}",
     "text": "\n|}\nWands have a built-in +50% Damage to Undead.",
     "why": "Neither runes.txt Dominion nor its runes give undead damage; the game adds +50% to a wand that has no undead damage bonus of its own."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Firestorm",
+    "wiki_sha": "ff070c77f0d9b369",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt Firestorm has no reqskill1."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Firestorm",
+    "wiki_sha": "ff070c77f0d9b369",
+    "checked": [
+      "Number of Tendrils"
+    ],
+    "why": "skills.txt Firestorm calc1 (Param1 plus one per 5 hard levels) gives every value."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Firestorm",
+    "wiki_sha": "ff070c77f0d9b369",
+    "find": "Firestorm's damage is \"Burning\" Damage, which is applied every frame (x3 times due to how burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data: ",
+    "text": "Firestorm's damage is burning damage, applied every frame. Values here are per second, counted as the skill's tooltip does (75 times the per-frame value), and rounded.",
+    "why": "The rows use 75 times the per-frame value, as the skill's tooltip line does; no table or code gives the wiki's reason for the factor 3."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt Arctic Blast has no reqskill1."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Mana Required to Begin Casting"
+    ],
+    "why": "skills.txt Arctic Blast startmana is 4."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Cold Length"
+    ],
+    "why": "skills.txt Arctic Blast ELen is 150 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Nova Damage (min)",
+      "Nova Damage (max)"
+    ],
+    "why": "skilldesc.txt arctic blast desccalca6 (Param6 768/128 = 6 times EMin and EMax) gives every value."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Enemy Cold Resistance %"
+    ],
+    "why": "skills.txt Arctic Blast aurastatcalc1 is -min(5 + level, 100)."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Range (Yards)"
+    ],
+    "why": "skills.txt Arctic Blast calc1 is min((24 + 2 per level) / 2, 24) subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Enemy Cold Resistance is reduced"
+    ],
+    "why": "skills.txt Arctic Blast auralencalc is 10 frames, set on every hit by target_debuff.cpp."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Arctic Blast can break Cold Immunity"
+    ],
+    "why": "target_debuff.cpp lowers cold resistance on a hit; ImmuneHalved in skill/common.h halves the cut at 100 and above."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
+      "Arctic Blast is a channeled skill"
+    ],
+    "why": "missiles.txt arcticblastdebuff NextDelay is 1 frame; the damage and mana rows are 25 times the table."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "find": "* '''Startup Time''': 0.12 Seconds (3 frames)",
+    "text": "",
+    "why": "Left out: the first damage frame of the 8-frame cast sequence is not proven for pd2rX."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "find": "* '''Frost Nova Radius''': 4.89 Yards",
+    "text": "",
+    "why": "Left out: arcticblastexplode slows down in flight (Vel 20, Accel -1400), and its reach is not proven for pd2rX."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "find": "* '''Enemies killed by Arctic Blast Shatter into a Frost Nova",
+    "text": "",
+    "why": "Left out: no proof yet that a kill always releases the nova in pd2rX."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "find": "'''Other Sources:''' [[Frostwind]] (level 2-3)",
+    "text": "Other Sources: Frostwind (level 2)",
+    "why": "uniqueitems.txt Frostwind oskill Arctic Blast is 2 to 2."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "checked": [
+      "Explosion Radius"
+    ],
+    "why": "skills.txt Molten Boulder aurarangecalc is Param1, 7 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "checked": [
+      "Burning Duration"
+    ],
+    "why": "missiles.txt moltenboulderfirepath Range is 37 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "checked": [
+      "Burning Damage (min)",
+      "Burning Damage (max)"
+    ],
+    "why": "missiles.txt moltenboulderfirepath EMin and EMax with the skilldesc.txt factor 25 * 3 / 256 give every value."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "* '''Knockback Chance''': 50% (can chain)",
+    "text": "*'''Knockback Chance''': 100% on small monsters, 50% on medium ones, none on large ones",
+    "why": "missiles.txt moltenboulder pSrvDmgFunc 14, dParam1 1, dParam2 50; the function (D2R 0x454270) doubles the chance on small monsters and skips large ones."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "scope=\"row\" | Boulder Duration (seconds)\n|3.4||3.36||3.32||3.28||3.24||3.2||3.16||3.12||3.08||3.04||3||2.96||2.92||2.88||2.84||2.8||2.76||2.72||2.68||2.64||2.6||2.56||2.52||2.48||2.44||2.4||2.36||2.32||2.28||2.24||2.2||2.16||2.12||2.08||2.04||2||1.96||1.92||1.88||1.84||1.8||1.76||1.72||1.68||1.64||1.6||1.56||1.52||1.48||1.44||1.4||1.36||1.32||1.28||1.24||1.2||1.16||1.12||1.08||1.04",
+    "text": "scope=\"row\" | Boulder Duration (seconds)\n| 3.36 || 3.32 || 3.28 || 3.24 || 3.2 || 3.16 || 3.12 || 3.08 || 3.04 || 3 || 2.96 || 2.92 || 2.88 || 2.84 || 2.8 || 2.76 || 2.72 || 2.68 || 2.64 || 2.6 || 2.56 || 2.52 || 2.48 || 2.44 || 2.4 || 2.36 || 2.32 || 2.28 || 2.24 || 2.2 || 2.16 || 2.12 || 2.08 || 2.04 || 2 || 1.96 || 1.92 || 1.88 || 1.84 || 1.8 || 1.76 || 1.72 || 1.68 || 1.64 || 1.6 || 1.56 || 1.52 || 1.48 || 1.44 || 1.4 || 1.36 || 1.32 || 1.28 || 1.24 || 1.2 || 1.16 || 1.12 || 1.08 || 1.04 || 1",
+    "why": "missiles.txt moltenboulder Range is 85 - level, with the cast level itself."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "scope=\"row\" | Boulder Duration (frames)\n|85||84||83||82||81||80||79||78||77||76||75||74||73||72||71||70||69||68||67||66||65||64||63||62||61||60||59||58||57||56||55||54||53||52||51||50||49||48||47||46||45||44||43||42||41||40||39||38||37||36||35||34||33||32||31||30||29||28||27||26",
+    "text": "scope=\"row\" | Boulder Duration (frames)\n| 84 || 83 || 82 || 81 || 80 || 79 || 78 || 77 || 76 || 75 || 74 || 73 || 72 || 71 || 70 || 69 || 68 || 67 || 66 || 65 || 64 || 63 || 62 || 61 || 60 || 59 || 58 || 57 || 56 || 55 || 54 || 53 || 52 || 51 || 50 || 49 || 48 || 47 || 46 || 45 || 44 || 43 || 42 || 41 || 40 || 39 || 38 || 37 || 36 || 35 || 34 || 33 || 32 || 31 || 30 || 29 || 28 || 27 || 26 || 25",
+    "why": "missiles.txt moltenboulder Range is 85 - level, with the cast level itself."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "scope=\"row\" | Boulder Velocity (yards/sec)\n|6.25||<p>6.25||<p>6.25||<p>6.25||<p>6.25||<p>6.25||<p>6.25||<p>6.25||7.03||<p>7.03||<p>7.03||<p>7.03||<p>7.03||<p>7.03||<p>7.03||<p>7.03||7.81||<p>7.81||<p>7.81||<p>7.81||<p>7.81||<p>7.81||<p>7.81||<p>7.81||8.59||<p>8.59||<p>8.59||<p>8.59||<p>8.59||<p>8.59||<p>8.59||<p>8.59||9.38||<p>9.38||<p>9.38||<p>9.38||<p>9.38||<p>9.38||<p>9.38||<p>9.38||10.16||<p>10.16||<p>10.16||<p>10.16||<p>10.16||<p>10.16||<p>10.16||<p>10.16||10.94||<p>10.94||<p>10.94||<p>10.94||<p>10.94||<p>10.94||<p>10.94||<p>10.94||11.72||<p>11.72||<p>11.72||<p>11.72",
+    "text": "scope=\"row\" | Boulder Velocity (yards/sec)\n| 6.25 || 6.25 || 6.25 || 6.25 || 6.25 || 6.25 || 6.25 || 7.03 || 7.03 || 7.03 || 7.03 || 7.03 || 7.03 || 7.03 || 7.03 || 7.81 || 7.81 || 7.81 || 7.81 || 7.81 || 7.81 || 7.81 || 7.81 || 8.59 || 8.59 || 8.59 || 8.59 || 8.59 || 8.59 || 8.59 || 8.59 || 9.38 || 9.38 || 9.38 || 9.38 || 9.38 || 9.38 || 9.38 || 9.38 || 10.16 || 10.16 || 10.16 || 10.16 || 10.16 || 10.16 || 10.16 || 10.16 || 10.94 || 10.94 || 10.94 || 10.94 || 10.94 || 10.94 || 10.94 || 10.94 || 11.72 || 11.72 || 11.72 || 11.72 || 11.72",
+    "why": "missiles.txt moltenboulder Vel 8, VelLev 1: the speed is 75% of (8 + level / 8, whole numbers), D2R 0x53749e and 0x53752c."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "scope=\"row\" | Boulder Total Distance (yards)\n|21.25||21||20.75||20.5||20.25||20||19.75||19.5||21.66||21.38||21.09||20.81||20.53||20.25||19.97||19.69||21.56||21.25||20.94||20.62||20.31||20||19.69||19.38||20.97||20.62||20.28||19.94||19.59||19.25||18.91||18.56||19.88||19.5||19.12||18.75||18.38||18||17.62||17.25||18.28||17.88||17.47||17.06||16.66||16.25||15.84||15.44||16.19||15.75||15.31||14.88||14.44||14||13.56||13.12||13.59||13.12||12.66||12.19",
+    "text": "scope=\"row\" | Boulder Total Distance (yards)\n| 21 || 20.75 || 20.5 || 20.25 || 20 || 19.75 || 19.5 || 21.66 || 21.38 || 21.09 || 20.81 || 20.53 || 20.25 || 19.97 || 19.69 || 21.56 || 21.25 || 20.94 || 20.63 || 20.31 || 20 || 19.69 || 19.38 || 20.97 || 20.63 || 20.28 || 19.94 || 19.59 || 19.25 || 18.91 || 18.56 || 19.88 || 19.5 || 19.13 || 18.75 || 18.38 || 18 || 17.63 || 17.25 || 18.28 || 17.88 || 17.47 || 17.06 || 16.66 || 16.25 || 15.84 || 15.44 || 16.19 || 15.75 || 15.31 || 14.88 || 14.44 || 14 || 13.56 || 13.13 || 13.59 || 13.13 || 12.66 || 12.19 || 11.72",
+    "why": "Speed times duration from missiles.txt moltenboulder."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "* '''Explodes when Boulder Cannot Travel Further (Range or Collision)'''",
+    "text": "",
+    "why": "Left out: what ends the boulder and when the explosion deals damage is not proven for pd2rX."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "At Level 1, Molten Boulder travels 6.25 yards per second for 3.4 seconds (85 frames), traveling 21.25 yards. The velocity increases and duration decreases as Level increases. see below for more information:",
+    "text": "At level 1, Molten Boulder travels 6.25 yards per second for 3.36 seconds (84 frames), or 21 yards. Its speed rises every 8 levels and its duration falls with each level:",
+    "why": "missiles.txt moltenboulder Range 85 - level, Vel 8, VelLev 1."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Molten Boulder",
+    "wiki_sha": "0392f32f6ff6c028",
+    "find": "Molten Boulder's Ground damage is \"Burning\" Damage, which is applied every frame (x3 times due to how burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data: ",
+    "text": "Molten Boulder's ground damage is burning damage, applied every frame. Values here are per second, counted as the skill's tooltip does (75 times the per-frame value), and rounded.",
+    "why": "The rows use 75 times the per-frame value, as the skill's tooltip line does; no table or code gives the wiki's reason for the factor 3."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
+    "checked": [
+      "Cooldown"
+    ],
+    "why": "skills.txt Cyclone Armor localdelay is 50 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
+    "find": "'''When Struck Sources:''' [[Rain]] (8% cast level 15), [[Wind]] (5% cast level 9 ''(Non-Staves Only)'')",
+    "text": "When Struck Sources: Rain (8% cast level 15), Wind (5% cast level 9 (Non-Staves Only)), Guardian's Thunder (1% cast level 25)",
+    "why": "runes.txt Rain and Wind agree; uniqueitems.txt Guardian's Thunder gethit-skill adds 1%, level 25."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
+    "checked": [
+      "On Casting Sources"
+    ],
+    "why": "runes.txt Infinity (staff) and Wind Staff, uniqueitems.txt Serpent Lord cast-skill."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
+    "checked": [
+      "On Block Sources"
+    ],
+    "why": "uniqueitems.txt Skywarden block-skill 16%, level 35."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "checked": [
+      "Fissure Radius"
+    ],
+    "why": "skills.txt Eruption calc1 is 7 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "checked": [
+      "Total Duration"
+    ],
+    "why": "missiles.txt erruption center Range 55 plus erruption crack 1 Range 84."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "checked": [
+      "Cooldown"
+    ],
+    "why": "skills.txt Eruption localdelay is 13 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "checked": [
+      "Vent Frequency (seconds)"
+    ],
+    "why": "skills.txt Eruption calc2, 5 frames minus one per 5 hard levels, gives every value."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "checked": [
+      "The listed duration"
+    ],
+    "why": "missiles.txt erruption center Range 55 and erruption crack 1 Range 84."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "find": "* '''Vent Damage Radius''': 2 Yards",
+    "text": "*'''Vent Width''': 2 yards",
+    "why": "missiles.txt erruption crack 1 Size 3 is 3 subtiles across, not a radius."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Fissure",
+    "wiki_sha": "393f205fe1529ff3",
+    "find": "Fissure opens a damage vent at a random location within its radius every (Vent Frequency) for its listed duration. Each vent has a next hit delay of 0.2 seconds (5 frames).",
+    "text": "Fissure opens a damage vent at a random location within its radius every (Vent Frequency) for its listed duration.",
+    "why": "missiles.txt erruption crack 1 has no NextHit or NextDelay, and its damage function (D2R 0x453f70) only sets an overlay."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Twister",
+    "wiki_sha": "5b0e90ab52c07d0e",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Twister",
+    "wiki_sha": "5b0e90ab52c07d0e",
+    "checked": [
+      "Next Hit Delay"
+    ],
+    "why": "missiles.txt twister NextDelay is 9 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Twister",
+    "wiki_sha": "5b0e90ab52c07d0e",
+    "find": "* '''Range''': ~16 Yards",
+    "text": "",
+    "why": "Left out: Twister slows down and wanders, so its reach is not in the tables."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Twister",
+    "wiki_sha": "5b0e90ab52c07d0e",
+    "find": "Twister benefits from Critical Strike and Deadly Strike. ",
+    "text": "",
+    "why": "Left out: Critical Strike and Deadly Strike on this missile are not proven for pd2rX."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Twister",
+    "wiki_sha": "5b0e90ab52c07d0e",
+    "checked": [
+      "Twister reduces the current"
+    ],
+    "why": "skills.txt Twister Param6 is 13 frames, applied by gust_cooldown.cpp."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Gust",
+    "wiki_sha": "fb7a4cb77cfd5c82",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Gust",
+    "wiki_sha": "fb7a4cb77cfd5c82",
+    "checked": [
+      "Chill Radius"
+    ],
+    "why": "skills.txt Gust aurarangecalc is Param3, 4 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Gust",
+    "wiki_sha": "fb7a4cb77cfd5c82",
+    "checked": [
+      "Cold Length"
+    ],
+    "why": "skills.txt Gust calc1 is 12 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Gust",
+    "wiki_sha": "fb7a4cb77cfd5c82",
+    "checked": [
+      "Gust's Cooldown cannot"
+    ],
+    "why": "skills.txt Gust localdelay has a floor of 13 frames that includes the item stat; uniqueitems.txt Quetzalcoatl gust-reduction is 50."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "checked": [
+      "Duration"
+    ],
+    "why": "missiles.txt volcano Range is 150 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "checked": [
+      "Cooldown"
+    ],
+    "why": "skills.txt Volcano localdelay is 13 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "find": "* '''Volcano Cone Radius''': 2 Yards",
+    "text": "*'''Volcano Cone Width''': 2 yards",
+    "why": "missiles.txt volcano Size 3 is 3 subtiles across, not a radius."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "find": "* '''Debris Maximum Distance''': 8 Yards",
+    "text": "*'''Debris Maximum Distance''': 8 yards along each map axis",
+    "why": "skills.txt Volcano Param1: each axis is rolled on its own, up to 12 subtiles (D2R 0x45a670)."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "find": "* '''Debris Damage Radius''': 1.33 Yards",
+    "text": "*'''Debris Fire Width''': 1.33 yards",
+    "why": "missiles.txt volcano small fire Size 2 is 2 subtiles across, not a radius."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Volcano",
+    "wiki_sha": "21c27dcbd8d2eaf0",
+    "find": "Volcano spawns debris every 0.08 seconds (2 frames) for the first 5 seconds of its duration. Debris travels for 0.64 seconds (16 frames) to a random location within the distance radius, and damages on impact (0.16 second/4 frame next hit delay). Volcano also does its damage if an enemy contacts the Volcano cone itself (0.24 second/6 frame next hit delay).",
+    "text": "Volcano throws debris every 0.08 seconds (2 frames), from about 1 second after it opens until it ends. Each piece lands at a random location within the distance above and leaves a small fire for 0.72 seconds (18 frames), with a next hit delay of 0.16 seconds (4 frames). Volcano also does its damage if an enemy touches the cone itself, with a next hit delay of 0.24 seconds (6 frames).",
+    "why": "missiles.txt volcano Param3 2 and Param4 128 bound the frames left (D2R 0x45a670), so debris starts at frame 24 of 150; volcano small fire Range 18, NextDelay 4; volcano NextDelay 6."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Tornado",
+    "wiki_sha": "ed719fe77c990031",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Tornado",
+    "wiki_sha": "ed719fe77c990031",
+    "checked": [
+      "Damage Radius"
+    ],
+    "why": "skills.txt Tornado aurarangecalc is Param2, 4 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Tornado",
+    "wiki_sha": "ed719fe77c990031",
+    "find": "Tornado deals damage in two ways: on collision, and periodically (every 0.6 seconds/15 frames) inside its damage radius. These are considered different sources of damage and do not trigger each other's next hit delay. Tornado lasts 3 seconds, traveling a maximum of 16 Yards. However its path randomly \"meanders\", not always traveling exactly to where Tornado was targeted.",
+    "text": "Tornado deals damage in two ways: on collision (next hit delay of 0.36 seconds, 9 frames), and every 0.6 seconds (15 frames) to everything inside its damage radius. Tornado lasts 3 seconds and moves at 6.25 yards per second, 18.75 yards in all along a path that wanders, so it does not always reach the target location.",
+    "why": "missiles.txt tornado Range 75, Vel 8, NextDelay 9; skills.txt Tornado calc4 is 15 frames; the speed rule is at D2R 0x53749e and 0x53752c."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Tornado",
+    "wiki_sha": "ed719fe77c990031",
+    "find": "Tornado benefits from Critical Strike and Deadly Strike. ",
+    "text": "",
+    "why": "Left out: Critical Strike and Deadly Strike on this missile are not proven for pd2rX."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Tornado",
+    "wiki_sha": "ed719fe77c990031",
+    "checked": [
+      "Tornado reduces the current"
+    ],
+    "why": "skills.txt Tornado Param6 is 13 frames, applied by gust_cooldown.cpp."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "checked": [
+      "Armageddon Radius"
+    ],
+    "why": "skills.txt Armageddon Param3 is 9 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "checked": [
+      "Meteor Radius"
+    ],
+    "why": "missiles.txt armageddoncontrol sHitPar1 is 6 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "checked": [
+      "Burning Duration"
+    ],
+    "why": "missiles.txt armageddonfire Range is 37 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "checked": [
+      "Burning Damage (min)",
+      "Burning Damage (max)"
+    ],
+    "why": "missiles.txt armageddonfire EMin and EMax with the skilldesc.txt factor 25 * 3 / 256 give every value."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "checked": [
+      "Armageddon drops a meteor"
+    ],
+    "why": "skills.txt Armageddon Param4 is 9 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Armageddon",
+    "wiki_sha": "b8e889672a2a45e4",
+    "find": "Armageddon's Ground Damage is \"Burning\" Damage, which is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "Armageddon's ground damage is burning damage, applied every frame. Values here are per second, counted as the skill's tooltip does (75 times the per-frame value), and rounded.",
+    "why": "The rows use 75 times the per-frame value, as the skill's tooltip line does; no table or code gives the wiki's reason for the factor 3."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "checked": [
+      "Required Skills"
+    ],
+    "why": "skills.txt reqskill1 of each skill in the chain, with its reqlevel."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "checked": [
+      "Radius"
+    ],
+    "why": "skills.txt Hurricane Param3 is 9 subtiles."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "checked": [
+      "Damage Frequency"
+    ],
+    "why": "skills.txt Hurricane Param4 is 20 frames."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "checked": [
+      "Cold Length"
+    ],
+    "why": "skills.txt Hurricane ELen is 200 frames."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Helm Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Helm Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWChests",
+    "section": "Chest Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Chest Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWShields",
+    "section": "Shield Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWShields",
+    "section": "Shield Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWQuivers",
+    "section": "Quiver Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWQuivers",
+    "section": "Quiver Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Runewords can be made in a regular item that was corrupted"
+    ],
+    "why": "cubemain.txt lines 192 to 210: the socket corruption outcome keeps the item (useitem) and its normal quality. The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Melee Weapons include"
+    ],
+    "why": "itemtypes.txt: orb has no mele parent, wand has (rod, blun, mgen, mele). No wand in weapons.txt has an automagic group with melee splash."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "The in-game item type tooltips"
+    ],
+    "why": "The game picks the class line from a table of item types (D2R 0x236bc00): wand, staff and orb give Staff Class, Blunt gives Mace Class."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Wands and Orbs are not part"
+    ],
+    "why": "The game picks the class line from a table of item types (D2R 0x236bc00): wand, staff and orb give Staff Class, Blunt gives Mace Class. itemtypes.txt: neither is a child of staf."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "find": "Clubs, Maces, and Hammers (and Scepters, see below) are all referred to as \"Mace Class\" by the game, but Clubs and Hammers are ''not'' part of the Mace sub-type. To help differentiate the Mace super-type and Mace sub-type, the Mace sub-type is called \"Tipped Maces\" instead.",
+    "text": "Clubs, Maces, Hammers and Scepters are all referred to as \"Mace Class\" by the game, but only Maces are part of the Mace sub-type. In these lists, \"Maces\" means that sub-type.",
+    "why": "The game picks the class line from a table of item types (D2R 0x236bc00): wand, staff and orb give Staff Class, Blunt gives Mace Class. The runeword lists here say Maces, not Tipped Maces."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "find": "*** For more information, See: [[Mace Runewords]]",
+    "text": "",
+    "why": "Left out: it only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "find": "Despite being referred to as \"Mace Class\" by the game, Scepters are ''not'' part of the Mace super-type at all, and are a completely different item category.",
+    "text": "Scepters share the Blunt super-type with Clubs, Maces and Hammers, but they are a sub-type of their own: a runeword for Maces cannot be made in them.",
+    "why": "itemtypes.txt: scep is a child of rod, and rod of blun, so Scepters are part of the super-type."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "Throwing weapons (throwing axes/knives & javelins) are now socketable and can be used to make runewords. See: [[Throwing Runewords|Throwing Weapon Runewords]]",
+    "text": "Throwing weapons (throwing axes, throwing knives and javelins) are now socketable and can be used to make runewords.",
+    "why": "itemtypes.txt and weapons.txt give them 1 to 3 sockets. The rest of the line only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "checked": [
+      "Many weapon runewords"
+    ],
+    "why": "runes.txt against D2R's own: 22 weapon runewords have added item types."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "Most runewords that can be made in Polearms can now also be made in Spears and vice-versa. *** Exceptions: [[Grief]] and [[Loyalty]].",
+    "text": "Most runewords that can be made in Polearms can now also be made in Spears and vice-versa. Exceptions: Grief (no Spears), Loyalty (no Polearms), and Steel and Zephyr (Amazon Spears, but no Polearms).",
+    "why": "runes.txt item types of every complete runeword: Steel and Zephyr take aspe without pole."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "** Specific base types added for each runeword are <span class=\"nmod\">highlighted in blue</span>.",
+    "text": "",
+    "why": "Left out: this website does not color the added base types."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "checked": [
+      "Added New Runewords"
+    ],
+    "why": "runes.txt holds complete runewords that D2R's own table does not have."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Delirium",
+    "wiki_sha": "bdb0721310d68605",
+    "find": "'''Note''': Delirium Form transforms your character into a Bone Fetish. For more information See: [[Item_Skills#Delirium_Form|Delirium Form]].",
+    "text": "Delirium Form transforms your character into a Bone Fetish.",
+    "why": "states.txt delerium: gfxclass 212, monstats.txt bonefetish1. The rest of the line only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Ferocity",
+    "wiki_sha": "e962777af2472794",
+    "checked": [
+      "Zeal is limited"
+    ],
+    "why": "skills.txt: Zeal is a Paladin skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Hustle",
+    "wiki_sha": "9ec3b458f725fb7c",
+    "checked": [
+      "Burst of Speed on this item"
+    ],
+    "why": "skills.txt Quickness SelfAura aurastatcalc2 uses hard levels (blvl) and starts at Param3, 15. An equipped-skill item adds the skill at base level 0."
+  },
+  {
+    "page": "RWChests",
+    "section": "Enlightenment",
+    "wiki_sha": "75973b5fd2897584",
+    "checked": [
+      "Warmth is limited"
+    ],
+    "why": "skills.txt: Warmth is a Sorceress skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Innocence",
+    "wiki_sha": "5f36c6cbb9900881",
+    "checked": [
+      "Unlike Blade Shield"
+    ],
+    "why": "skills.txt ResultFlags is 33 on Blade Shield SelfAura and 32 on Blade Shield: bit 1 is a sure hit. The area hit (D2R 0x56ea10 and 0x56e360) passes the flags to the attack roll."
+  },
+  {
+    "page": "RWShields",
+    "section": "Ancients' Pledge",
+    "wiki_sha": "bc1656d893cfb1d3",
+    "checked": [
+      "Ancients' Pledge is a tutorial"
+    ],
+    "why": "gems.txt: Ral, Ort and Tal give 35% each in a shield, a Perfect Diamond 19% to all, so 57% for three. The three runes are the reward of an Act 5 quest."
+  },
+  {
+    "page": "RWShields",
+    "section": "Epiphany",
+    "wiki_sha": "f5984eb777122395",
+    "checked": [
+      "The Energy Shield granted"
+    ],
+    "why": "runes.txt gives es_efficiency 18 with Energy Shield SelfAura 18; skills.txt calc2 subtracts it from the mana multiplier exactly as it does hard levels."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Pattern",
+    "wiki_sha": "51690ea0c387b185",
+    "checked": [
+      "Uses the original runes"
+    ],
+    "why": "runes.txt of pd2rX, of D2R 3.4 and of the Lord of Destruction patch (patch_d2.mpq)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Plague",
+    "wiki_sha": "e1d7400dfefb526f",
+    "checked": [
+      "Uses the original runes"
+    ],
+    "why": "runes.txt of pd2rX, of D2R 3.4 and of the Lord of Destruction patch (patch_d2.mpq)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Purity",
+    "wiki_sha": "bfb90b8559349464",
+    "find": "'''Note:''' Prayer will be cast continuously, spending about 3.5 mana/second to maintain itself. Make sure you have adequate sources of mana regeneration if you wish to use this runeword on your player character.",
+    "text": "Prayer is cast every 2 seconds on its own and spends 5 to 6 mana each time, depending on its level (2.5 to 3 mana per second). Make sure you have enough mana if you wish to use this runeword on your player character.",
+    "why": "runes.txt: Prayer 10 to 12; skills.txt Prayer mana 1, lvlmana 1, manashift 7, perdelay 50 frames: half a mana per level every 2 seconds. The aura takes it from players at D2R 0x5641f7."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "White",
+    "wiki_sha": "0be848da77375339",
+    "checked": [
+      "Bases with \"Bone Spear\""
+    ],
+    "why": "skills.txt Bone Spear reqlevel is 18; class skills on an item need item level 25 for it (loot_rules.cpp, required level + 7). actinfo.txt caps Act 2 shop items at level 20 in Normal (D2R 0x53cfa0)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Passion",
+    "wiki_sha": "5974426301c0f208",
+    "checked": [
+      "Concentrate is limited"
+    ],
+    "why": "skills.txt: Concentrate is a Barbarian skill and Zeal a Paladin one. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Loyalty",
+    "wiki_sha": "c036beeeab7945d0",
+    "checked": [
+      "This runeword does not work in Polearms"
+    ],
+    "why": "runes.txt Loyalty: spea without jave, and miss; no pole."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Venom",
+    "wiki_sha": "72c624566b71e220",
+    "checked": [
+      "Poison Strike is limited"
+    ],
+    "why": "skills.txt: skill 73 is a Necromancer skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Kingslayer",
+    "wiki_sha": "3ebb984ebced72a7",
+    "checked": [
+      "Vengeance is limited"
+    ],
+    "why": "skills.txt: Vengeance is a Paladin skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Death",
+    "wiki_sha": "4ce75b9efc169f3d",
+    "checked": [
+      "Blood Golem is limited"
+    ],
+    "why": "skills.txt: Blood Golem is a Necromancer skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Call to Arms",
+    "wiki_sha": "751abc234fa80349",
+    "checked": [
+      "Battle Orders has been reworked"
+    ],
+    "why": "skills.txt Battle Orders: 50 + 15 per level is 125 at level 6, times 256 for life and 128 for mana, so 125 and 62; D2R's own row gives 35 + 3 per level, 50%."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Call to Arms",
+    "wiki_sha": "751abc234fa80349",
+    "checked": [
+      "Battle Command and Battle Orders are limited"
+    ],
+    "why": "skills.txt: both are Barbarian skills. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Chaos",
+    "wiki_sha": "d4041ef4a80e4a5b",
+    "find": "'''Note:''' Blade Dance is an alternate version of [[Whirlwind]], balanced independently from the Barbarian skill. For more information, See: [[Item_Skills#Blade_Dance|Blade Dance]]",
+    "text": "Blade Dance is an alternate version of Whirlwind, balanced independently from the Barbarian skill.",
+    "why": "skills.txt Blade Dance has its own row with Whirlwind's functions (38 and 76). The rest of the line only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Grief",
+    "wiki_sha": "7b074cbbe700d3a4",
+    "checked": [
+      "This runeword does not work in Spears"
+    ],
+    "why": "runes.txt Grief: swor, axe, sc9 and pole; no spea."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Jealousy",
+    "wiki_sha": "38c833c66c42572e",
+    "checked": [
+      "This runeword works only in Amazon"
+    ],
+    "why": "runes.txt Jealousy: ajav only, 3 runes. weapons.txt: of the Amazon javelins only Matriarchal Javelin has 3 sockets."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Beast",
+    "wiki_sha": "750c98b5be02345d",
+    "checked": [
+      "Hunger, Maul, and Werebear are limited"
+    ],
+    "why": "skills.txt: all three are Druid skills. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Eternity",
+    "wiki_sha": "ab2cb1a753a3ecb5",
+    "checked": [
+      "Revive is limited"
+    ],
+    "why": "skills.txt: Revive is a Necromancer skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Infinity",
+    "wiki_sha": "3ccfec3268da7861",
+    "checked": [
+      "Despite the changes to various mechanics"
+    ],
+    "why": "skills.txt Conviction level 12 is 12 + 2 per level, 34; immune_resist_cut.cpp halves it on an immune monster: 17. In the unmodded game 85 is cut to a fifth: also 17."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Dominion",
+    "wiki_sha": "2f962862d3910a0e",
+    "checked": [
+      "Wands have a built-in"
+    ],
+    "why": "itemtypes.txt: wand is a child of blun, and the game gives Blunt weapons 50% damage to undead (proven for #2090)."
   }
 ]

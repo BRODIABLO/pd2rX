@@ -32,6 +32,9 @@ class Context:
     def notes(self, page, name, lines):
         return []
 
+    def value_marks(self, page, name, label, statement):
+        return {"checked": False}
+
 
 def entry():
     return {"name": "Cyclone Armor", "required_level": 6, "rows": [],
