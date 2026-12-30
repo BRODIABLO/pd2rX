@@ -7980,7 +7980,7 @@
   {
     "id": 51016,
     "Key": "irmaDesc",
-    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nto make a new Normal Map of the same tier\nCube with a Normal Map",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nupgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
     "zhTW": "to make a new Normal Map of the same tier\nCube with a Normal Map",
     "deDE": "to make a new Normal Map of the same tier\nCube with a Normal Map",
     "esES": "to make a new Normal Map of the same tier\nCube with a Normal Map",
@@ -7997,7 +7997,7 @@
   {
     "id": 51018,
     "Key": "irraDesc",
-    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nto upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "zhTW": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "deDE": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "esES": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
@@ -8150,7 +8150,7 @@
   {
     "id": 51036,
     "Key": "iwssDesc",
-    "enUS": "ÿc5ÿc3Magicÿc5 or Rare maps onlyÿc0\nto add a random event to it\nCube with a ÿc3Magic Mapÿc0 or a ÿc9Rare Mapÿc0",
+    "enUS": "to add a random event to it\nCube with a ÿc3Magic Mapÿc0 or a ÿc9Rare Mapÿc0",
     "zhTW": "to add a random event to it\nCube with a ÿc3Magic Mapÿc0 or a ÿc9Rare Mapÿc0",
     "deDE": "to add a random event to it\nCube with a ÿc3Magic Mapÿc0 or a ÿc9Rare Mapÿc0",
     "esES": "to add a random event to it\nCube with a ÿc3Magic Mapÿc0 or a ÿc9Rare Mapÿc0",
@@ -8371,7 +8371,7 @@
   {
     "id": 51189,
     "Key": "rrraDesc",
-    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nto reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
     "zhTW": "to reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
     "deDE": "to reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
     "esES": "to reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
@@ -8473,7 +8473,7 @@
   {
     "id": 51294,
     "Key": "stdDesc",
-    "enUS": "ÿc5Not for Normal mapsÿc0\n+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc3Magic Mapÿc0, ÿc9Rare Mapÿc0 or ÿc4Unique Mapÿc0 to add Heroic bonuses",
+    "enUS": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc3Magic Mapÿc0, ÿc9Rare Mapÿc0 or ÿc4Unique Mapÿc0 to add Heroic bonuses",
     "zhTW": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc3Magic Mapÿc0, ÿc9Rare Mapÿc0 or ÿc4Unique Mapÿc0 to add Heroic bonuses",
     "deDE": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc3Magic Mapÿc0, ÿc9Rare Mapÿc0 or ÿc4Unique Mapÿc0 to add Heroic bonuses",
     "esES": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc3Magic Mapÿc0, ÿc9Rare Mapÿc0 or ÿc4Unique Mapÿc0 to add Heroic bonuses",
@@ -8592,7 +8592,7 @@
   {
     "id": 51355,
     "Key": "urmaDesc",
-    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nto upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0",
     "zhTW": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "deDE": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "esES": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",

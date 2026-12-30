@@ -3,8 +3,7 @@
 Every recipe, drop source and chance in those texts is derived here from the tables (and, for the drops the plugins
 make, from their source), then compared with the strings. A changed recipe or chance fails until the text follows.
 The colour codes follow one rule, `coloured` (BRODIABLO/Diablo#1826).
-The map orbs, the Catalyst Shard and the Standard of Heroes add who sells them and which maps and batches their
-recipes take (BRODIABLO/Diablo#1743).
+The map orbs add who sells them and which maps and batches their recipes take (BRODIABLO/Diablo#1743).
 Where no table holds a fact, the plugin line that makes it true is pinned exactly in PINS.
 """
 import copy
@@ -57,7 +56,7 @@ INFUSED = {"imma": "irma", "imra": "irra", "upma": "urma", "rera": "rrra"}
 INGREDIENTS = {"jewg": "jewels", "rune": "runes", "ggm4": "Perfect Gems"}
 MAP_CODES = ("t1me", "t2me", "t3me", "t4me", "t5me", "map", "cmap")
 # the strings that gain lines from #1743. Their older lines may be uncoded, so each block ends in white
-ORB_KEYS = tuple(f"{c}Desc" for c in (*ORBS, *INFUSED.values(), "iwss", "std"))
+ORB_KEYS = tuple(f"{c}Desc" for c in (*ORBS, *INFUSED.values()))
 
 PLUGIN_FILES = ("common/boss_sets.h", "common/cube_refusals.h", "core-events/cube_ops.cpp", "core-events/key_drops.cpp",
                 "core-events/lucion.cpp", "core-events/maps/native_area.h", "core-events/maps/native_open.h",
@@ -511,14 +510,12 @@ def infusing_lines(t, code):
             f"with as many {' and '.join(INGREDIENTS[c] for c in ingredients.pop())}"]
 
 
-def refuses_normal_maps_only(t, code):
-    """The quality words of the map rows of `code`: op 30 rows refuse Normal maps and the others take any quality."""
-    rows_ = map_rows(t, code)
-    refused = {q for words, _, row in rows_ if row["op"] == "30" for q in words[1:]}
-    taken = [words for words, _, row in rows_ if row["op"] != "30"]
-    if refused != {"nor"} or any(len(words) > 1 for words in taken):
-        raise AssertionError(f"{code}: refuses {sorted(refused)}, takes {taken}")
-    return {words[0] for words in taken}
+def refuse_corrupted_maps(t, code):
+    """Every map row of `code` asks for stat 414 equal to 0: a map that is not corrupted."""
+    gates = {(row["op"], row["param"], row["value"]) for _, _, row in map_rows(t, code)}
+    if gates != {("18", "414", "0")}:
+        raise AssertionError(f"{code}: map rows gated on {sorted(gates)}")
+    return "Does not work on corrupted maps"
 
 
 def orb_lines(t):
@@ -528,10 +525,7 @@ def orb_lines(t):
         lines = []
         # these orbs change a map's quality: every such row asks for a map that is not corrupted
         if code in ("scou", *INFUSED):
-            gates = {(row["op"], row["param"], row["value"]) for _, _, row in map_rows(t, code)}
-            if gates != {("18", "414", "0")}:
-                raise AssertionError(f"{code}: map rows gated on {sorted(gates)}")
-            lines.append("Does not work on corrupted maps")
+            lines.append(refuse_corrupted_maps(t, code))
         if code in INFUSED:
             lines += infusing_lines(t, code)
         if code == "upmp":
@@ -547,14 +541,7 @@ def orb_lines(t):
     for code in INFUSED.values():
         if vendors(t, code) or any(others for _, others, _ in map_rows(t, code)):
             raise AssertionError(f"{code}: sold, or takes more than the map")
-        added[f"{code}Desc"] = ["Needs only the map - no jewel, rune or gem"]
-    if refuses_normal_maps_only(t, "iwss") != {"t1me", "t2me", "t3me"}:
-        raise AssertionError("iwss: takes other maps")
-    added["iwssDesc"] = ["Magic or Rare maps only"]
-    # the Standard takes unique maps too, which its older line names
-    if refuses_normal_maps_only(t, "std") != {"map"}:
-        raise AssertionError("std: takes other maps")
-    added["stdDesc"] = ["Not for Normal maps"]
+        added[f"{code}Desc"] = [refuse_corrupted_maps(t, code), "Needs only the map - no jewel, rune or gem"]
     return added
 
 
@@ -692,6 +679,9 @@ class MaterialTextTests(unittest.TestCase):
             self.assertTrue(legacy[key].startswith(added) and modern[key].startswith(added), key)
         for key in UBER_KEYS:
             self.assertIn("ÿc1Requires level 80\n", legacy[key])
+        # the Infused orbs' older legacy lines say what the modern ones say
+        for key in ("irmaDesc", "urmaDesc"):
+            self.assertEqual(plain(legacy[key]), plain(modern[key]), key)
         # legacy graphics read strings-legacy: every new key must exist there, with the same id and text
         for key in NEW.values():
             self.assertEqual(string_record("strings-legacy", key), string_record("strings", key), key)
@@ -798,7 +788,7 @@ class MaterialTextTests(unittest.TestCase):
         self.assertEqual(mismatches(t, self.tables["strings"]), ["lppDesc"])
 
     def test_orb_lines_leave_the_older_lines_as_they_were(self):
-        self.assertEqual(stored(["Not for Normal maps"], WHITE), "ÿc5Not for Normal mapsÿc0")
+        self.assertEqual(stored(["Tier 1 or 2 maps only"], WHITE), "ÿc5Tier 1 or 2 maps onlyÿc0")
         self.assertEqual(stored(["Sold by: Anya"], WHITE), "ÿc4Sold by:ÿc0 Anya")
         self.assertEqual(batches([50, 1, 2, 3, 40]), "1-3, 40 or 50")
 
@@ -825,8 +815,7 @@ class MaterialTextTests(unittest.TestCase):
         for match, cells, error in (
                 (lambda r: r["description"] == "t2 map scour rare", {"op": ""}, "scou: map rows gated"),
                 (lambda r: first_two(r)[0] == ["t2me", "qty=3"], {"output": "t3me,mag"}, "upmp: makes"),
-                (lambda r: r["op"] == "30" and first_two(r)[1][0] == "iwss", {"enabled": "0"}, "iwss: refuses"),
-                (lambda r: r["op"] == "30" and first_two(r)[1][0] == "std", {"enabled": "0"}, "std: refuses"),
+                (lambda r: r["description"] == "imbued t1 map reroll rare", {"op": ""}, "rrra: map rows gated"),
                 (lambda r: r["description"] == "imbued t1 map reroll rare", {"input 3": "jewg"}, "rrra: sold, or")):
             t = self.changed("cubemain", match, **cells)
             with self.assertRaisesRegex(AssertionError, error):

@@ -211,7 +211,7 @@ id = "remodded-tooltip-irmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51016 }
-cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map to\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or", zhTW = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", deDE = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esES = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", frFR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", itIT = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", koKR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", plPL = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esMX = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", jaJP = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ptBR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ruRU = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", zhCN = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or" }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nÿc5upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map to\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or", zhTW = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", deDE = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esES = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", frFR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", itIT = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", koKR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", plPL = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esMX = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", jaJP = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ptBR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ruRU = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", zhCN = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -220,7 +220,7 @@ id = "remodded-tooltip-irradesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51018 }
-cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map" }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -292,7 +292,7 @@ id = "remodded-tooltip-iwssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51036 }
-cells = { enUS = "ÿc5ÿc3Magicÿc5 or Rare maps onlyÿc0\nÿc5to add a random event to it\nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5" }
+cells = { enUS = "ÿc5to add a random event to it\nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -355,7 +355,7 @@ id = "remodded-tooltip-rrradesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51189 }
-cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5to reroll its affixes\nÿc5Cube with a ÿc9Rare Mapÿc5" }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nÿc5to reroll its affixes\nÿc5Cube with a ÿc9Rare Mapÿc5" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -391,7 +391,7 @@ id = "remodded-tooltip-stddesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51294 }
-cells = { enUS = "ÿc5Not for Normal mapsÿc0\n+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nÿc5Cube with a ÿc3Magic Mapÿc5, ÿc9Rare Mapÿc5 or ÿc4Unique Mapÿc5 to add Heroic bonuses" }
+cells = { enUS = "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nÿc5Cube with a ÿc3Magic Mapÿc5, ÿc9Rare Mapÿc5 or ÿc4Unique Mapÿc5 to add Heroic bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -418,7 +418,7 @@ id = "remodded-tooltip-urmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51355 }
-cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5", zhTW = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", deDE = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", esES = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", frFR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", itIT = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", koKR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", plPL = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", esMX = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", jaJP = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", ptBR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", ruRU = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", zhCN = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0" }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5", zhTW = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", deDE = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", esES = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", frFR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", itIT = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", koKR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", plPL = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", esMX = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", jaJP = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", ptBR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", ruRU = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", zhCN = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
