@@ -11,6 +11,8 @@ from .. import markup, source
 PAGES = (("RWHelms", "Helm Runewords", "helm", "helmMod"), ("RWChests", "Chest Runewords", "tors", "helmMod"),
          ("RWShields", "Shield Runewords", "shld", "shieldMod"), ("RWQuivers", "Quiver Runewords", "misl", "shieldMod"),
          ("RWWeapons", "Weapon Runewords", "weap", "weaponMod"))
+ALL_PAGE = {"id": "All Runewords", "title": "All Runewords", "wiki_page": "All Runewords",
+            "sections": ["Helms", "Chests", "Shields", "Quivers", "Weapons"]}
 QUIVERS = ("misl", "bowq", "xboq", "mboq", "mxbq")
 RESISTS = ["res-fire", "res-cold", "res-ltng", "res-pois"]
 ATTRIBUTES = ["str", "dex", "vit", "enr"]
@@ -234,7 +236,13 @@ def imported(context, page, entry, body):
         text = markup.plain(line)
         if len(text) > 12 and not re.search(r"<p>|</?div|^[{|!]", line.strip()):
             notes.append(re.sub(r"^(Note:|[*:]+)\s*", "", text))
-    return {"notes": notes, "changelog": markup.changelog(body)}
+    return {"notes": context.notes(page, entry["name"], notes), "changelog": markup.changelog(body)}
+
+
+def intro(text):
+    """The wiki's paragraphs between the page's one level 2 heading and its first runeword."""
+    body = next(iter(source.sections(text, 2).values()), "").split("\n===")[0]
+    return [line for line in map(markup.plain, body.split("\n")) if line]
 
 
 def build(context):
@@ -253,5 +261,7 @@ def build(context):
             names = {e["name"] for e in found[page]}
             context.report["differences"] += [f"{page} / {n}: on the wiki, not in pd2rX's tables"
                                               for n in order if n not in names]
-        pages.append({"id": page, "title": title, "wiki_page": page, "entries": found[page]})
-    return {"id": "runewords", "title": "Runewords", "pages": pages}
+        pages.append({"id": page, "title": title, "label": page[2:], "wiki_page": page, "entries": found[page]})
+        if text is not None:
+            pages[-1]["imported_intro"] = intro(text)
+    return {"id": "runewords", "title": "Runewords", "kind": "runewords", "all_page": ALL_PAGE, "pages": pages}

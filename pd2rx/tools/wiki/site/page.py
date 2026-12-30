@@ -1,0 +1,89 @@
+"""One finished page: its headings with their anchors and Contents, and the shell every page shares."""
+
+import re
+from html import escape
+
+
+def file_name(page_id):
+    return re.sub(r"[^\w()-]+", "_", page_id) + ".html"
+
+
+class Page:
+    """A page's body under construction. Contents and search entries come from its headings."""
+
+    def __init__(self, title, sources):
+        self.title, self.sources = title, sources  # sources: the wiki pages its text comes from
+        self.parts, self.headings, self.used = [], [], {}
+
+    def add(self, *parts):
+        self.parts += parts
+
+    def heading(self, level, text, entry=False):
+        """A heading with its own anchor; a name used twice on the page gets _2, as on the wiki."""
+        base = re.sub(r"\s+", "_", text).replace("'", "")
+        self.used[base] = self.used.get(base, 0) + 1
+        anchor = base if self.used[base] == 1 else f"{base}_{self.used[base]}"
+        self.headings.append((level, text, anchor, entry))
+        self.add(f'<h{level} id="{escape(anchor)}">{escape(text)}</h{level}>')
+
+    def contents(self):
+        """The numbered Contents box, nested by heading level."""
+        out, stack = [], []  # stack: [heading level, number of its last entry]
+        for level, text, anchor, _ in self.headings:
+            while stack and stack[-1][0] > level:
+                stack.pop()
+                out.append("</li></ul>")
+            if stack and stack[-1][0] == level:
+                stack[-1][1] += 1
+                out.append("</li>")
+            else:
+                stack.append([level, 1])
+                out.append("<ul>")
+            number = ".".join(str(n) for _, n in stack)
+            out.append(f'<li><a href="#{escape(anchor)}">{number} &nbsp;{escape(text)}</a>')
+        out += ["</li></ul>"] * len(stack)
+        return f'<details class="toc" open><summary>Contents</summary>{"".join(out)}</details>' if out else ""
+
+
+def notes(entry):
+    out = []
+    for note in entry.get("imported", {}).get("notes", []):
+        why = next((c["why"] for c in entry["corrections"] if c["text"] in note["text"]), "")
+        out.append(f'<p class="fix" title="{escape(why)}">{escape(note["text"])} (corrected for pd2rX)</p>'
+                   if note["corrected"] else f'<p>{escape(note["text"])}</p>')
+    return "".join(out)
+
+
+def changelog(entry):
+    groups = entry.get("imported", {}).get("changelog", [])
+    body = "".join(f'<p>{escape(g["title"])}:</p><ul>' + "".join(f"<li>{escape(x)}</li>" for x in g["lines"]) + "</ul>"
+                   for g in groups)
+    return f'<details class="log"><summary>Changelog</summary>{body}</details>' if body else ""
+
+
+def menu_items(entries, files):
+    """List items; an entry whose page is not built yet is dimmed."""
+    return "".join(f'<li><a href="{files[x["target"]]}">{escape(x["label"])}</a></li>' if x["target"] in files else
+                   f'<li><span class="no" title="Not built yet">{escape(x["label"])}</span></li>' for x in entries)
+
+
+def shell(page, name, imported, files):
+    """The whole HTML document of `page`."""
+    side = "".join(("" if g["title"] == "Navigation" else f'<h3>{escape(g["title"])}</h3>')
+                   + f'<ul>{menu_items(g["entries"], files)}</ul>' for g in imported["menu"])
+    sources = [(title, imported["sources"][title]) for title in page.sources]
+    links = ", ".join(f'<a href="{escape(s["url"])}">{escape(title.replace("_", " "))}</a> (revision {s["revision"]}, '
+                      f'{s["changed"]})' for title, s in sources)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(page.title)} - pd2rX Wiki</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="top"><button id="mbtn">Menu</button><div class="tabs"><a class="on" href="{name}">Page</a>\
+<a href="{escape(sources[0][1]["url"])}">PD2 Wiki Page</a></div><div id="search">\
+<input placeholder="Search pd2rX Wiki" aria-label="Search"><div id="hits"></div></div></div>
+<nav id="side"><a id="logo" href="index.html">pd2rX</a>{side}</nav>
+<main><h1>{escape(page.title)}</h1>{"".join(page.parts)}</main>
+<div id="foot">Numbers come from pd2rX's game tables unless marked. Text and layout are adapted from the Project Diablo 2 \
+Wiki: {links}. The adapted text is available under <a href="{escape(imported["license_url"])}">\
+{escape(imported["license"])}</a>, with changes for pd2rX. pd2rX is not affiliated with the Project Diablo 2 team or wiki.</div>
+<script src="search.js"></script><script src="site.js"></script></body></html>
+"""

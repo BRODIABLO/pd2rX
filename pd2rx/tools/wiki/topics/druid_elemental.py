@@ -8,10 +8,14 @@ from .. import markup, source
 from ..properties import num
 
 PAGE = "Elemental Skills"
+ALL_PAGE = {"id": "All Druid Skills", "title": "All Druid Skills", "wiki_page": "All Druid Skills",
+            "sections": [PAGE, "Shape Shifting Skills", "Summoning Skills"]}
+ICONS = "files/data/hd/global/ui/spells/druid/drskillicon.sprite"
 SKILL_PAGE_OF = "Hurricane"  # skills on the same tab of the Druid's tree as this one
 SYNERGY_LINE = "76"
 PER_USE = {"Arctic Blast": 25, "Firestorm": 75}  # tables hold these per frame; the wiki shows them per second
 BOUNDS = ((2, 8), (9, 16), (17, 22), (23, 28), (29, 999))
+PER_FRAME = re.compile(r"\s*See below for unrounded per-frame data:$")  # tables we do not import
 FRACTIONAL = ("Mana Cost", "Cooldown (seconds)")
 
 
@@ -68,6 +72,11 @@ def synergies(context, row, desc):
     return found
 
 
+def described(text):
+    """The game's description on one line; what grows "per level" is a sentence of its own."""
+    return " ".join(re.sub(r"\s*\n\s*(?=[^\n]*per level$)", ". ", text.strip()).split())
+
+
 def records(context):
     gen = context.gen
     skills = gen.tables.table("skills")
@@ -80,7 +89,7 @@ def records(context):
                                   key=lambda s: (db.number(s[1]["reqlevel"]), int(s[1]["*Id"]))):
         entries.append({
             "name": name, "skill_id": int(row["*Id"]), "icon_frame": db.number(desc["IconCel"]),
-            "description": " ".join(gen.tr(desc["str long"], "").split()),
+            "description": described(gen.tr(desc["str long"], "")),
             "required_level": db.number(row["reqlevel"]), "source": "pd2rx",
             "rows": [{"label": k, "values": v, "source": "pd2rx"} for k, v in level_rows(name, row).items()],
             "synergies": synergies(context, row, desc)})
@@ -154,8 +163,7 @@ def imported(context, entry, body):
                     f"{PAGE} / {name}: wiki synergy {text}, pd2rX {percents.get(skill, 'none')}")
         else:
             in_synergies = False
-            result["notes"].append({"text": text, "corrected": any(
-                e["text"] in text for e in context.corrections(PAGE, name))})
+            result["notes"] += context.notes(PAGE, name, [PER_FRAME.sub("", text)])
     return result
 
 
@@ -173,6 +181,6 @@ def build(context):
         names = {e["name"] for e in entries}
         context.report["differences"] += [f"{PAGE} / {n}: on the wiki, not in pd2rX's tables"
                                           for n in order if n not in names]
-    return {"id": "druid-elemental", "title": "Druid - Elemental Skills",
-            "pages": [{"id": PAGE, "title": "Druid - Elemental Skills", "wiki_page": "Elemental_Skills",
-                       "entries": entries}]}
+    return {"id": "druid-elemental", "title": "Druid - Elemental Skills", "kind": "skills",
+            "icons": {"sprite": ICONS, "frames": 62}, "all_page": ALL_PAGE,
+            "pages": [{"id": PAGE, "title": PAGE, "label": PAGE, "wiki_page": PAGE, "entries": entries}]}

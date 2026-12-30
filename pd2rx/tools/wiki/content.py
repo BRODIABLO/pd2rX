@@ -8,11 +8,12 @@ from pathlib import Path
 
 import item_database as db
 
-from . import corrections, source
+from . import corrections, menu, source
 from .properties import Properties
 from .topics import druid_elemental, runewords
 
 SCHEMA_VERSION = 1
+MENU_PAGE, MAIN_PAGE = "MediaWiki:Sidebar", "Main Page"
 TOPICS = (runewords, druid_elemental)
 
 
@@ -29,6 +30,11 @@ class Context:
     def page(self, title):
         return None if self.checkout is None else source.page(self.checkout, self.pin, title)
 
+    def notes(self, page, section, texts):
+        """Imported paragraphs, each marked when one of our corrections is in it."""
+        ours = [e["text"] for e in self.corrections(page, section)]
+        return [{"text": text, "corrected": any(own in text for own in ours)} for text in texts]
+
     def corrections(self, page, section):
         """Our own corrected statements, which stand without the imported text."""
         return [{"text": e["text"], "why": e["why"], "source": "pd2rx", "corrected": True}
@@ -43,6 +49,20 @@ class Context:
         return body
 
 
+def imported_text(context, topics):
+    """What only the website needs: the menu, and the address and revision of every wiki page used."""
+    used = {MENU_PAGE, MAIN_PAGE}
+    for topic in topics:
+        used |= {topic["all_page"]["wiki_page"], *(page["wiki_page"] for page in topic["pages"])}
+    known = source.origins(context.checkout, context.pin)
+    missing = sorted(used - set(known))
+    if missing:
+        raise SystemExit(f"wiki text: index.json at {context.pin} does not list {', '.join(missing)}")
+    return {"pin": context.pin, "license": "CC BY-SA 4.0",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+            "menu": menu.build(context.page(MENU_PAGE)), "sources": {title: known[title] for title in sorted(used)}}
+
+
 def build(root, entries, checkout=None, pin=None):
     """(content, report) for the tables under `root`; `checkout` adds the imported text's separate layer."""
     context = Context(root, entries, checkout, pin)
@@ -54,7 +74,7 @@ def build(root, entries, checkout=None, pin=None):
     context.report["imported_text"] = "absent" if checkout is None else pin
     context.report["unknown_properties"] = sorted(context.properties.unknown)
     content = {"schema_version": SCHEMA_VERSION,
-               "imported_text": None if checkout is None else {"pin": pin, "license": "CC BY-SA 4.0"},
+               "imported_text": None if checkout is None else imported_text(context, topics),
                "topics": topics}
     return content, context.report
 
