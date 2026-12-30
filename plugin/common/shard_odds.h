@@ -122,6 +122,7 @@ inline constexpr char White = '0', Red = '1', Gold = '4';
 struct Target {
 	bool map = false;
 	bool filled = false;  // items in its sockets: a replaced item takes them along
+	bool socketless = false;  // the game's socket limit for it is 0: a `sock` row lands nothing
 };
 
 inline auto RefusalText(Refusal refusal) -> std::string_view {
@@ -154,7 +155,7 @@ inline auto TargetText(const Plan& plan, const std::vector<Row>& rows, Target ta
 	line(Kind::Rare, Red, "Replaced by a random rare" + lost);
 	line(Kind::Set, Red, "Replaced by a set " + noun + lost);
 	line(Kind::Unique, target.map ? Gold : Red, "Replaced by a unique " + noun + lost);
-	line(Kind::Sockets, White, "Adds sockets");
+	line(Kind::Sockets, White, target.socketless ? "No change" : "Adds sockets");
 	line(Kind::Bonus, White, "Adds a corrupted bonus");
 	return out;
 }

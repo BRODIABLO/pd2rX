@@ -52,8 +52,11 @@ software cursor the hand stays. If the tables are not found, the log says so and
 | Replaced by a random rare | a rare of the same base; the old item and everything in its sockets are gone |
 | Replaced by a magic item | Annihilus only: a magic small charm |
 | Replaced by a unique map | tier 1 to 3 maps, 1% |
-| Adds sockets | items without sockets |
+| Adds sockets | items without sockets that can have them |
+| No change | instead of "Adds sockets" on white boots, gloves and belts, whose socket limit is 0: the shard is used and the item is marked corrupted, with nothing added |
 | Adds a corrupted bonus | every other row |
+
+The shard's own description has the same odds: white boots, gloves and belts turn into a random rare half the time, and nothing happens the other half.
 
 A mirrored item, an item already corrupted, a white map, a unique map, a stack of more than one map and an item in a locked inventory row are refused. A refused item stays in its cell.
 
