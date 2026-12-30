@@ -1,6 +1,6 @@
 // The landing stomps of Leap and Leap Attack (BRODIABLO/Diablo#1984). The game often skips the landing animation, so an
 // animation event misses most landings; the sound row barbarian_leap_land starts on every one of them. This part listens
-// for it through the SDK's SoundService and starts Enhanced Effects' stomp at the same unit (common/leap_stomp.h picks
+// for it through the SDK's SoundService and starts Enhanced Effects' stomp at the same unit (leap_stomp.h beside this file picks
 // which). Client only, SDK only. It covers every player this client sees land, not monsters. Vanilla's sound plays as
 // before. PD2RX_LEAP_STOMP_TRACE=1 logs each stomp (a check tool); `core-events` prints the counts.
 #include "part_registry.h"

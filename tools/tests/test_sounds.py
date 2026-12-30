@@ -98,7 +98,7 @@ class SkillAnimationSoundTests(unittest.TestCase):
 
 
 class LandingStompTests(unittest.TestCase):
-    """The rows core-events' leap stomp part names (plugin/common/leap_stomp.h, BRODIABLO/Diablo#1984)."""
+    """The rows core-events' leap stomp part names (plugin/core-events/generic/leap_stomp.h, BRODIABLO/Diablo#1984)."""
     ROOT = Path(__file__).resolve().parents[2]
 
     def test_the_trigger_rows_and_the_stomp_groups(self):

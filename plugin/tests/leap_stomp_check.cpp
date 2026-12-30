@@ -1,6 +1,6 @@
-// Host self-check of common/leap_stomp.h (BRODIABLO/Diablo#1984): which stomp a landing starts, once per landing.
+// Host self-check of generic/leap_stomp.h (BRODIABLO/Diablo#1984): which stomp a landing starts, once per landing.
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target leap_stomp_check
-#include "leap_stomp.h"
+#include "generic/leap_stomp.h"
 
 #include <cstdio>
 #include <cstring>

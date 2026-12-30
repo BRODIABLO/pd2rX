@@ -4,7 +4,7 @@
 [[change]]
 id = "landing-stomp-rule"
 kind = "file"
-file = "plugin/common/leap_stomp.h"
+file = "plugin/core-events/generic/leap_stomp.h"
 why = "Which stomp a Leap or Leap Attack landing starts, once per landing."
 
 [[change]]
