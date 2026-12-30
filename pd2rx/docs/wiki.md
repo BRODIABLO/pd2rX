@@ -3,13 +3,20 @@
 `pd2rx/tools/build_wiki.py content OUT [--wiki CHECKOUT]` writes `OUT/content.json` and `OUT/report.json`
 (BRODIABLO/Diablo#2064). Numbers come from `files/data/` through `pd2rx/tools/item_database.py`. `--wiki` is a
 checkout of the private pd2rX-wiki repository; the builder reads the commit named in `pd2rx/wiki/pin.txt`.
-Without `--wiki` the build succeeds and `imported_text` is null. The website renderer is not written yet.
+Without `--wiki` the build succeeds and `imported_text` is null.
+
+`pd2rx/tools/build_wiki.py site OUT --wiki CHECKOUT` also writes the website to `OUT/site`; open `index.html` there. Use
+an `OUT` outside the checkout or in an ignored folder such as `out/wiki`: the builder refuses any other, because output
+is never committed.
 
 ## Content file
 
 ```
-{schema_version, imported_text: null | {pin, license},
- topics: [{id, title, pages: [{id, title, wiki_page, entries: [entry]}]}]}
+{schema_version,
+ imported_text: null | {pin, license, license_url, sources: {wiki page: {url, revision, changed}},
+                        menu: [{title, entries: [{target, label, source}]}]},
+ topics: [{id, title, kind, all_page: {id, title, wiki_page, sections}, icons?: {sprite, frames},
+           pages: [{id, title, label, wiki_page, imported_intro?, entries: [entry]}]}]}
 ```
 
 Every entry has `name`, `corrections` (`{text, why, source, corrected}`) and, when the wiki text was read and has
@@ -32,10 +39,19 @@ The report holds `imported_text`, `applied`, `flagged` (corrections), `differenc
 Lines are paired by meaning: add a wording the wiki and the game use for the same property to `SAME_WORDS` in
 `pd2rx/tools/wiki/markup.py`. Never add one that hides a different number.
 
+## Website
+
+`pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
+topic's `kind` picks the module that draws its entries (`RENDERERS` in `pd2rx/tools/wiki/site/__init__.py`). Topics
+with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
+
+`pd2rx/tools/wiki/menu.py` holds the menu: the wiki's own menu page, minus `LEFT_OUT` and ladder pages, plus Warlock and
+the pd2rX group. An entry links as soon as a page with its `target` as id exists, and is dimmed until then.
+
 ## Add a topic
 
-Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns `{id, title, pages}`, and list it
-in `TOPICS` in `pd2rx/tools/wiki/content.py`.
+Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns a topic as above, and list it
+in `TOPICS` in `pd2rx/tools/wiki/content.py`. Reuse a `kind`, or add its module to `RENDERERS`.
 
 ## Add a correction
 

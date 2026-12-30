@@ -1,16 +1,20 @@
 """The wiki builder reads the pinned imported text and applies our corrections (BRODIABLO/Diablo#2064)."""
 
+import json
+import re
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
-from wiki import content, corrections, source  # noqa: E402
+from wiki import content, corrections, site, source  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
 SAMPLE = (ROOT / "pd2rx/tests/fixtures/wiki/Sample_Skills.wiki").read_text(encoding="utf-8")
@@ -143,8 +147,8 @@ class SummedLines(unittest.TestCase):
 FIXTURES = ROOT / "pd2rx/tests/fixtures/wiki"
 
 
-class Content(unittest.TestCase):
-    """Sample tables, wiki pages and a correction, from input to the content file."""
+class Samples(unittest.TestCase):
+    """Sample tables, wiki pages and a correction in a repository of their own."""
 
     @classmethod
     def setUpClass(cls):
@@ -158,6 +162,9 @@ class Content(unittest.TestCase):
 
         git("init", "-q")
         (cls.folder / "pages").mkdir()
+        for name, folder in (("MediaWiki__Sidebar.wiki", "pages"), ("index.json", ".")):
+            text = (FIXTURES / name).read_text(encoding="utf-8")
+            (cls.folder / folder / name).write_text(text, encoding="utf-8", newline="\n")
         for name in ("RWHelms", "RWChests", "RWShields", "RWQuivers", "RWWeapons", "Elemental_Skills"):
             sample = FIXTURES / f"{name}.wiki"
             text = sample.read_text(encoding="utf-8") if sample.exists() else ""
@@ -175,6 +182,10 @@ class Content(unittest.TestCase):
 
     def entry_of(self, built, topic):
         return built["topics"][topic]["pages"][0]["entries"][0]
+
+
+class Content(Samples):
+    """The content file."""
 
     def test_numbers_come_from_the_tables(self):
         built, _ = self.build()
@@ -217,6 +228,137 @@ class Content(unittest.TestCase):
             build_wiki.main(["content", str(self.folder / name), "--root", str(FIXTURES / "root")])
             outputs.append([(self.folder / name / f).read_bytes() for f in ("content.json", "report.json")])
         self.assertEqual(outputs[0], outputs[1])
+
+
+class Links(HTMLParser):
+    """The ids, links and pictures of one page."""
+
+    def __init__(self, text):
+        super().__init__()
+        self.ids, self.links, self.pictures = [], [], []
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.ids += [attrs["id"]] if "id" in attrs else []
+        self.links += [attrs["href"]] if tag == "a" else []
+        self.pictures += [attrs["src"]] if tag == "img" else []
+
+
+def broken_links(folder):
+    """Links, anchors, search entries and pictures of a built site that lead nowhere, and repeated anchors."""
+    pages = {path.name: Links(path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*.html"))}
+    index = json.loads((folder / "search.js").read_text(encoding="utf-8").removeprefix("const INDEX = ").rstrip(";\n"))
+    wrong = [f"{name}: anchor {i} repeats" for name, page in pages.items() for i in set(page.ids)
+             if page.ids.count(i) > 1]
+    for name, links in [*((n, p.links) for n, p in pages.items()), ("search.js", [address for _, address in index])]:
+        for link in links:
+            target, _, anchor = link.partition("#")
+            if not link.startswith("https://"):
+                there = pages.get(target or name)
+                if there is None or (anchor and anchor not in there.ids):
+                    wrong.append(f"{name}: {link}")
+    return wrong + [f"{name}: {src}" for name, page in pages.items() for src in page.pictures
+                    if not (folder / src).is_file()]
+
+
+class Site(Samples):
+    """The same samples, from input to finished pages."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        sprite = cls.folder / "root/files/data/hd/global/ui/spells/druid/drskillicon.sprite"
+        sprite.parent.mkdir(parents=True)
+        sprite.write_bytes(b"SpA1" + struct.pack("<HH8I", 31, 1, 62, 1, 0, 62, 0, 0, 248, 4) + bytes(range(248)))
+        cls.site = cls.folder / "site"
+        cls.written = site.write(cls().build()[0], cls.folder / "root", cls.site)
+
+    def text(self, name):
+        return (self.site / name).read_text(encoding="utf-8")
+
+    def test_the_runeword_page_shows_old_and_new_values_side_by_side(self):
+        page = self.text("RWHelms.html")
+        self.assertIn('<h3 id="Sample">Sample</h3>', page)
+        self.assertIn("<th>Before (LoD)</th><th>pd2rX</th>", page)
+        self.assertIn("<td class=o>+3 to Strength</td><td class=n>+[6-10] to Strength</td>", page)
+        self.assertIn("+2 to Luck (not checked)", page)
+        self.assertIn("Sample note of our own.", page)
+
+    def test_the_skill_page_shows_our_numbers_and_the_marked_correction(self):
+        page = self.text("Elemental_Skills.html")
+        self.assertIn('title="The skill table says so.">The storm lasts 60 seconds. (corrected for pd2rX)', page)
+        self.assertIn("<th>Duration (seconds)</th><td>60</td><td>63</td>", page)
+        self.assertIn("<li>Tornado: +13% per Level</li>", page)
+
+    def test_a_flagged_correction_leaves_the_page_as_the_wiki_has_it(self):
+        pages = site.render(self.build(wiki_sha="0" * 16)[0], self.folder / "root")
+        page = pages["Elemental_Skills.html"].decode("utf-8")
+        self.assertIn("<p>The storm lasts a while.</p>", page)
+        self.assertNotIn("(corrected for pd2rX)", page)
+
+    def test_contents_are_numbered_and_every_link_and_anchor_exists(self):
+        self.assertIn('<details class="toc" open><summary>Contents</summary><ul><li><a href="#Helm_Runewords">1 &nbsp;'
+                      'Helm Runewords</a><ul><li><a href="#Sample">1.1 &nbsp;Sample</a>', self.text("RWHelms.html"))
+        self.assertEqual(broken_links(self.site), [])
+
+    def test_a_name_used_twice_gets_its_own_anchor_and_contents_link(self):
+        page = site.Page("Twice", [])
+        page.heading(2, "Dream")
+        page.heading(2, "Dream")
+        self.assertIn('<a href="#Dream_2">2 &nbsp;Dream</a>', page.contents())
+        self.assertIn('<h2 id="Dream_2">', "".join(page.parts))
+
+    def test_every_page_links_its_wiki_page_and_states_the_license(self):
+        for name, title in (("index", "Main_Page"), ("RWHelms", "RWHelms"), ("Elemental_Skills", "Elemental_Skills"),
+                            ("All_Runewords", "All_Runewords"), ("All_Druid_Skills", "All_Druid_Skills")):
+            with self.subTest(name):
+                foot = self.text(f"{name}.html").split('<div id="foot">')[1]
+                self.assertIn(f'<a href="https://wiki.example/wiki/{title}">', foot)
+                self.assertIn('<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>', foot)
+        foots = [path.read_text(encoding="utf-8").count("CC BY-SA 4.0") for path in self.site.glob("*.html")]
+        self.assertEqual(set(foots), {1})
+
+    def test_pictures_are_our_own_files_only(self):
+        pictures = {src for path in self.site.glob("*.html")
+                    for src in Links(path.read_text(encoding="utf-8")).pictures}
+        self.assertEqual(len(pictures), 1)
+        self.assertTrue(all(src.startswith("img/") for src in pictures))
+        self.assertNotIn("url(", self.text("style.css"))
+        picture = (self.site / pictures.pop()).read_bytes()
+        self.assertEqual((picture[:4], struct.unpack(">II", picture[16:24])), (b"\x89PNG", (1, 1)))
+
+    def test_the_menu_dims_unbuilt_pages_and_leaves_out_the_excluded_ones(self):
+        for name in ("index.html", "RWHelms.html"):
+            menu = self.text(name).split('<nav id="side">')[1].split("</nav>")[0]
+            self.assertIn('<li><a href="RWHelms.html">Helms</a></li>', menu)
+            self.assertIn('<li><a href="All_Druid_Skills.html">Druid</a></li>', menu)
+            self.assertIn('<li><a href="index.html">Main Page</a></li>', menu)
+            dimmed = re.findall(r'<span class="no"[^>]*>([^<]*)</span>', menu)
+            self.assertEqual(dimmed, ["FAQ", "What pd2rX Adds", "Differences from PD2", "Maps", "Warlock",
+                                      "Mercenary Skills"])
+        for name in self.written:
+            if name.endswith((".html", ".js")):
+                for left_out in ("Guilds", "Dueling", "PvP", "Support FAQ", "Bugs", "Ladder"):
+                    self.assertNotIn(left_out, self.text(name))
+
+    def test_a_page_of_an_earlier_build_is_removed(self):
+        folder = self.folder / "again"
+        folder.mkdir()
+        (folder / "Old.html").write_text("old", encoding="utf-8")
+        self.assertEqual(site.write(self.build()[0], self.folder / "root", folder), self.written)
+        self.assertFalse((folder / "Old.html").exists())
+        for name in self.written:
+            self.assertEqual((folder / name).read_bytes(), (self.site / name).read_bytes())
+
+    def test_the_site_needs_the_imported_text(self):
+        with self.assertRaisesRegex(SystemExit, "no imported wiki text"):
+            site.render(self.build(checkout=False)[0], self.folder / "root")
+
+    def test_output_inside_the_checkout_must_be_ignored_by_git(self):
+        self.assertTrue(build_wiki.ignored_or_outside(ROOT / "out/wiki"))
+        self.assertTrue(build_wiki.ignored_or_outside(self.folder))
+        self.assertFalse(build_wiki.ignored_or_outside(ROOT / "pd2rx/wiki/site"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2064: the pd2rX wiki, built from pd2rX's tables and the imported PD2 wiki text.
+
+[[change]]
+id = "wiki-text-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["Project Diablo 2 Wiki", "BRODIABLO/pd2rX-wiki", "https://creativecommons.org/licenses/by-sa/4.0/"]
+why = "The website's text is adapted from the PD2 wiki, which is under CC BY-SA 4.0; NOTICE.md names the wiki text folder, its source and its license (BRODIABLO/Diablo#2064)."
+verify = "NOTICE.md names the wiki text folder, links the PD2 wiki and states CC BY-SA 4.0."

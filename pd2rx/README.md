@@ -44,6 +44,8 @@ appended after PD2R's last row would be pushed down by PD2R's next append, and s
 point at another record. So records that carry a save-bearing ID are pinned in `pd2rx/identities.toml`
 (BRODIABLO/Diablo#912). Every new numbered row and string ID goes through this manifest (Vincent, 2026-12-18):
 
+- **Wiki:** `pd2rx/tools/build_wiki.py` builds the wiki's content file and website from the tables, our corrections and the
+  imported wiki text ([wiki builder](docs/wiki.md)). Its output is never committed.
 - **Tables** (every numbered table, `ID_COLUMNS` in `pd2rx/tools/identities.py`): `[base]` is PD2R's row count (`Expansion` separators
   excluded) when the namespace was first pinned. 16 generated filler rows (`pd2rx_filler_<id>`, every other cell
   empty except the table's explicit ID column) follow it, and custom IDs run on from `base + 16`. A PD2R append
