@@ -1,0 +1,66 @@
+# --- BRODIABLO/Diablo#1179: the Holy Grail's chat line is yellow, because blue lines in chat are item drops.
+
+[[change]]
+id = "discovery-chat-line-yellow"
+kind = "file"
+file = "plugin/core-events/maps/discovery_feedback_text.h"
+contains = ['std::string result="\xEE\x81\xBE" "9";']
+why = "Blue chat lines are item drops, so a Compendium discovery is yellow (BRODIABLO/Diablo#1179)."
+verify = "Identify a new unique: the chat shows 'Holy Grail New Item Discovered: <name>' in yellow, with no stray color code."
+
+[[change]]
+id = "discovery-chat-line-check"
+kind = "file"
+file = "plugin/tests/discovery_text_check.cpp"
+why = "Checks the color code at the start of the discovery line, and that no item name key has a stray space (BRODIABLO/Diablo#1179)."
+verify = "The check runs in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "discovery-chat-line-soul-cage-key"
+kind = "file"
+file = "plugin/core-events/maps/discovery_feedback_keys.h"
+contains = ["constexpr int discoverySound = 418;", "\"Immortal King's Soul Cage\","]
+excludes = ["\"Immortal King's Soul Cage \","]
+why = "The key had a trailing space, so the game found no name for Immortal King's Soul Cage and its discovery line was wrong or missing. A discovery plays the Cairn Stones success sound, Vincent's pick, instead of PD2's Horadric Malus (BRODIABLO/Diablo#1179)."
+verify = "plugin/tests/discovery_text_check.cpp passes. In game, a first Immortal King's Soul Cage shows its name in the yellow Holy Grail line and plays the Cairn Stones sound."
+
+# The game's own "Chronicle Item Discovered" line is hidden; the Chronicle keeps recording.
+
+[[change]]
+id = "discovery-chat-line-hide-chronicle"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chat_rows.cpp"
+contains = ["g_chronicle.Dispatch([&] { request->callNext(request); });", "if (g_chronicle.Hidden()) return 0;", "D2RL::ServerCommands::ChronicleUpdateOpcode, Chronicle, nullptr}", "network->wrapServerCommand(context, &chronicle, &chronicleHandle)"]
+why = "pd2rX uses the Compendium, so a find it counts shows one chat line, not two. A find it does not count, such as an item identified in a later game than its drop, shows none. The Chronicle's command still runs because it also records the find, and only the line it pushes is dropped (BRODIABLO/Diablo#1179)."
+verify = "Identify a new unique by scroll: the chat shows the yellow Holy Grail line and no 'Chronicle Item Discovered' line, and the Chronicle lists the unique as found."
+
+[[change]]
+id = "discovery-chat-line-chronicle-scope"
+kind = "file"
+file = "plugin/core-rules/cosmetics/chronicle_line.h"
+why = "Marks the time the Chronicle's command runs, so only a chat line pushed inside it is dropped (BRODIABLO/Diablo#1179)."
+verify = "plugin/tests/chronicle_line_check.cpp passes."
+
+[[change]]
+id = "discovery-chat-line-chronicle-check"
+kind = "file"
+file = "plugin/tests/chronicle_line_check.cpp"
+why = "Checks that the Chronicle's command runs and only lines inside it are hidden (BRODIABLO/Diablo#1179)."
+verify = "The check runs in plugin/build.ps1 -Tests."
+
+# Characters share their Holy Grail discoveries. Softcore and Hardcore stay apart.
+
+[[change]]
+id = "discovery-shared-history"
+kind = "file"
+file = "plugin/core-events/maps/discovery.inc"
+contains = ["mergeCharacterHistories(saveProfile,scope->hardcore)", "auto path=sharedHistoryDirectory(saveProfile,scope->hardcore);", "deliveryScope=characterDirectory(saveProfile,*scope);"]
+why = "Every Softcore character of the mod shares one Holy Grail history and every Hardcore character another, Vincent's rule. Finds saved while each character had its own are copied in and the originals stay. A character's multiplayer identity is still its own."
+verify = "Discover a unique on one Softcore character: another Softcore character's Compendium shows it, a Hardcore one's does not."
+
+[[change]]
+id = "discovery-shared-history-check"
+kind = "file"
+file = "plugin/tests/grail_history_check.cpp"
+why = "Checks that characters of one mode share their discoveries, that old records merge once and stay, and that Softcore and Hardcore never mix."
+verify = "The check runs in plugin/build.ps1 -Tests."
