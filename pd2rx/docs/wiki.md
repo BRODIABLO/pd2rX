@@ -19,6 +19,9 @@ is never committed.
            pages: [{id, title, label, wiki_page, imported_intro?, entries: [entry]}]}]}
 ```
 
+`imported_intro` is `[{heading, blocks: [{depth, text}]}]`, the wiki's sections before the first entry; depth 0 is a
+paragraph, 1 and more a list item.
+
 Every entry has `name`, `corrections` (`{text, why, source, corrected}`) and, when the wiki text was read and has
 the section, `imported`. Everything outside `imported` and `compared` builds from pd2rX alone.
 

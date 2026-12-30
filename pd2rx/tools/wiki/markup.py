@@ -20,7 +20,7 @@ def changelog(body):
         line = plain(line)
         if re.match(r"(Season|Undocumented|Beta|Closed)", line) and line.endswith(":"):
             groups.append({"title": line[:-1], "lines": []})
-        elif line and groups:
+        elif line and line != "Vanilla Info" and groups:  # a link to another wiki
             groups[-1]["lines"].append(line.lstrip("* "))
     return groups
 

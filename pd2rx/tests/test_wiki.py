@@ -14,7 +14,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
-from wiki import content, corrections, site, source  # noqa: E402
+from wiki import content, corrections, markup, site, source  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
 SAMPLE = (ROOT / "pd2rx/tests/fixtures/wiki/Sample_Skills.wiki").read_text(encoding="utf-8")
@@ -123,6 +123,12 @@ class Matching(unittest.TestCase):
     def test_a_skill_row_names_the_first_level_that_differs(self):
         self.assertEqual(druid_elemental.differing_level("Cold Damage (max)", ["50", "54"], ["50", "57"]), 2)
         self.assertIsNone(druid_elemental.differing_level("Cold Damage (max)", ["50", "54"], ["50", "55"]))
+
+
+class Changelog(unittest.TestCase):
+    def test_the_link_to_the_original_game_is_no_change(self):
+        body = ("{|\n|+ Changelog\n|-\n|Season 1:\n* A change\n<b>[https://wiki.example/x Vanilla Info]</b>\n|}")
+        self.assertEqual(markup.changelog(body), [{"title": "Season 1", "lines": ["A change"]}])
 
 
 class SummedLines(unittest.TestCase):
@@ -235,7 +241,7 @@ class Links(HTMLParser):
 
     def __init__(self, text):
         super().__init__()
-        self.ids, self.links, self.pictures = [], [], []
+        self.ids, self.links, self.pictures, self.texts = [], [], [], []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -243,6 +249,16 @@ class Links(HTMLParser):
         self.ids += [attrs["id"]] if "id" in attrs else []
         self.links += [attrs["href"]] if tag == "a" else []
         self.pictures += [attrs["src"]] if tag == "img" else []
+
+    def handle_data(self, data):
+        self.texts.append(data)
+
+
+def raw_markup(folder):
+    """Texts of a built site that still hold wiki markup."""
+    return [f"{path.name}: {text.strip()[:80]}" for path in sorted(folder.glob("*.html"))
+            for text in Links(path.read_text(encoding="utf-8")).texts
+            if re.search(r"^\s*\*|'''|\[\[|\{\{", text, re.M)]
 
 
 def broken_links(folder):
@@ -291,6 +307,21 @@ class Site(Samples):
             {"before": "Level 15 Poison Explosion", "lines": [0]}, {"before": "7% Mana Stolen per Hit", "lines": [1]}]})
         self.assertIn("<td class=n>Level 15 Desecrate</td>", table)
         self.assertIn("<td>7% Mana stolen per hit</td>", table)
+
+    def test_an_introduction_keeps_its_headings_and_nested_lists(self):
+        expected = ('<h2 id="Sample_Requirements">Sample Requirements</h2><ul><li>A first rule.<ul><li>A nested rule, see '
+                    'other.<ul><li>A deeper rule.</li></ul></li></ul></li><li>A second rule.</li></ul>'
+                    '<p>A paragraph of our own.</p><h2 id="Sample_Changes">Sample Changes</h2><ul><li>A change.</li></ul>'
+                    '<h2 id="Weapon_Runewords">Weapon Runewords</h2>')
+        for name in ("RWWeapons.html", "All_Runewords.html"):
+            with self.subTest(name):
+                page = self.text(name)
+                self.assertIn(expected, page)
+                self.assertIn('<a href="#Sample_Changes">', page)
+                self.assertNotIn("Not part of the introduction", page)
+
+    def test_no_page_shows_raw_wiki_markup(self):
+        self.assertEqual(raw_markup(self.site), [])
 
     def test_the_skill_page_shows_our_numbers_and_the_marked_correction(self):
         page = self.text("Elemental_Skills.html")

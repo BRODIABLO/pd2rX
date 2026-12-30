@@ -1,0 +1,15 @@
+<noinclude>Lead line.
+
+== Sample Requirements ==
+* A '''first''' rule.
+** A nested rule, see [[Other Page|other]].
+*** A deeper rule.
+* A second rule.
+A paragraph of our own.
+
+== Sample Changes ==
+* A change.
+</noinclude>
+== Weapon Runewords ==
+=== Elsewhere ===
+Not part of the introduction.

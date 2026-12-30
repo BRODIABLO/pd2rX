@@ -8,7 +8,7 @@ from html import escape
 from pathlib import Path
 
 from . import icons, runewords, skills
-from .page import Page, file_name, menu_items, shell
+from .page import Page, file_name, menu_items, shell, text_blocks
 
 RENDERERS = {"runewords": runewords, "skills": skills}
 ASSETS = ("style.css", "site.js")
@@ -19,6 +19,13 @@ def entries(page, renderer, found, pictures):
         renderer.render(page, entry, pictures.get(entry["name"]))
 
 
+def introduction(page, renderer, found):
+    """The wiki's sections before the entries; the last one is the heading the entries stand under."""
+    for section in found.get("imported_intro") or [{"heading": found["title"], "blocks": []}] * (renderer.HEADING == 3):
+        page.heading(2, section["heading"])
+        page.add(text_blocks(section["blocks"]))
+
+
 def topic_pages(topic, others, pictures):
     """[(id, Page)] of one topic."""
     renderer, out = RENDERERS[topic["kind"]], []
@@ -27,9 +34,7 @@ def topic_pages(topic, others, pictures):
         page = Page(found["title"], [found["wiki_page"]])
         siblings = [f'<a href="{file_name(p["id"])}">{escape(p["label"])}</a>' for p in others if p is not found]
         siblings.append(f'<a href="{file_name(every["id"])}">{escape(every["title"])}</a>')
-        if renderer.HEADING == 3:
-            page.heading(2, found["title"])
-        page.add(*(f"<p>{escape(text)}</p>" for text in found.get("imported_intro", [])))
+        introduction(page, renderer, found)
         entries(page, renderer, found, pictures)
         page.parts[:0] = [f'<p>This page lists all {escape(found["title"])}. See also: {", ".join(siblings)}.</p>',
                           renderer.KEY, page.contents()]
@@ -46,9 +51,7 @@ def all_page(spec, topics, pictures):
             topic, found = built[label]
             renderer = RENDERERS[topic["kind"]]
             page.heading(1, label)
-            if renderer.HEADING == 3:
-                page.heading(2, found["title"])
-            page.add(*(f"<p>{escape(text)}</p>" for text in found.get("imported_intro", [])))
+            introduction(page, renderer, found)
             entries(page, renderer, found, pictures)
     files = {label: file_name(found["id"]) for label, (_, found) in built.items()}
     listed = menu_items([{"target": label, "label": label} for label in spec["sections"]], files)

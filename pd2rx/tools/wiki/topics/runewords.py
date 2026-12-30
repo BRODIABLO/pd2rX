@@ -240,9 +240,17 @@ def imported(context, page, entry, body):
 
 
 def intro(text):
-    """The wiki's paragraphs between the page's one level 2 heading and its first runeword."""
-    body = next(iter(source.sections(text, 2).values()), "").split("\n===")[0]
-    return [line for line in map(markup.plain, body.split("\n")) if line]
+    """[{heading, blocks: [{depth, text}]}]: the wiki's sections before the first runeword; depth 0 is a paragraph."""
+    lead = re.split(r"^===(?!=)", text, maxsplit=1, flags=re.M)[0]
+    found = []
+    for heading, body in source.sections(lead, 2).items():
+        blocks = []
+        for line in map(markup.plain, body.split("\n")):
+            words = line.lstrip("*").strip()
+            if words:
+                blocks.append({"depth": len(line) - len(line.lstrip("*")), "text": words})
+        found.append({"heading": markup.plain(heading), "blocks": blocks})
+    return found
 
 
 def build(context):

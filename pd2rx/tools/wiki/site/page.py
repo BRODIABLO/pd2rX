@@ -45,6 +45,24 @@ class Page:
         return f'<details class="toc" open><summary>Contents</summary>{"".join(out)}</details>' if out else ""
 
 
+def text_blocks(blocks):
+    """Paragraphs (depth 0) and nested lists from [{depth, text}]."""
+    out, open_lists = [], []  # open_lists: the depth of every open list
+    for block in blocks:
+        while open_lists and open_lists[-1] > block["depth"]:
+            open_lists.pop()
+            out.append("</li></ul>")
+        text = escape(block["text"])
+        if not block["depth"]:
+            out.append(f"<p>{text}</p>")
+        elif open_lists and open_lists[-1] == block["depth"]:
+            out.append(f"</li><li>{text}")
+        else:
+            open_lists.append(block["depth"])
+            out.append(f"<ul><li>{text}")
+    return "".join(out + ["</li></ul>"] * len(open_lists))
+
+
 def notes(entry):
     out = []
     for note in entry.get("imported", {}).get("notes", []):
