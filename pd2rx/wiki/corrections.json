@@ -785,5 +785,414 @@
       "Cold Length"
     ],
     "why": "skills.txt Hurricane ELen is 200 frames."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Helm Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Helm Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWChests",
+    "section": "Chest Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Chest Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWShields",
+    "section": "Shield Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWShields",
+    "section": "Shield Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWQuivers",
+    "section": "Quiver Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWQuivers",
+    "section": "Quiver Runewords",
+    "wiki_sha": "1e9ffb1921eb3fa2",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Runewords can only be made"
+    ],
+    "why": "The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Runewords can be made in a regular item that was corrupted"
+    ],
+    "why": "cubemain.txt lines 192 to 210: the socket corruption outcome keeps the item (useitem) and its normal quality. The game's runeword check (D2R 0x372260) refuses qualities 4 to 9 (table 0x372638), wants every socket filled (0x372413) and as many runes as sockets (0x372516)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Melee Weapons include"
+    ],
+    "why": "itemtypes.txt: orb has no mele parent, wand has (rod, blun, mgen, mele). No wand in weapons.txt has an automagic group with melee splash."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "The in-game item type tooltips"
+    ],
+    "why": "The game picks the class line from a table of item types (D2R 0x236bc00): wand, staff and orb give Staff Class, Blunt gives Mace Class."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "checked": [
+      "Wands and Orbs are not part"
+    ],
+    "why": "The game picks the class line from a table of item types (D2R 0x236bc00): wand, staff and orb give Staff Class, Blunt gives Mace Class. itemtypes.txt: neither is a child of staf."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "find": "Clubs, Maces, and Hammers (and Scepters, see below) are all referred to as \"Mace Class\" by the game, but Clubs and Hammers are ''not'' part of the Mace sub-type. To help differentiate the Mace super-type and Mace sub-type, the Mace sub-type is called \"Tipped Maces\" instead.",
+    "text": "Clubs, Maces, Hammers and Scepters are all referred to as \"Mace Class\" by the game, but only Maces are part of the Mace sub-type. In these lists, \"Maces\" means that sub-type.",
+    "why": "The game picks the class line from a table of item types (D2R 0x236bc00): wand, staff and orb give Staff Class, Blunt gives Mace Class. The runeword lists here say Maces, not Tipped Maces."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "find": "*** For more information, See: [[Mace Runewords]]",
+    "text": "",
+    "why": "Left out: it only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Item Base Requirements",
+    "wiki_sha": "560c64ac5f7a83ef",
+    "find": "Despite being referred to as \"Mace Class\" by the game, Scepters are ''not'' part of the Mace super-type at all, and are a completely different item category.",
+    "text": "Scepters share the Blunt super-type with Clubs, Maces and Hammers, but they are a sub-type of their own: a runeword for Maces cannot be made in them.",
+    "why": "itemtypes.txt: scep is a child of rod, and rod of blun, so Scepters are part of the super-type."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "Throwing weapons (throwing axes/knives & javelins) are now socketable and can be used to make runewords. See: [[Throwing Runewords|Throwing Weapon Runewords]]",
+    "text": "Throwing weapons (throwing axes, throwing knives and javelins) are now socketable and can be used to make runewords.",
+    "why": "itemtypes.txt and weapons.txt give them 1 to 3 sockets. The rest of the line only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "checked": [
+      "Many weapon runewords"
+    ],
+    "why": "runes.txt against D2R's own: 22 weapon runewords have added item types."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "Most runewords that can be made in Polearms can now also be made in Spears and vice-versa. *** Exceptions: [[Grief]] and [[Loyalty]].",
+    "text": "Most runewords that can be made in Polearms can now also be made in Spears and vice-versa. Exceptions: Grief (no Spears), Loyalty (no Polearms), and Steel and Zephyr (Amazon Spears, but no Polearms).",
+    "why": "runes.txt item types of every complete runeword: Steel and Zephyr take aspe without pole."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "** Specific base types added for each runeword are <span class=\"nmod\">highlighted in blue</span>.",
+    "text": "",
+    "why": "Left out: this website does not color the added base types."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "checked": [
+      "Added New Runewords"
+    ],
+    "why": "runes.txt holds complete runewords that D2R's own table does not have."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "General Changes",
+    "wiki_sha": "2bf4dd663f9012a3",
+    "find": "Runeword changes include [[Runes|rune]] changes.",
+    "text": "The stats listed for a runeword include those of its runes, which pd2rX also changes.",
+    "why": "gems.txt gives runes different stats from D2R's, and each runeword's list adds up its own stats and its runes'. The wiki's sentence does not say so."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Delirium",
+    "wiki_sha": "bdb0721310d68605",
+    "find": "'''Note''': Delirium Form transforms your character into a Bone Fetish. For more information See: [[Item_Skills#Delirium_Form|Delirium Form]].",
+    "text": "Delirium Form transforms your character into a Bone Fetish.",
+    "why": "states.txt delerium: gfxclass 212, monstats.txt bonefetish1. The rest of the line only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Ferocity",
+    "wiki_sha": "e962777af2472794",
+    "checked": [
+      "Zeal is limited"
+    ],
+    "why": "skills.txt: Zeal is a Paladin skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Hustle",
+    "wiki_sha": "9ec3b458f725fb7c",
+    "checked": [
+      "Burst of Speed on this item"
+    ],
+    "why": "skills.txt Quickness SelfAura aurastatcalc2 uses hard levels (blvl) and starts at Param3, 15. An equipped-skill item adds the skill at base level 0."
+  },
+  {
+    "page": "RWChests",
+    "section": "Enlightenment",
+    "wiki_sha": "75973b5fd2897584",
+    "checked": [
+      "Warmth is limited"
+    ],
+    "why": "skills.txt: Warmth is a Sorceress skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Innocence",
+    "wiki_sha": "5f36c6cbb9900881",
+    "checked": [
+      "Unlike Blade Shield"
+    ],
+    "why": "skills.txt ResultFlags is 33 on Blade Shield SelfAura and 32 on Blade Shield: bit 1 is a sure hit. The area hit (D2R 0x56ea10 and 0x56e360) passes the flags to the attack roll."
+  },
+  {
+    "page": "RWShields",
+    "section": "Ancients' Pledge",
+    "wiki_sha": "bc1656d893cfb1d3",
+    "checked": [
+      "Ancients' Pledge is a tutorial"
+    ],
+    "why": "gems.txt: Ral, Ort and Tal give 35% each in a shield, a Perfect Diamond 19% to all, so 57% for three. The three runes are the reward of an Act 5 quest."
+  },
+  {
+    "page": "RWShields",
+    "section": "Epiphany",
+    "wiki_sha": "f5984eb777122395",
+    "checked": [
+      "The Energy Shield granted"
+    ],
+    "why": "runes.txt gives es_efficiency 18 with Energy Shield SelfAura 18; skills.txt calc2 subtracts it from the mana multiplier exactly as it does hard levels."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Pattern",
+    "wiki_sha": "51690ea0c387b185",
+    "checked": [
+      "Uses the original runes"
+    ],
+    "why": "runes.txt of pd2rX, of D2R 3.4 and of the Lord of Destruction patch (patch_d2.mpq)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Plague",
+    "wiki_sha": "e1d7400dfefb526f",
+    "checked": [
+      "Uses the original runes"
+    ],
+    "why": "runes.txt of pd2rX, of D2R 3.4 and of the Lord of Destruction patch (patch_d2.mpq)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Purity",
+    "wiki_sha": "bfb90b8559349464",
+    "find": "'''Note:''' Prayer will be cast continuously, spending about 3.5 mana/second to maintain itself. Make sure you have adequate sources of mana regeneration if you wish to use this runeword on your player character.",
+    "text": "Prayer is cast every 2 seconds on its own and spends 5 to 6 mana each time, depending on its level (2.5 to 3 mana per second). Make sure you have enough mana if you wish to use this runeword on your player character.",
+    "why": "runes.txt: Prayer 10 to 12; skills.txt Prayer mana 1, lvlmana 1, manashift 7, perdelay 50 frames: half a mana per level every 2 seconds. The aura takes it from players at D2R 0x5641f7."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "White",
+    "wiki_sha": "0be848da77375339",
+    "checked": [
+      "Bases with \"Bone Spear\""
+    ],
+    "why": "skills.txt Bone Spear reqlevel is 18; class skills on an item need item level 25 for it (loot_rules.cpp, required level + 7). actinfo.txt caps Act 2 shop items at level 20 in Normal (D2R 0x53cfa0)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Passion",
+    "wiki_sha": "5974426301c0f208",
+    "checked": [
+      "Concentrate is limited"
+    ],
+    "why": "skills.txt: Concentrate is a Barbarian skill and Zeal a Paladin one. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Loyalty",
+    "wiki_sha": "c036beeeab7945d0",
+    "checked": [
+      "This runeword does not work in Polearms"
+    ],
+    "why": "runes.txt Loyalty: spea without jave, and miss; no pole."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Venom",
+    "wiki_sha": "72c624566b71e220",
+    "checked": [
+      "Poison Strike is limited"
+    ],
+    "why": "skills.txt: skill 73 is a Necromancer skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Kingslayer",
+    "wiki_sha": "3ebb984ebced72a7",
+    "checked": [
+      "Vengeance is limited"
+    ],
+    "why": "skills.txt: Vengeance is a Paladin skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Death",
+    "wiki_sha": "4ce75b9efc169f3d",
+    "checked": [
+      "Blood Golem is limited"
+    ],
+    "why": "skills.txt: Blood Golem is a Necromancer skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Call to Arms",
+    "wiki_sha": "751abc234fa80349",
+    "checked": [
+      "Battle Orders has been reworked"
+    ],
+    "why": "skills.txt Battle Orders: 50 + 15 per level is 125 at level 6, times 256 for life and 128 for mana, so 125 and 62; D2R's own row gives 35 + 3 per level, 50%."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Call to Arms",
+    "wiki_sha": "751abc234fa80349",
+    "checked": [
+      "Battle Command and Battle Orders are limited"
+    ],
+    "why": "skills.txt: both are Barbarian skills. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Chaos",
+    "wiki_sha": "d4041ef4a80e4a5b",
+    "find": "'''Note:''' Blade Dance is an alternate version of [[Whirlwind]], balanced independently from the Barbarian skill. For more information, See: [[Item_Skills#Blade_Dance|Blade Dance]]",
+    "text": "Blade Dance is an alternate version of Whirlwind, balanced independently from the Barbarian skill.",
+    "why": "skills.txt Blade Dance has its own row with Whirlwind's functions (38 and 76). The rest of the line only points to a wiki page that is not in this website."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Grief",
+    "wiki_sha": "7b074cbbe700d3a4",
+    "checked": [
+      "This runeword does not work in Spears"
+    ],
+    "why": "runes.txt Grief: swor, axe, sc9 and pole; no spea."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Jealousy",
+    "wiki_sha": "38c833c66c42572e",
+    "checked": [
+      "This runeword works only in Amazon"
+    ],
+    "why": "runes.txt Jealousy: ajav only, 3 runes. weapons.txt: of the Amazon javelins only Matriarchal Javelin has 3 sockets."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Beast",
+    "wiki_sha": "750c98b5be02345d",
+    "checked": [
+      "Hunger, Maul, and Werebear are limited"
+    ],
+    "why": "skills.txt: all three are Druid skills. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Eternity",
+    "wiki_sha": "ab2cb1a753a3ecb5",
+    "checked": [
+      "Revive is limited"
+    ],
+    "why": "skills.txt: Revive is a Necromancer skill. The skill bonus of an item's skill is cut to 3 for a player of the skill's own class (D2RCore 0x568fd8, loader 1.4.2)."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Infinity",
+    "wiki_sha": "3ccfec3268da7861",
+    "checked": [
+      "Despite the changes to various mechanics"
+    ],
+    "why": "skills.txt Conviction level 12 is 12 + 2 per level, 34; immune_resist_cut.cpp halves it on an immune monster: 17. In the unmodded game 85 is cut to a fifth: also 17."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Dominion",
+    "wiki_sha": "2f962862d3910a0e",
+    "checked": [
+      "Wands have a built-in"
+    ],
+    "why": "itemtypes.txt: wand is a child of blun, and the game gives Blunt weapons 50% damage to undead (proven for #2090)."
   }
 ]
