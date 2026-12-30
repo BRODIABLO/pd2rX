@@ -41,19 +41,15 @@ Unit* Next(Unit* item) noexcept {
 // As SharedPageOf and D2R's own stock handler: a live advanced node,
 // its proxy's inventory owner, and the slot in that inventory must agree.
 int Balance(Game* game, void* inventory, const Receipt& r, const Click& click) noexcept {
-	unsigned left = 256;
-	for (auto* node = d2r::At<const uint8_t*>(inventory, 0x68); node && left; --left, node = d2r::At<const uint8_t*>(node, 0x10)) {
-		if (d2r::At<uint32_t>(node, 0) != r.proxy) continue;
-		if (node[8] || !node[9] || !node[10]) return -1;
-		auto* proxy = InventoryOf(Player(game, r.proxy));
-		if (!proxy || d2r::At<uint32_t>(proxy, 0x48) != r.unit) return -1;
-		const auto* target = UnitOf(game, click.slot);
-		unsigned budget = 512;
-		for (auto* slot = First(proxy); slot && budget; --budget, slot = Next(slot)) {
-			if (d2r::At<int32_t>(slot, d2r::rva::UnitType) != 4) return -1;
-			if (slot == target) return Bank(slot, click.slot, click.cls);
-		}
-		break;
+	const auto* node = TabNode(d2r::At<const uint8_t*>(inventory, 0x68), r.proxy);
+	if (!node || node[8] || !node[9] || !node[10]) return -1;
+	auto* proxy = InventoryOf(Player(game, r.proxy));
+	if (!proxy || d2r::At<uint32_t>(proxy, 0x48) != r.unit) return -1;
+	const auto* target = UnitOf(game, click.slot);
+	unsigned budget = 512;
+	for (auto* slot = First(proxy); slot && budget; --budget, slot = Next(slot)) {
+		if (d2r::At<int32_t>(slot, d2r::rva::UnitType) != 4) return -1;
+		if (slot == target) return Bank(slot, click.slot, click.cls);
 	}
 	return -1;
 }

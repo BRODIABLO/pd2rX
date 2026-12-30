@@ -1,0 +1,13 @@
+{
+ "template": "summon",
+ "skill": "Summon Goatman",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.8145,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "kills": 1
+}

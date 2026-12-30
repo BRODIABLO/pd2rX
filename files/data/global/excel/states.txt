@@ -72,7 +72,7 @@ pierce	69																																																																							
 warmth	70																																																																									0
 firemastery	71																																																																									0
 lightningmastery	72																																																																									0
-coldmastery	73																																																																							1		0
+coldmastery	73																																																																									0
 blademastery	74																																																																									0
 axemastery	75																																																	passive_mastery_melee_crit																								0
 macemastery	76																																																																									0
@@ -138,8 +138,8 @@ shrine_mana_regen	135																																										shrine_mana_regen
 shrine_stamina	136																	1																									shrine_stamina	shrine_shimmer01						stamina																								0
 shrine_experience	137																																										shrine_experience	shrine_shimmer00																														0
 fenris_rage	138																																										direwolfcharged	direwolfcharged																														0
-wolf	139	3			1					1	1	1																													1										14											druid_morph	druid_morph	1	430									0
-bear	140	3			1					1	1		1	1																											1										14											druid_morph	druid_morph	1	431									0
+wolf	139	3			1					1	1	1																													1										14											wolftrans	druid_morph	1	430									0
+bear	140	3			1					1	1		1	1																											1										14											beartrans	druid_morph	1	431									0
 bloodlust	141												1																														bloodlust_state	bloodlust_state																		paladin_aura_sanctuary												0
 changeclass	142																																																		5																							0
 attached	143								1																				1	1				1																	13	9																88	147					0
@@ -189,8 +189,8 @@ sharedstash	186																																																																	
 hidedead	187																											1	1			1																																										0
 impale	188																																																																									0
 desecrated	189																												1	1																																												0
-markbear	190	4																																					1				bloodlust_state																															0
-markwolf	191	5										1																											1				impregnated																															0
+markbear	190	10																																					1				bloodlust_state																															0
+markwolf	191	11										1																											1				impregnated																															0
 sigillethargy	192																																															curse_hit									90	103				Warlock_Skill_Seal_Lethargy_Hit												0
 sigilrancor	193	8																																														curse_hit									90	106				Warlock_Skill_Seal_Rancor_Hit												0
 sigildeath	194																																															curse_hit									90	107				Warlock_Skill_Seal_Death_Hit												0
@@ -278,7 +278,7 @@ tpotfire_debuff	275																						1																				tpotfire_debuff
 tpotgas_debuff	276																									1																	tpotgas_debuff																															
 tpotcold_debuff	277																								1																		tpotcold_debuff																															
 tpotlight_debuff	278																							1																			tpotltng_debuff																															
-holysword	279	4																																																				Conversion	2hsw	bwht																		
+holysword	279	4																																									holysword_glow											Conversion	2hsw	bwht																		
 toppvpset	280																																										toppvp_aura																															
 rakanoth_steal	281																																				1										rakanoth_steal_1			progressive_steal	1	1																						
 poison_strike	282																																																																									
@@ -292,4 +292,4 @@ holygrail_top3	289																																										holygrail_aura	maxle
 phasing	290					1																																												phasing																								
 genesisfootsteps	291																																																																									0
 angelicfootsteps	292																																																																									0
-angelicwings	293																																										angelic_wings																															0
+angelicwings	293																																																																									0

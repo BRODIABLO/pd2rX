@@ -1,6 +1,8 @@
 // #2191. Native stock withdrawals always run. Only a local mouse click or
 // pad RB+A (#2131) can confirm consolidation of an observed, completed withdrawal.
 #pragma once
+#include "stash_owners.h"
+
 #include <D2RLPlugin/inventory.h>
 #include <array>
 #include <cstdint>
@@ -103,6 +105,11 @@ constexpr bool Delta(const Bag& before, const Bag& after, const Click& click, bo
 constexpr bool Paid(const Click& click, int remaining, const Arrivals& a) noexcept {
 	return click.Valid() && a.count && a.count <= click.wanted && remaining >= 0 &&
 	       static_cast<uint32_t>(remaining) == click.bank - a.count;
+}
+
+// The node of `owner` in the player's list of stash owners (common/stash_owners.h), the advanced stash included
+inline const uint8_t* TabNode(const uint8_t* first, uint32_t owner) noexcept {
+	return pd2rx_shared::findOwner(first, [owner](const uint8_t* node) noexcept { return pd2rx_shared::ownerId(node) == owner; });
 }
 
 enum class Progress { Wait, Reject, Ready };

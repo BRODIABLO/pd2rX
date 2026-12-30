@@ -1,0 +1,39 @@
+{
+ "template": "splash",
+ "skill": "Arctic Blast",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6047,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_cold_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   4,
+   -4
+  ],
+  [
+   6,
+   -6
+  ],
+  [
+   8,
+   -8
+  ]
+ ],
+ "cast": {
+  "at": [
+   6,
+   -6
+  ],
+  "hold": 2.2
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 2
+}

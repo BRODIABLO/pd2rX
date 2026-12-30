@@ -55,7 +55,7 @@ auto SrvStInferno(Game* game, Unit* unit, int32_t skillId, int32_t level) noexce
 	if (skill == nullptr || sdk_functions::SkillsTxtNumber(d2r::At<uint16_t>(skill, d2r::rva::SkSrvDoFunc)) != SrvDoChannelSlot) {
 		return stock;
 	}
-	const auto channel = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable.rva, SrvDoChannelSlot);
+	const auto channel = pd2r::skills::VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable, SrvDoChannelSlot);
 	if (channel == nullptr) {
 		return stock;
 	}
@@ -83,7 +83,7 @@ auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
 	    d2r::sig::SrvDoTable.state != sigscan::State::Ok) {
 		return "no skill record or function tables";
 	}
-	return sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvStTable.rva, InfernoStartSlot, g_start, &SrvStInferno)
+	return sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvStTable, InfernoStartSlot, g_start, &SrvStInferno)
 	           ? nullptr
 	           : "srvst 11 refused";
 }

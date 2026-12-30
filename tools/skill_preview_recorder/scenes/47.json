@@ -1,0 +1,38 @@
+{
+ "skill": "Fire Ball",
+ "caster": "caster-sorceress.json",
+ "warp": [
+  -8,
+  8
+ ],
+ "skill_icon": [
+  0.5352,
+  0.743
+ ],
+ "setup": [
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "monsters": [
+  [
+   7,
+   -8
+  ],
+  [
+   10,
+   -8
+  ],
+  [
+   7,
+   -11
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 1
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 17
+ },
+ "kills": 3
+}

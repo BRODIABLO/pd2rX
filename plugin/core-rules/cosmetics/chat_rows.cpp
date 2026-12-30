@@ -16,6 +16,7 @@ namespace {
 namespace net = D2RL::Network;
 Rows g_rows;
 thread_local Scope g_scope;
+thread_local bool g_ours = false;  // inside Badged
 uint64_t g_directReturn {};
 
 // 95032. Whole instructions before the cookie loads. Constructor includes its inline string setup
@@ -54,8 +55,9 @@ auto Command(const D2RL::PluginContext*, const net::ServerCommandRequest* reques
 	if (request && request->structSize >= net::ServerCommandRequestRequiredSize && request->callNext) {
 		Line line {};
 		const auto session = g_rows.Session();
-		const auto sender = request->opcode == 0x26 && request->bytes ? Sender({request->bytes, request->size}) : 0;
-		if (sender) line = {session, presentation::link::ForChat(sender, static_cast<uint32_t>(session), std::time(nullptr))};
+		std::string_view name;
+		const auto sender = request->opcode == 0x26 && request->bytes ? Sender({request->bytes, request->size}, &name) : 0;
+		if (sender) line = {session, presentation::link::ForChat(sender, name, static_cast<uint32_t>(session), std::time(nullptr))};
 		g_scope.Dispatch(line, [&] { request->callNext(request); });
 	}
 	return net::ServerCommandOutcome::PassThrough;
@@ -70,7 +72,7 @@ FillFn g_fill {};
 
 auto Push(void* data, const void* text, uint32_t colour, uint8_t quick, int* channel,
           void* account, void* character, void* epoch, void* report, uint8_t flag) noexcept -> uint64_t {
-	const bool direct = reinterpret_cast<uint64_t>(_ReturnAddress()) == g_directReturn && !quick && channel && *channel == 4;
+	const bool direct = (g_ours || reinterpret_cast<uint64_t>(_ReturnAddress()) == g_directReturn) && !quick && channel && *channel == 4;
 	return g_scope.Push(direct, text, [&] {
 		return g_push(data, text, colour, quick, channel, account, character, epoch, report, flag);
 	});
@@ -215,4 +217,10 @@ parts::PartReg g_part(167, "chatrows", Install);
 }  // namespace
 
 void Reset(uint32_t local) noexcept { g_rows.Reset(local); }
+
+void Badged(const char* badge, void (*show)(void*) noexcept, void* arg) noexcept {
+	g_ours = true;
+	g_scope.Dispatch({g_rows.Session(), presentation::PrefixOf({}, badge)}, [&] { show(arg); });
+	g_ours = false;
+}
 }  // namespace pd2::chat

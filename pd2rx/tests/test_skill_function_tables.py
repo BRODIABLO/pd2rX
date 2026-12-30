@@ -34,7 +34,7 @@ class SkillFunctionTables(unittest.TestCase):
     def test_only_the_damage_column_is_written(self) -> None:
         text = self.sources["core-rules/skill_functions.cpp"]
         self.assertEqual(text.count("PatchWriteU64("), 1)
-        self.assertRegex(text, r"table\.rva == d2r::rva::MissileSrvDmgTable\s*\? context->PatchWriteU64\(")
+        self.assertRegex(text, r"table\.entry == &d2r::sig::MissileSrvDmgTable\s*\? context->PatchWriteU64\(")
 
 
 if __name__ == "__main__":

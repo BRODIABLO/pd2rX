@@ -1,0 +1,60 @@
+{
+  "description": "Skill preview caster with every Druid skill: plain gear, no procs, no mercenary",
+  "class": "Druid",
+  "name": "Previewdru",
+  "level": 90,
+  "progress": "all",
+  "stats": {
+    "strength": 156,
+    "dexterity": 25,
+    "vitality": 134,
+    "energy": 200
+  },
+  "skills": {
+    "Raven": 3,
+    "Plague Poppy": 3,
+    "Wearwolf": 3,
+    "Shape Shifting": 3,
+    "Firestorm": 3,
+    "Oak Sage": 3,
+    "Summon Spirit Wolf": 3,
+    "Wearbear": 3,
+    "Molten Boulder": 3,
+    "Arctic Blast": 3,
+    "Cycle of Life": 3,
+    "Feral Rage": 3,
+    "Maul": 3,
+    "Eruption": 3,
+    "Cyclone Armor": 3,
+    "Heart of Wolverine": 3,
+    "Summon Fenris": 3,
+    "Rabies": 3,
+    "Fire Claws": 3,
+    "Twister": 3,
+    "Vines": 3,
+    "Hunger": 3,
+    "Shock Wave": 3,
+    "Volcano": 3,
+    "Tornado": 3,
+    "Spirit of Barbs": 3,
+    "Summon Grizzly": 3,
+    "Fury": 3,
+    "Armageddon": 3,
+    "Hurricane": 3,
+    "Gust": 3
+  },
+  "items": [
+    {
+      "normal": "Flail",
+      "slot": "right_hand"
+    },
+    {
+      "normal": "Dusk Shroud",
+      "slot": "torso"
+    },
+    {
+      "normal": "War Hat",
+      "slot": "head"
+    }
+  ]
+}

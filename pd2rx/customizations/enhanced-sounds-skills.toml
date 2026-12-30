@@ -1,0 +1,547 @@
+# Skill sounds from Vincent's own Enhanced Effects mod, BKVince (BRODIABLO/Diablo#1870): arrows, Multiple Shot, Shock Wave,
+# Meteor's impact, bear, wolf, Blade Fury and entering a terror zone. The Leap and Leap Attack stomps (#1984) are started by
+# core-events (plugin/core-events/generic/leap_stomp_part.cpp).
+# Remake the FLACs with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
+# BKVince's desecrated_enter_hd2.flac is byte-identical to desecrated_enter_hd.flac, which vanilla's row plays, so it is not copied.
+
+[[change]]
+id = "skill-sound-file-desecrated-enter-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/quest/desecrated_enter_hd.flac"
+why = "Enhanced Effects desecrated_enter_hd sound."
+
+[[change]]
+id = "skill-sound-file-coldarrow-hd1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/coldarrow_hd1.flac"
+why = "Enhanced Effects coldarrow_hd1 sound."
+
+[[change]]
+id = "skill-sound-file-coldarrow-hd2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/coldarrow_hd2.flac"
+why = "Enhanced Effects coldarrow_hd2 sound."
+
+[[change]]
+id = "skill-sound-file-coldarrow-hd3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/coldarrow_hd3.flac"
+why = "Enhanced Effects coldarrow_hd3 sound."
+
+[[change]]
+id = "skill-sound-file-firearrow-hd1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/firearrow_hd1.flac"
+why = "Enhanced Effects firearrow_hd1 sound."
+
+[[change]]
+id = "skill-sound-file-firearrow-hd2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/firearrow_hd2.flac"
+why = "Enhanced Effects firearrow_hd2 sound."
+
+[[change]]
+id = "skill-sound-file-firearrow-hd3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/firearrow_hd3.flac"
+why = "Enhanced Effects firearrow_hd3 sound."
+
+[[change]]
+id = "skill-sound-file-magicarrow-hd1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/magicarrow_hd1.flac"
+why = "Enhanced Effects magicarrow_hd1 sound."
+
+[[change]]
+id = "skill-sound-file-magicarrow-hd2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/magicarrow_hd2.flac"
+why = "Enhanced Effects magicarrow_hd2 sound."
+
+[[change]]
+id = "skill-sound-file-magicarrow-hd3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/magicarrow_hd3.flac"
+why = "Enhanced Effects magicarrow_hd3 sound."
+
+[[change]]
+id = "skill-sound-file-multi-hd1"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/multi_hd1.flac"
+why = "Enhanced Effects multi_hd1 sound."
+
+[[change]]
+id = "skill-sound-file-multi-hd2"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/multi_hd2.flac"
+why = "Enhanced Effects multi_hd2 sound."
+
+[[change]]
+id = "skill-sound-file-multi-hd3"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/multi_hd3.flac"
+why = "Enhanced Effects multi_hd3 sound."
+
+[[change]]
+id = "skill-sound-file-multi-hd4"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/multi_hd4.flac"
+why = "Enhanced Effects multi_hd4 sound."
+
+[[change]]
+id = "skill-sound-file-multi-hd5"
+kind = "file"
+file = "files/data/hd/global/sfx/skill/amazon/multi_hd5.flac"
+why = "Enhanced Effects multi_hd5 sound."
+
+[[change]]
+id = "skill-sound-file-beartrans"
+kind = "file"
+file = "files/data/hd/global/sfx/beartrans.flac"
+why = "Enhanced Effects beartrans sound."
+
+[[change]]
+id = "skill-sound-file-wolftrans"
+kind = "file"
+file = "files/data/hd/global/sfx/wolftrans.flac"
+why = "Enhanced Effects wolftrans sound."
+
+[[change]]
+id = "skill-sound-file-bladefury-start"
+kind = "file"
+file = "files/data/hd/global/sfx/bladefury_start.flac"
+why = "Enhanced Effects bladefury_start sound."
+
+[[change]]
+id = "skill-sound-file-multishot1"
+kind = "file"
+file = "files/data/hd/global/sfx/multishot1.flac"
+why = "Enhanced Effects multishot1 sound."
+
+[[change]]
+id = "skill-sound-file-multishot2"
+kind = "file"
+file = "files/data/hd/global/sfx/multishot2.flac"
+why = "Enhanced Effects multishot2 sound."
+
+[[change]]
+id = "skill-sound-file-multishot3"
+kind = "file"
+file = "files/data/hd/global/sfx/multishot3.flac"
+why = "Enhanced Effects multishot3 sound."
+
+[[change]]
+id = "skill-sound-file-spawnclay1-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/spawnclay1_hd.flac"
+why = "Enhanced Effects spawnclay1_hd sound."
+
+[[change]]
+id = "skill-sound-file-spawnclay2-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/spawnclay2_hd.flac"
+why = "Enhanced Effects spawnclay2_hd sound."
+
+[[change]]
+id = "skill-sound-file-spawnclay3-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/spawnclay3_hd.flac"
+why = "Enhanced Effects spawnclay3_hd sound."
+
+[[change]]
+id = "skill-sound-file-meteorstomp1-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/meteorstomp1_hd.flac"
+why = "Enhanced Effects meteorstomp1_hd sound."
+
+[[change]]
+id = "skill-sound-file-meteorstomp2-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/meteorstomp2_hd.flac"
+why = "Enhanced Effects meteorstomp2_hd sound."
+
+[[change]]
+id = "skill-sound-file-meteorstomp3-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/meteorstomp3_hd.flac"
+why = "Enhanced Effects meteorstomp3_hd sound."
+
+[[change]]
+id = "skill-sound-row-beartrans"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "beartrans" }
+cells = { "*Index" = "11964", "Channel" = "sfx/eax/player-skills_shouts", "FileName" = "beartrans.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "100", "Volume Max" = "100", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for beartrans.flac: the columns of druid_morph_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-wolftrans"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "wolftrans" }
+cells = { "*Index" = "11965", "Channel" = "sfx/eax/player-skills_shouts", "FileName" = "wolftrans.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "100", "Volume Max" = "100", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "0", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for wolftrans.flac: the columns of druid_morph_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-bladefury-start"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "bladefury_start" }
+cells = { "*Index" = "11966", "Channel" = "sfx/player-skills_hd", "FileName" = "bladefury_start.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "255", "Volume Max" = "255", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "3", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for bladefury_start.flac: the columns of assassin_bladefury_throw_hd_1, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-multishot-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "multishot_hd1" }
+cells = { "*Index" = "11967", "Channel" = "sfx/player-skills_hd", "FileName" = "multishot1.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "120", "Volume Max" = "120", "Pitch Min" = "94", "Pitch Max" = "104", "Group Size" = "3", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "80", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for multishot1.flac: the columns of amazon_multi_arrow_hd1, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-multishot-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "multishot_hd2" }
+cells = { "*Index" = "11968", "Channel" = "sfx/player-skills_hd", "FileName" = "multishot2.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "120", "Volume Max" = "120", "Pitch Min" = "94", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "80", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for multishot2.flac: the columns of amazon_multi_arrow_hd1, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-multishot-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "multishot_hd3" }
+cells = { "*Index" = "11969", "Channel" = "sfx/player-skills_hd", "FileName" = "multishot3.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "120", "Volume Max" = "120", "Pitch Min" = "94", "Pitch Max" = "104", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "80", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for multishot3.flac: the columns of amazon_multi_arrow_hd1, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-shockwavedust-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "shockwavedust_hd1" }
+cells = { "*Index" = "11970", "Channel" = "sfx/eax/player-skills_shouts", "FileName" = "spawnclay1_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "3", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for spawnclay1_hd.flac: the columns of druid_shockwave_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-shockwavedust-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "shockwavedust_hd2" }
+cells = { "*Index" = "11971", "Channel" = "sfx/eax/player-skills_shouts", "FileName" = "spawnclay2_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for spawnclay2_hd.flac: the columns of druid_shockwave_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-shockwavedust-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "shockwavedust_hd3" }
+cells = { "*Index" = "11972", "Channel" = "sfx/eax/player-skills_shouts", "FileName" = "spawnclay3_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "1", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for spawnclay3_hd.flac: the columns of druid_shockwave_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-meteorstomp-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "meteorstomp_hd1" }
+cells = { "*Index" = "11973", "Channel" = "sfx/combat/impacts_hd", "FileName" = "meteorstomp1_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "3", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for meteorstomp1_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-meteorstomp-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "meteorstomp_hd2" }
+cells = { "*Index" = "11974", "Channel" = "sfx/combat/impacts_hd", "FileName" = "meteorstomp2_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for meteorstomp2_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-meteorstomp-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "meteorstomp_hd3" }
+cells = { "*Index" = "11975", "Channel" = "sfx/combat/impacts_hd", "FileName" = "meteorstomp3_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for meteorstomp3_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-volume-coldarrow-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_coldarrow_hd1" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-coldarrow-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_coldarrow_hd2" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-coldarrow-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_coldarrow_hd3" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-firearrow-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_firearrow_hd1" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-firearrow-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_firearrow_hd2" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-firearrow-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_firearrow_hd3" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-magicarrow-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_magicarrow_hd1" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-magicarrow-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_magicarrow_hd2" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-magicarrow-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_magicarrow_hd3" }
+cells = { "Volume Min" = "100", "Volume Max" = "100", "Loop" = "0" }
+why = "BKVince's volume and Loop for its arrow sound: vanilla's row is louder and loops, which would repeat this one-shot file in flight."
+
+[[change]]
+id = "skill-sound-volume-multi-arrow-1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_multi_arrow_hd1" }
+cells = { "Volume Min" = "110", "Volume Max" = "110" }
+why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+
+[[change]]
+id = "skill-sound-volume-multi-arrow-2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_multi_arrow_hd2" }
+cells = { "Volume Min" = "110", "Volume Max" = "110" }
+why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+
+[[change]]
+id = "skill-sound-volume-multi-arrow-3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_multi_arrow_hd3" }
+cells = { "Volume Min" = "110", "Volume Max" = "110" }
+why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+
+[[change]]
+id = "skill-sound-volume-multi-arrow-4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_multi_arrow_hd4" }
+cells = { "Volume Min" = "110", "Volume Max" = "110" }
+why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+
+[[change]]
+id = "skill-sound-volume-multi-arrow-5"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { "Sound" = "amazon_multi_arrow_hd5" }
+cells = { "Volume Min" = "110", "Volume Max" = "110" }
+why = "BKVince's volume for its arrow sound (vanilla's row is louder)."
+
+[[change]]
+id = "skill-sound-multiple-shot"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Multiple Shot" }
+cells = { "dosound" = "multishot_hd1" }
+why = "Multiple Shot plays BKVince's sound when the arrows leave."
+
+[[change]]
+id = "skill-sound-shock-wave"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Shock Wave" }
+cells = { "dosound" = "shockwavedust_hd1", "stsound" = "warstomp_hd1" }
+why = "Shock Wave plays BKVince's dust and stomp sounds."
+
+[[change]]
+id = "skill-sound-blade-fury"
+kind = "file"
+file = "files/data/hd/character/player/assassin/animation/combined.timelines"
+why = "Vanilla 3.4's file plus only BKVince's bladefury_start sound event, on the clip that opens Blade Fury once per press. The skill repeats, so stsound would play the sound on every repeat."
+
+[[change]]
+id = "skill-sound-bear"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "bear" }
+cells = { "onsound" = "beartrans" }
+why = "Turning into a bear plays BKVince's sound; turning back keeps vanilla's."
+
+[[change]]
+id = "skill-sound-wolf"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "wolf" }
+cells = { "onsound" = "wolftrans" }
+why = "Turning into a wolf plays BKVince's sound; turning back keeps vanilla's."
+
+[[change]]
+id = "skill-sound-meteor-stomp"
+kind = "row"
+file = "files/data/global/excel/missiles.txt"
+key = { "Missile" = "meteorcenter" }
+cells = { "HitSound" = "meteorstomp_hd1" }
+why = "Meteor's impact plays BKVince's stomp."
+
+[[change]]
+id = "skill-sounds-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["skill sounds come from Enhanced Effects"]
+why = "Credits the source of the sounds."
+
+[[change]]
+id = "skill-sound-deviation-missiles"
+kind = "file"
+file = "docs/deviations/10-gate-missiles.md"
+contains = ["Skill sounds from Enhanced Effects"]
+why = "Lists the skill sound cell on the deviation list."
+
+[[change]]
+id = "skill-sound-deviation-states"
+kind = "file"
+file = "docs/deviations/10-gate-states.md"
+contains = ["Skill sounds from Enhanced Effects"]
+why = "Lists the skill sound cell on the deviation list."
+
+[[change]]
+id = "skill-sound-file-warstomp1-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/warstomp1_hd.flac"
+why = "Enhanced Effects warstomp1_hd sound."
+
+[[change]]
+id = "skill-sound-file-warstomp2-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/warstomp2_hd.flac"
+why = "Enhanced Effects warstomp2_hd sound."
+
+[[change]]
+id = "skill-sound-file-warstomp3-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/warstomp3_hd.flac"
+why = "Enhanced Effects warstomp3_hd sound."
+
+[[change]]
+id = "skill-sound-row-warstomp-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "warstomp_hd1" }
+cells = { "*Index" = "11976", "Channel" = "sfx/combat/impacts_hd", "FileName" = "warstomp1_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "3", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for warstomp1_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-warstomp-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "warstomp_hd2" }
+cells = { "*Index" = "11977", "Channel" = "sfx/combat/impacts_hd", "FileName" = "warstomp2_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for warstomp2_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-row-warstomp-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "warstomp_hd3" }
+cells = { "*Index" = "11978", "Channel" = "sfx/combat/impacts_hd", "FileName" = "warstomp3_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for warstomp3_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-file-leapstomp1-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp1_hd.flac"
+why = "Enhanced Effects leapstomp1_hd sound."
+
+[[change]]
+id = "skill-sound-file-leapstomp2-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp2_hd.flac"
+why = "Enhanced Effects leapstomp2_hd sound."
+
+[[change]]
+id = "skill-sound-file-leapstomp3-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp3_hd.flac"
+why = "Enhanced Effects leapstomp3_hd sound."
+
+[[change]]
+id = "skill-sound-file-leapstomp4-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp4_hd.flac"
+why = "Enhanced Effects leapstomp4_hd sound."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd1" }
+cells = { "*Index" = "13428", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp1_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "4", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp1_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd2" }
+cells = { "*Index" = "13429", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp2_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp2_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd3" }
+cells = { "*Index" = "13430", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp3_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp3_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd4" }
+cells = { "*Index" = "13431", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp4_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp4_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "landing-stomp-deviation"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["Landing stomps of Leap and Leap Attack"]
+why = "Lists the landing stomps on the deviation list."

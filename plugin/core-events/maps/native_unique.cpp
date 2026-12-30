@@ -2,8 +2,9 @@
 // docs/research/pd2-native-maps/phase0-runtime.md). Recovered from old core-maps unique_maps.cpp (d50c5ecd^): PD2's
 // death handler (0x1037a330) switches on the dead monster's class (0x10378d80); each unique map boss's entry acts only
 // while the game's open map is that boss's map (native_unique.h):
-// - Zhar's Sanctum: ZharTheMad (0x10376ea0) opens a gold portal to Harrogath at the body and drops a magic grand charm;
-//   each of his three mini-bosses (0x10376dc0) drops one, 1 in 2, until Zhar dies. The seals are native_zhar.cpp's.
+// - Zhar's Sanctum: ZharTheMad (0x10376ea0) opens a gold portal to Harrogath at the body and drops a magic grand charm
+//   with a skill tab prefix; each of his three mini-bosses (0x10376dc0) drops one, 1 in 2, until Zhar dies. The seals
+//   are native_zhar.cpp's.
 // - Warlord of Blood: WarlordOfBlood (0x10376fb0) opens the gold portal, drops 2-3 random uniques and kills the
 //   `demonpillar`s in his room and the rooms next to it. His arena rooms spawn no monsters (0x1036fef0).
 // - Fallen Gardens: Iskatu (0x103774f0) opens the gold portal and drops one of the eight Rainbow Facets; Rakanoth
@@ -11,6 +12,7 @@
 // - Imperial Palace: Kamyr (0x103775b0) opens a red portal into the boss arena and drops a Puzzle Piece; the boss
 //   (0x10377670) opens the gold portal and drops a Puzzle Box.
 // - City of Ureh: the boss (0x10377270) opens the gold portal and drops 3 random uniques of socketable bases.
+// - Na-Krul's Abyss: Na-Krul (0x10378c80) drops 3 random uniques, ethereal.
 // - Outer Void: the preset rewrite (0x1038bfc0) puts a random boss of one of three lists on each of the level's three
 //   placeholder monsters, at 200/175/150% max life with state `mapevent`'s list, and a red portal on each placeholder
 //   object, linked to a spot deeper in the level. A death from the next list steps the level (0x10379170): twice a
@@ -27,9 +29,11 @@
 #include "native_map.h"
 #include "native_open.h"
 #include "part_registry.h"
+#include "zhar_charm.h"
 
 #include "ai_common.h"
 #include "corruption_roll.h"
+#include "dropped_unique.h"
 #include "log.h"
 #include "open_gate.h"
 
@@ -40,7 +44,6 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
-#include <cstdlib>
 #include <iterator>
 
 namespace {
@@ -50,7 +53,7 @@ using d2r::Game;
 using d2r::Unit;
 using namespace native_unique;
 
-constexpr int32_t QualityMagic = 4, QualityUnique = 7;
+constexpr int32_t QualityUnique = 7;
 constexpr uint32_t GrandCharm = D2RL::Items::MakeItemCode("cm3");
 constexpr uint32_t PuzzlePiece = D2RL::Items::MakeItemCode("lpp");
 constexpr uint32_t PuzzleBox = D2RL::Items::MakeItemCode("lbox");
@@ -117,6 +120,7 @@ constexpr int ItemGemSockets = 0x148;  // uint8 gemsockets: 1.13c's +0x138, whic
 constexpr int MaxBases = 4096;
 
 uint32_t g_anyBases[MaxBases];
+int32_t g_anyRows[MaxBases];  // each one's uniqueitems row
 uint32_t g_socketBases[MaxBases];
 std::atomic<int> g_anyCount {0};
 std::atomic<int> g_socketCount {0};
@@ -150,8 +154,8 @@ auto Portal(Game* game, Unit* monster, int32_t object, int32_t level) noexcept -
 	return portal;
 }
 
-// shortcut: the item takes the monster's item level, where PD2 names one (90, 99 or 130); D2R's DropItemAt takes none
-auto Drop(Game* game, Unit* monster, uint32_t code, int32_t quality, int32_t uniqueRow) noexcept -> void {
+// shortcut: the item takes the monster's item level, where PD2 names one (99 or 130); D2R's DropItemAt takes none
+auto Drop(Game* game, Unit* monster, uint32_t code, int32_t quality, int32_t uniqueRow, uint32_t flags = 0) noexcept -> void {
 	using namespace d2r::rva;
 	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(
 		static_cast<uint8_t>(d2r::DataFlag(game)), code);
@@ -160,15 +164,57 @@ auto Drop(Game* game, Unit* monster, uint32_t code, int32_t quality, int32_t uni
 		return;
 	}
 	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
-		game, monster, row, quality, uniqueRow + 1, 0);
+		game, monster, row, quality, uniqueRow + 1, flags);
 	plog::Info("unique maps: dropped %.4s (quality %d) (%u)", reinterpret_cast<const char*>(&code), quality, ++g_drops);
 }
 
-// PD2 0x10376ea0 / 0x10376dc0: a magic grand charm.
-// shortcut: PD2 forces one of the 21 grand charm skill tab prefixes (0x102e5110, the drop request's prefix) at item
-// level 99 or 90; DropItemAt fills the request itself, so the prefix rolls. Force it if a drop request hook lands
-auto ZharCharm(Game* game, Unit* monster) noexcept -> void {
-	Drop(game, monster, GrandCharm, QualityMagic, -1);
+static_assert(offsetof(zhar_charm::ItemRequest, itemLevel) == d2r::rva::DropItemLevel &&
+              offsetof(zhar_charm::ItemRequest, prefix) == d2r::rva::DropPrefix);
+constexpr int GameItemWord = 0x128;  // the game's u16 that 0x444680 copies into the request
+
+// The charm's own entries, not d2r::sig's: a missing one of those turns the whole `keys` part off (entry_uses.inc), a
+// missing one here only the forced prefix. 93847, one match each:
+// 0x43de10 (game, room, xy*, out xy*, 1) -> room or null: the free floor spot by a unit, as in invaders.cpp
+sigscan::Entry DropSpot {"ItemDropSpot", "nativeunique", sigscan::Kind::Code, 0, 0,
+                         "48 89 5c 24 08 48 89 6c 24 10 48 89 74 24 18 57 41 56 41 57 48 83 ec 40 83 b9 24 01 00 00 00"};
+// 0x43cd50 (game, request, 0) -> item or null, d2r::sig::ItemSpawn's pattern (inside it: its entry is D2RCore's)
+sigscan::Entry SpawnItem {"ItemSpawn", "nativeunique", sigscan::Kind::Code, -20, 0, "80 b9 06 01 00 00 01 41 8b d8"};
+sigscan::Entry* const CharmEntries[] = {&DropSpot, &SpawnItem};
+bool g_charmOn = false;
+
+// PD2 0x10376ea0 / 0x10376dc0: a magic grand charm at `itemLevel` with a skill tab prefix (zhar_charm.h), its request
+// filled and its floor spot found as DropItemAt (0x444680) does; without its entries, an ordinary one from DropItemAt
+auto ZharCharm(Game* game, Unit* monster, uint32_t* seed, int32_t itemLevel) noexcept -> void {
+	using namespace d2r::rva;
+	if (!g_charmOn) {
+		Drop(game, monster, GrandCharm, zhar_charm::QualityMagic, -1);
+		return;
+	}
+	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(
+		static_cast<uint8_t>(d2r::DataFlag(game)), GrandCharm);
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(monster);
+	int32_t xy[2] = {}, spot[2] = {};
+	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(monster, xy);
+	void* spotRoom = row >= 0 && room != nullptr
+	                   ? d2r::Engine<void* (*)(Game*, void*, int32_t*, int32_t*, uint8_t) noexcept>(DropSpot)(
+							 game, room, xy, spot, 1)
+	                   : nullptr;
+	if (spotRoom == nullptr) {
+		plog::Warn("unique maps: no floor spot for Zhar's charm (items row %d)", row);
+		return;
+	}
+	const int32_t prefix =
+		zhar_charm::SkillTabPrefixes[d2r::RandomBelow(seed, static_cast<uint32_t>(std::size(zhar_charm::SkillTabPrefixes)))];
+	zhar_charm::ItemRequest request = zhar_charm::MagicOnFloor(row, itemLevel, prefix);
+	request.dropper = monster;
+	request.game = game;
+	request.x = spot[0];
+	request.y = spot[1];
+	request.room = spotRoom;
+	request.gameWord = At<uint16_t>(game, GameItemWord);
+	const Unit* item = d2r::Engine<Unit* (*)(Game*, void*, int32_t) noexcept>(SpawnItem)(game, &request, 0);
+	plog::Info("unique maps: Zhar's charm, item level %d, prefix id %d%s (%u)", itemLevel, prefix,
+	           item != nullptr ? "" : " FAILED", ++g_drops);
 }
 
 // PD2 draws rows at random until one passes (20 tries for the Warlord, 40 for Ureh); here the draw is over the passing
@@ -182,6 +228,22 @@ auto RandomUniques(Game* game, Unit* monster, uint32_t* seed, uint32_t count, bo
 	}
 	for (uint32_t i = 0; i < count; ++i) {
 		Drop(game, monster, bases[d2r::RandomBelow(seed, static_cast<uint32_t>(n))], QualityUnique, -1);
+	}
+}
+
+// PD2 0x10378c80: the drawn row itself, so its bit in the game's dropped-uniques mask is cleared first, as PD2 does (D2R's
+// unique roll refuses a forced row whose bit is set)
+auto RandomEtherealUniques(Game* game, Unit* monster, uint32_t* seed, int32_t count) noexcept -> void {
+	const int n = g_anyCount.load(std::memory_order_acquire);
+	if (n <= 0) {
+		plog::Warn("unique maps: no random unique rows read");
+		return;
+	}
+	for (int32_t i = 0; i < count; ++i) {
+		const uint32_t pick = d2r::RandomBelow(seed, static_cast<uint32_t>(n));
+		const int32_t row = g_anyRows[pick];
+		reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(game) + d2r::rva::GameUniquesDropped)[row >> 5] &= ~(1u << (row & 31));
+		Drop(game, monster, g_anyBases[pick], QualityUnique, row, d2r::rva::DropFlagEthereal);
 	}
 }
 
@@ -336,7 +398,7 @@ auto OuterVoidPreset(Game* game, void* room, uint8_t* preset, PresetSpawnFn spaw
 	// The boss spawns as the preset would (with its minions), then the units that spawn added get the boss's stats
 	Unit* before[MaxNearUnits];
 	const int had = NearUnits(room, before, MaxNearUnits);
-	const int32_t boss = list->ids[static_cast<size_t>(std::rand()) % list->count];  // PD2's rand()
+	const int32_t boss = list->ids[static_cast<size_t>(RollRand()) % list->count];  // PD2's rand()
 	auto* presetId = reinterpret_cast<int32_t*>(preset + PresetId);
 	*presetId = boss;
 	spawn(game, room, preset);
@@ -370,12 +432,12 @@ void __cdecl ReadUniqueBases(const D2RL::PluginContext* context, const D2RL::Lif
 	int any = 0, socketed = 0;
 	for (uint32_t i = 0; i < view.rowCount && any < MaxBases; ++i) {
 		const auto* row = static_cast<const uint8_t*>(view.rows) + static_cast<size_t>(i) * UniqueRowSize;
-		const uint16_t level = At<uint16_t>(row, UqLevel);
-		if ((At<uint32_t>(row, UqFlags) & UqSpawnable) == 0 || At<uint32_t>(row, UqRarity) == 0 || level == 0 ||
-		    level > 99) {
+		if (!native_area::DropsAtRandom((At<uint32_t>(row, UqFlags) & UqSpawnable) != 0, At<uint32_t>(row, UqRarity),
+		                                At<uint16_t>(row, UqLevel))) {
 			continue;
 		}
 		const uint32_t code = At<uint32_t>(row, UqCode);
+		g_anyRows[any] = static_cast<int32_t>(i);
 		g_anyBases[any++] = code;
 		RowView item {.structSize = RowViewSize};
 		if (g_tables->findRowByCode(context, Bank::Rotw, TableId::Items, code, &item) == Result::Success &&
@@ -399,6 +461,14 @@ void InstallNativeUniquePart(const D2RL::PluginContext* context, char* report, s
 	                   D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRequiredSize) &&
 	                   lifecycle->registerDataTablesLoadedListener(context, &listener, &handle) ==
 	                       D2RL::Lifecycle::Result::Success;
+	sigscan::Resolve(CharmEntries, std::size(CharmEntries), context->exeBase, nullptr, 0);
+	g_charmOn = true;
+	for (const sigscan::Entry* entry : CharmEntries) {
+		if (entry->state != sigscan::State::Ok) {
+			g_charmOn = false;
+			plog::Warn("unique maps: Zhar's charms roll their prefix, %s %s", entry->name, sigscan::StateText(entry->state));
+		}
+	}
 	char zhar[120] = "";
 	const bool seals = InstallZhar(context, zhar, sizeof(zhar));
 	g_on = true;  // the deaths and presets ride key_drops.cpp's listener and map_open.cpp's preset hook
@@ -446,12 +516,20 @@ auto OpenMap(Game* game) noexcept -> Map {
 
 void UniqueMapDeath(Game* game, Unit* monster) noexcept {
 	using namespace d2r::rva;
-	const Map map = OpenMap(game);
-	if (map == Map::None || monster == nullptr) {
+	if (!g_on || game == nullptr || monster == nullptr) {
 		return;
 	}
 	const int32_t monsterClass = At<int32_t>(monster, UnitClassId);
 	auto* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(monster);
+	if (const int32_t uniques = native_area::EtherealUniques(monsterClass); uniques > 0) {  // PD2 asks for no open map
+		++g_deaths;
+		RandomEtherealUniques(game, monster, seed, uniques);
+		return;
+	}
+	const Map map = OpenMap(game);
+	if (map == Map::None) {
+		return;
+	}
 	const bool miniBoss = monsterClass == ZharBigHead || monsterClass == ZharBaboon || monsterClass == ZharCantor;
 	if (map == Map::Zhar && (monsterClass == Zhar || miniBoss)) {
 		int32_t* progress = Counter(game, ZharProgressKey);
@@ -462,16 +540,18 @@ void UniqueMapDeath(Game* game, Unit* monster) noexcept {
 		if (monsterClass == Zhar) {
 			*progress = 4;
 			Portal(game, monster, GoldPortal, Harrogath);
-			ZharCharm(game, monster);
+			ZharCharm(game, monster, seed, zhar_charm::ZharLevel);
 		} else if (d2r::RandomBelow(seed, 2) == 0) {
-			ZharCharm(game, monster);
+			ZharCharm(game, monster, seed, zhar_charm::MiniBossLevel);
 		}
 	} else if ((map == Map::Warlord && monsterClass == Warlord) || (map == Map::Ureh && monsterClass == UrehBoss) ||
 	           (map == Map::Imperial && monsterClass == ImperialBoss) || (map == Map::Gardens && monsterClass == Iskatu)) {
 		++g_deaths;
 		Portal(game, monster, GoldPortal, Harrogath);
 		if (monsterClass == Iskatu) {
-			Drop(game, monster, Jewel, QualityUnique, FirstFacet + static_cast<int32_t>(d2r::RandomBelow(seed, 8)));
+			const int32_t facet = FirstFacet + static_cast<int32_t>(d2r::RandomBelow(seed, 8));
+			const DroppedUniqueHold hold {game, facet};  // PD2 makes it with 0x103841d0 too
+			Drop(game, monster, Jewel, QualityUnique, facet);
 		} else if (monsterClass == ImperialBoss) {
 			Drop(game, monster, PuzzleBox, QualityUnique, -1);
 		} else if (monsterClass == Warlord) {

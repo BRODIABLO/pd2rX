@@ -154,10 +154,10 @@ auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*h
 
 auto BindNative() noexcept -> Native {
 	using namespace d2r::sig;
-	return {.fullStat = d2r::Engine<decltype(Native::fullStat)>(UnitStat),
-	        .setStat = d2r::Engine<decltype(Native::setStat)>(SetUnitStat),
-	        .client = d2r::Engine<decltype(Native::client)>(PlayerClient),
-	        .sendStat = d2r::Engine<decltype(Native::sendStat)>(SendUnitStat)};
+	return {.fullStat = d2r::Engine<decltype(Native::fullStat)>(d2r::sig::UnitStat),
+	        .setStat = d2r::Engine<decltype(Native::setStat)>(d2r::sig::SetUnitStat),
+	        .client = d2r::Engine<decltype(Native::client)>(d2r::sig::PlayerClient),
+	        .sendStat = d2r::Engine<decltype(Native::sendStat)>(d2r::sig::SendUnitStat)};
 }
 
 // Null when the listener is on, else why not.

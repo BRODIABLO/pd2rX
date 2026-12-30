@@ -1,0 +1,31 @@
+{
+ "template": "summon",
+ "skill": "Cycle of Life",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.7094,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat maxhp,512000",
+  "cheat stat maxmana,512000",
+  "cheat nominions 1",
+  "cheat monster dead zombie1,1 @ 5054,4948",
+  "cheat monster dead zombie1,1 @ 5055,4950",
+  "cheat monster dead zombie1,1 @ 5053,4951",
+  "cheat monster dead zombie1,1 @ 5057,4950"
+ ],
+ "monsters": [],
+ "cast": {
+  "at": [
+   5,
+   4
+  ]
+ },
+ "kills": 0,
+ "clip": {
+  "start": 0.667,
+  "frames": 40
+ }
+}

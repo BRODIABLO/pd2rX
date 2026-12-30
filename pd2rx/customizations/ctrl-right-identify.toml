@@ -1,0 +1,115 @@
+# --- BRODIABLO/Diablo#1564: Ctrl + right click identifies (inventory or belt scroll, tome down to 0, Almanac), with a yellow
+# tooltip line. PD2R's Ctrl + right click drop and Shift + left click identify are gone from the defaults. Identify is D2R's own
+# call, so the item enters the Chronicle and the Holy Grail.
+
+[[change]]
+id = "ctrl-right-identify-hotkeys"
+kind = "file"
+file = "plugin/core-ui/hotkeys.cpp"
+contains = ["identify::HasSource(player)", "identify::Migrate(whole)", 'identify = \"ctrl+right\"']
+why = "Identify takes Ctrl + right click on every item of the grids, and drop is off by default."
+verify = "In game, Ctrl + right click an unidentified unique with a scroll in the belt: the scroll is spent, the item is identified, the Chronicle line shows and core-events logs one 'Grail identified'."
+
+[[change]]
+id = "ctrl-right-identify-rules"
+kind = "file"
+file = "plugin/core-ui/binds/identify.h"
+contains = ["constexpr int Rank(", "bool Pay(", "inline auto Migrate("]
+why = "What it spends and in which order, the tooltip line, and the move of an older shortcut file."
+verify = "plugin/tests/identify_check.cpp passes."
+
+[[change]]
+id = "ctrl-right-identify-host"
+kind = "file"
+file = "plugin/core-ui/binds/identify.cpp"
+contains = ["ItemTooltipRegion::ActionFooter", "native_identify::Identify("]
+why = "Spends the source on the host, then identifies, and gives the source back when that fails; adds the yellow line and removes D2R's drop line."
+verify = "In game, Ctrl + right click an unidentified unique with a scroll in the belt: the scroll is spent, the item is identified, the Chronicle line shows and core-events logs one 'Grail identified'."
+
+[[change]]
+id = "ctrl-right-identify-native"
+kind = "file"
+file = "plugin/common/native_identify.h"
+contains = ["Pd2rXSeason14ItemIdentified", "batch.grail.Identified(game, batch.player, item);", "ItemContainer::SharedStash"]
+why = "D2R's identify call and the Holy Grail report, shared by the Almanac and the shortcut. A shared page item names the page's unit, or the client asserts."
+verify = "In game, Ctrl + right click an unidentified unique with a scroll in the belt: the scroll is spent, the item is identified, the Chronicle line shows and core-events logs one 'Grail identified'."
+
+[[change]]
+id = "ctrl-right-identify-transfer"
+kind = "file"
+file = "plugin/core-ui/binds/transfer.cpp"
+contains = ["0x5044325242494e02ULL", "ValidIdentify(r)"]
+why = "A guest's identify request on the existing channel; the token moved to v2."
+verify = "plugin/tests/guest_transfer_check.cpp passes."
+
+[[change]]
+id = "ctrl-right-identify-transfer-header"
+kind = "file"
+file = "plugin/core-ui/binds/transfer.h"
+contains = ["constexpr bool ValidIdentify("]
+why = "The request's rules."
+verify = "plugin/tests/guest_transfer_check.cpp passes."
+
+[[change]]
+id = "ctrl-right-identify-transfer-check"
+kind = "file"
+file = "plugin/tests/guest_transfer_check.cpp"
+contains = ["identify runs once"]
+why = "Runs the identify request against the fake channel."
+verify = "plugin/build.ps1 -Tests builds and passes."
+
+[[change]]
+id = "ctrl-right-identify-check"
+kind = "file"
+file = "plugin/tests/identify_check.cpp"
+contains = ["Almanac, scroll, belt scroll, tome in this order"]
+why = "Checks the source order, targets, tooltip text and config move."
+verify = "plugin/build.ps1 -Tests builds and passes."
+
+[[change]]
+id = "ctrl-right-identify-collector-deleted"
+kind = "file"
+file = "plugin/core-ui/almanac_identify.h"
+deleted = true
+why = "The SDK item edit and the guest's native Shift + left click use are replaced by binds/identify.cpp."
+verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "ctrl-right-identify-guest-h-deleted"
+kind = "file"
+file = "plugin/core-ui/binds/guest_identify.h"
+deleted = true
+why = "The SDK item edit and the guest's native Shift + left click use are replaced by binds/identify.cpp."
+verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "ctrl-right-identify-guest-cpp-deleted"
+kind = "file"
+file = "plugin/core-ui/binds/guest_identify.cpp"
+deleted = true
+why = "The SDK item edit and the guest's native Shift + left click use are replaced by binds/identify.cpp."
+verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "ctrl-right-identify-guest-check-deleted"
+kind = "file"
+file = "plugin/tests/guest_identify_check.cpp"
+deleted = true
+why = "The SDK item edit and the guest's native Shift + left click use are replaced by binds/identify.cpp."
+verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "ctrl-right-identify-deviations"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["Ctrl + right identifies"]
+why = "Names pd2rX's shortcuts."
+verify = "The row names Ctrl + right as identify."
+
+[[change]]
+id = "ctrl-right-identify-channel-doc"
+kind = "file"
+file = "docs/research/multiplayer/native-hooks-2143.md"
+contains = ["An identify request names the item"]
+why = "The channel's second request."
+verify = "The row names the identify request."

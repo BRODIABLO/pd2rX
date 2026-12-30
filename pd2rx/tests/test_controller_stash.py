@@ -1,7 +1,7 @@
 """Tests for the controller Compendium stash layout (BRODIABLO/Diablo#1195).
 
 The mouse and controller banks hold the same widgets and item data. Only the controller panel's place and scale, its tab
-routing and the parked search anchor differ. The panel stays inside the stash half of D2R's controller screen, clear of
+routing, the parked search anchor, the Maps tab's button hints and the collection cards' widget type differ. The panel stays inside the stash half of D2R's controller screen, clear of
 the inventory.
 Run: python -m unittest discover pd2rx/tests
 """
@@ -17,6 +17,11 @@ STASH_HALF = (-1440, 0)
 ANCHOR = "StashSearchAnchor"  # controller only: off screen, it makes Stash Page Grid hide itself (docs/controller.md)
 PARKED = {ANCHOR, "CurrentSharedStashText"}
 TAB_ROUTING = ("tabMessages", "onSwitchTabMessage")
+PAD_ONLY = {ANCHOR, "pd2rMapsLegend", "pd2rMapsPageLegend"}  # the legends: BRODIABLO/Diablo#1710
+# The D-pad skips a FocusableWidget, so the controller's six cards are ButtonWidgets with this art (BRODIABLO/Diablo#1614).
+CARDS = {f"CollectionHit{slot}" for slot in range(6)}
+CARD_BUTTON = {"filename": "PANEL\\pd2rx\\collection\\unified\\filter-hit",
+               "normalFrame": 0, "hoveredFrame": 0, "pressedFrame": 0, "disabledFrame": 0}
 
 
 def bank(name):
@@ -24,14 +29,25 @@ def bank(name):
 
 
 def without_place(layout):
-    """The layout without its base, its panel rect, its tab routing and the search anchor"""
+    """The layout without its base, its panel rect, its tab routing and the controller's own widgets"""
     out = copy.deepcopy(layout)
     del out["basedOn"]
     out["fields"].pop("rect", None)
-    out["children"] = [child for child in out["children"] if child["name"] != ANCHOR]
+    out["children"] = [child for child in out["children"] if child["name"] not in PAD_ONLY]
     tabs = next(child for child in out["children"] if child["name"] == "BankTabs")
     for field in TAB_ROUTING:
         tabs["fields"].pop(field, None)
+    return out
+
+
+def as_buttons(layout):
+    """The layout with its collection cards as the controller's ButtonWidgets"""
+    out = copy.deepcopy(layout)
+    body = next(child for child in out["children"] if child["name"] == "CollectionBody")
+    for child in body["children"]:
+        if child["name"] in CARDS:
+            child["type"] = "ButtonWidget"
+            child["fields"].update(CARD_BUTTON)
     return out
 
 
@@ -56,7 +72,7 @@ class ControllerStash(unittest.TestCase):
 
     def test_both_banks_hold_the_same_widgets_and_items(self):
         self.assertEqual(self.pad["basedOn"], "Controller/BankOriginalLayoutHD.json")
-        self.assertEqual(without_place(self.mouse), without_place(self.pad))
+        self.assertEqual(as_buttons(without_place(self.mouse)), without_place(self.pad))
 
     def test_the_controller_panel_stays_in_the_stash_half(self):
         place = self.pad["fields"]["rect"]

@@ -10,7 +10,7 @@ namespace items = D2RL::Items;
 using C = items::ItemContainer;
 constexpr auto Box = items::MakeItemCode('b', 'o', 'x', ' ');
 
-// Channel 4 v1 has one intent. The sender supplies no player, destination, handle or debit.
+// Channel 4 v2 has two intents, a Cube move and an identify. The sender supplies no player, destination, handle or debit.
 struct Request {
 	uint64_t session, serial;
 	uint32_t id, code;
@@ -28,9 +28,17 @@ constexpr bool Matches(const Request& r, const items::ItemInfo& item) noexcept {
 	       item.x == r.x && item.y == r.y && item.quantity == r.quantity;
 }
 
+// An identify target can also lie in the stash. The host finds it among that player's items by id and code.
+constexpr bool ValidIdentify(const Request& r) noexcept {
+	return r.session && r.serial && r.id && r.code &&
+	       (r.from == C::Inventory || r.from == C::Cube || r.from == C::PersonalStash || r.from == C::SharedStash || r.from == C::CustomPage);
+}
+
 void Execute(D2RL::PlayerHandle player, const Request& request) noexcept;
+void ExecuteIdentify(D2RL::PlayerHandle player, const Request& request) noexcept;
 bool Install(const D2RL::PluginContext* context, const D2RL::ThreadService* threads) noexcept;
 bool Send(const items::ItemInfo& item) noexcept;
+bool SendIdentify(const items::ItemInfo& item) noexcept;
 struct ConnectionId {
 	uintptr_t generation;
 	uint64_t epoch;

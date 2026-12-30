@@ -1,0 +1,41 @@
+{
+ "template": "melee",
+ "skill": "Sacrifice",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.7109,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   3,
+   0
+  ],
+  [
+   5,
+   -1
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   5,
+   1
+  ],
+  [
+   6,
+   0
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 2,
+  "gap": 1.1
+ },
+ "kills": 3
+}

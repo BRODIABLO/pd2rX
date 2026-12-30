@@ -4,6 +4,7 @@
 #include "maps/native_map_panel.h"
 
 #include <cstdio>
+#include <iterator>
 
 using namespace native_stats;
 
@@ -45,6 +46,16 @@ int main() {
 	check("624 uniques as PD2's rarity (area slot 2)", is(RouteOf(624, 0, 50), Route::Area, 2, 0, 50));
 	check("625 extra groups goes nowhere", RouteOf(625, 0, 1).route == Route::Elsewhere);
 
+	// #3623: Horazon's second map. PD2 would give each resist of 0 or less the entry before it
+	{
+		constexpr int32_t resists[] = {110, 0, -25, 75, -100, 1}, wanted[] = {0, 0, -25, 0, -100, 0};
+		bool ok = std::size(ClearedResists) == std::size(resists);
+		for (size_t i = 0; i < std::size(resists); ++i) {
+			ok = ok && resists[i] + ResistOffset(resists[i]) == wanted[i];
+		}
+		check("positive resists go to 0, zero and negative ones stay", ok);
+	}
+
 	// The HUD groups old/new aliases and keeps the visible rewards on unidentified maps.
 	using namespace native_map_panel;
 	check("legacy and native Magic Find share one property", SameProperty({80, 0, 20}, {423, 0, 30}));
@@ -62,7 +73,7 @@ int main() {
 	// Table shape: each stat once, PD2 ids in their block, every translation lands on a routed stat
 	bool once = true, inBlock = true, lands = true;
 	for (const Routed& a : Routes) {
-		inBlock = inBlock && a.stat >= Pd2First && a.stat <= Pd2Last;
+		inBlock = inBlock && ((a.stat >= Pd2First && a.stat <= Pd2Last) || (a.stat >= Wide[0].stat && a.stat <= LastStat));
 		for (const Routed& b : Routes) {
 			once = once && (&a == &b || a.stat != b.stat);
 		}
@@ -78,6 +89,43 @@ int main() {
 	check("ids in their blocks", inBlock);
 	check("every translation is applied somewhere", lands);
 	check("86 of the 88 Cartographer stats translate", sizeof(CartoStats) / sizeof(CartoStats[0]) == 86);
+
+	// The wide player penalties (BRODIABLO/Diablo#1800) route as the stats they replace
+	for (const Widened& w : Wide) {
+		const Out wide = RouteOf(w.stat, 0, -45), old = RouteOf(w.old, 0, -45);
+		check("a wide stat routes as its old one", wide.route == Route::Player && old.route == Route::Player &&
+		                                               is(wide, old.route, old.stat, old.layer, old.value) && w.stat <= LastStat);
+	}
+	{
+		struct Item {
+			int32_t stat, layer, value;
+		};
+		// A map's item stats as RouteMapStats puts them in a player's list
+		static StatList out;
+		const auto routed = [](std::initializer_list<Item> item) {
+			ListStat in[MaxEntries];
+			int n = 0;
+			for (size_t i = 0; i < item.size(); ++i) {
+				int32_t v = 0;
+				if (OneRoll(item.begin(), item.size(), i, v)) {
+					const Out o = RouteOf(item.begin()[i].stat, item.begin()[i].layer, v);
+					in[n++] = {o.stat, o.layer, o.value};
+				}
+			}
+			BuildPlayerList(in, n, out);
+		};
+		// an old corrupted map plus an Ear added after #1800
+		routed({{504, 0, -15}, {505, 0, -15}, {673, 0, -10}, {674, 0, -10}});
+		check("old and wide stat of one map both apply, once each",
+		      out.count == 2 && out.stats[0].id == 93 && out.stats[0].value == -25 && out.stats[1].id == 105 &&
+		          out.stats[1].value == -25);
+		routed({{673, 0, -10}, {504, 0, -15}});
+		check("in either order", out.count == 1 && out.stats[0].value == -25);
+		routed({{673, 0, -45}, {674, 0, -45}, {675, 0, -75}});
+		check("wide stats alone keep their values", out.count == 3 && out.stats[0].value == -45 &&
+		                                                out.stats[1].value == -45 && out.stats[2].id == 16 &&
+		                                                out.stats[2].value == -75);
+	}
 
 	// A player's list (BRODIABLO/Diablo#1576)
 	const auto value = [](const StatList& list, int32_t id, int32_t layer = 0) {

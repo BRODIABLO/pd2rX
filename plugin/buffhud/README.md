@@ -10,9 +10,10 @@ build scripts, tools, packaging, layout validation and the old 3.3 aura relay. N
 Run `plugin\build.ps1 -Tests` with the toolkit from `toolkit.version` (faa21b3ab186c131da01f9ca186861e327940406
 when ported) and its PluginSDK submodule 27491caea045acb3b1715ac13a95508c665163be (0.4.0, ABI 5).
 The parent project supplies the static CRT, reproducible build flags and shared image gate.
-The inherited HUD and local tracker still use upstream fixed RVAs, including the stat-list observer and
-widget lookups. These depend on the exact game image, loader gate and upstream byte and bridge checks.
-Requalify them on any build change. The LAN path uses the SDK and PD2R shared signatures and adds no native hooks.
+The inherited HUD and local tracker find their engine functions by signature (`src/native/signatures.hpp` and the
+shared entries), then still apply upstream's byte checks. The two loader bridge slots in `native_contract.hpp` are not
+lookups: the slot is decoded from the live thunk and the constants only bound how far it may move.
+Requalify the byte checks and structure offsets on any build change. The LAN path uses the SDK and PD2R shared signatures and adds no native hooks.
 
 Install with `tools\install.ps1 -Game <game> -Data .`. Both sides need the same build.
 Under `mods/PD2Resurrected/d2rloader/plugins` expect only `d2rl-buffhud.dll` and `d2rl-buffhud.mpq` for this HUD.
@@ -43,7 +44,8 @@ On unload the loader drops queued work. The plugin closes callback admission, jo
 in-flight scans, sends and lifecycle callbacks before releasing the channel and tracker.
 Use `buff-blood-aura status` for link, bindings and traffic counts, and `buff-panel status` for the display.
 
-Coverage follows the Excel catalog and available lifetime metadata. A packet holds up to 18 entries.
+Coverage follows the Excel catalog and available lifetime metadata. The shrines and the antidote, thawing and stamina
+potions come from no skill: `DefaultCatalogTsv` lends each a skill's icon and `StateNameKey` gives D2R's own name (#3780). A packet holds up to 18 entries.
 Connected polling runs every 125 ms with a one-second heartbeat. Jitter and stalls can affect short timers.
 The Blood Golem opt-out was already unavailable on 3.4 and remains disabled. Dedicated servers are outside this port.
 The tests simulate peers and use the committed PD2R tables. They do not verify rendering or live SDK timing.

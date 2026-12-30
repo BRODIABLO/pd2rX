@@ -1,5 +1,6 @@
-// Exercise the actual event handler and D2RCore wrapper with engine calls replaced by host probes.
+// Exercise the actual event handler and its SDK item effect listener with engine calls replaced by host probes.
 #include "../core-rules/skill/thorns.cpp"
+#include "../core-rules/sdk_functions/item_effects.cpp"
 #include <array>
 #include <cstdlib>
 
@@ -34,29 +35,30 @@ void Deal(Game*, Unit*, Unit* target, void* damage) noexcept {
 void* StateList(Unit*, int32_t) noexcept { return auraChance > 0 ? aura : nullptr; }
 int32_t ListStat(uint32_t, void*, int32_t, int32_t) noexcept { return auraChance; }
 uint32_t* Seed(Unit*) noexcept { return seed; }
-int32_t OriginalDispatch(Game*, int32_t event, Unit* unit, Unit*, void*) noexcept {
-    auto* node = At<uint8_t*>(unit, UnitEventNodes);
-    Check(At<uint16_t>(node, EventNodeEvent) == 0xffff, "thorns hidden from D2RCore");
-    node = At<uint8_t*>(node, EventNodeNext);
-    Check(At<uint16_t>(node, EventNodeEvent) == event, "other item events preserved");
-    return 42;
-}
-int missileList = 1;  // the missile hit's handler list cell: 1, none (#2965)
-int32_t OriginalThunk(Game* game, int32_t event, Unit* unit, Unit* target, void* damage, void* list) noexcept {
-    Check(list == &missileList, "the missile hit's handler list reaches D2RCore's thunk (#2965)");
-    return OriginalDispatch(game, event, unit, target, damage);
-}
 
-// A handler unlinks the last thorns node mid-dispatch and its memory is reused (#2849): the restore must skip it
-int32_t FreeingDispatch(Game*, int32_t, Unit* unit, Unit*, void*) noexcept {
-    auto* other = At<uint8_t*>(At<uint8_t*>(unit, UnitEventNodes), EventNodeNext);
-    auto* dropped = At<uint8_t*>(other, EventNodeNext);
-    Put(other, EventNodeNext, At<uint8_t*>(dropped, EventNodeNext));
-    Put(dropped, EventNodeEvent, uint16_t{0x1234});
-    return 7;
+// The loader's side: one listener, called for every event function before D2R's own
+D2RL::Combat::ItemEffectListener g_listener {};
+int registered = 0;
+D2RL::CombatService combatService {.serviceSize = D2RL::CombatServiceSize, .serviceVersion = D2RL::CombatService::AbiVersion};
+auto Query(const D2RL::PluginContext*, D2RL::ServiceId, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+    *service = &combatService;
+    return D2RL::ServiceQueryResult::Success;
+}
+void Quiet(const D2RL::PluginContext*, const char*) noexcept {}
+const D2RL::PluginApi Api {.apiSize = D2RL::PluginApiSize, .logInfo = Quiet, .logWarn = Quiet, .logError = Quiet, .queryService = Query};
+const D2RL::PluginContext Context {.contextSize = D2RL::PluginContextSize, .api = &Api};
+// True when the listener skips D2R's function
+auto Raise(Game* game, uint32_t handler, uint32_t event, Unit* unit, Unit* target, void* damage, uint64_t argument) -> bool {
+    D2RL::Combat::ItemEffectEvent call {.structSize = D2RL::Combat::ItemEffectEventSize, .handler = handler, .eventType = event};
+    call.game = reinterpret_cast<D2RL::Native::Game*>(game);
+    call.ownerUnit = reinterpret_cast<D2RL::Native::Unit*>(unit);
+    call.targetUnit = reinterpret_cast<D2RL::Native::Unit*>(target);
+    call.damage = static_cast<const D2RL::Native::DamageData*>(damage);
+    call.argument = argument;
+    g_listener.callback(&Context, &call, g_listener.userData);
+    return call.action == D2RL::Combat::ItemEffectAction::Skip;
 }
 }
-auto RedirectCall(const D2RL::PluginContext*, const char*, uint32_t, uint64_t, uint64_t*) noexcept -> bool { return false; }
 
 namespace itemrules {
 auto OpenWounds(Game*, Unit*, Unit*, uint32_t stat) noexcept -> void {
@@ -84,9 +86,7 @@ int main() {
     Put(target, UnitType, int32_t{1});
     Put(target, UnitMainFlags, uint32_t{4});
     Put(AsUnit(player), UnitMainFlags, uint32_t{4});
-    auto run = [&](int stat, Unit* attacker, void* damage = nullptr) {
-        return Thorns(game, 0, unit, attacker, damage, stat << 16, 0);
-    };
+    auto run = [&](int stat, Unit* attacker) { return Thorns(game, unit, attacker, stat); };
     Check(run(Physical, target) == 1 && physical == 25600 && lightning == 0 && hitClass == 0x8d && wounds == 1,
         "physical thorns and one open-wounds attempt");
     Check(stateKey == 7, "restore wearer's bank");
@@ -98,14 +98,14 @@ int main() {
     Put(AsUnit(missile), UnitType, int32_t{3});
     owner = target;
     Put(missileRow.data(), MissileDamageRate, int32_t{256});
-    Check(run(Physical, AsUnit(missile), aura) == 1 && physical == 6400, "missile owner gets DamageRate / 1024 reflection");
+    Check(run(Physical, AsUnit(missile)) == 1 && physical == 6400, "missile owner gets DamageRate / 1024 reflection");
     Put(missileRow.data(), MissileDamageRate, int32_t{1});
-    Check(run(Lightning, AsUnit(missile), aura) == 1 && lightning == 256, "positive missile reflection has a one-point minimum");
+    Check(run(Lightning, AsUnit(missile)) == 1 && lightning == 256, "positive missile reflection has a one-point minimum");
     Put(missileRow.data(), MissileDamageRate, int32_t{0});
-    Check(run(Lightning, AsUnit(missile), aura) == 1 && lightning == 51200, "zero DamageRate keeps full reflection as in PD2");
-    Check(run(Physical, AsUnit(missile)) == 1 && physical == 25600, "missile hit (event 0, no damage block) reflects");
+    Check(run(Lightning, AsUnit(missile)) == 1 && lightning == 51200, "zero DamageRate keeps full reflection as in PD2");
+    Check(run(Physical, AsUnit(missile)) == 1 && physical == 25600, "a missile with no DamageRate reflects physical thorns in full");
     owner = nullptr;
-    Check(run(Physical, AsUnit(missile), aura) == 0, "missing missile owner is ignored");
+    Check(run(Physical, AsUnit(missile)) == 0, "missing missile owner is ignored");
     Put(target, UnitMainFlags, uint32_t{0});
     Check(run(Physical, target) == 0, "non-attackable target is ignored");
     Put(target, UnitMainFlags, uint32_t{0x80000004});
@@ -114,35 +114,44 @@ int main() {
     petOwner = nullptr;
     Put(target, UnitMainFlags, uint32_t{4});
     Check(run(Physical, nullptr) == 0, "missing attacker is ignored");
-    std::array<uint8_t, 0x40> thorns{}, other{};
+    std::array<uint8_t, 0x40> thorns{}, other{}, thorns2{};  // two lightning nodes on two layers, another stat between
+    auto node = [](std::array<uint8_t, 0x40>& n, uint16_t event, int32_t stat, uint16_t layer, uint8_t* next) {
+        Put(n.data(), EventNodeEvent, event);
+        Put(n.data(), EventNodeStat, stat);
+        Put(n.data(), d2r::EventNodeLayer, layer);
+        Put(n.data(), EventNodeNext, next);
+    };
+    auto nodes = [&](uint16_t event) {
+        node(thorns, event, Lightning, 0, other.data());
+        node(other, event, 198, 0, thorns2.data());
+        node(thorns2, event, Lightning, 7, nullptr);
+    };
     Put(unit, UnitEventNodes, thorns.data());
-    Put(thorns.data(), EventNodeEvent, uint16_t{3});
-    Put(thorns.data(), EventNodeStat, int32_t{Lightning});
-    Put(thorns.data(), EventNodeNext, other.data());
-    Put(other.data(), EventNodeEvent, uint16_t{3});
-    Put(other.data(), EventNodeStat, int32_t{198});
-    std::array<uint8_t, 0x40> thorns2{};  // a second item's lightning thorns node: still one reflected hit
-    Put(other.data(), EventNodeNext, thorns2.data());
-    Put(thorns2.data(), EventNodeEvent, uint16_t{3});
-    Put(thorns2.data(), EventNodeStat, int32_t{Lightning});
-    g_dispatch = OriginalDispatch;
-    g_missileDispatch = OriginalThunk;
+    combatService.registerItemEffectListener = [](const D2RL::PluginContext*, const D2RL::Combat::ItemEffectListener* listener,
+                                                  D2RL::Combat::ListenerHandle* handle) noexcept {
+        g_listener = *listener;
+        *handle = 1;
+        ++registered;
+        return D2RL::Combat::Result::Success;
+    };
+    Check(item_effects::Add(&Context, 6, OnThorns) && registered == 1 && g_listener.handler == D2RL::Combat::AnyHandler,
+        "one listener for every event function");
+    Check(!item_effects::Add(&Context, 6, OnThorns), "one rule per event function");
+    Check(item_effects::Add(&Context, 1, OnThorns) && registered == 1, "a second rule uses the same listener");
+    constexpr uint64_t LightningArg = uint64_t{Lightning} << 32;
+    for (const uint16_t event : {uint16_t{3}, uint16_t{0}}) {
+        nodes(event);
+        void* damage = event == 3 ? aura : nullptr;
+        const int before = hits;
+        Check(Raise(game, 6, event, unit, target, damage, LightningArg) && hits == before + 1, "thorns stands in for D2R's");
+        Check(Raise(game, 6, event, unit, target, damage, LightningArg | 7) && hits == before + 1,
+            "a second node of the stat adds no second hit");
+    }
     const int before = hits;
-    Check(Dispatch(game, 3, unit, target, aura) == 42 && hits == before + 1 &&
-        At<uint16_t>(thorns.data(), EventNodeEvent) == 3 && At<uint16_t>(thorns2.data(), EventNodeEvent) == 3,
-        "dispatch handles thorns exactly once and restores the nodes");
-    for (auto* node : {thorns.data(), other.data(), thorns2.data()}) {
-        Put(node, EventNodeEvent, uint16_t{0});
-    }
-    const int missileBefore = hits;
-    Check(MissileDispatch(game, 0, unit, target, nullptr, &missileList) == 42 && hits == missileBefore + 1 &&
-        At<uint16_t>(thorns.data(), EventNodeEvent) == 0, "missile-hit dispatch handles thorns once with no damage block");
-    for (auto* node : {thorns.data(), other.data(), thorns2.data()}) {
-        Put(node, EventNodeEvent, uint16_t{3});
-    }
-    g_dispatch = FreeingDispatch;
-    Check(Dispatch(game, 3, unit, target, aura) == 7 && At<uint16_t>(thorns.data(), EventNodeEvent) == 3 &&
-        At<uint16_t>(thorns2.data(), EventNodeEvent) == 0x1234, "a node freed during dispatch is not written (#2849)");
+    Check(!Raise(game, 6, 5, unit, target, aura, LightningArg) && hits == before, "another event stays D2R's");
+    Check(Raise(game, 6, 3, unit, target, aura, 103) && hits == before, "a skill's own event 6 does nothing, as PD2's reads no stat");
+    Check(!Raise(game, 9, 3, unit, target, aura, LightningArg) && hits == before, "an event function without a rule stays D2R's");
+    Check(Raise(game, 6, 3, unit, nullptr, aura, LightningArg) && hits == before, "a call with no attacker does nothing");
     // RestoreEventNode itself (#2849): the value check, the identity check, and looping chains
     std::array<uint8_t, 0x40> first{}, second{}, stray{};
     Put(unit, UnitEventNodes, first.data());

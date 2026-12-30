@@ -24,6 +24,7 @@
 #include "part_registry.h"
 #include "combat_stats.h"
 
+#include "guest_progress/guest_progress.h"
 #include "lan_identity.h"
 #include "character_time.h"
 #include "player_persistence.h"
@@ -33,9 +34,9 @@
 #include "item_rules.h"
 #include "pd2_engine.h"
 #include "log.h"
+#include "peer_left.h"
 #include "sig_hook.h"
 #include "socket_stack.h"
-#include "discovery/discovery_rules.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -276,7 +277,7 @@ void KeepLocalPlayer(const D2RL::PluginContext* context, const D2RL::Lifecycle::
 // server and client unit ids match, in a local or a hosted game
 auto LocalPlayerId() noexcept -> uint32_t {
 	using namespace d2r::rva;
-	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	Unit* local = d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 	return local != nullptr ? At<uint32_t>(local, UnitIdField) : 0xffffffffu;
 }
 
@@ -397,7 +398,8 @@ void SendPresentationState(const D2RL::PluginContext* context, net::PeerHandle p
 	for (size_t r = 0; r < n; ++r) g_network->sendToClient(context, g_channel, peer, MessagePresentationRelay, &records[r], sizeof(Relay));
 }
 
-// Frame: the host broadcasts a new game token and relays accepted presentations; a guest sends its presentation.
+// Frame: the host broadcasts a new game token and relays accepted presentations, its own player's included; a guest
+// sends its presentation.
 void PresentationFrame(const D2RL::PluginContext* context) noexcept {
 	static uint64_t sentGeneration = 0;
 	char game[pd2::presentation::MaxToken + 1];
@@ -406,6 +408,7 @@ void PresentationFrame(const D2RL::PluginContext* context) noexcept {
 	const bool open = link::Session().Game(game, generation, std::time(nullptr));
 	if (generation != sentGeneration) {
 		sentGeneration = generation;
+		if (open) link::HostGame(game);
 		const int count = open ? Peers(peers) : 0;  // read after the token: a peer added since got it on joining
 		for (int i = 0; i < count; ++i)
 			g_network->sendToClient(context, g_channel, peers[i], MessageGameToken, game, static_cast<uint32_t>(std::strlen(game)));
@@ -420,8 +423,10 @@ void PresentationFrame(const D2RL::PluginContext* context) noexcept {
 		}
 	}
 	char text[pd2::presentation::MaxText];
-	if (const size_t size = link::TakePresentation(text, sizeof(text)))
-		g_network->sendToHost(context, g_channel, MessagePresentation, text, static_cast<uint32_t>(size));
+	if (const size_t size = link::TakePresentation(text, sizeof(text))) {
+		if (link::Hosting()) pd2::lan::PresentHost({text, size});  // relayed to every peer like a guest's
+		else g_network->sendToHost(context, g_channel, MessagePresentation, text, static_cast<uint32_t>(size));
+	}
 }
 
 void CreditFrame(const D2RL::PluginContext* context, const D2RL::Overlay::Frame*, void*) noexcept {
@@ -438,6 +443,34 @@ void CreditFrame(const D2RL::PluginContext* context, const D2RL::Overlay::Frame*
 	for (const auto& [peer, c] : due) g_network->sendToClient(context, g_channel, peer, credit::CreditMessage, &c, sizeof(c));
 	for (const auto& ack : acks) g_network->sendToHost(context, g_channel, credit::AckMessage, &ack, sizeof(ack));
 	PresentationFrame(context);
+}
+
+void ForgetPeer(net::PeerHandle peer) noexcept {
+	{
+		std::lock_guard<std::mutex> lock(g_creditLock);
+		g_creditHost.Forget(peer);
+	}
+	std::lock_guard<std::mutex> lock(g_peerLock);
+	for (PeerEntry& e : g_peers) {
+		if (e.peer == peer) {
+			e.peer = net::InvalidPeerHandle;
+		}
+	}
+}
+
+// A new guest: free the entries of the guests that left.
+void ForgetLeft(const D2RL::PluginContext* context, net::PeerHandle peer) noexcept {
+	net::PeerHandle listed[MaxPeers] {};
+	{
+		std::lock_guard<std::mutex> lock(g_peerLock);
+		for (int i = 0; i < MaxPeers; ++i) {
+			listed[i] = g_peers[i].peer;
+			if (listed[i] == peer) {
+				return;
+			}
+		}
+	}
+	pd2::peers::ForgetLeft(*g_network, context, g_channel, listed, ForgetPeer);
 }
 
 // Host: a client names its player unit id (a later name for the same peer replaces the old one)
@@ -460,7 +493,8 @@ void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channe
 	if (id == MessageChatCommand && peer != net::InvalidPeerHandle) {
 		if (data && size >= sizeof(pd2::combat::DisplayPrefix) - 1 &&
 		    std::memcmp(data, pd2::combat::DisplayPrefix, sizeof(pd2::combat::DisplayPrefix) - 1) == 0) return;
-		pd2::lan::RequestChat(context, channel, peer, static_cast<const char*>(data), size);
+		if (!pd2::guest_progress::TakeMessage(context, channel, peer, static_cast<const char*>(data), size))
+			pd2::lan::RequestChat(context, channel, peer, static_cast<const char*>(data), size);
 		return;
 	}
 	if (id == MessagePresentation && peer != net::InvalidPeerHandle) {
@@ -473,6 +507,7 @@ void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channe
 	}
 	uint32_t unitId = 0;
 	std::memcpy(&unitId, data, sizeof(unitId));
+	ForgetLeft(context, peer);
 	{
 		std::lock_guard<std::mutex> lock(g_peerLock);
 		for (const PeerEntry& e : g_peers) {
@@ -556,16 +591,7 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 			}
 		}
 	} else if (event->state == net::ConnectionState::Disconnected && event->peer != net::InvalidPeerHandle) {
-		{
-			std::lock_guard<std::mutex> lock(g_creditLock);
-			g_creditHost.Forget(event->peer);
-		}
-		std::lock_guard<std::mutex> lock(g_peerLock);
-		for (PeerEntry& e : g_peers) {
-			if (e.peer == event->peer) {
-				e.peer = net::InvalidPeerHandle;
-			}
-		}
+		ForgetPeer(event->peer);
 	}
 }
 
@@ -686,13 +712,12 @@ auto Defer(const Pending& p) noexcept -> bool {
 }
 
 auto Quantity(Unit* item) noexcept -> int32_t {
-	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, d2r::rva::StatQuantity, 0);
+	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, d2r::rva::StatQuantity, 0);
 }
 
 // The quantity write that also tells the player's client (D2GAME_SetItemStatAndNotifyClient; (item, client, u8 send, stat,
 // value, u16 layer), 17 native callers). On the D2RLoader 1.4.x image its first 10 bytes are D2RCore's `jmp [rip+x]`
 // detour, so only the bytes after them are checked; they match 93847.
-constexpr uint64_t SetItemStatNotify = 0x43eb30;
 constexpr uint32_t SetItemStatNotifyTailAt = 10;
 constexpr uint8_t SetItemStatNotifyTail[] = {0x56, 0x57, 0x41, 0x56, 0x48, 0x83, 0xec, 0x30, 0x41, 0x8b, 0xf1,
                                              0x45, 0x0f, 0xb6, 0xf0, 0x48, 0x8b, 0xea, 0x48, 0x8b, 0xd9, 0xe8};
@@ -724,7 +749,7 @@ auto RestToTab(const D2RL::PluginContext* context, D2RL::ItemHandle rest, uint32
 	    g_items->editNativeItem(context, rest, ReadGame, &game) != items::Result::Success || game == nullptr) {
 		return TabDeposit::NoItem;
 	}
-	Unit* player = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::rva::FindUnit)(game, 0, owner);
+	Unit* player = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, owner);
 	return player != nullptr ? DepositToTab(game, player, info.runtimeId) : TabDeposit::NoTab;
 }
 
@@ -792,8 +817,6 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 	}
 }
 
-#include "discovery/discovery_socket.inc"
-
 // The insert hook's native side, for socket_stack.h SocketOne
 struct Ports {
 	void* game;
@@ -835,11 +858,11 @@ struct Ports {
 		g_setItemStat(filler, client, 1, d2r::rva::StatQuantity, quantity, 0);
 	}
 	auto Insert() noexcept -> int32_t {
-		return InsertAndNotify(game, player, fillerId, parentId, flag, true);
+		return g_insert(game, player, fillerId, parentId, flag);
 	}
 	void Queue(int32_t rest) noexcept {
-		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(filler),
-		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemLevel)(filler), parentId, rest, local};
+		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(filler),
+		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemLevel)(filler), parentId, rest, local};
 		std::lock_guard<std::mutex> lock(g_restLock);
 		if (g_restCount < MaxPending) {  // Prepare saw room, and only the game thread queues
 			g_rests[g_restCount++] = r;
@@ -849,15 +872,15 @@ struct Ports {
 
 auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint8_t flag) noexcept -> int32_t {
 	using namespace d2r::rva;
-	Unit* filler = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(FindUnit)(game, 4, fillerId);
+	Unit* filler = d2r::Engine<Unit* (*)(void*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 4, fillerId);
 	// only a filler held on the cursor (mode 4): the save loaders (PlrSave.cpp) call the insert for socketed children too
 	const bool onCursor = player != nullptr && IsItem(filler) && At<int32_t>(filler, UnitMode) == ItemModeCursor;
 	const int32_t quantity = onCursor ? Quantity(filler) : 0;
 	if (!pd2::socketstack::SocketsOne(quantity, onCursor)) {
-		return InsertAndNotify(game, player, fillerId, parentId, flag, onCursor);
+		return g_insert(game, player, fillerId, parentId, flag);
 	}
 	const uint32_t owner = At<uint32_t>(player, UnitIdField);
-	Ports ports {game, player, filler, d2r::Engine<void* (*)(Unit*) noexcept>(PlayerClient)(player), fillerId, parentId, flag, owner,
+	Ports ports {game, player, filler, d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::PlayerClient)(player), fillerId, parentId, flag, owner,
 	             owner == LocalPlayerId()};
 	const pd2::socketstack::Decision decision = pd2::socketstack::SocketOne(quantity, onCursor, ports);
 	switch (decision.path) {
@@ -885,12 +908,13 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 }
 
 auto BindSetItemStat() noexcept -> bool {
-	if (d2r::imageBase == 0 ||
-	    std::memcmp(reinterpret_cast<const void*>(d2r::imageBase + SetItemStatNotify + SetItemStatNotifyTailAt), SetItemStatNotifyTail,
+	const sigscan::Entry& entry = d2r::sig::SetItemStatNotify;
+	if (entry.state != sigscan::State::Ok ||
+	    std::memcmp(reinterpret_cast<const void*>(entry.address + SetItemStatNotifyTailAt), SetItemStatNotifyTail,
 	                sizeof(SetItemStatNotifyTail)) != 0) {
 		return false;
 	}
-	g_setItemStat = reinterpret_cast<SetItemStatNotifyFn>(d2r::imageBase + SetItemStatNotify);
+	g_setItemStat = d2r::Engine<SetItemStatNotifyFn>(entry);
 	return true;
 }
 
@@ -1044,11 +1068,11 @@ auto MarkSocketedCompact(Unit* filler) noexcept -> bool {
 	if (!IsItem(filler)) {
 		return false;
 	}
-	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	if (isType(filler, ItemTypeGem) == 0 && isType(filler, ItemTypeRune) == 0) {
 		return false;
 	}
-	auto* data = d2r::Engine<uint8_t* (*)(Unit*) noexcept>(UnitItemData)(filler);
+	auto* data = d2r::Engine<uint8_t* (*)(Unit*) noexcept>(d2r::sig::UnitItemData)(filler);
 	if (data == nullptr) {
 		return false;
 	}
@@ -1063,7 +1087,7 @@ auto MarkSocketedCompact(Unit* filler) noexcept -> bool {
 
 auto InstallSocketRules(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	using namespace d2r::rva;
-	const bool hook = context->InstallInlineHook(SocketFillerMods, SocketFillerModsEntry, sizeof(SocketFillerModsEntry),
+	const bool hook = context->InstallInlineHook(d2r::sig::SocketFillerMods.rva, SocketFillerModsEntry, sizeof(SocketFillerModsEntry),
 	                                             SocketMods, &g_original);
 	const bool stackable = InstallStackableSockets(context);
 	const bool insert = InstallStackInsert(context);

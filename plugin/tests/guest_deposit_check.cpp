@@ -3,12 +3,18 @@
 #include "../core-ui/stash_affinity_parts/stacking.cpp"
 #include "../core-ui/stash_affinity_parts/routing.cpp"
 #include "../core-ui/stash_affinity_parts/watch.cpp"
+#include "../core-ui/stash_affinity_parts/deposit_all.cpp"
+
+#include <map>
+#include <vector>
 
 namespace stash_tabs {
 auto HasPage(uint32_t) noexcept -> bool { return true; }
 }
 
 #include "../core-ui/stash_affinity_parts/withdrawal.cpp"
+
+#include <algorithm>
 
 namespace {
 using namespace stash_affinity;
@@ -17,9 +23,18 @@ using Result = Items::Result;
 constexpr PlayerHandle Guest = 21;
 constexpr net::PeerHandle PeerId = 11;
 items::ItemInfo bag, home;
+std::vector<items::ItemInfo> page;  // maps in storage and in the backpack, handles from 100
+std::map<D2RL::ItemHandle, int32_t> counts;  // a map stack's count, by handle
+bool sameStats;          // two white maps read the same stats
+D2RL::ItemHandle stuck;  // every move of this item is refused
+int writes;              // item edits and destroys
+int moves;
 int32_t incoming, stored;
 bool failReturn, wrong, failDestroy, failBorrow, failRead, failRest, retryReturn, failUndo, failQuantity;
 bool inCommand, unavailable;
+bool cubeHeld;  // the Horadric Cube is in the inventory
+int room = -1;  // free inventory cells; -1: any number
+bool fullPersonal;  // the personal stash has no free cell
 bool capped, failSet;  // editItem refuses a count past maxstack 50, as the loader does; setStat fails too
 int statSets;
 PlayerHandle resolvedGuest = Guest;
@@ -36,10 +51,17 @@ void Check(bool ok, const char* name) {
 auto Each(const PluginContext* ctx, PlayerHandle player, const Inventory::ItemFilter* filter,
           Inventory::ItemCallback callback, void* user) noexcept -> Inventory::Result {
 	if (player == Guest) {
+		if (cubeHeld && (filter->containerMask & items::ContainerBit(C::Inventory))) {
+			const items::ItemInfo box {.handle = 3, .code = aff::Code("box"), .runtimeId = 3, .container = C::Inventory};
+			callback(ctx, &box, user);
+		}
 		if (inCommand && filter == &StashOnly) return Inventory::Result::Success;
 		if (filter == &StashOnly && std::exchange(failRead, false)) return Inventory::Result::Unavailable;
 		for (const auto* item : {&bag, &home}) {
 			if (item->code && (filter->containerMask & items::ContainerBit(item->container))) callback(ctx, item, user);
+		}
+		for (const auto& item : page) {
+			if (filter->containerMask & items::ContainerBit(item.container)) callback(ctx, &item, user);
 		}
 	}
 	return Inventory::Result::Success;
@@ -48,10 +70,32 @@ auto Each(const PluginContext* ctx, PlayerHandle player, const Inventory::ItemFi
 auto Transfer(const PluginContext*, const items::ExistingItemTransaction* tx, items::ExistingItemTransactionResult*) noexcept -> Result {
 	wrong |= tx->player != Guest;
 	const auto& op = tx->operations[0];
-	auto& item = op.item == 1 ? bag : home;
-	const auto& to = op.move.destination;
+	++moves;
+	auto& item = op.item >= 100 ? page[op.item - 100] : op.item == 1 ? bag : home;
+	auto to = op.move.destination;
+	if (op.item == stuck) return Result::Conflict;
+	// A map takes a free cell of its page, or is refused
+	if (to.container == C::SharedStash && pd2::mapstack::IsMapCode(item.code)) {
+		const auto taken = [&](uint32_t x, uint32_t y) {
+			for (const auto& other : page) {
+				if (&other != &item && other.code && other.container == C::SharedStash && other.sharedStashPage == to.sharedStashPage &&
+				    other.x == static_cast<int32_t>(x) && other.y == static_cast<int32_t>(y)) return true;
+			}
+			return false;
+		};
+		if (to.placement != items::Placement::Exact) {
+			for (to.x = 0, to.y = 0; to.y < 10 && taken(to.x, to.y);) {
+				if (++to.x == 10) to.x = 0, ++to.y;
+			}
+		}
+		if (to.y >= 10 || taken(to.x, to.y)) return Result::Conflict;
+	}
 	if (failBorrow && to.container == C::Inventory) return Result::Conflict;
+	if (fullPersonal && to.container == C::PersonalStash) return Result::Conflict;
+	const bool enters = to.container == C::Inventory && item.container != C::Inventory;
+	if (enters && room == 0) return Result::Conflict;
 	if (op.item == 2 && to.container == C::SharedStash && (failReturn || std::exchange(retryReturn, false))) return Result::Conflict;
+	if (room >= 0) room += item.container == C::Inventory && to.container != C::Inventory ? 1 : enters ? -1 : 0;
 	item.container = to.container;
 	item.sharedStashPage = to.sharedStashPage;
 	item.x = static_cast<int32_t>(to.x);
@@ -108,8 +152,12 @@ void Direct(uint32_t code, uint32_t page, int32_t x, int32_t was) {
 }
 }
 
+// guest_slots.cpp has its own check (guest_slots_check.cpp)
+void stash_affinity::detail::OnGuestSlot(uint16_t, const void*, uint32_t) noexcept {}
+void stash_affinity::detail::ResetGuestSlots() noexcept {}
+
 namespace inventory_lock {
-auto GuestRowAllowed(D2RL::PlayerHandle player, int32_t row) noexcept -> bool {
+auto GuestMoveAllowed(D2RL::PlayerHandle player, uint32_t, int32_t row) noexcept -> bool {
 	return player == Guest && row < d2r::CharmFirstRow;
 }
 }
@@ -127,7 +175,7 @@ int main() {
 		wrong |= stat != 70 || layer != 0;
 		if (failQuantity) return D2RL::Stats::Result::NotFound;
 		++quantityReads;
-		*value = unit == 1 ? incoming : stored;
+		*value = counts.contains(unit) ? counts[unit] : unit == 1 ? incoming : stored;
 		return D2RL::Stats::Result::Success;
 	};
 	stats.setStat = [](const PluginContext*, UnitHandle unit, uint32_t stat, uint32_t layer, int32_t value) noexcept {
@@ -155,14 +203,19 @@ int main() {
 	ItemService service {};
 	service.executeExistingItemTransaction = Transfer;
 	service.getItemInfo = [](const PluginContext*, ItemHandle id, items::ItemInfo* info) noexcept {
-		*info = id == 1 ? bag : home;
+		*info = id >= 100 ? page[id - 100] : id == 1 ? bag : home;
 		return info->code ? Result::Success : Result::Conflict;
 	};
 	service.editNativeItem = [](const PluginContext*, ItemHandle, items::NativeItemEditCallback, void*) noexcept {
-		return Result::Conflict;  // the map stats: not read here
+		return sameStats ? Result::Success : Result::Conflict;  // the map stats: none are read here
 	};
 	service.editItem = [](const PluginContext*, PlayerHandle p, ItemHandle id, const items::ItemEdit* edit) noexcept {
 		wrong |= p != Guest;
+		++writes;
+		if (counts.contains(id)) {
+			counts[id] = static_cast<int32_t>(edit->quantity);
+			return Result::Success;
+		}
 		if (capped && edit->quantity > 50) return Result::Unsupported;
 		if (id == 2 && edit->quantity == 200 && std::exchange(failUndo, false)) return Result::Conflict;
 		if (failRest && id == 1 && edit->quantity == 35) return Result::Conflict;
@@ -171,8 +224,14 @@ int main() {
 		return Result::Success;
 	};
 	service.destroyItem = [](const PluginContext*, PlayerHandle p, ItemHandle id, items::SocketedItemPolicy) noexcept {
-		wrong |= p != Guest || id != 1;
+		wrong |= p != Guest || (id != 1 && !counts.contains(id));
+		++writes;
 		if (failDestroy) return Result::Conflict;
+		if (counts.contains(id)) {
+			counts.erase(id);
+			page[id - 100].code = 0;
+			return Result::Success;
+		}
 		incoming = 0;
 		bag.code = 0;
 		return Result::Success;
@@ -190,6 +249,7 @@ int main() {
 	};
 	network.sendToClient = [](const PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id,
 	                          const void* data, uint32_t size) noexcept {
+		if (id == pd2::peers::Probe) return net::Result::Success;  // the other listed guests are still here
 		wrong |= peer != PeerId || id != MessageGlow || size != sizeof(feedback);
 		std::memcpy(&feedback, data, sizeof(feedback));
 		return net::Result::Success;
@@ -430,6 +490,241 @@ int main() {
 		Check(home.container == (count > aff::WithdrawMax ? C::SharedStash : C::Inventory) &&
 		      stored == count && incoming == 50 && !wrong, "guest tidy conserves homeless items without exceeding 50");
 	}
+	// One press (Diablo #1705): the guest names nothing, the host finds the items. No tab has to be open.
+	State(0, 0);
+	const auto press = [] {
+		feedback = 0;
+		const uint32_t unused = 0;
+		g_network->sendToHost(nullptr, g_channel, MessageDepositAll, &unused, sizeof(unused));
+		Check(bag.container != C::SharedStash, "the press itself moves nothing");
+		UpdatePeers(1);
+	};
+	for (auto code : {aff::Code("irra"), aff::Code("dcbl")}) {
+		const auto cell = aff::HomeOf(code);
+		Prepare(code, 0);
+		bag.y = 6;
+		press();
+		Check(bag.container == C::SharedStash && bag.sharedStashPage == cell.page && bag.x == cell.column && bag.y == cell.row &&
+		      feedback == code, "one press fills the empty cell, also from the charm rows");
+		feedback = 0;
+		UpdatePeers(1);
+		Check(!feedback, "the watch does not route it twice");
+		Prepare(code, 240);
+		press();
+		Check(stored == 255 && incoming == 35 && bag.container == C::Inventory && home.container == C::SharedStash &&
+		      feedback == code, "one press tops up and leaves the rest");
+		press();
+		Check(stored == 255 && incoming == 35 && bag.container == C::Inventory && !feedback, "a full cell changes nothing");
+		Prepare(code, 200);
+		failBorrow = true;
+		press();
+		failBorrow = false;
+		Check(stored == 250 && !incoming && home.container == C::SharedStash && feedback == code, "a full inventory still merges");
+		Prepare(code, 200);
+		bag.container = C::Cube;
+		press();
+		Check(stored == 200 && incoming == 50 && bag.container == C::Cube && !feedback, "a Cube outside the inventory keeps its items");
+		cubeHeld = true;
+		press();
+		cubeHeld = false;
+		Check(stored == 250 && !incoming && feedback == code, "a Cube in the inventory gives its items");
+	}
+	for (const char* name : {"uba", "rtmf"}) {
+		Prepare(aff::Code(name), 0);
+		press();
+		Check(bag.container == C::Inventory && !feedback, "the Uber Ancients map and the legacy fragment stay");
+	}
+	// BRODIABLO/Diablo#1711: maps. Items are page[i]; a new one gets the next handle and runtime ID.
+	bag = home = {};
+	const auto add = [](const char* code, items::Quality quality, C container, uint32_t at = 0, int32_t x = 0, int32_t y = 0,
+	                    int32_t count = 1) {
+		const auto id = static_cast<uint32_t>(100 + page.size());
+		page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = aff::Code(code), .runtimeId = id, .container = container,
+		                .sharedStashPage = at, .x = x, .y = y, .quality = quality});
+		if (quality == items::Quality::Normal) counts[id] = count;
+		return page.size() - 1;
+	};
+	const auto stash = [&](const char* code, items::Quality quality, int32_t x, int32_t count = 1) {
+		const auto at = aff::HomeOf(aff::Code(code));
+		return add(code, quality, C::SharedStash, at.page, x, at.row, count);
+	};
+	const auto bagged = [](size_t i) { return page[i].code && page[i].container == C::Inventory; };
+	const auto home_of = [](size_t i) {
+		const auto at = aff::HomeOf(page[i].code);
+		return page[i].container == C::SharedStash && page[i].sharedStashPage == at.page && page[i].y == at.row &&
+		       (at.column < 0 || page[i].x == at.column);
+	};
+	const auto apart = [](size_t a, size_t b) { return page[a].x != page[b].x || page[a].y != page[b].y; };
+	const auto reset = [] {
+		page.clear();
+		counts.clear();
+		stuck = 0;
+		moves = 0;
+	};
+	sameStats = true;
+	using Q = items::Quality;
+	reset();
+	const size_t white = stash("m01", Q::Normal, 0, 5);
+	const size_t w1 = add("m01", Q::Normal, C::Inventory), w2 = add("m01", Q::Normal, C::Inventory);
+	const size_t b1 = add("m12", Q::Magic, C::Inventory), b2 = add("m12", Q::Magic, C::Inventory);
+	const size_t unread = add("m05", Q::Rare, C::Inventory), uniq = add("m33", Q::Unique, C::Inventory);
+	page[uniq].stateFlags = items::ItemStateIdentified;
+	const size_t boss[] = {add("ubtm", Q::Normal, C::Inventory), add("dcma", Q::Normal, C::Inventory),
+	                       add("rtma", Q::Normal, C::Inventory), add("luca", Q::Normal, C::Inventory)};
+	const size_t cubeMap = add("m02", Q::Normal, C::Cube), cubeBoss = add("ubtm", Q::Normal, C::Cube);
+	cubeHeld = true;
+	g_network->sendToHost(nullptr, g_channel, MessageDepositAll, &quantityReads, sizeof(uint32_t));  // the press, repeated
+	press();
+	cubeHeld = false;
+	Check(!page[w1].code && !page[w2].code && counts[page[white].handle] == 7 && home_of(white), "white maps join their stack");
+	Check(home_of(b1) && home_of(b2) && apart(b1, b2), "two magic maps with equal stats stay two");
+	Check(home_of(unread) && home_of(uniq), "unidentified and unique maps are deposited");
+	Check(home_of(boss[0]) && home_of(boss[1]) && home_of(boss[2]) && home_of(boss[3]), "the four boss maps take their cells");
+	Check(page[cubeMap].container == C::Cube && page[cubeBoss].container == C::Cube, "maps in the Cube stay");
+	moves = 0;
+	press();
+	Check(!moves && !feedback && counts[page[white].handle] == 7, "another press moves nothing");
+	const size_t second = add("dcma", Q::Normal, C::Inventory, 0, 3, 2);
+	press();
+	Check(bagged(second) && page[second].x == 3 && page[second].y == 2 && !moves && home_of(boss[1]),
+	      "a second boss map stays on its cell, unmoved");
+
+	reset();
+	sameStats = false;
+	stash("m01", Q::Normal, 0, 1);
+	for (int i = 1; i < 100; ++i) add("m01", Q::Rare, C::SharedStash, aff::StoragePage(0), i % 10, i / 10);
+	const size_t f1 = add("m01", Q::Rare, C::Inventory, 0, 4, 3), f2 = add("m03", Q::Normal, C::Inventory, 0, 5, 3);
+	const size_t next = add("m05", Q::Magic, C::Inventory);
+	failBorrow = true;  // and a full backpack
+	press();
+	failBorrow = false;
+	Check(bagged(f1) && page[f1].x == 4 && page[f1].y == 3 && bagged(f2) && page[f2].x == 5 && counts[page[f2].handle] == 1,
+	      "a full tier leaves its maps on their cells, also with a full backpack");
+	Check(home_of(next), "a full tier does not stop the next map");
+
+	reset();
+	sameStats = true;
+	const size_t kept = stash("m01", Q::Normal, 0, 49);
+	const size_t j1 = add("m01", Q::Normal, C::Inventory), j2 = add("m01", Q::Normal, C::Inventory);
+	failBorrow = true;
+	press();
+	failBorrow = false;
+	Check(!page[j1].code && counts[page[kept].handle] == 50 && home_of(kept), "a white map joins its stack with a full backpack");
+	Check(home_of(j2) && counts[page[j2].handle] == 1 && apart(kept, j2), "a full stack leaves the next map its own cell");
+
+	reset();
+	const size_t s1 = add("m01", Q::Rare, C::Inventory), s2 = add("m02", Q::Rare, C::Inventory, 0, 1, 0);
+	const size_t s3 = add("m07", Q::Rare, C::Inventory, 0, 2, 0);
+	stuck = page[s2].handle;
+	press();
+	Check(home_of(s1) && bagged(s2) && page[s2].x == 1 && home_of(s3), "a refused map stays and the rest are deposited");
+	stuck = 0;
+	press();
+	Check(home_of(s1) && home_of(s2) && home_of(s3), "the next press takes it");
+	// A boss entry item's difficulty tier (stat 370) is saved on the item, so it must go and stay whole: one to a cell,
+	// never merged, edited, destroyed or made anew. A second of the same kind, maybe of another tier, stays.
+	for (const char* code : {"ubtm", "dcma", "rtma", "luca"}) {
+		reset();
+		const size_t first = add(code, Q::Normal, C::Inventory), next_tier = add(code, Q::Normal, C::Inventory, 0, 1, 0);
+		page[first].itemLevel = 1;  // tells the two apart
+		page[next_tier].itemLevel = 2;
+		writes = 0;
+		press();
+		press();
+		Check(home_of(first) && bagged(next_tier) && page[next_tier].x == 1 && page[first].itemLevel == 1 &&
+		          page[next_tier].itemLevel == 2 && page[first].runtimeId != page[next_tier].runtimeId && moves == 1 && !writes,
+		      "two boss entry items of one kind never merge: one takes the cell, the other stays unmoved");
+	}
+	// BRODIABLO/Diablo#1739: a quick-move (Ctrl+click) into a full backpack still joins the stack. A guest's item is still
+	// in the backpack (no free cell); D2R's own move leaves one, the cell the item came from. The personal stash holds the
+	// stored stack; with that full too the item stays in the backpack, never in a second cell.
+	bag = home = {};
+	sameStats = true;
+	g_connected = true;  // the disconnect above cleared it
+	g_viewPage = aff::MapsPage;
+	SendTabOpen(true);
+	UpdatePeers(1);
+	const auto click = [](size_t i) {
+		feedback = 0;
+		Check(SendGuestDeposit(page[i].runtimeId, page[i].code, page[i].x, page[i].y), "Ctrl request sent");
+		UpdatePeers(1);
+		UpdatePeers(1);
+	};
+	const auto moved = [](size_t i) {  // D2R's own quick-move: the watch sees the item gone from the backpack
+		UpdatePeers(1);
+		page[i].container = C::SharedStash;
+		page[i].sharedStashPage = 3;
+		feedback = 0;
+		room = 1;
+		UpdatePeers(1);
+		UpdatePeers(1);
+	};
+	for (const char* code : {"m12", "irra", "dcbl"}) {
+		for (const bool native : {false, true}) {
+			for (const bool full : {false, true}) {
+				reset();
+				room = -1;
+				const size_t stored_stack = stash(code, Q::Normal, aff::HomeOf(aff::Code(code)).column < 0 ? 0 : aff::HomeOf(aff::Code(code)).column, 5);
+				const size_t in = add(code, Q::Normal, C::Inventory, 0, 4, 2);
+				room = 0;
+				fullPersonal = full;
+				writes = 0;
+				native ? moved(in) : click(in);
+				if (full) {
+					Check(bagged(in) && counts[page[in].handle] == 1 && home_of(stored_stack) && counts[page[stored_stack].handle] == 5 &&
+					          !writes && !feedback, "a full backpack and personal stash: the item stays in the backpack, unmerged");
+				} else {
+					Check(!page[in].code && counts[page[stored_stack].handle] == 6 && home_of(stored_stack),
+					      "a full backpack: the quick-moved item joins its stack");
+				}
+				fullPersonal = false;
+			}
+		}
+		reset();
+		const size_t stored_stack = stash(code, Q::Normal, aff::HomeOf(aff::Code(code)).column < 0 ? 0 : aff::HomeOf(aff::Code(code)).column, 5);
+		const size_t in = add(code, Q::Normal, C::Inventory, 0, 4, 2);
+		room = 0;
+		failDestroy = true;
+		click(in);
+		failDestroy = false;
+		// a map then takes its own cell, as after any failed merge; a material stays in the backpack
+		Check(page[in].code && counts[page[in].handle] == 1 && home_of(stored_stack) && counts[page[stored_stack].handle] == 5,
+		      "an interrupted merge with a full backpack keeps both counts");
+	}
+	reset();
+	sameStats = false;
+	const size_t other_stats = stash("m12", Q::Normal, 0, 5);
+	const size_t differs = add("m12", Q::Normal, C::Inventory, 0, 4, 2);
+	room = 0;
+	click(differs);
+	Check(home_of(differs) && apart(other_stats, differs) && counts[page[other_stats].handle] == 5 &&
+	          counts[page[differs].handle] == 1, "maps with different stats never merge");
+	sameStats = true;
+	room = -1;
+	SendTabOpen(false);
+	g_viewPage = 0;
+	State(0, 0);
+	UpdatePeers(1);
+	reset();
+	sameStats = false;
+	bag = home = {};
+	Prepare(aff::Code("irra"), 0);
+	bag.container = C::Cursor;
+	press();
+	Check(bag.container == C::Cursor && !feedback, "an item on the cursor stops the press");
+	// A withdrawn stack above 50 whose cell refuses it is moved in the inventory again: that sends the client the count
+	Prepare(aff::Code("irra"), 80, true);
+	bag.code = aff::Code("dcbl");  // the busy cursor: the whole stack goes home
+	bag.container = C::Cursor;
+	home.container = C::Inventory;
+	moves = 0;
+	ResetPass();
+	g_handTaken = home.runtimeId;  // the hand path: no createItem here
+	Withdraw(Guest, {home.runtimeId, home.code, home.handle});
+	Check(moves == 2 && home.container == C::Inventory && stored == 80, "a refused withdrawal above 50 is published again");
+	failReturn = false;
+	Check(!wrong, "only the sender's items were touched");
+	OnHostMessage(nullptr, g_channel, PeerId, MessageTabOpen, reopened, sizeof(reopened), nullptr);
     // The host has a different base open. Tidy must not try to move
     // or merge two maps already visible in the guest's selected base.
     g_shown = aff::BaseCode(0, 0);
@@ -446,5 +741,86 @@ int main() {
     quantityReads = 0;
     Tidy(Guest, guestBase, true);
     Check(g_pass.reservedCount == 2 && quantityReads == 0, "guest tidy leaves the guest's selected base alone");
-    return failures ? 1 : 0;
+
+	// BRODIABLO/Diablo#1709: the HD Maps tab shows a tier's whole storage page, so looking at it moves nothing, also where the
+	// maps of one base run past its own row. `base` is 0 in HD, the shown base in Legacy.
+	bag = home = {};
+	const uint32_t rare = aff::Code("m12");
+	// `view` copies also fill the first cells of the Maps page's map view
+	const auto lay = [&](int count, uint32_t at, int32_t firstRow, int view) {
+		page.clear();
+		for (int i = 0; i < count; ++i) {
+			const auto id = static_cast<uint32_t>(100 + i);
+			page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = rare, .runtimeId = id, .container = C::SharedStash,
+			                .sharedStashPage = at, .x = i % 10, .y = (firstRow + i / 10) % 10, .quality = items::Quality::Rare});
+		}
+		for (int i = 0; i < view; ++i) {
+			const auto id = static_cast<uint32_t>(300 + i);
+			const aff::Cell cell = aff::MapView(i);
+			page.push_back({.structSize = items::ItemInfoSize, .handle = id, .code = rare, .runtimeId = id, .container = C::SharedStash,
+			                .sharedStashPage = aff::MapsPage, .x = cell.x, .y = cell.y, .quality = items::Quality::Rare});
+		}
+		g_pass.gone.count = 0;
+		ResetPass();
+		Each(nullptr, Guest, &StashOnly, ReadStash, &g_pass);
+		moves = 0;
+	};
+	const auto still = [&](int count, uint32_t at, int32_t firstRow, uint32_t base, bool guest, const char* name, int view = 0) {
+		lay(count, at, firstRow, view);
+		Tidy(Guest, base, guest);
+		Check(static_cast<int>(g_pass.reservedCount) == count + view && moves == 0, name);
+	};
+	const auto row = aff::HomeOf(rare);
+	still(12, row.page, row.row, 0, true, "guest tidy leaves 12 rare maps of one base where they are");
+	still(100, row.page, 0, 0, true, "guest tidy leaves a full storage page where it is");
+	still(12, row.page, row.row, 0, false, "host tidy leaves 12 rare maps of one base where they are");
+	still(4, aff::MapsPage, 2, 0, true, "guest tidy leaves maps on the Maps page's map cells in HD");
+	still(12, row.page, row.row, aff::Code("m02"), true, "Legacy guest tidy leaves maps past their row");
+	still(100, row.page, 0, rare, true, "Legacy guest tidy leaves a full page of the shown base", aff::MapViewCells);
+	still(100, row.page, 0, rare, false, "Legacy host tidy leaves a full page of the shown base", aff::MapViewCells);
+	// Legacy shows only the Maps page's map cells: a map stored past its base's row refills a free one
+	for (const bool guest : {false, true}) {
+		lay(12, row.page, (row.row + 1) % 10, aff::MapViewCells - 1);
+		Tidy(Guest, rare, guest);
+		int shown = 0;
+		for (const auto& item : page) shown += item.sharedStashPage == aff::MapsPage && aff::InMapView(item.x, item.y);
+		Check(moves == 1 && shown == aff::MapViewCells, "Legacy tidy brings one map past its row into a free view cell");
+	}
+	// Off its place still goes home: another tier's page, and in Legacy another base's map on the Maps page
+	const auto routed = [&](uint32_t at, int32_t y, uint32_t base, bool guest, const char* name) {
+		page.assign(1, {.structSize = items::ItemInfoSize, .handle = 100, .code = rare, .runtimeId = 100, .container = C::SharedStash,
+		                .sharedStashPage = at, .x = 4, .y = y, .quality = items::Quality::Rare});
+		g_pass.gone.count = 0;
+		ResetPass();
+		Each(nullptr, Guest, &StashOnly, ReadStash, &g_pass);
+		Tidy(Guest, base, guest);
+		Check(page[0].container == C::SharedStash && page[0].sharedStashPage == row.page && page[0].y == row.row, name);
+	};
+	for (const bool guest : {false, true}) {
+		routed(aff::StoragePage(0), 5, 0, guest, "tidy sends a map on another tier's page home");
+		routed(aff::MapsPage, 0, 0, guest, "tidy sends a map under the tab's buttons home");
+		routed(aff::MapsPage, 2, aff::Code("m02"), guest, "Legacy tidy sends another base's map off the Maps page");
+	}
+	Check(!wrong, "tidy acts for its own player only");
+	// #3728: twenty guests join and leave without a Disconnected event; the first guest stays.
+	static net::PeerHandle here;
+	NetworkService directory {};
+	directory.sendToClient = [](const PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t, const void*, uint32_t) noexcept {
+		return peer == PeerId || peer == here ? net::Result::Success : net::Result::StaleHandle;
+	};
+	const auto* const before = std::exchange(g_network, &directory);
+	const auto listed = [](net::PeerHandle peer) {
+		return std::any_of(std::begin(g_peers), std::end(g_peers), [peer](const Peer& p) { return p.handle == peer && p.open; });
+	};
+	OnHostMessage(nullptr, g_channel, PeerId, MessageTabOpen, reopened, sizeof(reopened), nullptr);
+	bool all = true;
+	for (net::PeerHandle peer = 100; peer < 120; ++peer) {
+		here = peer;
+		OnHostMessage(nullptr, g_channel, peer, MessageTabOpen, reopened, sizeof(reopened), nullptr);
+		all = all && listed(peer);
+	}
+	Check(all, "each new guest's open tab reaches the watch");
+	Check(listed(PeerId), "the guest that stays keeps its slot");
+	g_network = before;
+	return failures ? 1 : 0;
 }

@@ -43,15 +43,9 @@ constexpr auto Eligible(WaypointMask own) noexcept -> WaypointMask {
 enum class CharacterMode : uint8_t { Softcore, Hardcore };
 enum class Difficulty : uint8_t { Normal, Nightmare, Hell };
 
-// The client's save status word (client +0x0e, written from the save header).
-inline constexpr uint16_t HardcoreStatus = 0x04;
-inline constexpr uint16_t DeadStatus = 0x08;
-
-// D2R keeps the dead bit on a Softcore character after any death, and that character stays playable: only a dead
-// Hardcore character is out of play.
-constexpr auto SharesWaypoints(uint16_t status) noexcept -> bool {
-	constexpr uint16_t deadHardcore = HardcoreStatus | DeadStatus;
-	return (status & deadHardcore) != deadHardcore;
+// A Softcore character stays playable after any death: only a dead Hardcore character is out of play.
+constexpr auto SharesWaypoints(bool hardcore, bool dead) noexcept -> bool {
+	return !(hardcore && dead);
 }
 
 // One ledger per save folder: a pool of discoveries per character mode and difficulty.

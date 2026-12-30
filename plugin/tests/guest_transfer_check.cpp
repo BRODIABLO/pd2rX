@@ -6,7 +6,7 @@ namespace hotkeys::binds {
 namespace {
 void* queued;
 uint64_t welcome;
-unsigned executed;
+unsigned executed, identified;
 bool stale, busy, reassigned;
 int failures;
 void Check(bool ok, const char* label) {
@@ -20,6 +20,11 @@ void Check(bool ok, const char* label) {
 void Execute(D2RL::PlayerHandle player, const Request& r) noexcept {
 	Check(player == 21 && r.id == 7, "resolved guest and clicked unit");
 	++executed;
+}
+
+void ExecuteIdentify(D2RL::PlayerHandle player, const Request& r) noexcept {
+	Check(player == 21 && r.id == 7 && r.from == C::PersonalStash, "resolved guest and identify target");
+	++identified;
 }
 
 int Test() {
@@ -104,27 +109,67 @@ int Test() {
 	send();
 	Dispatch(nullptr, queued);
 	Check(executed == 3, "queue recovers");
+	// An identify request takes a stash item, and never runs as a move.
+	const auto identify = [&] { Receive(nullptr, channel, 11, Identify, &r, sizeof(r), nullptr); };
+	r.from = C::Belt;
+	++r.serial;
+	queued = nullptr;
+	identify();
+	Check(!queued, "identify target outside the grids rejected");
+	r.from = C::PersonalStash;
+	identify();
+	Dispatch(nullptr, queued);
+	identify();
+	Dispatch(nullptr, queued);
+	Check(identified == 1 && executed == 3, "identify runs once");
+	r.from = C::Inventory;
+	++r.serial;
+	send();
+	Dispatch(nullptr, queued);
+	Check(identified == 1 && executed == 4, "the next move is a move");
 	reassigned = true;
 	++r.serial;
 	send();
 	Dispatch(nullptr, queued);
-	Check(executed == 3, "changed player on same connection");
+	Check(executed == 4, "changed player on same connection");
+	// #3728: twenty guests join and leave without a Disconnected event; guest 11 stays.
+	static net::PeerHandle here;
+	mock.sendToClient = [](const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer, uint16_t id,
+	                       const void* data, uint32_t) noexcept {
+		if (peer != 11 && peer != here) return net::Result::StaleHandle;
+		if (id == Welcome) std::memcpy(&welcome, data, sizeof(welcome));
+		return net::Result::Success;
+	};
+	const auto stays = r.session;
+	bool all = true;
+	for (net::PeerHandle peer = 100; peer < 120; ++peer) {
+		here = peer;
+		welcome = 0;
+		Receive(nullptr, channel, peer, Welcome, &Version, sizeof(Version), nullptr);
+		all = all && welcome;
+	}
+	Check(all, "each new guest gets a connection epoch");
+	hello();
+	Check(welcome == stays, "the guest that stays keeps its epoch");
 	guest = true;
 	mock.sendToHost = [](const D2RL::PluginContext*, net::ChannelHandle, uint16_t id, const void* data, uint32_t size) noexcept {
 		Request wire {};
 		if (size == sizeof(wire)) std::memcpy(&wire, data, size);
-		Check(id == Transfer && wire.session == welcome && wire.id == 7 && wire.serial, "guest intent");
+		Check((id == Transfer || (id == Identify && wire.from == C::SharedStash)) && wire.session == welcome && wire.id == 7 && wire.serial, "guest intent");
 		return net::Result::Success;
 	};
 	Check(!Send(item), "no transfer before handshake");
 	Accept(nullptr, channel, Welcome, &welcome, sizeof(welcome), nullptr);
 	Check(Send(item), "send after handshake");
+	item.container = C::SharedStash;
+	Check(!Send(item) && SendIdentify(item), "a stash item can be identified, not moved");
+	item.container = C::Inventory;
 	const auto oldConnection = CurrentGuest();
 	++generation;
 	Check(!Send(item, oldConnection), "reused epoch cannot resume an earlier withdrawal");
 	const life::GameplayEvent left {.kind = life::GameplayEventKind::GameLeft};
 	Reset(nullptr, &left, nullptr);
-	Check(!Send(item), "no transfer after exit");
+	Check(!Send(item) && !SendIdentify(item), "no transfer after exit");
 	return failures;
 }
 }

@@ -1,14 +1,18 @@
 // Host self-check of core-rules/shared_waypoints/ (BRODIABLO/Diablo#853): the sharing policy, the compiled layout check,
+// the player and record read through doubles of the SDK services,
 // the ledger file and the save-folder text rules, plus the layout against pd2rX's own levels.txt.
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target shared_waypoints_check
+#include "shared_waypoints/guests.h"
 #include "shared_waypoints/layout.h"
 #include "shared_waypoints/policy.h"
 #include "shared_waypoints/profile.h"
+#include "shared_waypoints/record.h"
 #include "shared_waypoints/store.h"
 
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -56,6 +60,47 @@ struct Tables {
 		return VerifyLayout(View(menu, ActInfoRowSize), View(levels, LevelsRowSize), View(defs, LevelDefsRowSize));
 	}
 };
+
+// Doubles of the loader's Unit and World services: one player and its waypoints by level
+constexpr D2RL::UnitHandle Player = 22;
+struct Loader {
+	D2RL::Units::SessionInfo session {.role = D2RL::Units::SessionRole::SinglePlayer, .difficulty = 1, .bank = D2RL::DataTables::Bank::Rotw};
+	uint32_t unitFlags = 0, playerFlags = 0;
+	std::set<uint32_t> levels;
+	uint32_t unreadable = 0, refused = 0;  // a level each
+	int activations = 0;
+} g_loader;
+
+auto __cdecl Session(const D2RL::PluginContext*, D2RL::Units::SessionInfo* info) noexcept -> D2RL::Units::Result {
+	*info = g_loader.session;
+	return D2RL::Units::Result::Success;
+}
+auto __cdecl Unit(const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::UnitInfo* info) noexcept -> D2RL::Units::Result {
+	info->flags = g_loader.unitFlags;
+	return unit == Player ? D2RL::Units::Result::Success : D2RL::Units::Result::NotFound;
+}
+auto __cdecl PlayerOf(const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::PlayerInfo* info) noexcept -> D2RL::Units::Result {
+	info->flags = g_loader.playerFlags;
+	info->unitId = 7;
+	return unit == Player ? D2RL::Units::Result::Success : D2RL::Units::Result::NotFound;
+}
+auto __cdecl IsActive(const D2RL::PluginContext*, D2RL::UnitHandle unit, uint32_t level, bool* active) noexcept -> D2RL::World::Result {
+	*active = g_loader.levels.contains(level);
+	return unit == Player && level != g_loader.unreadable ? D2RL::World::Result::Success : D2RL::World::Result::NotFound;
+}
+auto __cdecl Activate(const D2RL::PluginContext*, D2RL::UnitHandle unit, uint32_t level) noexcept -> D2RL::World::Result {
+	++g_loader.activations;
+	if (unit != Player || level == g_loader.refused) {
+		return D2RL::World::Result::InvalidArgument;
+	}
+	g_loader.levels.insert(level);
+	return D2RL::World::Result::Success;
+}
+
+const D2RL::UnitService Units {.serviceSize = sizeof(D2RL::UnitService), .serviceVersion = D2RL::UnitService::AbiVersion,
+                               .getUnitInfo = Unit, .getPlayerInfo = PlayerOf, .getSessionInfo = Session};
+const D2RL::WorldService World {.serviceSize = sizeof(D2RL::WorldService), .serviceVersion = D2RL::WorldService::AbiVersion,
+                                .isWaypointActive = IsActive, .activateWaypoint = Activate};
 
 // levels.txt rows of pd2rX: Id -> (Waypoint, Act, QuestFlag, QuestFlagEx), from the committed table.
 auto ShippedLayoutMatches(std::string* why) -> bool {
@@ -137,8 +182,7 @@ int main() {
 	check("Harrogath opens every slot but the quest-gated ones",
 	      Eligible(Bit(9) | Bit(18) | Bit(27) | Bit(30)) == (Slots & ~QuestGates));
 	check("only a dead Hardcore character is out of play",
-	      SharesWaypoints(0) && SharesWaypoints(DeadStatus) && SharesWaypoints(HardcoreStatus) && SharesWaypoints(0x0f08) &&
-	          !SharesWaypoints(HardcoreStatus | DeadStatus));
+	      SharesWaypoints(false, false) && SharesWaypoints(false, true) && SharesWaypoints(true, false) && !SharesWaypoints(true, true));
 	{
 		Ledger ledger;
 		const bool donor = ledger.Merge(CharacterMode::Softcore, Difficulty::Normal, Bit(0) | Bit(1) | Bit(9), 0) == (Bit(0) | Bit(1) | Bit(9));
@@ -195,21 +239,57 @@ int main() {
 		check("tables of different revisions are refused", !VerifyLayout(menu, levels, defs));
 	}
 	{
-		uint8_t table[SlotCount * 4] {};
-		for (unsigned slot = 0; slot < SlotCount; ++slot) {
-			const uint16_t word = static_cast<uint16_t>(slot / 16 + 1), bit = static_cast<uint16_t>(1u << (slot % 16));
-			std::memcpy(table + slot * 4, &word, 2);
-			std::memcpy(table + slot * 4 + 2, &bit, 2);
-		}
-		const bool ok = VerifyMaskTable(table);
-		table[5 * 4 + 2] = 0;
-		check("the slot-to-bit table verifies, and a changed bit is refused", ok && !VerifyMaskTable(table));
-	}
-	{
 		std::string why;
 		const bool ok = ShippedLayoutMatches(&why);
 		std::printf("      (%s)\n", why.c_str());
 		check("pd2rX's levels.txt holds the layout's 39 waypoint levels", ok);
+	}
+
+	// The player and its record through the SDK
+	{
+		using D2RL::Units::SessionRole;
+		const auto read = [] { return ReadCharacter(nullptr, &Units, Player); };
+		D2RL::WorldService old = World;
+		old.serviceSize = D2RL::WorldServiceIsWaypointActiveFieldEnd;
+		check("a loader without the waypoint calls is refused",
+		      RecordServicesReady(&Units, &World) && !RecordServicesReady(&Units, &old) && !RecordServicesReady(nullptr, &World));
+		const auto softcore = read();
+		check("an offline Softcore player is read", softcore && softcore->unit == 7 && softcore->mode == CharacterMode::Softcore &&
+		                                                softcore->difficulty == Difficulty::Nightmare &&
+		                                                softcore->bank == D2RL::DataTables::Bank::Rotw);
+		check("a unit that is not in the game gets no sharing", !ReadCharacter(nullptr, &Units, Player + 1));
+		g_loader.unitFlags = D2RL::Units::UnitDeadOrDying;
+		const bool softcoreDead = read().has_value();
+		g_loader.playerFlags = D2RL::Units::PlayerHardcore;
+		const bool hardcoreDead = read().has_value();
+		g_loader.unitFlags = 0;
+		const auto hardcore = read();
+		check("a Hardcore player shares alive only", softcoreDead && !hardcoreDead && hardcore && hardcore->mode == CharacterMode::Hardcore);
+		g_loader.session.role = SessionRole::MultiplayerHost;
+		const bool host = read().has_value();
+		g_loader.session.role = SessionRole::MultiplayerClient;
+		const bool client = read().has_value();
+		g_loader.session.role = SessionRole::None;
+		check("sharing runs on the host of a game only", host && !client && !read());
+		g_loader = {};
+		g_loader.session.difficulty = 3;
+		const bool difficulty = read().has_value();
+		g_loader = {};
+		g_loader.session.bank = static_cast<D2RL::DataTables::Bank>(0);
+		check("an unknown difficulty or table bank gets no sharing", !difficulty && !read());
+
+		g_loader = {};
+		g_loader.levels = {1, 3, 129};
+		unsigned level = 0;
+		check("each level reads as its slot", ReadSlots(nullptr, &World, Player, &level) == (Bit(0) | Bit(1) | Bit(38)));
+		g_loader.unreadable = 35;
+		check("a record that cannot be read whole is not used", !ReadSlots(nullptr, &World, Player, &level) && level == 35);
+		g_loader = {};
+		g_loader.levels = {1};
+		g_loader.refused = 5;
+		const WaypointMask set = ActivateSlots(nullptr, &World, Player, Bit(2) | Bit(3) | Bit(38));
+		check("only the asked slots are set, and a refused one is reported missing",
+		      set == (Bit(2) | Bit(38)) && g_loader.activations == 3 && g_loader.levels == std::set<uint32_t> {1, 4, 129});
 	}
 
 	// Save folder text rules
@@ -265,6 +345,98 @@ check("a d2rloader.toml not read reliably refuses",
 		      !MergeLedger(folder, CharacterMode::Softcore, Difficulty::Normal, Bit(2), ActOne) &&
 		          std::filesystem::file_size(folder / LedgerFile) == 12);
 		std::filesystem::remove_all(folder);
+	}
+
+	// TCP/IP guests (BRODIABLO/Diablo#1340): the host and the guest each have their own save folder
+	{
+		constexpr auto Soft = CharacterMode::Softcore;
+		constexpr auto Normal = Difficulty::Normal;
+		constexpr uint32_t Host = 1, Guest = 2;
+		const auto root = std::filesystem::temp_directory_path() / ("pd2rx-shared-waypoints-guest-" + std::to_string(GetCurrentProcessId()));
+		std::filesystem::remove_all(root);
+		const auto hostFolder = root / "host", guestFolder = root / "guest";
+		std::filesystem::create_directories(hostFolder);
+		std::filesystem::create_directories(guestFolder);
+		const auto poolOf = [](const std::filesystem::path& folder) {
+			WaypointMask pool = 0;
+			MergeLedger(folder, CharacterMode::Softcore, Difficulty::Normal, 0, 0, &pool);
+			return pool;
+		};
+		MergeLedger(hostFolder, Soft, Normal, Bit(1), 0);
+		MergeLedger(guestFolder, Soft, Normal, Bit(3), 0);
+
+		PoolMessage offer {};
+		check("the guest offers its own pool", LoadPool(guestFolder, Soft, Normal, &offer, sizeof(offer)) == sizeof(offer) &&
+		                                           offer.pool == Bit(3) && offer.mode == 0 && offer.difficulty == 0);
+
+		GuestPools guests;
+		const auto operate = [&](uint32_t unit, WaypointMask own) {
+			return ShareOperate(guests, hostFolder, unit, Host, Soft, Normal, own, Eligible(own));
+		};
+		check("a player that offered nothing gets no sharing and writes nothing",
+		      !operate(Guest, Bit(0) | Bit(4)) && poolOf(hostFolder) == Bit(1));
+
+		const char* why = "";
+		PoolMessage bad[5] {offer, offer, offer, offer, offer};
+		bad[0].mode = 2;
+		bad[1].difficulty = 3;
+		bad[2].reserved[5] = 1;
+		bad[3].pool = Bit(39);
+		bad[4].difficulty = 2;  // well formed, another difficulty
+		bool refused = !guests.Join(Guest, &offer, sizeof(offer) - 1, Soft, Normal, &why) &&
+		               !guests.Join(Guest, &offer, sizeof(offer) + 1, Soft, Normal, &why) &&
+		               !guests.Join(Guest, &offer, sizeof(offer), CharacterMode::Hardcore, Normal, &why);
+		for (const auto& entry : bad) {
+			refused = refused && !guests.Join(Guest, &entry, sizeof(entry), Soft, Normal, &why);
+		}
+		check("a malformed or refused pool changes nothing", refused && why[0] != '\0' && guests.Find(Guest) == nullptr);
+		check("an empty record is taken and gives no pool", guests.Join(Guest, nullptr, 0, Soft, Normal, &why) && !guests.Find(Guest));
+
+		check("the guest's pool is taken", guests.Join(Guest, &offer, sizeof(offer), Soft, Normal, &why));
+		check("a guest gets the waypoints of its own pool and none of the host's",
+		      operate(Guest, Bit(0) | Bit(4)) == (Bit(0) | Bit(3) | Bit(4)));
+		check("a guest's discovery never reaches the host's ledger", poolOf(hostFolder) == Bit(1));
+		const PoolMessage* held = guests.Find(Guest);
+		check("a guest's discovery reaches the guest's ledger", held && held->pool == (Bit(0) | Bit(3) | Bit(4)) &&
+		                                                            StorePool(guestFolder, held, sizeof(*held)) &&
+		                                                            poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4)));
+		check("the host still gets its own pool and nothing of the guest's", operate(Host, Bit(0)) == (Bit(0) | Bit(1)));
+		check("a guest's pool is not used in another difficulty",
+		      !ShareOperate(guests, hostFolder, Guest, Host, Soft, Difficulty::Hell, Bit(0), ActOne));
+		check("a malformed pool from the host changes nothing",
+		      !StorePool(guestFolder, &bad[3], sizeof(bad[3])) && !StorePool(guestFolder, nullptr, 0) &&
+		          poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4)));
+		// guest_record retries a refused store for ever: the store has to end it
+		{
+			GuestStore store;
+			const char* dropped = nullptr;
+			const PoolMessage grown = MakePoolMessage(Soft, Normal, Bit(5));
+			check("a malformed pool is dropped at once, not asked for again",
+			      store.Store(guestFolder, &bad[3], sizeof(bad[3]), &dropped) && dropped != nullptr);
+			const HANDLE lock = CreateFileW((guestFolder / (std::wstring(LedgerName) + L".lock")).c_str(), GENERIC_WRITE, 0, nullptr,
+			                                OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+			bool later = lock != INVALID_HANDLE_VALUE;
+			for (uint32_t i = 1; i < GuestStore::StoreTries; ++i) {
+				later = later && !store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped == nullptr;
+			}
+			check("a ledger in use is tried again", later);
+			check("a ledger that never takes the pool ends the retries",
+			      store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped != nullptr &&
+			          store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped != nullptr);
+			CloseHandle(lock);
+			check("the next pool is kept once the ledger is free",
+			      store.Store(guestFolder, &grown, sizeof(grown), &dropped) && dropped == nullptr &&
+			          poolOf(guestFolder) == (Bit(0) | Bit(3) | Bit(4) | Bit(5)));
+		}
+		{
+			std::ofstream corrupt(guestFolder / LedgerFile, std::ios::binary | std::ios::trunc);
+			corrupt << "not a ledger";
+		}
+		check("a corrupt guest ledger offers nothing and is kept",
+		      LoadPool(guestFolder, Soft, Normal, &offer, sizeof(offer)) == 0 && std::filesystem::file_size(guestFolder / LedgerFile) == 12);
+		guests.Forget(Guest);
+		check("a guest that left has no pool", !operate(Guest, Bit(0)));
+		std::filesystem::remove_all(root);
 	}
 
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);

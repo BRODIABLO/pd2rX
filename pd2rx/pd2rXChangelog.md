@@ -8,6 +8,28 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- MapSense labels, lines and markers no longer draw over open panels such as the Waypoint panel.
+- Cold potions are blue and lightning potions yellow in hand, on the ground and when thrown.
+- Split Throw: returning weapons no longer fly to the wrong player in multiplayer.
+- The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
+- An unidentified item's tooltip stays right after a very fast Shift + click with a Puzzlebox.
+- Split Throw weapons fly straight back instead of first sliding out of your hand.
+- A player who leaves with Split Throw weapons in the air no longer stops the host's game.
+- Very low Faster Hit Recovery, as on some maps, no longer crashes the game when you are hit: a map can no longer lower your faster hit recovery below -25 in total.
+- Mercenary belts now also work for guests in a TCP/IP game; every player needs this version.
+- Automatic pickup fills a stack to 50 and puts the rest in a new inventory slot.
+- The stash page grid no longer stops the game when graphics memory runs out.
+- Revives and summons with no room beside you when you join now appear once there is a free spot.
+- The map is revealed again right after Recreate Game.
+- Clicking a stored Vial of Lightsong or Lilith's Mirror no longer crashes the game.
+- Hitting a monster with Rabies no longer stops the game with an error.
+- Chilling Armor's ice shard is visible again: it falls on the enemy that shot you.
+- Unique maps are no longer Chronicle items: no Chronicle tooltip line, discovery or count. A unique map you already own keeps the line and can still show one discovery message.
+- A rolled Tier 4 map dropped on a stored one is no longer merged into it and lost.
+- Controller: LB + A splits the held stack again instead of switching the menu tab.
+- Controller: LB + LT / RT in the Shared stash turns the page again instead of switching the stash tab.
+- Socketing one rune or gem from a held stack sends the rest to its stash tab again.
+- Typing an item's name in the stash Search no longer stops the game with an assertion.
 - Beacons of Hope drop from Hell Baal again when the shared stash has many pages.
 - With a controller, the Compendium stash no longer covers the inventory's first column and part of the equipment.
 - The optional LAN relay that verifies who a TCP/IP guest is works again on D2RLoader 1.4.2.
@@ -66,6 +88,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- Summons splash at your splash tier: weaker at first, growing with your character.
+- New Previews button on the skill tree: browse every class's skills and watch the first clips.
+- Fire Ball, Frozen Orb and Blizzard previews re-recorded: zombies now die to the casts.
+- Skill previews for every active Sorceress skill.
 - Many skills have new Remodded effects, such as Volcano, Blizzard and Whirlwind.
 - Lesser Hydra is smaller than Hydra, so you can tell them apart.
 - Summon Grizzly's bear is visible as soon as you cast it.
@@ -85,6 +111,82 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Auto Interact now opens searchable corpses such as Dead Rogues by default.
+- Worldstone Shard: white boots, gloves and belts now show 50% nothing instead of sockets.
+- Most tier 1 to 3 maps now estimate their experience at your level, such as ~1.2x at Level 98.
+- Fire hits, such as Fireball's, play D2R's own sounds again.
+- Leap and Leap Attack now stomp on every landing.
+- The Experience line of a map now gives rarity rolls more weight and density rolls less.
+- The Chronicle now matches the Dark Cathedral look, and its filter dropdown is no longer broken.
+- Your mercenary now says thanks when a potion from its belt heals it.
+- An automatic pickup no longer puts an empty charged skill back over Attack.
+- Clicks on the stash search results no longer act on the cell behind the list.
+- Map Gheed: Refresh Stock no longer replaces his uniques or takes gold.
+- Stash grid page numbers are larger above 1440p, such as at 4K.
+- Very low Faster Cast Rate, as from Decrepify, no longer crashes the game when a cast starts.
+- Compendium: a Grail history that cannot be read now says so, not zero progress.
+- New D2Pack skill, hit and menu sounds; the Colossal Madawc's storm plays Eye of Zeus.
+- The Sacrifice Altar panel now matches the Dark Cathedral look.
+- Arrows, Meteor, Blade Fury and several other skills have new sounds from Enhanced Effects.
+- Many more monster, bow, crossbow and Necromancer sounds (The Sounds of Variation by WyRuZzaH).
+- Six area ambiences (D2Pack) and the Act 5 town music now play BKVince's versions.
+- Item notes fix the craft level on maces, hammers and clubs, tab names and skill totals.
+- Character Create's extra fog layer is gone, and opening Options after it no longer crashes.
+- [GRAIL] no longer marks every unique and set item when the Grail record cannot be read.
+- Ctrl + Shift + left click on a potion now does nothing while you have no living mercenary, instead of dropping it.
+- Map rolls that are dangerous for your character now show in red or purple.
+- Holy Sword now makes your two-handed sword glow white.
+- New death voices for the Amazon, Assassin, Barbarian, Druid, Necromancer, Paladin and Sorceress, new hurt voices for the Amazon, Assassin, Druid, Necromancer and Sorceress, and new blade hit, block and large one-handed swing sounds, from BKVince Enhanced Effects.
+- Map Gheed now keeps his unique items for the whole game instead of losing them after a town trip.
+- Stash page grid: every page number shows, titles are readable, and held items stay clear.
+- Holy Grail: a Unique or Set left on the ground still counts after you leave the area and return.
+- A plugin window over the stash page grid now gets your clicks, not the page under it.
+- Stash Page Grid: the scroll bar is crimson at 720p too, and other windows show above the grid.
+- MapSense leaves light beams and map icons for drops to the loot filter, and its typing bug is fixed.
+- The stash page grid now shows its art and page colors.
+- Highlighted items now color their own stat line orange instead of adding a tooltip line.
+- Hold Whirlwind to steer it with the cursor or the movement stick; it costs mana while it spins.
+- Right-click a Puzzlebox, Puzzlepiece or Larzuk's Malus, then click an item to add sockets.
+- Right-click a craft infusion, then click a magic or rare item to craft it without the Cube.
+- Right-click a Demonic Cube to reroll a unique or set item. Upgraded items now keep their bonuses.
+- Controller: the D-pad now reaches the item cards on Uniques, Sets and Runewords.
+- Item tooltips now highlight top rolls and jewels worth keeping, without holding a key.
+- Controller: no more stray Shared page turns after a second RB tap or a lost LB release.
+- Tier 4 maps can now be heroic, corrupted or take an ear, and a stack of them opens just one map.
+- The console's stash commands are now refused while the pause menu is up, which avoids a crash.
+- Ctrl+click with a full backpack now adds a map, material or Bossing item to its stack.
+- New maps with a large attack speed, cast speed or defense penalty no longer turn it into a bonus.
+- The Skill Previews window now shows a clip for each active skill of the Amazon, Necromancer, Paladin, Barbarian, Druid, Assassin and Warlock, so all eight classes are covered.
+- The Chilling Armor preview shows its ice shards falling on the archers that shoot you.
+- A right-clicked shard, orb or other material now turns the mouse cursor into the identify cursor and shows its icon beside it.
+- After Duriel, Meshif sails you east right away; no need to see Jerhyn first.
+- Each zone now has its own fixed darkness, storm and sound level that build toward the end of its act, in place of the day and night cycle, and storms no longer hurt you.
+- Right-click a map orb and click a map to use it without the Horadric Cube; Shift + click keeps the orb ready.
+- Right-click an Orb of Fortification or a Catalyst Shard, then click a map to use it without the Cube.
+- Item Notes on white items: runewords that fit, socket recipe and good bases to corrupt.
+- Runes, keys, organs, essences, boss materials, uber keys and special Cube materials now explain recipes, drops, rewards and odds.
+- Maps: dangerous rolls show in red or purple, with boss damage and experience lines (Item Notes).
+- One rune from Eld to Ber and a key in the Horadric Cube now give the rune below (3 of it from Eld to Pul), though a stack big enough to upgrade still upgrades.
+- Gheed on a map now sells his unique items even if you opened his shop or gamble window in town earlier in the same game.
+- Auto Pickup, which stays off until you turn it on, now picks up items, potions and gold through D2RLoader itself. For now, a stack that fits only in part becomes a second stack instead of filling the first one.
+- Maps tab with a controller: LB/RB pick the map, LB + LT/RT turn the page, the D-pad reaches every cell and shows its tooltip.
+- Shift+D or Deposit Materials also stores maps and boss entry items.
+- Picking the current choice again in the Item Notes or Loot Filter dropdown no longer stops the game.
+- Material, rune and Worldstone Shard descriptions colour their labels and values so they are easier to read.
+- Item and map notes are easier to read: labels in gold, values in white, hints in grey, and boss damage types in the colours of the Immunities line.
+- Maps can be magic again, as in PD2: they drop and craft with one prefix and one suffix.
+- TCP/IP guests now get their revives back when they join a game again.
+- As a TCP/IP guest, chests, rocks and weapon and armor racks now open as you walk near them, as they do for the host.
+- TCP/IP guests now see set, unique and rare item names in the stash Search, as in single player.
+- TCP/IP guests now get their summons and bound demons back when they join a game again, on any host.
+- The Hellforge breaks in one click once Hephasto is dead: no soulstone or hammer needed.
+- If you edited `d2rloader.toml`, pd2rX now adds the settings it needs at game start, keeps your values and a backup, and asks you to restart once.
+- In a TCP/IP game on D2RLoader 1.4.2, the host respects a guest's inventory lock again, and gems or runes a guest takes from a stash tab join the stacks they carry.
+- In a TCP/IP game, a joined player can now take from and store in the Maps and Bossing slots, and sees their counts.
+- LB + RB + A on a stack on the Maps page or in the Bossing block now sends it to the Cube.
+- Map labels now show in Act 5 and on every endgame map with exits.
+- Nova, Frost Nova and Chain Lightning from items work as designed again.
+- A Deposit Materials button left of your gold moves gems, runes and materials to the stash.
 - Controller LB + RB + A on a stack tab puts one stack of up to 50 in the Cube, not single items.
 - TCP/IP guests: stash to Cube moves need no free backpack space or open padlock.
 - Shift + right click on a stack fills a nearly full stack tab; what does not fit stays with you.
@@ -124,6 +226,19 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- The `$` sell tag now also shows in the tooltip of items you own, not only on the ground.
+- Throwing potions have their own icon, so they no longer look like drinkable potions.
+- Ctrl + right click identifies an item with your scroll or tome; it no longer drops items.
+- Shift + left click no longer identifies.
+- Ground items show sell value and missing Grail items are marked; shops mark cheap items to craft.
+- Item tooltips now show skill totals, craft levels, boss advice and upgrade requirements.
+- Rerolling an item with a Demonic Cube keeps its defense, durability, requirements, and alternate look.
+- Item Notes: more tooltip lines on magic, rare and crafted items (hold Ctrl).
+- Strong affixes roll more often and weak ones less often, inspired by PD2-S13-Crafters.
+- New Corrupted Warlock's Ear: any Invader can drop it, and a map cubed with it gives its own bonuses.
+- A stash holding a Warlock's Ear cannot be loaded by an older pd2rX build.
+- Tier 1 to 3 maps drop at PD2's odds: most are white again instead of blue.
+- Chests in terrorized Hell zones can now drop every rune, up to Zod.
 - Uniques and set items that you buy or gamble now count for the Holy Grail.
 - Right-click a Worldstone Shard, then click an item or map to corrupt it. The tooltip shows the odds.
 - Progressive Affixes is no longer a separate plugin: pd2rX itself now sets PD2's affix counts.
@@ -190,6 +305,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Quality of Life
 
+- Shift+D or the Deposit Materials button also stores gold, map materials, boss items and Cube contents.
 - Auto Interact opens chests, rocks and racks within 4 yards while you walk or run.
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
 
@@ -213,6 +329,17 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Features
 
+- Ctrl + Shift + left click a healing or rejuvenation potion to send it to your mercenary's belt.
+- Your mercenary has a potion belt and drinks from it: open it from the mercenary panel.
+- TCP/IP guests keep their /set-home, cosmetics, kill statistics and time played without any setup.
+- The Maps tab no longer stops at 50 of one map: only the space in its tier limits it.
+- New Maps tab: pick a map in the top row and see every stored copy in its own cell, framed by its quality, then take out the exact one.
+- The new Maps tab needs the same pd2rX build on the host and every guest.
+- A stack of white maps gives one map a click, also with Ctrl+click and Shift+right click.
+- Shift+right click takes any single map out of the Maps tab too, for the host and a TCP/IP guest, also several times in a row.
+- Damage numbers pop up over the monsters you hit, colored by damage type. Guests in your game see them too.
+- Poison, bleed and burning show one running total beside the monster.
+- In TCP/IP games, Shared Waypoints works, and each guest gets only their own discoveries.
 - Stash Page Grid replaces Pyre Stash Search: page grid, notes and search with item previews.
 - 4Spartah's D2R Ragdoll Physics now comes with pd2rX, so Ragdoll Launch works without a separate download. If you installed it from Nexus before, delete d2r-ragdoll.dll from the game's d2rloader\plugins folder, and move your d2r-ragdoll.toml from the game's d2rloader\config folder to mods\pd2rX\d2rloader\config to keep your settings.
 - MapSense now marks drops with light beams and pop-up text on the map.

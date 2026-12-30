@@ -22561,19 +22561,19 @@
   {
     "id": 51525,
     "Key": "m11",
-    "enUS": "Kehjistan Wasteland Map",
-    "zhTW": "Kehjistan Wasteland Map",
-    "deDE": "Kehjistan Wasteland Map",
-    "esES": "Kehjistan Wasteland Map",
-    "frFR": "Kehjistan Wasteland Map",
-    "itIT": "Kehjistan Wasteland Map",
-    "koKR": "Kehjistan Wasteland Map",
-    "plPL": "Kehjistan Wasteland Map",
-    "esMX": "Kehjistan Wasteland Map",
-    "jaJP": "Kehjistan Wasteland Map",
-    "ptBR": "Kehjistan Wasteland Map",
-    "ruRU": "Kehjistan Wasteland Map",
-    "zhCN": "Kehjistan Wasteland Map"
+    "enUS": "Kehjistan Marketplace Map",
+    "zhTW": "Kehjistan Marketplace Map",
+    "deDE": "Kehjistan Marketplace Map",
+    "esES": "Kehjistan Marketplace Map",
+    "frFR": "Kehjistan Marketplace Map",
+    "itIT": "Kehjistan Marketplace Map",
+    "koKR": "Kehjistan Marketplace Map",
+    "plPL": "Kehjistan Marketplace Map",
+    "esMX": "Kehjistan Marketplace Map",
+    "jaJP": "Kehjistan Marketplace Map",
+    "ptBR": "Kehjistan Marketplace Map",
+    "ruRU": "Kehjistan Marketplace Map",
+    "zhCN": "Kehjistan Marketplace Map"
   },
   {
     "id": 51526,
@@ -23067,5 +23067,22 @@
     "ptBR": "Na-Krul's Abyss Map",
     "ruRU": "Na-Krul's Abyss Map",
     "zhCN": "Na-Krul's Abyss Map"
+  },
+  {
+    "id": 60081,
+    "Key": "ivew",
+    "enUS": "ÿc4Corrupted Warlock's Ear",
+    "zhTW": "ÿc4Corrupted Warlock's Ear",
+    "deDE": "ÿc4Corrupted Warlock's Ear",
+    "esES": "ÿc4Corrupted Warlock's Ear",
+    "frFR": "ÿc4Corrupted Warlock's Ear",
+    "itIT": "ÿc4Corrupted Warlock's Ear",
+    "koKR": "ÿc4Corrupted Warlock's Ear",
+    "plPL": "ÿc4Corrupted Warlock's Ear",
+    "esMX": "ÿc4Corrupted Warlock's Ear",
+    "jaJP": "ÿc4Corrupted Warlock's Ear",
+    "ptBR": "ÿc4Corrupted Warlock's Ear",
+    "ruRU": "ÿc4Corrupted Warlock's Ear",
+    "zhCN": "ÿc4Corrupted Warlock's Ear"
   }
 ]

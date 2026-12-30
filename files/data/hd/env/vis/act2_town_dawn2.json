@@ -27,9 +27,9 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.12,
+          "iblIntensity": 0.08,
           "screenspaceVfx": "",
-          "keyLightShadowPitchDeg": 47.5,
+          "keyLightShadowPitchDeg": 40,
           "unitLightSpecOrientation": {
             "x": 0.3826834,
             "y": 0,
@@ -42,7 +42,7 @@
             "z": -0.0375095345,
             "w": 0.9194308
           },
-          "characterShadowDarkness": 0.9,
+          "characterShadowDarkness": 0.7,
           "characterBrightnessFactor": 0.4,
           "characterContrastPoints": {
             "x": 0.25,
@@ -52,7 +52,7 @@
           },
           "playerUnitLightPower": 2000,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.86645,
+          "playerUnitLightDistanceScaler": 1.83954,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -100,21 +100,21 @@
           "fogChurnRate": 0.25,
           "fogChurnGrain": 0.5,
           "depthFogColor": {
-            "x": 0.8156863,
-            "y": 0.8156863,
-            "z": 0.654902
+            "x": 0.2941177,
+            "y": 0.5215687,
+            "z": 1
           },
-          "depthFogDensity": 0.675,
+          "depthFogDensity": 0.3,
           "depthFogPlane": 885,
           "heightFogColor": {
-            "x": 0.8156863,
-            "y": 0.8156863,
-            "z": 0.654902
+            "x": 0.16,
+            "y": 0.19,
+            "z": 0.25
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 0.2,
           "heightFogPlane": 20,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -130,11 +130,11 @@
           "type": "DirectionalLightDefinitionComponent",
           "name": "component_directionallight1",
           "color": {
-            "x": 0.9411765,
-            "y": 0.8980392,
-            "z": 0.5137255
+            "x": 0.3686275,
+            "y": 0.4862745,
+            "z": 1
           },
-          "power": 2,
+          "power": 2.4,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -150,10 +150,10 @@
             "z": 0
           },
           "orientation": {
-            "x": -0.399301142,
-            "y": 0.119472124,
-            "z": -0.05256899,
-            "w": -0.907480836
+            "x": -0.361212522,
+            "y": 0.404831916,
+            "z": -0.1781303,
+            "w": -0.8209179
           },
           "scale": {
             "x": 1,
@@ -392,7 +392,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 90,
+          "power": 30,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -435,7 +435,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 12,
+          "power": 4,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

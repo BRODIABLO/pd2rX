@@ -1,0 +1,60 @@
+{
+  "description": "Skill preview caster with weak hexes (1 point) and a strong Eldritch Blast, so hexed enemies survive the swings",
+  "class": "Warlock",
+  "name": "Previewlock",
+  "level": 90,
+  "progress": "all",
+  "stats": {
+    "strength": 156,
+    "dexterity": 43,
+    "vitality": 134,
+    "energy": 200
+  },
+  "skills": {
+    "Summon Goatman": 1,
+    "Demonic Mastery": 1,
+    "Death Mark": 1,
+    "Summon Tainted": 1,
+    "Summon Defiler": 1,
+    "Blood Oath": 1,
+    "Engorge": 1,
+    "Blood Boil": 1,
+    "Consume": 1,
+    "Bind Demon": 1,
+    "Levitate": 1,
+    "Eldritch Blast": 20,
+    "Hex Bane": 1,
+    "Hex Siphon": 1,
+    "Psychic Ward": 1,
+    "Echoing Strike": 1,
+    "Hex Purge": 1,
+    "Blade Warp": 1,
+    "Cleave": 1,
+    "Mirrored Blades": 1,
+    "Sigil Lethargy": 1,
+    "Ring of Fire": 1,
+    "Miasma Bolt": 1,
+    "Sigil Rancor": 1,
+    "Enhanced Entropy": 1,
+    "Flame Wave": 1,
+    "Miasma Chains": 1,
+    "Sigil Death": 1,
+    "Apocalypse": 1,
+    "Abyss": 1,
+    "Infernal Descent": 1
+  },
+  "items": [
+    {
+      "normal": "Crystal Sword",
+      "slot": "right_hand"
+    },
+    {
+      "normal": "Dusk Shroud",
+      "slot": "torso"
+    },
+    {
+      "normal": "War Hat",
+      "slot": "head"
+    }
+  ]
+}

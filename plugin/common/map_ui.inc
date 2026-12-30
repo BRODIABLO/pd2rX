@@ -4,16 +4,19 @@
 void SlotInput(const D2RL::PluginContext*,void*) noexcept;
 bool slotQueued=false;
 int customShown=0;
+#include "map_grid_ui.inc"
 
 void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false) noexcept {
     using namespace map_slots;
     static Named marker{"RXMapTitle"};
     static Named catalogue{"CollectionBody"};
 
+    if(!inputOnly) stash_affinity::TickGuestSlot();
     const bool down=(GetKeyState(VK_LBUTTON)&0x8000)!=0;
     const bool edge=inputOnly ? road_feedback::leading(down,gesture) : !early && gesture.sample(down);
     if(g_legacyLayout || !Find(marker)) {
         MovePreview(customShown,0,{},{});
+        map_grid::view.close();
         if(activeTier.exchange(-1)>=0 && g_view==View::None) stash_affinity::SetTabOpen(false);
         return;
     }
@@ -31,21 +34,21 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
     }
     // The bank can re-show children on first open and after a tab switch.
     // Enforce visibility even if Maps has never been selected.
-    static bool initialized=false,opened=false;
+    static bool opened=false;
     static int lastTab=-1;
-    const bool reset=!initialized || opened!=g_stashOpen || lastTab!=int(g_tab) || previous!=tier ||
+    const bool reset=!mapSlotsDrawn || opened!=g_stashOpen || lastTab!=int(g_tab) || previous!=tier ||
         !g_hasWidgetState || g_widgets->getWidgetState(g_context,Find(marker),&state)!=Result::Success ||
         state.visible!=(active && maps);
     if(inputOnly && reset) return;
-    initialized=true;
+    mapSlotsDrawn=true;
     opened=g_stashOpen;
     lastTab=int(g_tab);
     if(reset) {
         ResetPreviews();
         customShown=0;
     } else if(!active) MovePreview(customShown,0,{},{});
+    if(!(active && maps)) DrawMapGrid(false,reset,nullptr,{.inputOnly=inputOnly});
     if(!reset && !active) return;
-    static constexpr const char* titles[]{"Tier 1 Maps","Tier 2 Maps","Tier 3 Maps","Tier 4 Maps","Unique Maps"};
     if(!early && active && !slotQueued) {
         const D2RL::ThreadService* threads{};
         if(g_context->QueryService(&threads)==D2RL::ServiceQueryResult::Success && threads &&
@@ -53,7 +56,6 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
             slotQueued=threads->runOnUiThread(g_context,SlotInput,nullptr)==D2RL::Threads::Result::Success;
     }
     if(!inputOnly) Show(marker,active && maps);
-    if(active && maps && reset) g_widgets->setText(g_context,Find(marker),titles[g_tier]);
     static Named slots[last+1]{}, labels[last+1]{}, ghost[last+1]{}, art[last+1]{};
     static Named drops[last+1]{};
     static Named shades[last+1][TintCount]{};
@@ -73,6 +75,9 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         !(GetKeyState(VK_MENU)&0x8000) && !(GetKeyState(VK_RBUTTON)&0x8000) &&
         !(g_widgets->findPanel(g_context,"PauseLayout",&pause)==Result::Success && pause &&
           g_widgets->getWidgetState(g_context,pause,&state)==Result::Success && state.visible);
+    // #1710: in controller mode the Maps tab's widgets stay where the pad's focus can rest
+    const bool pad=active && maps && PadInUse();
+    const int focus=pad ? map_tab_view::focusedCell(FocusedName()) : -1;
     auto done=completedAt.load();
     static int lastFlags[last+1]{},lastColor[last+1]{};
     static int printed[last+1]{};
@@ -100,8 +105,11 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         const bool visible=active && available(id,tier) && (id!=legacyBones || n>0);
         if(!visible && !reset && id!=legacyBones) continue;
         const bool accepts=held==id && runtime && acceptedCursor.load()==runtime && n>=0 && n<cap(id);
-        const bool drop=visible && dropTarget(id,n,held);
-        const bool enabled=visible && selectable(id,n,held) && (!held || (held==id && n<cap(id)));
+        // The pad keeps one button a slot: the drop face would hide the focused one (Click takes its put).
+        const bool drop=visible && !pad && dropTarget(id,n,held);
+        // The map row selects: a button of it answers an empty hand even when nothing is stored.
+        const bool row=id<=40;
+        const bool enabled=visible && (pad || (row && !held ? true : selectable(id,n,held) && (!held || (held==id && n<cap(id)))));
         const int flags=int(visible) | (drop<<1) | (enabled<<2) | ((n>0)<<3) | ((n!=0)<<4);
         if(reset || flags!=lastFlags[id]) {
             lastFlags[id]=flags;
@@ -112,21 +120,23 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
             }
             Show(art[id],visible);
             Show(labels[id],visible && n!=0);
+            if(row && visible && reset && D2RL::HasWidgetServiceField(g_widgets,D2RL::WidgetServiceSetTooltipTextFieldEnd) &&
+               g_widgets->setTooltipText && Find(slots[id])) g_widgets->setTooltipText(g_context,Find(slots[id]),MapName(id));
         }
         D2RL::Widgets::ScreenRect rect{};
-        const bool measured=tracking && visible && (held || n>0) &&
+        const bool measured=tracking && visible && (held || n>0 || row) &&
             g_widgets->getWidgetScreenRect(g_context,Find(drop?drops[id]:slots[id]),&rect)==Result::Success;
         const bool over=measured &&
             mouse.x>=rect.x && mouse.x<rect.x+rect.width && mouse.y>=rect.y && mouse.y<rect.y+rect.height;
         if(over && !early) cursorCell=materials?"Bossing":"Maps";
         // The approved cursor identity must still match at commit. A widget
         // message remains the fallback for modifiers and unobserved edges.
-        if(press && !gesture.owner && over && (drop || enabled)) {
+        if(press && !gesture.owner && over && (drop || (enabled && !pad))) {
             D2RL::Widgets::State button{};
             const auto h=Find(drop?drops[id]:slots[id]);
             if(h && g_widgets->getWidgetState(g_context,h,&button)==Result::Success &&
                directPress(press,over,button.visible,button.enabled,!held || accepts) &&
-               stash_affinity::QueueMapClick(held ? putOffset+id : id,runtime,true))
+               (row && !held ? (SelectMap(id),true) : stash_affinity::QueueMapClick(held ? putOffset+id : id,runtime,true)))
             {
                 gesture.owner=id;
                 if(inputOnly) gesture.down=true;
@@ -140,7 +150,7 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
             previewRect=rect;
         }
         const bool dim=pending==Face::Dim || (pending==Face::Normal && n<=0);
-        const auto color=pending==Face::Dim ? (road_feedback::action==putOffset+id ? Valid : None) : pending==Face::Solid ? Stored :
+        const auto color=row && !(over && held) ? None : pending==Face::Dim ? (road_feedback::action==putOffset+id ? Valid : None) : pending==Face::Solid ? Stored :
             tint(visible,n,over,held,accepts);
         const auto preview=placeholderTint(color,dim?0:1);
         const int appearance=static_cast<int>(color)+8*dim;
@@ -160,6 +170,9 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
             if(g_widgets->setText(g_context,Find(labels[id]),text)==Result::Success) printed[id]=n;
         }
     }
+    if(maps && active && DrawMapGrid(true,reset,&slots[map_grid::view.selected[g_tier]],
+           {.held=held,.runtime=runtime,.tracking=tracking,.press=press,.inputOnly=inputOnly,
+            .down=down,.frame=!early,.mouse=mouse,.pad=pad,.focus=focus}) && !early) cursorCell="Maps";
     MovePreview(customShown,previewId,mouse,previewRect);
     if(!inputOnly && done && active && completedAt.compare_exchange_strong(done,0)) {
         const auto start=transferStart.load();

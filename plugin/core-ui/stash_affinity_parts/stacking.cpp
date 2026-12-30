@@ -9,12 +9,13 @@ namespace detail {
 // A map's non-quantity stats (Area Level, forced event, mods), read off the native item
 void CollectMapStats(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	pd2::mapstack::Collect(reinterpret_cast<d2r::Unit*>(native), d2r::rva::ItemStatCostRows, d2r::rva::StatQuantity,
-	                       d2r::Engine<int32_t (*)(d2r::Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::rva::UnitStatEntries),
+	                       d2r::Engine<int32_t (*)(d2r::Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries),
 	                       *static_cast<pd2::mapstack::Saved*>(user));
 }
 
 // Core-rules' rule (#1326): two maps stack only when both are normal quality with equal non-quantity stats, or a rare's
-// mods would go into the stack. nullptr when they may, else the reason; shared by Route (MapRefusal) and the hand stack.
+// mods would go into the stack, and with no bonus stat (map_stack.h FirstExtra).
+// nullptr when they may, else the reason; shared by Route (MapRefusal) and the hand stack.
 // same is 1 or 0 once the stats were compared, else -1.
 auto MapStatsRefusal(const items::ItemInfo& a, const items::ItemInfo& b, int32_t& same) noexcept -> const char* {
 	static pd2::mapstack::Saved sa, sb;  // game thread only; too big for the stack
@@ -27,6 +28,9 @@ auto MapStatsRefusal(const items::ItemInfo& a, const items::ItemInfo& b, int32_t
 		return "stats unread";
 	}
 	same = pd2::mapstack::SameStats(sa, sb) ? 1 : 0;
+	if (pd2::mapstack::FirstExtra(sa, d2r::rva::StatMapLevel, d2r::rva::StatMapForceEvent) >= 0) {
+		return "bonus stats";
+	}
 	return same == 1 ? nullptr : "stats";
 }
 
@@ -66,7 +70,9 @@ auto HandStackAllowed(const items::ItemInfo& item, const items::ItemInfo& on, ui
 // cursor item, as D2R's own stack message does (0x4c1940). The counts are checked before anything moves: a full stack
 // refuses with no change (D2R refuses that message silently too), since the stack's round trip with nothing sent for the
 // cursor item left it invisible on the client (#1758).
-auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp) noexcept -> items::Result {
+// noRoom (quick-move and deposit): with no free inventory cell for the stack, the personal stash holds it for the edit
+// instead; set when neither can, and the incoming item is then in the inventory, unmerged (BRODIABLO/Diablo#1739).
+auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& stack, bool topUp, bool* noRoom) noexcept -> items::Result {
 	const items::ItemDestination bag {.structSize = items::ItemDestinationSize, .container = C::Inventory,
 	                                  .placement = items::Placement::Automatic};
 	const uint32_t page = stack.sharedStashPage;
@@ -79,31 +85,38 @@ auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& st
 	if (was > 0 && more > 0 && (topUp ? aff::ToppedUp(was, more, MaxStack).stack : aff::MergedCount(was, more, MaxStack)) == 0) {
 		return items::Result::Conflict;
 	}
-	if (const auto out = Move(player, stack.handle, bag); out != items::Result::Success) {
+	// The incoming item out of the stash first: it goes back into the cell its quick-move left, which in a full inventory
+	// is the only free one, so the stack then waits in the personal stash (BRODIABLO/Diablo#1739)
+	if (item.container == C::SharedStash) {
+		if (const auto taken = Move(player, item.handle, bag); taken != items::Result::Success) {
+			return taken;  // nothing changed
+		}
+		if (Reserved(item) && InCell(item.x, item.y)) {
+			Use(item.sharedStashPage, item.x, item.y, false);
+			if (item.sharedStashPage == aff::MapsPage || item.sharedStashPage == aff::BossingPage) {
+				At(item.sharedStashPage, item.y, item.x) = -1;
+			}
+		}
+		item.container = C::Inventory;
+	}
+	C held = C::Inventory;
+	auto out = Move(player, stack.handle, bag);
+	if (out != items::Result::Success && noRoom) {
+		items::ItemDestination own = bag;
+		own.container = held = C::PersonalStash;
+		out = Move(player, stack.handle, own);
+	}
+	if (out != items::Result::Success) {
+		if (noRoom) *noRoom = true;
 		return out;
 	}
-	stack.container = C::Inventory;  // so the move back keeps the cell noted as this stack's
-	// The incoming item out first: with a full inventory the take fails before any quantity changed
+	stack.container = held;  // so the move back keeps the cell noted as this stack's
+	const int32_t have = Quantity(stack.handle), add = Quantity(item.handle);
+	int32_t sum = 0, rest = 0;
 	auto result = items::Result::Success;
-	if (item.container == C::SharedStash) {
-		if (result = Move(player, item.handle, bag); result == items::Result::Success) {
-			if (Reserved(item) && InCell(item.x, item.y)) {
-				Use(item.sharedStashPage, item.x, item.y, false);
-				if (item.sharedStashPage == aff::MapsPage || item.sharedStashPage == aff::BossingPage) {
-					At(item.sharedStashPage, item.y, item.x) = -1;
-				}
-			}
-			item.container = C::Inventory;
-		}
-	}
-	int32_t have = 0, add = 0, sum = 0, rest = 0;
-	if (result == items::Result::Success) {
-		have = Quantity(stack.handle);
-		add = Quantity(item.handle);
-		if (have <= 0 || add <= 0 || have > MaxStack || add > MaxStack ||
-		    (was > 0 && have != was) || (more > 0 && add != more)) {
-			result = items::Result::Unsupported;
-		}
+	if (have <= 0 || add <= 0 || have > MaxStack || add > MaxStack ||
+	    (was > 0 && have != was) || (more > 0 && add != more)) {
+		result = items::Result::Unsupported;
 	}
 	if (result == items::Result::Success) {
 		const aff::TopUp up = topUp ? aff::ToppedUp(have, add, MaxStack) : aff::TopUp {aff::MergedCount(have, add, MaxStack), 0};
@@ -146,7 +159,7 @@ auto Merge(D2RL::PlayerHandle player, items::ItemInfo& item, items::ItemInfo& st
 	}
 	stack.quantity = sum;
 	++g_merged;
-	return items::Result::Success;  // a failed move back leaves the whole stack in the inventory: nothing lost
+	return items::Result::Success;  // a failed move back leaves the whole stack in the inventory or, when that was full, the personal stash: nothing lost
 }
 
 auto FindStored(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
@@ -270,7 +283,10 @@ auto RefuseGuestPut(D2RL::PlayerHandle player, uint32_t cursor, uint32_t page, u
 	{
 		std::lock_guard lock(g_peerLock);
 		const Peer* peer = GuestPeer(player);
-		if (cursor && item.runtimeId == cursor && peer && peer->page == page && peer->shown == peer->want &&
+		// A tall item's slot is on the Bossing view and its cell on the Maps page (BRODIABLO/Diablo#1797).
+		const bool tab = peer && (peer->page == page ||
+		                          (peer->page == aff::BossingPage && map_slots::tall(map_slots::index(item.code))));
+		if (cursor && item.runtimeId == cursor && tab && peer->shown == peer->want &&
 		    aff::AtHome(aff::HomeOf(item.code), item.code, peer->shown, true, page, cell & 0xffff, cell >> 16)) return false;
 	}
 	PublishHeld(player);

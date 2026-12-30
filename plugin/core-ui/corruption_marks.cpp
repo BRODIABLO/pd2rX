@@ -10,7 +10,8 @@
 // as a whole, and a line the corruption did not touch never is, also when the corruption split a group line such as All
 // Resistances. When a value cannot be lowered (the stat is not on the item's magic or base list) its line stays blue.
 // A line with no number (Cannot Be Frozen) is set to 0 both ways when the corruption is its only source. The + sockets
-// outcome's `Socketed (N)` line is not a property line: SocketLine (0x2c1760) reddens it.
+// outcome's `Socketed (N)` line is not a property line: the SDK's tooltip edit event reddens it (OnTooltip,
+// BRODIABLO/Diablo#1596). The property lines keep their hook: the event names no stat for a grouped line.
 // Client copy only, UI thread, as item_quantity's tab counts: the server's item and the save are untouched.
 #include "corruption_marks.h"
 #include "part_registry.h"
@@ -18,12 +19,16 @@
 #include "corruption_lines.h"
 #include "crafted_level_read.h"
 #include "cube_input_match.h"
+#include "cube_recipes.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "property_ids.h"
 #include "sig_hook.h"
 #include "tooltip_separator.h"
 #include "upgrade_note.h"
+
+#include <D2RLPlugin/shared_events.h>
+#include <D2RLPlugin/units.h>
 
 #include <algorithm>
 #include <atomic>
@@ -49,15 +54,7 @@ constexpr uint8_t PropertyLinesEntry[] = {0x48, 0x89, 0x5c, 0x24, 0x20, 0x55, 0x
 using LinesFn = void (*)(Unit* item, char* out, int32_t size, int32_t a4, uint32_t a5, int32_t a6, uint32_t a7, uint32_t a8,
                          void* a9, uint64_t* a10) noexcept;
 LinesFn g_lines = nullptr;
-// D2Client InventoryTooltip.cpp (0x2c1760 on 93847): (item, out, ...) appends the `Socketed (%i)` line (or its ethereal
-// and plain ethereal forms) and a newline to the tooltip text `out` (0x400 bytes). It reads the item's socket count, not
-// a stat, so the property-line builds cannot see a + sockets outcome: its line is marked here instead.
-constexpr const char* SocketLinePattern = "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8d ac 24 68 fc ff ff";
-constexpr uint8_t SocketLineEntry[] = {0x40, 0x55, 0x53, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57,
-                                       0x48, 0x8d, 0xac, 0x24, 0x68, 0xfc, 0xff, 0xff};
-constexpr size_t SocketLineSize = 0x400;
-using SocketLineFn = void (*)(Unit* item, char* out, void* a3, uint64_t* a4) noexcept;
-SocketLineFn g_socketLine = nullptr;
+const D2RL::UnitService* g_units = nullptr;
 
 constexpr int32_t StatCorrupted = 413, StatCorruptor = 414;  // as corruption_roll.cpp
 constexpr int32_t StatItemLevelReq = 0x5c;                    // item_levelreq (92), as crafted_level_req.cpp
@@ -149,19 +146,19 @@ struct Lowered {
 // item is not corrupted, or its outcome has no property that is on the item. *sockets: the outcome added sockets.
 auto Collect(Unit* item, std::vector<Lowered>* out, bool* sockets, bool count = true) noexcept -> void {
 	using namespace d2r::rva;
-	const int32_t outcome = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatCorrupted, 0);
+	const int32_t outcome = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatCorrupted, 0);
 	if (outcome == 0) {
 		return;
 	}
 	if (count) {
 		g_corrupted.fetch_add(1, std::memory_order_relaxed);
 	}
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe);
-	const int32_t rows = d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(dataFlag);
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	const int32_t rows = recipes->Count();
 	std::map<int32_t, int32_t> by;  // stat -> the smallest minimum among the matching rows
 	for (int32_t i = 0; i < rows; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+		const uint8_t* r = recipes->Row(i);
 		if (r == nullptr || r[CubeEnabled] == 0 || (r[CubeOp] != 16 && r[CubeOp] != 18) ||
 		    At<int32_t>(r, CubeParam) != StatCorruptor || At<int32_t>(r, CubeValue) == 0) {
 			continue;
@@ -188,7 +185,7 @@ auto Collect(Unit* item, std::vector<Lowered>* out, bool* sockets, bool count = 
 				continue;
 			}
 			if (g_props[prop].sockets) {
-				*sockets = true;  // its line is SocketLine's
+				*sockets = true;  // its line is OnTooltip's
 				continue;
 			}
 			const int32_t min = At<int16_t>(mod, 6), max = At<int16_t>(mod, 8);
@@ -207,9 +204,9 @@ auto Collect(Unit* item, std::vector<Lowered>* out, bool* sockets, bool count = 
 	if (by.empty()) {
 		return;
 	}
-	void* magic = d2r::Engine<void* (*)(Unit*, int32_t, uint32_t) noexcept>(UnitFlagList)(item, 0, ListFlagMagic);
-	const auto listValue = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto baseValue = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitBaseStat);
+	void* magic = d2r::Engine<void* (*)(Unit*, int32_t, uint32_t) noexcept>(d2r::sig::UnitFlagList)(item, 0, ListFlagMagic);
+	const auto listValue = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto baseValue = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitBaseStat);
 	for (const auto& [stat, step] : by) {
 		const int32_t onMagic = magic != nullptr ? listValue(dataFlag, magic, stat, 0) : 0;
 		if (onMagic >= step) {
@@ -223,9 +220,9 @@ auto Collect(Unit* item, std::vector<Lowered>* out, bool* sockets, bool count = 
 void Set(Unit* item, uint32_t dataFlag, const Lowered& l, int32_t value) noexcept {
 	using namespace d2r::rva;
 	if (l.list != nullptr) {
-		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat)(dataFlag, l.list, l.stat, value, 0);
+		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat)(dataFlag, l.list, l.stat, value, 0);
 	} else {
-		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(SetUnitStat)(item, l.stat, value, 0);
+		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(item, l.stat, value, 0);
 	}
 }
 
@@ -286,21 +283,21 @@ void Upgrade(Unit* item, char* out, int32_t size) noexcept {
 	if (g_upgrade.recipes.empty()) {
 		return;
 	}
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
 	const uint8_t* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(dataFlag, At<int32_t>(item, UnitClassId));
 	if (rec == nullptr) {
 		return;
 	}
 	const std::string code = note::CodeText(At<uint32_t>(rec, ItCode));
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe);
-	const auto rows = static_cast<size_t>(d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(dataFlag));
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	const auto rows = static_cast<size_t>(recipes->Count());
 	for (const note::Recipe& recipe : g_upgrade.recipes) {
 		note::Tier tier = note::Tier::None;
 		const note::Base* target = note::Target(g_upgrade, code, &tier, recipe.to);
 		if (target == nullptr || tier != recipe.from || recipe.row >= rows) {
 			continue;
 		}
-		const uint8_t* r = record(dataFlag, static_cast<int32_t>(recipe.row));
+		const uint8_t* r = recipes->Row(static_cast<int32_t>(recipe.row));
 		// the text row and the engine record must be the same row: enabled, with the same input count
 		if (r == nullptr || r[CubeEnabled] == 0 || r[CubeNumInputs] != recipe.numInputs || !pd2::CubeInputMatches(r + CubeInputs, item)) {
 			continue;
@@ -309,7 +306,7 @@ void Upgrade(Unit* item, char* out, int32_t size) noexcept {
 		// it requires the higher of its own requirement now and the new base's raised by that stat (as D2R adds it).
 		// shortcut: the player's requirement percent (MasteryBonus) is not applied to the base's part; upgrade if a
 		// mastery item shows a higher level than the upgrade gives
-		int32_t req = target->levelreq + d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatItemLevelReq, 0);
+		int32_t req = target->levelreq + d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatItemLevelReq, 0);
 		if (g_levelReq != nullptr && d2r::sig::ClientPlayer.state == sigscan::State::Ok && d2r::sig::LocalPlayerSlot.state == sigscan::State::Ok) {
 			Unit* player = d2r::Engine<Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 			if (player != nullptr) {
@@ -367,7 +364,7 @@ void Lines(Unit* item, char* out, int32_t size, int32_t a4, uint32_t a5, int32_t
 		std::memcpy(a10Copy, a10, sizeof(a10Copy));
 	}
 	g_lines(item, out, size, a4, a5, a6, a7, a8, a9, a10);
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::rva::UnitDataFlag)(item);
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
 	const auto build = [&](int32_t sign) noexcept {
 		std::string text = start;
 		text.resize(size, '\0');
@@ -391,25 +388,42 @@ void Lines(Unit* item, char* out, int32_t size, int32_t a4, uint32_t a5, int32_t
 	Separate(item, out, size, from, a4);
 }
 
-void SocketLine(Unit* item, char* out, void* a3, uint64_t* a4) noexcept {
-	const size_t before = out != nullptr ? strnlen(out, SocketLineSize) : 0;
-	g_socketLine(item, out, a3, a4);
-	if (item == nullptr || out == nullptr || before >= SocketLineSize || At<int32_t>(item, d2r::rva::UnitType) != 4) {
+void SocketsOf(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* native, void* user) noexcept {
+	std::vector<Lowered> unused;
+	Collect(reinterpret_cast<Unit*>(native), &unused, static_cast<bool*>(user), false);  // the property builds count it
+}
+
+// The Sockets line. It is built from the item's socket count, not a stat, so the property builds cannot see a + sockets
+// outcome.
+void __cdecl OnTooltip(const D2RL::PluginContext* context, D2RL::SharedEvents::ItemTooltipEditEvent* event, void*) noexcept {
+	if (event == nullptr || event->part != D2RL::SharedEvents::ItemTooltipEditPart::Sockets || event->length + 1 > event->replacementCapacity) {
 		return;
 	}
-	std::vector<Lowered> unused;
+	D2RL::UnitHandle item = D2RL::InvalidUnitHandle;
 	bool sockets = false;
-	Collect(item, &unused, &sockets, false);  // the property builds count it
-	// strItemModEtherealSocketed is one line, "Ethereal (Cannot be Repaired), Socketed (%i)": only its Socketed part is
-	// the corruption's. shortcut: finds it by the last ", ", so a language without one reddens the whole line
-	size_t from = before;
-	const std::string_view added(out + before, strnlen(out + before, SocketLineSize - before));
-	if (const size_t comma = added.rfind(", "); comma != std::string_view::npos) {
-		from = before + comma + 2;
+	if (g_units->handleFromItem(context, event->item, &item) != D2RL::Units::Result::Success ||
+	    g_units->withNativeUnit(context, item, SocketsOf, &sockets) != D2RL::Units::Result::Success || !sockets) {
+		return;
 	}
-	if (sockets && lines::MarkTail(out, SocketLineSize, from)) {
+	std::memcpy(event->replacement, event->text, event->length + 1);
+	if (lines::MarkSockets(event->replacement, event->replacementCapacity)) {
+		event->replacementLength = static_cast<uint32_t>(std::strlen(event->replacement));
 		g_sockets.fetch_add(1, std::memory_order_relaxed);
 	}
+}
+
+auto ListenSockets(const D2RL::PluginContext* context) noexcept -> bool {
+	namespace shared = D2RL::SharedEvents;
+	const D2RL::SharedEventService* events = nullptr;
+	const shared::ItemTooltipEditListener listener {.structSize = shared::ItemTooltipEditListenerSize,
+	                                                .flags = shared::ItemTooltipEditIncludeNamedParts,
+	                                                .callback = OnTooltip};
+	shared::ListenerHandle handle {};
+	return context->QueryService(&g_units) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd) &&
+	       context->QueryService(&events) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasSharedEventServiceField(events, D2RL::SharedEventServiceItemTooltipEditFieldEnd) &&
+	       events->registerItemTooltipEditListener(context, &listener, &handle) == shared::Result::Success;
 }
 
 }  // namespace
@@ -426,10 +440,9 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (ItemPropertyLines signature not found once, or its entry bytes differ; no red lines, no tooltip separator)");
 		return;
 	}
-	if (!sigscan::HookBySignature(context, "ItemSocketLine", SocketLinePattern, 0, SocketLineEntry, sizeof(SocketLineEntry),
-	                              SocketLine, &g_socketLine)) {
-		std::snprintf(report, size, "FAILED (ItemSocketLine signature not found once, or its entry bytes differ; red property lines and the "
-		                            "tooltip separator on, Socketed lines stay blue)");
+	if (!ListenSockets(context)) {
+		std::snprintf(report, size, "FAILED (no unit or tooltip edit service; red property lines and the tooltip separator on, Socketed "
+		                            "lines stay blue)");
 		return;
 	}
 	std::snprintf(report, size, "corrupted items show the lines their corruption changed in red (%zu properties read); gold tooltip separator on; %s",

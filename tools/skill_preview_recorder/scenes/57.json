@@ -1,0 +1,32 @@
+{
+ "template": "buff",
+ "skill": "Thunder Storm",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.5701,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_ltng_mastery,300"
+ ],
+ "monsters": [
+  [
+   6,
+   -7
+  ],
+  [
+   9,
+   -8
+  ],
+  [
+   7,
+   -10
+  ]
+ ],
+ "kills": 1,
+ "clip": {
+  "start": 1.0,
+  "frames": 40
+ }
+}

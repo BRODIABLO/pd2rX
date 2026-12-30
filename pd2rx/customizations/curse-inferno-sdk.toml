@@ -6,7 +6,7 @@
 id = "monster-curse-sdk"
 kind = "file"
 file = "plugin/core-rules/skill/monster_curse.cpp"
-contains = ["g_units->rollUnitRandom(g_context, handle, static_cast<uint32_t>(std::size(Curses)), pick)", "g_tables->findRowByName(g_context, bank, dt::TableId::Skills, Curses[*pick], &row)", "VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable.rva, CurseDo)", "PD2R_RULE(InstallMonsterCurse, 10)"]
+contains = ["g_units->rollUnitRandom(g_context, handle, static_cast<uint32_t>(std::size(Curses)), pick)", "g_tables->findRowByName(g_context, bank, dt::TableId::Skills, Curses[*pick], &row)", "VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable, CurseDo)", "PD2R_RULE(InstallMonsterCurse, 10)"]
 excludes = ["RedirectCall", "TcIndexByName", "CurseParams"]
 why = "D2R's own curse do (srvdo 30) fills the area curse from the picked Mon* row, so srvdo 112 is replaced as a whole and no call inside it is redirected."
 verify = "Core-rules logs 'monster curse: pd2 list on' at load and one 'monster curse: MonWeaken (skill 490) cast at level N, result 1' line per curse once an Oblivion Knight curses."

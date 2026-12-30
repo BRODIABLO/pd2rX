@@ -6,6 +6,7 @@
 #include "core/services.hpp"
 #include "core/stat_list_post_bus.hpp"
 #include "native/native_contract.hpp"
+#include "native/signatures.hpp"
 
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
@@ -397,6 +398,8 @@ using NativeTimerMetadata = Internal::TimerMetadata;
 // (+0x90) and secondary/suppressed (+0x98) chains and returns the first state
 // match. If that first match is non-temporary or suppressed, walk the active
 // +0x90 chain directly so an active timer is never hidden by a secondary list.
+// No match at all means that chain holds no list of the state, so there is
+// nothing to walk: the usual case for each catalog state on every game frame.
 [[nodiscard]] bool FindActiveTimerOnUnit(
     void* unit,
     std::uint32_t expectedState,
@@ -410,8 +413,8 @@ using NativeTimerMetadata = Internal::TimerMetadata;
     if (unit == nullptr || expectedState == 0 || currentFrame == 0) return false;
     if (GetStatListFromUnitAndState != nullptr) {
         void* candidate = GetStatListFromUnitAndState(unit, static_cast<std::int32_t>(expectedState));
-        if (candidate != nullptr
-            && TryResolveStatListTimer(
+        if (candidate == nullptr) return false;
+        if (TryResolveStatListTimer(
                 candidate, expectedState, configuredSkill, currentFrame, skill, expiry, requiredSkill)) {
             return true;
         }
@@ -665,6 +668,7 @@ void DiscoverAttachedTimers(void* player, std::uint32_t currentFrame) noexcept {
         Core::BuffDisplayEntry entry{};
         entry.key = witness.key;
         entry.sourceSkillId = static_cast<std::int32_t>(skill);
+        entry.nameKey = LooseBuffHud::StateNameKey(state);
         entry.displayMode = Core::BuffDisplayMode::Timer;
         entry.expireGameFrame = expiry;
         entry.stacks = 1;
@@ -826,6 +830,7 @@ void OnStatListPost(
         Core::BuffDisplayEntry entry{};
         entry.key = AutomaticBuffKey(state, resolvedSkill);
         entry.sourceSkillId = static_cast<std::int32_t>(resolvedSkill);
+        entry.nameKey = LooseBuffHud::StateNameKey(state);
         entry.displayMode = Core::BuffDisplayMode::Timer;
         entry.expireGameFrame = expireFrame;
         entry.stacks = 1;
@@ -970,8 +975,8 @@ bool Initialize(const D2RL::PluginContext* context) noexcept {
         return false;
     }
 
-    if (!Context->CheckExpectedBytes(
-            Native::Contract::GenericCurseStateLookupCallRva,
+    if (d2r::sig::UnitStateList.state != sigscan::State::Ok || !Context->CheckExpectedBytes(
+            Native::Sig::CurseStateLookupCall.rva,
             Native::Contract::GenericCurseStateLookupCallExpected.data(),
             static_cast<std::uint32_t>(Native::Contract::GenericCurseStateLookupCallExpected.size()))) {
         Context->LogError("Buff HUD: exact-state StatList lookup native fingerprint mismatch; refusing premature timer-removal tracking.");
@@ -979,10 +984,10 @@ bool Initialize(const D2RL::PluginContext* context) noexcept {
         return false;
     }
     GetStatListFromUnitAndState = reinterpret_cast<GetStatListFromUnitAndStateFn>(
-        context->exeBase + Native::Contract::GetStatListFromUnitAndStateRva);
+        d2r::sig::UnitStateList.address);
 
     if (!Core::StatListPosts().EnsureInstalled(
-            Native::Contract::PostStatListRva,
+            d2r::sig::AttachStatList.rva,
             Native::Contract::PostStatListExpected,
             Native::Contract::PostStatListBridgeSlotRva)
         || !Core::StatListPosts().Register({
@@ -1113,6 +1118,7 @@ void ApplyRemoteBuffs(const Core::RemoteBuffList& list) noexcept {
         Core::BuffDisplayEntry entry{};
         entry.key = AutomaticBuffKey(buff.state, static_cast<std::uint32_t>(skill));
         entry.sourceSkillId = skill;
+        entry.nameKey = LooseBuffHud::StateNameKey(buff.state);
         entry.displayMode = definition->displayMode;
         entry.stacks = 1;
         entry.priority = 100;

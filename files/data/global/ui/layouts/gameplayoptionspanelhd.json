@@ -399,6 +399,38 @@
                             ]
                         },
                         {
+                            "type": "TableRowWidget", "name": "Row core-ui/item_notes",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget", "name": "core-ui/item_notes:text",
+                                    "fields": {
+                                        "text": "Item Notes",
+                                        "style": "$StyleSettingsText"
+                                    },
+                                    // D2R hides a row that holds no widget named after one of its own settings
+                                    "children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]
+                                },
+                                {
+                                    "type": "DropdownListWidget", "name": "core-ui:item_notes",
+                                    "fields": {
+                                        "rect": "$OptionsDropDownRect",
+                                        "background/rect": "$OptionsDropDownBackgroundRect",
+                                        "background/leftCapOffset": "$OptionsDropDownLeftCapOffset",
+                                        "background/rightCapOffset": "$OptionsDropDownRightCapOffset",
+                                        "pressedFrame": 1,
+                                        "disabledFrame": 2,
+                                        "hoveredFrame": 3,
+                                        "focusIndicatorFilename": "$OptionsDropDownFocusIndicatorFilename",
+                                        "states": [ "Off", "Hold key", "Always" ],
+                                        "text/style": "$StyleSettingsCarousel",
+                                        "textColor": "$FontColorLightGold",
+                                        "tooltipString": "Extra lines on items. Hold key shows them while Ctrl is held.",
+                                        "tooltipStyle": { "showAfterDelay": true }
+                                    }
+                                }
+                            ]
+                        },
+                        {
                             "type": "TableRowWidget", "name": "Row ShowLifeOrbText",
                             "children": [
                                 {
@@ -674,6 +706,139 @@
                                         }
                                     },
                                 },
+                            ]
+                        },
+                        // pd2rX: Merc Belt's rows (plugin/merc-belt), shown and saved through settings-host
+                        {
+                            "type": "TableRowWidget", "name": "Row ruffneckk-merc-belt/title",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget", "name": "ruffneckk-merc-belt/title:text",
+                                    "fields": {
+                                        "text": "Mercenary Potions",
+                                        "style": "$StyleSettingsTitle"
+                                    },
+                                    "children": [
+                                        { "type": "Widget", "name": "AutoPartyInvite" },
+                                        {
+                                            "type": "ImageWidget", "name": "Divider",
+                                            "fields": {
+                                                "rect": "$OptionsDividerRect",
+                                                "filename": "PauseMenu\\Divider"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "type": "TableRowWidget", "name": "Row ruffneckk-merc-belt/drink",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget", "name": "ruffneckk-merc-belt/drink:text",
+                                    "fields": {
+                                        "text": "Mercenary drinks potions",
+                                        "style": "$StyleSettingsText"
+                                    },
+                                    "children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]
+                                },
+                                {
+                                    "type": "ButtonWidget", "name": "ruffneckk-merc-belt/drink:off",
+                                    "fields": {
+                                        "rect": "$OptionsToggleRect",
+                                        "filename": "panel/pd2rx/lightning/settings/check",
+                                        "normalFrame": 0, "pressedFrame": 1, "disabledFrame": 2, "hoveredFrame": 3,
+                                        "sound": "cursor_menu_select_hd",
+                                        "focusIndicatorPadding": "$OptionsToggleFocusIndicatorPadding",
+                                        "focusIndicatorFilename": "$OptionsToggleFocusIndicatorFilename",
+                                        "onClickMessage": "PanelManager:OpenPanel:aa-settings-host/ruffneckk-merc-belt/drink",
+                                        "tooltipString": "The mercenary drinks from the mercenary belt when hurt.",
+                                        "tooltipStyle": { "showAfterDelay": true }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "ImageWidget", "name": "ruffneckk-merc-belt/drink:on",
+                                            "fields": {
+                                                "rect": { "x": 0, "y": 0 },
+                                                "filename": "panel/pd2rx/lightning/settings/check",
+                                                "frame": 4,
+                                                "visible": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "type": "TableRowWidget", "name": "Row ruffneckk-merc-belt/healing",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget", "name": "ruffneckk-merc-belt/healing:text",
+                                    "fields": {
+                                        "text": "Healing potion below life %",
+                                        "style": "$StyleSettingsText"
+                                    },
+                                    "children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]
+                                },
+                                {
+                                    "type": "SettingsSliderWidget", "name": "ruffneckk-merc-belt:healing",
+                                    "fields": {
+                                        "rect": "$OptionsSliderRect",
+                                        "focusIndicatorPadding": "$OptionsSliderFocusIndicatorPadding",
+                                        "focusIndicatorFilename": "$OptionsSliderFocusIndicatorFilename",
+                                        "isHorizontal": true,
+                                        "increment": 5,
+                                        "indicatorFilepath": "PauseMenu\\HorizontalIndicator",
+                                        "background": "$SettingsSliderBackground",
+                                        "leftButton": "$SettingsSliderLeftButtonFields",
+                                        "rightButton": "$SettingsSliderRightButtonFields",
+                                        "valueText": "$SettingsSliderValueFields",
+                                        "tooltipString": "Drink a healing potion below this much life. 0 never drinks one.",
+                                        "tooltipStyle": { "showAfterDelay": true }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "TextBoxWidget", "name": "ruffneckk-merc-belt/healing:value",
+                                            "fields": { "rect": "$OptionsSliderValueRect", "style": { "fontFace": "Exocet", "pointSize": "$MediumFontSize", "fontColor": "$FontColorWhite", "alignment": { "h": "right", "v": "center" } } }
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "type": "TableRowWidget", "name": "Row ruffneckk-merc-belt/rejuvenation",
+                            "children": [
+                                {
+                                    "type": "TextBoxWidget", "name": "ruffneckk-merc-belt/rejuvenation:text",
+                                    "fields": {
+                                        "text": "Rejuvenation potion below life %",
+                                        "style": "$StyleSettingsText"
+                                    },
+                                    "children": [ { "type": "Widget", "name": "AutoPartyInvite" } ]
+                                },
+                                {
+                                    "type": "SettingsSliderWidget", "name": "ruffneckk-merc-belt:rejuvenation",
+                                    "fields": {
+                                        "rect": "$OptionsSliderRect",
+                                        "focusIndicatorPadding": "$OptionsSliderFocusIndicatorPadding",
+                                        "focusIndicatorFilename": "$OptionsSliderFocusIndicatorFilename",
+                                        "isHorizontal": true,
+                                        "increment": 5,
+                                        "indicatorFilepath": "PauseMenu\\HorizontalIndicator",
+                                        "background": "$SettingsSliderBackground",
+                                        "leftButton": "$SettingsSliderLeftButtonFields",
+                                        "rightButton": "$SettingsSliderRightButtonFields",
+                                        "valueText": "$SettingsSliderValueFields",
+                                        "tooltipString": "Drink a rejuvenation potion below this much life. 0 never drinks one.",
+                                        "tooltipStyle": { "showAfterDelay": true }
+                                    },
+                                    "children": [
+                                        {
+                                            "type": "TextBoxWidget", "name": "ruffneckk-merc-belt/rejuvenation:value",
+                                            "fields": { "rect": "$OptionsSliderValueRect", "style": { "fontFace": "Exocet", "pointSize": "$MediumFontSize", "fontColor": "$FontColorWhite", "alignment": { "h": "right", "v": "center" } } }
+                                        }
+                                    ]
+                                }
                             ]
                         },
                         {

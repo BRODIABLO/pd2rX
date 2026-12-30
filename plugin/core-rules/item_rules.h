@@ -4,6 +4,7 @@
 // item_rules.cpp.
 #pragma once
 
+#include "hand_layers.h"
 #include "loader_slots.h"
 
 #include <D2RLPlugin/api.h>
@@ -13,12 +14,20 @@
 #include <string_view>
 
 namespace d2r {
+struct Game;
 struct Unit;
 }
 
 // PD2's per-hand item stat sum (ProjectDiablo.dll 0x10381720): the stat's item-type layers that the wielded weapon
 // counts (the masteries' passive stats sit on their passiveitype's layer); layer 0 is not counted.
 auto HandStatSum(d2r::Unit* unit, uint32_t stat) noexcept -> int32_t;
+// pd2rX: the other hand and the weapon's hands, as HandStatSum reads them
+auto HandsOf(d2r::Unit* unit, d2r::Unit* weapon) noexcept -> pd2::hand_layers::Hands;
+
+namespace itemrules {
+// PD2's event 16 on one splashed unit of a Smite: a crushing blow at Smite's chance (PD2R#3920). Nothing for another skill.
+auto SmiteSplashBlow(d2r::Game* game, d2r::Unit* unit, d2r::Unit* target, void* damage) noexcept -> void;
+}
 
 // `core-rules wounds trace on|off` (#3366 test aid): logs each open wounds hit and list end.
 void SetWoundsTrace(bool on) noexcept;
@@ -37,6 +46,10 @@ auto SwapThunkSlot(const D2RL::PluginContext* context, const sigscan::Entry& ent
 // byte patch with the stock call as expected bytes; the call's old target goes to `original` first.
 auto RedirectCall(const D2RL::PluginContext* context, const char* pattern, uint32_t callAt, uint64_t entry,
                   uint64_t* original) noexcept -> bool;
+
+// Puts the curse `skillId` names (auratargetstate, auralencalc, aurastat1-6) on `target` through D2R's ApplyCurse, so the
+// curse rules (curse limit, curse resistance and length) apply.
+auto SkillCurse(d2r::Game* game, d2r::Unit* caster, d2r::Unit* target, int32_t skillId, int32_t level) noexcept -> void;
 
 // The row of state `name` in the mod's states.txt (D2R numbers states by row under the header), or -1.
 auto StateRow(const D2RL::PluginContext* context, std::string_view name) noexcept -> int32_t;

@@ -1,9 +1,11 @@
 """pd2_sounds on synthetic tables and WAVs (no PD2 or D2R data)."""
 import io
+import json
 import sys
 import tempfile
 import unittest
 import wave
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -53,6 +55,69 @@ class FlacTests(unittest.TestCase):
         self.assertEqual(S._utf8(0x80), b"\xc2\x80")
 
 
+class SoundTableTests(unittest.TestCase):
+    def test_no_sound_name_or_index_is_used_twice(self):
+        table = Path(__file__).resolve().parents[2] / "files" / "data" / "global" / "excel" / "sounds.txt"
+        head, *rows = [line.split("\t") for line in table.read_text("latin-1").splitlines()]
+        for column in ("Sound", "*Index"):
+            values = [row[head.index(column)].lower() for row in rows if row[head.index(column)]]
+            self.assertEqual(sorted(v for v, n in Counter(values).items() if n > 1), [], column)
+
+    def test_the_enhanced_effects_arrow_sounds_do_not_loop(self):
+        # One-shot files of under a second: vanilla's Loop 1 would repeat them while the arrow flies.
+        table = Path(__file__).resolve().parents[2] / "files" / "data" / "global" / "excel" / "sounds.txt"
+        head, *rows = [line.split("\t") for line in table.read_text("latin-1").splitlines()]
+        loop = {row[0]: row[head.index("Loop")] for row in rows}
+        names = [f"amazon_{kind}arrow_hd{n}" for kind in ("cold", "fire", "magic") for n in (1, 2, 3)]
+        self.assertEqual({name: loop[name] for name in names}, dict.fromkeys(names, "0"))
+
+
+class SkillAnimationSoundTests(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[2] / "files" / "data"
+
+    def starts(self, hero, skill, step):
+        """The sound IDs each clip of one skill step starts, by weapon class."""
+        folder = self.ROOT / "hd" / "character" / "player" / hero
+        machine = json.loads((folder / f"{hero}_state_machine.json").read_text("utf-8-sig"))
+        timelines = json.loads((folder / "animation" / "combined.timelines").read_text("utf-8-sig"))["timelines"]
+        state = next(s for s in machine["states"] if (s["skillIndex"], s["stepIndex"]) == (skill, step))
+        return {weapon: [p["value"] for e in timelines.get(clip, {}).get("animationEvents", [])
+                         for p in e["eventParams"] if e["type"] == "PlaySoundById" and p["parameterName"] == "id"]
+                for weapon, (clip,) in state["animationBindings"].items()}
+
+    def test_blade_fury_sounds_once_per_press(self):
+        # The skill repeats while held, and stsound plays on every repeat: only the opening clip may play the sound.
+        head, *rows = [line.split("\t") for line in
+                       (self.ROOT / "global" / "excel" / "skills.txt").read_text("latin-1").splitlines()]
+        row = next(r for r in rows if r[0] == "Blade Fury")
+        self.assertEqual((row[head.index("repeat")], row[head.index("stsound")]), ("1", ""))
+        opening = self.starts("assassin", 266, 0)
+        self.assertEqual(opening, dict.fromkeys(opening, ["bladefury_start"]))
+        held = self.starts("assassin", 266, 1)
+        self.assertEqual(held, dict.fromkeys(held, []))
+
+
+class LandingStompTests(unittest.TestCase):
+    """The rows core-events' leap stomp part names (plugin/core-events/generic/leap_stomp.h, BRODIABLO/Diablo#1984)."""
+    ROOT = Path(__file__).resolve().parents[2]
+
+    def test_the_trigger_rows_and_the_stomp_groups(self):
+        head, *rows = [line.split("\t") for line in
+                       (self.ROOT / "files" / "data" / "global" / "excel" / "sounds.txt").read_text("latin-1").splitlines()]
+        # The SoundService listener gets row numbers: the plugin holds these two.
+        self.assertEqual((rows[2514][0], rows[2517][0]), ("barbarian_leap_1", "barbarian_leap_land"))
+        by_name = {row[0]: row for row in rows}
+        for stomp, size in (("leapstomp", 4), ("warstomp", 3)):
+            names = [f"{stomp}_hd{n}" for n in range(1, size + 1)]
+            self.assertEqual([by_name[n][head.index("FileName")] for n in names],
+                             [f"{stomp}{n}_hd.flac" for n in range(1, size + 1)])
+            self.assertEqual(by_name[names[0]][head.index("Group Size")], str(size))
+            self.assertEqual([int(by_name[n][head.index("*Index")]) for n in names],
+                             [rows.index(by_name[names[0]]) + i for i in range(size)])
+            for n in range(1, size + 1):
+                self.assertTrue((self.ROOT / "files" / "data" / "hd" / "global" / "sfx" / f"{stomp}{n}_hd.flac").is_file())
+
+
 class RuleTests(unittest.TestCase):
     def test_listed_sound_appends_with_like_columns_and_a_flac(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -70,6 +135,51 @@ class RuleTests(unittest.TestCase):
                 pd2, d2r, out, rule = setup(Path(tmp), line + "\n")
                 with self.assertRaisesRegex(S.SoundError, msg):
                     S.apply(rule, pd2, d2r, out)
+
+
+class CopyTests(unittest.TestCase):
+    def test_copies_the_registered_flacs_from_a_mod_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            mod, out, register = tmp / "mod", tmp / "files" / "data", tmp / "sounds.toml"
+            for name in ("listed", "unlisted"):
+                (mod / S.HD_SFX).mkdir(parents=True, exist_ok=True)
+                (mod / S.HD_SFX / f"{name}.flac").write_bytes(b"fLaC" + name.encode())
+            register.write_text('[[change]]\nfile = "files/data/hd/global/sfx/listed.flac"\n'
+                                '[[change]]\nfile = "tools/pd2_sounds.py"\n', "utf-8")
+            self.assertEqual(S.copy(register, mod, out), 1)
+            self.assertEqual((out / S.HD_SFX / "listed.flac").read_bytes(), b"fLaClisted")
+            self.assertFalse((out / S.HD_SFX / "unlisted.flac").exists())
+
+    def test_a_24_bit_source_is_written_as_16_bit_rounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                w.setnchannels(2)
+                w.setsampwidth(3)
+                w.setframerate(44100)
+                w.writeframes(b"".join(s.to_bytes(3, "little", signed=True)
+                                       for s in [127, 128, -129, 0x7FFFFF, -0x800000, 25600]))
+            register = tmp / "sounds.toml"
+            register.write_text('[[change]]\nfile = "files/data/a.flac"\n', "utf-8")
+            (tmp / "mod").mkdir()
+            (tmp / "mod" / "a.flac").write_bytes(S.flac(buf.getvalue()))
+            S.copy(register, tmp / "mod", tmp / "out")
+            _, bits, rate, chans = S._samples((tmp / "out" / "a.flac").read_bytes())
+            self.assertEqual((bits, rate, chans), (16, 44100, [[0, -1, -32768], [1, 32767, 100]]))
+
+    def test_a_missing_or_non_flac_source_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            register = tmp / "sounds.toml"
+            register.write_text('[[change]]\nfile = "files/data/a.flac"\n', "utf-8")
+            with self.assertRaisesRegex(S.SoundError, "no a.flac"):
+                S.copy(register, tmp / "mod", tmp / "out")
+            (tmp / "mod").mkdir()
+            (tmp / "mod" / "a.flac").write_bytes(b"RIFF")
+            with self.assertRaisesRegex(S.SoundError, "not a FLAC"):
+                S.copy(register, tmp / "mod", tmp / "out")
 
 
 if __name__ == "__main__":

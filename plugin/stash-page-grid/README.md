@@ -13,12 +13,25 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   secret entries only once found or owned) and the Materials, Gems/Runes and Maps items held. Clicking a card opens
   its Compendium tab and page with the filters reset and pulses it; clicking a held item opens its tab, and a map
   its tier. Without the Compendium, Search is unchanged.
+- Deposit Materials: a button in the inventory panel, left of the gold (keyboard and mouse only), and the Shift+D key
+  (rebindable in Controls, under Stash Page Grid) move gems, runes and materials to their stash tabs, from the inventory
+  and from a Horadric Cube in it. Through core-ui's `Pd2rXDepositMapItems` they also move maps, map materials and boss items to
+  their Maps and Bossing cells. Maps in the Cube stay, the four boss entry items included. The carried gold goes to the personal stash, then to the shared tabs. `deposit_enabled = false` turns the button and the key off.
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
+- Scroll bar: the page grid's bar is crimson at every resolution, brighter on hover and while dragging
+  (BRODIABLO/Diablo#1926).
+- Page numbers: above 1440p they follow the cell height, 36 px at 3840x2160 instead of 24; up to 1440p their
+  size is unchanged (BRODIABLO/Diablo#1957).
+- Low graphics memory: when a D3D12 creation fails, the grid art stays off until the next start, the plugin log names the
+  step and the `hr` once, and the stash keeps D2R's own look (BRODIABLO/Diablo#1607).
+- Renderer: the grid draws through D2RLoader's GraphicsService after the game's UI, below other plugins' windows, with
+  no Direct3D or DXGI hook of its own. It needs D2RLoader 1.4.2 (BRODIABLO/Diablo#1926).
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
-  <session>` (Visual Studio 2022 x64, PluginSDK `4933e2c`, Dear ImGui 1.91.5, MinHook `6c159f4`), 3,915,776 bytes.
-  SHA-256 `22e975776ec0c7cb1d54f69179a765c1bdc18638a237fb118f9680d0ad06636d`.
+  <session>` (Visual Studio 2022 x64, PluginSDK 0.6.0 `9345b95`, Dear ImGui 1.91.5), 3,666,432 bytes,
+  from BRODIABLO/Diablo commit `462168ebb6ec5cc7852d5608d0772a74d10ba8f1`.
+  SHA-256 `3fe984a120457bb1ad33d2e146661abf88f050b269801c5b9c2ac21962c114ae`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.

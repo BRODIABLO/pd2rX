@@ -7,11 +7,14 @@
 #include "log.h"
 #include "pd2_engine.h"
 #include "sig.h"
+#include "../skill_functions.h"  // HirelingClasses
 
+#include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <iterator>
 #include <optional>
 
 namespace d2r {
@@ -208,10 +211,11 @@ void LogFirst(std::atomic<bool>& seen, const char* format, Args... args) noexcep
 // Names the victim of the one Leap Attack hit about to run (skill_functions.cpp LeapHitOne); nullptrs after it.
 auto LeapAttackLeech(d2r::Unit* unit, d2r::Unit* victim) noexcept -> void;
 
-// --- Multiple Shot's missile (sacrifice_missile.cpp) ---
-// True when the missile hit whose effects start now (D2R passes only its owner) is an arrow or bolt of Multiple Shot.
+// --- Outer missiles (sacrifice_missile.cpp) ---
+// True when the missile hit whose effects start now (D2R passes only its owner) is a missile of Multiple Shot, Split Throw
+// or Multiple Shot Proc.
 // Asked once per hit: it uses up the record of the impact.
-auto MultipleShotHit(const d2r::Unit* attacker, const d2r::Unit* target) noexcept -> bool;
+auto OuterMissileHit(const d2r::Unit* attacker, const d2r::Unit* target) noexcept -> bool;
 
 // --- D2R's corpse test without monstats2 `soft` (grim_ward_corpse.cpp #2019, hunger_corpse.cpp #2067) ---
 // 0x33a5c0, the corpse test without bit 12 (#10678); 0x33a510 differs only in its tail (call 0x34fa60, not mov eax,1)
@@ -284,7 +288,7 @@ extern std::atomic<uint32_t> g_splashStarts;
 
 // The function in table `table` slot `slot`: D2R's own, or the rule's that fills or replaced the slot (pd2rX: sdk_functions.h).
 template <typename Fn>
-auto VanillaSlot(uint64_t table, int slot) noexcept -> Fn {
+auto VanillaSlot(const sigscan::Entry& table, int slot) noexcept -> Fn {
 	return reinterpret_cast<Fn>(sdk_functions::SlotFunction(table, slot));
 }
 
@@ -305,12 +309,12 @@ struct StatValue {
 inline auto TimedStatList(uint32_t dataFlag, Unit* owner, Unit* unit, int32_t skillId, int32_t level, int32_t frames,
                    int32_t state, const StatValue* first, const StatValue* last) noexcept -> const char* {
 	using namespace d2r::rva;
-	void* old = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(unit, state);
-	const auto listInt = [](uint64_t fn, void* list) { return d2r::Engine<int32_t (*)(void*) noexcept>(fn)(list); };
-	const bool extends = old != nullptr && listInt(ListSkill, old) == skillId && listInt(ListLevel, old) == level;
+	void* old = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList)(unit, state);
+	const auto listInt = [](const sigscan::Entry& fn, void* list) { return d2r::Engine<int32_t (*)(void*) noexcept>(fn)(list); };
+	const bool extends = old != nullptr && listInt(d2r::sig::ListSkill, old) == skillId && listInt(d2r::sig::ListLevel, old) == level;
 	d2r::StateListRequest request {owner, unit, skillId, level, frames, -1, 0, state,
-	                               d2r::Engine<void (*)()>(SkillStateExpired)};
-	void* list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(NewStateList)(&request);
+	                               d2r::Engine<void (*)()>(d2r::sig::SkillStateExpired)};
+	void* list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(d2r::sig::NewStateList)(&request);
 	if (list == nullptr) {
 		return "refused";
 	}
@@ -318,10 +322,10 @@ inline auto TimedStatList(uint32_t dataFlag, Unit* owner, Unit* unit, int32_t sk
 		return "extended";
 	}
 	for (const StatValue* s = first; s != last; ++s) {
-		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat)(dataFlag, list, s->stat,
+		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat)(dataFlag, list, s->stat,
 		                                                                                          s->value, 0);
 	}
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateGfxFlag)(unit, state, 1);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateGfxFlag)(unit, state, 1);
 	return "new";
 }
 
@@ -351,8 +355,8 @@ inline auto SkillMissileParams(Unit* unit, int32_t flags, int32_t missile, int32
 // RingStep: one at every step-th direction (1.13c's ring helpers, D2Game 0x93d60, take the step).
 template <typename Create>
 auto RingStep(int32_t step, Create create) noexcept -> int32_t {
-	const auto* dx = reinterpret_cast<const int32_t*>(d2r::imageBase + d2r::rva::DirectionX);
-	const auto* dy = reinterpret_cast<const int32_t*>(d2r::imageBase + d2r::rva::DirectionY);
+	const auto* dx = reinterpret_cast<const int32_t*>(d2r::sig::DirectionX.address);
+	const auto* dy = reinterpret_cast<const int32_t*>(d2r::sig::DirectionY.address);
 	int32_t created = 0;
 	for (int32_t i = 0; i < 64; i += step) {
 		created += create(dx[i], dy[i]) ? 1 : 0;
@@ -531,14 +535,13 @@ struct Spread {
 	int32_t x, y, dx, dy;  // first aim point and the step to the next
 };
 
-// shortcut: PD2 seeds each maker from a counter it keeps on the caster (+0xcc, bumped per maker); D2R's callback 1
-// seeds from its argument plus a path value, so each maker gets the next value of one game-wide counter. Upgrade if
-// the walls' paths look less spread than PD2's in play.
+// The argument that seeds the caster's next maker on one side (walls.cpp)
+auto MakerArg(Unit* caster, bool client, int32_t skillId, int32_t tx) noexcept -> int32_t;
+
 // shortcut: makers are capped at 64 (PD2 has no cap; no PD2 row gets near it), upgrade if a row ever needs more.
-extern std::atomic<int32_t> g_makerSeeds;
 
 template <typename Create>
-auto Walls(Unit* unit, int32_t missile, int32_t count, int32_t skillId, int32_t level,
+auto Walls(Unit* unit, bool client, int32_t missile, int32_t count, int32_t skillId, int32_t level,
            int32_t tx, int32_t ty, Create create) noexcept -> int32_t {
 	int32_t ux = 0, uy = 0;
 	if (!d2r::UnitXY(unit, &ux, &uy)) {
@@ -558,7 +561,7 @@ auto Walls(Unit* unit, int32_t missile, int32_t count, int32_t skillId, int32_t 
 	params.callback = d2r::rva::MissileCallbackFirestorm;
 	int32_t created = 0;
 	for (int32_t i = 0; i < std::min(count, 64); ++i) {
-		params.callbackArg = g_makerSeeds.fetch_add(1);
+		params.callbackArg = MakerArg(unit, client, skillId, tx);
 		created += create(&params) ? 1 : 0;
 	}
 	return created;
@@ -628,6 +631,19 @@ constexpr auto ImmuneHalved(int32_t value, int32_t stat, bool monsterNotHireling
 	const bool resist = stat == 36 || stat == 37 || stat == 39 || stat == 41 || stat == 43 || stat == 45;
 	return resist && value < 1 && monsterNotHireling && current > 99 ? value / 2 : value;
 }
+
+// `s` as PD2 puts it on `victim`: ImmuneHalved with the victim's current resist
+inline auto HalvedOnImmune(Unit* victim, const StatValue& s) noexcept -> StatValue {
+	const int32_t classId = At<int32_t>(victim, d2r::rva::UnitClassId);
+	const bool monster = At<int32_t>(victim, d2r::rva::UnitType) != 0 &&
+	                     std::find(std::begin(HirelingClasses), std::end(HirelingClasses), classId) == std::end(HirelingClasses);
+	const int32_t current = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(victim, s.stat, 0);
+	return {s.stat, ImmuneHalved(s.value, s.stat, monster, current)};
+}
+
+// The value a curse or an aura's aurastat puts on `target`: a resist cut on an immune monster is halved, not D2R's fifth
+// (immune_resist_cut.cpp, #3919).
+auto TargetStatValue(Game* game, Unit* target, int32_t stat, int32_t value) noexcept -> int32_t;
 
 constexpr size_t AuraStats = 6;  // aurastat1-6
 
@@ -742,6 +758,9 @@ void QueueHitHook(Game* game, Unit* unit, Unit* target, uint8_t* damage, uint8_t
 // The charge-up part of QueueHitHook (charge_up.cpp): true when it handled the call, queue included.
 auto ChargeUpQueueHit(Game* game, Unit* unit, Unit* target, uint8_t* damage, uint8_t srcDam, uint64_t returnAddress)
 	noexcept -> bool;
+
+// Smite's crushing blow chance (PD2's event 16): the crushingblow stat, its per-hand sum and Smite's calc3.
+auto SmiteBlowChance(Game* game, Unit* unit, int32_t level) noexcept -> int32_t;
 
 // srvdo 150 (D2R's Smite do, also MonSmite's, UberTalicSmite's, MonSmiteLucion's): only the Smite row rolls, as only
 // its PD2 start adds the event.

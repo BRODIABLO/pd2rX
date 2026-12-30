@@ -1,0 +1,18 @@
+{
+ "template": "buff",
+ "skill": "Armageddon",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6047,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300"
+ ],
+ "clip": {
+  "start": 0.6,
+  "frames": 40
+ },
+ "kills": 2
+}

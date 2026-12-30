@@ -1,0 +1,12 @@
+{
+ "skill": "Shadow Warrior",
+ "template": "summon",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.6409,
+  0.6347
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

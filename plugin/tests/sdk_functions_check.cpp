@@ -1,6 +1,7 @@
 // pd2rX (BRODIABLO/Diablo#1578): sdk_functions.cpp against doubles of the loader's services and an image that holds D2R's
 // stock slots (loader140_cache.inc). The rows are the mod's own (function_rows.inc).
 #include "../core-rules/sdk_functions/sdk_functions.cpp"
+#include "entry_uses.h"  // core-rules' table: the include path has it first
 
 #include <cstdio>
 #include <string>
@@ -75,15 +76,26 @@ int main() {
 		}
 	}
 	check("the cache lists the stock slots of all eight tables", tables == sf::ColumnCount);
-	const uint64_t doTable = d2r::rva::SrvDoTable;
-	const auto put = [&](uint64_t table, int slot, uint64_t value) { std::memcpy(image.data() + table + static_cast<uint64_t>(slot) * 8, &value, 8); };
+	const sigscan::Entry& doTable = d2r::sig::SrvDoTable;
+	const auto at = [&](int slot) { return image.data() + d2r::rva::SrvDoTable + static_cast<uint64_t>(slot) * 8; };
+	const auto put = [&](int slot, uint64_t value) { std::memcpy(at(slot), &value, 8); };
+	const auto stock = [&](int slot) { uint64_t value = 0; std::memcpy(&value, at(slot), 8); return value; };
 	constexpr int Wrapped = 13, Untouched = 2, Free = 189;  // Zeal's do, Bash's, Split Throw's
-	const uint64_t stock13 = sf::SlotFunction(doTable, Wrapped) != 0 ? sf::SlotFunction(doTable, Wrapped) : 0x1313;
-	put(doTable, Wrapped, stock13);
-	const uint64_t stockUntouched = sf::SlotFunction(doTable, Untouched);
-	put(doTable, 172, 0x9999);  // another plugin's
+	const uint64_t stock13 = stock(Wrapped) != 0 ? stock(Wrapped) : 0x1313;
+	put(Wrapped, stock13);
+	const uint64_t stockUntouched = stock(Untouched);
+	put(172, 0x9999);  // another plugin's
 
 	char report[512] = "";
+	// The entry gate (entry_uses.h) runs before each part (BRODIABLO/Diablo#1552)
+	check("the gate lets the repair run while the tables are outside the image", pd2r::EntriesOk("part", "sdktables", report, sizeof(report)));
+	bool refused = true;
+	for (const sf::TableInfo& info : sf::Tables) {
+		refused = refused && !pd2r::Require(report, sizeof(report), {info.entry});
+	}
+	check("gated on the tables it repairs, it would be off", refused);
+	check("a rule that needs a table is off before the repair", !pd2r::EntriesOk("rule", "InstallTaunt", report, sizeof(report)));
+	check("an unresolved table gives no function", sf::SlotFunction(doTable, Wrapped) == 0);
 	check("before the tables are checked nothing is taken", !sf::Replace(doTable, Free, 0, reinterpret_cast<const void*>(&Ours1)));
 	g_noService = true;
 	sf::PrepareTables(&context, report, sizeof(report));
@@ -97,7 +109,9 @@ int main() {
 	sf::PrepareTables(&context, report, sizeof(report));
 	check("a table without D2R's stock slots stays off, the others work",
 	      std::strstr(report, "8 of 8 tables moved by the loader, 7 checked (FAILED: table mismatch)") != nullptr &&
-	          !sf::Replace(d2r::rva::MissileCltHitTable, 66, sf::SlotFunction(d2r::rva::MissileCltHitTable, 66), reinterpret_cast<const void*>(&Ours1)));
+	          !sf::Replace(d2r::sig::MissileCltHitTable, 66, sf::SlotFunction(d2r::sig::MissileCltHitTable, 66), reinterpret_cast<const void*>(&Ours1)));
+	check("the repair points an entry back at D2R's table", doTable.state == sigscan::State::Ok &&
+	      doTable.address == reinterpret_cast<uint64_t>(at(0)) && doTable.rva == d2r::rva::SrvDoTable);
 	const std::vector<uint8_t> before = image;
 
 	SrvDoFn own = nullptr;
@@ -109,7 +123,7 @@ int main() {
 	check("an empty slot is not wrapped", !sf::Wrap<SrvDoFn>(doTable, 188, own, &Ours1));
 	check("a stock slot stays D2R's own", stockUntouched != 0 && sf::SlotFunction(doTable, Untouched) == stockUntouched);
 	check("a replaced slot gives the rule's function", sf::SlotFunction(doTable, Wrapped) == reinterpret_cast<uint64_t>(&Ours2));
-	check("the missile damage table has no kind", !sf::Replace(d2r::rva::MissileSrvDmgTable, 19, 0, reinterpret_cast<const void*>(&Ours1)));
+	check("the missile damage table has no kind", !sf::Replace(d2r::sig::MissileSrvDmgTable, 19, 0, reinterpret_cast<const void*>(&Ours1)));
 	check("a slot past the table is refused", !sf::Replace(doTable, d2r::rva::SrvDoSlots, 0, reinterpret_cast<const void*>(&Ours1)));
 
 	const int errors = g_errors;

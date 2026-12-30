@@ -3,6 +3,9 @@
 // the Maps page.
 #pragma once
 
+#include "map_grid.h"
+#include "map_slots.h"
+
 #include <D2RLPlugin/api.h>
 
 #include <cstddef>
@@ -28,6 +31,12 @@ void SetTabOpen(bool open, uint32_t page = 0) noexcept;
 // it kept.
 void SetStashOpen(bool open) noexcept;
 
+// UI thread: puts the carried gold in the stash, and every map, map material and boss item of the inventory, and the
+// materials and boss items of a Horadric Cube in it, on its Maps or Bossing place; maps in the Cube stay, the four boss
+// entry items included. A TCP/IP guest asks the host for the items. False with the stash closed or when the items could
+// not be queued.
+auto DepositEverything() noexcept -> bool;
+
 // Any thread: the shared page of the open Maps or Bossing tab, 0 when neither is open.
 auto ViewPage() noexcept -> uint32_t;
 
@@ -40,7 +49,8 @@ auto StackOnto(uint32_t cursorId, uint32_t targetId) noexcept -> bool;
 // client: the cursor item, or a quick-moved item still in the inventory or Cube. False when nothing could be queued.
 auto Resend(uint32_t itemId) noexcept -> bool;
 
-// #2899, game thread: an item's count read off the native item (stat 70); the loader's ItemInfo.quantity misreads PD2's
+// #2899, #1620: an item's count read off the native item (stat 70), on the game thread, or on the UI thread for the
+// client's own copy; the loader's ItemInfo.quantity misreads PD2's
 // map currency and boss parts (#1628). 0 when it cannot be read.
 auto StackCount(D2RL::ItemHandle item) noexcept -> int32_t;
 
@@ -78,5 +88,14 @@ auto TakeMapGlow(int32_t tier) noexcept -> uint32_t;
 
 // Any thread: the base the Maps tab shows (0 for none).
 auto WantedBase() noexcept -> uint32_t;
+
+// UI thread, host and guest: the selected map's stored copies in grid order (BRODIABLO/Diablo#1709). False: not readable now.
+bool ReadStoredMaps(int slot, map_grid::List& out) noexcept;
+// UI thread: the maps, map materials and boss items in the shared stash, by map_slots id.
+struct StoredTally {
+	int32_t items[map_slots::last + 1];
+	int32_t units[map_slots::last + 1];
+};
+bool TallyStored(StoredTally& out) noexcept;
 
 }  // namespace stash_affinity

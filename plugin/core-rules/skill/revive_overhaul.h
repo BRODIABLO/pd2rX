@@ -94,6 +94,57 @@ constexpr auto SameRoute(Route a, Route b) noexcept -> bool {
 	return a.selectProc == b.selectProc && a.srvSt == b.srvSt && a.srvDo == b.srvDo && a.cltSt == b.cltSt && a.cltDo == b.cltDo;
 }
 
+// --- A TCP/IP guest's record (BRODIABLO/Diablo#1336) ---
+// The record is the guest's own claim. The host raises it only when every line is a revive the skill could have made: the
+// rules of the server validator and of D2R's switch-AI test, read from the class's rows, as the corpse is long gone.
+inline constexpr uint32_t MonBoss = 0x40, MonPrimeEvil = 0x80, MonSwitchAi = 0x10000;  // monstats flags (+0x3c, +0x3e)
+inline constexpr int MonStats2Modes = 0xf0;                                            // the modes a class has
+inline constexpr uint8_t ModeWalkBit = 0x04;  // the switch-AI test refuses a class that cannot walk
+// What an Aura Enchanted elite can run: boss_aura.cpp's AuraList, then the loader's own (the SDK's AuraSkillIds)
+inline constexpr int32_t EliteAuras[] = {541, 542, 543, 365, 545, 546, 547, 548, 98, 368, 108, 123, 122, 369, 113, 115, 428};
+
+struct RaiseFacts {
+	bool known = false;  // the class has a monstats and a monstats2 row
+	uint32_t monFlags = 0;
+	uint8_t stats2Flags4 = 0, stats2Flags5 = 0, modes = 0;
+	int32_t superUniqueClass = -1;  // of the line's superunique row, -1 with no such row
+	uint32_t umodRows = 0, levelRows = 0;  // rows of monumod and monlvl
+};
+
+// Null, or why Revive could not have made this one
+constexpr auto WhyNotRaisable(const persist::Kept& kept, const RaiseFacts& facts) noexcept -> const char* {
+	if (!facts.known) {
+		return "there is no such monster";
+	}
+	const bool superUnique = (kept.elite.typeFlags & SuperUniqueFlag) != 0;
+	if (!MonStats2AllowsRevive(facts.stats2Flags4, facts.stats2Flags5) || (facts.modes & ModeWalkBit) == 0 ||
+	    (facts.monFlags & (MonBoss | MonPrimeEvil)) != 0 || ((facts.monFlags & MonSwitchAi) == 0 && !superUnique)) {
+		return "Revive cannot raise this monster";
+	}
+	if (superUnique && facts.superUniqueClass != kept.classId) {
+		return "this superunique is another monster";
+	}
+	if (kept.level < 1 || static_cast<uint32_t>(kept.level) >= facts.levelRows) {
+		return "no monster has this level";
+	}
+	for (size_t i = 0; i < persist::UModCount(kept.elite); ++i) {
+		if (kept.elite.umods[i] >= facts.umodRows) {
+			return "there is no such elite modifier";
+		}
+	}
+	if (kept.elite.auraSkill != 0) {
+		bool listed = false;
+		for (const int32_t aura : EliteAuras) {
+			listed = listed || aura == kept.elite.auraSkill;
+		}
+		// The loader's levels for it are a fraction of the monster's; Conviction 20 is the one fixed level
+		if (!listed || (kept.elite.auraLevel > 20 && kept.elite.auraLevel > kept.level / 2)) {
+			return "no elite monster has this aura";
+		}
+	}
+	return nullptr;
+}
+
 // --- Auras ---
 inline constexpr uint8_t AuraEnchantedUMod = 30;
 inline constexpr size_t MaxUMods = 9;
@@ -152,5 +203,8 @@ auto RestoringRevive() noexcept -> void*;
 // the part is off or the aura did not become the right skill.
 auto ReadElite(void* monster, persist::Elite* out) noexcept -> bool;
 auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool;
+
+// Game thread. WhyNotRaisable with the facts of this game's tables; also a reason when they cannot be read.
+auto WhyNotRaisable(void* game, const persist::Kept& kept) noexcept -> const char*;
 
 }  // namespace pd2rx::revive

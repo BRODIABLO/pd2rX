@@ -56,7 +56,6 @@ namespace {
 // (0x48c545) calls callback(game, unit, type, a6, a7) at the frame in place of the type's handler. D2R's own user is
 // the object event of 0x590b00 (type 14, callback 0x595000); no RemoveUnitEvent call names 14. PD2 uses 1.13c's type 7,
 // which D2R's 0x4a1820 removes from dead monsters.
-constexpr uint64_t AddUnitEventCallback = 0x48be80;
 
 constexpr int32_t UnitEventCallback = 14;
 // (dataFlag, monstats id, expansion, difficulty, level, flags, int32* out, 0): 1.13c D2Common #11089. Flags 1 fills
@@ -64,13 +63,11 @@ constexpr int32_t UnitEventCallback = 14;
 
 // (dataFlag, monstats id, expansion, difficulty, level, flags, int32* out, 0): 1.13c D2Common #11089. Flags 1 fills
 // out[0] / out[1] with the row's min / max life at that level (monlvl HP x monstats minHP / maxHP / 100).
-constexpr uint64_t MonLevelStats = 0x3a26c0;
 // (out, game, unit): byte +0 difficulty, int32 +4 and byte +8 non-zero for an expansion game, as the monster stat
 // set-up 0x588d50 reads them before MonLevelStats
 
 // (out, game, unit): byte +0 difficulty, int32 +4 and byte +8 non-zero for an expansion game, as the monster stat
 // set-up 0x588d50 reads them before MonLevelStats
-constexpr uint64_t GameMonsterInfo = 0x48ff40;
 // Unit animation (D2Common Units.cpp 0x34c880): +0x64 frames << 8, +0x68 uint16 speed (256 = a frame a tick), +0x70 the
 // animation data: 1.13c's +0x48, +0x4c, +0x50
 
@@ -108,7 +105,7 @@ auto SacrificeBlastOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t
 	auto* hit = static_cast<SacrificeHit*>(area->arg);
 	d2r::LeapKnockback damage;
 	d2r::CopyRolled(*hit->block, damage);
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*) noexcept>(d2r::rva::AreaApply)(static_cast<Game*>(area->game),
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*) noexcept>(d2r::sig::AreaApply)(static_cast<Game*>(area->game),
 	                                                                               area->unit, victim, &damage);
 	hit->victims += (damage.resultFlags & d2r::rva::ResultHit) != 0 ? 1 : 0;
 	d2r::ReleaseDamage(damage);
@@ -124,7 +121,7 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 		return 0;
 	}
 	const auto packed = static_cast<uint32_t>(value);
-	Unit* owner = d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit)(
+	Unit* owner = d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(d2r::sig::FindUnit)(
 		game, static_cast<int32_t>(packed >> 28), ownerId);
 	const uint32_t dataFlag = d2r::DataFlag(game);
 	const uint8_t* skill = d2r::api.getSkillRecord(dataFlag, SkillSacrifice);
@@ -134,23 +131,23 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 		return 0;
 	}
 	int32_t radius = At<int32_t>(skill, SkParam4);  // an owner without the skill: Param4, as PD2's
-	void* unitSkill = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(GetUnitSkill)(owner, SkillSacrifice, 0);
+	void* unitSkill = d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(owner, SkillSacrifice, 0);
 	int32_t level = 0;
 	if (unitSkill != nullptr) {
-		level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(UnitSkillLevel)(owner, unitSkill, 1);
+		level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(owner, unitSkill, 1);
 		radius = d2r::EvalCalc(game, owner, skill, SkCalc3, SkillSacrifice, level);
 	}
 	uint8_t info[16] = {};
-	d2r::Engine<void* (*)(void*, Game*, Unit*) noexcept>(GameMonsterInfo)(info, game, corpse);
+	d2r::Engine<void* (*)(void*, Game*, Unit*) noexcept>(d2r::sig::GameMonsterInfo)(info, game, corpse);
 	const int32_t expansion = (info[8] != 0 || At<int32_t>(info, 4) != 0) ? 1 : 0;
-	const int32_t monLevel = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(corpse, StatLevel, 0);
+	const int32_t monLevel = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(corpse, StatLevel, 0);
 	int32_t life[32] = {};  // the stats record; flags 1 writes [0] and [1]
 	d2r::Engine<int64_t (*)(uint32_t, int32_t, int32_t, int32_t, int32_t, uint32_t, int32_t*, int32_t) noexcept>(
-		MonLevelStats)(dataFlag, At<int32_t>(corpse, UnitClassId), expansion, info[0], monLevel, 1, life, 0);
+		d2r::sig::MonLevelStats)(dataFlag, At<int32_t>(corpse, UnitClassId), expansion, info[0], monLevel, 1, life, 0);
 	const int32_t overkill = static_cast<int32_t>(packed & OverkillMask);
 	const int32_t param5 = At<int32_t>(skill, SkParam5), param6 = At<int32_t>(skill, SkParam6);
 	const auto [base, extra] = pd2::sacrifice::BlastDamage(life[0], life[1], param5, overkill, param6);
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(corpse, g_sacrificeState, 0);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateBit)(corpse, g_sacrificeState, 0);
 	// srvmissilea (sacrificecorpseexplosion): the guts, from the corpse at skill level 1, as PD2's
 	d2r::MissileParams params;
 	std::memset(&params, 0, sizeof(params));
@@ -167,8 +164,8 @@ auto SacrificeBlast(Game* game, Unit* corpse, int32_t /*type*/, int32_t ownerId,
 	block.resultFlags = ResultHit;  // PD2's block: hit flags 0, result 1, the physical damage only
 	*reinterpret_cast<int32_t*>(reinterpret_cast<uint8_t*>(&block) + DmgPhys) = base + extra;
 	SacrificeHit hit {&block, 0};
-	d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(corpse), x, y};
-	d2r::Engine<AreaFn>(AreaUnits)(game, owner, &center, radius, AreaUnitMask, SacrificeBlastOne, &hit, 0);
+	d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(corpse), x, y};
+	d2r::Engine<AreaFn>(d2r::sig::AreaUnits)(game, owner, &center, radius, AreaUnitMask, SacrificeBlastOne, &hit, 0);
 	d2r::ReleaseDamage(block);
 	if (g_trace.load(std::memory_order_relaxed)) {
 		plog::Info("sacrifice: blast of corpse %d (class %d, level %d): damage %d = %d (%d%% of life %d-%d) + %d (%d%% of overkill %d) "
@@ -193,7 +190,7 @@ auto HasServerMissile(uint32_t dataFlag, int32_t skillId) noexcept -> bool {
 			return true;
 		}
 	}
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MissileRecord);
+	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MissileRecord);
 	for (int32_t id = 0; d2r::ValidMissile(dataFlag, id); ++id) {
 		const uint8_t* row = record(dataFlag, id);
 		if (row != nullptr && At<int16_t>(row, MsSkill) == skillId && At<uint16_t>(row, MsSrvHitFunc) != 0) {
@@ -225,7 +222,7 @@ void ReadKiller(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL
 		return;
 	}
 	if (At<int32_t>(attacker, UnitType) == UnitMissile) {
-		attacker = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(MissileOwner)(game, attacker);
+		attacker = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::MissileOwner)(game, attacker);
 		if (attacker == nullptr || At<int32_t>(attacker, UnitType) == UnitMissile) {
 			return;
 		}
@@ -235,9 +232,9 @@ void ReadKiller(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL
 	auto& kill = killer.kill;
 	if (kill.missile) {
 		kill.ownerHasSacrifice =
-			d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(GetUnitSkill)(owner, SkillSacrifice, 0) != nullptr;
+			d2r::Engine<void* (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::GetUnitSkill)(owner, SkillSacrifice, 0) != nullptr;
 	} else {
-		void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(attacker);
+		void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(attacker);
 		kill.currentSkill = current != nullptr ? UnitSkillIdOf(current) : 0;
 		kill.hitSkillHasMissile = kill.currentSkill == SkillSacrifice && !kill.melee && kill.hitSkill > 0 &&
 		                          kill.hitSkill != SkillSacrifice && HasServerMissile(d2r::DataFlag(game), kill.hitSkill);
@@ -279,10 +276,10 @@ void QueueBlast(const D2RL::PluginContext*, D2RL::Native::Game* nativeGame, D2RL
 	if (verdict != pd2::sacrifice::Verdict::Explodes) {
 		return;
 	}
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(victim, g_sacrificeState, 1);
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateGfxFlag)(victim, g_sacrificeState, 1);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateBit)(victim, g_sacrificeState, 1);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateGfxFlag)(victim, g_sacrificeState, 1);
 	const uint32_t value = (static_cast<uint32_t>(overkill) & OverkillMask) | static_cast<uint32_t>(ownerType) << 28;
-	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, void*, int32_t, int32_t, int32_t) noexcept>(AddUnitEventCallback)(
+	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::AddUnitEventCallback)(
 		game, victim, UnitEventCallback, At<int32_t>(game, GameFrame) + delay, reinterpret_cast<void*>(&SacrificeBlast), ownerId,
 		static_cast<int32_t>(value), 0);
 }

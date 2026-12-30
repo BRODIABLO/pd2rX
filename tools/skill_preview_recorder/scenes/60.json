@@ -1,0 +1,58 @@
+{
+ "template": "buff",
+ "skill": "Chilling Armor",
+ "caster": "caster-sorceress-all.json",
+ "skill_icon": [
+  0.605,
+  0.5694
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_cold_mastery,300",
+  "cheat stat item_maxhp_percent,500",
+  "god 0",
+  "cheat stat armorclass,0",
+  "cheat monfreeze 0",
+  "cheat easykill 1"
+ ],
+ "kills": 1,
+ "monster": 170,
+ "monsters": [
+  [
+   6,
+   -6
+  ],
+  [
+   9,
+   -4
+  ],
+  [
+   11,
+   -7
+  ],
+  [
+   6,
+   -9
+  ],
+  [
+   9,
+   -1
+  ],
+  [
+   8,
+   -11
+  ],
+  [
+   11,
+   -3
+  ],
+  [
+   4,
+   -7
+  ]
+ ],
+ "clip": {
+  "start": 0.15,
+  "frames": 22
+ }
+}

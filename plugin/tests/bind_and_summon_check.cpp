@@ -1,11 +1,13 @@
 // Host self-check of core-rules/skill/bind_and_summon.h (BRODIABLO/Diablo#1455).
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target bind_and_summon_check
 #include "skill/bind_and_summon.h"
+#include "skill/revive_persist.h"
 
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <string>
 
 #define WIN32_LEAN_AND_MEAN
@@ -105,6 +107,68 @@ int main() {
 	check("none out: all return, no summon among them", MissingDemons(demons, 4, nullptr, 0, true, missing) == 3 && !missing[1]);
 	check("one demon only, by the setting", MissingDemons(demons, 4, present, 1, false, missing) == 0 &&
 	                                            MissingDemons(demons, 4, nullptr, 0, false, missing) == 1 && missing[0]);
+
+	// A guest's record (BRODIABLO/Diablo#1339): the skill of every pet must make that pet
+	const auto refused = [](const Pet& pet, const GuestFacts& facts) { return WhyNotMade(pet, facts) != nullptr; };
+	const Pet skeleton {363, 70, 99, 0, {}}, demon {612, 382, 5, 1, {}}, bear {441, 247, 5, 0, {}};
+	const GuestFacts raise {.way = Way::Skeleton, .petType = true, .summon = 363, .raised = 363};
+	const GuestFacts bind {.way = Way::Demon, .petType = true, .monster = true, .modes = 0xff, .bindChance = 40};
+	const GuestFacts cast {.way = Way::Cast, .petType = true, .summon = 441};
+	check("a guest's own pets are taken", !refused(skeleton, raise) && !refused(demon, bind) && !refused(bear, cast));
+	const auto with = [](GuestFacts facts, auto change) { change(facts); return facts; };
+	check("a skill that summons nothing we keep", refused(skeleton, GuestFacts {}) &&
+	                                                  refused(skeleton, with(raise, [](GuestFacts& f) { f.petType = false; })));
+	check("a demon said to be a summon, and a summon said to be a demon", refused({612, 382, 5, 0, {}}, bind) && refused({363, 70, 5, 1, {}}, raise));
+	check("another monster than the raise makes", refused({156, 70, 5, 0, {}}, raise) &&
+	                                                  !refused({364, 70, 5, 0, {}}, with(raise, [](GuestFacts& f) { f.raised = 364; })));
+	check("a boss: no monpet formula, no demon", refused({156, 382, 5, 1, {}}, with(bind, [](GuestFacts& f) { f.bindChance = NoCalc; })));
+	check("no such monster, or one that cannot walk", refused(demon, with(bind, [](GuestFacts& f) { f.monster = false; })) &&
+	                                                      refused(demon, with(bind, [](GuestFacts& f) { f.modes = 0xfb; })));
+
+	uint8_t own[16] = {1, 1, 1, 1};
+	const uint8_t variations[16] = {3, 3, 3, 0};
+	WearLook(own, {2, 3, 0xff, 0}, variations);
+	check("a look the monster does not have is not worn", own[0] == 2 && own[1] == 1 && own[2] == 1 && own[3] == 1);
+
+	const Held noRoom {skeleton, false}, barred {skeleton, true};
+	check("a pet with no room stays while there is a place for it", Stays(noRoom, 6, 1, 8) && !Stays(noRoom, 6, 2, 8) && !Stays(noRoom, 8, 0, 8));
+	check("a skill not listed now drops nothing", Stays(noRoom, 0, 0, 0));
+	check("what this host's settings keep out always stays", Stays(barred, 8, 0, 8));
+
+	// No free spot at the join (BRODIABLO/Diablo#1687)
+	const Held crowded {skeleton, false, true}, crowdedDemon {demon, false, true};
+	check("only a pet with no free spot is tried again, under the cap", Again(crowded, 6, 8, true) && !Again(crowded, 8, 8, true) &&
+	                                                                        !Again(crowded, 0, 0, true) && !Again(noRoom, 6, 8, true));
+	check("one demon only, by the setting, when tried again", Again(crowdedDemon, 0, 3, false) && !Again(crowdedDemon, 1, 3, false) &&
+	                                                              Again(crowdedDemon, 1, 3, true));
+	{
+		// The other weapon lowers the cap for a moment: 12, 6, 12, with 4 out and 8 that wait
+		Held held = crowded;
+		bool all = true;
+		for (const int cap : {12, 6, 12}) {
+			held.cap = pd2rx::revive::persist::HighestCap(held.cap, cap);
+			all = all && Stays(held, 4, 7, held.cap) && !Stays(held, 4, 8, held.cap);
+		}
+		check("a weapon swap and back keeps the pets that wait", all);
+		check("one is placed under the cap of now only", Again(held, 5, 6, true) && !Again(held, 6, 6, true) && Again(held, 6, 12, true));
+	}
+	Held afterDeath[] = {crowded, barred, crowdedDemon, noRoom};
+	check("the owner's death takes the pets that wait for a spot", LeftByDeath(afterDeath, 4) == 2 && afterDeath[0].off && !afterDeath[1].spot);
+
+	check("a cap of 0 now keeps a guest's pet in the record", PlaceFor(0, 0, false) == Place::Hold && PlaceFor(2, 0, true) == Place::Hold);
+	check("the host's one-demon setting keeps the others in the record", PlaceFor(0, 3, true) == Place::Return && PlaceFor(1, 3, true) == Place::HoldOff &&
+	                                                                         PlaceFor(1, 3, false) == Place::Return);
+	check("a skill the player does not have now is no setting: its pet gives way once replaced",
+	      PlaceAtJoin(true, 0) == Place::Hold && PlaceAtJoin(false, 0) == Place::HoldOff && PlaceAtJoin(true, 1) == Place::Return);
+	check("over the player's own cap", PlaceFor(1, 1, true) == Place::Over && PlaceFor(3, 3, false) == Place::Over);
+
+	put(sizeof(old));
+	uint8_t raw[MaxFileBytes + 1];
+	size_t rawSize = 0;
+	check("reading a guest's file leaves it there", ReadBytes(file, raw, &rawSize) && rawSize == sizeof(old) && std::memcmp(raw, old, rawSize) == 0 &&
+	                                                    std::filesystem::exists(file));
+	std::filesystem::remove(file);
+	check("no file to read", !ReadBytes(file, raw, &rawSize));
 
 	std::printf("%d failed\n", fail);
 	return fail == 0 ? 0 : 1;

@@ -54,6 +54,12 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 |---|---|---|---|---|---|
 | 2: D2Client call `+0x79675` (to `0x14a10`) -> PD2 `0x10398450`<br>D2Client call `+0xbdf43` (to `0x143e0`) -> PD2 `0x10398370` | `+0x78fc0`, `+0xbdca0` | Shift or ctrl (or a controller button) on the stat or skill tree button spends 5 or 20 points at once instead of 1 | not needed | close enough ([#1845](https://github.com/synpoox/pd2-resurrected/issues/1845) triage): D2R already has bulk stat assignment; only the 5/20 steps differ | D2R's own bulk assign |
 
+### Prime evil damage to mercenaries and pets
+
+| Records | 1.13c function | Change | Status | Ours / evidence | D2R |
+|---|---|---|---|---|---|
+| 1: D2Game call `+0xdc17f` (to `0xdac10`) -> PD2 `0x10300970` | `+0xdc0b0` | the damage percent between two units (+0xdac10) replaced by PD2's: a prime evil deals 100% to hirelings (1.13c: 200%) and 300% to other pets (1.13c: 400%). The same function's 17 and 25 percent between players go with PvP | ported | difficultylevels `PrimeEvilDamagePercentVSMercenary` 100, `PrimeEvilDamagePercentVSPet` 300 ([#3607](https://github.com/Project-Resurrected/pd2-resurrected/issues/3607)); between players: cut on roadmap (PvP) | difficultylevels data |
+
 ### PvP
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
@@ -61,7 +67,6 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 | 26: D2Client call `+0x1948c` (to `0x51ae0`) -> PD2 `0x102ef530`<br>D2Client call `+0x1bc33`, `+0x1bcb3`, `+0x1bd9a`, `+0x1bdc6`, `+0x1be19` (to `0x1b7f0` Player.cpp) -> PD2 `0x102ef5c0`<br>D2Client call `+0x51cb9` (to `0x51650` Select.cpp) -> PD2 `0x102ef4f0`<br>D2Client call `+0x51cf3` (to `0x51390`) -> PD2 `0x102ef8c0`<br>D2Client call `+0x51dfb`, `+0x51e4c`, `+0x51ee5`, `+0x52164` (to `0x51860`) -> PD2 `0x102f3ac0`<br>D2Client call `+0x61a3c` (to `0x61490` automap.cpp) -> PD2 `0x102ee230`<br>D2Client `+0x659cd`: `8b` -> `e8`<br>D2Client call `+0x659cd(8b)` (to `0xbcbfd9e7`) -> PD2 `0x102ee270`<br>D2Client `+0x659d2`..`+0x659d9`: `6ff682eb01000004` -> `90909090909085c0`<br>D2Client call `+0x76b7a`, `+0x762db`, `+0x77773` (to `0xc208` D2Common#10057) -> PD2 `0x102faea0`<br>D2Client `+0xc1b1f`: `a1` -> `e8`<br>D2Client call `+0xc1b1f(a1)` (to `0x6fc8d4a4`) -> PD2 `0x102ee270`<br>D2Client `+0xc1b24`..`+0xc1b2a`: `f680eb01000004` -> `909090909085c0` | `+0x19350`, `+0x1bbc0`, `+0x1bc40`, `+0x1bcc0`, `+0x1bde0`, `+0x51ae0`, `+0x51d10`, `+0x51e30`, `+0x51e80`, `+0x619e0`, `+0x65760`, `+0x761c0`, `+0x76b20`, `+0xc1a80` | Client hover, select, automap and party checks gated on PD2's PvP arena tests (0x1037c7b0, 0x1037c740, 0x1037c820) and a client flag at +0x1eb | not needed | cut on roadmap: PvP | - |
 | 5: D2Game call `+0xbfbcc`, `+0xbe85e`, `+0xbdddf` (to `0xbcaa0`) -> PD2 `0x10385130`<br>D2Game call `+0xbf89f`, `+0xbf7be` (to `0xbf2e0`) -> PD2 `0x103844b0` | `+0xbdd80`, `+0xbe640`, `+0xbf990` | vendors keep PvP potions and PvP charms (pvpp, cm1p-cm3p) in stock (0x10385130); PvP arenas hand out PvP potions (0x103844b0) | not needed | cut on roadmap: PvP | - |
 | 3: D2Game call `+0xa4a49`, `+0xb0729`, `+0xb11a9` (to `0xa478` D2Common#10331) -> PD2 `0x102fafd0` | `+0xa4a10`, `+0xb0720`, `+0xb11a0` | +0xa4a49, +0xb0729, +0xb11a9: D2Common #10331 refused in the PvP arenas (0x102fafd0) | not needed | cut on roadmap: PvP | - |
-| 1: D2Game call `+0xdc17f` (to `0xdac10`) -> PD2 `0x10300970` | `+0xdc0b0` | the damage percent between two units (+0xdac10: 17 and 25 percent between players) replaced by PD2's (0x10300970) | not needed | cut on roadmap: PvP | - |
 | 1: D2Game call `+0xe1072` (to `0xa66a` D2Common#11003) -> PD2 `0x102fcae0` | `+0xe0f40` | +0xe1072: a missile of class 0x62 or 0xc0 gets +0x44 = 2 in the PvP arenas (0x102fcae0) | not needed | cut on roadmap: PvP | - |
 | 8: D2Game, 8 byte writes at `+0xfb5a4`, `+0xfb5ac`, `+0xfb5b4`, `+0xfb5bc`, `+0xfb5c4`, `+0xfb5cc`, `+0xfb5e4`, `+0xfb5ec` | - | arena.cpp's handler table (+0xfb5a4-+0xfb5ec): every handler gated by PD2's arena check | not needed | cut on roadmap: PvP | - |
 
@@ -161,13 +166,13 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 4: D2Game `+0xebf7`..`+0xebfc`: `0f8485000000` -> `909090909090`<br>D2Game `+0xecb5`..`+0xecba`: `0f85fd000000` -> `909090909090`<br>D2Game call `+0x106af`, `+0x10ca8` (to `0xec90`) -> PD2 `0x10374c50` | `+0x10600`, `+0x10a20`, `+0xebb0`, `+0xec90` | the socket roll at item creation (+0xec90, caller +0xebb0) also runs for set items and runs only for non-stackable items or throwing weapons and quivers (types 42 43 44 87 5 6) (10374c50) | missing | [#1828](https://github.com/synpoox/pd2-resurrected/issues/1828); no port found; low confidence on the exact rule | D2R's item-creation socket roll |
+| 4: D2Game `+0xebf7`..`+0xebfc`: `0f8485000000` -> `909090909090`<br>D2Game `+0xecb5`..`+0xecba`: `0f85fd000000` -> `909090909090`<br>D2Game call `+0x106af`, `+0x10ca8` (to `0xec90`) -> PD2 `0x10374c50` | `+0x10600`, `+0x10a20`, `+0xebb0`, `+0xec90` | the socket roll at item creation (+0xec90, caller +0xebb0) also runs for set items and runs only for non-stackable items or throwing weapons and quivers (types 42 43 44 87 5 6) (10374c50) | ported | `plugin/core-rules/socket_rules.cpp` ([#1828](https://github.com/synpoox/pd2-resurrected/issues/1828)) | D2R's item-creation socket roll |
 
 ### Rarity-0 uniques
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 1: D2Game `+0xf5ce`: `7d` -> `eb` | `+0xf370` | +0xf5ce jge to jmp: a unique row with blank or 0 rarity weighs 0 (vanilla and D2R weigh it 1) | missing | [#1852](https://github.com/synpoox/pd2-resurrected/issues/1852); Embersworn (lvl 74, blank rarity) can drop for us; data fix: Embersworn spawnable 1 to 0 | D2R 0x443910 sets weight 1 for rarity < 1 |
+| 1: D2Game `+0xf5ce`: `7d` -> `eb` | `+0xf370` | +0xf5ce jge to jmp: a unique row with blank or 0 rarity weighs 0 (vanilla and D2R weigh it 1) | deviation | data: Embersworn is unspawnable ([#1852](https://github.com/synpoox/pd2-resurrected/issues/1852)) | D2R 0x443910 sets weight 1 for rarity < 1 |
 
 ### Item and save serialisation buffers
 
@@ -245,13 +250,13 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 3: D2Game `+0x242eb`..`+0x242ee`: ptr PD2 `0x1036e8f0`<br>D2Game call `+0x24e4d` (to `0x9f9a0` Skills.cpp) -> PD2 `0x1036f950`<br>D2Game `+0x24e52`..`+0x24e63`: `8b87b0e4d26f6aff508bce33..` -> `909090909090909090909090..` | `+0x24cd0` | bosses with umod aura pick an aura from PD2's list at level mlvl/7 clamped 1-13 (1036e8f0, 1036f950, NOP +0x24e52) | missing | [#1830](https://github.com/synpoox/pd2-resurrected/issues/1830); no port found | D2R 0x495cd0 (umod 30 of 0x494a60) |
+| 3: D2Game `+0x242eb`..`+0x242ee`: ptr PD2 `0x1036e8f0`<br>D2Game call `+0x24e4d` (to `0x9f9a0` Skills.cpp) -> PD2 `0x1036f950`<br>D2Game `+0x24e52`..`+0x24e63`: `8b87b0e4d26f6aff508bce33..` -> `909090909090909090909090..` | `+0x24cd0` | bosses with umod aura pick an aura from PD2's list at level mlvl/7 clamped 1-13 (1036e8f0, 1036f950, NOP +0x24e52) | ported | `plugin/core-rules/boss_aura.cpp` ([#1830](https://github.com/synpoox/pd2-resurrected/issues/1830)) | D2R 0x495cd0 (umod 30 of 0x494a60) |
 
 ### Frenzy stacks
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 2: D2Game call `+0x2966e`, `+0x296af` (to `0x28e70`) -> PD2 `0x10306790` | `+0x29600` | srvdo 9 helper (+0x28e70 to 10306790) stacks skill_frenzy (169) capped by calc4, sets stat 351 and fills aurastats per stack | missing | [#1831](https://github.com/synpoox/pd2-resurrected/issues/1831); low confidence; check D2R's srvdo 9 first | D2R's srvdo 9 |
+| 2: D2Game call `+0x2966e`, `+0x296af` (to `0x28e70`) -> PD2 `0x10306790` | `+0x29600` | srvdo 9 helper (+0x28e70 to 10306790) stacks skill_frenzy (169) capped by calc4, sets stat 351 and fills aurastats per stack | ported | `plugin/core-rules/skill/frenzy.cpp` ([#1831](https://github.com/synpoox/pd2-resurrected/issues/1831)) | D2R's srvdo 9 |
 
 ### Timed state helper
 
@@ -323,7 +328,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 7: D2Game call `+0x5034c`, `+0x50c47`, `+0x51e44`, `+0x42819`, `+0x44166`, `+0x3acf8`, `+0x9a22c` (to `0xa00b0`) -> PD2 `0x1036d840` | `+0x3abd0`, `+0x42730`, `+0x43fa0`, `+0x50250`, `+0x50b70`, `+0x9a1a0` | PD2's curse rules (1036d840) | ported | plugin/core-rules/item_rules.cpp (curses), with deviation rows | - |
+| 7: D2Game call `+0x5034c`, `+0x50c47`, `+0x51e44`, `+0x42819`, `+0x44166`, `+0x3acf8`, `+0x9a22c` (to `0xa00b0`) -> PD2 `0x1036d840` | `+0x3abd0`, `+0x42730`, `+0x43fa0`, `+0x50250`, `+0x50b70`, `+0x9a1a0` | PD2's curse rules (1036d840) | ported | `plugin/core-rules/item/curses.cpp`, with deviation rows; Attract's and Confuse's own calls: `item/list_curses.cpp` (#3974) | - |
 
 ### Parry and block roll
 
@@ -335,7 +340,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 2: D2Game call `+0x43386` (to `0xa430` D2Common#10744) -> PD2 `0x102fb350`<br>D2Game `+0x4338f`..`+0x433ca`: `6a0455e89970fcff85c07547..` -> `909090909090909090909090..` | `+0x431c0` | Telekinesis (+0x431c0, 102fb350) no longer picks up arrows and bolts (type 56 removed) | missing | [#1833](https://github.com/synpoox/pd2-resurrected/issues/1833); no port found; minor | D2R's Telekinesis item check |
+| 2: D2Game call `+0x43386` (to `0xa430` D2Common#10744) -> PD2 `0x102fb350`<br>D2Game `+0x4338f`..`+0x433ca`: `6a0455e89970fcff85c07547..` -> `909090909090909090909090..` | `+0x431c0` | Telekinesis (+0x431c0, 102fb350) no longer picks up arrows and bolts (type 56 removed) | ported | `plugin/core-rules/item/patches.cpp` ([#1833](https://github.com/synpoox/pd2-resurrected/issues/1833)) | D2R's Telekinesis item check |
 
 ### Skill start rules
 
@@ -347,7 +352,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 3: D2Game `+0x4d879`: `14` -> `08`<br>D2Game `+0x50ad1`: `0f` -> `08`<br>D2Game call `+0x51529` (to `0xa5da` D2Common#10704) -> PD2 `0x102fb2c0` | `+0x4d710`, `+0x509e0`, `+0x51340` | Valkyrie first think 20 to 8 frames (+0x4d879), Revive pet 15 to 8 (+0x50ad1), revive state 96 and path +0x44 capped at 2 (102fb2c0) | missing | [#1835](https://github.com/synpoox/pd2-resurrected/issues/1835); no port found | D2R's srvdo 16 and 58 |
+| 3: D2Game `+0x4d879`: `14` -> `08`<br>D2Game `+0x50ad1`: `0f` -> `08`<br>D2Game call `+0x51529` (to `0xa5da` D2Common#10704) -> PD2 `0x102fb2c0` | `+0x4d710`, `+0x509e0`, `+0x51340` | Valkyrie first think 20 to 8 frames (+0x4d879), Revive pet 15 to 8 (+0x50ad1), revive state 96 and path +0x44 capped at 2 (102fb2c0) | ported | `plugin/core-rules/skill/summon_think.cpp` ([#1835](https://github.com/synpoox/pd2-resurrected/issues/1835)) | D2R's srvdo 16 and 58 |
 
 ### Fend, Zeal and Fury splash radius
 
@@ -365,7 +370,7 @@ Each row lists its record count, then each site. A D2Game call site is the `e8` 
 
 | Records | 1.13c function | Change | Status | Ours / evidence | D2R |
 |---|---|---|---|---|---|
-| 3: D2Game call `+0x502bf`, `+0x503a0`, `+0x9a2a0` (to `0x4e230`) -> PD2 `0x1036df80` | `+0x50250`, `+0x9a1a0` | PD2's resist reduction | ported | plugin/core-rules/skill_functions.cpp (resist reduction) | - |
+| 3: D2Game call `+0x502bf`, `+0x503a0`, `+0x9a2a0` (to `0x4e230`) -> PD2 `0x1036df80` | `+0x50250`, `+0x9a1a0` | PD2's resist reduction | ported | `plugin/core-rules/skill/immune_resist_cut.cpp` ([#3919](https://github.com/Project-Resurrected/pd2-resurrected/issues/3919)): curses and auras. The cuts of Static Field, Enchant's and Frozen Armor's allies and missile debuffs go through `ImmuneHalved` in `skill/common.h` | `0x55bfb0`, called at `0x55a86b`, `0x55aae5`, `0x561b5b` |
 
 ### Curse effectiveness
 

@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#1970: a faster cast rate total of -55 or lower no longer stops the game.
+# PD2R's `next` has the same values and no rule (read, not run). Drop this file once PD2R carries the fix.
+
+[[change]]
+id = "cast-rate-floor-rule"
+kind = "file"
+file = "plugin/core-rules/skill/cast_rate_floor.cpp"
+contains = ["event->value = pd2r::cast_rate::Floor(event->value);", "PD2R_RULE(InstallCastRateFloor, 10181)"]
+why = "D2R's cast speed goes below zero from a total of -55 down and divides by zero at -120, which stops the game. Decrepify takes up to 60 and a map up to 35. An SDK stat rule bounds the total for players and monsters."
+verify = "Core-rules logs 'cast-rate: slowest total -35 on' at load. With item_fastercastrate at -65, a cast does not stop the game at Units.cpp:3819."
+
+[[change]]
+id = "cast-rate-floor-limit"
+kind = "file"
+file = "plugin/core-rules/skill/cast_rate_floor.h"
+contains = ["constexpr int32_t SlowestTotal = -35;"]
+why = "The one limit: any lower total counts as -35 (Vincent, 2026-12-29, BRODIABLO/Diablo#1970). -54 is the lowest total D2R survives, but one Fire Bolt then takes 28.6 s. So totals from -36 to -54 cast faster than in PD2R."
+verify = "plugin/build.ps1 -Tests runs cast_rate_floor_check."
+
+[[change]]
+id = "cast-rate-floor-check"
+kind = "file"
+file = "plugin/tests/cast_rate_floor_check.cpp"
+contains = ["a total below -35 counts as -35", "chill, then a curse", "a lower total is never faster"]
+why = "Host check of the limit for players and monsters, with chill before and after a curse (BRODIABLO/Diablo#1970)."
+verify = "plugin/build.ps1 -Tests runs cast_rate_floor_check."

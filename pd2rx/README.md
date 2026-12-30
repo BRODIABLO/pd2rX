@@ -14,6 +14,10 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any 
   Reconcile `release.toml` conflicts manually to preserve the Cathedral pack groups.
   A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
+- **Loot filter:** once pd2rX ships its own loot filter, the sync keeps PD2R's `plugin/loot-filter/loot-filter.dll` deleted,
+  hashes included, and still brings PD2R's profiles and settings page. Each PD2R commit that changes the DLL gets a
+  `loot-filter-update` ticket here: compare the old and new DLL with REA, port what does not conflict with ours, and list
+  what was skipped and why. The ticket never holds up a sync.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place. A new row in a
   numbered table or a new string id is pinned in `identities.toml` (Identities).
   To restyle a vanilla strings file PD2R does not ship (`item-gems.json`), ship the vanilla file with a pristine copy
@@ -134,6 +138,34 @@ python pd2rx/tools/fold_changelog.py --dry-run             # print the folded ch
 python -m unittest discover -s pd2rx/tests
 ```
 
+## CI time limit
+
+The `ci` job of `pd2rx-ci.yml` stops after 90 minutes (BRODIABLO/Diablo#1964). The limit is there for a hung step, not
+to bound a normal run: the four `pd2rx` runners share one PC with the lanes' builds and games. Runs of 2026-12-28:
+
+| `ci` job | Quiet PC | Busy PC |
+|---|---|---|
+| Whole job | 16 to 23 min | 30 to 45 min, and runs cancelled at the old 45-minute limit |
+| Customization register | 3.5 to 6 min | up to 19 min |
+| Plugin build and tests | 7 to 11 min | up to 25 min, cancelled unfinished |
+
+In a quiet run the register tests take 3 to 6 minutes and the register check about 20 s. In the plugin step the compile
+takes 7 to 10 minutes and ctest under 1.5 minutes.
+
+**No step is skipped because the pre-push gate ran.** The gate runs the same commands, but nothing shows CI that it ran on
+the same commit: on a pull request CI checks out the merge of the head into `main`, not the pushed commit; the gate's
+record of passed trees stays in the pushing clone; a `--no-verify` push or a commit made on GitHub never meets the gate;
+and the gate itself skips the plugin step when the push changes neither `plugin/` nor `toolkit.version`.
+
+**Nothing runs side by side inside the job.** Running the register check beside the register tests would save about 20 s
+on a quiet PC. The compile and ctest run one project and one test at a time (`hosted.yml` sets
+`CMAKE_BUILD_PARALLEL_LEVEL` and `PD2R_MSVC_MP`; `pd2rx-ci` does not). A parallel compile needs more memory on a PC that
+is short of it when CI is slow, and it was not measured, so it is left as it is.
+
+**A timeout reports `cancelled`, and no workflow reports that:** `merge-on-green.yml` acts only on a successful run. For a
+marked PR the orchestrator's merge wait covers it: the wait ends by itself after about 113 minutes, longer than one job,
+prints the PR's state (`final: OPEN ...`), and the orchestrator then reads the CI run.
+
 ## Local pre-push gate
 
 `pd2rx-ci` fails most often on things a local run catches: PD2R's layout ratchet (`tools/tests/test_layout.py`) and the
@@ -170,19 +202,44 @@ So push from a clean checkout and leave it alone while the gate runs. The gate's
 always runs from your checkout, and edits to ignored files are not detected. A manual `ci_local.py` run without
 `--head` tests the working tree, uncommitted edits included.
 
-**One gate at a time** (BRODIABLO/Diablo#965). `ci_local.py` holds an OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock`
-(`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the whole run, whichever worktree or shell it
-starts from. A second run finds it held, prints `FAIL Gate busy` with the holder's pid, worktree and start time, and
-exits 75; the hook then refuses that push with "another pd2rx gate run is in progress". Wait for the first run to end
-and push again. The OS frees the lock when its holder exits, so a crashed run leaves nothing to clean. Two gates at once
-stalled for over 30 minutes in lane #856.
+**Quick checks first** (BRODIABLO/Diablo#1569). Before anything slow, a run checks the layout ratchet, the
+rule registry, the player changelog and the machine's needs below, on the pushed commit, so a failure that takes seconds
+is not found after the wait and the build. The full steps then run them again: they are still `pd2rx-ci`'s job. A dirty
+checkout pays one more temporary checkout for this.
+
+**One plugin build at a time** (BRODIABLO/Diablo#965, #1862). The compiler is the heavy resource the runs share, so only
+the "Plugin build and tests" step takes the machine's lock. The other steps read their own checkout (temporary checkouts
+and Python's temporary files have unique names, the venv and the toolkit are only read) and run at once with any other
+run: a range that changes neither `plugin/` nor `toolkit.version` never waits. `ci_local.py` holds an OS lock on
+`%SystemRoot%\Temp\pd2rx-ci-local.lock` (`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the
+build step, whichever worktree or shell it starts from. A second build waits its turn, first come first served: its
+ticket is a numbered file in `pd2rx-ci-local.lock.queue` beside the lock. It prints `wait Gate busy` with the holder's
+pid, worktree and start time and how many runs are queued ahead. After one hour (`PD2RX_CI_WAIT`, in seconds) it prints
+`FAIL Gate busy` and exits 75, and the hook refuses the push. Write no retry loop: push once. The OS frees the lock and
+the tickets when their process exits, so a dead holder or waiter blocks nobody. The files stay on disk, so their
+presence says nothing. A checkout with an older gate takes the same lock for its whole run, so a plugin build waits for
+it; with no ticket, it can also get in ahead of the queue. An edit to the checkout while a run waits voids it like any
+other, and the rerun queues again.
+
+**Push without waiting** (BRODIABLO/Diablo#1862). A push takes minutes, longer under load. To push from a session that
+may end first, run this from the worktree, with the environment a normal push needs (`D2R_TOOLKIT`, CMake on `PATH`):
+
+```
+python pd2rx/tools/push_detached.py                  # git push -u origin <current branch>
+python pd2rx/tools/push_detached.py --status         # this branch's newest one: running, pushed or FAILED
+```
+
+It returns at once. The push runs the same hook in its own process (`--no-verify` is refused), waits up to four hours
+for a build turn unless `PD2RX_CI_WAIT` says otherwise, and writes `<record>.log` and `<record>.exit` (the exit code of
+`git push`) in `pd2rx-push/` in the git common dir, where any later session can read them. A record with no exit file
+whose process is gone is a failed push. Leave the worktree as it is until the push ends.
 
 **What the machine needs** (the gate says so and fails when one is missing):
 
-- A Python with `numpy==2.5.4`, `Pillow==13.0.0`, `PyYAML==6.0.3` and the `ruff` version `pd2rx-ci.yml` pins, on a path
+- A Python with `numpy==2.5.4`, `Pillow==13.0.0`, `PyYAML==6.0.3`, `scipy==1.18.1` and the `ruff` version `pd2rx-ci.yml` pins, on a path
   without accents: the install tool tests build a `.cmd` file from `sys.executable` and fail on an accented profile path.
   Make one outside the profile, for example `py -3 -m venv C:\pd2rx-venv`, then
-  `C:\pd2rx-venv\Scripts\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5`, and either set
+  `C:\pd2rx-venv\Scripts\python.exe -m pip install numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 scipy==1.18.1 ruff==0.17.5`, and either set
   `PYTHON=C:\pd2rx-venv\Scripts\python.exe` or leave it unset: the hook uses `$PYTHON`, else `C:\pd2rx-venv\Scripts\python.exe`
   when that file exists, else `py -3`. ruff is never skipped: when it is
   missing or off the pin, the gate fails and names the install command.

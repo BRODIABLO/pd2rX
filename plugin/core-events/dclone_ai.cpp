@@ -76,16 +76,16 @@ std::atomic<uint32_t> g_novas {0};
 std::atomic<uint32_t> g_waves {0};
 std::atomic<uint32_t> g_heals {0};
 auto Stat(Unit* unit, int32_t stat) noexcept -> int32_t {
-	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(unit, stat, 0);
+	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, stat, 0);
 }
 
 auto SetStat(Unit* unit, int32_t stat, int32_t value) noexcept -> void {
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::rva::SetUnitStat)(unit, stat, value, 0);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(unit, stat, value, 0);
 }
 
 auto Rand100(Unit* unit) noexcept -> int32_t {
 	return static_cast<int32_t>(
-		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::rva::UnitSeed)(unit), 100));
+		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit), 100));
 }
 
 // PD2 0x10380770: on sets the six resists to 200 and state 8; off puts back what they were (PD2 reads monstats)
@@ -96,7 +96,7 @@ auto SetImmune(Game* game, Unit* unit, bool on) noexcept -> void {
 	}
 	if (on) {
 		for (size_t i = 0; i < std::size(ImmuneStats); ++i) {
-			Counter(game, ResistKeys[i]) = Stat(unit, ImmuneStats[i]);
+			Counter(game, ResistKeys[i]) = BaseStat(unit, ImmuneStats[i]);
 			SetStat(unit, ImmuneStats[i], 200);
 		}
 	} else {
@@ -105,9 +105,9 @@ auto SetImmune(Game* game, Unit* unit, bool on) noexcept -> void {
 		}
 	}
 	// A bare state, set as D2R's 0x56bfe0: SetStateBit is the bit UnitHasState reads (#623)
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::SetStateBit)(unit, StateResistAll, on ? 1 : 0);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateBit)(unit, StateResistAll, on ? 1 : 0);
 	if (on) {
-		d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::SetStateGfxFlag)(unit, StateResistAll, 1);
+		d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateGfxFlag)(unit, StateResistAll, 1);
 	}
 	immune = on ? 1 : 0;
 }
@@ -132,9 +132,17 @@ auto ScanMonsters(Game* game, Unit* self, int32_t level, Unit** onSpot, int max,
 }
 
 auto LifePercent(Unit* unit) noexcept -> int32_t {
-	const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitMaxLife)(unit);
+	const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitMaxLife)(unit);
 	return max > 0 ? static_cast<int32_t>(static_cast<int64_t>(Stat(unit, d2r::rva::StatLife)) * 100 / max) : 100;
 }
+
+// The heal when a player leaves or dies: 20% of max life, capped at max. Summed in 64 bits (#3958): on tiers 1 and 2 with
+// two players his max is int32's own (0x7fffffff), and from 80% life on the sum went below zero.
+constexpr auto HealedLife(int32_t life, int32_t max) noexcept -> int32_t {
+	return static_cast<int32_t>(std::min<int64_t>(static_cast<int64_t>(life) + max / 100 * 20, max));
+}
+static_assert(HealedLife(500 << 8, 1000 << 8) == 700 << 8 && HealedLife(900 << 8, 1000 << 8) == 1000 << 8);
+static_assert(HealedLife(0x7fffffff, 0x7fffffff) == 0x7fffffff);
 
 // The nova phases start at stat 447 = 2, 4, 6 below these life percents (PD2: 100 - phase / 2 * 25)
 constexpr auto NovaPhase(int32_t phase, int32_t life) noexcept -> bool {
@@ -153,7 +161,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	Unit* nearest = nullptr;
 	for (auto* client = At<uint8_t*>(game, d2r::rva::GameClients); client != nullptr;
 	     client = At<uint8_t*>(client, d2r::rva::ClientNext)) {
-		Unit* p = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::rva::ClientUnit)(client, 0);
+		Unit* p = d2r::Engine<Unit* (*)(void*, int32_t) noexcept>(d2r::sig::ClientUnit)(client, 0);
 		if (p == nullptr || Dead(p) || LevelOf(p) != level) {
 			continue;
 		}
@@ -178,9 +186,8 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	int32_t& lastPlayers = Counter(game, PlayersKey);
 	if (players > 0) {
 		if (lastPlayers > players) {
-			const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitMaxLife)(unit);
-			const int32_t life = Stat(unit, d2r::rva::StatLife) + max / 100 * 20;
-			SetStat(unit, d2r::rva::StatLife, life < max ? life : max);
+			const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitMaxLife)(unit);
+			SetStat(unit, d2r::rva::StatLife, HealedLife(Stat(unit, d2r::rva::StatLife), max));
 			++g_heals;
 		}
 		lastPlayers = players;
@@ -201,7 +208,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	++g_thinks;
 	if (NovaPhase(phase, life)) {
 		const int32_t pct = 100 - phase / 2 * 25;
-		const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::UnitMaxLife)(unit);
+		const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitMaxLife)(unit);
 		SetStat(unit, d2r::rva::StatLife, static_cast<int32_t>(static_cast<int64_t>(max) * pct / 100));
 		SetStat(unit, StatCooldown1, m.Aip(5));
 		SetStat(unit, StatPhase, ++phase);
@@ -211,7 +218,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	const int32_t novas = Stat(unit, StatCooldown1);
 	// PD2 aims the path at the centre (0x103331e0) before the run: UberDiabRun's start (srvst 71) keeps that point
 	const auto runToCentre = [&]() {
-		d2r::Engine<void (*)(void*, int32_t, int32_t) noexcept>(d2r::rva::PathSetTargetXY)(
+		d2r::Engine<void (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::PathSetTargetXY)(
 			At<void*>(unit, d2r::rva::UnitPath), Centre(level).x, Centre(level).y);
 		Cast(game, unit, m.Skill(7), m.Mode(7), nullptr, Centre(level).x, Centre(level).y, 50);
 		SetImmune(game, unit, true);
@@ -269,7 +276,7 @@ auto ThinkDclone(Game* game, Unit* unit, uint8_t* tick, const Mon& m) noexcept -
 	}
 
 	// The skeleton waves at phases 1, 3 and 5, below Param4-6 of slot 6's skill
-	const auto* summon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::GetSkillRecord)(
+	const auto* summon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::GetSkillRecord)(
 		d2r::DataFlag(game), m.Skill(6));
 	if (summon != nullptr && ((phase == 1 && life < At<int32_t>(summon, d2r::rva::SkParam4)) ||
 	                          (phase == 3 && life < At<int32_t>(summon, d2r::rva::SkParam5)) ||
@@ -323,7 +330,7 @@ auto ThinkSoul(Game* game, Unit* unit, uint8_t* tick) noexcept -> void {
 	using namespace d2r::rva;
 	// #1271: the pillars are invulnerable, so any damage (sunder included) is undone on the next think
 	if (const int32_t soul = At<int32_t>(unit, UnitClassId) - FirstSoul; soul >= 0 && soul <= LastSoul - FirstSoul) {
-		const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitMaxLife)(unit);
+		const int32_t max = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitMaxLife)(unit);
 		if (const int32_t life = Stat(unit, StatLife); max > 0 && life < max) {
 			SetStat(unit, StatLife, max);
 		}
@@ -369,7 +376,7 @@ auto ThinkSoul(Game* game, Unit* unit, uint8_t* tick) noexcept -> void {
 		return;
 	}
 	SetStat(unit, StatCooldown1, burst - 1);
-	uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit);
+	uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit);
 	if (static_cast<int32_t>(d2r::RandomBelow(seed, 100)) < skip) {
 		Idle(game, unit, m.AiDel());
 		return;

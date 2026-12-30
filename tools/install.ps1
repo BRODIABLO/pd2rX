@@ -42,13 +42,22 @@ if (-not $Toolkit) {
 $Game = (Resolve-Path $Game).Path.TrimEnd('\')
 if (-not (Test-Path (Join-Path $Game "D2R.exe"))) { throw "$Game is not a D2R folder" }
 # A test slot belongs to one run: refuse before writing anything unless MODKIT_RUN holds its lock (#1241, #2523)
-$gate = @(py -3 (Join-Path $Toolkit "testing\install_target.py") --game $Game "--backup-dir=$BackupDir")
+# Its answer holds paths: without one encoding on both sides an accented folder comes back as another name (#3862)
+$consoleEncoding, $pythonEncoding = [Console]::OutputEncoding, $env:PYTHONIOENCODING
+try {
+    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+    $env:PYTHONIOENCODING = 'utf-8'
+    $gate = @(py -3 (Join-Path $Toolkit "testing\install_target.py") --game $Game "--backup-dir=$BackupDir")
+} finally {
+    [Console]::OutputEncoding = $consoleEncoding
+    $env:PYTHONIOENCODING = $pythonEncoding
+}
 if ($LASTEXITCODE -ne 0) { throw (($gate -join "`n") + "`nnothing written") }
 $slot = ($gate | Where-Object { $_ -like 'slot=*' }) -replace '^slot=', ''
 $backup = ($gate | Where-Object { $_ -like 'backup=*' }) -replace '^backup=', ''
 $config = ($gate | Where-Object { $_ -like 'config=*' }) -replace '^config=', ''
 Write-Output $(if ($slot) { "test slot $slot of $config, locked by $env:MODKIT_RUN" } else { "manual development install (not a test slot)" })
-if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Game, 'OrdinalIgnoreCase') }) {
+if (Get-Process D2R, D2RLoader -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith("$Game\", 'OrdinalIgnoreCase') }) {
     throw "the game is running from ${Game}: close it first"
 }
 
@@ -63,7 +72,7 @@ $installHud = ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"
     ((Test-Path $hudMpq -PathType Leaf) -and
      (Get-FileHash -LiteralPath $hudMpq -Algorithm SHA256).Hash -eq "b2fcaebfc0840e421bc9901d10442ed2eea2e1ca817eae912b7707a0f9037950")
 if (-not $installHud) { Write-Warning "Buff HUD skipped. Use -Data . to install the pinned companion MPQ." }
-$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night")) {
+$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night", "d2rl-ruffneckk-merc-belt")) {
     if ($name -eq "d2rl-buffhud" -and -not $installHud) { continue }
     $dll = Join-Path $PSScriptRoot "..\plugin\build\Release\$name.dll"
     if (-not (Test-Path $dll) -and -not $DryRun) { throw "$dll missing: run plugin\build.ps1 first" }
@@ -133,7 +142,7 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
 if ((Test-Path -LiteralPath $upstreamRecap) -and ($KeepExtras -or -not $installRecap)) {
     throw "Death Recap conflict: move $upstreamRecap outside the mod plugins folder or run the full -Data install without -KeepExtras. Keep death-recap.toml."
 }
-$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-progressive-affixes.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
+$isOurs = { param($n) $n -like "core-*.dll" -or $n -in @("aa-settings-host.dll", "pd2r-buffhud.dll", "pd2r-buffhud.mpq", "d2rl-buffhud.dll", "d2rl-buffhud.mpq", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-merc-belt.dll", "d2rl-ruffneckk-progressive-affixes.dll", "d2rl-ruffneckk-mapsense.dll") -or $companionDlls -contains $n -or $n -eq "cartographer.dll" -or $n -like "d2rl-charm-inv.*" }
 $moved = @(Get-ChildItem $gamePlugins -Force -ErrorAction SilentlyContinue | Where-Object {
     $harness -notcontains $_.Name -and ((& $isOurs $_.Name) -or -not $keepOthers) })
 $moved += @(Get-ChildItem $plugins -Force -ErrorAction SilentlyContinue | Where-Object {
@@ -177,6 +186,10 @@ if ($Data) {
         # Classic and LoD read excel/base/: give them our tables too (#1853)
         py -3 (Join-Path $PSScriptRoot "mirror_base_bank.py") --root $Data
         if ($LASTEXITCODE -ne 0) { throw "mirror_base_bank failed ($LASTEXITCODE)" }
+        if (Test-Path $maps25d) {
+            py -3 (Join-Path $PSScriptRoot "map_objects.py") (Join-Path $Data "out\data")
+            if ($LASTEXITCODE -ne 0) { throw "map_objects failed ($LASTEXITCODE)" }
+        }
     } finally { Pop-Location }
 }
 New-Item -ItemType Directory -Force $plugins | Out-Null
@@ -262,6 +275,9 @@ if ($Data) {
                 py -3 $maps25d --game $Game --data $Data --toolkit $Toolkit --link $modData
             }
             if ($LASTEXITCODE -ne 0) { throw "2.5D maps failed ($LASTEXITCODE)" }
+            # The Phlegethon maps' painted lava becomes D2R's moving lava (#3644); unchanged inputs only copy files
+            py -3 (Join-Path $Data "tools\native_lava_maps.py") $modData --game $Game --toolkit $Toolkit
+            if ($LASTEXITCODE -ne 0) { throw "native_lava_maps failed ($LASTEXITCODE)" }
             # Under 150 GB free, prune the 2.5D cache in the background (#3032); its failure never fails the install
             py -3 (Join-Path $Data "tools\prune_25d_cache.py") --auto --game $Game --toolkit $Toolkit
         }
@@ -301,7 +317,7 @@ if ($companionsInstalled -and -not $KeepExtras) {
     $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
         Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }
     $stray = @(Get-ChildItem $plugins -Filter *.dll -File -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll") -and $listed -notcontains $_.Name })
+        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-merc-belt.dll") -and $listed -notcontains $_.Name })
     $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
     $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
     # Never moved (-notin ignores case): core-rules' own Bind and Summon reads both old plugins' settings (pd2rX, BRODIABLO/Diablo#1455).

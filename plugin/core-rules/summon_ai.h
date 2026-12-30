@@ -6,7 +6,7 @@
 
 #include <cstddef>
 
-// Installs the leash hook, the five branch patches, the two vine patches and the Shadow Warrior init and think hooks and the
+// Installs the leash hook, the five branch patches, the two vine patches, the Shadow Warrior init hook and think, the
 // ShadowMaster init hook, and pd2rX's Shadow Master idle-reselection stub (BRODIABLO/Diablo#848); `report` gets one entry
 // each (six). Returns how many were installed.
 auto InstallSummonAi(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int;

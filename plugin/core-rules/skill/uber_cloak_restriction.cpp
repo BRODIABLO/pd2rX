@@ -92,7 +92,7 @@ auto InstallUberCloakRestriction(const D2RL::PluginContext* context, char* repor
 	    sigscan::ScanUnique(context->exeBase, Pattern, -0x20, &originalRva) == 1) {
 		const auto original = context->exeBase + originalRva;
 		g_original = reinterpret_cast<SrvDoFn>(original);
-		on = sdk_functions::Replace(d2r::sig::SrvDoTable.rva, SrvDoCloakSlot, original, reinterpret_cast<const void*>(&SrvDoCloak));
+		on = sdk_functions::Replace(d2r::sig::SrvDoTable, SrvDoCloakSlot, original, reinterpret_cast<const void*>(&SrvDoCloak));
 	}
 
 	plog::Info("uber cloak restriction: %s", on ? "on" : "FAILED");

@@ -24,8 +24,10 @@
 #include "image_gate.h"
 #include "log.h"
 #include "host_game.h"
+#include "set_home.h"
 #include "stash_affinity.h"
 #include "stash_home.h"
+#include "stash_owners.h"
 #include "sig_hook.h"
 
 #include <D2RLPlugin/lifecycle.h>
@@ -34,6 +36,7 @@
 #include <D2RLPlugin/overlay.h>
 #include <D2RLPlugin/shared_events.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 #include <D2RLPlugin/widgets.h>
 
 #include <algorithm>
@@ -223,6 +226,13 @@ static_assert([] {
 constexpr auto Homeless7 = [](uint32_t id) { return id == 7; };
 constexpr auto Homed = [](uint32_t) { return false; };
 static_assert(QuickMoveOnTab(QuickIn, sizeof QuickIn, aff::MapsPage, Homeless7));
+// #3877: the padlock and a quick-move out of the charm rows: 0x55 to a shared page, 0x54 (item +1, from grid +5 cell +9, to grid
+// +0x0d cell +0x11) to the player's own stash or Cube
+constexpr uint8_t QuickOwn[] = {0x54, 7, 0, 0, 0, 0, 0, 0, 0, 1, 0, 4, 0, 4, 0, 0, 0, 2, 0, 3, 0};
+static_assert(sizeof QuickOwn == 0x15);
+static_assert(TouchesCharmRows(QuickOwn, sizeof QuickOwn, OnlyId7Row4, AllCharms) && TouchesCharmRows(QuickIn, sizeof QuickIn, OnlyId7Row4, AllCharms));
+static_assert(!TouchesCharmRows(QuickOwn, sizeof QuickOwn, RowIs3, AllCharms) && !TouchesCharmRows(QuickOwn, sizeof QuickOwn, RowIs4, NoCharms));
+static_assert(!TouchesCharmRows(QuickOut, sizeof QuickOut, NoRow, AllCharms));  // out of the stash: not a stored inventory item
 static_assert(!QuickMoveOnTab(QuickIn, sizeof QuickIn, aff::MapsPage, Homed));  // a homed item: the watch routes it
 static_assert(!QuickMoveOnTab(QuickOut, sizeof QuickOut, aff::MapsPage, Homeless7));  // out of the page
 static_assert(!QuickMoveOnTab(QuickIn, sizeof QuickIn, 0, Homeless7) && !QuickMoveOnTab(QuickIn, 0x1c, aff::MapsPage, Homeless7));
@@ -246,6 +256,7 @@ std::string g_name;
 std::atomic<uint64_t> g_session {0};
 const D2RL::NetworkService* g_network = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
+const D2RL::UnitService* g_units = nullptr;
 net::ChannelHandle g_channel = net::InvalidChannelHandle;
 constexpr uint16_t SetGuestLock = 1, AckGuestLock = 2;
 std::atomic<uint64_t> g_acknowledged {0};
@@ -253,6 +264,11 @@ uint64_t g_update = 0;
 ULONGLONG g_retryAt = 0;
 bool g_remote = false;
 bool g_toggledBeforeName = false;
+std::atomic<bool> g_declined {false};  // the host cannot hold this guest's lock in this game: ask no more
+
+constexpr uint32_t MaxGuestLines = 8;  // for what a guest does; CheckGuest logs once per guest and never counts here
+uint32_t g_guestLines = 0;             // game thread
+bool MayLogGuest() noexcept { return g_guestLines < MaxGuestLines && ++g_guestLines; }
 
 // At most one queued update per peer. Queue tokens are values because the SDK can discard scheduled work.
 struct PendingUpdate {
@@ -328,65 +344,66 @@ static_assert([] {
 	return queue.Push(b, ok) && !queue.Pop(previous).ticket && queue.Pop(queue.ticket).client == b.client;
 }());
 
-// D2R's PlayerData starts with the character name (16 bytes).
+// D2R's PlayerData starts with the character name (UTF-8, in 0x40 bytes).
 auto NameOf(void* player) noexcept -> std::string {
 	const auto* data = player != nullptr ? d2r::At<const char*>(player, d2r::rva::UnitData) : nullptr;
 	if (data == nullptr) {
 		return {};
 	}
-	std::string name;
-	for (size_t i = 0; i < 16 && data[i] != 0; ++i) {
-		const char c = data[i];
-		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) {
-			return {};  // not a character name: keep the lock in memory only
-		}
-		name += c;
+	char name[pd2::sethome::NameBytes] {};
+	std::memcpy(name, data, sizeof(name) - 1);
+	if (pd2::sethome::NameSize(name) != 0) return name;
+	// Older padlock markers also accepted ASCII digits. Keep that exception local to the lock.
+	const std::string legacy(name);
+	if (legacy.size() >= 2 && legacy.size() <= 16 &&
+	    legacy.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == std::string::npos) {
+		return legacy;
 	}
-	return name.size() >= 2 ? name : std::string {};
+	return {};
 }
 
 // <mod>/d2rloader/config/inventory-lock<suffix>.locked, beside our d2rloader/plugins folder: suffix -<name> is a
 // character's lock, an empty one the last lock in use (what the padlock shows on entry, before the name is read)
-auto SavePath(const std::string& suffix) noexcept -> std::string {
+auto SavePath(const std::string& suffix) noexcept -> std::wstring {
 	HMODULE self = nullptr;
-	char path[MAX_PATH];
-	if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-	                        reinterpret_cast<LPCSTR>(&SavePath), &self)) {
+	wchar_t path[MAX_PATH];
+	if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+	                        reinterpret_cast<LPCWSTR>(&SavePath), &self)) {
 		return {};
 	}
-	const DWORD n = GetModuleFileNameA(self, path, MAX_PATH);
+	const DWORD n = GetModuleFileNameW(self, path, MAX_PATH);
 	if (n == 0 || n >= MAX_PATH) {
 		return {};
 	}
-	std::string file(path, n);
+	std::wstring file(path, n);
 	for (int i = 0; i < 2; ++i) {  // drop core-ui.dll, then plugins
-		const size_t slash = file.find_last_of("\\/");
-		if (slash == std::string::npos) {
+		const size_t slash = file.find_last_of(L"\\/");
+		if (slash == std::wstring::npos) {
 			return {};
 		}
 		file.resize(slash);
 	}
-	file += "\\config";
-	CreateDirectoryA(file.c_str(), nullptr);
-	return file + "\\inventory-lock" + suffix + ".locked";
+	file += L"\\config";
+	CreateDirectoryW(file.c_str(), nullptr);
+	return file + L"\\inventory-lock" + pd2::sethome::NamePath(suffix).native() + L".locked";
 }
 
-void Mark(const std::string& file, bool locked) noexcept {
+void Mark(const std::wstring& file, bool locked) noexcept {
 	if (file.empty()) {
 		return;
 	}
 	if (!locked) {
-		DeleteFileA(file.c_str());
+		DeleteFileW(file.c_str());
 		return;
 	}
-	const HANDLE h = CreateFileA(file.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
+	const HANDLE h = CreateFileW(file.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
 	if (h != INVALID_HANDLE_VALUE) {
 		CloseHandle(h);
 	}
 }
 
-auto Marked(const std::string& file) noexcept -> bool {
-	return !file.empty() && GetFileAttributesA(file.c_str()) != INVALID_FILE_ATTRIBUTES;
+auto Marked(const std::wstring& file) noexcept -> bool {
+	return !file.empty() && GetFileAttributesW(file.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 // An unreadable name keeps only the last lock.
@@ -404,7 +421,7 @@ sigscan::Entry* const Sigs[] = {&d2r::sig::FindUnit, &d2r::sig::ItemPage, &d2r::
 
 // Every opcode Refuses reads: body slots, charm rows and the stash tabs' moves
 constexpr uint8_t Opcodes[] = {0x14, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x21, 0x22, 0x45,
-                               0x46, 0x51, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x5b, 0x5c, 0x60};
+                               0x46, 0x51, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x5b, 0x5c, 0x60};
 
 // charm family (itemtypes parents are walked); a non-charm in the charm rows stays movable (#2181)
 auto IsCharm(Unit* item) noexcept -> bool {
@@ -490,18 +507,11 @@ auto SharedPageOf(void* player, uint32_t owner) noexcept -> uint32_t {
 	if (inventory == nullptr || d2r::At<uint32_t>(inventory, 0) != 0x1020304) {
 		return UINT32_MAX;
 	}
-	uint32_t page = 0, nodes = 0;
-	for (const auto* node = d2r::At<const uint8_t*>(inventory, 0x68); node != nullptr && nodes < 256;
-	     node = d2r::At<const uint8_t*>(node, 0x10), ++nodes) {
-		if (d2r::At<uint8_t>(node, 0x0a) != 0) {
-			continue;  // the advanced stash is not a normal tab
-		}
-		if (d2r::At<uint32_t>(node, 0) == owner) {
-			return page == aff::MapsPage || page == aff::BossingPage ? page : 0;
-		}
-		++page;
+	uint32_t page = 0;
+	if (pd2rx_shared::sharedPage(d2r::At<const uint8_t*>(inventory, 0x68), owner, page) == nullptr) {
+		return UINT32_MAX;
 	}
-	return UINT32_MAX;
+	return page == aff::MapsPage || page == aff::BossingPage ? page : 0;
 }
 
 // the item a refused message left pending on the client: the cursor item (+1; a 0x1f names it at +1 or +5), or 0x55's
@@ -563,12 +573,17 @@ auto OnSwapTarget(void* inventory, Unit* item, int32_t x, int32_t y, uint32_t pa
 	return found;
 }
 
+auto QuickMove(const uint8_t* message) noexcept -> bool { return message[0] == 0x54 || message[0] == 0x55; }
+
 // true: the message is dropped (the old dispatch hook returned 0 for it, as a handled message)
 auto Refuses(void* game, void* player, bool local, bool locked, const uint8_t* message, size_t size) noexcept -> bool {
 	if (locked && (ChangesEquipment(message, size) ||
 	               TouchesCharmRows(message, size, [game](uint32_t id) noexcept { return RowOf(game, id); },
 	                                [game](uint32_t id) noexcept { return IsCharm(UnitOf(game, id)); }))) {
 		++g_refused;
+		if (local && QuickMove(message)) {  // the client keeps its item pending until it is sent again (#1766)
+			stash_affinity::Resend(ReadU32(message + 1));
+		}
 		return true;
 	}
 	const uint32_t view = stash_affinity::ViewPage();
@@ -621,17 +636,17 @@ namespace {
 
 static_assert([] {
 	GuestLocks locks;
-	if (locks.Set(1, 101, 3) != 3 || locks.Set(2, 102, 2) != 2 ||
+	if (locks.Set(1, 101, 11, 3) != 3 || locks.Set(2, 102, 12, 2) != 2 ||
 		!locks.Contains(101) || locks.Contains(102) || locks.Contains(D2RL::InvalidPlayerHandle) ||
 		locks.PeerFor(101) != 1 || locks.PeerFor(102) != 2 || locks.PeerFor(D2RL::InvalidPlayerHandle) != 0) {
 		return false;
 	}
-	if (locks.Set(2, 102, 5) != 5 || locks.Set(1, 101, 4) != 4 ||
-	    locks.Set(1, 101, 3) != 4 || locks.Contains(101) || !locks.Contains(102)) {
+	if (locks.Set(2, 102, 12, 5) != 5 || locks.Set(1, 101, 11, 4) != 4 ||
+	    locks.Set(1, 101, 11, 3) != 4 || locks.Contains(101) || !locks.Contains(102)) {
 		return false;
 	}
 	locks.Remove(2);
-	return locks.Set(3, 103, 7) == 7 && locks.PeerFor(102) == 0 && !locks.Contains(102) && locks.Contains(103);
+	return locks.Set(3, 103, 13, 7) == 7 && locks.PeerFor(102) == 0 && !locks.Contains(102) && locks.Contains(103);
 }());
 
 void RefreshGuestSession() noexcept {
@@ -649,6 +664,31 @@ void HostMessage(uint64_t peer, uint16_t message, const void* data, uint32_t siz
 void ClientMessage(const void* data, uint32_t size) noexcept;
 void Reset(uint64_t peer) noexcept;
 bool Departed(D2RL::PlayerHandle player) noexcept;
+}
+
+// The native unit ID behind a handle of ours.
+auto UnitIdOf(const D2RL::PluginContext* context, D2RL::PlayerHandle player, uint32_t& id) noexcept -> bool {
+	D2RL::UnitHandle unit {};
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	if (g_units->handleFromPlayer(context, player, &unit) != D2RL::Units::Result::Success ||
+	    g_units->getUnitInfo(context, unit, &info) != D2RL::Units::Result::Success) return false;
+	id = info.identity.id;
+	return true;
+}
+
+// In a guest's command, before anything trusts request.player: the sender's unit must be the unit of the connection that has
+// that handle. If not, this guest gets no lock and no consolidation, and its padlock shows unlocked.
+void CheckGuest(uint32_t unit, D2RL::PlayerHandle player) noexcept {
+	const auto result = g_guests.Check(unit, player, [](uint64_t peer) noexcept {
+		constexpr uint64_t Off = 0;
+		g_takes.Forget(peer);
+		g_network->sendToClient(g_context, g_channel, peer, AckGuestLock, &Off, sizeof(Off));
+	});
+	if (result == HandleCheck::Matched) {
+		plog::Info("inventory lock: guest unit %u: its commands match its connection, sync on", unit);
+	} else if (result == HandleCheck::Differs) {
+		plog::Warn("inventory lock: guest unit %u: its commands carry another player handle than its connection, sync off for it", unit);
+	}
 }
 
 void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
@@ -672,6 +712,8 @@ void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
 	    player == D2RL::InvalidPlayerHandle) {
 		return;
 	}
+	uint32_t unit = 0;
+	if (!UnitIdOf(context, player, unit)) return;  // the guest asks again
 	RefreshGuestSession();
 	g_guests.Prune([context, peer, player](net::PeerHandle candidate, D2RL::PlayerHandle saved) noexcept {
 		if (candidate == peer) return saved == player; // already resolved above, including handle reuse
@@ -685,7 +727,7 @@ void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
 		return !stock_impl::Departed(saved);
 	});
 	const bool fresh = !g_guests.Version(peer);
-	const uint64_t applied = g_guests.Set(peer, player, update);
+	const uint64_t applied = g_guests.Set(peer, player, unit, update);
 	if (applied != 0) {
 		stock_impl::BindPeer(peer, fresh);
 		g_network->sendToClient(context, g_channel, peer, AckGuestLock, &applied, sizeof(applied));
@@ -741,6 +783,13 @@ void OnClientMessage(const D2RL::PluginContext*, net::ChannelHandle, uint16_t me
 		return;
 	}
 	const uint64_t update = LockUpdate(data, size);
+	if (update == 0) {  // the host cannot tell this guest's commands apart
+		if (size == sizeof(update)) {
+			g_declined.store(true);
+			g_acknowledged.store(0);
+		}
+		return;
+	}
 	uint64_t previous = g_acknowledged.load();
 	while (update > previous && !g_acknowledged.compare_exchange_weak(previous, update)) {
 	}
@@ -762,7 +811,7 @@ void PublishPreference() noexcept {
 }
 
 void SyncLock() noexcept {
-	if (!g_remote || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
+	if (!g_remote || g_declined.load() || g_localId.load() == D2RL::Lifecycle::InvalidUnitId) {
 		return;
 	}
 	const auto now = GetTickCount64();
@@ -882,6 +931,15 @@ auto RefuseDeposit(void* sender, const net::ClientCommandRequest& request) noexc
 	});
 }
 
+// The item of a guest's quick-move the lock refused, sent again: 0x54's source grid and cell are +5 and +9, 0x55's +9 and +0x0d
+void ResendGuestMove(const net::ClientCommandRequest& request) noexcept {
+	const auto* bytes = request.bytes;
+	const size_t grid = bytes[0] == 0x54 ? 5 : 9;
+	if (request.size >= grid + 8) {
+		stash_affinity::RefuseGuestDeposit(request.player, ReadU32(bytes + 1), ReadU32(bytes + grid + 4), ReadU32(bytes + grid));
+	}
+}
+
 auto OnCommand(const D2RL::PluginContext*, const net::ClientCommandRequest* request, void*) noexcept
 	-> net::ClientCommandOutcome {
 	void* game = HostGame();
@@ -889,10 +947,18 @@ auto OnCommand(const D2RL::PluginContext*, const net::ClientCommandRequest* requ
 	if (player != nullptr) {
 		const bool local = d2r::At<uint32_t>(player, d2r::rva::UnitIdField) == g_localId.load();
 		RefreshGuestSession();
+		if (!local) CheckGuest(d2r::At<uint32_t>(player, d2r::rva::UnitIdField), request->player);
 		const bool locked = local ? g_locked.load(std::memory_order_relaxed)
 		                          : request->clientId != net::InvalidClientCommandClientId && g_guests.Contains(request->player);
-		if (Refuses(game, player, local, locked, request->bytes, request->size) ||
-		    (!local && (RefuseDeposit(player, *request) || QueueTake(game, player, *request) || GuestDrop(player, *request)))) {
+		const bool refused = Refuses(game, player, local, locked, request->bytes, request->size);
+		if (refused && !local && MayLogGuest()) {
+			plog::Info("inventory lock: guest unit %u: message 0x%02x refused, its inventory is locked",
+			           d2r::At<uint32_t>(player, d2r::rva::UnitIdField), request->bytes[0]);
+		}
+		if (refused && !local && QuickMove(request->bytes)) {
+			ResendGuestMove(*request);
+		}
+		if (refused || (!local && (RefuseDeposit(player, *request) || QueueTake(game, player, *request) || GuestDrop(player, *request)))) {
 			return net::ClientCommandOutcome::Done;
 		}
 	}
@@ -949,6 +1015,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 void OnPlayerReady(const D2RL::PluginContext* context, const D2RL::Lifecycle::GameplayEvent* event, void*) noexcept {
 	g_session.store(event->sessionGeneration);
 	g_acknowledged.store(0);
+	g_declined.store(false);
 	g_name.clear();
 	g_toggledBeforeName = false;
 	g_remote = g_channel != net::InvalidChannelHandle &&
@@ -1047,16 +1114,15 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		std::snprintf(report, size, "FAILED (a listener was refused; the hook passes everything while unlocked)");
 		return;
 	}
-	// In the verified 1.4.0 core, the wrapper and getPeerPlayer intern handles by plugin,
-	// game generation and native unit ID. The public SDK does not promise cross-API equality.
-	// Keep guest sync off on unverified D2RCore builds.
+	// The wrapper and getPeerPlayer gave equal handles on Loader 1.4.0 and 1.4.2. The SDK does not promise it, so
+	// CheckGuest compares both with the sender's unit for each guest instead of trusting one D2RCore build.
 	const net::ChannelRegistration channel {.structSize = net::ChannelRegistrationSize,
 	                                        .localChannelId = 2,
 	                                        .compatibilityToken = 0x504432524c4f4301ULL,
 	                                        .hostMessage = OnHostMessage,
 	                                        .clientMessage = OnClientMessage,
 	                                        .connectionState = OnConnection};
-	const bool guests = d2r::BoundCoreStamp() == image_gate::CacheCoreStamp &&
+	const bool guests = Query(g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
 	                    Query(g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &&
 	                    g_network->registerChannel(context, &channel, &g_channel) == net::Result::Success;
 	Query(stock_impl::inventoryService, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize);
@@ -1085,10 +1151,31 @@ auto IsLocked() noexcept -> bool {
 	return g_locked.load();
 }
 
-// Game thread, same lower-row guard as the #2115 hotkey. Fail closed there until lock sync.
-auto GuestRowAllowed(D2RL::PlayerHandle player, int32_t row) noexcept -> bool {
+namespace {
+
+// Readable and no charm. An item that cannot be read may be one.
+auto KnownOther(Unit* item) noexcept -> bool {
+	return item != nullptr && d2r::sig::ItemIsType.state == sigscan::State::Ok && !IsCharm(item);
+}
+
+auto HostItem(uint32_t id) noexcept -> Unit* {
+	void* game = d2r::sig::FindUnit.state == sigscan::State::Ok ? HostGame() : nullptr;
+	return game != nullptr ? UnitOf(game, id) : nullptr;
+}
+
+}  // namespace
+
+auto Holds(void* unit, int32_t row) noexcept -> bool {
+	return row >= d2r::CharmFirstRow && IsLocked() && !KnownOther(static_cast<Unit*>(unit));
+}
+
+auto HoldsHostItem(uint32_t id, int32_t row) noexcept -> bool {
+	return row >= d2r::CharmFirstRow && IsLocked() && !KnownOther(HostItem(id));
+}
+
+auto GuestMoveAllowed(D2RL::PlayerHandle player, uint32_t id, int32_t row) noexcept -> bool {
 	RefreshGuestSession();
-	return row < d2r::CharmFirstRow || (g_guests.PeerFor(player) && !g_guests.Contains(player));
+	return row < d2r::CharmFirstRow || (g_guests.PeerFor(player) && !g_guests.Contains(player)) || KnownOther(HostItem(id));
 }
 
 void Counters(char* out, size_t size) noexcept {

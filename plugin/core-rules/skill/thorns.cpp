@@ -1,20 +1,17 @@
 // PD2 event 6, ProjectDiablo.dll 0x10346140 (#2226), replacing D2R 93847's physical-only 0x582b20.
-// Item nodes run through D2RCore's private event table, reached from D2R's unit-stat event function 0x44d570.
-// No SDK service exposes these nodes: hook 0x44d570's entry (signature) and leave D2RCore's dispatch slot
-// (thunk 0x5881e0) alone, as Cast Triggers requires it (#385). The aura slot write uses MutationService.
-// Event 0 (hitbymissile) skips 0x44d570: the missile hit 0x4639a0 calls the thunk directly with no damage block,
-// so its two calls are redirected to the same wrapper.
+// pd2rX: runs on the SDK's item effect listener for event function 6, for melee (event 3) and missile hits (event 0, no
+// damage block) alike (BRODIABLO/Diablo#1591).
 #include "../item_rules.h"
+#include "../sdk_functions/item_effects.h"
 #include "pd2_engine.h"
 #include "log.h"
 #include "registry.h"
-#include "sig_hook.h"
+#include "sig.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <iterator>
-#include <string>
-#include <vector>
 
 namespace itemrules {
 auto OpenWounds(d2r::Game*, d2r::Unit*, d2r::Unit*, uint32_t) noexcept -> void;
@@ -35,22 +32,8 @@ constexpr auto Reflected(int32_t damage, int32_t rate) noexcept -> int32_t {
 static_assert(Reflected(100, 1024) == 100 && Reflected(100, 256) == 25);
 static_assert(Reflected(1, 1) == 1 && Reflected(100, 0) == 100 && Reflected(0, 256) == 0);
 
-// D2R's unit-stat event function (game, event, unit, target, damage); its entry is seven whole instructions.
-constexpr const char* EventPattern =
-	"40 53 55 56 57 41 56 48 83 ec 60 48 8b 05 ?? ?? ?? ?? 48 33 c4 48 89 44 24 58 48 8b 9c 24 b0 00 00 00";
-constexpr uint8_t EventEntry[] = {0x40, 0x53, 0x55, 0x56, 0x57, 0x41, 0x56, 0x48, 0x83, 0xec, 0x60};
 sigscan::Entry PetOwner {"ThornsPetOwner", "thorns", sigscan::Kind::Code, 0, 0,
 	"40 53 48 83 ec 20 48 8b d9 e8 ?? ?? ?? ?? 83 f8 01 0f 85 ?? ?? ?? ?? 48 85 db"};
-using DispatchFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*) noexcept;
-// D2RCore's thunk 0x5881e0 takes a sixth argument, the caller's handler list (the missile hit passes &1, "none");
-// D2RCore's dispatcher reads it as a tagged pointer, so dropping it called stale stack memory (#2965)
-using ThunkFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*, void*) noexcept;
-DispatchFn g_dispatch = nullptr;
-ThunkFn g_missileDispatch = nullptr;  // D2RCore's thunk, called by the missile hit for event 0
-// The missile hit's two event-0 calls (93847: 0x463ca0, 0x463dc3), each unique in the image
-constexpr const char* MissileHitTail = "48 8d 44 24 68 48 c7 44 24 68 01 00 00 00 0f 57 c0 48 89 44 24 28 0f 57 c9 "
-	"48 89 7c 24 20 4d 8b ce 4d 8b c7 33 d2 49 8b cc f3 0f 7f 44 24 70 f3 0f 7f 4d 80 e8";
-
 auto Stat(Unit* unit, int32_t stat, int32_t layer = 0) noexcept -> int32_t {
 	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, stat, layer);
 }
@@ -63,7 +46,7 @@ auto PlayerOwned(Unit* target) noexcept -> bool {
 	return target != nullptr && At<int32_t>(target, UnitType) == 0;
 }
 
-auto Thorns(Game* game, int32_t, Unit* unit, Unit* attacker, void*, int32_t packed, int32_t) noexcept -> int32_t {
+auto Thorns(Game* game, Unit* unit, Unit* attacker, int32_t stat) noexcept -> int32_t {
 	if (game == nullptr || unit == nullptr || attacker == nullptr) {
 		return 0;
 	}
@@ -82,9 +65,7 @@ auto Thorns(Game* game, int32_t, Unit* unit, Unit* attacker, void*, int32_t pack
 		((flags & 0x80000000u) != 0 && PlayerOwned(attacker))) {
 		return 0;
 	}
-	const uint32_t key = static_cast<uint32_t>(packed);
-	const int32_t stat = key >> 16;
-	const int32_t amount = Reflected(Stat(unit, stat, key & 0xffff), rate);
+	const int32_t amount = Reflected(Stat(unit, stat), rate);
 	if (amount <= 0 || (stat != Physical && stat != Lightning)) {
 		return 0;
 	}
@@ -112,71 +93,31 @@ auto Thorns(Game* game, int32_t, Unit* unit, Unit* attacker, void*, int32_t pack
 	return 1;
 }
 
-template <typename Original>
-auto Wrap(Original original, Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
-	if (game == nullptr || unit == nullptr || target == nullptr || (event != 0 && event != 3)) {
-		return original();
-	}
-	struct Node { uint8_t* address; int32_t stat; d2r::EventNodeRef ref; };
-	std::vector<Node> nodes;
-	for (auto* node = At<uint8_t*>(unit, UnitEventNodes); node != nullptr; node = At<uint8_t*>(node, EventNodeNext)) {
-		const int32_t stat = At<int32_t>(node, EventNodeStat);
-		if (At<uint16_t>(node, EventNodeEvent) == event && (stat == Physical || stat == Lightning)) {
-			nodes.push_back({node, stat, d2r::RefEventNode(node)});
+// Event function 6: PD2's reflect in place of D2R's, for items and skills alike
+auto OnThorns(const item_effects::Call& call) noexcept -> bool {
+	const int32_t stat = call.Stat();
+	if (stat == Physical || stat == Lightning) {
+		if ((call.event != 0 && call.event != 3) || call.unit == nullptr) {
+			return false;
+		}
+		// Thorns reads the unit's total stat: one call per stat, however many items add a node for it
+		if (item_effects::FirstLayer(call.unit, call.event, stat) == call.Layer()) {
+			Thorns(call.game, call.unit, call.target, stat);
 		}
 	}
-	for (const auto& node : nodes) {
-		*reinterpret_cast<uint16_t*>(node.address + EventNodeEvent) = 0xffff;
-	}
-	const int32_t result = original();
-	for (const auto& node : nodes) {
-		d2r::RestoreEventNode(unit, node.ref, 0xffff, static_cast<uint16_t>(event));
-	}
-	// Thorns reads the unit's total stat: one call per stat, however many items add a node for it
-	const bool phys = std::any_of(nodes.begin(), nodes.end(), [](const Node& n) { return n.stat == Physical; });
-	const bool light = std::any_of(nodes.begin(), nodes.end(), [](const Node& n) { return n.stat == Lightning; });
-	if (phys) {
-		Thorns(game, event, unit, target, damage, Physical << 16, 0);
-	}
-	if (light) {
-		Thorns(game, event, unit, target, damage, Lightning << 16, 0);
-	}
-	return result;
-}
-
-auto Dispatch(Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
-	return Wrap([&]() noexcept { return g_dispatch(game, event, unit, target, damage); }, game, event, unit, target, damage);
-}
-
-auto MissileDispatch(Game* game, int32_t event, Unit* unit, Unit* target, void* damage, void* list) noexcept -> int32_t {
-	return Wrap([&]() noexcept { return g_missileDispatch(game, event, unit, target, damage, list); }, game, event, unit,
-	            target, damage);
+	return true;
 }
 }  // namespace
 
 auto InstallThorns(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
 	sigscan::Entry* local[] = {&PetOwner};
 	sigscan::Resolve(local, std::size(local), context->exeBase, nullptr, 0);
-	const sigscan::Entry* uses[] = {&PetOwner, &d2r::sig::AuraEventTable, &d2r::sig::UnitStat,
+	const sigscan::Entry* uses[] = {&PetOwner, &d2r::sig::UnitStat,
 		&d2r::sig::MissileRecord, &d2r::sig::MissileOwner, &d2r::sig::UnitStateKey, &d2r::sig::SetUnitStateKey,
 		&d2r::sig::HitEvents, &d2r::sig::DealDamage, &d2r::sig::UnitStateList, &d2r::sig::ListStatValue,
 		&d2r::sig::UnitSeed, &d2r::sig::EngineAllocator};
-	bool on = d2r::imageBase == context->exeBase && std::all_of(std::begin(uses), std::end(uses),
-		[](const auto* e) { return e->state == sigscan::State::Ok; });
-	if (on) {
-		// Aura slot first: a refused write leaves nothing to undo (a failed hook leaves items on D2RCore's thorns)
-		const uint64_t slot = d2r::sig::AuraEventTable.rva + 6 * sizeof(uint64_t);
-		const uint64_t old = At<uint64_t>(reinterpret_cast<const void*>(context->exeBase + slot), 0);
-		on = old != 0 && context->PatchWriteU64(slot, &old, sizeof(old), reinterpret_cast<uint64_t>(&Thorns)) &&
-			 sigscan::HookBySignature(context, "ThornsUnitEvent", EventPattern, 0, EventEntry, sizeof(EventEntry),
-									  &Dispatch, &g_dispatch);
-		// Both call sites share one original (the thunk); a later failure leaves the first redirected, which is safe
-		auto* missileOriginal = reinterpret_cast<uint64_t*>(&g_missileDispatch);
-		const std::string first = std::string("85 c0 0f 85 ?? ?? ?? ?? ") + MissileHitTail;
-		const std::string second = std::string("33 ff ") + MissileHitTail;
-		on = on && RedirectCall(context, first.c_str(), 60, reinterpret_cast<uint64_t>(&MissileDispatch), missileOriginal) &&
-			 RedirectCall(context, second.c_str(), 54, reinterpret_cast<uint64_t>(&MissileDispatch), missileOriginal);
-	}
+	const bool on = d2r::imageBase == context->exeBase && std::all_of(std::begin(uses), std::end(uses),
+		[](const auto* e) { return e->state == sigscan::State::Ok; }) && item_effects::Add(context, 6, OnThorns);
 	plog::Info("thorns: PD2 event 6 %s", on ? "on" : "FAILED");
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {

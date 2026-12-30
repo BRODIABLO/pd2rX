@@ -90,7 +90,7 @@ jobs:
       - *toolkit-checkout
       - *python-setup
       - name: Python packages
-        run: python -m pip install --quiet --disable-pip-version-check numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 ruff==0.17.5
+        run: python -m pip install --quiet --disable-pip-version-check numpy==2.5.4 Pillow==13.0.0 PyYAML==6.0.3 scipy==1.18.1 ruff==0.17.5
       - name: Tool tests
         run: python tools/hosted_unit.py
       - name: Ruff
@@ -115,6 +115,7 @@ jobs:
             /files/data/global/excel/itemstatcost.txt
             /toolkit.version
             /tools/check_plugin_repro.py
+            /tools/entry_uses.py
             /tools/guest_item_grid.py
             /files/data/global/excel/armor.txt
             /files/data/global/excel/weapons.txt

@@ -24,6 +24,7 @@
 
 #include "event_portals.h"
 #include "level_fx.h"
+#include "host_game.h"
 #include "log.h"
 #include "log_once.h"
 #include "placements.h"
@@ -40,12 +41,16 @@
 #include "maps/native_map.h"
 #include "maps/native_unique.h"
 #include "maps/native_dungeon.h"
+#include "maps/used_map.h"
 
+#include <D2RLPlugin/client_commands.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
 #include "maps/event_players.h"
 #include <D2RLPlugin/localization.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 
 #include <intrin.h>
 
@@ -155,7 +160,7 @@ auto NotifyKeyText(Game* game, int32_t event, const char* key) noexcept -> void 
 	using namespace d2r::rva;
 	for (auto* client = At<uint8_t*>(game, GameClients); client != nullptr; client = At<uint8_t*>(client, ClientNext)) {
 		if (At<int32_t>(client, ClientState) == ClientInGame) {
-			d2r::Engine<void (*)(void*, uint8_t*) noexcept>(SendChat)(client, packet);
+			d2r::Engine<void (*)(void*, uint8_t*) noexcept>(d2r::sig::SendChat)(client, packet);
 		}
 	}
 	++g_notified;
@@ -166,7 +171,7 @@ auto Notify(Game* game, int32_t event) noexcept -> void {
 }
 
 auto Counter(Game* game, uint32_t key) noexcept -> int32_t* {
-	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::rva::GameCounter)(
+	return d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
 		reinterpret_cast<uint8_t*>(game) + d2r::rva::GameCounters, &key);
 }
 
@@ -222,7 +227,7 @@ auto FindSpot(void*& room, int32_t xy[2], int32_t size) noexcept -> bool {
 
 auto SpawnMonsterAt(Game* game, void* room, const int32_t (&xy)[2], int32_t monster) noexcept -> Unit* {
 	return d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
-		d2r::rva::SpawnMonster)(game, room, xy[0], xy[1], monster, ModeNeutral, -1, 0x42);
+		d2r::sig::SpawnMonster)(game, room, xy[0], xy[1], monster, ModeNeutral, -1, 0x42);
 }
 
 // PD2's 0x1038a060 with unit type 2: an object at x/y, in mode 0 (PD2 passes `type != 2` as the mode: an altar in mode 1
@@ -233,8 +238,8 @@ auto SpawnObjectAt(Game* game, void* room, int32_t x, int32_t y, int32_t row) no
 	using namespace d2r::rva;
 	using SpawnFn = Unit* (*)(int32_t, int32_t, int32_t, int32_t, Game*, void*, int32_t, int32_t, int32_t,
 	                          int32_t) noexcept;
-	room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY)(room, x, y);
-	return room != nullptr ? d2r::Engine<SpawnFn>(SpawnUnit)(UnitObject, row, x, y, game, room, 1, 0, 0, 0) : nullptr;
+	room = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY)(room, x, y);
+	return room != nullptr ? d2r::Engine<SpawnFn>(d2r::sig::SpawnUnit)(UnitObject, row, x, y, game, room, 1, 0, 0, 0) : nullptr;
 }
 
 // PD2's 0x1038a170: its spot search from `xy` with `size`, then the monster there
@@ -258,7 +263,7 @@ auto EndSpire(Game* game, int32_t level) noexcept -> void {
 		     unit = At<Unit*>(unit, UnitListNext)) {
 			const int32_t classId = At<int32_t>(unit, UnitClassId);
 			if (std::find(std::begin(Shadows), std::end(Shadows), classId) != std::end(Shadows) &&
-			    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) == 0) {
+			    d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(unit) == 0) {
 				found[n++] = unit;
 			}
 		}
@@ -306,7 +311,7 @@ auto SpawnSpire(Game* game, void* room, int32_t (&xy)[2], int32_t level, int32_t
 	}
 	if (const int pick = Rand() % 6; pick >= 1 && pick <= 3) {
 		// PD2 reads the group size from the class's monstats record (MinGrp, MaxGrp)
-		const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(
+		const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(
 			d2r::DataFlag(game), Shadows[pick - 1]);
 		const int32_t minGrp = rec != nullptr ? At<uint8_t>(rec, MonMinGrp) : 0;
 		const int32_t maxGrp = rec != nullptr ? At<uint8_t>(rec, MonMaxGrp) : 0;
@@ -403,10 +408,10 @@ auto OperateAltar(ObjectOperate* args) noexcept -> int32_t {
 	}
 	const int32_t event = Get(game, EventKey);
 	const int32_t spawns = Get(game, SpawnsKey);
-	const auto mode = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetObjectMode);
+	const auto mode = d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetObjectMode);
 	// PD2 reads the user's level (0x1030aa50 of its room); a level of -1 plays to no one
-	void* userRoom = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(args->player != nullptr ? args->player : altar);
-	const int32_t level = userRoom != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(RoomLevelId)(userRoom) : -1;
+	void* userRoom = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(args->player != nullptr ? args->player : altar);
+	const int32_t level = userRoom != nullptr ? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(userRoom) : -1;
 	if (event == Spire && spawns == 1) {
 		mode(altar, 1);
 		SetDarkness(game, altar, true);
@@ -418,17 +423,17 @@ auto OperateAltar(ObjectOperate* args) noexcept -> int32_t {
 	}
 	if (event == Altar && spawns == 1) {
 		mode(altar, 1);
-		if (const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(ObjectRecord)(
+		if (const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ObjectRecord)(
 				d2r::DataFlag(game), args->classId);
 		    record != nullptr) {
 			const int32_t open = At<int32_t>(game, GameFrame) + 1 + static_cast<int32_t>(At<uint32_t>(record, ObjOpenFrames) >> 8);
-			d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept>(AddUnitEvent)(
+			d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept>(d2r::sig::AddUnitEvent)(
 				game, altar, UnitEventOpen, open, 0, 0, 0);
 		}
-		void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(altar);
+		void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(altar);
 		for (int i = 0; room != nullptr && i < 40; ++i) {
 			int32_t xy[2] = {};
-			d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(UnitCoords)(altar, xy);
+			d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(altar, xy);
 			xy[0] += 10 + Rand() % 20;
 			xy[1] += 10 + Rand() % 20;
 			if (SpawnMonsterNear(game, room, xy, AltarGuardian, 2) != nullptr) {
@@ -445,10 +450,10 @@ auto OperateAltar(ObjectOperate* args) noexcept -> int32_t {
 	if (event == Altar && spawns == 3 && args->player != nullptr) {
 		mode(altar, 3);
 		const uint8_t dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-		const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(dataFlag, ShardCode);
-		const uint32_t count = 2 + d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(altar), 2);
+		const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(dataFlag, ShardCode);
+		const uint32_t count = 2 + d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(altar), 2);
 		for (uint32_t i = 0; row >= 0 && i < count; ++i) {
-			d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(DropItemAt)(
+			d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
 				game, args->player, row, QualityNormal, 0, 0);
 		}
 		PlayLevelSound(game, level, ShardSound);
@@ -488,40 +493,35 @@ auto RollEvent(Game* game, int32_t level, int32_t quality, bool forced) noexcept
 	}
 }
 
-// A native map's first room: the game has no event yet (one map per game), so roll it from the map
-// item the player used. The open takes the item inside its spell call, before the first room activates, and the
-// item interaction listener never fired for a right-click (almanac.cpp), so the use-item handler's entry keeps the
-// item's quality and forcing marker (0x4f40c0 (game, player, packet): the packet holds the item's id at +10, the same
-// message spell 16 answers). Without a map use (a map opened another way) it rolls as a normal map.
-// A map item is any item of the map type cmap (merge/ids-itemtypes.tsv)
-constexpr int32_t MapItemType = 245;
-std::atomic<int32_t> g_usedQuality {0};  // 0 none; else the D2R quality of the map item used last
-std::atomic<bool> g_usedForced {false};
-// The tier (1-3) of the map item used last: its tier type t1m-t3m (items: itemtypes rows 112-114, each a child of cmap)
+// A native map's first room: the game has no event yet (one map per game), so roll it from the map item the player used.
+// The open takes the item inside its spell call, before the first room activates, so a wrapper of client command 0x26 (use
+// an item) keeps the item's quality and forcing marker in the game (maps/used_map.h) before D2R runs the command, and puts
+// back what the game had when the use is refused. The host wraps it through the SDK's NetworkService, for the local player
+// and TCP/IP guests alike; core-rules' Almanac wraps the same command (almanac.cpp).
+// Without a map use (a map opened another way) it rolls as a normal map.
+// A map item is any item of the type `map`, every tier (BRODIABLO/Diablo#1713)
+// The tier (1-3) of the map item used last: its tier type t1m-t3m (itemtypes rows 112-115 and 217)
 constexpr int32_t TierMapTypes[] = {112, 113, 114, 115, 217};  // itemtypes.txt t1m-t5m (the Expansion row not counted)
 constexpr uint32_t MapTierKey = 0x4d544952;  // 'MTIR': the open map's tier, 0 when none is known (#1423)
-using UseItemFn = void (*)(Game*, Unit*, uint8_t*, char) noexcept;
-UseItemFn g_useOriginal = nullptr;
-constexpr uint64_t UseItem = 0x4f40c0;
-constexpr uint8_t UseItemEntry[] = {0x40, 0x55, 0x53, 0x56, 0x57, 0x41, 0x54, 0x41, 0x56};
-
 // Using one map of a stack (#1397). Item spell 16 is a used-up spell (its table byte, read by 0x308e80), so the handler
 // takes the used item whole: a stack of maps lost every map. So a stack of N > 1 gives one map to a free inventory cell
 // first (one executeTransaction: the stack is debited 1 in place, keeping N-1, its cell and its identity, and a single
-// map of the same code is made, with the stack's stats copied on, except Area Level) and the handler uses that map, at its own cell (the
-// packet's item id and x, y; the handler takes only inventory or belt locations for a use on the player, and a split
-// to the cursor was refused for that). A refused use puts the map back onto the stack. The SDK names the local player
-// on the UI thread only, so its handle is kept from LocalPlayerReady; and it answers Busy to an item change from inside
-// the handler, so the stack's use is redone in a runOnGameThread job on the next game update, through the handler's
-// original with the packet kept. shortcut: a full inventory refuses the stack's use (no free cell for the one map).
+// map of the same code is made, with the stack's stats copied on, except Area Level) and the command goes on with that map,
+// at its own cell (the packet's item id and x, y; the handler takes only inventory or belt locations for a use on the
+// player, and a split to the cursor was refused for that). A refused use puts the map back onto the stack.
+// shortcut: a full inventory refuses the stack's use (no free cell for the one map).
+namespace net = D2RL::Network;
+namespace units = D2RL::Units;
 namespace items = D2RL::Items;
 const D2RL::ItemService* g_items = nullptr;
+bool g_stacks = false;  // false: a map stack's use is refused (UseOneOfStack), never taken whole
 const D2RL::InventoryService* g_inventory = nullptr;
-const D2RL::ThreadService* g_threads = nullptr;
+const D2RL::UnitService* g_units = nullptr;
 std::atomic<uint32_t> g_stackUses {0}, g_stackRefused {0};
-constexpr size_t UsePacketSize = 0x24;  // the handler reads up to +0x23 (+0x12..+0x23: three 6-byte item entries)
-constexpr uint8_t PacketInventory = 0;  // +0xe location; +0xf the page, +0x10/+0x11 the cell (x, y)
-
+// The command: +0xa the item's id, +0xe its location, +0xf the page, +0x10 and +0x11 the cell (x, y), then three 6-byte item
+// entries up to +0x23
+constexpr uint32_t UsePacketSize = 0x24;
+constexpr size_t UseId = 0xa, UseX = 0x10, UseY = 0x11;
 
 auto FindById(const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept -> D2RL::Inventory::IterationAction {
 	auto* found = static_cast<items::ItemInfo*>(user);
@@ -532,51 +532,104 @@ auto FindById(const D2RL::PluginContext*, const items::ItemInfo* item, void* use
 	return D2RL::Inventory::IterationAction::Stop;
 }
 
-// The stack's use, on one piece split off it; false when nothing was split (the use is then refused, see the caller)
 // 1-5 from the map item's PD2 tier, its type t1m-t5m (#2383), 0 for any other item. Highest first: t3m -> t2m -> t1m
 // chain (#2373), so a t3m map is also of type t1m
 auto MapItemTier(Unit* item) noexcept -> int32_t {
 	for (int32_t t = 5; t >= 1; --t) {
-		if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType)(item, TierMapTypes[t - 1]) != 0) {
+		if (d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, TierMapTypes[t - 1]) != 0) {
 			return t;
 		}
 	}
 	return 0;
 }
 
-void RememberMap(Unit* item) noexcept {
+// What a use needs of the map item, read before D2R takes it
+struct MapUse {
+	bool map;
+	bool forced;
+	int32_t quality;
+	int32_t tier;
+	int32_t before;  // the game's used_map value ahead of this use
+	pd2::mapstack::Saved stats;  // of a stack only
+};
+
+void ReadMap(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
 	using namespace d2r::rva;
-	g_usedQuality = d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item);
+	auto& use = *static_cast<MapUse*>(user);
+	auto* item = reinterpret_cast<Unit*>(unit);
+	use.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, d2r::rva::ItemTypeMap) != 0;
+	if (!use.map) {
+		return;
+	}
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+	use.quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item);
 	// The isolated forcing marker is stat 553 on layer 1 only. Layer 0 is a player buff.
-	g_usedForced = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatForceEvent,
-	                                                                                 pd2::event_link::MarkerLayer) > 0;
+	use.forced = stat(item, StatForceEvent, pd2::event_link::MarkerLayer) > 0;
+	use.tier = MapItemTier(item);
+	if (stat(item, StatQuantity, 0) > 1) {
+		pd2::mapstack::Collect(item, ItemStatCostRows, StatQuantity,
+		                       d2r::Engine<int32_t (*)(Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries), use.stats);
+	}
 }
 
-// The packet names an item, not its owner. ItemData +0xa0 is the holding inventory (as in gheed_store.cpp).
-auto Holds(Unit* player, Unit* item) noexcept -> bool {
-	const auto* data = At<const uint8_t*>(item, d2r::rva::UnitData);
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
-	return data && inventory && At<void*>(data, 0xa0) == inventory;
+// The stack's own stats (affixes, the forcing marker) onto the one map split off it. The piece already has its own Area
+// Level (564); setting it again doubled it (87 -> 174, #1504, as #1499), so skip it
+void CopyStats(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
+	pd2::mapstack::Apply(reinterpret_cast<Unit*>(unit), static_cast<const MapUse*>(user)->stats,
+	                     [](Unit* u, int32_t stat, int32_t value, int32_t layer) noexcept {
+		                     if (stat != d2r::rva::StatMapLevel) {
+			                     d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(u, stat, value, layer);
+		                     }
+	                     });
 }
 
-auto UseOneOfStack(Game* game, Unit* player, Unit* stack, const uint8_t* packet, char flag, int32_t quantity,
-                   const event_players::Session& session) noexcept -> bool {
-	using namespace d2r::rva;
-	if (!Holds(player, stack)) return false;
-	items::ItemInfo source {.runtimeId = At<uint32_t>(packet, 10)};
+void KeepTier(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit*, void* user) noexcept {
+	Set(reinterpret_cast<Game*>(game), MapTierKey, static_cast<const MapUse*>(user)->tier);
+}
+
+// used_map::Open in two visits: the SDK lends the game for one call only, never across the use between them
+void KeepMap(const D2RL::PluginContext*, D2RL::Native::Game* native, D2RL::Native::Unit*, void* user) noexcept {
+	auto* game = reinterpret_cast<Game*>(native);
+	auto& use = *static_cast<MapUse*>(user);
+	const int32_t* slot = used_map::Slot(game);
+	use.before = slot != nullptr ? *slot : 0;
+	used_map::Store(game, use.quality | (use.forced ? used_map::ForcedBit : 0));
+}
+
+void PutMapBack(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit*, void* user) noexcept {
+	used_map::Store(reinterpret_cast<Game*>(game), static_cast<const MapUse*>(user)->before);
+}
+
+// The map is consumed only when it opened: a refused use (second map, wrong town or difficulty) leaves the tier alone and
+// puts the open map's quality and marker back
+auto Opened(D2RL::PlayerHandle player, uint32_t itemId, MapUse& use) noexcept -> bool {
+	const auto identity = units::Identity(D2RL::Lifecycle::UnitType::Item, itemId);
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	if (g_units->handleFromIdentity(g_context, &identity, &unit) != units::Result::NotFound) {
+		g_units->withNativePlayer(g_context, player, PutMapBack, &use);
+		return false;
+	}
+	g_units->withNativePlayer(g_context, player, KeepTier, &use);
+	return true;
+}
+
+// The stack's use, on one piece split off it; false when nothing was split (the use is then refused, see the caller)
+auto UseOneOfStack(const net::ClientCommandRequest* request, const items::ItemInfo& stack, MapUse& use) noexcept -> bool {
+	const D2RL::PlayerHandle player = request->player;
+	D2RL::UnitHandle user = D2RL::InvalidUnitHandle;
+	// The packet names an item, not its owner
+	if (!g_stacks || !net::HasClientCommandRequestField(request, net::ClientCommandRequestCallNextWithFieldEnd) ||
+	    stack.container != items::ItemContainer::Inventory ||
+	    g_units->handleFromPlayer(g_context, player, &user) != units::Result::Success || stack.owner != user) {
+		return false;
+	}
+	items::ItemInfo source {.runtimeId = stack.runtimeId};
 	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize,
 	                                          .containerMask = items::ContainerBit(items::ItemContainer::Inventory)};
-	const auto owner = session.Owner(event_players::Current(), At<uint32_t>(player, UnitIdField), event_players::Resolve,
-	    [&](D2RL::PlayerHandle candidate) noexcept {
-		    source.handle = D2RL::InvalidItemHandle;
-		    return g_inventory->forEachInventoryItem(g_context, candidate, &filter, FindById, &source) == D2RL::Inventory::Result::Success &&
-		           source.handle != D2RL::InvalidItemHandle;
-	    });
-	if (!owner) return false;
-	// One map off the stack into a free cell, then the stack's own stats (affixes, the forcing marker; not the map level) onto it
-	pd2::mapstack::Saved saved;
-	pd2::mapstack::Collect(stack, ItemStatCostRows, StatQuantity,
-	                       d2r::Engine<int32_t (*)(Unit*, uint32_t, pd2::mapstack::Entry*, int32_t) noexcept>(UnitStatEntries), saved);
+	if (g_inventory->forEachInventoryItem(g_context, player, &filter, FindById, &source) != D2RL::Inventory::Result::Success ||
+	    source.handle == D2RL::InvalidItemHandle) {
+		return false;
+	}
 	const items::TransactionInput input {.item = source.handle, .quantity = 1};
 	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
 	                                  .code = source.code,
@@ -591,120 +644,89 @@ auto UseOneOfStack(Game* game, Unit* player, Unit* stack, const uint8_t* packet,
 	                                                  .container = items::ItemContainer::Inventory,
 	                                                  .placement = items::Placement::Automatic}};
 	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
-	const items::Transaction transaction {.structSize = items::TransactionSize, .player = owner, .inputCount = 1, .outputCount = 1,
+	const items::Transaction transaction {.structSize = items::TransactionSize, .player = player, .inputCount = 1, .outputCount = 1,
 	                                      .inputs = &input, .outputs = &spec, .outputItems = &made, .outputCapacity = 1};
 	items::TransactionResult result {.structSize = items::TransactionResultSize};
 	items::ItemInfo piece {.structSize = items::ItemInfoSize};
 	const items::Result status = g_items->executeTransaction(g_context, &transaction, &result);
-	Unit* unit = status == items::Result::Success && g_items->getItemInfo(g_context, made, &piece) == items::Result::Success
-	                 ? d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit)(game, UnitItem, static_cast<int32_t>(piece.runtimeId))
-	                 : nullptr;
-	if (unit == nullptr) {
-		plog::Info("map use: a stack of %d not split (result %u, inventory full?), so the use is refused", quantity, static_cast<uint32_t>(status));
+	if (status != items::Result::Success || g_items->getItemInfo(g_context, made, &piece) != items::Result::Success) {
+		plog::Info("map use: a stack of %d not split (result %u, inventory full?), so the use is refused", source.quantity,
+		           static_cast<uint32_t>(status));
 		return false;
 	}
-	// The piece already has its own Area Level (564); setting it again doubled it (87 -> 174, #1504, as #1499), so skip it
-	pd2::mapstack::Apply(unit, saved, [](Unit* u, int32_t stat, int32_t value, int32_t layer) noexcept {
-		if (stat != StatMapLevel) {
-			d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(SetUnitStat)(u, stat, value, layer);
-		}
-	});
-	uint8_t use[UsePacketSize];
-	std::memcpy(use, packet, sizeof(use));
-	std::memcpy(use + 10, &piece.runtimeId, sizeof(piece.runtimeId));
-	use[0x10] = static_cast<uint8_t>(piece.x);
-	use[0x11] = static_cast<uint8_t>(piece.y);
-	RememberMap(stack);
-	g_useOriginal(game, player, use, flag);
-	if (d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit)(game, UnitItem, static_cast<int32_t>(piece.runtimeId)) == nullptr) {
-		Set(game, MapTierKey, MapItemTier(stack));
+	g_units->withNativeUnit(g_context, piece.unit, CopyStats, &use);
+	uint8_t packet[UsePacketSize];
+	std::memcpy(packet, request->bytes, sizeof(packet));
+	std::memcpy(packet + UseId, &piece.runtimeId, sizeof(piece.runtimeId));
+	packet[UseX] = static_cast<uint8_t>(piece.x);
+	packet[UseY] = static_cast<uint8_t>(piece.y);
+	g_units->withNativePlayer(g_context, player, KeepMap, &use);
+	request->callNextWith(request, packet, sizeof(packet));
+	if (Opened(player, piece.runtimeId, use)) {
 		++g_stackUses;
 		return true;
 	}
 	// Refused (a gate, a slot): the piece goes back, the quantity first so a failed destroy can only leave one map too many
 	const items::ItemEdit back {.structSize = items::ItemEditSize, .fields = items::EditFieldBit(items::EditField::Quantity),
-	                            .quantity = static_cast<uint32_t>(quantity)};
-	const items::Result edited = g_items->editItem(g_context, owner, source.handle, &back);
+	                            .quantity = static_cast<uint32_t>(source.quantity)};
+	const items::Result edited = g_items->editItem(g_context, player, source.handle, &back);
 	const items::Result destroyed = edited == items::Result::Success
-	                                    ? g_items->destroyItem(g_context, owner, made, items::SocketedItemPolicy::RejectIfNotEmpty)
+	                                    ? g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty)
 	                                    : edited;
-	plog::Info("map use: the use was refused, the map went back onto the stack of %d (edit %u, destroy %u; %u refused so far)", quantity,
+	plog::Info("map use: the use was refused, the map went back onto the stack of %d (edit %u, destroy %u; %u refused so far)", source.quantity,
 	           static_cast<uint32_t>(edited), static_cast<uint32_t>(destroyed), ++g_stackRefused);
 	return true;
 }
 
-// One use in flight on the game thread. A callback retained across games cannot take a newer request.
-struct StackUse {
-	uintptr_t ticket;
-	event_players::Session session;
-	Unit* actor;
-	Unit* item;
-	Game* game;
-	uint16_t gameId;
-	uint32_t playerId;
-	char flag;
-	uint8_t packet[UsePacketSize];
-};
-StackUse g_stackUse {};
-uintptr_t g_nextTicket {};
-
-// Game thread, the next update: the game, player and stack are looked up again, as any may be gone by now
-void StackUseJob(const D2RL::PluginContext*, void* token) noexcept {
-	using namespace d2r::rva;
-	if (g_stackUse.ticket != reinterpret_cast<uintptr_t>(token)) return;
-	const StackUse use = g_stackUse;
-	g_stackUse = {};
-	if (use.session.generation != event_players::Current().generation) return;
-	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(d2r::sig::GameKey)(use.gameId);
-	Game* game = key ? d2r::Engine<Game* (*)(uint64_t) noexcept>(d2r::sig::GameById)(key) : nullptr;
-	if (!game || game != use.game || At<uint16_t>(game, GameIdField) != use.gameId) return;
-	const auto find = d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit);
-	Unit* player = find(game, 0, static_cast<int32_t>(use.playerId));
-	Unit* stack = player != nullptr ? find(game, UnitItem, At<int32_t>(use.packet, 10)) : nullptr;
-	const int32_t quantity = stack != nullptr ? d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(stack, StatQuantity, 0) : 0;
-	if (quantity < 2 || player != use.actor || stack != use.item ||
-	    !d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType)(stack, MapItemType) ||
-	    !UseOneOfStack(game, player, stack, use.packet, use.flag, quantity, use.session)) {
-		++g_stackRefused;  // no map is lost: the stack stays as it was
+// Every use of an item, by the host's player or a guest's. Anything but a map goes on to D2R unchanged.
+auto OnUseItem(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept -> net::ClientCommandOutcome {
+	if (request->bytes == nullptr || request->size != UsePacketSize) {
+		return net::ClientCommandOutcome::PassThrough;
 	}
+	uint32_t id = 0;
+	std::memcpy(&id, request->bytes + UseId, sizeof(id));
+	const auto identity = units::Identity(D2RL::Lifecycle::UnitType::Item, id);
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	MapUse use {};
+	if (g_units->handleFromIdentity(context, &identity, &unit) != units::Result::Success ||
+	    g_units->withNativeUnit(context, unit, ReadMap, &use) != units::Result::Success || !use.map) {
+		return net::ClientCommandOutcome::PassThrough;
+	}
+	items::ItemInfo item {.structSize = items::ItemInfoSize};
+	if (g_items->getItemInfoForUnit(context, unit, &item) != items::Result::Success || item.quantity > 1) {
+		if (item.quantity < 2 || !UseOneOfStack(request, item, use)) {
+			++g_stackRefused;  // no map is lost: the stack stays as it was
+		}
+		return net::ClientCommandOutcome::Done;
+	}
+	g_units->withNativePlayer(context, request->player, KeepMap, &use);
+	request->callNext(request);
+	Opened(request->player, id, use);
+	return net::ClientCommandOutcome::PassThrough;  // with the result of callNext
 }
 
-auto OnUseItem(Game* game, Unit* player, uint8_t* packet, char flag) noexcept -> void {
-	using namespace d2r::rva;
-	Unit* item = game != nullptr && packet != nullptr
-	                 ? d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit)(game, UnitItem, At<int32_t>(packet, 10))
-	                 : nullptr;
-	if (item != nullptr && d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType)(item, MapItemType) != 0) {
-		const int32_t quantity = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatQuantity, 0);
-		if (quantity > 1) {
-			const auto session = event_players::Current();
-			if (g_threads && player && packet[0xe] == PacketInventory && session.generation &&
-			    g_stackUse.session.generation != session.generation && Holds(player, item)) {
-				g_stackUse = {++g_nextTicket, session, player, item, game, At<uint16_t>(game, GameIdField), At<uint32_t>(player, UnitIdField), flag, {}};
-				std::memcpy(g_stackUse.packet, packet, UsePacketSize);
-				if (g_threads->runOnGameThread(g_context, StackUseJob, reinterpret_cast<void*>(g_stackUse.ticket)) == D2RL::Threads::Result::Success) {
-					return;
-				}
-				g_stackUse = {};
-			}
-			++g_stackRefused;  // no map is lost: the stack stays as it was
-			return;
-		}
-		RememberMap(item);
+// Null when the wrapper is on, else what is missing
+auto WrapUse(const D2RL::PluginContext* context) noexcept -> const char* {
+	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
+	const D2RL::NetworkService* network = nullptr;
+	if (context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
+		return "no unit service";
 	}
-	const int32_t itemId = item != nullptr ? At<int32_t>(packet, 10) : 0;
-	const int32_t tier = item != nullptr ? MapItemTier(item) : 0;
-	g_useOriginal(game, player, packet, flag);
-	// the map is consumed only when it opened: a refused use (second map, wrong town or difficulty) leaves the tier alone
-	if (tier != 0 && d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit)(game, UnitItem, itemId) == nullptr) {
-		Set(game, MapTierKey, tier);
+	if (context->QueryService(&g_items) != Ok || !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceUnitReadsFieldEnd)) {
+		return "no item service";
 	}
+	if (context->QueryService(&network) != Ok || !D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceWrapClientCommandFieldEnd)) {
+		return "no client command wrappers";
+	}
+	const net::ClientCommandWrapperRegistration wrap {
+	    .structSize = net::ClientCommandWrapperRegistrationSize, .opcode = D2RL::ClientCommands::UseItemOpcode, .callback = OnUseItem};
+	net::ClientCommandWrapperHandle handle = net::InvalidClientCommandWrapperHandle;
+	return network->wrapClientCommand(context, &wrap, &handle) == net::Result::Success ? nullptr : "0x26 not wrapped";
 }
 
 auto RollNative(Game* game, int32_t level) noexcept -> void {
-	const int32_t quality = g_usedQuality.exchange(0);
-	const bool forced = g_usedForced.exchange(false);
-	RollEvent(game, level, quality != 0 ? quality : d2r::rva::QualityNormal, forced);
+	const auto map = used_map::Take(game);
+	RollEvent(game, level, map.quality != 0 ? map.quality : d2r::rva::QualityNormal, map.forced);
 }
 
 auto Divisor(Game* game, int32_t level, const Tiered* tier) noexcept -> int32_t {
@@ -735,7 +757,7 @@ auto AfterRoom(Game* game, int32_t level, const Tiered*) noexcept -> void {
 
 auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	const int32_t level = game != nullptr && room != nullptr
-		? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::rva::RoomLevelId)(room)
+		? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room)
 		: -1;
 	const Tiered* tier = Tier(level);
 	BeforeRoom(game, room, level, tier);
@@ -763,8 +785,8 @@ auto FindEventSpot(void*& room, int32_t xy[2], int32_t size, uint16_t mask, int3
 	using namespace d2r::rva;
 	constexpr int Grid = 20, Centre = 10, Step = 4, MaxSteps = 400;
 	const int Reach = reach < 10 ? reach : 10;
-	const auto roomAt = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(RoomAtXY);
-	const auto at = d2r::Engine<uint64_t (*)(void*, int32_t, int32_t, uint16_t) noexcept>(CollisionAt);
+	const auto roomAt = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY);
+	const auto at = d2r::Engine<uint64_t (*)(void*, int32_t, int32_t, uint16_t) noexcept>(d2r::sig::CollisionAt);
 	bool seen[Grid][Grid] {};
 	int8_t queue[Grid * Grid][2];
 	int head = 0, tail = 0;
@@ -844,13 +866,13 @@ auto SpireShadowDied(Game* game, Unit* monster, int32_t level, uint32_t* seed) n
 	}
 	constexpr char Keys[3] = {'2', '1', '3'};
 	const uint8_t dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-	const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(dataFlag, classId);
+	const auto* rec = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(dataFlag, classId);
 	const uint32_t group = rec != nullptr ? At<uint8_t>(rec, MonMinGrp) + At<uint8_t>(rec, MonMaxGrp) : 0;
 	const char key[4] = {'p', 'k', Keys[shadow - std::begin(Shadows)], 0};
 	if (d2r::RandomBelow(seed, 0x960) >= 1000 / (group != 0 ? group : 1)) {
 		return;
 	}
-	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(
+	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(
 		dataFlag, D2RL::Items::MakeItemCode(key[0], key[1], key[2], ' '));
 	if (row < 0) {
 		static pd2::LogOnce once;  // game thread only: one per call site
@@ -861,7 +883,7 @@ auto SpireShadowDied(Game* game, Unit* monster, int32_t level, uint32_t* seed) n
 	}
 	// shortcut: the roll uses the monster's seed and the key drops at the monster, not through PD2's spot search
 	// (0x1036ebc0); only a drop that worked counts, as in PD2
-	if (d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(DropItemAt)(
+	if (d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
 			game, monster, row, QualityNormal, 0, 0) == nullptr) {
 		static pd2::LogOnce once;  // game thread only: one per call site
 		if (once.First(pd2::Key(Spire, classId + 0x30000))) {
@@ -890,7 +912,7 @@ auto AltarGuardianDied(Game* game, Unit* guardian) noexcept -> void {
 		plog::Warn("map events: event %d guardian dead, its unit not found: no clone killed", Altar);
 		return;
 	}
-	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(guardian);
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(guardian);
 	if (room == nullptr) {
 		plog::Warn("map events: event %d guardian dead outside a room, state kept", Altar);
 		return;
@@ -899,15 +921,15 @@ auto AltarGuardianDied(Game* game, Unit* guardian) noexcept -> void {
 	Set(game, SpawnsKey, 3);
 	void** rooms = nullptr;
 	int32_t count = 0;
-	d2r::Engine<void (*)(void*, void***, int32_t*) noexcept>(NearRooms)(room, &rooms, &count);
+	d2r::Engine<void (*)(void*, void***, int32_t*) noexcept>(d2r::sig::NearRooms)(room, &rooms, &count);
 	constexpr int Max = 64;
 	Unit* clones[Max] = {};
 	int n = 0;
 	for (int32_t i = 0; rooms != nullptr && i < count; ++i) {
-		for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(RoomFirstUnit)(rooms[i]); unit != nullptr && n < Max;
-		     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(NextUnitInRoom)(unit)) {
+		for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::RoomFirstUnit)(rooms[i]); unit != nullptr && n < Max;
+		     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::NextUnitInRoom)(unit)) {
 			if (At<int32_t>(unit, UnitType) == UnitMonster && At<int32_t>(unit, UnitClassId) == GuardianClone &&
-			    d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(unit) == 0) {
+			    d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(unit) == 0) {
 				clones[n++] = unit;
 			}
 		}
@@ -932,27 +954,20 @@ auto InstallMapEvents(const D2RL::PluginContext* context, char* report, size_t r
 	    !D2RL::HasLocalizationServiceField(g_strings, D2RL::LocalizationServiceRequiredSize)) {
 		g_strings = nullptr;  // the events still spawn, without their chat line
 	}
-	const bool rooms = context->InstallInlineHook(RoomPopulate, RoomPopulateEntry, sizeof(RoomPopulateEntry),
+	const bool rooms = context->InstallInlineHook(d2r::sig::RoomPopulate.rva, RoomPopulateEntry, sizeof(RoomPopulateEntry),
 	                                              OnRoomPopulate, &g_populateOriginal);
-	const bool uses = context->InstallInlineHook(UseItem, UseItemEntry, sizeof(UseItemEntry), OnUseItem, &g_useOriginal);
-	const bool stacks = d2r::sig::GameKey.state == sigscan::State::Ok && d2r::sig::GameById.state == sigscan::State::Ok &&
-	                    d2r::sig::UnitInventory.state == sigscan::State::Ok &&
-	                    context->QueryService(&g_items) == D2RL::ServiceQueryResult::Success &&
-	                    D2RL::HasItemServiceField(g_items, D2RL::ItemServiceRequiredSize) &&
-	                    context->QueryService(&g_inventory) == D2RL::ServiceQueryResult::Success &&
-	                    D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize) &&
-	                    context->QueryService(&g_threads) == D2RL::ServiceQueryResult::Success &&
-	                    D2RL::HasThreadServiceField(g_threads, D2RL::ThreadServiceRequiredSize) &&
-	                    event_players::Install(context, g_inventory, g_threads);
-	if (!stacks) {
-		g_items = nullptr;
-		g_threads = nullptr;  // a map stack's use is then refused (UseOneOfStack), never taken whole
-	}
+	const char* unused = WrapUse(context);
+	const D2RL::ThreadService* threads = nullptr;
+	g_stacks = unused == nullptr && context->QueryService(&g_inventory) == D2RL::ServiceQueryResult::Success &&
+	           D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize) &&
+	           context->QueryService(&threads) == D2RL::ServiceQueryResult::Success &&
+	           D2RL::HasThreadServiceField(threads, D2RL::ThreadServiceRequiredSize) &&
+	           event_players::Install(context, g_inventory, threads);
 	const bool altars = object_functions::Replace(context, "eventAltar", ObjectOperateFree35, OperateAltar);
-	std::snprintf(report, reportSize, "room activation%s, map use %s%s, altar operate %d%s%s",
+	std::snprintf(report, reportSize, "room activation%s, map use %s%s%s, altar operate %d%s%s",
 	              rooms ? "" : " FAILED (bytes differ)",
-	              uses ? "on" : "FAILED (native maps roll as normal)",
-	              stacks ? " (one map of a stack)" : " (map stacks refused: missing game lookup, inventory or SDK service)", ObjectOperateFree35, altars ? "" : " FAILED (see the objects lines)",
+	              unused == nullptr ? "on" : "FAILED (native maps roll as normal): ", unused == nullptr ? "" : unused,
+	              g_stacks ? " (one map of a stack)" : " (map stacks refused: missing inventory or SDK service)", ObjectOperateFree35, altars ? "" : " FAILED (see the objects lines)",
 	              g_strings != nullptr ? "" : ", no notify (no localization service)");
 	return rooms ? 1 : 0;
 }

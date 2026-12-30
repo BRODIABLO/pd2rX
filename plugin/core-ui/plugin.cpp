@@ -9,6 +9,8 @@
 
 #include "part_registry.h"
 #include "crash_guard.h"
+#include "cube_recipes.h"
+#include "entry_uses.h"
 #include "image_gate.h"
 #include "log.h"
 #include "off_switch.h"
@@ -23,7 +25,7 @@
 #define MODKIT_PLUGIN_NAME "core-ui"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.9.0"
+#define MODKIT_PLUGIN_VERSION "0.10.0"
 #endif
 
 namespace {
@@ -113,13 +115,14 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	if (off_switch::Words()[0] != '\0') {
 		plog::Info("%s-off.txt leaves out: %s", PluginName, off_switch::Words());
 	}
+	pd2::cuberecipes::Bind(context);  // before the tables load: their listener copies the cubemain rows
 	pd2::whisper::Claim(context);  // outside the image gate and the off list, see whisper/whisper.h
 	size_t count = 0;
 	parts::Part* list = parts::Parts(&count);
 	if (parts::RegistryOverflowed()) {
 		plog::Warn("parts registry full: some parts or counters are not registered");
 	}
-	image_gate::InstallAll(list, count, context, PluginName, image_gate::Bind(context->exeBase));
+	image_gate::InstallAll(list, count, context, PluginName, image_gate::Bind(context->exeBase), pd2r::EntriesOk);
 	return context->RegisterConsoleCommand(PluginName, StatusCommand, "PD2 Resurrected Core UI: its parts and counters.");
 }
 

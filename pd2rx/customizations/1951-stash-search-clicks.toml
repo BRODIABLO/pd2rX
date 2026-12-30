@@ -1,0 +1,7 @@
+[[change]]
+id = "1951-stash-search-clicks"
+kind = "file"
+file = "plugin/core-ui/binds/item_moves.cpp"
+contains = ['listen(INT32_MIN, in::InputDeviceMask::Mouse, in::InputEventMask::MouseButton)']
+why = "The mouse listener runs after the stash page grid's (INT_MIN + 1), so a press on the stash search list never acts on the cell behind it (BRODIABLO/Diablo#1951)."
+verify = "plugin/build.ps1 -Tests runs item_moves_check (cases 62 to 64) and it passes."

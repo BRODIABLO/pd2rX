@@ -4,8 +4,9 @@
 // one game image and one D2RCore identity (both observed on loader 1.4.0-beta); any other loads, logs and stays off.
 #pragma once
 
+#include "address_rows.h"
 #include "build_guard.h"
-#include "d2r.h"
+#include "pd2_engine.h"
 #include "log.h"
 #include "off_switch.h"
 #include "parts.h"
@@ -18,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <vector>
 
 namespace image_gate {
 
@@ -38,6 +40,18 @@ inline const sigscan::CacheRow Rows[] = {
 	{&d2r::sig::RecordOffsets, 0},
 };
 inline const sigscan::Cache Caches[] = {{GameStamp, Rows, std::size(Rows), CacheCoreStamp}};
+
+// The rows whose cached bytes did not differ. A function another plugin hooked first fails its row's byte check, and Resolve does
+// not scan such an entry: without its row the entry's own signature decides.
+inline auto UnchangedRows() -> std::vector<sigscan::CacheRow> {
+	std::vector<sigscan::CacheRow> rows;
+	for (const sigscan::CacheRow& row : Rows) {
+		if (row.entry->state != sigscan::State::BytesChanged) {
+			rows.push_back(row);
+		}
+	}
+	return rows;
+}
 
 // D2RCore's version text (its `Version` export, as plugin-common logs it), null when unavailable.
 inline auto LoaderVersion() noexcept -> const char* {
@@ -70,15 +84,33 @@ inline bool g_accepted = false;
 inline void Unbind() noexcept {
 	d2r::imageBase = 0;
 	sigscan::Resolve(d2r::sig::Shared, std::size(d2r::sig::Shared), 0, nullptr, 0);
+	sigscan::Resolve(d2r::sig::Pd2r, std::size(d2r::sig::Pd2r), 0, nullptr, 0);
 	d2r::api = {};
 }
 
-// d2r::Bind(exeBase, Policy): returns whether the fixed RVAs are usable (true when the image is accepted). The word `image` in the off list refuses even an accepted image (a
+// d2r::Bind(exeBase, Policy) and PD2R's own entries: true when the image is accepted. The word `image` in the off list refuses even an accepted image (a
 // test-slot fixture for the wrong-identity control). Call after off_switch::Read.
 inline auto Bind(uint64_t exeBase, const build_guard::Policy& policy = Policy,
                  const char* loaderVersion = LoaderVersion()) noexcept -> bool {
 	std::snprintf(g_refusal, sizeof(g_refusal), "%s", DefaultRefusal);
-	const bool fixedRvasOk = d2r::Bind(exeBase, policy, Caches);
+	// pd2rX: loader 1.4.2's addresses from their known places (address_rows.h); any other D2RCore gets no row from it.
+	const uint32_t core = address_rows::LoadedCoreStamp();
+	const address_rows::Rows shared(d2r::sig::Shared, exeBase, core);
+	const sigscan::Cache caches[] = {Caches[0], shared.Cache()};
+	d2r::Bind(exeBase, policy, caches);
+	if (d2r::ImageGuardFailure() == nullptr) {
+		const std::vector<sigscan::CacheRow> rows = UnchangedRows();
+		if (rows.size() != std::size(Rows) || shared.Stale()) {
+			const sigscan::Cache unchanged[] = {{GameStamp, rows.data(), rows.size(), CacheCoreStamp}};
+			d2r::Bind(exeBase, policy, unchanged);
+		}
+		const address_rows::Rows own(d2r::sig::Pd2r, exeBase, core);
+		const sigscan::Cache ownCache = own.Cache();
+		sigscan::Resolve(d2r::sig::Pd2r, std::size(d2r::sig::Pd2r), exeBase, &ownCache, 1, core);
+		if (own.Stale()) {
+			sigscan::Resolve(d2r::sig::Pd2r, std::size(d2r::sig::Pd2r), exeBase, nullptr, 0);
+		}
+	}
 	g_accepted = d2r::ImageGuardFailure() == nullptr;
 	if (g_accepted) {
 		plog::Info("loader version %s, D2RCore image 0x%08x", loaderVersion != nullptr ? loaderVersion : "unavailable",
@@ -101,17 +133,18 @@ inline auto Bind(uint64_t exeBase, const build_guard::Policy& policy = Policy,
 		// stamp, so on another core build it would stay CacheOnly and switch off every part that lists it).
 		d2r::sig::RecordOffsets.state = sigscan::State::Ok;
 		d2r::sig::RecordOffsets.cached = true;
-		d2r::imageBase = exeBase;  // the policy Bind leaves it 0; 1.4.0's image is the same compile as 93847, its RVAs are identical
+		d2r::imageBase = exeBase;  // the policy Bind leaves it 0
 		return true;
 	}
-	(void)fixedRvasOk;
 	return false;
 }
 
 // `offFile` names the plugin's off list without "-off.txt" (core-events reads core-maps-off.txt). An accepted part installs
-// (a `uses` list still gates it); a refused image keeps every part off.
+// (a `uses` list still gates it); a refused image keeps every part off. `entriesOk` (pd2r::EntriesOk, entry_uses.h) is the
+// plugin's gate on every signature entry a part reaches.
+using EntriesOkFn = bool (*)(const char* kind, const char* name, char* report, size_t size) noexcept;
 inline void InstallAll(parts::Part* list, size_t count, const D2RL::PluginContext* context, const char* offFile,
-                       bool /*fixedRvasOk*/) noexcept {
+                       bool /*accepted*/, EntriesOkFn entriesOk = nullptr) noexcept {
 	if (!g_accepted) {
 		for (size_t i = 0; i < count; ++i) {
 			std::snprintf(list[i].report, sizeof(list[i].report), "%s", g_refusal);
@@ -123,7 +156,8 @@ inline void InstallAll(parts::Part* list, size_t count, const D2RL::PluginContex
 		parts::Part& p = list[i];
 		p.engine = true;
 		p.report[0] = '\0';
-		if (!parts::SkipReason(p, true, offFile, p.report, sizeof(p.report))) {
+		if (!parts::SkipReason(p, true, offFile, p.report, sizeof(p.report)) &&
+		    (entriesOk == nullptr || entriesOk("part", p.word, p.report, sizeof(p.report)))) {
 			if (p.install != nullptr) {
 				p.install(context, p.report, sizeof(p.report));
 			}

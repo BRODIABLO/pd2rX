@@ -11,7 +11,7 @@ DIRS = ("pd2-data/", "generated/", "d2r-data/", "dist/", "coverage/", "out/", "i
 EXT = {".mpq", ".casc", ".idx", ".exe", ".dll", ".pdb", ".dmp", ".mdmp", ".d2s", ".d2i", ".ctlo", ".key",
        ".ma0", ".ma1", ".ma2", ".ma3"}
 CASC = re.compile(r"(^|/)(data\.\d{3}|\.build\.info|shmem)$", re.I)
-TOP = {".claude", ".github", ".gitignore", ".gitattributes", "AGENTS.md", "CHANGELOG.md", "GLOSSARY.md",
+TOP = {".claude", ".github", ".gitignore", ".gitattributes", ".ignore", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "GLOSSARY.md",
        "README.md", "CONTRIBUTING.md", "SECURITY.md", "changelog.d", "companions", "docs", "files", "merge", "mod.json", "pd2-baseline.json",
        "pd2-import.txt", "plugin", "release.toml", "tests", "toolkit.version", "tools", "check_public.allow", "ruff.toml", ".d2r-project.toml",
        "LICENSE", "NOTICE.md", "art", "pd2rx"}
@@ -19,15 +19,15 @@ TOP = {".claude", ".github", ".gitignore", ".gitattributes", "AGENTS.md", "CHANG
 
 # Only these exact project plugin paths and reviewed builds may be tracked.
 FILTER = "plugin/loot-filter/loot-filter.dll"
-FILTER_SHA256 = "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b"
+FILTER_SHA256 = "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9"
 RECAP = "plugin/death-recap/death-recap.dll"
 COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/compendium/README.md
 REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
-            COMPENDIUM: "673f106ed8b374ba52f8ab8af51ccb0a34698e8c7694d4a170b7c4a28dfd3046",
+            COMPENDIUM: "782b63e281e6d9b31e402f10077b47ded119abe4b16d0504bbc1d500ca7418af",
             "plugin/stash-page-grid/stash-page-grid.dll":  # plugin/stash-page-grid/README.md
-                "22e975776ec0c7cb1d54f69179a765c1bdc18638a237fb118f9680d0ad06636d",
+                "3fe984a120457bb1ad33d2e146661abf88f050b269801c5b9c2ac21962c114ae",
             "plugin/auto-pickup/d2rl-ruffneckk-auto-pickup.dll":  # plugin/auto-pickup/README.md
-                "30b8647cb22d5c74ece3d001334637023e53f0f7a029ee5c3eaf1a35d8c8b57f",
+                "a308a79fe0975f2959009b9a728edbd76fcce46b529ab8574e4286dfce6ffa6d",
             "pd2rx/companions/cathedral-flight.dll":  # pd2rx/companions/cathedral/README.md
                 "2177d7c1bf76098b525db420a78391874303c1d9f7577244dabc118f0495e4a9",
             "pd2rx/companions/left-click-auras/left-click-auras.dll":  # pd2rx/companions/left-click-auras/README.md

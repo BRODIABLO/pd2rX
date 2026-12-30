@@ -5,15 +5,87 @@
 
 #include <array>
 
+namespace {
+
+struct Sent {
+	std::string target, command;
+};
+Sent g_sent[std::size(settings_rows::Dropdowns)];  // what D2R sends on a pick of each dropdown: the message set on it
+constexpr D2RL::Widgets::WidgetHandle FirstDropdown = 10;  // the handle of Dropdowns[0]
+std::vector<int32_t> g_applied;           // the owner's calls
+
+// Every dropdown row of the host (BRODIABLO/Diablo#1801): D2R sends the message on each pick, with an index payload the SDK
+// shows as no text. The host must take all of them, a repeated one too: D2R's own handling of a command that reads a text
+// stops the game.
+auto CheckPicks(size_t which, uint8_t* widget) -> bool {
+	using Action = D2RL::SharedEvents::UiMessageAction;
+	const settings_rows::Dropdown& d = settings_rows::Dropdowns[which];
+	const Sent& message = g_sent[which];
+	g_rows.clear();
+	g_applied.clear();
+	Row& row = g_rows.emplace_back();
+	row.name = d.row;
+	row.dropdown = true;
+	row.options.assign(d.labels, d.labels + d.count);
+	row.onIndex = [](int32_t value, void*) noexcept { g_applied.push_back(value); };
+	const auto count = static_cast<int32_t>(d.count);
+	std::memcpy(widget + DropdownCount, &count, sizeof(count));
+	Dirty();
+	g_sent[which] = {};
+	g_frames = WatchFrames - 1;
+	OnFrame(nullptr, nullptr, nullptr);
+	if (message.target != "aa-settings-host" || message.command != d.row) {
+		std::printf("FAIL: %s: an open panel's dropdown sends \"%s:%s\"\n", d.row, message.target.c_str(), message.command.c_str());
+		return false;
+	}
+	std::vector<int32_t> expected;
+	int32_t shown = 0;
+	for (const int32_t pick : {0, count - 1, count - 1, 0, 1, 1, 1, 0}) {
+		std::memcpy(widget + DropdownSelected, &pick, sizeof(pick));  // D2R writes the state, then sends the message
+		D2RL::SharedEvents::UiMessageEvent sent {};
+		sent.target = message.target.c_str();
+		sent.command = message.command.c_str();
+		if (OnUiMessage(nullptr, &sent, nullptr) != Action::Consume) {
+			std::printf("FAIL: %s: picking state %d reached D2R\n", d.row, pick);
+			return false;
+		}
+		if (pick != shown) {
+			expected.push_back(pick);
+		}
+		shown = pick;
+		if (g_applied != expected || row.index != pick) {
+			std::printf("FAIL: %s: picking state %d gave its owner %zu calls, expected %zu\n", d.row, pick, g_applied.size(),
+			            expected.size());
+			return false;
+		}
+	}
+	return true;
+}
+
+}  // namespace
+
 int main() {
 	using Action = D2RL::SharedEvents::UiMessageAction;
 	using WidgetResult = D2RL::Widgets::Result;
 	const D2RL::WidgetService widgets {.findPanel = [](const D2RL::PluginContext*, const char* name,
 	                                                  D2RL::Widgets::WidgetHandle* handle) noexcept {
-		if (std::strcmp(name, settings_rows::LootFilterPanel) != 0) {
+		if (std::strcmp(name, settings_rows::PausePanel) == 0) {
 			return WidgetResult::NotFound;
 		}
 		*handle = 1;  // the SDK keeps the same path handle across a native layout reload
+		return WidgetResult::Success;
+	}, .findWidget = [](const D2RL::PluginContext*, D2RL::Widgets::WidgetHandle, const char* name,
+	                    D2RL::Widgets::WidgetHandle* handle) noexcept {
+		for (size_t i = 0; i < std::size(settings_rows::Dropdowns); ++i) {
+			if (std::strcmp(name, settings_rows::Dropdowns[i].widget) == 0) {
+				*handle = FirstDropdown + i;
+				return WidgetResult::Success;
+			}
+		}
+		return WidgetResult::NotFound;
+	}, .setDropdownUpdateMessage = [](const D2RL::PluginContext*, D2RL::Widgets::WidgetHandle handle,
+	                                  const char* target, const char* command) noexcept {
+		g_sent[handle - FirstDropdown] = {target, command};
 		return WidgetResult::Success;
 	}};
 	const D2RL::PanelService panels {.openPanel = [](const D2RL::PluginContext*, D2RL::Panels::RegistrationHandle) noexcept {
@@ -72,5 +144,11 @@ int main() {
 		std::puts("FAIL: the open request was processed again on the next frame");
 		return 1;
 	}
+	for (size_t i = 0; i < std::size(settings_rows::Dropdowns); ++i) {
+		if (!CheckPicks(i, widget.data())) {
+			return 1;
+		}
+	}
+	std::puts("PASS: every dropdown pick, repeated or not, stays with the host");
 	std::puts("PASS: reopening restores the active profile on a reset widget");
 }

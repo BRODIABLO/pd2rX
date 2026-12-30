@@ -3,12 +3,13 @@
 // a client that loads first waits for "ready". No public plugin provides it, so without this one their Options rows never show (#2237).
 // Client-only, no hook; it keeps the ADR 0004 image gate.
 //
-// D2RLoader 1.3.1's WidgetService ends at getInputText: no widget text can change and no dropdown or toggle can be
-// read or set. So the rows are static layout rows (gameplayoptionspanelhd.json, names from rows.h). A toggle row is a
+// Written for D2RLoader 1.3.1, whose WidgetService could not change a widget's text, nor read or set a dropdown or toggle.
+// So the rows are static layout rows (gameplayoptionspanelhd.json, names from rows.h). A toggle row is a
 // checkbox button whose ticked art this plugin shows and hides. A dropdown row is D2R's own DropdownListWidget with
-// static states (rows.h); no SDK call reads or sets its pick, so this plugin calls D2R's panel fetch, child find and
-// dropdown select, found by signature, and reads the picked state from the widget. A missing signature leaves the
-// dropdowns off. Sliders need runtime text: refused (Unavailable), toml-only. Status rows are accepted, never shown.
+// static states (rows.h); this plugin calls D2R's panel fetch, child find and dropdown select, found by signature, and
+// reads the picked state from the widget. A pick arrives as this plugin's own message, set through the SDK (OnPick). A
+// missing signature or service leaves the dropdowns off. Sliders need runtime text: refused (Unavailable), toml-only.
+// Status rows are accepted, never shown.
 // A click applies at once (the Options panel's own Apply button does not cover plugin rows).
 //
 // the filter's rows sit in this plugin's own panel (aa-settings-host/lootfilterhd.json, #2240, #2243). While the filter has rows,
@@ -19,14 +20,19 @@
 // the filter stops while it is set. lootfilter.json is not touched, so without the filter D2R's own pick comes back.
 #include <D2RLPlugin/api.h>
 
+#include "choices.h"
 #include "crash_guard.h"
 #include "image_gate.h"
 #include "log.h"
 #include "off_switch.h"
+#include "pad_panel.h"
 #include "parts.h"
 #include "pd2_engine.h"
 #include "rows.h"
 #include "sig.h"
+
+#define NOMINMAX
+#include <windows.h>
 
 #include <atomic>
 #include <cstdio>
@@ -43,7 +49,7 @@
 #define MODKIT_PLUGIN_NAME "aa-settings-host"
 #endif
 #ifndef MODKIT_PLUGIN_VERSION
-#define MODKIT_PLUGIN_VERSION "0.9.0"
+#define MODKIT_PLUGIN_VERSION "0.10.0"
 #endif
 
 namespace {
@@ -86,6 +92,21 @@ struct DropdownSpec {
 	void* userData;
 	RefreshIntFn onRefresh;
 };
+// pd2rX: this host's own slider (Merc Belt). addSlider reads structSize and the names first and takes only the rows of
+// settings_rows::Sliders, so another client's slider spec is still refused, as before.
+struct SliderSpec {
+	uint32_t structSize;
+	uint32_t section;
+	const char* pluginId;
+	const char* key;
+	const char* label;
+	const char* tooltip;
+	int32_t value;
+	int32_t defaultValue;
+	IntAppliedFn onApplied;
+	void* userData;
+	RefreshIntFn onRefresh;
+};
 struct ServiceV1 {
 	uint32_t serviceSize;
 	uint32_t serviceVersion;
@@ -100,7 +121,7 @@ struct ServiceV1 {
 	Result(__cdecl* addStatus)(const void*, RowHandle*) noexcept;
 	Result(__cdecl* setStatus)(RowHandle, const char*) noexcept;
 };
-static_assert(sizeof(ToggleSpec) == 72 && sizeof(DropdownSpec) == 88 && sizeof(ServiceV1) == 88);
+static_assert(sizeof(ToggleSpec) == 72 && sizeof(DropdownSpec) == 88 && sizeof(SliderSpec) == 72 && sizeof(ServiceV1) == 88);
 }  // namespace abi
 
 constexpr const char* PluginName = MODKIT_PLUGIN_NAME;
@@ -138,6 +159,7 @@ struct NativeSpan {
 	size_t count;
 };
 constexpr size_t DropdownStatesAt = 0x1080;  // NativeString[250]
+constexpr size_t SliderMinimum = 0x6BC;      // int32 minimum, maximum and value of a SettingsSliderWidget
 constexpr size_t DropdownCount = 0x3794;     // int32 state count
 constexpr size_t DropdownSelected = 0x3798;  // int32 picked state, written before its onUpdateMessage goes out
 bool g_native = false;
@@ -156,14 +178,22 @@ sigscan::Entry* const YieldSigs[] = {&LootConfig, &LootClear};
 sigscan::Entry* const HostUses[] = {&d2r::sig::RecordOffsets};
 constexpr size_t ActiveNameSize = 0x28;
 bool g_yield = false;  // both found: the filter's rows replace D2R's filter screen
+// The pad's focus for the filter's panel (SyncPadFocus). Any miss leaves the panel to mouse and keyboard, as before.
+sigscan::Entry* const PadSigs[] = {&FetchPanel, &pad_panel::FocusPanel, &pad_panel::PadMode, &pad_panel::ClearFocus,
+                                   &pad_panel::FocusManager};
+bool g_pad = false;
+bool g_padFocused = false;  // UI thread: the filter's panel was given the focus, so its close gives it back
 
 struct Row {
 	std::string name;  // settings_rows::RowName
 	bool dropdown = false;
+	bool slider = false;   // its value is `index`
 	bool removed = false;
-	bool value = false;  // toggle
+	bool restore = false;  // new: the player's kept choice was not compared with it yet
+	bool value = false;    // toggle
 	int32_t index = 0;   // dropdown
-	int32_t shown = -1;  // the state its widget showed at the last sync or pick (OnPick tells the picked dropdown by it)
+	settings_rows::Sight sight = settings_rows::Sight::Unknown;  // as last logged
+	int32_t shown = -1;  // the state its widget showed at the last sync or pick (OnPick tells a new pick from a repeated one by it)
 	std::vector<std::string> options;
 	abi::ToggleAppliedFn onToggle = nullptr;
 	abi::IntAppliedFn onIndex = nullptr;
@@ -184,6 +214,10 @@ std::atomic<bool> g_dirty[std::size(Panels)] {true, true};
 std::atomic<int> g_filterRows {0};    // the filter's live rows: while any, the filter owns Esc > Loot Filter
 std::atomic<bool> g_lootOpened {false};  // sync the filter's rows on the next frame after opening its panel
 bool g_panelSeen[std::size(Panels)] {};  // UI thread only
+// The player's choices (choices.h), under g_lock; no path (League, or no config folder): none are kept
+std::wstring g_choicesPath;
+settings_choices::Choices g_choices;
+std::atomic<bool> g_newRows {false}, g_choicesChanged {false};
 
 auto FilterOwns() noexcept -> bool {
 	return g_yield && g_filterRows > 0;
@@ -199,6 +233,27 @@ auto IsFilterRow(const Row& row) -> bool {
 	return settings_rows::PanelOf(row.name) == settings_rows::LootFilterPanel;
 }
 
+// g_lock held. A kept row has a new value: a player's click makes it a choice, a change by the owner (its config edited while
+// the game runs) only moves a choice that is there.
+void Keep(const Row& row, bool player) noexcept {
+	if (g_choicesPath.empty() || row.restore || !settings_choices::Kept(row.name)) {
+		return;
+	}
+	if (row.dropdown && (row.index < 0 || static_cast<size_t>(row.index) >= row.options.size())) {
+		return;
+	}
+	try {
+		const std::string value = row.dropdown ? row.options[row.index] : settings_choices::ToggleText(row.value);
+		const auto choice = g_choices.find(row.name);
+		if (choice == g_choices.end() ? !player : choice->second == value) {
+			return;
+		}
+		g_choices[row.name] = value;
+		g_choicesChanged = true;
+	} catch (...) {  // out of memory: this choice is not kept
+	}
+}
+
 auto Find(abi::RowHandle handle) -> Row* {
 	return handle == 0 || handle > g_rows.size() || g_rows[handle - 1].removed ? nullptr : &g_rows[handle - 1];
 }
@@ -211,7 +266,9 @@ auto Add(Row&& row, abi::RowHandle* handle) -> abi::Result {
 		}
 	}
 	g_filterRows += IsFilterRow(row) ? 1 : 0;
+	row.restore = true;
 	g_rows.push_back(std::move(row));
+	g_newRows = true;
 	*handle = g_rows.size();
 	Dirty();
 	return abi::Result::Success;
@@ -283,10 +340,11 @@ void __cdecl RemoveRow(abi::RowHandle handle) noexcept {
 auto __cdecl SetToggle(abi::RowHandle handle, bool value) noexcept -> abi::Result {
 	const std::lock_guard guard(g_lock);
 	Row* row = Find(handle);
-	if (row == nullptr || row->dropdown) {
+	if (row == nullptr || row->dropdown || row->slider) {
 		return abi::Result::InvalidArgument;
 	}
 	row->value = value;
+	Keep(*row, false);
 	Dirty();
 	return abi::Result::Success;
 }
@@ -298,6 +356,7 @@ auto __cdecl SetDropdown(abi::RowHandle handle, int32_t index) noexcept -> abi::
 		return abi::Result::InvalidArgument;
 	}
 	row->index = index;
+	Keep(*row, false);
 	Dirty();
 	return abi::Result::Success;
 }
@@ -323,13 +382,43 @@ auto __cdecl SetDropdownOptions(abi::RowHandle handle, const char* const* option
 	}
 }
 
-// Sliders and status rows show runtime text, which no 1.3.1 widget call can write.
-auto __cdecl Refuse(const void*, abi::RowHandle*) noexcept -> abi::Result {
-	return abi::Result::Unavailable;
+// A slider row is D2R's SettingsSliderWidget, read and set through the widget service (OnFrame).
+auto __cdecl AddSlider(const void* raw, abi::RowHandle* handle) noexcept -> abi::Result {
+	const auto* spec = static_cast<const abi::SliderSpec*>(raw);
+	if (spec == nullptr || handle == nullptr) {
+		return abi::Result::InvalidArgument;
+	}
+	if (spec->structSize != sizeof(abi::SliderSpec) || spec->pluginId == nullptr || spec->key == nullptr ||
+	    !D2RL::HasWidgetServiceField(g_widgets, offsetof(D2RL::WidgetService, getSliderRange) + sizeof(void*))) {
+		return abi::Result::Unavailable;
+	}
+	try {
+		Row row;
+		row.name = settings_rows::RowName(spec->pluginId, spec->key);
+		if (!settings_rows::IsSlider(row.name)) {
+			return abi::Result::Unavailable;
+		}
+		row.slider = true;
+		row.index = spec->value;
+		row.onIndex = spec->onApplied;
+		row.userData = spec->userData;
+		row.refreshIndex = spec->onRefresh;
+		return Add(std::move(row), handle);
+	} catch (...) {
+		return abi::Result::Unavailable;
+	}
 }
-auto __cdecl SetSlider(abi::RowHandle, int32_t) noexcept -> abi::Result {
-	return abi::Result::InvalidArgument;
+auto __cdecl SetSlider(abi::RowHandle handle, int32_t value) noexcept -> abi::Result {
+	const std::lock_guard guard(g_lock);
+	Row* row = Find(handle);
+	if (row == nullptr || !row->slider) {
+		return abi::Result::InvalidArgument;
+	}
+	row->index = value;
+	Dirty();
+	return abi::Result::Success;
 }
+// Status rows show runtime text, which no 1.3.1 widget call can write.
 // A status row is accepted but never shown: a refusal makes the filter log a warning at startup (#2244).
 // Find() never matches this handle, so RemoveRow ignores it.
 inline constexpr abi::RowHandle HiddenStatus = UINT64_MAX;
@@ -349,7 +438,7 @@ constexpr abi::ServiceV1 Service {
 	.serviceVersion = 1,
 	.addToggle = AddToggle,
 	.removeRow = RemoveRow,
-	.addSlider = Refuse,
+	.addSlider = AddSlider,
 	.setToggle = SetToggle,
 	.setSlider = SetSlider,
 	.addDropdown = AddDropdown,
@@ -405,6 +494,43 @@ void Show(D2RL::Widgets::WidgetHandle panel, const std::string& name, bool shown
 	}
 }
 
+// Whether D2R shows the row's layout row in its open panel, logged when it changes: a layout mistake hides a row silently.
+void LogSight(D2RL::Widgets::WidgetHandle panel, Row& row) {
+	using settings_rows::Sight;
+	if (!D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceGetWidgetStateFieldEnd)) {
+		return;
+	}
+	D2RL::Widgets::WidgetHandle widget {};
+	D2RL::Widgets::State state {};
+	const auto found = g_widgets->findWidget(g_context, panel, settings_rows::LayoutRow(row.name).c_str(), &widget);
+	Sight sight = Sight::Unknown;
+	if (found == D2RL::Widgets::Result::NotFound) {
+		sight = Sight::Missing;
+	} else if (found == D2RL::Widgets::Result::Success &&
+	           g_widgets->getWidgetState(g_context, widget, &state) == D2RL::Widgets::Result::Success) {
+		sight = state.visible ? Sight::Shown : Sight::Hidden;
+	}
+	if (sight != Sight::Unknown && sight != row.sight) {
+		row.sight = sight;
+		plog::Info("%s", settings_rows::SightText(row.name, sight).c_str());
+	}
+}
+
+// Each dropdown of an open panel sends its picks as the message <DropdownTarget>:<row name>. The layout sets none, so D2R
+// has no handler of its own for a pick. D2R builds new widgets on an open and on a layout reload: set it again each time.
+void BindDropdowns(D2RL::Widgets::WidgetHandle panel, const char* panelName) noexcept {
+	if (!g_native) {
+		return;
+	}
+	for (const settings_rows::Dropdown& d : settings_rows::Dropdowns) {
+		D2RL::Widgets::WidgetHandle widget {};
+		if (std::strcmp(settings_rows::PanelOf(d.row), panelName) == 0 &&
+		    g_widgets->findWidget(g_context, panel, d.widget, &widget) == D2RL::Widgets::Result::Success) {
+			(void)g_widgets->setDropdownUpdateMessage(g_context, widget, settings_rows::DropdownTarget, d.row);
+		}
+	}
+}
+
 // The owners' refresh callbacks may call back into the service, so they run without the lock.
 void RefreshAll() noexcept {
 	struct Pull {
@@ -428,10 +554,222 @@ void RefreshAll() noexcept {
 	for (const Pull& pull : pulls) {
 		if (pull.toggle != nullptr) {
 			(void)SetToggle(pull.handle, pull.toggle(pull.userData));
-		} else {
-			(void)SetDropdown(pull.handle, pull.index(pull.userData));
+		} else if (const int32_t value = pull.index(pull.userData); SetDropdown(pull.handle, value) != abi::Result::Success) {
+			(void)SetSlider(pull.handle, value);
 		}
 	}
+}
+
+// D2R gives a range only to the sliders its own code knows; a layout cannot name one and the SDK only reads it. A row's
+// slider still has D2R's default range: make it 0 to 100. Anything else at the offsets leaves the widget alone.
+void SetPercentRange(D2RL::Widgets::WidgetHandle widget, const Row& row) noexcept {
+	int32_t low = 0, high = 0, value = 0;
+	if (!g_native || g_widgets->getSliderRange(g_context, widget, &low, &high) != D2RL::Widgets::Result::Success || low != 0 ||
+	    high != INT32_MAX || g_widgets->getSliderValue(g_context, widget, &value) != D2RL::Widgets::Result::Success) {
+		return;
+	}
+	void* panel = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address)(settings_rows::PanelOf(row.name));
+	const auto find = reinterpret_cast<void* (*)(void*, const char*) noexcept>(FindChild.address);
+	auto* native = panel != nullptr ? static_cast<uint8_t*>(find(panel, settings_rows::SliderWidget(row.name).c_str())) : nullptr;
+	if (native == nullptr) {
+		return;
+	}
+	auto* range = reinterpret_cast<int32_t*>(native + SliderMinimum);
+	if (range[0] == low && range[1] == high && range[2] == value) {
+		range[1] = 100;
+	}
+}
+
+// The number beside a slider: D2R writes it only for its own.
+void ShowNumber(D2RL::Widgets::WidgetHandle panel, const Row& row) noexcept {
+	D2RL::Widgets::WidgetHandle text {};
+	if (g_widgets->findWidget(g_context, panel, (row.name + ":value").c_str(), &text) == D2RL::Widgets::Result::Success) {
+		(void)g_widgets->setText(g_context, text, std::to_string(row.index).c_str());
+		(void)g_widgets->releaseHandle(g_context, text);
+	}
+}
+
+// UI thread, open panel: `show` writes each slider row's value to its widget; otherwise a value the player changed goes to
+// the owner. The value is read, not sent: D2R's slider message has no text the host's listener could match a row by.
+void SyncSliders(D2RL::Widgets::WidgetHandle panel, const char* panelName, bool show) noexcept {
+	struct Change {
+		abi::IntAppliedFn applied;
+		int32_t value;
+		void* userData;
+	};
+	std::vector<Change> changes;
+	try {
+		const std::lock_guard guard(g_lock);
+		for (Row& row : g_rows) {
+			D2RL::Widgets::WidgetHandle widget {};
+			if (!row.slider || row.removed || std::strcmp(settings_rows::PanelOf(row.name), panelName) != 0 ||
+			    g_widgets->findWidget(g_context, panel, settings_rows::SliderWidget(row.name).c_str(), &widget) !=
+			        D2RL::Widgets::Result::Success) {
+				continue;
+			}
+			int32_t value = 0;
+			if (show) {
+				SetPercentRange(widget, row);
+				const auto set = g_widgets->setSliderValue(g_context, widget, row.index);
+				ShowNumber(panel, row);
+				if (row.shown < 0 || set != D2RL::Widgets::Result::Success) {
+					int32_t low = 0, high = 0;
+					const auto range = g_widgets->getSliderRange(g_context, widget, &low, &high);
+					plog::Info("slider %s: %d set (result %u), range %d to %d (result %u)", row.name.c_str(), row.index,
+					           static_cast<unsigned>(set), low, high, static_cast<unsigned>(range));
+					row.shown = 0;
+				}
+			} else if (g_widgets->getSliderValue(g_context, widget, &value) == D2RL::Widgets::Result::Success && value != row.index) {
+				row.index = value;
+				ShowNumber(panel, row);
+				++g_clicks;
+				changes.push_back({row.onIndex, value, row.userData});
+			}
+			(void)g_widgets->releaseHandle(g_context, widget);
+		}
+	} catch (...) {
+	}
+	for (const Change& change : changes) {  // the owner saves its toml: no lock held
+		if (change.applied != nullptr) {
+			change.applied(change.value, change.userData);
+		}
+	}
+}
+
+// UI thread, every frame. D2R's own filter screen takes the pad's focus when it opens and hands it back to the pause menu when
+// it closes (1.4.0: 0x14b40c0, 0x14b2920). The filter's panel is a plain Panel, whose open (0x856c70) moves no focus, so the
+// D-pad and A never reached its rows: a button takes A only while it has the focus (#3946). The SDK neither tells
+// the pad from the mouse nor names the focused panel. The layout's defaultWidget is the row the focus lands on. B needs nothing
+// here: the close button takes it (acceptsEscKeyEverywhere).
+// shortcut: the pause menu, the only way in, keeps the pad out of the world; a panel opened from the world needs the
+// ControllerOverlay for that too (core-events/altar_panel.cpp).
+void SyncPadFocus() noexcept {
+	if (!g_pad) {
+		return;
+	}
+	const auto fetch = reinterpret_cast<void* (*)(const char*) noexcept>(FetchPanel.address);
+	const auto active = [](const void* panel) { return panel != nullptr && static_cast<const uint8_t*>(panel)[0x51] != 0; };
+	void* const loot = fetch(settings_rows::LootFilterPanel);
+	const bool open = active(loot);
+	if ((!open && !g_padFocused) || !reinterpret_cast<bool (*)() noexcept>(pad_panel::PadMode.address)()) {
+		g_padFocused = g_padFocused && open;
+		return;
+	}
+	const auto* manager = reinterpret_cast<const uint8_t* (*)() noexcept>(pad_panel::FocusManager.address)();
+	const void* const held = manager != nullptr ? *reinterpret_cast<void* const*>(manager + 0x188) : nullptr;  // the focused panel
+	bool behind = held == nullptr;
+	void* pause = nullptr;
+	for (const char* name : settings_rows::PausePanels) {
+		void* const menu = fetch(name);
+		behind = behind || held == menu;
+		pause = active(menu) ? menu : pause;
+	}
+	const auto focus = reinterpret_cast<void (*)(void*) noexcept>(pad_panel::FocusPanel.address);
+	if (open) {
+		if (behind) {  // a message box over the panel keeps the focus it took
+			focus(loot);
+			g_padFocused = true;
+		}
+		return;
+	}
+	g_padFocused = false;
+	if (loot != nullptr) {
+		reinterpret_cast<void (*)(void*) noexcept>(pad_panel::ClearFocus.address)(loot);
+	}
+	if (pause != nullptr) {
+		focus(pause);
+	}
+}
+
+auto ReadChoices(const std::wstring& path) -> settings_choices::Choices {
+	std::string text;
+	FILE* in = nullptr;
+	if (_wfopen_s(&in, path.c_str(), L"rb") == 0 && in != nullptr) {
+		char buffer[1024];
+		for (size_t n; text.size() < 0x10000 && (n = std::fread(buffer, 1, sizeof(buffer), in)) > 0;) {
+			text.append(buffer, n);
+		}
+		std::fclose(in);
+	}
+	return settings_choices::Parse(text);
+}
+
+// UI thread, after a change only: a temp file moved over the old one
+void SaveChoices() noexcept {
+	if (!g_choicesChanged.exchange(false)) {
+		return;
+	}
+	bool saved = false;
+	try {
+		std::string text;
+		{
+			const std::lock_guard guard(g_lock);
+			text = settings_choices::Text(g_choices);
+		}
+		const std::wstring temp = g_choicesPath + L".tmp";
+		FILE* out = nullptr;
+		if (_wfopen_s(&out, temp.c_str(), L"wb") == 0 && out != nullptr) {
+			const bool wrote = std::fwrite(text.data(), 1, text.size(), out) == text.size();
+			saved = std::fclose(out) == 0 && wrote && MoveFileExW(temp.c_str(), g_choicesPath.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+			if (!saved) {
+				DeleteFileW(temp.c_str());
+			}
+		}
+	} catch (...) {
+	}
+	if (!saved) {
+		plog::Info("the player's choices were not saved (error %lu)", GetLastError());
+	}
+}
+
+// UI thread, the frame after rows came in: the owner read its config before it added them, so a choice that config no longer
+// has (a Repair put the shipped file back) goes to the owner as a click would.
+void RestoreChoices() noexcept {
+	if (!g_newRows.exchange(false)) {
+		return;
+	}
+	struct Apply {
+		abi::ToggleAppliedFn onToggle;
+		abi::IntAppliedFn onIndex;
+		int32_t value;
+		void* userData;
+	};
+	std::vector<Apply> applies;
+	try {
+		const std::lock_guard guard(g_lock);
+		for (Row& row : g_rows) {
+			if (!row.restore) {
+				continue;
+			}
+			row.restore = false;
+			if (row.removed) {
+				continue;
+			}
+			if (row.dropdown) {
+				const int32_t at = settings_choices::IndexToSet(g_choices, row.name, row.options, row.index);
+				if (at >= 0 && row.onIndex != nullptr) {
+					applies.push_back({nullptr, row.onIndex, at, row.userData});
+					row.index = at;
+				}
+			} else if (const auto on = settings_choices::ToggleToSet(g_choices, row.name, row.value); on && row.onToggle != nullptr) {
+				applies.push_back({row.onToggle, nullptr, *on ? 1 : 0, row.userData});
+				row.value = *on;
+			}
+		}
+	} catch (...) {  // out of memory: what was collected still goes out
+	}
+	if (applies.empty()) {
+		return;
+	}
+	Dirty();
+	for (const Apply& apply : applies) {  // the owner saves its toml: no lock held
+		if (apply.onToggle != nullptr) {
+			apply.onToggle(apply.value != 0, apply.userData);
+		} else {
+			apply.onIndex(apply.value, apply.userData);
+		}
+	}
+	plog::Info("%zu of the player's choices in Options > Gameplay set again", applies.size());
 }
 
 // UI thread: each registered row shows the button that matches its value
@@ -448,6 +786,8 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 		const auto result = comms->publishEvent(g_context, &ready);
 		plog::Info("published \"ready\" for the companions that loaded first (result %u)", static_cast<unsigned>(result));
 	}
+	RestoreChoices();
+	SaveChoices();
 	// Every frame, so the native filter set on a character's join never gets to run.
 	if (FilterOwns()) {
 		auto* config = reinterpret_cast<uint8_t* (*)() noexcept>(LootConfig.address)();
@@ -462,6 +802,7 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			Show(pause, name, FilterOwns());
 		}
 	}
+	SyncPadFocus();
 	const bool lootOpened = g_lootOpened.exchange(false);
 	if (++g_frames % WatchFrames != 0 && !lootOpened) {
 		return;
@@ -472,13 +813,16 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			g_panelSeen[p] = false;
 			continue;
 		}
+		BindDropdowns(panel, Panels[p]);
 		// D2R can reset the loot panel's widgets on reopen while the panel path is still resolvable.
 		if (!g_panelSeen[p] || (lootOpened && Panels[p] == settings_rows::LootFilterPanel)) {
 			g_panelSeen[p] = true;
 			RefreshAll();
 			Dirty();
 		}
-		if (!g_dirty[p].exchange(false)) {
+		const bool dirty = g_dirty[p].exchange(false);
+		SyncSliders(panel, Panels[p], dirty);
+		if (!dirty) {
 			continue;
 		}
 		try {
@@ -486,6 +830,12 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 			for (Row& row : g_rows) {
 				if (settings_rows::PanelOf(row.name) != Panels[p]) {
 					continue;
+				}
+				if (!row.removed) {
+					LogSight(panel, row);
+				}
+				if (row.slider) {
+					continue;  // SyncSliders
 				}
 				if (!row.dropdown) {
 					Show(panel, settings_rows::ToggleWidget(row.name, true), !row.removed && row.value);
@@ -510,50 +860,46 @@ void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noe
 	}
 }
 
-// A dropdown pick: its onUpdateMessage (PanelManager:OpenPanel) carries the picked index as a payload in place of
-// the text, so it names no row; each dropdown whose picked state differs from its row's is the one picked.
-auto OnPick() noexcept -> D2RL::SharedEvents::UiMessageAction {
-	struct Apply {
-		abi::IntAppliedFn onIndex;
-		int32_t index;
-		void* userData;
-	};
-	std::vector<Apply> applies;
+// A dropdown pick (BindDropdowns). D2R sends it on every pick, the current state's too, and always with the state index as
+// the payload, never a text. So it must not go to a D2R command that reads a text: PanelManager:OpenPanel stopped the game
+// on a repeated pick (BC_ASSERT isPayloadString, BRODIABLO/Diablo#1801).
+void OnPick(const char* name) noexcept {
+	abi::IntAppliedFn onIndex = nullptr;
+	int32_t index = 0;
+	void* userData = nullptr;
 	try {
 		const std::lock_guard guard(g_lock);
 		for (Row& row : g_rows) {
-			const settings_rows::Dropdown* d = row.dropdown && !row.removed ? settings_rows::FindDropdown(row.name) : nullptr;
+			const settings_rows::Dropdown* d =
+				row.dropdown && !row.removed && row.name == name ? settings_rows::FindDropdown(row.name) : nullptr;
 			uint8_t* widget = d != nullptr ? NativeDropdown(*d) : nullptr;
 			if (widget == nullptr) {
 				continue;
 			}
 			const int32_t picked = *reinterpret_cast<int32_t*>(widget + DropdownSelected);
+			plog::Info("row %s: picked state %d%s", name, picked, picked == row.shown ? ", already shown" : "");
 			// compared with what it showed, not with the owner's option: that may have no state, or be a change not yet shown
 			if (picked == row.shown) {
-				continue;
+				return;
 			}
 			row.shown = picked;
 			const int32_t at = settings_rows::OptionOf(*d, picked, row.options);
 			Dirty();  // a pick the owner does not offer goes back to the owner's
 			if (at >= 0) {
-				row.index = at;
-				applies.push_back({row.onIndex, at, row.userData});
+				row.index = index = at;
+				Keep(row, true);
+				onIndex = row.onIndex;
+				userData = row.userData;
+				++g_clicks;
 			}
+			break;
 		}
 	} catch (...) {
-		return D2RL::SharedEvents::UiMessageAction::Continue;
+		return;
 	}
-	if (applies.empty()) {
-		return D2RL::SharedEvents::UiMessageAction::Continue;
+	if (onIndex != nullptr) {  // the owner saves its toml and may call setDropdownOptions back: no lock held
+		onIndex(index, userData);
 	}
-	g_clicks += static_cast<uint32_t>(applies.size());
-	// the owner saves its toml and may call setDropdownOptions back: no lock held
-	for (const Apply& apply : applies) {
-		if (apply.onIndex != nullptr) {
-			apply.onIndex(apply.index, apply.userData);
-		}
-	}
-	return D2RL::SharedEvents::UiMessageAction::Consume;
 }
 
 auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessageEvent* event, void*) noexcept
@@ -569,14 +915,15 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 		g_lootOpened = true;
 		return D2RL::SharedEvents::UiMessageAction::Consume;
 	}
+	if (std::strcmp(event->target, settings_rows::DropdownTarget) == 0) {
+		OnPick(event->command);
+		return D2RL::SharedEvents::UiMessageAction::Consume;
+	}
 	if (std::strcmp(event->target, "PanelManager") != 0 || std::strcmp(event->command, "OpenPanel") != 0) {
 		return D2RL::SharedEvents::UiMessageAction::Continue;
 	}
-	if (event->text == nullptr) {
-		return OnPick();
-	}
 	// D2RCore opens our panel with this same message: let it through
-	if (std::strncmp(event->text, settings_rows::ClickPrefix, PrefixSize) != 0 ||
+	if (event->text == nullptr || std::strncmp(event->text, settings_rows::ClickPrefix, PrefixSize) != 0 ||
 	    std::strcmp(event->text, settings_rows::LootFilterPanel) == 0) {
 		return D2RL::SharedEvents::UiMessageAction::Continue;
 	}
@@ -587,8 +934,9 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	{
 		const std::lock_guard guard(g_lock);
 		for (Row& row : g_rows) {
-			if (!row.removed && !row.dropdown && row.name == clicked) {
+			if (!row.removed && !row.dropdown && !row.slider && row.name == clicked) {
 				row.value = value = !row.value;
+				Keep(row, true);
 				onToggle = row.onToggle;
 				userData = row.userData;
 				Dirty();
@@ -625,7 +973,10 @@ void InstallHost(const D2RL::PluginContext* context, char* report, size_t size) 
 		return;
 	}
 	sigscan::Resolve(Sigs, std::size(Sigs), context->exeBase, nullptr, 0);
-	g_native = true;
+	g_native = D2RL::HasWidgetServiceField(g_widgets, D2RL::WidgetServiceSetDropdownUpdateMessageFieldEnd);
+	if (!g_native) {
+		plog::Info("this D2RLoader has no dropdown message service: the dropdown rows are off");
+	}
 	for (const sigscan::Entry* e : Sigs) {
 		if (e->state != sigscan::State::Ok) {
 			g_native = false;
@@ -639,6 +990,14 @@ void InstallHost(const D2RL::PluginContext* context, char* report, size_t size) 
 			g_yield = false;
 			plog::Info("signature %s %s: D2R's own loot filter screen stays, the filter's rows are off", e->name,
 			           sigscan::StateText(e->state));
+		}
+	}
+	sigscan::Resolve(PadSigs + 1, std::size(PadSigs) - 1, context->exeBase, nullptr, 0);  // the first is one of Sigs
+	g_pad = true;
+	for (const sigscan::Entry* e : PadSigs) {
+		if (e->state != sigscan::State::Ok) {
+			g_pad = false;
+			plog::Info("signature %s %s: a controller cannot use the filter's rows", e->name, sigscan::StateText(e->state));
 		}
 	}
 	const D2RL::Panels::PanelRegistration lootPanel {.structSize = D2RL::Panels::PanelRegistrationSize,
@@ -729,6 +1088,11 @@ D2RL_PLUGIN_EXPORT auto D2RLoaderLoadPlugin(const D2RL::PluginContext* context) 
 	                      D2RL::GetBuildVersion(context), image_gate::Policy);
 	plog::Info("%s loaded (mod %s, %s)", PluginVersion, context->activeMod != nullptr ? context->activeMod : "?", image);
 	off_switch::Read(context->pluginConfigPath);
+	if (context->pluginConfigPath != nullptr && !settings_choices::IsLeague(context->activeMod != nullptr ? context->activeMod : "")) {
+		const std::wstring config = context->pluginConfigPath;  // <config folder>\aa-settings-host.toml
+		g_choicesPath = config.substr(0, config.find_last_of(L'.')) + L"-choices.txt";
+		g_choices = ReadChoices(g_choicesPath);
+	}
 	image_gate::InstallAll(g_parts, std::size(g_parts), context, PluginName, image_gate::Bind(context->exeBase));
 	return context->RegisterConsoleCommand(PluginName, StatusCommand, "PD2 Resurrected Settings Host: its rows and clicks.");
 }

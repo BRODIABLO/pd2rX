@@ -1,0 +1,57 @@
+{
+ "skill": "Frozen Orb",
+ "caster": "caster-sorceress.json",
+ "warp": [
+  -8,
+  8
+ ],
+ "skill_icon": [
+  0.5352,
+  0.694
+ ],
+ "setup": [
+  "cheat stat passive_cold_mastery,300"
+ ],
+ "monsters": [
+  [
+   7,
+   -8
+  ],
+  [
+   9,
+   -6
+  ],
+  [
+   6,
+   -5
+  ],
+  [
+   9,
+   -9
+  ],
+  [
+   9,
+   -7
+  ],
+  [
+   8,
+   -4
+  ],
+  [
+   5,
+   -8
+  ]
+ ],
+ "cast": {
+  "at": [
+   8,
+   -6
+  ],
+  "times": 1
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 36
+ },
+ "kills": 7
+}

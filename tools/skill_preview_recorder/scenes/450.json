@@ -1,0 +1,35 @@
+{
+ "template": "ranged",
+ "skill": "Joust",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.5352,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   9,
+   -4
+  ],
+  [
+   11,
+   -3
+  ],
+  [
+   10,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 1
+ },
+ "clip": {
+  "frames": 24
+ },
+ "kills": 1
+}

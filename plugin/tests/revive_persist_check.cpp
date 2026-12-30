@@ -4,6 +4,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 
 int main() {
 	using namespace pd2rx::revive::persist;
@@ -78,6 +79,13 @@ int main() {
 	check("a revive stepping now is out", StillOut(1000, 1000) && StillOut(1000 - StaleFrames, 1000));
 	check("a revive that stopped stepping is not kept", !StillOut(1000 - StaleFrames - 1, 1000));
 	check("a frame after the newest is not trusted", !StillOut(1001, 1000));
+
+	// A TCP/IP guest, asked while it plays (BRODIABLO/Diablo#1336)
+	check("a stepping guest revive is out", OutNow(1000, NotDead, 1000, 1005));
+	check("a guest's revives wait with it", OutNow(1000, NotDead, 1000, 9000));
+	check("the teardown of a leaving guest keeps them", OutNow(1000, 1004, 1000, 1004) && OutNow(1000, 1004, 1000, 1004 + GoneAfter));
+	check("a guest still there after it: the revive is gone", !OutNow(1000, 1004, 1000, 1005 + GoneAfter));
+	check("a killerless death before the others' next step is gone at once", !OutNow(1000, 1004, 1010, 1010));
 	check("a revive killed by the leave's teardown is kept", KeptAtLeave(1000, 1000, 1000) && KeptAtLeave(998, 1003, 1000));
 	check("a killerless death before the newest step is not kept", !KeptAtLeave(990, 995, 1000));
 	check("a living revive stepping now is kept", KeptAtLeave(1000, NotDead, 1000));
@@ -95,6 +103,10 @@ int main() {
 			kept1 = kept1 || table[i].id == 1;
 			kept4 = kept4 || table[i].id == 4;
 		}
+		E boxed[4] = {{1000, NotDead, 1}, {700, NotDead, 2}, {700, NotDead, 3}, {700, 990, 4}};
+		SeeAlive(boxed, 4, 1000, [](const E& entry) { return entry.id != 3; });  // 3 is no longer in the game
+		check("a revive that cannot step but is still in the game stays, a vanished or dead one does not",
+		      Prune(boxed, 4, 1000) == 2 && boxed[0].id == 1 && boxed[1].id == 2 && boxed[1].frame == 1000);
 		check("pruning drops dead and stale entries, keeps the living and the teardown deaths", left == 2 && kept1 && kept4);
 		E full[3] = {{5, 6, 1}, {7, 8, 2}, {1, NotDead, 3}};
 		check("a table of dead entries empties once another revive steps later", Prune(full, 3, 1000) == 0);
@@ -107,6 +119,38 @@ int main() {
 	check("a full cap restores none", RestoreCount(3, 4, 4) == 0 && RestoreCount(3, 6, 4) == 0);
 	check("no Revive skill (cap 0) restores none", RestoreCount(3, 0, 0) == 0 && RestoreCount(3, 0, -1) == 0);
 	check("a negative current count is treated as 0", RestoreCount(3, -2, 2) == 2);
+
+	// No free spot at the join (BRODIABLO/Diablo#1687)
+	check("held revives stay while the cap has a place for them", HeldStay(2, 6, 8) == 2 && HeldStay(2, 7, 8) == 1 && HeldStay(2, 8, 8) == 0);
+	check("a cap of 0 now drops no held revive", HeldStay(2, 0, 0) == 2);
+	{
+		// The other weapon lowers the cap for a moment: 12, 6, 12, with 4 out and 8 that wait
+		size_t held = 8;
+		int32_t highest = 0;
+		bool all = true;
+		for (const int32_t cap : {12, 6, 12}) {
+			highest = HighestCap(highest, cap);
+			held = HeldStay(held, 4, highest);
+			all = all && held == 8;
+		}
+		check("a weapon swap and back keeps the held revives", all);
+		check("one is placed under the cap of now only", RestoreCount(1, 5, 6) == 1 && RestoreCount(1, 6, 6) == 0 && RestoreCount(1, 6, 12) == 1);
+		check("new revives still take the place of held ones", HeldStay(8, 7, highest) == 5 && HeldStay(8, 12, highest) == 0);
+	}
+	{
+		Retry retry {.last = 100};
+		check("the next search is RetryFrames later", !RetryDue(retry, 100 + RetryFrames - 1) && RetryDue(retry, 100 + RetryFrames));
+		int searches = 0, ends = 0;
+		for (int32_t frame = 101; frame < 100 + 100 * MaxRetries * RetryFrames; ++frame) {
+			if (RetryDue(retry, frame)) {
+				++searches;
+				ends += RetryEnds(retry, frame, false) ? 1 : 0;
+			}
+		}
+		check("searches end after MaxRetries, and it is said once", searches == MaxRetries && ends == 1);
+		Retry lucky {.last = 0};
+		check("a found spot is no failed search", !RetryEnds(lucky, 50, true) && lucky.failed == 0 && lucky.last == 50);
+	}
 
 	// Elite revives (#1116): type, name, umods and aura round-trip beside a plain revive
 	{

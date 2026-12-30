@@ -1,0 +1,42 @@
+# Right-click craft infusions: crafts without the Cube (docs/features/right-click-crafts.md, BRODIABLO/Diablo#1496).
+# The part, its click handlers and its guest channel are right-click-corruption.toml's.
+
+[[change]]
+id = "right-click-crafts-rules"
+kind = "file"
+file = "plugin/common/craft_infusion.h"
+contains = ["constexpr auto NewLevel(const Row& row, int playerLevel, int itemLevel) noexcept -> int {", "inline auto MakePlan(const std::vector<Row>& rows, const Facts& facts, const bonus::Table& words) -> Plan {"]
+why = "Which items an infusion takes, the new item's level, the refusals and the tooltip lines."
+verify = "plugin/build.ps1 -Tests runs craft_infusion_check and it passes."
+
+[[change]]
+id = "right-click-crafts-wording"
+kind = "file"
+file = "plugin/common/bonus_text.h"
+contains = ["inline auto Parse(std::string_view properties, std::string_view stats, std::string_view skills, std::string_view skillDesc) -> Table {", "auto Line(const Table& table, const Mod& mod, Word word) -> std::optional<std::string> {"]
+why = "The game's own wording for a recipe's bonus and its range, from the tables and strings."
+verify = "plugin/build.ps1 -Tests runs craft_infusion_check: every guaranteed bonus of the infusion rows has a line."
+
+[[change]]
+id = "right-click-crafts-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["auto ReadCraftRows(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* infusion) -> std::vector<craft::Row> {", "auto UseInfusion("]
+why = "An armed infusion reads its cubemain row and makes the crafted item in the old one's cell, for one infusion."
+verify = "Right-click a Hitpower Craft Infusion and click a rare helm: its tooltip lists the row's bonuses and the new item level, and the crafted helm has them."
+
+[[change]]
+id = "right-click-crafts-check"
+kind = "file"
+file = "plugin/tests/craft_infusion_check.cpp"
+contains = ['#include "craft_infusion.h"']
+why = "Host check of the rules and of every infusion row of the committed tables."
+verify = "plugin/build.ps1 -Tests runs craft_infusion_check and it passes."
+
+[[change]]
+id = "right-click-crafts-doc"
+kind = "file"
+file = "docs/features/right-click-crafts.md"
+contains = ["# Right-click craft infusions"]
+why = "How the feature plays and how it works."
+verify = "Read it."

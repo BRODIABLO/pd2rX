@@ -118,6 +118,7 @@ constexpr const char* AddSkillCallPattern =
 constexpr uint32_t AddSkillCallAt = 31;
 constexpr int MonDataNameSeed = 0x18, MonDataTypeFlags = 0x1a, MonDataSuperUnique = 0x2a;  // 0x38e370, 0x38e870, 0x38e3d0
 constexpr int32_t NoOwner = -1;
+constexpr int SuperUniqueClass = 0x08;  // superuniques record: int32 monstats row, read so at 0x531867 and 0x5c7170
 
 using DistanceFn = int32_t (*)(Unit* monster, Unit* owner) noexcept;
 using VelocityFn = void (*)(Unit* monster, int32_t mode, int32_t velocity, uint8_t bonus) noexcept;
@@ -571,6 +572,42 @@ auto MakeElite(void* monster, const persist::Elite& elite) noexcept -> bool {
 		return RightSkill(unit, &skill, &ownerGuid) && skill == elite.auraSkill;
 	}
 	return true;
+}
+
+auto WhyNotRaisable(void* game, const persist::Kept& kept) noexcept -> const char* {
+	namespace dt = D2RL::DataTables;
+	auto* host = static_cast<Game*>(game);
+	if (host == nullptr || d2r::sig::MonStatsRecord.state != sigscan::State::Ok || !g_eliteOn.load(std::memory_order_acquire)) {
+		return "the host cannot check it";
+	}
+	const uint32_t flag = d2r::DataFlag(host);
+	const auto table = [flag](dt::TableId id, dt::TableView* view) {
+		*view = {.structSize = dt::TableViewSize};
+		return g_tables->getTable(g_context, static_cast<dt::Bank>(flag), id, view) == dt::Result::Success && view->rows != nullptr;
+	};
+	dt::TableView monsters, superUniques, umods, levels;
+	if (!table(dt::TableId::MonStats, &monsters) || !table(dt::TableId::SuperUniques, &superUniques) ||
+	    !table(dt::TableId::MonUMod, &umods) || !table(dt::TableId::MonLvl, &levels) || superUniques.rowSize < SuperUniqueClass + sizeof(int32_t)) {
+		return "the host cannot check it";
+	}
+	RaiseFacts facts {.umodRows = umods.rowCount, .levelRows = levels.rowCount};
+	// D2R's row lookups assert on a class past the table's end
+	if (kept.classId >= 0 && static_cast<uint32_t>(kept.classId) < monsters.rowCount) {
+		const auto* mon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(flag, kept.classId);
+		const uint8_t* mon2 = g_monStats2(static_cast<uint8_t>(flag), kept.classId);
+		if (mon != nullptr && mon2 != nullptr) {
+			facts.known = true;
+			facts.monFlags = At<uint32_t>(mon, d2r::rva::MonFlags);
+			facts.stats2Flags4 = mon2[4];
+			facts.stats2Flags5 = mon2[5];
+			facts.modes = mon2[MonStats2Modes];
+		}
+	}
+	if (kept.elite.superUnique < superUniques.rowCount) {
+		const auto* row = static_cast<const uint8_t*>(superUniques.rows) + size_t {kept.elite.superUnique} * superUniques.rowSize;
+		facts.superUniqueClass = At<int32_t>(row, SuperUniqueClass);
+	}
+	return WhyNotRaisable(kept, facts);
 }
 
 }  // namespace pd2rx::revive

@@ -41,7 +41,6 @@ using AddLifeFn = int32_t (*)(Unit*, int32_t) noexcept;
 using ApplyCurseFn = int64_t (*)(Unit* target, d2r::CurseParams* params) noexcept;
 using BossCurseFn = void (*)(Game*, Unit*, Unit*, int32_t) noexcept;
 using ItemAuraTickFn = void (*)(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept;
-using StatCallbackInitFn = uint64_t (*)(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept;
 using ScheduleReplenishFn = void (*)(Game* game, Unit* item) noexcept;
 using ReplenishEventFn = void (*)(Game* game, Unit* item, int32_t type) noexcept;  // 0x4730d0 passes these three
 constexpr int32_t SkillSmite = 97;
@@ -71,13 +70,13 @@ auto RefreshOpBase(Unit* unit, uint32_t stat) noexcept -> void;
 auto AllocateRelay(uint64_t image) noexcept -> uint8_t*;
 auto AltSkinned(Unit* item) noexcept -> bool;
 auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -> void;
+auto CurseList(d2r::StateListRequest* request) noexcept -> void*;
 auto CappedAddLife(Unit* unit, int32_t amount) noexcept -> int32_t;
 auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> void;
 auto InstallCrushingBlowListener(const D2RL::PluginContext* context) noexcept -> bool;
 auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t;
 auto DyeDrawHooked() noexcept -> bool;
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void;
-auto EquipStatCallbackInit(Unit* unit, uint32_t flags, void* callback, void* arg) noexcept -> uint64_t;
 auto FindZeroChargeSkills(const D2RL::PluginContext* context) noexcept -> bool;
 // Critical and deadly strike: the roll and the melee block in strikes.cpp, missiles and the trace in missile_strikes.cpp
 constexpr uint32_t StatDeadlyStrike = 141;  // item_deadlystrike; on a missile, its strike: the hit doubles when it is set
@@ -143,7 +142,6 @@ extern std::atomic<uint32_t> g_phasing;
 extern ReplenishEventFn g_replenishEventOriginal;
 extern std::atomic<uint32_t> g_rolls;
 extern ScheduleReplenishFn g_scheduleReplenishOriginal;
-extern StatCallbackInitFn g_statCallbackInitOriginal;
 extern std::atomic<uint32_t> g_strikeRolls;
 
 }  // namespace itemrules
@@ -151,8 +149,10 @@ extern std::atomic<uint32_t> g_strikeRolls;
 // Defined at global scope, as they were in item_rules.cpp.
 using namespace itemrules;
 
-using MagicMakerFn = uint64_t (*)(Unit**, void*) noexcept;
 using ItemMakerFn = uint64_t (*)(void*, Unit**, void*) noexcept;
+// itemtypes row "map" (PD2's 105): every map tier, as ItemTypeMap since BRODIABLO/Diablo#1713.
+inline constexpr int32_t ItemTypeAllMaps = 111;
+inline constexpr int32_t ItemQualityMagic = 4;  // D2R item quality: magic
 using StackEqualFn = int32_t (*)(Unit*, Unit*) noexcept;
 using PierceRollFn = void (*)(Game*, Unit*, Unit*) noexcept;
 using ClientPierceRollFn = void (*)(Unit*, Unit*) noexcept;
@@ -183,7 +183,8 @@ auto PatchBytesTogether(const D2RL::PluginContext* context, const D2RL::Mutation
     -> bool;
 extern ClientPierceRollFn g_clientPierceRollOriginal;
 extern ItemMakerFn g_itemMakerOriginal;
-extern std::atomic<uint32_t> g_mapMagicRefused;
 extern std::atomic<uint32_t> g_mapStackRefused;
+extern std::atomic<uint32_t> g_mapMade[10];  // T1 to T3 maps made, by item quality
+extern std::atomic<uint32_t> g_mapAffixed;    // magic ones among them with one prefix and one suffix
 extern PierceRollFn g_pierceRollOriginal;
 extern StackEqualFn g_stackEqualOriginal;

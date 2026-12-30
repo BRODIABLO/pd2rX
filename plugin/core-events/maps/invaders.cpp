@@ -28,6 +28,8 @@
 #include "ai_hooks.h"
 #include "corruption_roll.h"
 #include "invader_dress.h"
+#include "invader_ear.h"
+#include "host_game.h"
 #include "log.h"
 #include "log_once.h"
 #include "map_events.h"
@@ -68,16 +70,12 @@ const char* const NotifyKeys[InvaderCount] = {
 	"d2r:MapEventNotifyInvadersAmazon", "d2r:MapEventNotifyInvadersAssassin", "d2r:MapEventNotifyInvadersBarbarian",
 	"d2r:MapEventNotifyInvadersDruid", "d2r:MapEventNotifyInvadersNecromancer", "d2r:MapEventNotifyInvadersPaladin",
 	"d2r:MapEventNotifyInvadersSorceress"};
-// The ears: ivez Amazon, ivea Assassin, iveb Barbarian, ived Druid, iven Necromancer, ivep Paladin, ives Sorceress
-constexpr uint32_t Ears[InvaderCount] = {
-	D2RL::Items::MakeItemCode("ivez"), D2RL::Items::MakeItemCode("ivea"), D2RL::Items::MakeItemCode("iveb"),
-	D2RL::Items::MakeItemCode("ived"), D2RL::Items::MakeItemCode("iven"), D2RL::Items::MakeItemCode("ivep"),
-	D2RL::Items::MakeItemCode("ives")};
 
 std::atomic<uint32_t> g_spawned {0};
 std::atomic<uint32_t> g_closed {0};
 std::atomic<uint32_t> g_deaths {0};
 std::atomic<uint32_t> g_drops {0};
+std::atomic<uint32_t> g_warlockEars {0};
 std::atomic<uint32_t> g_noTc {0};
 std::atomic<uint32_t> g_held {0};      // items rolled at spawn and held
 std::atomic<uint32_t> g_released {0};  // held items put on the floor at death
@@ -161,13 +159,7 @@ void ForgetHeld(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent
 
 void RollGear(Game* game, Unit* invader, Unit* player, int32_t which) noexcept;
 
-auto GameOf(uint32_t gameId) noexcept -> Game* {
-	using namespace d2r::rva;
-	const auto id = static_cast<uint16_t>(gameId);
-	const uint64_t key = d2r::Engine<uint64_t (*)(uint16_t) noexcept>(GameKey)(id);
-	Game* game = key != 0 ? d2r::Engine<Game* (*)(uint64_t) noexcept>(GameById)(key) : nullptr;
-	return game != nullptr && At<uint16_t>(game, GameIdField) == id ? game : nullptr;
-}
+auto GameOf(uint32_t gameId) noexcept -> Game* { return d2r::HostGameById(static_cast<uint16_t>(gameId)).game; }
 
 // --- The portal's think ---------------------------------------------------------------------------------------------
 
@@ -249,10 +241,10 @@ void ThinkPortal(Game* game, Unit* unit, uint8_t* tick) noexcept {
 		Idle(game, unit, NoTargetIdle);
 		return;
 	}
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	const int32_t cooldown = stat(unit, StatCooldown2, 0);
 	if (cooldown < aip1) {
-		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(SetUnitStat)(unit, StatCooldown2, cooldown + 1, 0);
+		d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(unit, StatCooldown2, cooldown + 1, 0);
 		Idle(game, unit, aidel);
 		return;
 	}
@@ -260,7 +252,7 @@ void ThinkPortal(Game* game, Unit* unit, uint8_t* tick) noexcept {
 	ForcedInvader(g_spawned.load(), &which, &forcedSet);
 	int32_t x = 0, y = 0;
 	d2r::UnitXY(unit, &x, &y);
-	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(unit);
+	void* room = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(unit);
 	// D2R's spawn refuses a blocked subtile (the portal's own), so it tries the portal's spot, then a ring around it.
 	constexpr int32_t Ring[][2] = {{0, 0}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}, {3, 3}, {-3, -3}, {3, -3}, {-3, 3}};
 	Unit* invader = nullptr;
@@ -270,7 +262,7 @@ void ThinkPortal(Game* game, Unit* unit, uint8_t* tick) noexcept {
 			break;
 		}
 		invader = d2r::Engine<Unit* (*)(Game*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int16_t) noexcept>(
-			SpawnMonster)(game, room, x + step[0], y + step[1], FirstInvader + which, ModeNeutral, -1, 0x42);
+			d2r::sig::SpawnMonster)(game, room, x + step[0], y + step[1], FirstInvader + which, ModeNeutral, -1, 0x42);
 		usedX = x + step[0], usedY = y + step[1];
 	}
 	if (invader == nullptr) {
@@ -308,10 +300,10 @@ auto DropTc(Game* game, Unit* monster, Unit* killer, const char* name, Unit** it
 	-> bool {
 	using namespace d2r::rva;
 	const auto dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-	const uint8_t* tables = d2r::Engine<const uint8_t* (*)(uint8_t) noexcept>(DataTables)(dataFlag);
-	const int32_t index = tables == nullptr ? 0 : d2r::Engine<int32_t (*)(void*, const char*, int32_t) noexcept>(TcIndexByName)(
+	const uint8_t* tables = d2r::Engine<const uint8_t* (*)(uint8_t) noexcept>(d2r::sig::DataTables)(dataFlag);
+	const int32_t index = tables == nullptr ? 0 : d2r::Engine<int32_t (*)(void*, const char*, int32_t) noexcept>(d2r::sig::TcIndexByName)(
 		At<void*>(tables, TablesTcNames), name, 0);
-	const uint8_t* tc = index > 0 ? d2r::Engine<const uint8_t* (*)(uint8_t, uint16_t, int32_t) noexcept>(TcRecord)(
+	const uint8_t* tc = index > 0 ? d2r::Engine<const uint8_t* (*)(uint8_t, uint16_t, int32_t) noexcept>(d2r::sig::TcRecord)(
 										dataFlag, static_cast<uint16_t>(index), 0)
 	                              : nullptr;
 	if (tc == nullptr) {
@@ -322,9 +314,9 @@ auto DropTc(Game* game, Unit* monster, Unit* killer, const char* name, Unit** it
 		++g_noTc;
 		return false;
 	}
-	const int32_t ilvl = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(monster, StatLevel, 0);
+	const int32_t ilvl = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(monster, StatLevel, 0);
 	d2r::Engine<void (*)(Game*, Unit*, Unit*, const uint8_t*, int32_t, int32_t, int32_t, Unit**, int32_t*, int32_t) noexcept>(
-		TcDrop)(game, monster, killer, tc, 0, ilvl, 0, items, count, 1);
+		d2r::sig::TcDrop)(game, monster, killer, tc, 0, ilvl, 0, items, count, 1);
 	return true;
 }
 
@@ -523,7 +515,7 @@ void OnInvaderDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 		return;
 	}
 	Game* game = GameOf(event->gameId);
-	Unit* monster = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(game, 1, event->monster.id)
+	Unit* monster = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 1, event->monster.id)
 	                                : nullptr;
 	const int32_t which = event->monster.classId - FirstInvader;
 	// held gear drops whatever the event is now; with none held, the event's invaders roll at death as before
@@ -543,14 +535,16 @@ void OnInvaderDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 			(DropTc(game, monster, source, name) ? tcs : missing) += 1;
 		});
 	}
-	// the ear: a normal item of the class's code
+	// the ear: one normal item, the class's or (1 in 8) the Warlock's
+	const uint32_t code = pd2::invader_ear::EarOf(which, static_cast<uint32_t>(RollRand()));
 	const auto dataFlag = static_cast<uint8_t>(d2r::DataFlag(game));
-	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(ItemRowByCode)(dataFlag, Ears[which]);
+	const int32_t row = d2r::Engine<int32_t (*)(uint8_t, uint32_t) noexcept>(d2r::sig::ItemRowByCode)(dataFlag, code);
 	bool ear = false;
 	if (row >= 0) {
-		ear = d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(DropItemAt)(
+		ear = d2r::Engine<void* (*)(Game*, Unit*, int32_t, int32_t, int32_t, uint32_t) noexcept>(d2r::sig::DropItemAt)(
 			game, monster, row, QualityNormal, 0, 0) != nullptr;
 	}
+	g_warlockEars.fetch_add(ear && code == pd2::invader_ear::WarlockEar ? 1 : 0);
 	g_drops.fetch_add(static_cast<uint32_t>(tcs));
 	char hex[3 * pd2::invader_dress::PartBytes + 1] = "";
 	for (int i = 0; parts != nullptr && i < pd2::invader_dress::PartBytes; ++i) {
@@ -612,7 +606,7 @@ auto InstallInvaders(const D2RL::PluginContext* context, char* report, size_t re
 
 auto InvadersCounters(char* out, size_t size) noexcept -> void {
 	std::snprintf(out, size,
-	              "invaders: %u spawned, %u portals closed, %u deaths, %u TC drops, %u TCs missing, %u items held, %u dropped, %u lost",
+	              "invaders: %u spawned, %u portals closed, %u deaths, %u TC drops, %u TCs missing, %u items held, %u dropped, %u lost, %u Warlock ears",
 	              g_spawned.load(), g_closed.load(), g_deaths.load(), g_drops.load(), g_noTc.load(), g_held.load(),
-	              g_released.load(), g_lost.load());
+	              g_released.load(), g_lost.load(), g_warlockEars.load());
 }

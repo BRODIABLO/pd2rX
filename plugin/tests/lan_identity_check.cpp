@@ -41,13 +41,14 @@ bool g_chat = true, g_channelUp = true;
 int g_bindings = 0;
 
 constexpr uint16_t GameId = 1;
-constexpr uint32_t GuestClient = 1, GuestUnit = 7;
+constexpr uint32_t GuestClient = 1, GuestUnit = 7, HostUnit = 6;
 constexpr net::PeerHandle Peer = 21;
 constexpr D2RL::PlayerHandle Player = 31;
 constexpr Ticket Token {1};
 
 alignas(8) uint8_t g_gameBytes[0x400], g_clients[2][0x700], g_units[2][0x400];
 pd2::presentation::HostSession g_testSession;
+std::vector<std::string> g_hostChat;  // what the host runs or says for a bound guest, in order
 bool g_dispatching = false;
 std::vector<D2RL::Threads::Callback> g_queued;
 void* g_queuedData[8] {};
@@ -237,6 +238,8 @@ void Setup() {
 	Put(g_clients[1], 0, GuestClient);
 	std::memcpy(g_clients[1] + d2r::rva::ClientName, "Alpha", 6);
 	Put(g_units[1], d2r::rva::UnitIdField, GuestUnit);
+	std::memcpy(g_clients[0] + d2r::rva::ClientName, "Hosty", 6);
+	Put(g_units[0], d2r::rva::UnitIdField, HostUnit);
 
 	g_testNetwork.getPeerPlayer = [](const D2RL::PluginContext*, net::ChannelHandle, net::PeerHandle peer,
 	                           D2RL::PlayerHandle* player) noexcept {
@@ -302,12 +305,12 @@ auto Encode(const uint8_t* data, size_t size) -> std::string {
 
 constexpr char GameToken[] = "game-token-00000001";
 
-auto Signed(int64_t issued) -> std::string {
+auto Signed(int64_t issued, const std::string& name = "Alpha", const std::string& join = "join-token-00000001") -> std::string {
 	uint8_t secret[64], pub[32], seed[32], sig[64];
 	std::memset(seed, 42, sizeof(seed));
 	crypto_ed25519_key_pair(secret, pub, seed);
 	const std::string body = "{\"badge\":\"member_2\",\"binding\":{\"game\":\"" + std::string(GameToken) +
-	                         "\",\"player\":\"join-token-00000001\"},\"character\":\"Alpha\",\"expires_at\":" +
+	                         "\",\"player\":\"" + join + "\"},\"character\":\"" + name + "\",\"expires_at\":" +
 	                         std::to_string(issued + 600) + ",\"issued_at\":" + std::to_string(issued) +
 	                         ",\"looks\":[\"angelic_wings\"],\"title\":\"genesis_founder\",\"version\":1}";
 	const std::string text = "pd2r-presentation-v1 test lan-test-1\n" + body;
@@ -339,10 +342,31 @@ void FirstPresentation() {
 	Tick();
 	pd2::presentation::Relay relay {};
 	check("the guest's first move accepts the waiting presentation",
-	      !g_testSession.Waiting(Peer) && g_testSession.Records(&relay, 1, now) == 1 && relay.unitId == GuestUnit &&
-	      std::string_view(relay.title) == "genesis_founder" && std::string_view(relay.badge) == "member_2");
+	      !g_testSession.Waiting(Peer) && g_testSession.Records(&relay, 1, now) == 1 && relay.unitId == GuestUnit && relay.Text() == text);
 	check("accepting it shows the look chosen earlier, with no new choice", WingsShown());
 	GameLeft();
+}
+
+// The host's own player: named by its game client, checked and relayed as a guest's.
+void HostPresentation() {
+	const int64_t now = std::time(nullptr);
+	char name[16];
+	HostName(name);
+	check("no game: no host name", !name[0]);
+	pd2::persistence::HomeIdentity identity {};
+	AfterSave(TestGame(), g_clients[0], TestUnit(0), Empty, identity);
+	HostName(name);
+	check("the host's client names its player", std::string_view(name) == "Hosty");
+	OpenPresentation(g_epoch, GameToken, now + 3600);
+	PresentHost(Signed(now - 1, "Alpha", "join-token-00000002"));
+	pd2::presentation::Relay relay {};
+	check("another character's text is refused", g_testSession.Records(&relay, 1, now) == 0);
+	const auto text = Signed(now - 1, "Hosty", "join-token-00000003");
+	PresentHost(text);
+	check("the host's own is held for every peer", g_testSession.Records(&relay, 1, now) == 1 && relay.unitId == HostUnit && relay.Text() == text);
+	GameLeft();
+	HostName(name);
+	check("the next game starts without it", !name[0] && g_testSession.Records(&relay, 1, now) == 0);
 }
 
 // A guest repeats its binding request until it moves; its own command keeps the peer's one waiting slot.
@@ -392,6 +416,99 @@ void Grants() {
 	GameLeft();
 }
 
+// A command that waits for the guest's move says so through the host, as the guest cannot show its own line (#3433).
+void WaitingCommand() {
+	using Chat = std::vector<std::string>;
+	constexpr char bind[] = "time-bind 0123456789abcdef", noexp[] = "noexp", aura[] = "chat-display 5 021";
+	const auto waiting = [] { return g_requests[0].peer == Peer ? std::string_view(g_requests[0].text) : std::string_view {}; };
+	Tick();
+	Admit();
+	g_hostChat.clear();
+	RequestChat(nullptr, 1, Peer, noexp, sizeof(noexp));
+	Tick();
+	check("an unbound guest's command waits unanswered: its peer names no client yet", g_hostChat.empty() && waiting() == noexp);
+	Move(GuestClient, Player, 0x03);
+	check("its move runs the command", g_hostChat == Chat {noexp} && waiting().empty());
+
+	g_hostChat.clear();
+	RequestChat(nullptr, 1, Peer, noexp, sizeof(noexp));
+	Tick();
+	check("a bound guest is told to move", g_hostChat == Chat {"chat-display 0"});
+	check("and its command still waits for that move", waiting() == noexp);
+	Move(GuestClient, Player, 0x03);
+	check("the move then runs it, once", g_hostChat == Chat {"chat-display 0", noexp} && waiting().empty());
+
+	g_hostChat.clear();
+	RequestChat(nullptr, 1, Peer, aura, sizeof(aura));
+	Tick();
+	check("a bound guest's own reply is shown at once, without a move", g_hostChat == Chat {aura} && waiting().empty());
+
+	g_hostChat.clear();
+	RequestChat(nullptr, 1, Peer, bind, sizeof(bind));
+	Tick();
+	check("a repeated binding request stays silent", g_hostChat.empty());
+	GameLeft();
+	Tick();
+}
+
+// A guest's client sends displays by itself (its cosmetic choice, twice more after a change), and /played is one too: none
+// of them may cost it a command that waits for its move.
+void DisplayWhileWaiting() {
+	using Chat = std::vector<std::string>;
+	constexpr char noexp[] = "noexp", home[] = "set-home 3", played[] = "time-display 0 30", look[] = "aura-display 4";
+	constexpr char bind[] = "time-bind 1";
+	const auto held = [] {
+		Chat texts;
+		for (const auto& request : g_requests) if (request.peer != net::InvalidPeerHandle) texts.emplace_back(request.text);
+		return texts;
+	};
+	const auto send = [](const auto& text) {
+		RequestChat(nullptr, 1, Peer, text, sizeof(text));
+		Tick();
+	};
+	Admit();
+	send(noexp);
+	send(look);
+	check("an unbound guest's display does not replace its command", held() == Chat {noexp});
+	g_hostChat.clear();
+	Move(GuestClient, Player, 0x03);
+	check("so its first move still runs the command", g_hostChat == Chat {noexp} && held().empty());
+
+	send(noexp);
+	g_hostChat.clear();
+	send(look);
+	send(played);
+	check("a bound guest's displays show at once", g_hostChat == Chat {look, played});
+	check("and leave its command waiting", held() == Chat {noexp});
+	g_hostChat.clear();
+	Move(GuestClient, Player, 0x03);
+	check("until the move runs it", g_hostChat == Chat {noexp} && held().empty());
+
+	send(noexp);
+	send(home);
+	check("a newer command still replaces an older one", held() == Chat {home});
+	GameLeft();
+	Tick();
+
+	Admit();
+	send(look);
+	check("an unbound guest's display alone still waits for its move", held() == Chat {look});
+	GameLeft();
+	Tick();
+
+	Admit();
+	send(bind);
+	send(look);
+	check("a display takes the place of a binding request, which the guest repeats", held() == Chat {look});
+	send(bind);
+	check("and the repeated request leaves it waiting", held() == Chat {look});
+	g_hostChat.clear();
+	Move(GuestClient, Player, 0x03);
+	check("so the guest's first move shows it", g_hostChat == Chat {look} && held().empty());
+	GameLeft();
+	Tick();
+}
+
 }  // namespace
 
 // The parts of core-rules this file calls.
@@ -406,7 +523,9 @@ auto LanChatHostAvailable() noexcept -> bool { return g_chat; }
 auto SocketChatAvailable() noexcept -> bool { return g_channelUp; }
 void NotifyGuestTimeBinding(void*, bool) noexcept { ++g_bindings; }
 void QueueBoundHostChat(const D2RL::PluginContext*, uint32_t, uint32_t, const pd2::lan::Ticket&,
-                        const pd2::persistence::HomeIdentity&, const char*, uint32_t) noexcept {}
+                        const pd2::persistence::HomeIdentity&, const char* text, uint32_t size) noexcept {
+	g_hostChat.emplace_back(text, size - 1);
+}
 
 int main() {
 	Functions();
@@ -414,8 +533,11 @@ int main() {
 	Setup();
 	Movement();
 	FirstPresentation();
+	HostPresentation();
 	RepeatedBinding();
 	Grants();
+	WaitingCommand();
+	DisplayWhileWaiting();
 	std::printf("%d failure(s)\n", failures);
 	return failures != 0;
 }

@@ -9,16 +9,17 @@
 // `corruptnum` mod with a range (1-1000 or 1-3000): exactly PD2's 24 tagged rows, checked against PD2's cubemain.
 //
 // PD2's Demonic Cube reroll (op 31, 0x3669b0) remakes a unique or set item from its own row and takes one Demonic Cube
-// off the stack. On an op-31 row this hook does that through the PluginSDK instead of D2R's executor: one item
-// transaction takes one Demonic Cube and the old item and makes the new one in the cube (with socketed items, the old
-// item goes only once they are in the new one, #2770), on the old item's base, row,
-// item level, sockets, socketed items, ethereal and identified state, quantity and durability, as PD2 keeps them. D2R's own
+// off the stack. On an op-31 row this hook does that through the PluginSDK instead of D2R's executor (RerollItem,
+// item/reroll.h, which needs no cube press): the new item is made on the old one's base, row, item level, sockets,
+// ethereal and identified state, quantity and durability, gets the stats PD2 keeps (plugin/common/cube_reroll.h,
+// BRODIABLO/Diablo#1492) and the socketed items, and only then does one item transaction take one Demonic Cube and the
+// old item. Any step that fails puts the socketed items back and destroys the new item. D2R's own
 // once-per-game rule is skipped (AllowDuplicateUnique), as PD2's 0x103841d0 does. The executor is the hook point only
 // because the SDK has no cube event. The SDK refuses item changes inside it (Busy) and names the local player only on
 // the UI thread, so we keep that handle at LocalPlayerReady and resolve guest handles on the next game update.
 //
-// The merge ships the op-31 rows switched off, so D2R never runs them itself; this file switches them on after each
-// table load, and only when its hook and the SDK services are in.
+// The merge ships the op-31 rows switched off, so D2R never runs them itself; a table edit listener switches them on as
+// the tables load, and only when its hook and the SDK services are in.
 //
 // pd2rX (BRODIABLO/Diablo#1360): op 32 is a splash ladder upgrade, `param` the tier it gives. The hook never runs D2R's
 // own row. At the tier below and the tier's level (plugin/common/splash_ladder.h) a game-thread job writes the tier and
@@ -28,7 +29,11 @@
 #include "part_registry.h"
 #include "cube_stacks.h"
 #include "cube_leftover.h"
+#include "cube_recipes.h"
 #include "cube_reroll.h"
+#include "demonic_reroll.h"
+#include "item/reroll.h"
+#include "splash_cube/row_switch.h"
 #include "splash_cube/splash_cube.h"
 #include "splash_ladder.h"
 
@@ -43,6 +48,7 @@
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/plugin_communication.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
 
@@ -56,6 +62,7 @@ using d2r::At;
 using d2r::Game;
 using d2r::Unit;
 
+constexpr uint32_t StatSockets = 194;    // item_numsockets
 constexpr int32_t StatCorrupted = 413;   // merged itemstatcost corrupted (PD2's 360)
 constexpr uint32_t CodeShard = 0x20737377, CodeCubeShard = 0x73737763;  // 'wss ', 'cwss'
 constexpr uint8_t OpReroll = 31;
@@ -81,13 +88,14 @@ std::atomic<uint32_t> g_rollRows {0};
 std::atomic<uint32_t> g_onePress {0};
 std::atomic<uint32_t> g_rerolls {0};
 const D2RL::PluginContext* g_context = nullptr;
+const D2RL::DataTableService* g_tables = nullptr;
 const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::GameRuleService* g_rules = nullptr;
 bool g_rerollReady = false;  // the hook and every service the reroll needs are in
 const D2RL::StatService* g_stats = nullptr;
-bool g_upgradeReady = false;  // the splash upgrades' stat service, beside what the reroll needs
+bool g_upgradeReady = false;  // the splash upgrades have the session and stat services
 std::atomic<uint32_t> g_upgrades {0};
 std::atomic<uint32_t> g_upgradeRefusals {0};
 
@@ -96,14 +104,14 @@ std::atomic<uint32_t> g_upgradeRefusals {0};
 template <class Visit>
 auto ForCubeItems(Unit* player, Visit visit) noexcept -> void {
 	using namespace d2r::rva;
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return;
 	}
-	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
-	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); item != nullptr;
+	const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::InventoryNextItem);
+	for (Unit* item = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory); item != nullptr;
 	     item = next(item)) {
-		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item) == CubePageCube && !visit(item)) {
+		if (d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item) == CubePageCube && !visit(item)) {
 			return;
 		}
 	}
@@ -129,10 +137,10 @@ auto IsRollRow(const uint8_t* record) noexcept -> bool {
 auto ShardReady(Unit* player) noexcept -> bool {
 	bool shard = false, corrupted = false;
 	ForCubeItems(player, [&](Unit* item) noexcept {
-		const uint32_t code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::rva::ItemCode)(item);
+		const uint32_t code = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(item);
 		if (code == CodeShard || code == CodeCubeShard) {
 			shard = true;
-			corrupted = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(item, StatCorrupted, 0) != 0;
+			corrupted = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatCorrupted, 0) != 0;
 		}
 		return !corrupted;
 	});
@@ -176,19 +184,19 @@ auto RerollSpec(const items::ItemInfo& old) noexcept -> items::ItemCreateSpec {
 	        .itemLevel = old.itemLevel,
 	        .seedMode = items::SeedMode::Random,
 	        .quantity = Stacks(old) ? static_cast<uint32_t>(old.quantity) : items::DefaultValue,
-	        .durability = old.maximumDurability > 0 ? static_cast<uint32_t>(old.durability) : items::DefaultValue,
+	        .durability = items::DefaultValue,  // WriteBase writes it: the SDK refuses one above the fresh maximum
 	        .socketCount = old.socketCount,
 	        .stateFlags = old.stateFlags & items::AllItemStates,
 	        .destination = {.structSize = items::ItemDestinationSize,
-	                        .container = items::ItemContainer::Cube,
+	                        .container = old.container,
 	                        .placement = items::Placement::Automatic}};
 }
 
 // The old item's socketed items move to the new one, as PD2's 0x3669b0 moves them. Native: the SDK's socket policies
 // only refuse or destroy them, and has no move for them. The item pointers come from editNativeItem.
 constexpr int MaxSocketed = 6;
-// The widest `sock` range in the tables has 3 values, so 32 misses in a row come about once in 400,000 presses. A count
-// the row can never roll (a fixed `sock`, sockets added some other way) spends all 32 tries, then is refused as before.
+// The widest `sock` range in the tables has 3 values, so 32 misses in a row come about once in 400,000 presses.
+// SocketsToMake asks only for a count the row can roll; the old item's own count is written once the item is made.
 constexpr int MaxSocketRolls = 32;
 
 struct Socketed {
@@ -202,9 +210,9 @@ void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* 
 	using namespace d2r::rva;
 	auto& taken = *static_cast<Socketed*>(user);
 	auto* item = reinterpret_cast<Unit*>(native);
-	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(item, __FILE__, __LINE__)) {
-		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
-		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
+	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(item, __FILE__, __LINE__)) {
+		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::InventoryNextItem);
+		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
 			if (taken.count == MaxSocketed) {
 				return;
 			}
@@ -212,8 +220,8 @@ void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* 
 		}
 	}
 	for (int i = 0; i < taken.count; ++i) {
-		d2r::Engine<void (*)(Unit*, Unit*) noexcept>(StatListUnlink)(nullptr, taken.items[i]);
-		d2r::Engine<int32_t (*)(Unit*) noexcept>(InventoryRemove)(taken.items[i]);
+		d2r::Engine<void (*)(Unit*, Unit*) noexcept>(d2r::sig::StatListUnlink)(nullptr, taken.items[i]);
+		d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::InventoryRemove)(taken.items[i]);
 	}
 	taken.ok = true;
 }
@@ -223,9 +231,9 @@ void TakeSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* 
 void CountSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
 	auto& count = *static_cast<int*>(user);
-	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(reinterpret_cast<Unit*>(native), __FILE__, __LINE__)) {
-		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(InventoryNextItem);
-		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
+	if (void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(reinterpret_cast<Unit*>(native), __FILE__, __LINE__)) {
+		const auto next = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::InventoryNextItem);
+		for (Unit* s = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory); s != nullptr; s = next(s)) {
 			++count;
 		}
 	}
@@ -238,10 +246,15 @@ struct Recipient {
 
 void Send(Recipient to, Unit* item, uint32_t itemFlags, uint32_t commandFlags) noexcept {
 	using namespace d2r::rva;
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(SendItem)(
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(d2r::sig::SendItem)(
 		to.game, to.player, item, itemFlags, commandFlags, At<int32_t>(item, UnitMode),
-		d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemPage)(item), d2r::Engine<uint8_t (*)(Unit*) noexcept>(ItemStorePage)(item),
-		d2r::Engine<uint32_t (*)(Unit*) noexcept>(UnitPackedXY)(item));
+		d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item), d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemStorePage)(item),
+		d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::UnitPackedXY)(item));
+}
+
+// D2RLoader does not publish changes made through editNativeItem
+void SendAgain(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+	Send(*static_cast<Recipient*>(user), reinterpret_cast<Unit*>(native), 1, 0);
 }
 
 struct PutBack {
@@ -259,22 +272,22 @@ void PutSocketed(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* u
 	using namespace d2r::rva;
 	auto& put = *static_cast<PutBack*>(user);
 	auto* parent = reinterpret_cast<Unit*>(native);
-	const auto inventoryOf = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory);
+	const auto inventoryOf = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory);
 	if (inventoryOf(parent, __FILE__, __LINE__) == nullptr) {
-		d2r::Engine<void (*)(Unit*) noexcept>(CreateInventory)(parent);
+		d2r::Engine<void (*)(Unit*) noexcept>(d2r::sig::CreateInventory)(parent);
 	}
 	void* inventory = inventoryOf(parent, __FILE__, __LINE__);
 	for (int i = 0; i < put.taken->count; ++i) {
 		Unit* s = put.taken->items[i];
-		if (inventory == nullptr || d2r::Engine<int32_t (*)(void*, Unit*, int32_t) noexcept>(PlaceInSocket)(inventory, s, 1) == 0) {
+		if (inventory == nullptr || d2r::Engine<int32_t (*)(void*, Unit*, int32_t) noexcept>(d2r::sig::PlaceInSocket)(inventory, s, 1) == 0) {
 			put.rest.items[put.rest.count++] = s;
 			continue;
 		}
-		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(SetObjectMode)(s, ItemModeSocketed);
-		d2r::Engine<void (*)(Unit*, uint8_t) noexcept>(SetItemStorePage)(s, 0);
-		d2r::Engine<void (*)(Unit*, uint8_t) noexcept>(SetItemPage)(s, 0xff);
-		d2r::Engine<void (*)(uint8_t, Unit*, Unit*, int32_t) noexcept>(SocketFillerMods)(
-			d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(parent), s, parent, 0);
+		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetObjectMode)(s, ItemModeSocketed);
+		d2r::Engine<void (*)(Unit*, uint8_t) noexcept>(d2r::sig::SetItemStorePage)(s, 0);
+		d2r::Engine<void (*)(Unit*, uint8_t) noexcept>(d2r::sig::SetItemPage)(s, 0xff);
+		d2r::Engine<void (*)(uint8_t, Unit*, Unit*, int32_t) noexcept>(d2r::sig::SocketFillerMods)(
+			d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(parent), s, parent, 0);
 		++put.placed;
 		MarkSocketedCompact(s);  // the hook may be off (bytes differ); gems socketed before #450 still need the flag
 		if (put.to.player != nullptr) {
@@ -295,82 +308,430 @@ auto Put(D2RL::ItemHandle parent, const Socketed& taken, Recipient to) noexcept 
 	return put.rest;
 }
 
-// One transaction, tried again while the SDK refuses a socket count the row's own `sock` range missed: a row with a
-// range rolls it, and the SDK refuses an exact count that roll missed (Unsupported, #2769; editItem cannot change it
-// either). A refused transaction changes nothing, so each try rolls anew.
-auto Make(D2RL::PlayerHandle player, const items::TransactionInput* inputs, uint32_t inputCount, const items::ItemCreateSpec& spec,
-          D2RL::ItemHandle& made) noexcept -> items::Result {
-	const items::Transaction transaction {.structSize = items::TransactionSize,
-	                                      .player = player,
-	                                      .inputCount = inputCount,
-	                                      .outputCount = 1,
-	                                      .inputs = inputs,
-	                                      .outputs = &spec,
-	                                      .outputItems = &made,
-	                                      .outputCapacity = 1};
+// Tried again while the SDK refuses a socket count the row's own `sock` range missed: a row with a range rolls it, and
+// the SDK refuses an exact count that roll missed (Unsupported, #2769; editItem cannot change it either). A refused try
+// makes nothing, so each one rolls anew.
+auto Create(D2RL::PlayerHandle player, const items::ItemCreateSpec& spec, D2RL::ItemHandle& made) noexcept -> items::Result {
 	items::Result status;
 	int tries = 0;
 	do {
-		items::TransactionResult result {.structSize = items::TransactionResultSize};
-		status = g_items->executeTransaction(g_context, &transaction, &result);
+		status = g_items->createItem(g_context, player, &spec, &made);
 	} while (status == items::Result::Unsupported && spec.socketCount > 0 && ++tries < MaxSocketRolls);
-	if (status == items::Result::Unsupported && spec.socketCount > 0) {
+	if (status == items::Result::Unsupported && tries == MaxSocketRolls) {
 		plog::Info("reroll: refused, the row did not roll %u sockets in %d tries", spec.socketCount, MaxSocketRolls);
 	}
 	return status;
 }
 
-// An item with socketed items (#2770). The new item is made first, paid with one Demonic Cube, while the old one still
-// holds them, so a refused press changes nothing. They then move into the new item; any it refuses go back into the old
-// one, which is destroyed only when it is empty, so no step leaves a socketed item outside an item.
-void RerollSocketed(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& old, D2RL::ItemHandle cubes, items::ItemCreateSpec spec) noexcept {
-	const items::TransactionInput pay[] {{.item = cubes, .quantity = 1, .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty}};
-	D2RL::ItemHandle newItem = D2RL::InvalidItemHandle;
-	items::Result status = Make(player, pay, 1, spec, newItem);
-	if (status != items::Result::Success && status != items::Result::Unsupported) {
-		// the old item still fills the cube: the inventory holds the new one until the old one is gone
-		spec.destination.container = items::ItemContainer::Inventory;
-		status = Make(player, pay, 1, spec, newItem);
+// The ground holds the new item of a full Cube and inventory until it is paid. Not for an item with filled sockets (the
+// client is sent those as they move), nor for one in the stash, which pickUpGroundItem cannot fill. Never the cursor: the
+// game asserted at Save and Exit after items were made there (Inventory.cpp:485, BRODIABLO/Diablo#657).
+auto GroundHelps(const items::ItemInfo& old, int socketed) noexcept -> bool {
+	return socketed == 0 && (old.container == items::ItemContainer::Cube || old.container == items::ItemContainer::Inventory) &&
+	       D2RL::HasItemServiceField(g_items, D2RL::ItemServiceGroundPickupFieldEnd);
+}
+
+// In the old item's container, else in the inventory, else at the player's feet when `ground`
+auto Stage(D2RL::PlayerHandle player, items::ItemCreateSpec& spec, bool ground, D2RL::ItemHandle& made) noexcept -> items::Result {
+	items::Result status = Create(player, spec, made);
+	for (const auto next : {items::ItemContainer::Inventory, items::ItemContainer::Ground}) {
+		if (status == items::Result::Success || status == items::Result::Unsupported ||
+		    (next == items::ItemContainer::Ground && !ground)) {
+			break;
+		}
+		if (spec.destination.container != next) {
+			spec.destination.container = next;
+			status = Create(player, spec, made);
+		}
 	}
+	return status;
+}
+
+namespace rr = pd2::reroll;
+
+struct BaseAccess {
+	rr::BaseStats values {};
+	rr::BaseStats has {};  // what the item has now, for a write
+	bool ok = false;
+};
+
+void ReadBase(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user) noexcept {
+	auto& out = *static_cast<BaseAccess*>(user);
+	const auto read = [&](uint32_t stat, int32_t& value) noexcept {
+		return g_stats->readUnitStat(context, native, stat, 0, D2RL::Stats::ValueKind::Base, &value) == D2RL::Stats::Result::Success;
+	};
+	out.ok = read(rr::StatDefense, out.values.defense) && read(rr::StatMaxDurability, out.values.maxDurability) &&
+	         read(rr::StatDurability, out.values.durability);
+}
+
+// The maximum before the current value, which the game holds to it. Absolute: the fresh roll is replaced. A value the item
+// already has is not written, so a ring gets no durability entry.
+void WriteBase(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user) noexcept {
+	auto& in = *static_cast<BaseAccess*>(user);
+	const auto write = [&](uint32_t stat, int32_t value, int32_t has) noexcept {
+		return value == has || g_stats->setUnitStat(context, native, stat, 0, value) == D2RL::Stats::Result::Success;
+	};
+	in.ok = write(rr::StatDefense, in.values.defense, in.has.defense) &&
+	        write(rr::StatMaxDurability, in.values.maxDurability, in.has.maxDurability) &&
+	        write(rr::StatDurability, in.values.durability, in.has.durability);
+}
+
+auto BaseOf(D2RL::ItemHandle item, rr::BaseStats& out) noexcept -> bool {
+	BaseAccess access;
+	if (g_items->editNativeItem(g_context, item, ReadBase, &access) != items::Result::Success || !access.ok) {
+		return false;
+	}
+	out = access.values;
+	return true;
+}
+
+// The item's own magic lists, without its socketed items (ItemDetails), so a Zod or a jewel is never counted as the item's
+auto OwnOf(D2RL::ItemHandle item, rr::OwnStats& out) noexcept -> bool {
+	constexpr uint32_t MaxStats = 256;
+	items::ItemStatValue stats[MaxStats];
+	items::ItemDetails details {.structSize = items::ItemDetailsSize};
+	if (g_items->getItemDetails(g_context, item, &details, stats, MaxStats) != items::Result::Success) {
+		return false;
+	}
+	out = {};
+	for (uint32_t i = 0; i < details.statCount; ++i) {
+		out.Add(stats[i].statId, stats[i].value);
+	}
+	return true;
+}
+
+auto CountBonuses(D2RL::ItemHandle item, uint32_t& out) noexcept -> bool {
+	constexpr uint32_t MaxStats = 256;
+	items::ItemStatValue stats[MaxStats];
+	items::ItemDetails details {.structSize = items::ItemDetailsSize};
+	if (g_items->getItemDetails(g_context, item, &details, stats, MaxStats) != items::Result::Success) {
+		return false;
+	}
+	out = details.statCount;
+	return true;
+}
+
+auto IdentityOf(const items::ItemInfo& item) noexcept -> rr::Identity {
+	return {static_cast<uint32_t>(item.quality), static_cast<uint32_t>(item.qualityRecordId), item.code, item.socketCount};
+}
+
+// The kept stats that belong on the saved magic list, as properties of the new item. False when a code is missing.
+auto KeptProperties(const rr::OwnStats& missing, items::PropertySpec (&out)[3], uint32_t& count) noexcept -> bool {
+	static const int32_t requirements = propids::Resolve("ease"), indestructible = propids::Resolve("indestruct"),
+	                     shiny = propids::Resolve("shiny-appearance");
+	count = 0;
+	const auto add = [&](int32_t property, int32_t value) noexcept {
+		if (value == 0) {
+			return true;
+		}
+		if (property >= 0) {
+			out[count++] = items::MakeExactProperty(static_cast<uint32_t>(property), value);
+		}
+		return property >= 0;
+	};
+	return add(requirements, missing.requirements) && add(indestructible, missing.indestructible) && add(shiny, missing.shiny);
+}
+
+// The old item's own uniqueitems or setitems record, and a unique row that makes a blank on its base
+struct RowFacts {
+	uint32_t code = 0;  // the row's own base
+	rr::SocketRange sockets {};
+	bool bonuses = false;  // it gives any beside sockets
+	int32_t blank = -1;
+};
+
+// The same offsets in both tables (0x3d3670 reads them): the base code, a unique's flags, then the properties, 16 bytes each
+constexpr uint32_t RowCode = 0x28, RowFlags = 0x2c, RowMods = 0x98, RowModSize = 16;
+constexpr int UniqueMods = 12, SetMods = 9;
+
+auto ReadRow(Game* game, const items::ItemInfo& old, RowFacts& out) noexcept -> bool {
+	namespace dt = D2RL::DataTables;
+	static const int32_t socketProperty = propids::Resolve("sock");
+	const auto bank = static_cast<dt::Bank>(d2r::DataFlag(game));
+	const bool set = old.quality == items::Quality::Set;
+	const uint32_t mods = set ? SetMods : UniqueMods;
+	dt::TableView own {.structSize = dt::TableViewSize}, uniques {.structSize = dt::TableViewSize};
+	if (old.qualityRecordId < 0 ||
+	    g_tables->getTable(g_context, bank, set ? dt::TableId::SetItems : dt::TableId::UniqueItems, &own) != dt::Result::Success ||
+	    g_tables->getTable(g_context, bank, dt::TableId::UniqueItems, &uniques) != dt::Result::Success ||
+	    static_cast<uint32_t>(old.qualityRecordId) >= own.rowCount || own.rowSize < RowMods + mods * RowModSize ||
+	    uniques.rowSize < RowMods) {
+		return false;
+	}
+	const auto* row = static_cast<const uint8_t*>(own.rows) + static_cast<size_t>(old.qualityRecordId) * own.rowSize;
+	out.code = At<uint32_t>(row, RowCode);
+	for (uint32_t i = 0; i < mods; ++i) {
+		const uint8_t* mod = row + RowMods + i * RowModSize;
+		const int32_t property = At<int16_t>(mod, 0);
+		if (property < 0) {
+			continue;
+		}
+		if (property == socketProperty) {
+			const int32_t fixed = At<int32_t>(mod, 4);
+			out.sockets = fixed > 0 ? rr::SocketRange {fixed, fixed} : rr::SocketRange {At<int32_t>(mod, 8), At<int32_t>(mod, 12)};
+		} else {
+			out.bonuses = true;
+		}
+	}
+	const auto* unique = static_cast<const uint8_t*>(uniques.rows);
+	for (uint32_t i = 0; i < uniques.rowCount && out.blank < 0; ++i, unique += uniques.rowSize) {
+		if (rr::MakesBlank(At<uint8_t>(unique, RowFlags), At<uint32_t>(unique, RowCode), old.code)) {
+			out.blank = static_cast<int32_t>(i);
+		}
+	}
+	return true;
+}
+
+struct RowFill {
+	const items::ItemInfo* old;
+	bool putOn;
+	bool ok = false;
+};
+
+// What the SDK cannot make: the item's own row on another base, one set item of several on a base, more sockets than the row
+// rolls (PluginSDK 0.6.0, BRODIABLO/Diablo#1890). The bonuses go on with the call both of D2R's makers end in (the unique one
+// 0x443910, the set one 0x58c2f0), so they roll as on a drop.
+void FillRow(const D2RL::PluginContext* context, D2RL::Native::Unit* native, void* user) noexcept {
+	auto& fill = *static_cast<RowFill*>(user);
+	auto* item = reinterpret_cast<Unit*>(native);
+	const items::ItemInfo& old = *fill.old;
+	if (fill.putOn) {
+		const bool set = old.quality == items::Quality::Set;
+		d2r::Engine<void (*)(Unit*, uint32_t) noexcept>(d2r::sig::SetItemQuality)(item, static_cast<uint32_t>(old.quality));
+		d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetItemRow)(item, old.qualityRecordId);
+		// Every random bonus moves the item's seed, and the SDK's handle then no longer names this item (StaleHandle, seen in
+		// game: the item could be neither read nor destroyed). The seed goes back once the bonuses are on.
+		uint32_t* seed = d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::ItemSeed)(item);
+		if (seed == nullptr) {
+			return;
+		}
+		const uint32_t before[2] {seed[0], seed[1]};
+		d2r::Engine<void (*)(int32_t, void*, Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::PutRowBonuses)(set ? 4 : 3, nullptr, item, nullptr, 0, 0);
+		seed[0] = before[0];
+		seed[1] = before[1];
+		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetItemFlag)(
+			item, items::ItemFlagIdentified, (old.stateFlags & items::ItemStateIdentified) != 0 ? 1 : 0);
+	}
+	// Its result is not the proof: it may not report success for a count the item already has. SameItem reads the sockets back.
+	if (old.socketCount > 0) {
+		(void)g_stats->setUnitStat(context, native, StatSockets, 0, static_cast<int32_t>(old.socketCount));
+	}
+	fill.ok = true;
+}
+
+// The new item with every kept stat on it, beside the untouched old one; InvalidItemHandle when that fails.
+auto MakeKept(Recipient to, D2RL::PlayerHandle player, const items::ItemInfo& old, bool ground) noexcept -> D2RL::ItemHandle {
+	rr::BaseStats oldBase, base;
+	rr::OwnStats oldOwn, own;
+	items::ItemInfo fresh {.structSize = items::ItemInfoSize};
+	if (!BaseOf(old.handle, oldBase) || !OwnOf(old.handle, oldOwn)) {
+		plog::Info("reroll: refused, could not read the old item's stats");
+		return D2RL::InvalidItemHandle;
+	}
+	RowFacts row;
+	if (!ReadRow(to.game, old, row)) {
+		plog::Info("reroll: refused, could not read the item's own row");
+		return D2RL::InvalidItemHandle;
+	}
+	const bool putOn = rr::NeedsRowPutOn(old.quality == items::Quality::Set, row.code, old.code);
+	if (putOn && (row.blank < 0 || d2r::sig::SetItemQuality.state != sigscan::State::Ok ||
+	              d2r::sig::SetItemRow.state != sigscan::State::Ok || d2r::sig::PutRowBonuses.state != sigscan::State::Ok)) {
+		plog::Warn("reroll: refused, the game's own row functions were not found");
+		return D2RL::InvalidItemHandle;
+	}
+	items::ItemCreateSpec spec = RerollSpec(old);
+	spec.socketCount = static_cast<uint32_t>(rr::SocketsToMake(static_cast<int32_t>(old.socketCount), putOn ? rr::SocketRange {} : row.sockets));
+	if (putOn) {  // unidentified until it is the player's item, so no blank is ever counted as found
+		spec.quality = items::Quality::Unique;
+		spec.qualityRecordId = static_cast<uint32_t>(row.blank);
+		spec.flags = items::ItemCreateFlagBit(items::ItemCreateFlag::AllowDuplicateUnique);
+		spec.stateFlags &= ~items::ItemStateIdentified;
+	}
+	D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+	const auto drop = [&](const char* why) noexcept {
+		const items::Result gone = g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty);
+		plog::Warn("reroll: refused, %s; the old item is unchanged", why);
+		if (gone != items::Result::Success) {
+			plog::Warn("reroll: the unfinished new item could not be removed (%u)", static_cast<uint32_t>(gone));
+		}
+		return D2RL::InvalidItemHandle;
+	};
+	const auto stage = [&]() noexcept {
+		const items::Result status = Stage(player, spec, ground, made);
+		if (status != items::Result::Success) {
+			plog::Info("reroll: refused (%u), %s", static_cast<uint32_t>(status),
+			           status == items::Result::Unsupported ? "the game cannot make this item" : "no room for the new item?");
+			return false;
+		}
+		RowFill fill {.old = &old, .putOn = putOn};
+		if (g_items->editNativeItem(g_context, made, FillRow, &fill) != items::Result::Success || !fill.ok) {
+			drop("could not put the row's bonuses on the new item");
+			return false;
+		}
+		return true;
+	};
+	if (!stage()) {
+		return D2RL::InvalidItemHandle;
+	}
+	if (!OwnOf(made, own)) {
+		return drop("could not read the new item's stats");
+	}
+	// Properties are set only as an item is made. The first one shows what the row gives by itself; the second adds the rest.
+	const rr::OwnStats missing = rr::Missing(oldOwn, own);
+	items::PropertySpec properties[3];
+	uint32_t count = 0;
+	if (!KeptProperties(missing, properties, count)) {
+		return drop("properties.txt has no row for a kept stat");
+	}
+	if (count > 0) {
+		if (g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
+			return drop("could not make the item again");
+		}
+		spec.propertyCount = count;
+		spec.properties = properties;
+		if (!stage()) {
+			return D2RL::InvalidItemHandle;
+		}
+	}
+	const rr::OwnStats wantOwn {own.requirements + missing.requirements, own.indestructible + missing.indestructible,
+	                            own.shiny + missing.shiny};
+	if (!OwnOf(made, own) || own != wantOwn || !BaseOf(made, base) ||
+	    g_items->getItemInfo(g_context, made, &fresh) != items::Result::Success) {
+		return drop("the new item did not take the kept stats");
+	}
+	// The last look before anything is paid: an item without its bonuses is never swapped in (BRODIABLO/Diablo#1890)
+	uint32_t bonuses = 0;
+	if (!CountBonuses(made, bonuses) || !rr::SameItem(IdentityOf(old), IdentityOf(fresh), row.bonuses, bonuses, count)) {
+		plog::Warn("reroll: made quality %u row %d base %08x sockets %u bonuses %u, wanted quality %u row %d base %08x sockets %u",
+		           static_cast<uint32_t>(fresh.quality), fresh.qualityRecordId, fresh.code, fresh.socketCount, bonuses,
+		           static_cast<uint32_t>(old.quality), old.qualityRecordId, old.code, old.socketCount);
+		return drop("the new item is not the same item with its bonuses");
+	}
+	BaseAccess write {.values = rr::KeptBase(oldBase, base, fresh.maximumDurability), .has = base};
+	if (g_items->editNativeItem(g_context, made, WriteBase, &write) != items::Result::Success || !write.ok ||
+	    !BaseOf(made, base) || base != write.values) {
+		return drop("the new item did not take the kept base stats");
+	}
+	if (fresh.container != items::ItemContainer::Ground) {  // from the ground it is sent once it is in place
+		g_items->editNativeItem(g_context, made, SendAgain, &to);
+	}
+	plog::Info("reroll: kept defense %d, durability %d of %d, requirements %d%%, indestructible %d, shiny %d", base.defense,
+	           base.durability, base.maxDurability, own.requirements, own.indestructible, own.shiny);
+	return made;
+}
+
+// Socketed items go back into the old item in their old order, and the new item goes. The client saw them move, so it is
+// told again.
+void Undo(Recipient to, D2RL::PlayerHandle player, D2RL::ItemHandle old, D2RL::ItemHandle made, const Socketed& taken) noexcept {
+	Socketed again;
+	if (taken.count > 0) {
+		g_items->editNativeItem(g_context, made, TakeSocketed, &again);
+		if (const Socketed lost = Put(old, taken, to); lost.count > 0) {
+			plog::Warn("reroll: the old item did not take back %d of %d socketed items", lost.count, taken.count);
+		}
+	}
+	g_items->destroyItem(g_context, player, made, items::SocketedItemPolicy::RejectIfNotEmpty);
+}
+
+// From the ground into the old item's place. Same game-thread job as its creation, so nobody else can pick it up first.
+auto PickUp(Recipient to, D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemInfo& old) noexcept -> items::Result {
+	const items::GroundPickupRequest request {.structSize = items::GroundPickupRequestSize,
+	                                          .player = player,
+	                                          .item = item,
+	                                          .placement = items::GroundPickupPlacement::Place,
+	                                          .maxDistance = items::MaxGroundPickupDistance,
+	                                          .place = {.structSize = items::ItemPlaceSize,
+	                                                    .owner = old.owner,
+	                                                    .container = old.container,
+	                                                    .placement = items::Placement::Exact,
+	                                                    .x = static_cast<uint32_t>(old.x),
+	                                                    .y = static_cast<uint32_t>(old.y)}};
+	items::GroundPickupResult picked {.structSize = items::GroundPickupResultSize};
+	const items::Result status = g_items->pickUpGroundItem(g_context, &request, &picked);
+	if (status == items::Result::Success) {
+		g_items->editNativeItem(g_context, picked.item != D2RL::InvalidItemHandle ? picked.item : item, SendAgain, &to);
+	}
+	return status;
+}
+
+// The new item takes the old one's place, which the payment freed. Refused: it stays where it was made, for the player.
+void MoveTo(Recipient to, D2RL::PlayerHandle player, D2RL::ItemHandle item, const items::ItemInfo& old) noexcept {
+	const items::ExistingItemOperation move {.structSize = items::ExistingItemOperationSize,
+	                                         .kind = items::ExistingItemOperationKind::Move,
+	                                         .item = item,
+	                                         .move = {.destination = {.structSize = items::ItemDestinationSize,
+	                                                                  .container = old.container,
+	                                                                  .placement = items::Placement::Exact,
+	                                                                  .x = static_cast<uint32_t>(old.x),
+	                                                                  .y = static_cast<uint32_t>(old.y)}}};
+	const items::ExistingItemTransaction into {.structSize = items::ExistingItemTransactionSize,
+	                                           .player = player,
+	                                           .operationCount = 1,
+	                                           .operations = &move};
+	items::ExistingItemTransactionResult moved {.structSize = items::ExistingItemTransactionResultSize};
+	items::ItemInfo at {.structSize = items::ItemInfoSize};
+	const bool ground = g_items->getItemInfo(g_context, item, &at) == items::Result::Success && at.container == items::ItemContainer::Ground;
+	const items::Result status = ground ? PickUp(to, player, item, old) : g_items->executeExistingItemTransaction(g_context, &into, &moved);
 	if (status != items::Result::Success) {
-		plog::Info("reroll: refused (%u), no room for the new item?", static_cast<uint32_t>(status));
-		return;
-	}
-	Socketed taken;
-	if (g_items->editNativeItem(g_context, old.handle, TakeSocketed, &taken) != items::Result::Success || !taken.ok) {
-		// none left the old item (TakeSocketed takes none past MaxSocketed); the player keeps both, the cube is spent
-		plog::Warn("reroll: could not take out the socketed items; the old item stays beside the new one");
-		return;
-	}
-	const Socketed rest = Put(newItem, taken, to);
-	if (rest.count > 0) {
-		// shortcut: the player keeps the old item with the refused ones and the new item with the rest (no loss, one
-		// extra item); unlikely, since the new item has exactly the old one's sockets. Upgrade to an undo if ever seen.
-		const Socketed lost = Put(old.handle, rest, {});
-		plog::Warn("reroll: the new item refused %d of %d socketed items; the old item keeps them (%d not placed)", rest.count,
-		           taken.count, lost.count);
-		return;
-	}
-	if (g_items->destroyItem(g_context, player, old.handle, items::SocketedItemPolicy::RejectIfNotEmpty) != items::Result::Success) {
-		plog::Warn("reroll: the old item could not be destroyed and stays beside the new one");
-		return;
-	}
-	++g_rerolls;
-	if (spec.destination.container == items::ItemContainer::Inventory) {
-		const items::ExistingItemOperation move {.structSize = items::ExistingItemOperationSize,
-		                                         .kind = items::ExistingItemOperationKind::Move,
-		                                         .item = newItem,
-		                                         .move = {.destination = {.structSize = items::ItemDestinationSize,
-		                                                                  .container = items::ItemContainer::Cube,
-		                                                                  .placement = items::Placement::Automatic}}};
-		const items::ExistingItemTransaction into {.structSize = items::ExistingItemTransactionSize,
-		                                           .player = player,
-		                                           .operationCount = 1,
-		                                           .operations = &move};
-		items::ExistingItemTransactionResult moved {.structSize = items::ExistingItemTransactionResultSize};
-		g_items->executeExistingItemTransaction(g_context, &into, &moved);  // refused: it stays in the inventory
+		plog::Warn("reroll: paid, but the new item stays %s (%u)", ground ? "on the ground" : "where it was made", static_cast<uint32_t>(status));
 	}
 }
+
+}  // namespace
+
+// Nothing is paid and the old item stays whole until the new one is complete (item/reroll.h).
+auto RerollItem(Game* game, Unit* presser, D2RL::PlayerHandle player, D2RL::ItemHandle item, D2RL::ItemHandle cubes) noexcept -> bool {
+	const Recipient to {game, presser};
+	items::ItemInfo old {.structSize = items::ItemInfoSize}, stack {.structSize = items::ItemInfoSize};
+	int socketed = 0;
+	if (!g_rerollReady || g_items->getItemInfo(g_context, item, &old) != items::Result::Success ||
+	    g_items->getItemInfo(g_context, cubes, &stack) != items::Result::Success || stack.code != CodeDemonicCube ||
+	    (old.quality != items::Quality::Set && old.quality != items::Quality::Unique)) {
+		return false;
+	}
+	if (g_items->editNativeItem(g_context, item, CountSocketed, &socketed) != items::Result::Success) {
+		plog::Info("reroll: refused, could not read the socketed items");
+		return false;
+	}
+	if (socketed > MaxSocketed) {
+		plog::Info("reroll: refused, %d socketed items (more than %d)", socketed, MaxSocketed);
+		return false;
+	}
+	const D2RL::ItemHandle made = MakeKept(to, player, old, GroundHelps(old, socketed));
+	if (made == D2RL::InvalidItemHandle) {
+		return false;
+	}
+	Socketed taken;
+	if (socketed > 0) {
+		if (g_items->editNativeItem(g_context, item, TakeSocketed, &taken) != items::Result::Success || !taken.ok) {
+			plog::Warn("reroll: refused, could not take out the socketed items; the old item is unchanged");
+			Undo(to, player, item, made, {});
+			return false;
+		}
+		if (const Socketed rest = Put(made, taken, to); rest.count > 0) {
+			plog::Warn("reroll: refused, the new item did not take %d of %d socketed items; the old item keeps them", rest.count, taken.count);
+			Undo(to, player, item, made, taken);
+			return false;
+		}
+	}
+	const items::TransactionInput inputs[] {
+		// The whole stack (ItemInfo gives 1 for an item that does not stack): a quantity below it only debits the old one.
+		{.item = item, .quantity = static_cast<uint32_t>(old.quantity), .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty},
+		{.item = cubes, .quantity = 1, .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty}};
+	const items::Transaction pay {.structSize = items::TransactionSize, .player = player, .inputCount = 2, .inputs = inputs};
+	items::TransactionResult paid {.structSize = items::TransactionResultSize};
+	if (const items::Result status = g_items->executeTransaction(g_context, &pay, &paid); status != items::Result::Success) {
+		plog::Warn("reroll: refused (%u), the old item and the Demonic Cube could not be taken", static_cast<uint32_t>(status));
+		Undo(to, player, item, made, taken);
+		return false;
+	}
+	MoveTo(to, player, made, old);
+	++g_rerolls;
+	plog::Info("reroll: done, %d socketed items moved", taken.count);
+	return true;
+}
+
+namespace {
 
 namespace cl = pd2::cubeleftover;
 
@@ -397,8 +758,8 @@ auto NativeInputs(Unit* player) noexcept -> pd2::reroll::Inputs {
 	using namespace d2r::rva;
 	pd2::reroll::Inputs inputs {};
 	ForCubeItems(player, [&](Unit* item) noexcept {
-		const bool cube = d2r::Engine<uint32_t (*)(Unit*) noexcept>(ItemCode)(item) == CodeDemonicCube;
-		const int32_t qty = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatQuantity, 0);
+		const bool cube = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(item) == CodeDemonicCube;
+		const int32_t qty = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatQuantity, 0);
 		inputs.Add(cube, At<uint32_t>(item, UnitIdField), cube || qty > 0 ? qty : 1);
 		return inputs.count <= 2;
 	});
@@ -407,9 +768,9 @@ auto NativeInputs(Unit* player) noexcept -> pd2::reroll::Inputs {
 
 auto StillMatches(Game* game, Unit* player, const uint8_t* record, MatchOut& out) noexcept -> bool {
 	SearchResult result {};
-	d2r::Engine<SearchFn>(d2r::rva::CubeRecipeSearch)(&result, game, player, &out);
+	d2r::Engine<SearchFn>(d2r::sig::CubeRecipeSearch)(&result, game, player, &out);
 	return result.found != 0 &&
-	       d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result.row) == record;
+	       pd2::cuberecipes::Live(g_context, g_tables, d2r::DataFlag(game), result.row) == record;
 }
 
 void ApplyReroll(const Press& press, uint32_t ticket) noexcept {
@@ -441,27 +802,7 @@ void ApplyReroll(const Press& press, uint32_t ticket) noexcept {
 	    scan.cubes.handle == D2RL::InvalidItemHandle || !g_gate.Live(ticket)) {
 		return;
 	}
-	int socketed = 0;
-	if (g_items->editNativeItem(g_context, old.handle, CountSocketed, &socketed) != items::Result::Success) {
-		plog::Info("reroll: refused, could not read the socketed items");
-		return;
-	}
-	if (socketed > MaxSocketed) {
-		plog::Info("reroll: refused, %d socketed items (more than %d)", socketed, MaxSocketed);
-		return;
-	}
-	if (socketed > 0) {
-		RerollSocketed({game, unit}, player, old, scan.cubes.handle, RerollSpec(old));
-		return;
-	}
-	const items::TransactionInput inputs[] {
-		// The whole stack (ItemInfo gives 1 for an item that does not stack): a quantity below it only debits the old one.
-		{.item = old.handle, .quantity = static_cast<uint32_t>(old.quantity), .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty},
-		{.item = scan.cubes.handle, .quantity = 1, .socketedItemPolicy = items::SocketedItemPolicy::RejectIfNotEmpty}};
-	D2RL::ItemHandle newItem = D2RL::InvalidItemHandle;
-	if (Make(player, inputs, 2, RerollSpec(old), newItem) == items::Result::Success) {
-		++g_rerolls;
-	}
+	RerollItem(game, unit, player, old.handle, scan.cubes.handle);
 }
 
 void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
@@ -470,6 +811,73 @@ void RerollNow(const D2RL::PluginContext*, void* user) noexcept {
 		ApplyReroll(g_press, ticket);
 		g_gate.Finish(ticket);
 	}
+}
+
+// --- The same reroll without a cube press, for core-ui's right click (BRODIABLO/Diablo#1497, demonic_reroll.h) ---
+
+struct InventoryFind {
+	uint32_t itemId, cubesId;
+	D2RL::ItemHandle item = D2RL::InvalidItemHandle, cubes = D2RL::InvalidItemHandle;
+};
+
+auto RerollInInventory(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {
+	if (!g_rerollReady || !CubeJobLookups() || itemId == cubesId) {
+		return false;
+	}
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (playerId == CubeLocalPlayerId()) {
+		player = g_local.load();
+	} else if (!RemotePlayerHandle(g_context, playerId, &player)) {
+		player = D2RL::InvalidPlayerHandle;
+	}
+	if (player == D2RL::InvalidPlayerHandle) {
+		plog::Info("reroll: refused, no handle for player %u", playerId);
+		return false;
+	}
+	InventoryFind find {itemId, cubesId};
+	const D2RL::Inventory::ItemFilter filter {.structSize = D2RL::Inventory::ItemFilterSize,
+	                                          .containerMask = items::ContainerBit(items::ItemContainer::Inventory)};
+	const auto visit = [](const D2RL::PluginContext*, const items::ItemInfo* item, void* user) noexcept {
+		auto* want = static_cast<InventoryFind*>(user);
+		if (item->container == items::ItemContainer::Inventory) {
+			if (item->runtimeId == want->itemId) {
+				want->item = item->handle;
+			} else if (item->runtimeId == want->cubesId) {
+				want->cubes = item->handle;
+			}
+		}
+		return D2RL::Inventory::IterationAction::Continue;
+	};
+	if (g_inventory->forEachInventoryItem(g_context, player, &filter, visit, &find) != D2RL::Inventory::Result::Success ||
+	    find.item == D2RL::InvalidItemHandle || find.cubes == D2RL::InvalidItemHandle) {
+		plog::Info("reroll: refused, the item or the Demonic Cube is not in player %u's inventory", playerId);
+		return false;
+	}
+	Game* game = nullptr;
+	const auto gameOf = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+		*static_cast<Game**>(user) = At<Game*>(reinterpret_cast<Unit*>(native), d2r::rva::UnitGame);
+	};
+	if (g_items->editNativeItem(g_context, find.item, gameOf, &game) != items::Result::Success || game == nullptr) {
+		return false;
+	}
+	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, playerId);
+	return unit != nullptr && RerollItem(game, unit, player, find.item, find.cubes);
+}
+
+constexpr pd2rx::reroll::RerollServiceV1 RerollService {.serviceSize = sizeof(pd2rx::reroll::RerollServiceV1),
+                                                        .serviceVersion = pd2rx::reroll::ServiceVersion,
+                                                        .reroll = RerollInInventory};
+
+auto PublishReroll(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::PluginCommunicationService* comms = nullptr;
+	const D2RL::PluginCommunication::PublishServiceRequest publish {.structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
+	                                                                .name = pd2rx::reroll::ServiceName,
+	                                                                .serviceVersion = RerollService.serviceVersion,
+	                                                                .tableSize = RerollService.serviceSize,
+	                                                                .table = &RerollService};
+	return context->QueryService(&comms) == D2RL::ServiceQueryResult::Success &&
+	       D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize) &&
+	       comms->publishService(context, &publish) == D2RL::PluginCommunication::Result::Success;
 }
 
 // The native executor never consumes op 31. Only the deferred host job can pay.
@@ -508,7 +916,7 @@ struct Standing {
 };
 
 auto StandingOf(Unit* player) noexcept -> Standing {
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	return {stat(player, ladder::TierStat, 0), stat(player, StatCharacterLevel, 0)};
 }
 
@@ -531,7 +939,7 @@ auto UpgradeAllowed(Standing at, int32_t target) noexcept -> bool {
 // of them), numbered in the cube's order, and a stack keeps what the input does not need.
 auto PlanDebits(Game* game, Unit* player, const uint8_t* record, sc::Debits& debits) noexcept -> bool {
 	using namespace d2r::rva;
-	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(UnitInventory)(player, __FILE__, __LINE__);
+	void* inventory = d2r::Engine<void* (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitInventory)(player, __FILE__, __LINE__);
 	if (inventory == nullptr) {
 		return false;
 	}
@@ -539,7 +947,7 @@ auto PlanDebits(Game* game, Unit* player, const uint8_t* record, sc::Debits& deb
 	int count = 0;
 	ForCubeItems(player, [&](Unit* item) noexcept {
 		cube[count] = {At<uint32_t>(item, UnitIdField),
-		               d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat)(item, StatQuantity, 0)};
+		               d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, StatQuantity, 0)};
 		return ++count < CubeMatchUsedSlots;
 	});
 	MatchOut out {};
@@ -551,7 +959,7 @@ auto PlanDebits(Game* game, Unit* player, const uint8_t* record, sc::Debits& deb
 		}
 		int32_t before[CubeMatchUsedSlots];
 		std::memcpy(before, used, sizeof(before));
-		if (d2r::Engine<InputMatchFn>(CubeInputMatch)(game, inventory, record, input, &out, used) == 0) {
+		if (d2r::Engine<InputMatchFn>(d2r::sig::CubeInputMatch)(game, inventory, record, input, &out, used) == 0) {
 			return false;
 		}
 		sc::Stack matched[CubeMatchUsedSlots] {};
@@ -682,28 +1090,23 @@ auto Upgrade(Game* game, Unit* player, const uint8_t* record) noexcept -> uint64
 // PD2's quiver tiers (#1438): D2R's misc table has no normcode/ubercode/ultracode columns, so the cube's bas/exc/eli tests and
 // "useitem,mod,exc|eli" see no tier for a quiver. The items record holds them for every item (normcode +0x84, ubercode +0x88,
 // ultracode +0x8c, as weapons and armor); misc rows leave them 0, so this writes PD2's links after each table load.
-// Native: the SDK's table views are read-only.
+// Native, after the load: PluginSDK 0.6.0's writeColumn covers no items column (getColumnInfo: Unsupported,
+// BRODIABLO/Diablo#1594).
 constexpr int ItUberCode = 0x88, ItUltraCode = 0x8c;
 constexpr const char* QuiverTiers[2][3] = {{"aqv", "aqv2", "aqv3"}, {"cqv", "cqv2", "cqv3"}};
 
 void LinkQuiverTiers() noexcept {
 	using namespace d2r::rva;
-	const D2RL::DataTableService* tables = nullptr;
-	if (g_context->QueryService(&tables) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasDataTableServiceField(tables, D2RL::DataTableServiceRequiredSize)) {
-		plog::Warn("quiver tiers: no data table service");
-		return;
-	}
 	int linked = 0;
 	for (uint32_t flag = 0; flag < DataFlags; ++flag) {
 		D2RL::DataTables::TableView view {.structSize = D2RL::DataTables::TableViewSize};
-		if (d2r::Engine<void* (*)(uint32_t) noexcept>(DataTables)(flag) == nullptr ||
-		    tables->getTable(g_context, static_cast<D2RL::DataTables::Bank>(flag), D2RL::DataTables::TableId::Items, &view) !=
+		if (d2r::Engine<void* (*)(uint32_t) noexcept>(d2r::sig::DataTables)(flag) == nullptr ||
+		    g_tables->getTable(g_context, static_cast<D2RL::DataTables::Bank>(flag), D2RL::DataTables::TableId::Items, &view) !=
 		        D2RL::DataTables::Result::Success) {
 			continue;
 		}
 		for (uint32_t i = 0; i < view.rowCount; ++i) {
-			auto* row = const_cast<uint8_t*>(d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(ItemRecord)(flag, static_cast<int32_t>(i)));
+			auto* row = const_cast<uint8_t*>(d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(flag, static_cast<int32_t>(i)));
 			if (row == nullptr) {
 				continue;
 			}
@@ -726,29 +1129,14 @@ void LinkQuiverTiers() noexcept {
 	}
 }
 
-// Switches the op-31 rows on after each table load (top of file). Native: the SDK's table views are read-only.
-void __cdecl EnableRerollRows(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
-	using namespace d2r::rva;
-	int enabled = 0, upgrades = 0;
-	for (uint32_t flag = 0; flag < DataFlags; ++flag) {
-		if (d2r::Engine<void* (*)(uint32_t) noexcept>(DataTables)(flag) == nullptr) {
-			continue;
-		}
-		const int32_t rows = d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(flag);
-		for (int32_t i = 0; i < rows; ++i) {
-			auto* row = const_cast<uint8_t*>(d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe)(flag, i));
-			if (row != nullptr && row[CubeOp] == OpReroll) {
-				row[CubeEnabled] = 1;
-				++enabled;
-			}
-			if (row != nullptr && row[CubeOp] == pd2rx::splashcube::Op && g_upgradeReady) {
-				row[CubeEnabled] = 1;
-				++upgrades;
-			}
-		}
-	}
-	plog::Info("reroll: %d demonic cube rows switched on", enabled);
-	plog::Info("splash-cube: %d upgrade rows switched on", upgrades);
+// Switches the op-31 and op-32 rows on as the tables load (top of file)
+void __cdecl EnableCubeRows(const D2RL::PluginContext* context, const D2RL::DataTables::TableEditEvent*, void*) noexcept {
+	plog::Info("reroll: %d demonic cube rows switched on", pd2rx::rowswitch::SwitchOn(context, g_tables, OpReroll));
+	plog::Info("splash-cube: %d upgrade rows switched on",
+	           g_upgradeReady ? pd2rx::rowswitch::SwitchOn(context, g_tables, pd2rx::splashcube::Op) : 0);
+}
+
+void __cdecl OnTablesLoaded(const D2RL::PluginContext*, const D2RL::Lifecycle::DataTablesLoadedEvent*, void*) noexcept {
 	LinkQuiverTiers();
 }
 
@@ -777,12 +1165,12 @@ auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) n
 	// Through core-events' hook, so op 30 blocks still apply to the second search
 	SearchResult result {};
 	MatchOut again {};
-	d2r::Engine<SearchFn>(d2r::rva::CubeRecipeSearch)(&result, game, player, &again);
+	d2r::Engine<SearchFn>(d2r::sig::CubeRecipeSearch)(&result, game, player, &again);
 	if (result.found == 0) {
 		return made;
 	}
 	const uint8_t* outcome =
-		d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::rva::CubeRecipe)(d2r::DataFlag(game), result.row);
+		pd2::cuberecipes::Live(g_context, g_tables, d2r::DataFlag(game), result.row);
 	if (outcome == nullptr) {
 		return made;
 	}
@@ -827,12 +1215,16 @@ auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t r
 	const bool services = Query(context, g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize) &
 	                      Query(context, g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &
 	                      Query(context, g_inventory, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize) &
+	                      Query(context, g_tables, D2RL::HasDataTableServiceField, pd2rx::rowswitch::TableEditServiceEnd) &
 	                      Query(context, g_rules, D2RL::HasGameRuleServiceField, D2RL::GameRuleServiceRequiredSize) &
 	                      Query(context, lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRequiredSize);
-	const bool hook = context->InstallInlineHook(CubeExecutor, CubeExecutorEntry, sizeof(CubeExecutorEntry),
+	const bool hook = context->InstallInlineHook(d2r::sig::CubeExecutor.rva, CubeExecutorEntry, sizeof(CubeExecutorEntry),
 	                                             CubeExecute, &g_executorOriginal);
 	const D2RL::Lifecycle::DataTablesLoadedListener listener {.structSize = D2RL::Lifecycle::DataTablesLoadedListenerSize,
-	                                                          .callback = EnableRerollRows};
+	                                                          .callback = OnTablesLoaded};
+	const D2RL::DataTables::TableEditListener editor {.structSize = D2RL::DataTables::TableEditListenerSize,
+	                                                  .callback = EnableCubeRows};
+	D2RL::DataTables::TableEditListenerHandle editing = 0;
 	D2RL::Lifecycle::ListenerHandle listening = D2RL::Lifecycle::InvalidHandle;
 	bool session = hook && services;
 	for (const auto kind : {D2RL::Lifecycle::GameplayEventKind::LocalPlayerReady, D2RL::Lifecycle::GameplayEventKind::GameLeft}) {
@@ -842,13 +1234,18 @@ auto InstallCubeRules(const D2RL::PluginContext* context, char* report, size_t r
 		session = session && lifecycle->registerGameplayEventListener(context, &event, &handle) == D2RL::Lifecycle::Result::Success;
 	}
 	// Set before the table listener, which switches the rows on
-	g_upgradeReady = Query(context, g_stats, D2RL::HasStatServiceField, D2RL::StatServiceRequiredSize) && session;
-	g_rerollReady = session &&
-	                lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success;
-	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll, splash upgrades%s%s%s",
+	const bool stats = Query(context, g_stats, D2RL::HasStatServiceField, D2RL::StatServiceRequiredSize);
+	g_upgradeReady = stats && session;
+	// The table edit listener last: it switches the rows on
+	g_rerollReady = session && stats &&
+	                lifecycle->registerDataTablesLoadedListener(context, &listener, &listening) == D2RL::Lifecycle::Result::Success &&
+	                g_tables->registerTableEditListener(context, &editor, &editing) == D2RL::DataTables::Result::Success;
+	const bool published = g_rerollReady && PublishReroll(context);
+	std::snprintf(report, reportSize, "corruption in one press, demonic cube reroll, splash upgrades%s%s%s%s",
 	              hook ? "" : " FAILED (bytes differ)",
 	              g_rerollReady ? "" : " (reroll off: its rows stay off; a service or the table listener is missing)",
-	              g_upgradeReady && g_rerollReady ? "" : " (splash upgrades off)");
+	              g_upgradeReady && g_rerollReady ? "" : " (splash upgrades off)",
+	              published || !g_rerollReady ? "" : " (no right-click reroll: its service was not published)");
 	return hook ? 1 : 0;
 }
 

@@ -103,7 +103,8 @@ uses it.
 
 `core-rules` records the facts of the host or single-player character (#3507), and its guests' (#3508; Uber clears: #3509):
 
-- `level`: the character's level at each monster death in its game and at each level up.
+- `level`: the character's level at each monster death in its game and at each level up. A guest's level ups count on
+  its own device, in the mode of its own save, whether or not the host has the Alpha opt-in (#3885).
 - `kill:` keys: the table `plugin/core-rules/alpha/challenge_keys.inc`, which `keys` generates from this registry, so the
   game emits every registry kill key and a catalog-only edit needs no plugin change. A key counts when its monster dies
   in one of its levels (and difficulty) while the character is in that level, alive or dead, whoever killed it. Every copy
@@ -111,7 +112,8 @@ uses it.
   map-event bosses and the Tomb Event boss have no key. The existing kill counters and their reports are unchanged.
 - Facts gather in memory and are written on the player database's writer thread just before the session hint reports
   `left`, and when the game closes. The writer keeps the larger of its own total and the file's for every key, so a
-  restart, a crash or a deleted file never lowers a count. A file of an earlier season is kept as
+  restart, a crash or a deleted file never lowers a count. If the track or facts file cannot be read, the facts wait in
+  memory for the next write. A file of an earlier season is kept as
   `<name>.<season>.txt`; an unreadable one as `<name>.txt.bad`.
 - Guests (#3508): in a player-hosted Alpha game, each guest in the boss's level at the kill, dead or alive, gets the
   same `kill:` credit as the host, on its own device. Players in town, in another level or disconnected get nothing.
@@ -120,7 +122,8 @@ uses it.
   and a sequence number; the guest records each pair once, in any order, and acknowledges every copy. The host resends
   an unacknowledged credit every 3 seconds while the guest stays in the game. A guest names itself with a random token
   made once per game process, not its character name (names are not unique over time, research section 3), so a guest
-  who rejoins the same game gets the credits it missed and none twice. A guest that restarts its game is a new guest
+  who rejoins the same game gets the credits it missed and none twice (its newest connection takes the token over,
+  [#3723](https://github.com/Project-Resurrected/pd2-resurrected/issues/3723)). A guest that restarts its game is a new guest
   and misses credits it never acknowledged. A guest without the feature, without the Alpha opt-in, or on Standard sends
   no hello and gets nothing; a credit that still reaches one is ignored. Plugin check:
   `plugin/tests/challenge_credit_check.cpp` (duplicate, lost acknowledgement, out-of-order delivery, rejoin).

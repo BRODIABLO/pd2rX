@@ -1,0 +1,14 @@
+{
+    "type": "ButtonWidget",
+    "name": "ruffneckk-merc-belt/BeltButton",
+    "fields": {
+        "rect": {
+            "x": 1108,
+            "y": 740
+        },
+        "filename": "panel/pd2rx/lightning/advance",
+        "hoveredFrame": 3,
+        "onClickMessage": "PanelManager:TogglePanel:ruffneckk-merc-belt/Belt",
+        "tooltipString": "Mercenary Belt"
+    }
+}

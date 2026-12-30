@@ -1,0 +1,13 @@
+{
+ "template": "aura",
+ "skill": "Fanaticism",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.5703,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "monsters": []
+}

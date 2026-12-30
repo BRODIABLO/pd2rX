@@ -53,12 +53,12 @@ auto SrvDoFireClaws(Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 	if (game == nullptr || unit == nullptr) {
 		return 0;
 	}
-	Unit* target = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(SkillTargetUnit)(game, unit);
+	Unit* target = d2r::Engine<Unit* (*)(Game*, Unit*) noexcept>(d2r::sig::SkillTargetUnit)(game, unit);
 	const uint8_t* hit =
-		target != nullptr ? d2r::Engine<uint8_t* (*)(Unit*, Unit*) noexcept>(QueuedHit)(unit, target) : nullptr;
+		target != nullptr ? d2r::Engine<uint8_t* (*)(Unit*, Unit*) noexcept>(d2r::sig::QueuedHit)(unit, target) : nullptr;
 	const int32_t result = hit != nullptr ? At<uint16_t>(hit, DamageResult) : -1;
 	// whatever the start queued is applied, as D2R's own row does
-	VanillaSlot<SrvDoFn>(SrvDoTable, SrvDoMelee)(game, unit, skillId, level);
+	VanillaSlot<SrvDoFn>(d2r::sig::SrvDoTable, SrvDoMelee)(game, unit, skillId, level);
 	const uint32_t dataFlag = d2r::DataFlag(game);
 	const uint8_t* skill = d2r::api.getSkillRecord(dataFlag, skillId);
 	if (skill == nullptr) {
@@ -72,7 +72,7 @@ auto SrvDoFireClaws(Game* game, Unit* unit, int32_t skillId, int32_t level) noex
 	int32_t tx = 0, ty = 0;
 	const bool aimed = d2r::ValidMissile(dataFlag, missile) && d2r::api.skillTargetXY(game, unit, &tx, &ty) != 0;
 	const int32_t count = aimed ? d2r::EvalCalc(game, unit, skill, SkCalc2, skillId, level) : 0;
-	const int32_t created = Walls(unit, missile, count, skillId, level, tx, ty, [&](d2r::MissileParams* p) {
+	const int32_t created = Walls(unit, false, missile, count, skillId, level, tx, ty, [&](d2r::MissileParams* p) {
 		return d2r::api.createMissile(game, p) != nullptr;
 	});
 	++g_fireClaws;
@@ -92,7 +92,7 @@ auto CltDoFireClaws(Unit* unit, int32_t skillId, int32_t level) noexcept -> int3
 	if (skill == nullptr) {
 		return 0;
 	}
-	Unit* target = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::rva::ClientSkillTargetUnit)(unit);
+	Unit* target = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::ClientSkillTargetUnit)(unit);
 	int32_t tx = 0, ty = 0;
 	if (target == nullptr || !d2r::UnitXY(target, &tx, &ty)) {
 		++g_fireClawClients;
@@ -102,9 +102,11 @@ auto CltDoFireClaws(Unit* unit, int32_t skillId, int32_t level) noexcept -> int3
 	if (!d2r::ValidMissile(dataFlag, missile)) {
 		return 0;
 	}
+	// Unlike PD2 cltdo 110, D2R needs the done flag to avoid drawing the same claw again.
+	d2r::api.setUnitSkillFlag(unit, 1);
 	const int32_t count =
 		d2r::api.evalSkillCalc(dataFlag, unit, At<int32_t>(skill, d2r::rva::SkCalc2), skillId, level);
-	const int32_t created = Walls(unit, missile, count, skillId, level, tx, ty, [](d2r::MissileParams* p) {
+	const int32_t created = Walls(unit, true, missile, count, skillId, level, tx, ty, [](d2r::MissileParams* p) {
 		return d2r::api.clientCreateMissile(p, 0) != nullptr;
 	});
 	++g_fireClawClients;

@@ -29,7 +29,7 @@ verify = "tools/tests/test_deviation_tables.py passes."
 [[change]]
 id = "revive-permanent-gate-pattern"
 kind = "file"
-file = "docs/deviations/10-gate-patterns.md"
+file = "docs/deviations/10-gate-skills.md"
 contains = ["| Revives never expire | `skills.Revive.calc2` |"]
 why = "The table-diff gate counts Revive's calc2 (0, PD2's ln34) as the deviation list's Revives never expire entry."
 verify = "pd2_diff.py --scope alpha reports no open skills.Revive.calc2."

@@ -30,11 +30,13 @@
 
 #include "../character_time.h"
 #include "../chat_commands.h"
+#include "../guest_progress/guest_progress.h"
 #include "log.h"
 #include "mod_resources.h"
 #include "part_registry.h"
 #include "../player_persistence.h"
 #include "account_appearance.h"
+#include "presentation.h"
 
 #include <D2RLPlugin/custom_tables.h>
 #include <D2RLPlugin/lifecycle.h>
@@ -238,7 +240,10 @@ void Tile(WidgetHandle panel, const char* tile, const TileState& t) noexcept {
 }
 
 // Draw everything that depends on the options, the snapshot and the open picker.
-constexpr char Unverified[] = "Cosmetics save once the host verifies this character. Move to verify it.";
+auto Unverified() noexcept -> const char* {
+	const char* why = guest_progress::WhyNot();
+	return why ? why : "Cosmetics save once the host verifies this character. Move to verify it.";
+}
 
 void Draw(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) noexcept {
 	const bool on = g_cosmetics;
@@ -254,7 +259,7 @@ void Draw(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) noex
 	for (size_t c = 0; c < std::size(EquipTiles); ++c) {
 		const auto box = Box(rows, s, c);
 		Tile(panel, EquipTiles[c], {.shown = on && !picking && *box.art, .art = box.art,
-		                            .tooltip = unverified ? Unverified : box.tooltip, .enabled = s.valid || unverified,
+		                            .tooltip = unverified ? Unverified() : box.tooltip, .enabled = s.valid || unverified,
 		                            .width = z.equipWidth, .height = z.equipHeight, .inset = z.equipInset});
 		Tile(panel, SideTiles[c], {.shown = picking && *box.art, .art = box.art, .tooltip = box.tooltip,
 		                           .gold = g_open == static_cast<int>(c), .enabled = s.valid,
@@ -426,7 +431,8 @@ void ParkInventory() noexcept {
 }
 
 void OnFrame(const D2RL::PluginContext*, const D2RL::Overlay::Frame*, void*) noexcept {
-	chronicle::DrawTrails();
+	chronicle::DrawLooks();
+	chronicle::DrawBladeGlow();
 	if (g_panels) ParkInventory();
 	if (++g_frames % WatchFrames != 0) return;
 	// Without the tab (no art or no store) the stock Chronicle panel stays the way to toggle D2R's rewards.
@@ -539,9 +545,9 @@ void DrawPad(WidgetHandle panel, std::span<const Row> rows, const Snapshot& s) n
 	}
 	SetText(panel, "PadName", o ? o->name : "");
 	SetText(panel, "PadNote", cell.note);
-	char rule[96] = "";
+	char rule[128] = "";
 	if (!s.valid && playtime::IsReplicaSession())
-		std::snprintf(rule, sizeof(rule), "%s", Unverified);
+		std::snprintf(rule, sizeof(rule), "%s", Unverified());
 	else if (o && (s.valid || PreviewOnly(s, *o)) && !cell.unlocked)
 		std::snprintf(rule, sizeof(rule), "Locked: %s", o->requirement);
 	SetText(panel, "PadRule", rule);
@@ -695,26 +701,23 @@ auto OnUiMessage(const D2RL::PluginContext*, const D2RL::SharedEvents::UiMessage
 	return D2RL::SharedEvents::UiMessageAction::Consume;
 }
 
-// The launcher's account appearance handoff (docs/features/cosmetic-rewards.md), read once per process. The legacy
-// PD2R_GENESIS_FOOTSTEPS=1 flag counts only without PD2R_ACCOUNT_APPEARANCE. No grant leaves every choice stored.
-auto LoadAppearance() noexcept -> const char* {
-	static char body[32768];
-	SetLastError(ERROR_SUCCESS);
-	const DWORD n = GetEnvironmentVariableA("PD2R_ACCOUNT_APPEARANCE", body, sizeof(body));
-	const bool absent = n == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND;
-	const std::string_view text = n < sizeof(body) ? std::string_view(body, n) : std::string_view();  // too long: none
-	wchar_t grant[2] {};
-	const bool legacy = GetEnvironmentVariableW(L"PD2R_GENESIS_FOOTSTEPS", grant, 2) == 1 && grant[0] == L'1';
-	const auto account = appearance::Load(absent ? nullptr : &text, legacy);
+// The launch's account grant (docs/features/cosmetic-rewards.md#account-grant), read and checked once per process.
+// Without a valid one the account owns nothing and every stored choice stays.
+auto LoadGrant() noexcept -> const char* {
+	using namespace resurrected;
+	char text[MaxGrant + 1];
+	const DWORD n = GetEnvironmentVariableA("RESURRECTED_ACCOUNT_GRANT", text, sizeof(text));  // too long: n > MaxGrant
+	appearance::Account account;
+	const bool none = n == 0 || (n < sizeof(text) && std::string_view(text, n) == "null");
+	const auto result = none || n > MaxGrant ? GrantResult::Invalid : VerifyGrant({text, n}, presentation::Pinned, ProveDevice, account);
 	appearance::Publish(account);
-	if (account.legacy) return "account looks: legacy Genesis";
-	if (account.valid == 0) return "account looks: none";
-	return account.Current(std::time(nullptr)) ? "account looks: current" : "account looks: stale";
+	return none ? "account looks: none" : result == GrantResult::Verified ? "account looks: verified"
+	     : result == GrantResult::OtherDevice ? "account looks: grant is not for this device" : "account looks: invalid grant";
 }
 
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
 	g_context = context;
-	const char* looks = LoadAppearance();
+	const char* looks = LoadGrant();
 	g_art = ArtInstalled(context);
 	if (!g_art) plog::Warn("cosmetics tab: off, its art is not installed (run tools/cosmetics_art.py, then install)");
 	const D2RL::SharedEventService* events = nullptr;
@@ -772,7 +775,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 		return;
 	}
 	char chronicle[96] = "Chronicle rewards on";
-	chronicle::Resolve(context->exeBase, chronicle, sizeof(chronicle));
+	chronicle::Resolve(context, chronicle, sizeof(chronicle));
 	const char* pad = g_art ? RegisterPadTab(context) : "controller tab off: no art";
 	std::snprintf(report, size, "ok (%s; %s; %s; %s)",
 	              CosmeticCommandsAvailable() ? "saving on" : "saving OFF, tab hidden", chronicle, pad, looks);

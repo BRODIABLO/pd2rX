@@ -3,7 +3,7 @@
 Proof, below hosted publication, that the launcher-only pipeline delivers a release (BRODIABLO/Diablo#1303). Nothing is
 published; no real game folder or save is touched. Run it on the release runner's machine or a copy of it.
 
-1. **Build** the way `release.yml`'s build job does: plugins, companions, `modkit build`, `mirror_base_bank.py`,
+1. **Build** the way `release.yml`'s build job does: plugins, companions, `modkit build`, `mirror_base_bank.py`, `map_objects.py`, `native_lava_maps.py --require`,
    `prepare_release.py`, then the toolkit's `stage.py --config dist/release-stage.toml --game <D2R 3.4> --out <dist-1>` and
    its `release_validate.py <dist-1>` (`RESURRECTED_VALIDATE_RELEASE` = the launcher's `validate-release`, built from
    the launcher checkout with `cargo build --locked --example validate-release`). That is **R1**, the first release.

@@ -85,8 +85,8 @@ auto AllyBuffOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	const bool divide = (type == 0 && victim != area->unit) || At<int32_t>(victim, UnitMainFlags) < 0 || hireling;
 	const bool enchantOnRevive =
 		(buff->state == Enchant || buff->state == ColdEnchant) &&
-		d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitHasState)(victim, StateRevive) != 0;
-	const auto unitStat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+		d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(victim, StateRevive) != 0;
+	const auto unitStat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	StatValue stats[AuraStats] {};
 	for (size_t i = 0; i < buff->count; i++) {
 		const StatValue& s = buff->stats[i];
@@ -135,8 +135,8 @@ auto SrvDoAllyBuff(Game* game, Unit* unit, int32_t skillId, int32_t level) noexc
 	AllyBuffOne(&self, unit);
 	const int32_t radius = calc(SkAuraRangeCalc);
 	if (radius > 0) {  // AreaUnits asserts on a radius under 1
-		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(unit), 0, 0};  // 0, 0: at the caster
-		d2r::Engine<AreaFn>(AreaUnits)(game, unit, &center, radius, mask, AllyBuffOne, &buff, 1);
+		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(unit), 0, 0};  // 0, 0: at the caster
+		d2r::Engine<AreaFn>(d2r::sig::AreaUnits)(game, unit, &center, radius, mask, AllyBuffOne, &buff, 1);
 	}
 	++g_allyBuffs;
 	return 1;
@@ -153,7 +153,7 @@ auto InstallAllyBuff(const D2RL::PluginContext*, char* report, size_t reportSize
 	// srvdo 25: the table by signature, the slot's current function kept (expected value) for rows with no aurafilter
 	constexpr int AllyBuffSlot = 25;
 	const bool allyBuff = d2r::sig::SrvDoTable.state == sigscan::State::Ok &&
-	                      sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable.rva, AllyBuffSlot, g_srvDo25, SrvDoAllyBuff);
+	                      sdk_functions::Wrap<SrvDoFn>(d2r::sig::SrvDoTable, AllyBuffSlot, g_srvDo25, SrvDoAllyBuff);
 	used = std::strlen(report);
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d ally buff%s", AllyBuffSlot,

@@ -1,0 +1,29 @@
+{
+ "template": "splash",
+ "skill": "Holy Light",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.5703,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1",
+  "cheat stat passive_mag_mastery,800"
+ ],
+ "monsters": [
+  [
+   7,
+   -8
+  ],
+  [
+   9,
+   -8
+  ],
+  [
+   7,
+   -10
+  ]
+ ],
+ "kills": 3
+}

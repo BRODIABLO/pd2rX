@@ -30,18 +30,38 @@ inline auto PanelOf(const std::string& row) -> const char* {
 // keyboard/mouse layout). RotW's PauseLayoutGarden keeps D2R's own button.
 inline constexpr char PausePanel[] = "PauseLayout";
 inline constexpr const char* PauseLootFilterWidgets[] = {"LootFilter", "LootChron Separator"};
+// Either pause layout opens the filter's panel and gets the pad's focus back when it closes
+inline constexpr const char* PausePanels[] = {"PauseLayoutGarden", PausePanel};
 
 // A toggle row's button is "<row>:off" (the unticked box, always shown); "<row>:on", the ticked art over it, shows the value.
 inline auto ToggleWidget(const std::string& row, bool on) -> std::string {
 	return row + (on ? ":on" : ":off");
 }
 
+// D2R hides, when Options > Gameplay opens, each table row that holds no widget named after one of its own settings. So a
+// row's label has an empty Widget child with such a name ("AutoPartyInvite"); tools/tests/test_settings_host_rows.py checks it.
+// The host logs what became of each registered row, so a hidden one shows in the log.
+enum class Sight : uint8_t { Unknown, Shown, Hidden, Missing };
+inline auto LayoutRow(const std::string& row) -> std::string {
+	return "Row " + row;
+}
+inline auto SightText(const std::string& row, Sight sight) -> std::string {
+	switch (sight) {
+	case Sight::Shown: return "row " + row + ": shown";
+	case Sight::Hidden: return "row " + row + ": NOT shown, D2R hid it (probably its layout row holds no widget named after a D2R setting)";
+	case Sight::Missing: return "row " + row + ": NOT shown, the panel's layout has no such row";
+	default: return "row " + row + ": not read";
+	}
+}
+
 // A dropdown row is D2R's own DropdownListWidget named `widget`: the row name with ":" for "/", as D2R's child find
-// reads a "/" as a path step. A pick sends PanelManager:OpenPanel with no text. Its states are static layout text, so
-// the layout and this table list the same options in the same order: state i stands for the owner's label labels[i].
+// reads a "/" as a path step. The host has a pick sent as <DropdownTarget>:<row>, so the layout holds no
+// onUpdateMessage: a pick carries the state's index, which stops the game in a D2R command that reads a text
+// (BRODIABLO/Diablo#1801). Its states are static layout text, so the layout and this table list the same options in the same order: state i stands for the owner's label labels[i].
 // the filter names a filter by its "name", and adds " (<file stem>)" when two share one (a player's own filter.json named
 // "PD2R Starter" lists as "PD2R Starter (Legacy)"), so a state matches either form.
 // An option with no layout state (a player's own filter) gets an extra state the plugin adds at runtime (ExtraOptions).
+inline constexpr char DropdownTarget[] = "aa-settings-host";
 struct Dropdown {
 	const char* row;
 	const char* widget;
@@ -57,10 +77,31 @@ inline constexpr const char* LootFilterStems[] = {"",
                                                   "pd2r-starter",     "pd2r-regular",     "pd2r-semi-strict",
                                                   "pd2r-strict",      "pd2r-very-strict", "pd2r-ultra-strict",
                                                   "pd2r-endgame"};
+// core-ui's Item Notes (BRODIABLO/Diablo#1535): the states are item_notes::Mode in order.
+inline constexpr const char* ItemNotesLabels[] = {"Off", "Hold key", "Always"};
 inline constexpr Dropdown Dropdowns[] = {
 	{"loot-filter/loot-filter_selected_filter", "loot-filter:loot-filter_selected_filter", LootFilterLabels,
 	 LootFilterStems, static_cast<uint32_t>(std::size(LootFilterLabels))},
+	{"core-ui/item_notes", "core-ui:item_notes", ItemNotesLabels, nullptr,
+	 static_cast<uint32_t>(std::size(ItemNotesLabels))},
 };
+
+// pd2rX: the slider rows (Merc Belt). A slider's widget is named like a dropdown's, with ":" for "/".
+inline constexpr const char* Sliders[] = {"ruffneckk-merc-belt/healing", "ruffneckk-merc-belt/rejuvenation"};
+inline auto IsSlider(const std::string& row) -> bool {
+	for (const char* s : Sliders) {
+		if (row == s) {
+			return true;
+		}
+	}
+	return false;
+}
+inline auto SliderWidget(std::string row) -> std::string {
+	if (const size_t at = row.find('/'); at != std::string::npos) {
+		row[at] = ':';
+	}
+	return row;
+}
 
 inline auto FindDropdown(const std::string& row) -> const Dropdown* {
 	for (const Dropdown& d : Dropdowns) {

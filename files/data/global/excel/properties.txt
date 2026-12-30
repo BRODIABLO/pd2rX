@@ -306,7 +306,7 @@ randclassskill1	351		36	item_addclassskills		2																														333	
 extra-bonespears	363		1	extra_bonespears																																345	0
 extra-revives	364		1	extra_revives																																346	0
 extra-spirits	365		1	extra_spirits																																347	0
-pierce-phys	366		1	passive_phys_pierce																														min	max	348	0
+pierce-phys	366		1	passive_dmg_pierce																														min	max	348	0
 immune-prop	367		1	immune_stat																																349	0
 infinityspeed	384		8	item_fastermovevelocity			8	item_fastercastrate																												366	0
 silence-fhr-ias	385		8	item_fasterattackrate			8	item_fastergethitrate																												367	0
@@ -422,7 +422,7 @@ map-mon-hp%	507	1	1	map_mon_maxhp_percent																																	0
 map-mon-openwounds	508	1	1	map_mon_openwounds																																	0
 map-mon-crush	509	1	1	map_mon_crushingblow																																	0
 map-mon-curseresist-hp%	510	1	1	map_mon_curse_resistance																																	0
-map-play-ac%	511	1	1	map_play_ac%																																	0
+map-play-ac%	511	1	1	map_play_ac%_wide																																	0
 map-play-balance1	512	1	8	map_play_fastergethitrate																																	0
 map-play-block	513	1	1	map_play_toblock																																	0
 map-play-regen	514	1	1	map_play_hpregen																																	0
@@ -447,8 +447,8 @@ map-glob-add-mon-horde	532	1	1	map_glob_add_mon_horde																											
 map-glob-add-mon-ghost	533	1	1	map_glob_add_mon_ghost																																	0
 map-mon-deadlystrike	534	1	1	map_mon_deadlystrike																																	0
 map-mon-cannotbefrozen	535	1	1	map_mon_cannotbefrozen																																	0
-map-play-fasterattackrate	536	1	8	map_play_fasterattackrate																																	0
-map-play-fastercastrate	537	1	8	map_play_fastercastrate																																	0
+map-play-fasterattackrate	536	1	8	map_play_ias_wide																																	0
+map-play-fastercastrate	537	1	8	map_play_fcr_wide																																	0
 map-mon-skillondeath	538	1	11	map_mon_skillondeath																																	0
 map-play-maxhp-percent	539	1	1	map_play_maxhp_percent																																	0
 map-play-maxmana-percent	540	1	1	map_play_maxmana_percent																																	0
@@ -456,9 +456,9 @@ map-play-damageresist	541	1	1	map_play_damageresist																													
 map-play-velocitypercent	542	1	8	map_play_velocitypercent																																	0
 map-mon-pierce-all	543	1	1	map_mon_passive_fire_pierce			1	map_mon_passive_ltng_pierce			1	map_mon_passive_cold_pierce			1	map_mon_passive_pois_pierce																Negates % of Enemy Cold Resistance		min	max		0
 map-mon-nofreeze-hp%	544	1	1	map_mon_cannotbefrozen			1	map_mon_maxhp_percent																													0
-map-play-swing-cast	545	1	8	map_play_fasterattackrate			8	map_play_fastercastrate																													0
+map-play-swing-cast	545	1	8	map_play_ias_wide			8	map_play_fcr_wide																													0
 map-play-hp%-mp%	546	1	1	map_play_maxhp_percent			1	map_play_maxmana_percent																													0
-map-play-speed-all	547	1	8	map_play_fasterattackrate			8	map_play_fastercastrate			8	map_play_velocitypercent																									0
+map-play-speed-all	547	1	8	map_play_ias_wide			8	map_play_fcr_wide			8	map_play_velocitypercent																									0
 map-play-mag	548	1	1	map_play_magicbonus																																	0
 map-play-gold	549	1	3	map_play_goldbonus																																	0
 map-play-lightradius	550	1	1	map_play_lightradius																																	0

@@ -1,0 +1,19 @@
+{
+ "template": "sigil",
+ "skill": "Sigil Lethargy",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.8145,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1"
+ ],
+ "cast": {
+  "at": [
+   4,
+   -4
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+# --- BRODIABLO/Diablo#1797: a click on a stored Vial of Lightsong or Lilith's Mirror stopped the game
+
+[[change]]
+id = "1797-tall-native-move"
+kind = "file"
+file = "plugin/common/map_watch.inc"
+contains = ['bool RunLocalSlot(D2RL::PlayerHandle player,int action,SlotReply& reply) noexcept {']
+why = "D2RLoader 1.4.2's client puts an item sent to the transfer page on the Sacrifice Altar's single cell, so a 1x2 item stops the game there. The local player's plain take and put of a tall item use the native move a guest already uses."
+verify = "plugin/build.ps1 -Tests runs map_take_check and guest_slots_check and both pass."
+
+[[change]]
+id = "1797-tall-busy-hold"
+kind = "file"
+file = "plugin/common/map_dispatch.inc"
+contains = ['if(native) AnswerLocalSlot(reply);']
+why = "The click stays pending until the UI thread has made the native move, so a second click cannot take over its answer."
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and it passes."
+
+[[change]]
+id = "1797-tall-local-ask"
+kind = "file"
+file = "plugin/core-ui/stash_affinity.cpp"
+contains = ['if(map_slots::nativeHand(action) && !AskLocalSlot(action,runtime)) {']
+why = "The local player's click on a tall slot records the question its own game thread answers."
+verify = "In game, HD: a plain click takes a stored lsvl and llmr to the cursor and puts them back."
+
+[[change]]
+id = "1797-tall-guest-put"
+kind = "file"
+file = "plugin/core-ui/stash_affinity_parts/stacking.cpp"
+contains = ['(peer->page == aff::BossingPage && map_slots::tall(map_slots::index(item.code))));']
+why = "A guest's put of a tall item into its cell was refused: the slot is on the Bossing view and the cell on the Maps page."
+verify = "plugin/build.ps1 -Tests runs guest_slots_check and it passes."

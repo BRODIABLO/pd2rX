@@ -1,7 +1,8 @@
 // The integer keys of a d2rloader.toml's `[d2rcore.stash]` section (add_shared_tabs #1808, set_materials_limit #1767), with no
-// engine types so it builds on the host: read one line or a file's key, find a section header, and rewrite a file's text so
-// add_shared_tabs is live with a given value.
+// engine types so it builds on the host: read one line or a file's key, find a section header, and set a key (toml_edit.h).
 #pragma once
+
+#include "toml_edit.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -9,7 +10,6 @@
 #include <cstring>
 #include <string>
 #include <utility>
-#include <vector>
 
 namespace pd2::stash_toml {
 
@@ -89,66 +89,9 @@ constexpr auto IsKeyLine(const char* line, const char* key) noexcept -> bool {
 	return KeyEnd(line, key) != 0;
 }
 
-// `text` with `<key> = value` live in `[d2rcore.stash]`: a key line there gets the value, else the first commented
-// `# <key> ...` line there is made live, else the line is added under the header, else the section is appended.
-// Every other line, a UTF-8 BOM and the file's line endings stay as they are (the result always ends in a newline).
-// Empty when the text should be fixed by hand: no plain `[d2rcore.stash]` header, yet a line that mentions `stash` (a spaced or
-// dotted header, an inline table), where appending a header could duplicate the section.
+// `text` with `<key> = value` live in `[d2rcore.stash]`, as toml_edit::WithKey describes
 inline auto WithStashKey(const std::string& whole, const char* key, int32_t value) -> std::string {
-	const bool bom = whole.compare(0, 3, "\xEF\xBB\xBF") == 0;
-	const std::string text = bom ? whole.substr(3) : whole;
-	std::vector<std::string> lines;  // each without its '\n' (a '\r' stays, so a CRLF file round-trips)
-	for (size_t at = 0; at < text.size();) {
-		const size_t nl = text.find('\n', at);
-		lines.push_back(text.substr(at, nl == std::string::npos ? std::string::npos : nl - at));
-		at = nl == std::string::npos ? text.size() : nl + 1;
-	}
-	size_t header = SIZE_MAX, liveAt = SIZE_MAX, commentedAt = SIZE_MAX;
-	bool inStash = false, mentionsStash = false;
-	for (size_t i = 0; i < lines.size(); ++i) {
-		const char* line = lines[i].c_str();
-		const char* first = line;
-		while (*first == ' ' || *first == '\t') {
-			++first;
-		}
-		mentionsStash = mentionsStash || (*first != '#' && lines[i].find("stash") != std::string::npos);
-		if (const int32_t section = SectionOf(line); section >= 0) {
-			inStash = section == 1;
-			header = inStash && header == SIZE_MAX ? i : header;
-		} else if (inStash) {
-			if (IsKeyLine(line, key)) {
-				liveAt = i;
-			} else if (commentedAt == SIZE_MAX && *first == '#') {
-				for (++first; *first == ' ' || *first == '\t'; ++first) {
-				}
-				if (IsKeyLine(first, key)) {
-					commentedAt = i;
-				}
-			}
-		}
-	}
-	if (header == SIZE_MAX && mentionsStash) {
-		return {};
-	}
-	const auto crOf = [&](size_t i) -> std::string { return !lines[i].empty() && lines[i].back() == '\r' ? "\r" : ""; };
-	const std::string live = std::string(key) + " = " + std::to_string(value);
-	if (const size_t at = liveAt != SIZE_MAX ? liveAt : commentedAt; at != SIZE_MAX) {
-		lines[at] = live + crOf(at);
-	} else if (header != SIZE_MAX) {
-		lines.insert(lines.begin() + static_cast<std::ptrdiff_t>(header) + 1, live + crOf(header));
-	} else {
-		const std::string cr = text.find("\r\n") != std::string::npos ? "\r" : "";
-		if (!lines.empty()) {
-			lines.push_back(cr);
-		}
-		lines.push_back("[d2rcore.stash]" + cr);
-		lines.push_back(live + cr);
-	}
-	std::string out = bom ? "\xEF\xBB\xBF" : "";
-	for (const std::string& l : lines) {
-		out += l + "\n";
-	}
-	return out;
+	return toml_edit::WithKey(whole, "d2rcore.stash", key, std::to_string(value));
 }
 
 inline auto WithExtraTabs(const std::string& whole, int32_t value) -> std::string {

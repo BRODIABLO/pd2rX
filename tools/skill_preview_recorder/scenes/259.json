@@ -1,0 +1,16 @@
+{
+ "skill": "Fists of Fire",
+ "template": "charge-up",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.7809,
+  0.5722
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "clip": {
+  "start": 1.15,
+  "frames": 40
+ }
+}

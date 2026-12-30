@@ -1,0 +1,40 @@
+{
+ "template": "movement",
+ "skill": "Blade Warp",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.605,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_mag_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   7,
+   -7
+  ],
+  [
+   8,
+   -6
+  ],
+  [
+   6,
+   -8
+  ]
+ ],
+ "cast": {
+  "at": [
+   8,
+   -8
+  ],
+  "times": 1
+ },
+ "clip": {
+  "start": 0.0,
+  "frames": 18
+ },
+ "kills": 2
+}

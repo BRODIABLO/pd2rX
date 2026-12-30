@@ -1,5 +1,7 @@
 """Map drops (#1307, #2376): PD2's Map Tier / T1-T3 Map Drop treasure classes over the native mXX maps of each misc tier; maps stack to 50 (a core-rules hook merges only normal maps with equal stats, #1326)."""
+import re
 import unittest
+from pathlib import Path
 
 import data_tables
 
@@ -25,8 +27,8 @@ class MapDrops(unittest.TestCase):
             assert want and got == want, name
             assert all(self.tc[name][f"Prob{n}"] == "1" for n in range(1, 11) if self.tc[name][f"Item{n}"]), name
 
-    def test_t4_t5_maps_drop_from_no_class_but_open_by_cube(self):
-        # PD2 s14's treasureclassex names no T4/T5 map; T4 dungeons roll from the t4me cube outputs (spawnable maps) and T5 maps are cube-made uniques (#2402)
+    def test_t4_t5_maps_drop_from_no_class(self):
+        # PD2 s14's treasureclassex names no T4/T5 map; T4 dungeons roll from the t4me cube outputs (spawnable maps); T5 maps are cube-made uniques (#2402) that the DLL also drops (#3623)
         levels = {r["Id"]: r for r in data_tables.rows("levels")}
         maps = [r for r in data_tables.rows("misc") if r["type"] in ("t4m", "t5m") and r["code"] not in RESERVED and levels[r["len"]]["LevelType"] != "0"]
         assert {r["type"] for r in maps} == {"t4m", "t5m"}
@@ -38,6 +40,29 @@ class MapDrops(unittest.TestCase):
                 assert r["spawnable"] == "1" and "t4me,rar" in outs, r["code"]
             else:
                 assert f"{r['code']},uni" in outs, r["code"]
+
+    def test_the_plugin_drops_the_eight_unique_maps(self):
+        # PD2 0x10379e48 and 0x10381580 (#3623): 1 in 42180 per map kill, 1 in 2250 per map boss, item level 131
+        self.assertEqual([(self.tc[n]["Unique"], self.tc[n]["Set"]) for n in ("Unique Map Monsters", "Unique Map MapBoss")],
+                         [("4218", "10"), ("2250", "")])
+        code = (Path(__file__).resolve().parents[2] / "plugin/core-events/maps/native_area.cpp").read_text(encoding="utf-8")
+        maps = re.findall(r'MakeItemCode\("(\w+)"\), (\d+)\}', code.split("} UniqueMaps[] = ", 1)[1].split("};", 1)[0])
+        rows = [r for r in data_tables.rows("uniqueitems") if r["index"] != "Expansion"]
+        names = ["Zhar the Mad", "Warlord of Blood", "Fallen Gardens", "Outer Void", "Imperial Palace", "Ureh City",
+                 "Djinns Domain", "Na-Krul's Abyss"]
+        self.assertEqual([(rows[int(n)]["index"], rows[int(n)]["code"]) for _, n in maps],
+                         [(f"{name} Map", c) for name, (c, _) in zip(names, maps, strict=True)])
+        self.assertEqual({r["code"] for r in data_tables.rows("misc") if r["type"] == "t5m"}, {c for c, _ in maps})
+        self.assertIn("UniqueMapItemLevel = 131;", code)
+        # the roll comes before the minion check: PD2 rolls for minions too
+        drops = code.split("void MapDeathDrops(", 1)[1]
+        self.assertLess(drops.index("DropUniqueMap(game, monster)"), drops.index("MonTypeMinion"))
+
+    def test_horazon_rolls_a_unique_map_and_clears_the_second_maps_resists(self):
+        # PD2 0x10377fbc: 1 in 10; 0x10377d10: the area entry goes in before the portal opens
+        code = (Path(__file__).resolve().parents[2] / "plugin/core-events/horazon.cpp").read_text(encoding="utf-8")
+        self.assertRegex(code, r"RollRand\(\) % 10 < 1\) \{[^\n]*\n\s+native_area::DropUniqueMap\(game, monster\);")
+        self.assertLess(code.index("native_stats::ClearResists(game, to)"), code.index("OpenEventPortal(game, room"))
 
     def test_odds_only_classes_are_back(self):
         for name in ("Unique Map Monsters", "Unique Map MapBoss", "Map Miniboss t3", "Corrupted Zone T1 Maps"):
@@ -51,6 +76,22 @@ class MapDrops(unittest.TestCase):
         assert w("T1 Map Drop") == [("Map Tier 1", 66), ("Map Tier 2", 33)]
         assert w("T2 Map Drop") == [("Map Tier 1", 39), ("Map Tier 2", 40), ("Map Tier 3", 20)]
         assert w("T3 Map Drop") == [("Map Tier 1", 32), ("Map Tier 2", 33), ("Map Tier 3", 33)]
+
+    def leaves(self, name):
+        """Every item code a treasure class can give."""
+        got = set()
+        for n in range(1, 11):
+            if item := self.tc[name][f"Item{n}"]:
+                got |= self.leaves(item) if item in self.tc else {item}
+        return got
+
+    def test_the_class_item_and_shield_drops_reach_every_class(self):  # #3759: the Warlock had no item in either
+        types = {r["Code"]: r for r in data_tables.rows("itemtypes")}
+        bases = {r["code"]: r["type"] for t in ("armor", "weapons") for r in data_tables.rows(t)}
+        classes = {r["Class"] for r in types.values() if r["Class"]}
+        self.assertEqual({types[bases[c]]["Class"] for c in self.leaves("Druid Ear Drop")}, classes)
+        grimoires = {f"wa{c}" for c in "6789abcdef"}  # exceptional and elite, as the other classes' items
+        self.assertTrue(grimoires <= self.leaves("Druid Ear Drop") and grimoires <= self.leaves("Paladin Ear Drop"))
 
     def test_in_map_classes_call_the_tier_drop(self):
         for t, d in enumerate(DROPS, 1):

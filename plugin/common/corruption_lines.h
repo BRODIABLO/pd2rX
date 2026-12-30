@@ -112,6 +112,19 @@ inline auto MarkTail(char* text, size_t size, size_t from) -> bool {
 	return true;
 }
 
+// The tooltip's Sockets line alone in `text`: its Socketed part turns red. strItemModEtherealSocketed is one line, "Ethereal
+// (Cannot be Repaired), Socketed (%i)": only its Socketed part is the corruption's.
+// shortcut: found by the last ", ", so a language without one reddens the whole line
+inline auto MarkSockets(char* text, size_t size) -> bool {
+	const std::string_view all(text, strnlen(text, size));
+	const size_t comma = all.rfind(", ");
+	size_t from = comma == std::string_view::npos ? 0 : comma + 2;
+	while (all.substr(from).starts_with(Lead) && from + Lead.size() < all.size()) {
+		from += Lead.size() + 1;  // the line's own colour code would undo the red
+	}
+	return MarkTail(text, size, from);
+}
+
 // A tab-separated table (an excel .txt): its header cells and its rows, blank lines skipped.
 struct Table {
 	std::vector<std::string_view> header;

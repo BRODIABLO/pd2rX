@@ -1,0 +1,24 @@
+{
+ "template": "group",
+ "skill": "Fist of the Heavens",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6406,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1",
+  "cheat stat passive_ltng_mastery,500",
+  "cheat stat passive_mag_mastery,500"
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 2,
+  "gap": 1.0
+ },
+ "clip": {
+  "frames": 30
+ },
+ "kills": 4
+}

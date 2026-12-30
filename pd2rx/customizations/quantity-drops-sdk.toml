@@ -30,7 +30,7 @@ verify = "The header's static_assert, at build."
 id = "quantity-drops-sdk-trigger"
 kind = "file"
 file = "plugin/core-events/key_drops.cpp"
-contains = ["InstallQuantityDrops(context) ? \"on\" : \"off: no treasure roll service\""]
+contains = ["InstallQuantityDrops(context) ? \"on\" : \"off: no treasure roll service\"", "QuantityDrops(death);  // pd2rX: before every extra roll"]
 why = "The roll listener registers beside the monster-death listener that spends it (BRODIABLO/Diablo#1424)."
 verify = "Core-events' load report says 'item quantity on'."
 
@@ -41,3 +41,11 @@ file = "plugin/tests/invader_owner_check.cpp"
 contains = ["a plugin's roll", "the same notice again"]
 why = "Host check: the owner resolution now pays through rollTreasureClass, and only the drop's own roll is rolled again (BRODIABLO/Diablo#1424)."
 verify = "plugin/build.ps1 -Tests runs invader_owner_check."
+
+[[change]]
+id = "quantity-drops-before-showers"
+kind = "file"
+file = "tools/tests/test_uber_drops.py"
+contains = ['"QuantityDrops(death)",  # pd2rX: before any extra roll']
+why = "PD2R's map boss shower rolls a treasure class at the dying boss. Item Quantity repeats the class noted for the boss's own drop, so it must run first."
+verify = "py -3.12 -m unittest discover -s tools/tests -p test_uber_drops.py passes. In game, a map boss with a shower killed with Item Quantity logs its own class in 'item quantity: first extra roll'."
