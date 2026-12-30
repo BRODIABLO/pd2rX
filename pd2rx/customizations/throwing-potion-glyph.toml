@@ -1,0 +1,35 @@
+# Throwing potion glyph: U+E939, a flask in flight inside the Caleb ring. Approved by Vincent 2026-12-29.
+# Built from the ring of U+E916 and the flask U+E901. The 12 names that use it (fire, gas, cold and lightning, three
+# tiers each) stay registered in caleb-pictograms.toml and item-glyph-gaps.toml.
+
+[[change]]
+id = "throwing-potion-glyph-font-blizzardglobal-v5-81"
+kind = "file"
+file = "files/data/hd/ui/fonts/blizzardglobal-v5_81.ttf"
+contains = ['uniE939']
+why = "Adds the throwing potion glyph U+E939, so throwing potions do not look like drinkable potions."
+verify = "Throwing potion names show the ringed flask in flight; every other item glyph is unchanged; no box shows."
+
+[[change]]
+id = "throwing-potion-glyph-font-blizzardglobaltcunicode"
+kind = "file"
+file = "files/data/hd/ui/fonts/blizzardglobaltcunicode.ttf"
+contains = ['uniE939']
+why = "Adds the throwing potion glyph U+E939, so throwing potions do not look like drinkable potions."
+verify = "Throwing potion names show the ringed flask in flight; every other item glyph is unchanged; no box shows."
+
+[[change]]
+id = "throwing-potion-glyph-font-exocetblizzardot-medium"
+kind = "file"
+file = "files/data/hd/ui/fonts/exocetblizzardot-medium.otf"
+contains = ['uniE939']
+why = "Adds the throwing potion glyph U+E939, so throwing potions do not look like drinkable potions."
+verify = "Throwing potion names show the ringed flask in flight; every other item glyph is unchanged; no box shows."
+
+[[change]]
+id = "throwing-potion-glyph-font-kodia"
+kind = "file"
+file = "files/data/hd/ui/fonts/kodia.ttf"
+contains = ['uniE939']
+why = "Adds the throwing potion glyph U+E939, so throwing potions do not look like drinkable potions."
+verify = "Throwing potion names show the ringed flask in flight; every other item glyph is unchanged; no box shows."

@@ -2414,54 +2414,54 @@ id = "caleb-item-names-gpl"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2182 }
-cells = { enUS = "ÿc2 ÿc01", zhTW = "ÿc2 ÿc01", deDE = "ÿc2 ÿc01", esES = "ÿc2 ÿc01", frFR = "ÿc2 ÿc01", itIT = "ÿc2 ÿc01", koKR = "ÿc2 ÿc01", plPL = "ÿc2 ÿc01", esMX = "ÿc2 ÿc01", jaJP = "ÿc2 ÿc01", ptBR = "ÿc2 ÿc01", ruRU = "ÿc2 ÿc01", zhCN = "ÿc2 ÿc01" }
-why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
-verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
+cells = { enUS = "ÿc2 ÿc01", zhTW = "ÿc2 ÿc01", deDE = "ÿc2 ÿc01", esES = "ÿc2 ÿc01", frFR = "ÿc2 ÿc01", itIT = "ÿc2 ÿc01", koKR = "ÿc2 ÿc01", plPL = "ÿc2 ÿc01", esMX = "ÿc2 ÿc01", jaJP = "ÿc2 ÿc01", ptBR = "ÿc2 ÿc01", ruRU = "ÿc2 ÿc01", zhCN = "ÿc2 ÿc01" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "caleb-item-names-opl"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2183 }
-cells = { enUS = "ÿc8 ÿc01", zhTW = "ÿc8 ÿc01", deDE = "ÿc8 ÿc01", esES = "ÿc8 ÿc01", frFR = "ÿc8 ÿc01", itIT = "ÿc8 ÿc01", koKR = "ÿc8 ÿc01", plPL = "ÿc8 ÿc01", esMX = "ÿc8 ÿc01", jaJP = "ÿc8 ÿc01", ptBR = "ÿc8 ÿc01", ruRU = "ÿc8 ÿc01", zhCN = "ÿc8 ÿc01" }
-why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
-verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
+cells = { enUS = "ÿc8 ÿc01", zhTW = "ÿc8 ÿc01", deDE = "ÿc8 ÿc01", esES = "ÿc8 ÿc01", frFR = "ÿc8 ÿc01", itIT = "ÿc8 ÿc01", koKR = "ÿc8 ÿc01", plPL = "ÿc8 ÿc01", esMX = "ÿc8 ÿc01", jaJP = "ÿc8 ÿc01", ptBR = "ÿc8 ÿc01", ruRU = "ÿc8 ÿc01", zhCN = "ÿc8 ÿc01" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "caleb-item-names-gpm"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2184 }
-cells = { enUS = "ÿc2 ÿc02", zhTW = "ÿc2 ÿc02", deDE = "ÿc2 ÿc02", esES = "ÿc2 ÿc02", frFR = "ÿc2 ÿc02", itIT = "ÿc2 ÿc02", koKR = "ÿc2 ÿc02", plPL = "ÿc2 ÿc02", esMX = "ÿc2 ÿc02", jaJP = "ÿc2 ÿc02", ptBR = "ÿc2 ÿc02", ruRU = "ÿc2 ÿc02", zhCN = "ÿc2 ÿc02" }
-why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
-verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
+cells = { enUS = "ÿc2 ÿc02", zhTW = "ÿc2 ÿc02", deDE = "ÿc2 ÿc02", esES = "ÿc2 ÿc02", frFR = "ÿc2 ÿc02", itIT = "ÿc2 ÿc02", koKR = "ÿc2 ÿc02", plPL = "ÿc2 ÿc02", esMX = "ÿc2 ÿc02", jaJP = "ÿc2 ÿc02", ptBR = "ÿc2 ÿc02", ruRU = "ÿc2 ÿc02", zhCN = "ÿc2 ÿc02" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "caleb-item-names-opm"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2185 }
-cells = { enUS = "ÿc8 ÿc02", zhTW = "ÿc8 ÿc02", deDE = "ÿc8 ÿc02", esES = "ÿc8 ÿc02", frFR = "ÿc8 ÿc02", itIT = "ÿc8 ÿc02", koKR = "ÿc8 ÿc02", plPL = "ÿc8 ÿc02", esMX = "ÿc8 ÿc02", jaJP = "ÿc8 ÿc02", ptBR = "ÿc8 ÿc02", ruRU = "ÿc8 ÿc02", zhCN = "ÿc8 ÿc02" }
-why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
-verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
+cells = { enUS = "ÿc8 ÿc02", zhTW = "ÿc8 ÿc02", deDE = "ÿc8 ÿc02", esES = "ÿc8 ÿc02", frFR = "ÿc8 ÿc02", itIT = "ÿc8 ÿc02", koKR = "ÿc8 ÿc02", plPL = "ÿc8 ÿc02", esMX = "ÿc8 ÿc02", jaJP = "ÿc8 ÿc02", ptBR = "ÿc8 ÿc02", ruRU = "ÿc8 ÿc02", zhCN = "ÿc8 ÿc02" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "caleb-item-names-gps"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2186 }
-cells = { enUS = "ÿc2 ÿc03", zhTW = "ÿc2 ÿc03", deDE = "ÿc2 ÿc03", esES = "ÿc2 ÿc03", frFR = "ÿc2 ÿc03", itIT = "ÿc2 ÿc03", koKR = "ÿc2 ÿc03", plPL = "ÿc2 ÿc03", esMX = "ÿc2 ÿc03", jaJP = "ÿc2 ÿc03", ptBR = "ÿc2 ÿc03", ruRU = "ÿc2 ÿc03", zhCN = "ÿc2 ÿc03" }
-why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
-verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
+cells = { enUS = "ÿc2 ÿc03", zhTW = "ÿc2 ÿc03", deDE = "ÿc2 ÿc03", esES = "ÿc2 ÿc03", frFR = "ÿc2 ÿc03", itIT = "ÿc2 ÿc03", koKR = "ÿc2 ÿc03", plPL = "ÿc2 ÿc03", esMX = "ÿc2 ÿc03", jaJP = "ÿc2 ÿc03", ptBR = "ÿc2 ÿc03", ruRU = "ÿc2 ÿc03", zhCN = "ÿc2 ÿc03" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "caleb-item-names-ops"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 2187 }
-cells = { enUS = "ÿc8 ÿc03", zhTW = "ÿc8 ÿc03", deDE = "ÿc8 ÿc03", esES = "ÿc8 ÿc03", frFR = "ÿc8 ÿc03", itIT = "ÿc8 ÿc03", koKR = "ÿc8 ÿc03", plPL = "ÿc8 ÿc03", esMX = "ÿc8 ÿc03", jaJP = "ÿc8 ÿc03", ptBR = "ÿc8 ÿc03", ruRU = "ÿc8 ÿc03", zhCN = "ÿc8 ÿc03" }
-why = "Caleb pictograms from My Reimagined: an icon glyph (fonts in files/data/hd/ui/fonts) before PD2R's own name; potions, gas and oil potions show a colored icon and tier instead. Arrows and bolts stay PD2R's."
-verify = "The item's name on the ground and in its tooltip starts with its Caleb icon; no box or blank square shows."
+cells = { enUS = "ÿc8 ÿc03", zhTW = "ÿc8 ÿc03", deDE = "ÿc8 ÿc03", esES = "ÿc8 ÿc03", frFR = "ÿc8 ÿc03", itIT = "ÿc8 ÿc03", koKR = "ÿc8 ÿc03", plPL = "ÿc8 ÿc03", esMX = "ÿc8 ÿc03", jaJP = "ÿc8 ÿc03", ptBR = "ÿc8 ÿc03", ruRU = "ÿc8 ÿc03", zhCN = "ÿc8 ÿc03" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "caleb-item-names-gidbinn"
