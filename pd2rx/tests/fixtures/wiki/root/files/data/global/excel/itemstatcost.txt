@@ -1,0 +1,3 @@
+Stat	descfunc	descval	descstrpos	op param
+strength	1	1	ModStr	
+mana	1	1	ModMana	

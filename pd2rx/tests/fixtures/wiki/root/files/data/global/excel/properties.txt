@@ -1,0 +1,3 @@
+code	func1	stat1	val1	func2	stat2	val2	func3	stat3	val3	func4	stat4	val4	func5	stat5	val5	func6	stat6	val6	func7	stat7	val7
+str	1	strength																			
+mana	1	mana																			

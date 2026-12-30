@@ -1,0 +1,11 @@
+== Helm Runewords ==
+=== Sample ===
+<p><b>Required Level:</b> 13</p>
+{| class="wikitable wikitable-2col"
+! Before !! After
+|-
+| +3 to Strength || +[5-9] to Strength
+|-
+| +1 to Luck || +2 to Luck
+|}
+'''Note:''' Sample note of our own.

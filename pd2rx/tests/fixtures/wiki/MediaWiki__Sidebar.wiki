@@ -1,0 +1,24 @@
+* Navigation
+** mainpage|Main Page
+
+* Info
+** FAQ|FAQ
+** Support FAQ|Support FAQ
+** Bugs|Bugs
+** PvP Changes|PvP Changes
+** Low_Level_Dueling|Low Level Dueling
+** Ladder Rules|Ladder Rules
+** Guilds|Guilds
+
+* Topics
+** Maps|Maps
+
+* Skills
+** All Druid Skills|Druid
+** Mercenary Skills|Mercenary Skills
+
+* Runewords
+** All_Runewords|All Runewords
+** RWHelms|Helms
+
+* SEARCH
