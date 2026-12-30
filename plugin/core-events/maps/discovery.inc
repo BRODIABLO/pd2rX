@@ -83,7 +83,8 @@ static std::atomic<uint64_t> localToken{};
 static std::atomic<uint64_t> nextPump{};
 struct Award { uint32_t player, quality, record; };
 static std::mutex historyLock;
-static std::filesystem::path saveProfile, historyScope;
+// Discoveries go to historyPath, shared by the characters of one mode. deliveryScope is the character's own.
+static std::filesystem::path saveProfile, historyPath, deliveryScope;
 static HistoryRecord history{};
 
 static std::filesystem::path profileDirectory(const Ctx* ctx) {
@@ -120,7 +121,8 @@ static std::optional<CharacterScope> localHistoryScope(const std::string& name) 
 
 static void loadHistory(const life::GameplayEvent& event) noexcept {
     history.clear();
-    historyScope.clear();
+    historyPath.clear();
+    deliveryScope.clear();
     localToken.store(0);
     if(saveProfile.empty()) {
         plog::Warn("Grail history unavailable: save profile could not be resolved");
@@ -139,18 +141,16 @@ static void loadHistory(const life::GameplayEvent& event) noexcept {
             plog::Warn("Grail history unavailable: active save or managed identity could not be verified");
             return;
         }
-        auto path=historyDirectory(saveProfile,*scope);
+        if(!mergeCharacterHistories(saveProfile,scope->hardcore))
+            plog::Warn("Grail history: some discoveries saved per character could not be read, retrying next game");
+        auto path=sharedHistoryDirectory(saveProfile,scope->hardcore);
         if(!history.load(path)) {
-            plog::Warn("Grail history unavailable: scoped records could not be read");
+            plog::Warn("Grail history unavailable: shared records could not be read");
             return;
         }
         const bool managed=scope->instance.starts_with("managed-");
-        if(tracing && !managed) {
-            const auto relative=path.lexically_relative(saveProfile).generic_string();
-            plog::Info("Grail unmanaged restore destination character=%s relative=%s",
-                       scope->name.c_str(),relative.c_str());
-        }
-        historyScope=std::move(path);
+        historyPath=std::move(path);
+        deliveryScope=characterDirectory(saveProfile,*scope);
         plog::Info("Grail history ready character=%s instance=%s hardcore=%d unique=%zu set=%zu runeword=%zu",
                    scope->name.c_str(),managed?"managed":scope->instance.starts_with("file-")?"file":"native",
                    int(scope->hardcore),history.rows[0].count(),history.rows[1].count(),history.rows[2].count());
@@ -208,8 +208,8 @@ static SaveResult persist(Award award,uint64_t epoch,uint64_t token=0) noexcept 
         std::lock_guard lock(historyLock);
         if(epoch!=generation.load() || award.player!=local.load() ||
            (token && token!=localToken.load())) return SaveResult::Invalid;
-        if(historyScope.empty()) return SaveResult::Failed;
-        switch(writeMarker(historyScope,type,identity)) {
+        if(historyPath.empty()) return SaveResult::Failed;
+        switch(writeMarker(historyPath,type,identity)) {
             case WriteResult::Saved:
                 history.rows[type].insert(identity);
                 plog::Info("Grail discovery saved quality=%u row=%d",award.quality,identity);
@@ -306,9 +306,9 @@ static void flush(const Ctx*,void*) noexcept;
 
 static uint64_t activeDeliveryToken(uint32_t player) noexcept {
     std::lock_guard lock(historyLock);
-    if(player==UINT32_MAX || player!=local.load() || historyScope.empty()) return 0;
+    if(player==UINT32_MAX || player!=local.load() || deliveryScope.empty()) return 0;
     try {
-        if(!localToken.load()) localToken.store(deliveryToken(historyScope));
+        if(!localToken.load()) localToken.store(deliveryToken(deliveryScope));
         return localToken.load();
     } catch(...) {
         return 0;
@@ -364,7 +364,8 @@ static void session(const Ctx* ctx,const life::GameplayEvent* e,void*) noexcept 
         } else {
             generation.fetch_add(1);
             history.clear();
-            historyScope.clear();
+            historyPath.clear();
+            deliveryScope.clear();
             localToken.store(0);
             pendingFeedback.clear();
             reports.Take();
@@ -525,7 +526,7 @@ static void restoreOutbox() noexcept {
     try {
         auto scope=[] {
             std::lock_guard lock(historyLock);
-            return historyScope;
+            return deliveryScope;
         }();
         if(scope.empty()) {
             reloadOutbox.store(false);

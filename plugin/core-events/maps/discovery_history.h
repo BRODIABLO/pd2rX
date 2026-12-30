@@ -122,8 +122,19 @@ inline std::optional<CharacterScope> readCharacterScope(const fs::path& profile,
     return CharacterScope{name,key,hardcore};
 }
 
-inline fs::path historyDirectory(const fs::path& profile,const CharacterScope& scope) {
-    return profile/"pd2rx-compendium"/"season14-history-v1"/(scope.hardcore?"hc":"sc")
+// Every Softcore character of a save profile shares one record of discoveries, and every Hardcore character another.
+inline fs::path sharedHistoryDirectory(const fs::path& profile,bool hardcore) {
+    return profile/"pd2rx-compendium"/"season14-history-v2"/(hardcore?"hc":"sc");
+}
+
+inline fs::path characterHistories(const fs::path& profile,bool hardcore) {
+    return profile/"pd2rx-compendium"/"season14-history-v1"/(hardcore?"hc":"sc");
+}
+
+// One character's own directory. It holds the character's multiplayer delivery identity and outbox, and the
+// discoveries saved while each character had a separate record.
+inline fs::path characterDirectory(const fs::path& profile,const CharacterScope& scope) {
+    return characterHistories(profile,scope.hardcore)
           /(scope.instance.starts_with("managed-")?scope.instance:scope.name+"-"+scope.instance);
 }
 
@@ -167,7 +178,7 @@ inline std::optional<DiscoverySnapshot> readHistory(const fs::path& directory) {
     return rows;
 }
 
-// The record of the character in play. "Not loaded" (no character, or a read that failed) is not "nothing recorded"
+// The record for the character in play. "Not loaded" (no character, or a read that failed) is not "nothing recorded"
 // (BRODIABLO/Diablo#1876).
 struct HistoryRecord {
     DiscoverySnapshot rows{};
@@ -213,6 +224,33 @@ WriteResult writeMarker(const fs::path& root,int type,int key,Observe observe) {
 
 inline WriteResult writeMarker(const fs::path& root,int type,int key) {
     return writeMarker(root,type,key,[](WritePoint) {});
+}
+
+// Copies the discoveries of every character's own record into the shared one, and leaves the originals in place. It
+// runs on each load, so an interrupted copy finishes next time. False: some of them could not be copied.
+inline bool mergeCharacterHistories(const fs::path& profile,bool hardcore) {
+    const auto shared=sharedHistoryDirectory(profile,hardcore);
+    auto known=readHistory(shared);
+    if(!known) return false;
+    bool complete=true;
+    std::error_code error;
+    fs::directory_iterator entry(characterHistories(profile,hardcore),error),end;
+    if(absent(error)) return true;
+    for(; !error && entry!=end; entry.increment(error)) {
+        std::error_code unreadable;
+        if(!fs::is_directory(entry->symlink_status(unreadable))) {
+            complete=complete && !unreadable;
+            continue;
+        }
+        const bool copied=forEachMarker(entry->path(),[&](int type,int key) {
+            if((*known)[type].contains(key)) return true;
+            if(writeMarker(shared,type,key)==WriteResult::Failed) return false;
+            (*known)[type].insert(key);
+            return true;
+        });
+        complete=complete && copied;
+    }
+    return complete && !error;
 }
 
 // The transport identity belongs to the verified character scope, so
