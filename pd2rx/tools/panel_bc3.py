@@ -1,7 +1,7 @@
 """Ship and check painted UI panels as BC3 sprites (SpA1 v61), a quarter of the raw v31 size.
 
 BC3 stores whole 4-pixel blocks, so the strip gets transparent guard pixels on the right and bottom; the frame width
-in the header stays the painted one. Compressing needs quicktex (see cathedral_compress.py); checking does not.
+in the header stays the painted one. Compressing needs quicktex (see compress_sprites.py); checking does not.
 """
 import hashlib
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from cathedral_compress import HEADER, compress
+from compress_sprites import HEADER, compress
 
 MEAN_ERROR = 3.0  # of 255; the shipped panels measure 1.8 to 2.3
 
