@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- MapSense labels, lines and markers no longer draw over open panels such as the Waypoint panel.
 - Cold potions are blue and lightning potions yellow in hand, on the ground and when thrown.
 - Split Throw: returning weapons no longer fly to the wrong player in multiplayer.
 - The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
