@@ -37,9 +37,9 @@ verify = "Open Options and return to the branded menu."
 id = "menu-global-ui-layouts-mainmenupanelhd-json"
 kind = "file"
 file = "files/data/global/ui/layouts/mainmenupanelhd.json"
-contains = ["PanelManager:OpenPanel:D2RLoaderMultiplayerPanel"]
+contains = ["PanelManager:OpenPanel:D2RLoaderMultiplayerPanel", "@d2r:PlayButton"]
 why = "Keep the Project Diablo 2 front end and its native menu behavior."
-verify = "Open TCP/IP and loader settings and check warning placement beside the scroll."
+verify = "Click Play under the selected character and pick a difficulty. Open TCP/IP and loader settings and check warning placement beside the scroll."
 
 [[change]]
 id = "menu-hd-env-preset-ui-frontendact2-json"
