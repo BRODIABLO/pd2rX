@@ -20,7 +20,7 @@ verify = "python -m unittest tools.tests.test_upstream_reference passes."
 [[change]]
 id = "archer-cap-gate-pattern"
 kind = "file"
-file = "docs/deviations/10-gate-patterns.md"
+file = "docs/deviations/10-gate-monstats2.md"
 contains = ["`monstats2.necroarcher.compositeDeath`"]
 why = "Gate pattern that covers the cell under the deviation row above."
 verify = "python -m unittest tools.tests.test_upstream_reference passes."
