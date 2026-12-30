@@ -1,5 +1,5 @@
-// A missile whose owner left the game starts no sub-missiles (BRODIABLO/Diablo#1997), with the engine calls replaced by host
-// probes. The probe for srvhit 4 fails the check when it runs without an owner, as the game's assertion does.
+// A missile whose owner left the game starts no sub-missiles, with the engine calls replaced by host probes. The probe for
+// srvhit 4 fails the check when it runs without an owner, as the game's assertion does.
 #include "../core-rules/missile/return_missiles.cpp"
 #include "../core-rules/missile/sub_missiles.cpp"
 
