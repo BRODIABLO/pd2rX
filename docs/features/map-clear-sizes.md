@@ -14,8 +14,8 @@ exits 1 when the table below is out of date. `tools/tests/test_map_clear_sizes.p
 ## Table
 
 A layout is one of the DS1 files D2R picks from. "Monsters" and "Path tiles" are the mean over the layouts, "Range" the
-lowest and highest. A map of several levels adds its levels. "Separate areas" counts the walkable parts that no walk
-joins: the fewest and most of the layouts. "Arrival rule" says whether the count leaves out the points near the level's
+lowest and highest. A map of several levels adds its levels. "Separate areas" counts the parts of the walk grid that
+it does not join (the game can: see [expected error](#expected-error)): the fewest and most of the layouts. "Arrival rule" says whether the count leaves out the points near the level's
 arrival point ([points the game refuses](#points-the-game-refuses)): "no" and "partly" maps may read high.
 
 <!-- table: tools/map_clear_sizes.py -->
@@ -175,7 +175,8 @@ same boss count and both refusal rules:
 One walkable point is taken in each walkable room, and the path is the minimum spanning tree that joins them by walking
 distance over the sub-tile grid (4 directions), in tiles of 5 sub-tiles. It needs no entry point. A real clear walks back
 and forth, clears a screen around the character and may teleport, so the number compares maps with each other; it is not
-a distance a player walks. Links between separate areas (portals) are not counted.
+a distance a player walks. Links between separate areas are not counted, portals and the narrow gaps the walk grid closes
+but the game leaves open (m22) alike.
 
 ## Expected error
 
@@ -227,14 +228,15 @@ another rule is missing. Nothing is corrected by a constant.
 These are not narrowed for the two refusal rules. A map without the [arrival rule](#points-the-game-refuses) leans high
 inside its range.
 
-`fallen1` and `scarab1` types (m04 m06 m18 m22 m23 m26 m33 m39 m40) rest on the code alone: no such map was cleared.
+`fallen1` and `scarab1` types (m04 m06 m18 m22 m23 m26 m33 m39 m40) rest mostly on the code: one such map was cleared
+(m22, below).
 
 **Paths.** The clears did not measure a walking route. The bot logged its positions and summed straight lines between
 them, jumps included (teleports and `goto`), while it chased monsters and backtracked: 1809 tiles on m11 and 1564 on m24,
 of which 910 and 841 were jumps over 8 tiles. The model says 1052 and 876. The two ratios between the maps agree
 to about 4%, which is one pair and no error estimate.
 
-Four maps were walked, each after a clear: a tour of every walkable room, nearest unreached room next, on foot
+Five maps were walked, each after a clear: a tour of every walkable room, nearest unreached room next, on foot
 only.
 
 | Map, layout | Rooms | Walked | Model | Walked / model | Same tour in 4 directions | That / model |
@@ -245,45 +247,62 @@ only.
 | m31 level 194 `sanctuaryofsin.ds1` | 141 | 1219 | 983 | 1.24 | 1366 | 1.39 |
 | m31 level 195 `blackabyss.ds1` | 32 | 187 | 198 | 0.94 | 236 | 1.19 |
 | m31, both levels | 173 | 1405 | 1181 | 1.19 | 1602 | 1.36 |
+| m22 `royalcrypts.ds1` | 141 | 1202 | 926 | 1.30 | 1400 | 1.51 |
 
 Lengths are in tiles. The walk moves at any angle and the model in 4 directions, so the two differ in measure as well as
 in shape. m09 is the narrower of the two outdoor maps: 0.42 of each room is walkable, against 0.61 on m10's layout. m20
 is the indoor one: one level of the Catacombs tile set, 0.49 of each room walkable. m31 is the one with two levels, joined
-by the game's own stairs. Runs `20261229-1798-m10-clear`, `20261229-1798-second-walk-r2`, `20261229-1798-indoor-walk` and
-`20261229-1798-levels-walk`; every tour reached every room point of the model on foot, with no warp and none skipped. On
-m31's level 195 the walk stalled four times, pressed again and planned around 18 sub-tiles. m10, m20 and m31 were empty;
+by the game's own stairs. m22 is the one whose walk grid is in separate areas. Runs `20261229-1798-m10-clear`,
+`20261229-1798-second-walk-r2`, `20261229-1798-indoor-walk`, `20261229-1798-levels-walk` and `20261229-1798-areas-walk`;
+every tour reached every room point of the model on foot, with no warp and none skipped. On
+m31's level 195 the walk stalled four times, pressed again and planned around 18 sub-tiles. m10, m20, m31 and m22 were empty;
 on m09 six flying monsters were still alive.
 
+- **m22's separate areas are joined in the game.** The grid of `royalcrypts.ds1` splits level 193 into three areas 0.4
+  tiles apart in three places, and the character walked through all three. So the tour crossed on foot (planned on the
+  grid with those places opened; with them the model would read 945, and walked / model 1.27). Toured one area at a
+  time on the unchanged grid: 894 against 743 (1.20), 72 against 81 (0.89) and 146 against 101 (1.44), together 1112
+  against 926 (1.20). The other two layouts, and the separate areas of other maps, were not looked at in game.
 - **The way between levels** is in no number above. The tour of level 194 ended beside the stairs, so the walk to them was
   1.7 tiles. That is this start and this order, not a measure of what a player walks to the stairs; the model leaves it out.
 - **Sampling gaps** are joined by straight lines, so a walk may be longer than written: by up to about 1% on m09, 2% on
-  m10, 3% on m20 and 2% on m31 (all four gaps on level 194).
-- **As an index**, the four maps read 1.19 to 1.41, so two maps can be up to about 18% apart (1.41 against 1.19), and
-  about 15% in the 4-direction tours (1.56 against 1.36). With the sampling gaps, take about 20%. The first three, all one
-  level, are within 8%.
+  m10, 3% on m20, 2% on m31 (all four gaps on level 194) and 1% on m22.
+- **As an index**, the five maps read 1.19 to 1.41, so two maps can be up to about 18% apart (1.41 against 1.19), and
+  about 15% in the 4-direction tours (1.56 against 1.36). With the sampling gaps, take up to about 22%. The four of one
+  level are within 8%.
+- **Small levels behave differently.** The levels and areas of under 20 rooms read 0.89 and 1.44 (m22) and the one of 32
+  rooms 0.94 (m31 level 195), against 1.19 to 1.41 for whole maps.
 - **As a distance**, the model is short by 16% to 29% of the walked tour (up to about 31% with the sampling gaps), or 26%
-  to 36% of the 4-direction one. No factor is applied: four walks give a range, not an error distribution.
+  to 36% of the 4-direction one. No factor is applied: five walks give a range, not an error distribution.
 - **One tour is one order.** Calculated from five start rooms, the same rule gives 1248 to 1433 tiles on m10, 1756 to
   1872 on m09, 1687 to 1792 on m20, and on m31 1428 to 1518 on level 194 plus 215 to 235 on level 195 (4 directions), so
   part of each ratio is where the walk began.
 - A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
-**`ClearTable`: do not fill it yet.**
+**`ClearTable`: the measurements are in; filling it is the maintainer's call.** What a player would see in the value
+line (`x`, this map's experience per tile against the plain T1-T3 mean):
 
-- Counts: **good enough as an estimate**. With a party for each group member and the two refusal rules the four clears
-  read m01 0%, m10 -3%, m11 +9% and m24 +6%. Three came closer with the rules; m10 moved from 0% to -3%, inside the chance
-  of one clear. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet read, and
-  the arrival point of the maps marked "no" or "partly". A fifth clear, m20 (1031 kills, 0 left, `library_v2.ds1`), reads
-  -3% (model 1002). The m31 clear is not a count: that map had +104% monster density.
-- Paths: **not yet for all 40 maps**. Four maps agree as an index to about 20% and read short as a distance. All are maps
-  whose walkable ground is in one piece per level. Missing: a walked tour of a map with separate areas (m01, m22, m37),
-  where the model leaves out the links. m31 is the only walked map with several levels, and its levels are joined by
-  stairs; the other maps of several levels (m30, m32 to m36, m38, m39) were not walked. Until then the path error of the
-  maps with separate areas is unknown, and the spanning tree stays an index, not a walking distance.
+- **Path part:** the five whole-map ratios lie 9% below to 7% above their mean (1.31). Separate areas do not change that
+  for m22, whose areas the game joins.
+- **Count part:** the table above, 15% for most maps, 30% to 45% for those with several levels or a large wall-layer effect.
+- **Together** (judgement, the two added in quadrature): about 17% on a 15% map, so a line reading `1.20x` stands for
+  roughly `1.0x` to `1.4x`; about 31% on a 30% map and 46% on a 45% map, where `1.20x` does not tell whether the map is
+  better or worse than the mean.
+
+So it is good enough to rank maps that differ by a quarter or more, among the 15% maps, and not for the rest.
+
+- Counts: with a party for each group member and the two refusal rules the four clears above read m01 0%, m10 -3%,
+  m11 +9% and m24 +6%. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet
+  read, and the arrival point of the maps marked "no" or "partly". The m31 clear is not a count: that map had +104%
+  monster density.
+- Not walked: the other maps of several levels (m30, m32 to m36, m38, m39), and m01 and m37, whose separate areas may or
+  may not be joined in the game.
 - m31's level 194 has no arrival point the model knows. That affects its monster count, not its path.
 
 Later clears:
 
+- **m20** (run `20261229-1798-indoor-walk`): 1031 kills, 0 left, `library_v2.ds1`; the model (1002) reads -3%.
+- **m22** (run `20261229-1798-areas-walk`): 1029 kills, 0 left, `royalcrypts.ds1`; the model (966) reads -6%.
 - **m33** (Zhar's Sanctum): only its first level is placed monsters only (`NumMon` 0, one DS1 monster, plus the plugin's
   bosses). Its other three levels roll packs as usual, so it needs no clear of its own for the count.
 - **m37** (Outer Void): random packs plus three placed superuniques; the plugin's random bosses are a few monsters in
