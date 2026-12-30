@@ -1,1 +1,0 @@
-- Dead Skeleton Archers fall down in HD instead of standing where they died.
