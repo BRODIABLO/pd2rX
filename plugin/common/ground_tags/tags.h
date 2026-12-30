@@ -128,10 +128,15 @@ inline auto StatId(std::string_view itemstatcost, std::string_view stat) -> int 
 	return -1;
 }
 
-// Whether the marker shows. `ownKey` is the identified item's key (-1: the Grail does not count it) and is not asked for an
+// Whether the marker shows. `loaded` is false while the record could not be read: nothing is known to be missing then, so
+// nothing is marked (BRODIABLO/Diablo#1876). `ownKey` is the identified item's key (-1: the Grail does not count it) and is not asked for an
 // unidentified one, which is judged by its base alone, so the marker says nothing the base does not.
 template <class Found>
-inline auto GrailMissing(const GrailBases& bases, std::string_view code, bool identified, int ownKey, Found found) -> bool {
+inline auto GrailMissing(bool loaded, const GrailBases& bases, std::string_view code, bool identified, int ownKey, Found found)
+    -> bool {
+	if (!loaded) {
+		return false;
+	}
 	if (identified) {
 		return ownKey >= 0 && !found(ownKey);
 	}

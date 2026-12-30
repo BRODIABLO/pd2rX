@@ -6,11 +6,15 @@
 
 #include "phasing.h"
 
+#include <D2RLPlugin/client_commands.h>
 #include <D2RLPlugin/combat.h>
 #include <D2RLPlugin/item_interactions.h>
 #include <D2RLPlugin/lifecycle_events.h>
+#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/skills.h>
 #include <D2RLPlugin/units.h>
+
+#include <utility>
 
 namespace itemrules {
 
@@ -144,15 +148,17 @@ const D2RL::UnitService* g_equipUnits = nullptr;
 
 // The plan's remove path also takes the skill off the server's hand (Attack, row 0, replaces it) while the client still shows
 // it selected, so it would not cast once a charge is back. The SDK's selection notice names the skill and its item before the
-// change: kept here per player and hand, on the host, until the player selects something else, the item is put on or taken
-// off, or the player leaves.
+// change. It is kept here per player and hand, on the host, only from the pickup to the next game update: a hand the game
+// emptied at another time, or another plugin emptied, stays as it is (BRODIABLO/Diablo#1942). The memory also ends when the
+// player selects a skill, the item is put on or taken off, or the player leaves.
 struct HeldSkill {
 	uint32_t skill;
 	D2RL::UnitHandle item;  // 0: nothing remembered
 };
 struct HeldSkills {
-	D2RL::UnitHandle player;
-	HeldSkill hands[2];  // by Combat::SkillHand
+	D2RL::UnitHandle player;  // 0: a free row
+	HeldSkill hands[2];       // by Combat::SkillHand
+	bool pickedUp;            // a finished pickup listed a 0-charge skill again
 };
 HeldSkills g_held[8] {};  // D2R hosts eight players
 const D2RL::CombatService* g_equipCombat = nullptr;
@@ -171,23 +177,46 @@ auto EmptyHand(const D2RL::Skills::ActiveSkill& hand) noexcept -> bool {
 	return hand.ownerItem == D2RL::InvalidUnitHandle && (hand.skillId == 0 || hand.skillId == D2RL::Skills::NoSkill);
 }
 
-void __cdecl OnActiveSkill(const D2RL::PluginContext*, const D2RL::Combat::ActiveSkillEvent* event, void*) noexcept {
-	using Reason = D2RL::Combat::ActiveSkillReason;
+void __cdecl SelectAgain(const D2RL::PluginContext* context, void* user) noexcept;
+
+// The player's row until the next game update, where SelectAgain ends it. Null when that update cannot be asked for.
+auto HoldUntilUpdate(const D2RL::PluginContext* context, D2RL::UnitHandle player) noexcept -> HeldSkills* {
+	if (HeldSkills* held = HeldBy(player); held != nullptr) {
+		return held;
+	}
+	HeldSkills* held = HeldBy(D2RL::InvalidUnitHandle);
+	void* user = reinterpret_cast<void*>(static_cast<uintptr_t>(player));
+	if (held == nullptr || g_threads == nullptr || g_threads->runOnGameThread(context, SelectAgain, user) != D2RL::Threads::Result::Success) {
+		return nullptr;
+	}
+	held->player = player;
+	return held;
+}
+
+void __cdecl OnActiveSkill(const D2RL::PluginContext* context, const D2RL::Combat::ActiveSkillEvent* event, void*) noexcept {
 	const size_t hand = static_cast<size_t>(event->hand);
 	if ((event->flags & D2RL::Combat::SkillEventClient) != 0 || event->unit == D2RL::InvalidUnitHandle || hand > 1) {
 		return;
 	}
-	// The game emptied the hand: remember what it held. Any other change is the selection to respect.
-	const bool cleared = EmptyHand(event->after) && (event->reason == Reason::ItemRemoved || event->reason == Reason::Plugin ||
-	                                                 event->reason == Reason::Other);
-	const D2RL::Skills::ActiveSkill& now = cleared ? event->before : event->after;
-	HeldSkills* held = HeldBy(event->unit);
-	if (held == nullptr && now.ownerItem != D2RL::InvalidUnitHandle) {
-		held = HeldBy(D2RL::InvalidUnitHandle);
+	// The plan's clear has this reason. Any other change is the selection to respect.
+	const bool cleared = event->reason == D2RL::Combat::ActiveSkillReason::ItemRemoved && EmptyHand(event->after) &&
+	                     event->before.ownerItem != D2RL::InvalidUnitHandle;
+	if (HeldSkills* held = cleared ? HoldUntilUpdate(context, event->unit) : HeldBy(event->unit); held != nullptr) {
+		held->hands[hand] = cleared ? HeldSkill {event->before.skillId, event->before.ownerItem} : HeldSkill {};
 	}
-	if (held != nullptr) {
-		held->player = event->unit;
-		held->hands[hand] = now.ownerItem != D2RL::InvalidUnitHandle ? HeldSkill {now.skillId, now.ownerItem} : HeldSkill {};
+}
+
+// Attack chosen on a hand that already holds it is no change, so no selection notice tells of it: the client's command does. The
+// SDK does not describe that command's bytes, so a choice ends the memory of both hands.
+void __cdecl OnSelectCommand(const D2RL::PluginContext* context, const D2RL::Network::ClientCommandEvent* event, void*) noexcept {
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	if (!D2RL::Network::HasClientCommandFlag(event->flags, D2RL::Network::ClientCommandFlags::Handled) || g_equipUnits == nullptr ||
+	    g_equipUnits->handleFromPlayer(context, event->player, &player) != D2RL::Units::Result::Success ||
+	    player == D2RL::InvalidUnitHandle) {
+		return;
+	}
+	if (HeldSkills* held = HeldBy(player); held != nullptr) {
+		held->hands[0] = held->hands[1] = {};
 	}
 }
 
@@ -201,18 +230,23 @@ void __cdecl OnPlayerLeaving(const D2RL::PluginContext*, const D2RL::Lifecycle::
 // player has it from that item. The client is told.
 void __cdecl SelectAgain(const D2RL::PluginContext* context, void* user) noexcept {
 	const auto player = static_cast<D2RL::UnitHandle>(reinterpret_cast<uintptr_t>(user));
-	HeldSkills* held = HeldBy(player);
+	HeldSkills* row = HeldBy(player);
+	if (row == nullptr) {
+		return;
+	}
+	const HeldSkills held = std::exchange(*row, {});
 	D2RL::Skills::ActiveSkills active {.structSize = D2RL::Skills::ActiveSkillsSize};
-	if (held == nullptr || g_equipSkills->getActiveSkills(context, player, &active) != D2RL::Units::Result::Success) {
+	if (!held.pickedUp || g_equipSkills->getActiveSkills(context, player, &active) != D2RL::Units::Result::Success) {
 		return;
 	}
 	for (size_t hand = 0; hand < 2; ++hand) {
-		const HeldSkill want = held->hands[hand];  // a copy: the selection notice writes the original
+		const HeldSkill& want = held.hands[hand];
 		if (want.item == D2RL::InvalidUnitHandle || !EmptyHand(hand == 0 ? active.left : active.right)) {
 			continue;
 		}
 		const auto result = g_equipCombat->setActiveSkill(context, player, static_cast<D2RL::Combat::SkillHand>(hand), want.skill, want.item);
-		if (result != D2RL::Combat::Result::Success) {
+		// NotFound: the item or its skill has gone since the pickup
+		if (result != D2RL::Combat::Result::Success && result != D2RL::Combat::Result::NotFound) {
 			plog::Error("charges: skill %u not selected again after a pickup (result %u)", want.skill, static_cast<unsigned>(result));
 		}
 	}
@@ -254,9 +288,10 @@ void __cdecl OnItemChange(const D2RL::PluginContext* context, const D2RL::ItemIn
 	bool kept = false;
 	(void)g_equipUnits->withNativeUnit(context, event->player, KeepAfterPickup, &kept);
 	if (kept && g_equipSkills != nullptr && g_equipCombat != nullptr) {
-		void* player = reinterpret_cast<void*>(static_cast<uintptr_t>(event->player));
-		if (g_threads == nullptr || g_threads->runOnGameThread(context, SelectAgain, player) != D2RL::Threads::Result::Success) {
-			SelectAgain(context, player);
+		if (HeldSkills* held = HoldUntilUpdate(context, event->player); held != nullptr) {
+			held->pickedUp = true;
+		} else {
+			plog::Error("charges: no game update after a pickup, a skill it took off a hand stays off");
 		}
 	}
 }
@@ -266,6 +301,7 @@ auto ListenForPickups(const D2RL::PluginContext* context) noexcept -> bool {
 	const D2RL::ItemInteractionService* interactions = nullptr;
 	if (context->QueryService(&g_equipUnits) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_equipUnits, D2RL::UnitServiceWithNativeUnitFieldEnd) ||
+	    !D2RL::HasUnitServiceField(g_equipUnits, D2RL::UnitServiceHandleFromPlayerFieldEnd) ||
 	    context->QueryService(&interactions) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasItemInteractionServiceField(interactions, D2RL::ItemInteractionServiceItemChangeFieldEnd)) {
 		return false;
@@ -280,25 +316,34 @@ auto ListenForPickups(const D2RL::PluginContext* context) noexcept -> bool {
 	return interactions->registerItemChangeListener(context, &listener, &handle) == II::Result::Success;
 }
 
-// All or nothing: without the leave notice a memory could outlive its player
+// All or nothing: without the leave notice a memory could outlive its player, without the select command it could undo a choice
 auto ListenForSelections(const D2RL::PluginContext* context) noexcept -> bool {
 	namespace LE = D2RL::Lifecycle;
 	const D2RL::LifecycleService* lifecycle = nullptr;
+	const D2RL::NetworkService* network = nullptr;
 	if (context->QueryService(&g_equipCombat) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasCombatServiceField(g_equipCombat, D2RL::CombatServiceSetActiveSkillFieldEnd) ||
 	    context->QueryService(&g_equipSkills) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasSkillServiceField(g_equipSkills, D2RL::SkillServiceGetActiveSkillsFieldEnd) ||
 	    context->QueryService(&lifecycle) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRegisterHostPlayerListenerFieldEnd)) {
+	    !D2RL::HasLifecycleServiceField(lifecycle, D2RL::LifecycleServiceRegisterHostPlayerListenerFieldEnd) ||
+	    context->QueryService(&network) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceObserveClientCommandsFieldEnd)) {
 		return false;
 	}
 	const LE::HostPlayerListener leaving {.structSize = LE::HostPlayerListenerSize,
 	                                      .events = LE::HostEventBit(LE::HostEventKind::PlayerLeaving),
 	                                      .callback = OnPlayerLeaving};
 	const D2RL::Combat::ActiveSkillListener selected {.structSize = D2RL::Combat::ActiveSkillListenerSize, .callback = OnActiveSkill};
+	const D2RL::Network::ClientCommandObserverRegistration commands {
+		.structSize = D2RL::Network::ClientCommandObserverRegistrationSize,
+		.opcodes = D2RL::ClientCommands::MakeOpcodeMask(D2RL::ClientCommands::SetSkillOpcode),
+		.callback = OnSelectCommand};
 	LE::ListenerHandle leavingHandle {};
+	D2RL::Network::ClientCommandObserverHandle commandHandle {};
 	D2RL::Combat::ListenerHandle selectedHandle {};
 	return lifecycle->registerHostPlayerListener(context, &leaving, &leavingHandle) == LE::Result::Success &&
+	       network->observeClientCommands(context, &commands, &commandHandle) == D2RL::Network::Result::Success &&
 	       g_equipCombat->registerActiveSkillListener(context, &selected, &selectedHandle) == D2RL::Combat::Result::Success;
 }
 
@@ -523,7 +568,7 @@ static void InstallItemEquip(const D2RL::PluginContext* context, pd2r::ItemRepor
 	plog::Info("charges: keep 0-charge skills %s", zeroCharges ? "on" : "FAILED (signature, or the stat callback wrap)");
 	rule(zeroCharges, "zero-charge skills", " FAILED (signature, or the stat callback wrap)");
 	rule(zeroCharges && ListenForPickups(context), "zero-charge skills after an SDK pickup", " FAILED (item change listener, or the rule above)");
-	rule(zeroCharges && ListenForSelections(context), "zero-charge skills selected after an SDK pickup", " FAILED (skill selection or player listener, or the rule above)");
+	rule(zeroCharges && ListenForSelections(context), "zero-charge skills selected after an SDK pickup", " FAILED (skill selection, select command or player listener, or the rule above)");
 }
 PD2R_ITEM_RULE(InstallItemEquip, 80)
 

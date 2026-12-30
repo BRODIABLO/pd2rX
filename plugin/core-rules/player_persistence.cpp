@@ -514,7 +514,7 @@ void StopPlayerPersistence() noexcept {
 auto ReadSaveMode(const char* name) noexcept -> ProgressMode {
 	if (g_saveDir.empty() || !sethome::SafeName(name)) return ProgressMode::Unknown;
 	try {
-		const auto path = g_saveDir / (std::string(name) + ".d2s");
+		const auto path = g_saveDir / sethome::NamePath(std::string(name) + ".d2s");
 		// Shared for deletion too, so the game can replace the file at any time.
 		const HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
 		                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -533,7 +533,7 @@ auto ReadSaveDigest(const char* name, std::array<uint8_t, 32>& digest) noexcept 
 	constexpr DWORD MaxSave = 4 * 1024 * 1024;
 	if (g_saveDir.empty() || !sethome::SafeName(name)) return false;
 	try {
-		const auto path = g_saveDir / (std::string(name) + ".d2s");
+		const auto path = g_saveDir / sethome::NamePath(std::string(name) + ".d2s");
 		const HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
 		                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if (file == INVALID_HANDLE_VALUE) return false;
@@ -575,7 +575,7 @@ auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest
 		return false;
 	}
 	try {
-		const auto path = g_saveDir / (std::string(name) + ".d2s");
+		const auto path = g_saveDir / sethome::NamePath(std::string(name) + ".d2s");
 		const HANDLE file = CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES,
 		                                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
 		                                FILE_FLAG_OPEN_REPARSE_POINT, nullptr);

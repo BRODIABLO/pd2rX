@@ -27,6 +27,11 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
   is open the stash tab's cells under it are hidden, and a card that goes away hands its focus to one still on screen
   (`pad_focus.h`). The mouse layout is not touched. Built as 0.3.7 was.
   SHA-256 `8ce4e2361aa6ea922cc29d7835f1c4b6c52d65d41702093b13cd381adadf146c`.
+- 0.3.11: while core-events holds no Grail history for the character (the read failed), Uniques, Sets and Runewords
+  say `Grail history unreadable` where the progress is, show no cards, and leave the card search index as it was
+  (BRODIABLO/Diablo#1978). A history loaded later, at the next game, shows by itself. With a core-events without
+  `Pd2rXReadLoadedDiscoveryHistory` the views work as in 0.3.10. Built as 0.3.7 was.
+  SHA-256 `782b63e281e6d9b31e402f10077b47ded119abe4b16d0504bbc1d500ca7418af`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.

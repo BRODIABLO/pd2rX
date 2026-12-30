@@ -35,7 +35,12 @@ inline auto WantedAffixLevel(const Facts& f) -> int {
 	if (f.Is("wand")) {
 		return code == "wnd" || code == "ywn" || code == "9wn" ? 0 : 50;
 	}
-	if (f.Is("swor") || f.Is("pole") || f.Is("spea") || f.Is("mace") || f.Is("axe") || f.Is("jave")) {
+	// The filter's `TMACE` is the item type mace; clubs and hammers are its other maces, so the clubs not named above
+	// stand with the swords (docs/features/item-notes.md)
+	if (f.Is("mace")) {
+		return 75;
+	}
+	if (f.Is("swor") || f.Is("pole") || f.Is("spea") || f.Is("club") || f.Is("hamm") || f.Is("axe") || f.Is("jave")) {
 		return 56;
 	}
 	if (f.Is("glov")) {

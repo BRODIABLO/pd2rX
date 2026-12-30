@@ -4,6 +4,7 @@
 #include "ground_tags/tags.h"
 #include "item_notes/tables.h"
 #include "maps/catalogue_identity.h"
+#include "maps/discovery_history.h"
 
 #include <cstdio>
 #include <fstream>
@@ -152,13 +153,56 @@ static void Grail() {
 	const auto& rings = bases.keys.at("rin");
 	std::set<int> most(rings.begin(), rings.end() - 1);
 	const auto allButOne = [&](int key) { return most.contains(key); };
-	check("unidentified: one of several missing", GrailMissing(bases, "rin", false, -1, allButOne));
-	check("unidentified: all recorded", !GrailMissing(bases, "rin", false, -1, all));
-	check("unidentified: the record is not looked at", GrailMissing(bases, "rin", false, *most.begin(), allButOne));
-	check("unidentified: a base with no Grail item", !GrailMissing(bases, "r01", false, -1, nothing));
-	check("identified: missing", GrailMissing(bases, "rin", true, 7, one({8})));
-	check("identified: recorded", !GrailMissing(bases, "rin", true, 7, one({7})));
-	check("identified: not a Grail item", !GrailMissing(bases, "rin", true, -1, nothing));
+	check("unidentified: one of several missing", GrailMissing(true, bases, "rin", false, -1, allButOne));
+	check("unidentified: all recorded", !GrailMissing(true, bases, "rin", false, -1, all));
+	check("unidentified: the record is not looked at", GrailMissing(true, bases, "rin", false, *most.begin(), allButOne));
+	check("unidentified: a base with no Grail item", !GrailMissing(true, bases, "r01", false, -1, nothing));
+	check("identified: missing", GrailMissing(true, bases, "rin", true, 7, one({8})));
+	check("identified: recorded", !GrailMissing(true, bases, "rin", true, 7, one({7})));
+	check("identified: not a Grail item", !GrailMissing(true, bases, "rin", true, -1, nothing));
+}
+
+// The record as core-events hands it to the marker: loaded with rows, loaded and empty, and a read that failed (#1876).
+static void GrailRecord() {
+	namespace fs = std::filesystem;
+	const std::string uniques = Read("uniqueitems.txt");
+	const GrailBases bases = ParseGrailBases(uniques, "code", [](int record) {
+		const auto* row = catalogue_identity::lookup(0, record);
+		return row != nullptr && row->has(catalogue_identity::Counted) ? row->identity : -1;
+	});
+	const int ring = bases.keys.at("rin").front();
+	const fs::path root = fs::temp_directory_path() / ("pd2rx-ground-tags-check-" + std::to_string(GetCurrentProcessId()));
+	fs::remove_all(root);
+
+	grail::HistoryRecord record;
+	grail::DiscoverySnapshot seen {};
+	const auto marked = [&](bool loaded) {
+		return GrailMissing(loaded, bases, "rin", true, ring, [&](int key) { return seen[0].contains(key); });
+	};
+
+	check("empty: a character with no marker folder loads", record.load(root / "empty") && record.copyTo(seen));
+	check("empty: nothing recorded", seen[0].empty() && seen[1].empty() && seen[2].empty());
+	check("empty: a missing item is marked", marked(record.copyTo(seen)));
+	check("empty: an unidentified one too", GrailMissing(record.copyTo(seen), bases, "rin", false, -1, [](int) { return false; }));
+
+	check("loaded: the marker is written", grail::writeMarker(root / "one", 0, ring) == grail::WriteResult::Saved);
+	check("loaded: the record loads", record.load(root / "one") && record.copyTo(seen));
+	check("loaded: the recorded item is not marked", seen[0].contains(ring) && !marked(record.copyTo(seen)));
+
+	// a file where the set folder belongs: the read fails after the unique folder was read
+	check("failed: the folder is written", grail::writeMarker(root / "bad", 0, ring) == grail::WriteResult::Saved);
+	std::ofstream(root / "bad" / "1") << "x";
+	check("failed: the record does not load", !record.load(root / "bad") && !record.loaded);
+	seen = {};
+	seen[2].insert(3);
+	check("failed: the reader's copy is left alone", !record.copyTo(seen) && seen[2].contains(3));
+	check("failed: no rows of the record before are kept", record.rows[0].empty());
+	check("failed: an identified item is not marked", !marked(record.copyTo(seen)));
+	check("failed: nor an unidentified one",
+	      !GrailMissing(record.copyTo(seen), bases, "rin", false, -1, [](int) { return false; }));
+
+	check("cleared: not loaded", record.load(root / "one") && (record.clear(), !record.copyTo(seen)));
+	fs::remove_all(root);
 }
 
 static void Vendor() {
@@ -225,6 +269,7 @@ int main() {
 	SellItems();
 	Labels();
 	Grail();
+	GrailRecord();
 	Vendor();
 	std::printf(g_fail == 0 ? "ground_tags_check: ok\n" : "ground_tags_check: %d failed\n", g_fail);
 	return g_fail == 0 ? 0 : 1;

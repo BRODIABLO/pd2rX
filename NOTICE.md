@@ -26,6 +26,18 @@ It does **not** cover, and grants no rights to:
 - **Hero voice and weapon hit sounds** (the FLACs `pd2rx/customizations/enhanced-sounds-hero-weapon.toml` names under
   `files/data/hd/global/sfx/combat/`) come from Enhanced Effects, in BKVince, RuffDood's own mod. pd2rX ships them with
   their permission. The MIT license does not cover them.
+- **Skill sounds** (the FLACs `pd2rx/customizations/enhanced-sounds-skills.toml` names under `files/data/hd/global/sfx/`):
+  these skill sounds come from Enhanced Effects, in BKVince, RuffDood's own mod. pd2rX ships them with their permission.
+  The MIT license does not cover them.
+- **Monster, bow, crossbow and Necromancer sounds** (the FLACs `pd2rx/customizations/enhanced-sounds-monsters.toml`
+  names under `files/data/hd/global/sfx/`) are from **The Sounds of Variation by WyRuZzaH**, taken from BKVince, RuffDood's
+  own mod. pd2rX ships them with permission. The MIT license does not cover them.
+- **Cave, crypt, harem, lava, mesa and sewer ambience and the Act 5 town track** (the FLACs
+  `pd2rx/customizations/enhanced-sounds-ambience.toml` names under `files/data/hd/global/`) are taken from BKVince (the ambiences are D2Pack's),
+  RuffDood's own mod. pd2rX ships them with permission. The MIT license does not cover them.
+- **Skill, hit and menu sounds and the Colossal Ancients' Madawc's storm** (the FLACs `pd2rx/customizations/enhanced-sounds-effects.toml`
+  names under `files/data/hd/global/sfx/`) are D2Pack's sounds, taken from BKVince,
+  RuffDood's own mod. pd2rX ships them with permission. The MIT license does not cover them.
 - **SQLite** 3.54.1, which is [in the public domain](https://sqlite.org/copyright.html), is statically linked into core-rules.
 - **Monocypher** 4.0.2 by Loup Vaillant and contributors, used under its [CC0 option](https://monocypher.org/), is statically linked
   into core-rules to check signed player presentations.

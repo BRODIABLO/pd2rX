@@ -138,8 +138,8 @@ shrine_mana_regen	135																																										shrine_mana_regen
 shrine_stamina	136																	1																									shrine_stamina	shrine_shimmer01						stamina																								0
 shrine_experience	137																																										shrine_experience	shrine_shimmer00																														0
 fenris_rage	138																																										direwolfcharged	direwolfcharged																														0
-wolf	139	3			1					1	1	1																													1										14											druid_morph	druid_morph	1	430									0
-bear	140	3			1					1	1		1	1																											1										14											druid_morph	druid_morph	1	431									0
+wolf	139	3			1					1	1	1																													1										14											wolftrans	druid_morph	1	430									0
+bear	140	3			1					1	1		1	1																											1										14											beartrans	druid_morph	1	431									0
 bloodlust	141												1																														bloodlust_state	bloodlust_state																		paladin_aura_sanctuary												0
 changeclass	142																																																		5																							0
 attached	143								1																				1	1				1																	13	9																88	147					0

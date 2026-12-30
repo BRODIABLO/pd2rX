@@ -2,6 +2,14 @@
 # The part, its click handlers and its guest channel are right-click-corruption.toml's.
 
 [[change]]
+id = "right-click-sockets-question-order"
+kind = "file"
+file = "plugin/core-ui/binds/shard_channel.cpp"
+contains = ["if (asks && last != nullptr && last->asks) {", "if (g_own.serial != reinterpret_cast<uintptr_t>(serial) || g_ownSession != g_session) {"]
+why = "A tooltip's question asked after a click is answered after that click, for a guest and for the host (BRODIABLO/Diablo#1880)."
+verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
+
+[[change]]
 id = "right-click-sockets-rules"
 kind = "file"
 file = "plugin/common/larzuk_sockets.h"

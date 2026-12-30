@@ -1,0 +1,26 @@
+# --- BRODIABLO/Diablo#1942: an automatic pickup at 0 charges never puts the item skill back over a hand the player left on Attack.
+
+[[change]]
+id = "1942-charged-skill-memory"
+kind = "file"
+file = "plugin/core-rules/item/equip.cpp"
+contains = ["HoldUntilUpdate(context, event->unit)", "event->reason == D2RL::Combat::ActiveSkillReason::ItemRemoved && EmptyHand(event->after)", "void __cdecl OnSelectCommand(", "result != D2RL::Combat::Result::NotFound"]
+excludes = ["event->reason == Reason::Plugin"]
+why = "The skill a pickup took off a hand is remembered only from that pickup to the next game update, so a hand emptied at another time or by another plugin stays as it is. Attack chosen on a hand that already holds it sends no selection notice, so the SDK's observeClientCommands watches the select command. A skill that is gone by then (NotFound) is expected and logs no error."
+verify = "core-rules.log's items line has 'zero-charge skills selected after an SDK pickup' without FAILED. At 0 charges, with Attack chosen, an automatic pickup leaves Attack; with the item skill in hand it leaves the item skill."
+
+[[change]]
+id = "1942-charged-skill-memory-check"
+kind = "file"
+file = "plugin/tests/equip_callback_check.cpp"
+contains = ["Attack picked between the pickup and the next update stays, though the hand does not change", "a hand the game emptied before the pickup, the item still worn, keeps Attack", "a hand another plugin emptied stays empty", "a skill that is gone (NotFound) logs no error"]
+why = "Host test of the rules above."
+verify = "plugin/build.ps1 -Tests runs equip_callback_check."
+
+[[change]]
+id = "1942-charged-skill-memory-research"
+kind = "file"
+file = "docs/research/items/ir7-equipped-items.md"
+contains = ["Only two callers reach that plan in D2RCore 1.4.2"]
+why = "Records which SDK item actions reach D2RCore's pickup plan."
+verify = "The 'In the port' section names createItem and withdrawAdvancedStashItem."

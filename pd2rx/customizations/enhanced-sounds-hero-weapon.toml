@@ -4,7 +4,7 @@
 # Remake them with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
 # The 12 paladin_gethit files are not byte-identical to BKVince's: its 24-bit FLACs are converted to 16-bit (44.1 kHz
 # mono, rounded, at most half a 16-bit step off), as no 24-bit file was found in a sample of the game's HD sounds.
-# A remake with `copy` brings the 24-bit files back; convert them again.
+# `copy` converts them again.
 # assassin_gethit 12, 15 and 16 are named by no sounds.txt row (vanilla's or BKVince's), so the game never plays them.
 
 # group: impact blade swing

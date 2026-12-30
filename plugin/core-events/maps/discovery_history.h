@@ -167,6 +167,27 @@ inline std::optional<DiscoverySnapshot> readHistory(const fs::path& directory) {
     return rows;
 }
 
+// The record of the character in play. "Not loaded" (no character, or a read that failed) is not "nothing recorded"
+// (BRODIABLO/Diablo#1876).
+struct HistoryRecord {
+    DiscoverySnapshot rows{};
+    bool loaded{};
+    void clear() noexcept { rows={}; loaded=false; }
+    bool load(const fs::path& directory) {
+        clear();
+        if(const auto read=readHistory(directory)) {
+            rows=*read;
+            loaded=true;
+        }
+        return loaded;
+    }
+    // False leaves `output` as it is.
+    bool copyTo(DiscoverySnapshot& output) const noexcept {
+        if(loaded) output=rows;
+        return loaded;
+    }
+};
+
 enum class WriteResult { Saved, Duplicate, Failed };
 enum class WritePoint { BeforeParents, AfterParents, AfterMarker };
 

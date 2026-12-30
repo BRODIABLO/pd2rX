@@ -27,7 +27,9 @@ jobs:
     # never a fork's PR code on our runner (the rule PD2R's test_fork_validation.py enforces)
     if: github.repository == 'BRODIABLO/pd2rX' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, windows, pd2rx]
-    timeout-minutes: 45
+    # 90, not 45: the runners share the lanes' PC, and on a busy PC a good run passes 45 minutes (16 to 23 quiet). The
+    # limit is for a hung step only (BRODIABLO/Diablo#1964; pd2rx/README.md, "CI time limit").
+    timeout-minutes: 90
     defaults:
       run:
         shell: powershell

@@ -11,3 +11,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Function numbers of the exact data rows (Monster frenzy, Baal Corpse Explode client start, `*12` server hit, and `skilldelay`) | `states.skilldelay.remfunc` |
 | Boolean flag cells PD2 writes as 10, 2 and 6 hold 1 | `states.delerium.restrict` `states.cowset.restrict` |
 | Bone Wall `calc2` reads `par3`, monpreset Act 3 `rathma` reads `place_nothing`, state `black` colorshift reads 74 | `states.black.colorshift` |
+| Skill sounds from Enhanced Effects (BRODIABLO/Diablo#1870) | `states.bear.onsound` `states.wolf.onsound` |

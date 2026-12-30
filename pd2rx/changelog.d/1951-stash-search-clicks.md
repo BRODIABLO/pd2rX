@@ -1,0 +1,1 @@
+- Clicks on the stash search results no longer act on the cell behind the list.

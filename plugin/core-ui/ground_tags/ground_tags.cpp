@@ -10,7 +10,8 @@
 //
 // Labels are drawn every frame. An item is read and priced when its label appears, again after its label was gone for a
 // second (its sockets, durability or corruption may differ then), and an entry is checked against the item twice a second.
-// The Holy Grail lives in core-events: its two exports, the ones the Compendium reads, give a revision and the record.
+// The Holy Grail lives in core-events: its exports give a revision, as the Compendium reads it, and the record with whether
+// it is loaded. Until it is, no item is marked.
 #include "part_registry.h"
 
 #include "../../core-events/maps/catalogue_identity.h"
@@ -85,11 +86,12 @@ struct State {
 State g_state;
 
 using RevisionFn = uint64_t (*)() noexcept;
-using HistoryFn = void (*)(grail::DiscoverySnapshot*, size_t) noexcept;
+using HistoryFn = bool (*)(grail::DiscoverySnapshot*, size_t) noexcept;
 RevisionFn g_revision = nullptr;
 HistoryFn g_history = nullptr;
 uint64_t g_seenRevision = UINT64_MAX;
 std::unique_ptr<grail::DiscoverySnapshot> g_found;
+bool g_loaded = false;  // g_found is this character's record
 tags::GrailBases g_bases[2];  // by grail::category: uniques, sets
 
 // ---- what is known of an item ----
@@ -134,7 +136,7 @@ void FindGrail() noexcept {
 		return;
 	}
 	const auto revision = GetProcAddress(events, "Pd2rXDiscoveryRevision");
-	const auto history = GetProcAddress(events, "Pd2rXReadDiscoveryHistory");
+	const auto history = GetProcAddress(events, "Pd2rXReadLoadedDiscoveryHistory");
 	if (revision != nullptr && history != nullptr) {
 		std::memcpy(&g_history, &history, sizeof(g_history));
 		std::memcpy(&g_revision, &revision, sizeof(g_revision));
@@ -170,7 +172,7 @@ void ReadState(uint64_t now) noexcept {
 	if (g_revision != nullptr) {
 		if (const uint64_t revision = g_revision(); revision != g_seenRevision) {
 			g_seenRevision = revision;
-			g_history(g_found.get(), sizeof(*g_found));
+			g_loaded = g_history(g_found.get(), sizeof(*g_found));
 		}
 	}
 }
@@ -251,7 +253,7 @@ auto EntryOf(D2RL::ItemHandle item, uint32_t quality, uint64_t now) -> Entry* {
 	entry.tags = {.sell = tags::SellTag(g_state.difficulty, g_state.level, entry.price), .price = entry.price};
 	if (entry.category >= 0 && g_revision != nullptr) {
 		const auto& found = (*g_found)[static_cast<size_t>(entry.category)];
-		entry.tags.grail = tags::GrailMissing(g_bases[entry.category], entry.code, entry.identified, entry.ownKey,
+		entry.tags.grail = tags::GrailMissing(g_loaded, g_bases[entry.category], entry.code, entry.identified, entry.ownKey,
 		                                      [&](int key) { return found.contains(key); });
 	}
 	return &entry;
@@ -401,7 +403,8 @@ auto Command(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, voi
 		plog::Info("%s", line);
 	};
 	std::snprintf(line, sizeof(line), "ground tags: difficulty %d, level %d, grail %s (revision %llu)", g_state.difficulty, g_state.level,
-	              g_revision != nullptr ? "read" : "not there", static_cast<unsigned long long>(g_seenRevision));
+	              g_revision == nullptr ? "not there" : g_loaded ? "read" : "not loaded",
+	              static_cast<unsigned long long>(g_seenRevision));
 	write();
 	for (const auto& [handle, e] : g_entries) {
 		if (now - e.readAt > 2 * EntryMs) {
@@ -409,8 +412,8 @@ auto Command(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, voi
 		}
 		std::snprintf(line, sizeof(line), "ground tags: item %u %s quality %u %s, sells for %d, tag %s, grail %s (key %d), palette %u",
 		              e.key.runtimeId, e.code.c_str(), e.key.quality, e.identified ? "identified" : "unidentified", e.price,
-		              forms[static_cast<int>(e.tags.sell)], e.category < 0 ? "-" : e.tags.grail ? "missing" : "recorded", e.ownKey,
-		              e.palette);
+		              forms[static_cast<int>(e.tags.sell)], e.category < 0 ? "-" : !g_loaded ? "not loaded" : e.tags.grail ? "missing" : "recorded",
+		              e.ownKey, e.palette);
 		write();
 	}
 	std::snprintf(line, sizeof(line), "ground tags: shop: %s", g_shopState.c_str());

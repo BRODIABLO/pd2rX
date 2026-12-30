@@ -4,6 +4,7 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 
 | Deviation | Gate |
 |---|---|
+| Blade Fury hit delay across throws | `missiles.bladefragment1.pSrvDoFunc` |
 | Dclone's soul pillars: targetable, and the novas stop on them and on his skeleton adds | `missiles.ubernova.CollideFriend` |
 | PD2 missile LevRange | `missiles.*.levrange` `missiles.blaze.range` `missiles.firewallmaker.range` `missiles.firesmall.range` `missiles.firemedium.range` `missiles.monblizcenter.range` `missiles.redlightmissile.range` `missiles.greenlightmissile.range` `missiles.bluelightmissile.range` `missiles.whitelightmissile.range` `missiles.bonewallmaker.range` `missiles.grimwardscare.range` `missiles.mephistoflyingrocksbig.range` `missiles.mephistoflyingrockssmall.range` `missiles.towermistfade.range` `missiles.countessfirewall.range` `missiles.towerchestspawner.range` `missiles.throwingstar.range` `missiles.acidspray.range` `missiles.blade creeper.range` `missiles.distraction fog.range` `missiles.catapult meteor fire.range` `missiles.healing vortex.range` `missiles.moltenboulder.range` `missiles.firestormmaker.range` `missiles.sentryspikeonground.range` `missiles.phoenixtrail.range` `missiles.rabiesplague.range` `missiles.baal taunt lightning.range` `missiles.blade shield attachment.range` `missiles.sentrylightningbolt2.range` `missiles.sentrylightningbolt.range` |
 | PD2 missile Qty and SpecialSetup outside throwing potions | `missiles.[*].qty` |
@@ -16,3 +17,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Split Throw: each client starts the returning weapon itself | `missiles.splitthrow*.pCltDoFunc` `missiles.splitthrow*.pCltHitFunc` `missiles.splitthrow*.CltHitSubMissile1` |
 | Corpse Explosion's gore goes away after 30 seconds | `missiles.corpseexplosion.pCltDoFunc` `missiles.corpseexplosion.CltParam1` |
 | What a dying vine and Sacrifice's explosion leave on the ground goes away | `missiles.vine beast death.pCltDoFunc` `missiles.sacrificecorpseexplosion.pCltDoFunc` |
+| Skill sounds from Enhanced Effects (BRODIABLO/Diablo#1870) | `missiles.meteorcenter.HitSound` |

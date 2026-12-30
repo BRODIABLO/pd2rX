@@ -8,8 +8,9 @@ Three tags of core-ui's `groundtags` part. The rules are `plugin/common/ground_t
 A purple `[GRAIL]` follows the ground name of a unique or set item the Holy Grail has not recorded for this character.
 The name keeps its colour. An identified item is looked up by its own record. An unidentified one is judged by its base
 only: it is marked while any unique (or set item) of that base that counts for the Grail is missing, so the marker says
-nothing the base does not. Secret uniques do not count there. The record is core-events' (`Pd2rXDiscoveryRevision`,
-`Pd2rXReadDiscoveryHistory`, as the Compendium reads it); without core-events there is no marker.
+nothing the base does not. Secret uniques do not count there. The record is core-events' (`Pd2rXDiscoveryRevision`
+and `Pd2rXReadLoadedDiscoveryHistory`); without core-events there is no marker, and none while the record is not loaded,
+for example when its folder cannot be read. A character with nothing recorded has a loaded, empty record.
 
 ## Sell value
 

@@ -2,6 +2,7 @@
 
 #include "player_persistence.h"
 #include "lan_identity.h"
+#include "set_home.h"
 #include "cosmetics/choices.h"
 
 #include <cstddef>
@@ -37,7 +38,7 @@ auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool;
 void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;
 struct ReplicaCharacter {
 	persistence::HomeIdentity identity;
-	char name[16];
+	char name[sethome::NameBytes];
 	persistence::ProgressMode mode;
 };
 auto ReadReplicaCharacter() noexcept -> ReplicaCharacter;

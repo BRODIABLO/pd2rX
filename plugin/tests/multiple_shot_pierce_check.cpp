@@ -10,6 +10,10 @@
 #include <string>
 #include <vector>
 
+namespace missiles {  // pd2rX: sub_missiles.cpp
+auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }
+}  // namespace missiles
+
 namespace {
 constexpr int32_t SkillPierce = 0xa6, PiercesLeft = 0x148, MultipleShot = 12;
 std::array<uint8_t, 0x200> gameBytes {}, arrowBytes {}, archerBytes {};
@@ -79,6 +83,9 @@ auto FlyUnhooked(int32_t pierces, int32_t units) -> std::vector<int32_t> {
 	return Hits(units);
 }
 }  // namespace
+
+// amazon.cpp also defines Exploding Arrow. Multiple Shot must never send its visual missiles.
+auto missiles::SendToWatchers(Game*, Unit*) noexcept -> uint32_t { std::abort(); }
 
 // The per-hand stat sum (item/books.cpp): no mastery adds to the pierce chance here
 auto HandStatSum(Unit*, uint32_t) noexcept -> int32_t { return 0; }

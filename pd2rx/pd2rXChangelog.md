@@ -8,6 +8,12 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Split Throw: returning weapons no longer fly to the wrong player in multiplayer.
+- The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
+- An unidentified item's tooltip stays right after a very fast Shift + click with a Puzzlebox.
+- Split Throw weapons fly straight back instead of first sliding out of your hand.
+- A player who leaves with Split Throw weapons in the air no longer stops the host's game.
+- Very low Faster Hit Recovery, as on some maps, no longer crashes the game when you are hit: a map can no longer lower your faster hit recovery below -25 in total.
 - Mercenary belts now also work for guests in a TCP/IP game; every player needs this version.
 - Automatic pickup fills a stack to 50 and puts the rest in a new inventory slot.
 - The stash page grid no longer stops the game when graphics memory runs out.
@@ -103,6 +109,17 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- New D2Pack skill, hit and menu sounds; the Colossal Madawc's storm plays Eye of Zeus.
+- The Sacrifice Altar panel now matches the Dark Cathedral look.
+- Arrows, Meteor, Blade Fury and several other skills have new sounds from Enhanced Effects.
+- Many more monster, bow, crossbow and Necromancer sounds (The Sounds of Variation by WyRuZzaH).
+- Six area ambiences (D2Pack) and the Act 5 town music now play BKVince's versions.
+- Item notes fix the craft level on maces, hammers and clubs, tab names and skill totals.
+- Character Create's extra fog layer is gone, and opening Options after it no longer crashes.
+- [GRAIL] no longer marks every unique and set item when the Grail record cannot be read.
+- Ctrl + Shift + left click on a potion now does nothing while you have no living mercenary, instead of dropping it.
+- Map rolls that are dangerous for your character now show in red or purple.
+- Holy Sword now makes your two-handed sword glow white.
 - New death voices for the Amazon, Assassin, Barbarian, Druid, Necromancer, Paladin and Sorceress, new hurt voices for the Amazon, Assassin, Druid, Necromancer and Sorceress, and new blade hit, block and large one-handed swing sounds, from BKVince Enhanced Effects.
 - Map Gheed now keeps his unique items for the whole game instead of losing them after a town trip.
 - Stash page grid: every page number shows, titles are readable, and held items stay clear.

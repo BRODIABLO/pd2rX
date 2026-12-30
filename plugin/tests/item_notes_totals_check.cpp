@@ -26,6 +26,9 @@ static auto Read(const char* name) -> std::string {
 }
 
 static auto Names(const std::string& key, void*) -> std::string {
+	if (key == "StrSklTabItem8") {
+		return "%+d to Curses";
+	}
 	return key == "StrSklTabItem7" ? "%+d to Poison and Bone Skills" : std::string {};
 }
 
@@ -81,7 +84,34 @@ static void Totals() {
 	warlock.stats.allSkills = 2;
 	warlock.stats.classSkills[7] = 2;
 	check("the warlock has totals", !TotalLine(g_skills, warlock, 7, strings).empty());
-	check("tab name", TabName("%+d to Javelin and Spear Skills") == "Javelin and Spear");
+	check("tab name", TabName("%+d to Javelin and Spear Skills") == "Javelin and Spear skills");
+	check("a tab the game names without the word gets none", TabName("%+d to Curses") == "Curses" &&
+	                                                            TabName("%+d to Warcries") == "Warcries" &&
+	                                                            TabName("%+d to Offensive Auras") == "Offensive Auras" &&
+	                                                            TabName("+%d to Demon Skills") == "Demon skills");
+	Facts curses;
+	curses.stats.allSkills = 1;
+	curses.stats.tabSkills[2 * 8 + 0] = 3;
+	check("a whole curses tab reads as the game names it", TotalLine(g_skills, curses, 2, strings) == "Total: +4 Curses");
+
+	// each skill needs two bonuses of its own, two bonuses somewhere on the item are not enough
+	Facts apart;
+	apart.singleSkills[spear] = 6;
+	apart.singleSkills[attract] = 4;
+	check("two unrelated bonuses are no totals", TotalLine(g_skills, apart, 2, strings).empty());
+	Facts lone;
+	lone.stats.tabSkills[2 * 8 + 1] = 4;
+	lone.singleSkills[attract] = 1;
+	check("a tab raised by its bonus alone is no total", TotalLine(g_skills, lone, 2, strings).empty());
+	Facts granted;
+	granted.grantedSkills[teleport] = 4;
+	granted.singleSkills[spear] = 1;
+	check("a lone granted skill is no total", TotalLine(g_skills, granted, 2, strings).empty());
+	Facts mixed;
+	mixed.stats.classSkills[2] = 2;
+	mixed.singleSkills[spear] = 3;
+	mixed.grantedSkills[teleport] = 6;
+	check("a real total stands alone beside a single bonus", TotalLine(g_skills, mixed, 2, strings) == "Total: +5 Bone Spear");
 }
 
 static auto Typed(const char* code, std::initializer_list<const char*> types) -> Facts {
@@ -99,9 +129,16 @@ static void CraftLevel() {
 	check("amulets want 90, rings 76, circlets none",
 	      WantedAffixLevel(Typed("amu", {"amul"})) == 90 && WantedAffixLevel(Typed("rin", {"ring"})) == 76 &&
 	          WantedAffixLevel(Typed("ci3", {"circ", "helm"})) == 0);
-	check("claws and clubs want 50, other maces 56", WantedAffixLevel(Typed("9tw", {"h2h"})) == 50 &&
-	                                                     WantedAffixLevel(Typed("clb", {"club", "mace"})) == 50 &&
-	                                                     WantedAffixLevel(Typed("mac", {"mace"})) == 56);
+	// Erazure-Main.filter at dd84bfbde: `clb 9cl spc 9sp` 50, TMACE (item type mace) 75, every other MACE 56
+	check("claws and four named clubs want 50", WantedAffixLevel(Typed("9tw", {"h2h"})) == 50 &&
+	                                                WantedAffixLevel(Typed("clb", {"club", "blun"})) == 50 &&
+	                                                WantedAffixLevel(Typed("9sp", {"club", "blun"})) == 50);
+	check("other clubs and hammers want 56", WantedAffixLevel(Typed("7cl", {"club", "blun"})) == 56 &&
+	                                             WantedAffixLevel(Typed("7sp", {"club", "blun"})) == 56 &&
+	                                             WantedAffixLevel(Typed("whm", {"hamm", "blun"})) == 56 &&
+	                                             WantedAffixLevel(Typed("7gm", {"hamm", "blun"})) == 56);
+	check("maces want 75", WantedAffixLevel(Typed("mac", {"mace", "blun"})) == 75 &&
+	                           WantedAffixLevel(Typed("7fl", {"mace", "blun"})) == 75);
 	check("amazon javelins 75, other javelins 56", WantedAffixLevel(Typed("am5", {"ajav", "jave"})) == 75 &&
 	                                                  WantedAffixLevel(Typed("jav", {"jave"})) == 56);
 	// an item level 87 amulet crafted at 50/50: level L gives L/2 + 43

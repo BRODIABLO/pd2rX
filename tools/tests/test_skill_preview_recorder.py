@@ -195,5 +195,170 @@ class Recorder(unittest.TestCase):
         self.assertIn("tree skills:", output.getvalue())
 
 
+class FakeSlots:
+    """Stands in for Diablo's slot_owner module: the slot lock is a dict, and every game call asks it first."""
+
+    class Error(Exception):
+        pass
+
+    def __init__(self, holder=None):
+        self.locks, self.sent = {3: holder}, []
+        self.game_ctl = type("game_ctl", (), {"GameCtlError": self.Error})
+        slots = self
+
+        class OwnedGame:
+            def __init__(self, config, slot, owner=None, log=None):
+                self.slot, self.caller = slot, owner
+
+            def require_lock(self):
+                holder = slots.locks.get(self.slot)
+                if holder != self.caller:
+                    raise slots.Error(f"slot {self.slot}: holder {holder}, caller {self.caller}")
+
+            def need_window(self, wait=20.0):
+                self.require_lock()
+                return 77
+
+            def console(self, command):
+                self.require_lock()
+                slots.sent.append(command)
+
+            def click(self, *at, **options):
+                self.require_lock()
+                slots.sent.append("click")
+
+            def key(self, spec):
+                self.require_lock()
+                slots.sent.append(spec)
+
+        self.OwnedGame = OwnedGame
+
+
+class SlotOwner(unittest.TestCase):
+    """BRODIABLO/Diablo#1933: the recorder never drives or captures a slot this run does not hold."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.config = mock.Mock()
+        self.config.mod_dir.return_value = self.folder / "mods" / "pd2rX"
+        for target, value in ((live.time, "sleep"), (live.preview_capture, "record")):
+            patch = mock.patch.object(target, value, return_value=([], []))
+            setattr(self, value, patch.start())
+            self.addCleanup(patch.stop)
+
+    def game(self, slots):
+        return live.Game(slots, self.config, 3, "me")
+
+    def test_an_owned_slot_is_driven_and_captured_as_before(self):
+        slots = FakeSlots("me")
+        game = self.game(slots)
+        game.console("god 1")
+        game.ctl.click(0.5, 0.5)
+        game.record(77, 1.5)
+        self.assertEqual(slots.sent, ["god 1", "click"])
+        self.record.assert_called_once_with(77, 1.5)
+
+    def test_a_stale_saved_slot_gets_no_input_and_no_capture(self):
+        for holder in ("another-lane", None):  # taken by another lane, or closed
+            slots = FakeSlots("me")
+            game = self.game(slots)
+            slots.locks[3] = holder
+            for call in (lambda: game.console("god 1"), lambda: game.ctl.click(0.5, 0.5),
+                         lambda: game.ctl.key("esc"), lambda: game.record(77, 1.0)):
+                with self.assertRaisesRegex(FakeSlots.Error, f"slot 3: holder {holder}, caller me"):
+                    call()
+            self.assertEqual(slots.sent, [])
+            self.record.assert_not_called()
+
+    def test_a_slot_taken_during_a_capture_gives_no_frames(self):
+        slots = FakeSlots("me")
+        game = self.game(slots)
+        self.record.side_effect = lambda *_: slots.locks.update({3: "another-lane"}) or ([], [])
+        with self.assertRaisesRegex(FakeSlots.Error, "another-lane"):
+            game.record(77, 1.0)
+
+    def scene_game(self, slots, on_cast_click=lambda: None):
+        """A game ready for `play`, and a scene of one cast; `on_cast_click` runs at the cast's click."""
+        game = self.game(slots)
+        game.log = self.folder / "test-harness.log"
+        game.log.write_text("", encoding="utf-8")
+        game.ask = game.check = lambda *_, **__: ""
+        game.position, game.monsters = lambda: (100, 100), lambda kind: []
+
+        def click(*at, **options):
+            if "hold" in options:
+                on_cast_click()
+
+        game.ctl.click = click
+        scene = {"skill_icon": [0.5, 0.5], "setup": [], "monsters": [], "cast": {"at": [1, 1]},
+                 "clip": {"start": 0, "frames": 1}}
+        return game, scene
+
+    def play(self, game, scene):
+        with mock.patch.object(live, "enter"), mock.patch.object(live, "cut", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            live.play(game, scene, first=True)
+
+    def refuse(self):
+        raise FakeSlots.Error("cast refused")
+
+    def test_a_refused_cast_click_stops_the_scene(self):
+        game, scene = self.scene_game(FakeSlots("me"), self.refuse)
+        with self.assertRaisesRegex(FakeSlots.Error, "cast refused"):
+            self.play(game, scene)
+
+    def test_a_cast_click_that_fails_on_an_assertion_is_reported_as_asserted(self):
+        asserted = []
+
+        def fail():
+            asserted.append(True)
+            self.refuse()
+
+        def check():
+            if asserted:
+                raise live.Asserted("the loader log shows ASSERTION")
+
+        game, scene = self.scene_game(FakeSlots("me"), fail)
+        game.check = check
+        with self.assertRaisesRegex(live.Asserted, "ASSERTION"):
+            self.play(game, scene)
+
+    def test_the_window_is_not_looked_up_between_the_cast_clock_and_the_capture(self):
+        events = []
+        game, scene = self.scene_game(FakeSlots("me"))
+        look_up = game.ctl.need_window
+        game.ctl.need_window = lambda *_: events.append("window") or look_up()
+        self.record.side_effect = lambda *_: events.append("capture") or ([], [])
+        with mock.patch.object(live.time, "time", side_effect=lambda: events.append("begin") or 0.0):
+            self.play(game, scene)
+        self.assertEqual(events, ["window", "begin", "capture"])
+
+    def test_a_refusal_fails_the_run_with_its_message_and_still_closes(self):
+        slots = FakeSlots("another-lane")
+        scene = catalog.scene_path(FIRE_BALL)
+        with mock.patch.object(live, "open_slot", return_value=(slots, self.config, 3)), \
+                mock.patch.object(live, "live_slot", return_value=(0, "")) as tool, \
+                contextlib.redirect_stdout(io.StringIO()), \
+                self.assertRaisesRegex(live.RecordError, "slot 3: holder another-lane, caller skill-preview-"):
+            live.record(catalog.Tables(), [scene], self.folder, self.folder / "out", "HEAD")
+        self.assertEqual(tool.call_args.args[1], "close")
+
+    def test_an_open_slot_comes_with_the_checkouts_slot_owner(self):
+        tools = self.folder / "tools" / "agent-workflow"
+        tools.mkdir(parents=True)
+        (tools / "slot_owner.py").write_text("FROM_CHECKOUT = True\n", encoding="utf-8")
+        (tools / "testing_config.py").write_text("def load():\n    return 'config'\n", encoding="utf-8")
+        with mock.patch.dict(sys.modules), mock.patch.object(sys, "path", list(sys.path)), \
+                mock.patch.dict(os.environ), mock.patch.object(live, "overlays_of", return_value={}), \
+                mock.patch.object(live, "live_slot", return_value=(0, "MODKIT_SLOT=3\n")), \
+                mock.patch.object(live.subprocess, "run", side_effect=AssertionError("no subprocess")):
+            sys.modules.pop("slot_owner", None)
+            sys.modules.pop("testing_config", None)
+            module, config, slot = live.open_slot(self.folder, self.folder / "out", "me", None, "HEAD", "c.json")
+            self.assertEqual((module.FROM_CHECKOUT, config, slot), (True, "config", 3))
+
+
 if __name__ == "__main__":
     unittest.main()
