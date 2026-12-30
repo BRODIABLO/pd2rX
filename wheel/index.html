@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>V3 · pd2rX • Wheel of Fate</title>
+<title>V3.1 · pd2rX • Wheel of Fate</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;background:#090809;color:#f8e7c7;font:16px Georgia,serif;--gold:#dab06f;--border:#705338;--muted:#c1b39e}
 body{margin:0;min-height:100vh;background:linear-gradient(#07060788,transparent 40%,#07050799)}
@@ -130,8 +130,12 @@ input[type=checkbox]{flex-shrink:0}
 <label class="small" for="focus">Focus</label>
 <select id="focus" aria-describedby="purpose"><option value="">All builds</option><option value="solo">Solo Mapping</option><option value="group">Group Play</option><option value="boss">Boss Killing</option><option value="starter">Season Starter</option></select>
 <p id="purpose"></p>
-<div class="pair"><select id="quality" aria-label="Build quality"><option value="">All tiers</option><option value="s">S-tier only</option><option value="exclude">Exclude S-tier</option><option value="both">Consensus S</option><option value="ten">DH Top 10</option></select>
+<div class="pair"><select id="quality" aria-label="Build quality"><option value="">All tiers</option><option value="s">S-tier only</option><option value="exclude">Exclude S-tier</option></select>
 <select id="year" aria-label="Season"><option value="">All seasons</option><option value="14">S14</option><option value="13">S13</option><option value="12">S12</option><option value="11">S11</option></select></div>
+<label class="small" for="community">Community source</label>
+<select id="community"><option value="">Both sources · Union</option><option value="both">Community consensus</option><option value="Hiim">Hiim only</option><option value="DH">DarkHumility only</option><option value="ten">DH Top 10</option></select>
+<div id="recordWrap" hidden><label class="small" for="record">Starter track record</label>
+<select id="record"><option value="">Any track record</option><option value="2">Established · 2+ seasons</option><option value="3">Proven · 3+ seasons</option><option value="4">Timeless · 4 seasons</option></select></div>
 <div id="special"></div><p id="criteria"></p>
 <label class="small" for="mode">Spin mode</label>
 <select id="mode"><option>Class Roulette</option><option>Total Chaos</option><option>Choose Your Class</option><option>Madness</option></select>
@@ -676,9 +680,9 @@ const teams={generalist:'Public games',physical:'Physical',elemental:'Elemental'
 const metrics=['Fortify','Budget','Hardcore','T1–T2'];
 const farms=[...new Set(Object.values(evidence).flat().filter(r=>r.f==='starter').flatMap(r=>r.tags||[]))].sort();
 const dhUrl='https://docs.google.com/spreadsheets/d/1DLkTz-3gtlBgoyxxAot60Ro_76ct3Oz8Bmyhu7Hbwo4/htmlview';
-const method='<h3>V3 · How fate chooses</h3><p>Each eligible class has equal odds. Each build in that class gets one entry. All seasons shows S11–14 history and uses the latest available rating per source, activity and encounter. A season selection requires evidence for that season.</p>'+
+const method='<h3>V3.1 · How fate chooses</h3><p>Each eligible class has equal odds. Each build in that class gets one entry. All seasons shows S11–14 history and uses the latest available rating per source, activity and encounter. A season selection requires evidence for that season.</p>'+
  '<p>Solo and group accept Hiim Top or Good, plus unranked public picks. Solo also accepts DH A− or higher. Boss accepts Easy or Moderate and DH recommendations. Starter uses either list. A named variant can matter. Check the source before gearing.</p>'+
- '<p>S-tier is a wheel filter. It uses Hiim Top, Easy for the selected fight, DH solo S− through S+, or a DH overall Top 10 starter or boss slot. Consensus requires both sources for the same activity and target. DH covers S14. Provisional Warlock picks are editorial estimates from D2R. They carry no PD2 ratings.</p>'+
+ '<p>S-tier is a wheel filter. It uses Hiim Top, Easy for the selected fight, DH solo S− through S+, or a DH overall Top 10 starter or boss slot. For starters the wheel also includes every Hiim starter in S-tier. Hiim publishes an ungraded shortlist. Consensus requires both authors in the same season for the same activity and target. Track record counts distinct seasons with a starter recommendation across both lists, independent of farm and tier. DH covers S14. Provisional Warlock picks are editorial estimates from D2R. They carry no PD2 ratings.</p>'+
  '<p>'+Object.keys(titles).map(f=>link('https://hiimpd2.com/'+f,titles[f])).join(' · ')+' · '+link(dhUrl,'DarkHumility')+'</p>';
 function setFocus(){
  const f=$('focus').value;
@@ -700,31 +704,61 @@ function setFocus(){
  if(f==='starter'){
   area.innerHTML='<details><summary>Farming areas · Any</summary>'+farms.map(x=>'<label class="check"><input type="checkbox" value="'+escapeHTML(x)+'">'+escapeHTML(x)+'</label>').join('')+'</details>'
  }
- for(const opt of $('quality').options)opt.hidden=(opt.value==='both'&&['starter','group'].includes(f))||(opt.value==='ten'&&f==='group');
- if($('quality').selectedOptions[0].hidden)$('quality').value=''
+ $('recordWrap').hidden=f!=='starter';
+ if(f!=='starter')$('record').value=''
+}
+function syncSources(){
+ const f=$('focus').value,old=$('year').value&&$('year').value!=='14';
+ const box=$('community'),quality=$('quality');
+ const hide=(s,fn)=>{
+  for(const o of s.options)o.hidden=!!fn(o.value);
+  if(s.selectedOptions[0]?.hidden)s.value=''
+ };
+ const hiimOnly=f==='group'||old;
+ if($('boss'))hide($('boss'),v=>v==='uber'&&old);
+ hide(box,v=>hiimOnly&&['DH','both','ten'].includes(v)||$('boss')?.value==='uber'&&['Hiim','both'].includes(v));
+ const src=box.value;
+ box.querySelector('[value=""]').textContent=hiimOnly?'All available sources':'Both sources · Union';
+ hide(quality,v=>v==='exclude'&&(src==='ten'||f==='starter'&&src==='Hiim')||v==='s'&&src==='ten');
+ quality.querySelector('[value="s"]').textContent=src==='both'?'Consensus S':'S-tier only';
+ quality.querySelector('[value=""]').textContent=src==='ten'?'Top 10 only':'All tiers';
+ if($('difficulty')){
+  const diff=$('difficulty');
+  diff.hidden=$('boss').value==='uber'||['DH','ten'].includes(src);
+  if(diff.hidden)diff.value='';
+  hide(diff,v=>v==='t'&&old)
+ }
+ if($('metric')){
+  $('metric').hidden=old||src==='Hiim';
+  if($('metric').hidden)$('metric').value=''
+ }
+ $('provisional').closest('label').hidden=!!src||!!old||!!$('record').value;
 }
 function preferences(){
  const p={provisional:$('provisional').checked};
- for(const id of ['focus','quality','year','team','job','metric','boss','difficulty'])if($(id)?.value)p[id]=$(id).value;
+ for(const id of ['focus','quality','community','record','year','team','job','metric','boss','difficulty'])if($(id)?.value)p[id]=$(id).value;
  const chosen=[...$('special').querySelectorAll('input:checked')].map(x=>x.value);
  if(chosen.length)p.farms=chosen.join(',');
  return p
 }
 function explain(){
+ syncSources();
  const p=preferences(),f=p.focus,notes=[];
  const summary=$('special').querySelector('summary');
  if(summary)summary.textContent='Farming areas · '+(p.farms?'Any of '+p.farms.split(',').length:'Any');
- if(p.boss==='uber'){$('difficulty').value='';$('difficulty').hidden=true}
- else if($('difficulty'))$('difficulty').hidden=false;
+ const src=p.community;
  if(f==='boss'&&p.year==='11')notes.push('No S11 boss list.');
- else if(p.year&&p.year!=='14'&&(p.quality==='ten'||p.quality==='both'||p.metric||p.boss==='uber'||f==='starter'&&p.quality==='s'))notes.push('This selection requires S14.');
- else if(f==='boss'&&p.year&&p.year!=='14'&&p.difficulty==='t')notes.push('Only T2 was rated this season.');
- if(p.quality==='s'||p.quality==='exclude')notes.push(({solo:'Hiim Top or DH S− to S+.',group:'Hiim Top for the chosen team.',starter:'DH overall Top 10.',boss:'Hiim Easy or DH overall Top 10 for that fight.'})[f]||'Top picks in any focus.');
- if(p.quality==='both')notes.push('S14 top picks from both sources for the same activity.');
- if(p.difficulty&&p.boss!=='uber'&&p.quality==='ten')notes.push('DH does not split T0 and T2. Choose Any tier.');
- if(p.quality==='ten')notes.push('DarkHumility’s overall S14 picks.');
- if(!p.year&&(f||p.quality))notes.push('Latest ratings per activity. Older seasons shown on results.');
- if(p.provisional&&(!p.year||p.year==='14')&&(f||p.quality)&&!['both','ten'].includes(p.quality)&&!p.boss&&!p.difficulty&&!p.farms&&!p.metric&&!p.team&&!p.job)notes.push('Warlock picks are provisional.');
+ if(src==='both')notes.push(p.quality==='s'?'Both lists must qualify the build for S-tier in S14.':'Both authors must recommend the same build and activity in S14.');
+ if(src==='ten')notes.push('DarkHumility’s S14 overall Top 10. Some ranks cover multiple builds.');
+ if(f==='starter'){
+  if(p.quality==='s'||p.quality==='exclude'){
+   const short=src==='Hiim'||p.year&&p.year!=='14'?'Hiim’s starter list':src==='DH'?'DH Top 10':'Hiim’s starter list '+(src==='both'?'and':'or')+' DH Top 10';
+   notes.push('Wheel S-tier · '+short+'.'+(src==='DH'?'':' Hiim’s list is ungraded.'))
+  }
+  if(p.record)notes.push('Counts distinct starter seasons across both lists, S11–14.');
+  if(p.farms)notes.push('Farm tags come from Hiim.')
+ }else if(p.quality==='s'||p.quality==='exclude')notes.push(({solo:'Hiim Top or DH S− to S+.',group:'Hiim Top for the chosen team.',boss:'Hiim Easy or DH overall Top 10 for that fight.'})[f]||'Top picks in any focus.');
+ if(!src&&p.provisional&&!p.record&&(!p.year||p.year==='14')&&(f||p.quality)&&!p.boss&&!p.difficulty&&!p.farms&&!p.metric&&!p.team&&!p.job&&!(f&&f!=='solo'&&p.quality==='s'))notes.push('Warlock picks are provisional.');
  $('criteria').textContent=notes.join(' ')
 }
 function contextKey(r){return [r.f,r.boss,r.team].join('/')}
@@ -744,7 +778,8 @@ function rating(r,p){
   if(r.scores)return /^S/.test(r.t)?2:/^A/.test(r.t)?1:0;
   return r.top?2:1
  }
- if(r.f==='starter'||r.team==='generalist')return 1;
+ if(r.f==='starter')return 2;
+ if(r.team==='generalist')return 1;
  if(r.f==='boss'){
   const grades=p.difficulty?[r[p.difficulty]]:[r.t,r.t2];
   return grades.includes('Easy')?2:grades.includes('Moderate')?1:0
@@ -761,20 +796,43 @@ function specialtyMatch(r,p){
  }
  return true
 }
+function starterYears(rows){
+ return [...new Set(rows.filter(r=>r.f==='starter'&&r.src!=='Provisional').map(r=>r.y))].sort()
+}
+// Accept links and local history written before source and tier were separated.
+function normalizePref(p){
+ if(p.quality==='both')return {...p,community:'both',quality:'s'};
+ if(p.quality==='ten')return {...p,community:'ten',quality:''};
+ return p
+}
 function picks(rows,p){
- const active=candidates(rows,p);
- return active.filter(r=>{
-  if(!rating(r,p)||!specialtyMatch(r,p))return false;
-  const same=active.filter(x=>contextKey(x)===contextKey(r)&&x.y===r.y);
-  if(p.quality==='ten')return same.some(x=>x.src==='DH'&&x.top)&&!p.difficulty;
-  if(p.quality==='both')return ['Hiim','DH'].every(src=>same.some(x=>x.src===src&&rating(x,p)===2));
-  return p.quality!=='s'||same.some(x=>rating(x,p)===2&&(!p.difficulty||x.src==='Hiim')&&(!p.job||specialtyMatch(x,p)))
- })
+ p=normalizePref(p);
+ if(p.record&&starterYears(rows).length<Number(p.record))return [];
+ const active=candidates(rows,p),src=p.community;
+ const min=p.quality==='s'?2:1;
+ const result=new Set();
+ for(const r of active){
+  if(!specialtyMatch(r,p)||!rating(r,p))continue;
+  const same=active.filter(x=>contextKey(x)===contextKey(r)&&x.y===r.y&&rating(x,p)>=min);
+  const hi=same.filter(x=>x.src==='Hiim'),dh=same.filter(x=>x.src==='DH');
+  if(src==='both'){
+   if(!hi.length||!dh.length)continue;
+   if(p.difficulty&&!hi.includes(r))continue;
+   for(const x of [...hi,...dh])result.add(x)
+  }else{
+   for(const x of same){
+    if(src==='ten'?!(x.src==='DH'&&x.top):src&&x.src!==src)continue;
+    if(p.difficulty&&x!==r||p.job&&!specialtyMatch(x,p))continue;
+    result.add(x)
+   }
+  }
+ }
+ return [...result]
 }
 function qualifies(b,p){
  const rows=evidence[b.label]||[];
  if(p.quality==='exclude'&&picks(rows,{...p,quality:'s'}).length)return false;
- return (!p.focus&&!p.year&&(!p.quality||p.quality==='exclude'))||picks(rows,p).length>0
+ return (!p.focus&&!p.year&&!p.community&&!p.record&&(!p.quality||p.quality==='exclude'))||picks(rows,p).length>0
 }
 function recordText(r){
  if(r.src==='Provisional')return 'Provisional D2R pick'+(r.top?' · Editorial S':'')+' · No PD2 rating';
@@ -793,6 +851,7 @@ function recordText(r){
  return parts.join(' · ')
 }
 function specialties(b,p){
+ p=normalizePref(p);
  const rows=evidence[b.label]||[];
  if(!rows.length)return '';
  const chosen=picks(rows,p);
@@ -800,9 +859,9 @@ function specialties(b,p){
  const format=r=>'<p><b>S'+r.y+' · '+titles[r.f]+'</b><br>'+escapeHTML(recordText(r))+'</p>';
  const important=active.slice().sort((a,b)=>Number(!!b.top)-Number(!!a.top)||rating(b,p)-rating(a,p)||b.y-a.y);
  const main=important.slice(0,3);
- if(p.quality==='both'&&main.length&&!main.some(r=>r.src==='DH')){
-  const dh=rows.find(r=>r.src==='DH'&&contextKey(r)===contextKey(main[0])&&rating(r,p)===2);
-  if(dh)main.splice(1,0,dh)
+ if(p.community==='both'&&main.length){
+  const partner=active.find(r=>r.src!==main[0].src&&contextKey(r)===contextKey(main[0]));
+  if(partner&&!main.includes(partner))main.splice(1,0,partner)
  }
  let extra='';
  if(p.focus==='starter'||!p.focus&&main.some(r=>r.f==='starter')){
@@ -811,7 +870,11 @@ function specialties(b,p){
    const years=[...new Set(entries.filter(r=>r.tags.includes(x)).map(r=>'S'+r.y))];
    return years.length?'<div>'+escapeHTML(x)+' <b>'+years.join(' · ')+'</b></div>':''
   }).join('');
-  if(extra)extra='<h3>Farming history</h3>'+extra
+  if(extra)extra='<h3>Farming history · Hiim</h3>'+extra;
+  const years=starterYears(rows);
+  if(years.length)extra='<h3>'+['','Starter','Established','Proven','Timeless'][years.length]+' · '+years.length+'/4 seasons</h3><p>'+years.map(y=>'S'+y+' · '+[...new Set(rows.filter(r=>r.f==='starter'&&r.y===y).map(r=>r.src))].join(' + ')).join('<br>')+'</p>'+extra;
+  if(b.label==='Amazon - Pure Summoner')extra+='<p>Related DH pick · Strafe and Valkyries adds bow damage. Counted separately.</p>';
+  if(b.label==='Amazon - Strafe and Valkyries')extra+='<p>Related Hiim pick · Pure Summoner focuses on Decoy and Valkyrie. Counted separately.</p>';
  }
  const other=rows.filter(r=>!main.includes(r)).sort((a,b)=>b.y-a.y||a.f.localeCompare(b.f));
  const links=[...new Set(rows.filter(r=>r.src==='Hiim').map(r=>r.f))].map(f=>link('https://hiimpd2.com/'+f,'Hiim · '+titles[f]));
@@ -902,7 +965,7 @@ function spin(){
 }
 $('action').onclick=$('spin').onclick=spin;$('back').onclick=reset;
 $('settings').onchange=e=>{if(e.target.id==='focus')setFocus();reset()};$('clearFilters').onclick=()=>{
- $('sourcePick').selectedIndex=$('stylePick').selectedIndex=$('groupPick').selectedIndex=0;$('gear').checked=$('unique').checked=false;$('provisional').checked=true;$('focus').value=$('quality').value=$('year').value='';setFocus();reset()
+ $('sourcePick').selectedIndex=$('stylePick').selectedIndex=$('groupPick').selectedIndex=0;$('gear').checked=$('unique').checked=false;$('provisional').checked=true;$('community').value=$('record').value=$('focus').value=$('quality').value=$('year').value='';setFocus();reset()
 };
 function download(rows){
  const blob=new Blob([rows.map(b=>b.label).join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'});
