@@ -6,6 +6,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 ## Unreleased
 
+## 0.11.0-alpha.pd2rx (2026-12-30)
+
 #### Bug Fixes
 
 - MapSense labels, lines and markers no longer draw over open panels such as the Waypoint panel.
