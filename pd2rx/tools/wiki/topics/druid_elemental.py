@@ -61,14 +61,23 @@ def level_rows(name, row):
             for label, values in rows.items()}
 
 
+def effect(template, value):
+    """The game's synergy line, such as "%s: %+d%% Cold Damage per Level", without the skill's name."""
+    if "%+d" not in template:
+        raise SystemExit(f"synergy line without a number: {template!r}")
+    return template.replace("%s: ", "").replace("%+d", f"+{value}").replace("%%", "%")
+
+
 def synergies(context, row, desc):
     found = []
     for i in range(1, 8):
         if desc.get(f"dsc3line{i}") == SYNERGY_LINE:
             formula = desc[f"dsc3calca{i}"].strip()
             param = re.fullmatch(r"par(\d)", formula)
+            value = row[f"Param{param[1]}"] if param else formula
             found.append({"skill": context.gen.tr(desc[f"dsc3textb{i}"]),
-                          "percent": row[f"Param{param[1]}"] if param else formula, "source": "pd2rx"})
+                          "value": value,
+                          "effect": effect(context.gen.tr(desc[f"dsc3texta{i}"], ""), value), "source": "pd2rx"})
     return found
 
 
@@ -133,7 +142,7 @@ def imported(context, entry, body):
                 f"pd2rX {row['values'][level - 1]}")
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
-    percents = {s["skill"]: s["percent"] for s in entry["synergies"]}
+    values = {s["skill"]: s["value"] for s in entry["synergies"]}
     for line in main.split("\n"):
         raw, text = line.strip(), markup.plain(line).lstrip("*: ")
         if not text or raw.startswith(("{", "|", "!")):
@@ -156,11 +165,11 @@ def imported(context, entry, body):
         elif in_synergies and raw.startswith("*"):
             skill, _, rest = text.partition(":")
             said = re.search(r"\+(\d+)", rest)
-            if skill not in percents:
+            if skill not in values:
                 result["synergies"].append({"text": text, "checked": False})
-            if not said or percents.get(skill) != said[1]:
+            if not said or values.get(skill) != said[1]:
                 context.report["differences"].append(
-                    f"{PAGE} / {name}: wiki synergy {text}, pd2rX {percents.get(skill, 'none')}")
+                    f"{PAGE} / {name}: wiki synergy {text}, pd2rX {values.get(skill, 'none')}")
         else:
             in_synergies = False
             result["notes"] += context.notes(PAGE, name, [PER_FRAME.sub("", text)])

@@ -32,7 +32,7 @@ the section, `imported`. Everything outside `imported` and `compared` builds fro
   runeword and on lines the wiki lacks. A wiki line marked "(Staves Only)" counts only for the variant it names.
   `imported` is `{order, notes, changelog}`.
 - Druid Elemental skill: `skill_id`, `icon_frame`, `description`, `required_level`, `rows`
-  (`{label, values, source}`, levels 1 to 60), `synergies` (`{skill, percent, source}`). `imported` is
+  (`{label, values, source}`, levels 1 to 60), `synergies` (`{skill, value, effect, source}`). `imported` is
   `{order, facts, rows, synergies, notes, changelog}`: a row has `checked: false` when only the wiki has it, or
   `replaced_by_pd2rx` with the wiki's old values; `synergies` are the ones only the wiki has; a note has `corrected`.
 

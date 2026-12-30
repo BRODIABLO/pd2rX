@@ -52,7 +52,7 @@ def render(page, entry, icon):
     if rest:
         page.add("<ul>", *rest, "</ul>")
     page.add(tables(entry), notes(entry))
-    bonuses = [f'<li>{escape(s["skill"])}: +{escape(s["percent"])}% per Level</li>' for s in entry["synergies"]]
+    bonuses = [f'<li>{escape(s["skill"])}: {escape(s["effect"])}</li>' for s in entry["synergies"]]
     bonuses += [f'<li{UNCHECKED}>{escape(s["text"])}</li>' for s in entry.get("imported", {}).get("synergies", [])]
     if bonuses:
         page.add(f'<p><b>{escape(entry["name"])} Receives Bonuses From:</b></p><ul>', *bonuses, "</ul>")

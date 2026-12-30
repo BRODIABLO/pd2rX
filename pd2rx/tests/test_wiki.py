@@ -125,6 +125,12 @@ class Matching(unittest.TestCase):
         self.assertIsNone(druid_elemental.differing_level("Cold Damage (max)", ["50", "54"], ["50", "55"]))
 
 
+class Synergies(unittest.TestCase):
+    def test_a_flat_bonus_is_not_shown_as_a_percentage(self):
+        self.assertEqual(druid_elemental.effect("%s: %+d Damage Absorbed per Level", "10"),
+                         "+10 Damage Absorbed per Level")
+
+
 class Changelog(unittest.TestCase):
     def test_the_link_to_the_original_game_is_no_change(self):
         body = ("{|\n|+ Changelog\n|-\n|Season 1:\n* A change\n<b>[https://wiki.example/x Vanilla Info]</b>\n|}")
@@ -200,7 +206,8 @@ class Content(Samples):
         self.assertEqual(runeword["required_level"], 13)
         duration = next(r for r in skill["rows"] if r["label"] == "Duration (seconds)")
         self.assertEqual(duration["values"][:2], ["60", "63"])
-        self.assertEqual(skill["synergies"], [{"skill": "Tornado", "percent": "13", "source": "pd2rx"}])
+        self.assertEqual(skill["synergies"], [{"skill": "Tornado", "value": "13", "effect": "+13% Damage per Level",
+                                               "source": "pd2rx"}])
 
     def test_wiki_values_stand_beside_ours_and_the_unknown_one_is_not_checked(self):
         built, report = self.build()
@@ -327,7 +334,7 @@ class Site(Samples):
         page = self.text("Elemental_Skills.html")
         self.assertIn('title="The skill table says so.">The storm lasts 60 seconds. (corrected for pd2rX)', page)
         self.assertIn("<th>Duration (seconds)</th><td>60</td><td>63</td>", page)
-        self.assertIn("<li>Tornado: +13% per Level</li>", page)
+        self.assertIn("<li>Tornado: +13% Damage per Level</li>", page)
 
     def test_a_flagged_correction_leaves_the_page_as_the_wiki_has_it(self):
         pages = site.render(self.build(wiki_sha="0" * 16)[0], self.folder / "root")

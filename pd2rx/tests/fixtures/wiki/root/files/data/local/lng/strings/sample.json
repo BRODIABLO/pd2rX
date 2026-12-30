@@ -30,5 +30,6 @@
  {
   "Key": "TornadoName",
   "enUS": "Tornado"
- }
+ },
+ {"Key": "Damplev", "enUS": "%s: %+d%% Damage per Level"}
 ]

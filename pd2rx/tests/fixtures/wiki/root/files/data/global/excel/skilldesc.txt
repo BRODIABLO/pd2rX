@@ -1,2 +1,2 @@
-skilldesc	SkillPage	IconCel	str name	str long	dsc3line1	dsc3textb1	dsc3calca1
-hurricane	1	4	HurricaneName	HurricaneLong	76	TornadoName	par3
+skilldesc	SkillPage	IconCel	str name	str long	dsc3line1	dsc3textb1	dsc3calca1	dsc3texta1
+hurricane	1	4	HurricaneName	HurricaneLong	76	TornadoName	par3	Damplev
