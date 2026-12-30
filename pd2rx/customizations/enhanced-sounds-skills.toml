@@ -1,5 +1,6 @@
 # Skill sounds from Vincent's own Enhanced Effects mod, BKVince (BRODIABLO/Diablo#1870): arrows, Multiple Shot, Shock Wave,
-# Meteor's impact, bear, wolf, Blade Fury and entering a terror zone.
+# Meteor's impact, bear, wolf, Blade Fury and entering a terror zone. The Leap and Leap Attack stomps (#1984) are started by
+# core-events (plugin/core-events/generic/leap_stomp_part.cpp).
 # Remake the FLACs with: python tools/pd2_sounds.py copy <this file> <BKVince.mpq/data>
 # BKVince's desecrated_enter_hd2.flac is byte-identical to desecrated_enter_hd.flac, which vanilla's row plays, so it is not copied.
 
@@ -481,3 +482,66 @@ file = "files/data/global/excel/sounds.txt"
 key = { Sound = "warstomp_hd3" }
 cells = { "*Index" = "11978", "Channel" = "sfx/combat/impacts_hd", "FileName" = "warstomp3_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
 why = "New row for warstomp3_hd.flac: the columns of sorceress_meteorimpact_hd, BKVince's volume."
+
+[[change]]
+id = "skill-sound-file-leapstomp1-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp1_hd.flac"
+why = "Enhanced Effects leapstomp1_hd sound."
+
+[[change]]
+id = "skill-sound-file-leapstomp2-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp2_hd.flac"
+why = "Enhanced Effects leapstomp2_hd sound."
+
+[[change]]
+id = "skill-sound-file-leapstomp3-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp3_hd.flac"
+why = "Enhanced Effects leapstomp3_hd sound."
+
+[[change]]
+id = "skill-sound-file-leapstomp4-hd"
+kind = "file"
+file = "files/data/hd/global/sfx/leapstomp4_hd.flac"
+why = "Enhanced Effects leapstomp4_hd sound."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd1"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd1" }
+cells = { "*Index" = "13428", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp1_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "4", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp1_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd2"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd2" }
+cells = { "*Index" = "13429", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp2_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp2_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd3"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd3" }
+cells = { "*Index" = "13430", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp3_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp3_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "skill-sound-row-leapstomp-hd4"
+kind = "row"
+file = "files/data/global/excel/sounds.txt"
+key = { Sound = "leapstomp_hd4" }
+cells = { "*Index" = "13431", "Channel" = "sfx/combat/impacts_hd", "FileName" = "leapstomp4_hd.flac", "IsLocal" = "0", "IsMusic" = "0", "IsAmbientScene" = "0", "IsAmbientEvent" = "0", "IsUI" = "0", "Volume Min" = "125", "Volume Max" = "125", "Pitch Min" = "100", "Pitch Max" = "100", "Group Size" = "0", "Group Weight" = "0", "Loop" = "0", "Fade In" = "0", "Fade Out" = "0", "Defer Inst" = "0", "Stop Inst" = "0", "Duration" = "0", "Compound" = "4", "Falloff" = "2", "LFEMix" = "25", "3dSpread" = "90", "Priority" = "100", "Stream" = "0", "Is2D" = "0", "Tracking" = "1", "Solo" = "0", "Music Vol" = "0", "Block 1" = "-1", "Block 2" = "-1", "Block 3" = "-1", "HDOptOut" = "0", "Delay" = "0" }
+why = "New row for leapstomp4_hd.flac: the columns of the warstomp rows, BKVince's group of four."
+
+[[change]]
+id = "landing-stomp-deviation"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["Landing stomps of Leap and Leap Attack"]
+why = "Lists the landing stomps on the deviation list."

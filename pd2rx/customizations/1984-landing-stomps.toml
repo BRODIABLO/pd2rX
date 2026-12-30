@@ -1,0 +1,27 @@
+# The code of the Leap and Leap Attack landing stomps (BRODIABLO/Diablo#1984). The sounds and their rows are in
+# enhanced-sounds-skills.toml.
+
+[[change]]
+id = "landing-stomp-rule"
+kind = "file"
+file = "plugin/core-events/generic/leap_stomp.h"
+why = "Which stomp a Leap or Leap Attack landing starts, once per landing."
+
+[[change]]
+id = "landing-stomp-part"
+kind = "file"
+file = "plugin/core-events/generic/leap_stomp_part.cpp"
+why = "Starts the stomp from a SoundService listener when barbarian_leap_land starts."
+
+[[change]]
+id = "landing-stomp-check"
+kind = "file"
+file = "plugin/tests/leap_stomp_check.cpp"
+why = "Host check of the stomp decision."
+
+[[change]]
+id = "landing-stomp-separation-allow"
+kind = "file"
+file = "tools/tests/test_lane_b_separation.py"
+contains = ["leap_stomp.h"]
+why = "The generic folder includes its own stomp rule header."
