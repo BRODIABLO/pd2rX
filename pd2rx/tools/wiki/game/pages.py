@@ -1,0 +1,296 @@
+"""The content file as layout panels in the Dark Cathedral look: menu, page and contents columns."""
+
+from ..site.runewords import kinds, order
+
+NS = "pd2rx-wiki"
+GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT = (
+    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold"))
+CRIMSON = [0.62, 0.06, 0.09, 0.75]
+CARD = [0.0, 0.0, 0.0, 0.42]
+STRIPE = [1.0, 1.0, 1.0, 0.045]
+HEAD = [0.35, 0.03, 0.05, 0.35]
+MENU_WIDTH, PAGE_WIDTH, CONTENTS_WIDTH, HEIGHT = 440, 1950, 500, 1635
+FRAMES = {"menu": (MENU_WIDTH, HEIGHT), "contents": (CONTENTS_WIDTH, HEIGHT)}
+VIEW_TOP, VIEW, BAR_TOP, BAR = 190, 1400, 254, 1272
+TAB_WIDTH = 345
+TEXT_WIDTH = 1790  # of the scrolled page
+PITCH = 1.5  # line height / point size, measured in game
+LEVELS = (1, 5, 10, 15, 20, 25, 30, 40, 50, 60)
+HARD_LEVELS = (0, 1, 5, 10, 15, 20)
+LABEL_WIDTH, VALUE_WIDTH = 500, 125
+CREDITS = ("Made with the Skorbis", "Ingame Wiki generator (MIT)")
+TEXT_CREDIT = "Text: PD2 Wiki, CC BY-SA 4.0"
+
+
+def slug(name):
+    return "".join(name.split())
+
+
+def plain(text):
+    return str(text).replace("\u2014", "-").replace("\u2013", "-")
+
+
+def widget(kind, name, fields, children=None):
+    node = {"type": kind, "name": name, "fields": fields}
+    if children is not None:
+        node["children"] = children
+    return node
+
+
+def rect(x, y, width=None, height=None):
+    out = {"x": round(x), "y": round(y)}
+    if width is not None:
+        out.update(width=round(width), height=round(height))
+    return out
+
+
+def image(name, x, y, filename, **fields):
+    return widget("ImageWidget", name, {"rect": rect(x, y), "filename": filename, **fields})
+
+
+def box(name, x, y, width, height, color):
+    return widget("RectangleWidget", name, {"rect": rect(x, y, width, height), "color": color})
+
+
+class Column:
+    """Widgets in a column, with the font that says how much room their text needs."""
+
+    def __init__(self, font):
+        self.font, self.children, self.marks, self.y = font, [], [], 20
+
+    def name(self, letter):
+        return f"{letter}{len(self.children)}"
+
+    def text(self, x, y, width, height, text, color, size, align="left", top=False):
+        style = {"fontColor": color, "pointSize": size, "alignment": {"h": align, "v": "top" if top else "center"},
+                 "options": {"lineWrap": False, "newlineHandling": "standard"}}
+        if top:
+            style["spacing"] = {"leading": 1.0}
+        self.children.append(widget("TextBoxWidget", self.name("T"),
+                                    {"rect": rect(x, y, width, height), "text": text, "style": style}))
+
+    def line(self, x, y, width, text, color=WHITE, size=30, align="left"):
+        """One line, made smaller when it is too wide; returns its height."""
+        text = plain(text)
+        self.text(x, y, width, size * PITCH, text, color, self.font.fit(text, width, size), align)
+        return size * PITCH
+
+    def block(self, x, y, width, paragraphs, color=WHITE, size=30):
+        """Wrapped paragraphs in one widget; returns its height."""
+        lines = [line for text in paragraphs for line in self.font.wrap(plain(text), width, size)]
+        height = size * PITCH * len(lines)
+        self.text(x, y, width, height, "\n".join(lines), color, size, top=True)
+        return height
+
+    def box(self, x, y, width, height, color):
+        self.children.append(box(self.name("R"), x, y, width, height, color))
+
+
+def runeword_page(font, page):
+    column = Column(font)
+    ends, card, group = [20, 20], 890, None
+    inner = card - 44
+    for entry in sorted(order(page["entries"]), key=lambda e: e["required_level"]):
+        level = entry["required_level"] // 10 * 10
+        if level != group:
+            group, label = level, f"Level {level}-{level + 9}"
+            top = max(ends) + 8
+            column.marks.append((label, top))
+            column.line(10, top, 800, label, GOLD, 38)
+            ends = [top + 70] * 2
+        side = 0 if ends[0] <= ends[1] else 1
+        x, top = 10 + side * (card + 16), ends[side]
+        at = len(column.children)
+        column.box(x, top, card, 1, CARD)
+        column.box(x, top, card, 3, CRIMSON)
+        y = top + 14
+        y += column.line(x + 22, y, inner, entry["name"], GOLD, 38)
+        y += column.block(x + 22, y, inner, [" + ".join(entry["runes"])], ORANGE)
+        y += column.block(x + 22, y, inner, [f"Required Level: {entry['required_level']}"], LIGHT)
+        for variant in entry["variants"]:
+            excluded = f" (not {kinds(variant['excluded'])})" if variant["excluded"] else ""
+            types = f"{entry['sockets']}-Socket {kinds(variant['types'])}{excluded}"
+            y += column.block(x + 22, y, inner, [types], LIGHT)
+            y += column.block(x + 22, y + 6, inner, [line["text"] for line in variant["lines"]], BLUE) + 6
+        for note in notes_of(entry):
+            color = GREEN if note["corrected"] else GREY
+            y += column.block(x + 22, y + 6, inner, [note["text"]], color, 26) + 6
+        height = y - top + 18
+        column.children[at]["fields"]["rect"]["height"] = round(height)
+        ends[side] += height + 18
+    column.y = max(ends)
+    return column
+
+
+def notes_of(entry):
+    """The wiki's notes with our corrections in them. `corrections` is never printed: it can hold wiki markup."""
+    return entry.get("imported", {}).get("notes", [])
+
+
+def skill_tables(column, entry):
+    """One table per run of levels, ours and the wiki's rows of the same levels together."""
+    imported = entry.get("imported", {}).get("rows", [])
+    replaced = {row["label"] for row in imported if row.get("replaced_by_pd2rx")}
+    groups = {}
+    for row in entry["rows"]:
+        color = GREEN if row["label"] in replaced else WHITE
+        groups.setdefault((1, len(row["values"])), []).append((row, color))
+    for row in imported:
+        if not row.get("replaced_by_pd2rx"):
+            groups.setdefault((row["start"], len(row["values"])), []).append((row, GREY))
+    for (start, count), rows in groups.items():
+        levels = [level for level in (LEVELS if start else HARD_LEVELS) if 0 <= level - start < count]
+        column.y += 6
+        column.box(10, column.y, TEXT_WIDTH, 50, HEAD)
+        column.line(24, column.y + 3, LABEL_WIDTH, "Level" if start else "Hard Level", GOLD, 28)
+        for i, level in enumerate(levels):
+            column.line(530 + i * VALUE_WIDTH, column.y + 3, VALUE_WIDTH, str(level), GOLD, 28, "center")
+        column.y += 52
+        for number, (row, color) in enumerate(rows):
+            if number % 2 == 0:
+                column.box(10, column.y, TEXT_WIDTH, 48, STRIPE)
+            column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
+            for i, level in enumerate(levels):
+                value = str(row["values"][level - start])
+                column.line(530 + i * VALUE_WIDTH, column.y + 2, VALUE_WIDTH - 6, value, color, 28, "center")
+            column.y += 48
+        column.y += 14
+
+
+def skill_page(font, page, icons, imported):
+    column = Column(font)
+    key = ["Green: corrected for pd2rX."] + (["Grey: from the PD2 wiki, not checked."] if imported else [])
+    column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
+    for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
+        extra = entry.get("imported", {})
+        column.y += 24
+        column.marks.append((entry["name"], column.y))
+        column.box(10, column.y, TEXT_WIDTH, 3, CRIMSON)
+        column.y += 18
+        column.children.append(widget("ImageWidget", column.name("I"), {
+            "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icons, "frame": entry["icon_frame"]}))
+        column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
+        facts = extra.get("facts", [])
+        about = [entry["description"][:1].upper() + entry["description"][1:],
+                 f"Required Level: {entry['required_level']}",
+                 *(f"{f['label']}: {f['value']}" for f in facts if f["label"] == "Required Skills")]
+        height = column.block(150, column.y + 60, TEXT_WIDTH - 150, about, LIGHT)
+        column.y += max(130, 60 + height) + 8
+        rest = [f"{f['label']}: {f['value']}" for f in facts if f["label"] != "Required Skills"]
+        if rest:
+            column.y += column.block(10, column.y, TEXT_WIDTH, rest, ORANGE) + 8
+        skill_tables(column, entry)
+        # a synergy without a skill is a whole line of the game's tooltip
+        ours = [f"{s['skill']}: {s['effect']}" if s["skill"] else s["effect"] for s in entry["synergies"]]
+        theirs = [s["text"] for s in extra.get("synergies", [])]
+        if ours or theirs:
+            column.y += column.block(10, column.y, TEXT_WIDTH, [f"{entry['name']} Receives Bonuses From:"], LIGHT)
+            for lines, color in ((ours, BLUE), (theirs, GREY)):
+                if lines:
+                    column.y += column.block(40, column.y, TEXT_WIDTH - 30, lines, color)
+            column.y += 8
+        for corrected, color in ((False, GREY), (True, GREEN)):
+            lines = [f"- {n['text']}" for n in notes_of(entry) if n["corrected"] is corrected]
+            if lines:
+                column.y += column.block(10, column.y, TEXT_WIDTH, lines, color) + 8
+    return column
+
+
+def pages(content, font):
+    """[(group, menu label, panel id, title, column)] for every page of the content file."""
+    out = []
+    for topic in content["topics"]:
+        for page in topic["pages"]:
+            if topic["kind"] == "runewords":
+                out.append((topic["title"], page["label"], slug(page["id"]), page["title"],
+                            runeword_page(font, page)))
+            elif topic["kind"] == "skills":
+                out.append(("Skills", topic["title"].removesuffix(" Skills").replace(" - ", " "), slug(page["id"]),
+                            topic["title"], skill_page(font, page, icon_file(topic), content["imported_text"])))
+            else:
+                raise SystemExit(f"in-game wiki: no page layout for topic kind {topic['kind']!r}")
+    return out
+
+
+def icon_file(topic):
+    """The layout name of a sprite the content file gives as a checkout path."""
+    path = topic["icons"]["sprite"]
+    return path.split("hd/global/ui/")[1].removesuffix(".sprite").replace("/", "\\")
+
+
+def menu(font, every, current, imported):
+    column = Column(font)
+    column.text(0, 60, MENU_WIDTH, 60, "pd2rX Wiki", GOLD, 40, "center")
+    y, group = 170, None
+    for head, label, panel, _title, _column in every:
+        if head != group:
+            y += 34 if group else 0
+            group = head
+            column.line(48, y, MENU_WIDTH - 96, head.upper(), GOLD, 34)
+            column.box(48, y + 54, MENU_WIDTH - 96, 3, CRIMSON)
+            y += 72
+        label = plain(label)
+        size = font.fit(label, TAB_WIDTH - 20, 30)
+        tab = "panel/pd2rx/collection/unified/lower_tabs"
+        if panel == current:
+            column.children.append(image("Active", 48, y, tab, frame=4))
+            column.text(48, y - 2, TAB_WIDTH, 68, label, LIGHT, size, "center")
+        else:
+            column.children.append(widget("ButtonWidget", f"Go{panel}", {
+                "rect": rect(48, y), "filename": tab, "hoveredFrame": 1, "pressedFrame": 2, "disabledFrame": 3,
+                "textString": label, "textColor": "$LightButtonTextColor", "textOffset": {"x": 0, "y": -2},
+                "text/style": {"pointSize": size, "alignment": {"h": "center", "v": "center"},
+                               "options": {"lineWrap": False}},
+                "onClickMessage": f"PanelManager:OpenPanel:{NS}/{panel}", "sound": "select"}))
+        y += 78
+    footer = [*CREDITS, *([TEXT_CREDIT] if imported else [])]
+    for i, line in enumerate(footer):
+        column.line(20, HEIGHT - 50 - 34 * (len(footer) - i), MENU_WIDTH - 40, line, GREY, 20, "center")
+    return column.children
+
+
+def contents(font, column, total):
+    out = Column(font)
+    out.text(0, 60, CONTENTS_WIDTH, 60, "Contents", GOLD, 36, "center")
+    last = 0
+    for label, top in column.marks:
+        at = BAR_TOP - 8 + BAR * min(1, top / max(total - VIEW, 1))
+        last = max(at, last + 44, 150)
+        out.box(34, last + 20, 22, 4, CRIMSON)
+        out.line(72, last, CONTENTS_WIDTH - 100, label, LIGHT, 28)
+    return out.children
+
+
+def panel(font, every, index, imported):
+    """One page as a whole panel: a panel cannot include another layout, so each repeats the frame."""
+    _head, _label, name, title, column = every[index]
+    total = column.y + 30
+    column.text(10, total, 10, 4, "", WHITE, 20)  # gives the scroll view its bottom margin
+    middle = Column(font)
+    middle.children.append(image("PageFrame", 0, 0, "panel/pd2rx/lightning/settings/padbackground"))
+    middle.line(0, 45, PAGE_WIDTH, title, GOLD, 50, "center")
+    middle.children += [
+        image("Divider", (PAGE_WIDTH - 1663) / 2, 146, "PauseMenu\\Divider"),
+        image("ScrollBarBackground", PAGE_WIDTH - 76, BAR_TOP, "PauseMenu\\VerticalScroll"),
+        widget("ScrollControllerWidget", "ScrollController", {
+            "rect": rect(PAGE_WIDTH - 76, BAR_TOP, 36, BAR), "upArrowFilepath": "", "downArrowFilepath": "",
+            "barFilepath": "PauseMenu\\VerticalIndicator", "viewName": "ScrollView",
+            "wheelScrollSound": "cursor_scroll_hd"}),
+        widget("ScrollViewWidget", "ScrollView", {
+            "rect": rect(44, VIEW_TOP, PAGE_WIDTH - 136, VIEW), "scrollControllerName": "ScrollController"},
+            column.children)]
+    close = widget("ButtonWidget", "CloseButton", {
+        "rect": rect(CONTENTS_WIDTH - 82, 8), "filename": "panel/pd2rx/lightning/settings/close", "hoveredFrame": 3,
+        "onClickMessage": f"PanelManager:ClosePanel:{NS}/{name}", "tooltipString": "@strClose",
+        "sound": "cursor_close_window_hd", "acceptsEscKeyEverywhere": True})
+    side = contents(font, column, total)
+    frame = lambda kind: image(f"{kind.title()}Frame", 0, 0, f"panel/pd2rx/wiki/{kind}")  # noqa: E731
+    columns = [widget("Widget", "Menu", {"rect": rect(0, 0)}, [frame("menu"), *menu(font, every, name, imported)]),
+               widget("Widget", "PageArea", {"rect": rect(MENU_WIDTH, 0)}, middle.children),
+               widget("Widget", "ContentsArea", {"rect": rect(MENU_WIDTH + PAGE_WIDTH, 0)},
+                      [frame("contents"), *side, close])]
+    whole = widget("Widget", "Wiki", {"rect": rect(-(MENU_WIDTH + PAGE_WIDTH + CONTENTS_WIDTH) / 2, -HEIGHT / 2),
+                                      "anchor": {"x": 0.5, "y": 0.5}}, columns)
+    shade = widget("RectangleWidget", "Background", {"fitToScreen": True, "color": [0.0, 0.0, 0.0, 0.85]},
+                   [widget("ClickCatcherWidget", "catcher", {"fitToParent": True})])
+    return widget("Panel", f"{NS}/{name}", {"priority": 9003, "fitToParent": True}, [shade, whole])

@@ -51,6 +51,14 @@ with the same `all_page` share one "All" page; its `sections` without a page are
 `pd2rx/tools/wiki/menu.py` holds the menu: the wiki's own menu page, minus `LEFT_OUT` and ladder pages, plus Warlock and
 the pd2rX group. An entry links as soon as a page with its `target` as id exists, and is dimmed until then.
 
+## In-game pages
+
+`build_wiki.py game OUT --into DATA [--wiki CHECKOUT] [--button]` writes one panel per page into the mod data
+folder DATA (`global/ui/layouts/pd2rx-wiki/`) and the two side frames. `--button`, or `PD2RX_WIKI_BUTTON=1`, adds
+the pause menu's Wiki button. The layouts are in `tools/wiki/game/`; a page over 1,000 widgets stops the build. A
+synergy with an empty `skill` is a whole tooltip line: print its `effect` alone. Never print `corrections[].text`
+in game: it can hold wiki table markup.
+
 ## Add a topic
 
 Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns a topic as above, and list it
