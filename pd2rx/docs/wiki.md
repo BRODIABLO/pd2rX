@@ -66,7 +66,8 @@ Two builds run it on `out/data`, after `tools/map_objects.py`:
 - `.github/workflows/release.yml`, before the packs are made. It reads no wiki text, so releases have our numbers only.
 
 The Wiki button is off by default in both. `tools/install.ps1 -WikiButton` or `PD2RX_WIKI_BUTTON=1` turns it on for a
-local install; the release workflow sets neither. The pages are never committed.
+local install. The release workflow passes no `--button` and empties the variable in its build step.
+The pages are never committed.
 
 ## Add a topic
 

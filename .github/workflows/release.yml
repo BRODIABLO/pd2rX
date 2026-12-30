@@ -102,6 +102,7 @@ jobs:
       - name: Companions and build
         env:
           EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
+          PD2RX_WIKI_BUTTON: ""  # players get no Wiki button, whatever the runner's environment holds
         run: |
           py -3 "$env:D2R_TOOLKIT\release\companions.py" fetch; if ($LASTEXITCODE) { throw "companions fetch failed" }
           # the 2.5D maps' models and textures (gitignored) come from PD2R's pinned release: building them needs its private

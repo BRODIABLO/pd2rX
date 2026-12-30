@@ -24,7 +24,7 @@ def setUpModule():
 
 
 def long_text():
-    """The built content with longer names, values and words than the mod has today."""
+    """The built content with longer names, values and words than the mod has today, and the wiki's text."""
     changed = copy.deepcopy(CONTENT)
     runeword = changed["topics"][0]["pages"][0]["entries"][0]
     runeword["name"] = LONG
@@ -33,6 +33,17 @@ def long_text():
     skill["name"] = LONG
     skill["rows"][0]["label"] = LONG
     skill["rows"][0]["values"] = ["1234567-1234567"] * 60
+    # the shapes a build with the wiki checkout adds: notes, facts and grey rows
+    changed["imported_text"] = True
+    notes = [{"text": LONG, "corrected": False}, {"text": "Unbroken" * 30, "corrected": True}]
+    runeword["imported"] = {"order": 0, "notes": notes}
+    skill["imported"] = {
+        "order": 0,
+        "facts": [{"label": "Required Skills", "value": LONG}, {"label": LONG, "value": "Unbroken" * 30}],
+        "rows": [{"label": LONG, "start": start, "values": ["1234567-1234567"] * 60} for start in (0, 1)],
+        "synergies": [{"text": LONG}, {"text": "Unbroken" * 30}],
+        "notes": notes,
+    }
     return changed
 
 
@@ -59,7 +70,7 @@ class Pages(unittest.TestCase):
                 for p in sorted((self.data / LAYOUTS / "pd2rx-wiki").glob("*.json"))]
 
     def test_every_page_stays_under_the_widget_limit(self):
-        game.write(CONTENT, ROOT, self.data)
+        game.write(long_text(), ROOT, self.data)
         panels = self.panels()
         self.assertEqual(len(panels), sum(len(topic["pages"]) for topic in CONTENT["topics"]))
         for panel in panels:
