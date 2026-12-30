@@ -1,0 +1,1 @@
+- pd2rX has its own loot filter, with the same profiles. The volume sliders now affect drop sounds once.

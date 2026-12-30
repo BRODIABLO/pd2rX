@@ -32,7 +32,8 @@ ROOT_FOLDERS = ("tools", "plugin", "docs", "merge", "tests", "companions", "rele
 # item of a list that starts so ("d2r-tools: `x` and `y`"), or a repo#issue after it before the next path ("x (harness#4)").
 REPOS = r"d2rAI-toolkit|\btoolkit|\bMXL2012-D2R|\bMXL\w*|d2r-tools|d2r-test-harness"
 PLACEHOLDER = re.compile(r"[A-Z][A-Z_]*")  # tools/NAME, tests/curse/AI: words, not paths
-ALLOWED_MISSING = ("plugin/build", "tests/game/fixtures")  # build output and fixtures made at test time
+ALLOWED_MISSING = ("plugin/build", "tests/game/fixtures",  # build output and fixtures made at test time
+                   "plugin/loot-filter")  # PD2R's filter, which pd2rX deletes and the sync watches
 SKIP_SOURCES = ("pd2rx/customizations/", "files/","docs/research/", "docs/release-notes/", "release/notes/", "tools/tests/", "plugin/tests/",
                 "pd2rx/companions/cathedral/clock/include/")  # the vendored SDK headers
 TEXT = (".md", ".py", ".ps1", ".yml", ".toml", ".cpp", ".h")

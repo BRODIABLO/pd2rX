@@ -25,7 +25,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 
 - `install.ps1`: installs the built plugins (and optionally a modkit build) into a D2R folder; the toolkit's
   `testing/install_target.py` decides what `-Game` is and where its backups go (#2523).
-- `loot_filter_upgrade.ps1` backs up the previous filter and keeps player settings and profiles during installation.
+- `loot_filter_upgrade.ps1` backs up the previous filter, puts Ruff Loot Filter in its place and keeps player settings and profiles.
 - `mirror_base_bank.py`: copies the RotW tables into the Classic/LoD bank, `excel/base/` (#1853).
 - `map_objects.py` translates negative object IDs in the packaged native maps (#3770, #4036, #4037).
 - `model_lod_records.py`: the loader's saved model records for the mod's models (#2732).

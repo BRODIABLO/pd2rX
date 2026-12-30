@@ -14,6 +14,8 @@ TOOLS = Path(__file__).resolve().parents[1]
 SCRIPT = (TOOLS / "install.ps1").read_text(encoding="utf-8")
 MOD = json.loads((TOOLS.parent / "mod.json").read_text(encoding="utf-8"))["name"]
 sys.path.insert(0, str(TOOLS))
+OUR_FILTER = b"MZ our build " + "ProductName\0Ruff Loot Filter\0".encode("utf-16-le")   # what install.ps1 looks for
+PD2R_FILTER = b"MZ PD2R's build " + "ProductName\0Loot Filter\0".encode("utf-16-le")
 KIT = __import__("pd2_table").toolkit(TOOLS.parent)
 
 # Stands in for `py` on PATH: logs each call, a base install resets both modinfo savepaths as modkit install does,
@@ -52,12 +54,6 @@ elif a[:3] == ["-m", "modkit", "build"]:
         raise RuntimeError("validator crashed")
 elif head.endswith("companions.py") and "install" in a:
     base_install()
-    if not os.environ.get("HUD_OVERLAY"):
-        import shutil
-        mod = Path(a[a.index("--game") + 1]) / "mods" / os.environ["FAKE_MOD"]
-        target = mod / "d2rloader/plugins/loot-filter.dll"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile("plugin/loot-filter/loot-filter.dll", target)
     if os.environ.get("HUD_OVERLAY"):
         sys.path.insert(0, str(Path(head).parents[1]))
         from release.companions import overlay
@@ -122,8 +118,10 @@ class KnownPlugins(unittest.TestCase):
             self.assertTrue(settings["d2rcore"]["gold"]["enabled"])
             self.assertEqual(settings["d2rloader"]["advanced"]["entity_pool_mb"], 2040)
             self.assertCountEqual([p.name for p in (loader / "plugins").glob("*.dll")],
-                                  ["loot-filter.dll", "zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
+                                  ["zz-death-recap.dll", "cathedral-flight.dll", "zz-d2r-ragdoll.dll", "d2rl-ruffneckk-pd2rx-compendium.dll",
                                    "stash-page-grid.dll", "d2rl-ruffneckk-auto-pickup.dll", "left-click-auras.dll"])
+            self.assertEqual((loader.parent / "licenses/ruff-loot-filter/LICENSE").read_bytes(),
+                             (repo / "plugin/ruff-loot-filter/LICENSE").read_bytes())
             for source, target in data["project_files"].items():
                 if source.startswith("plugin/death-recap/"):
                     self.assertEqual((loader.parent / target).read_bytes(), (repo / source).read_bytes())
@@ -212,6 +210,8 @@ class InstallHarness(unittest.TestCase):
         release.mkdir(parents=True)
         for name in ("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night", "d2rl-ruffneckk-merc-belt"):
             (release / f"{name}.dll").write_bytes(b"x")
+        self.built_filter = release / "loot-filter.dll"
+        self.built_filter.write_bytes(OUR_FILTER)
         self.game = self.tmp / "game"
         self.game.mkdir()
         (self.game / "D2R.exe").write_bytes(b"")
@@ -231,9 +231,9 @@ class InstallHarness(unittest.TestCase):
         for k in ("MODKIT_TESTING_CONFIG", "MODKIT_RUN", "D2R_TOOLKIT", "PSMODULEPATH"):
             self.env.pop(k, None)
 
-    def run_install(self, fail="", *extra):
+    def run_install(self, fail="", *extra, data=True):
         return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
-                               "-Game", str(self.game), "-Data", str(self.repo), "-Toolkit", str(KIT), *extra],
+                               "-Game", str(self.game), *(["-Data", str(self.repo)] if data else []), "-Toolkit", str(KIT), *extra],
                               env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
 
     def calls(self):
@@ -313,17 +313,85 @@ class ManualInstallSavepaths(InstallHarness):
             if fail:
                 self.assertFalse(dll.exists())
             else:
-                self.assertEqual(dll.read_bytes(), (self.repo / "plugin/loot-filter/loot-filter.dll").read_bytes())
+                self.assertEqual(dll.read_bytes(), OUR_FILTER)
 
-    def test_missing_or_corrupt_filter_stops_before_writes(self):
-        dll = self.repo / "plugin/loot-filter/loot-filter.dll"
-        dll.unlink()
-        for data in (None, b"wrong"):
-            if data:
-                dll.write_bytes(data)
+    def filters(self):
+        """Every loot filter DLL under the game folder, whatever its name."""
+        return sorted(p.relative_to(self.game).as_posix() for p in self.game.rglob("*.dll")
+                      if p.name.lower() in ("loot-filter.dll", "pyre-lootfilter.dll", "unhoarder.dll")
+                      or p.read_bytes() in (OUR_FILTER, PD2R_FILTER))
+
+    def old_install(self):
+        """A pd2rX install with PD2R's filter as an earlier install.ps1 left it: recorded, and settings edited."""
+        self.env["HUD_OVERLAY"] = "1"
+        shutil.copytree(TOOLS.parent / "companions/config", self.repo / "generated/companions/d2rloader/config")
+        base = self.game / "mods" / MOD / "d2rloader"
+        shutil.copytree(TOOLS.parent / "companions/config", base / "config")
+        (base / "plugins").mkdir()
+        (base / "plugins/loot-filter.dll").write_bytes(PD2R_FILTER)
+        (base / "companions-installed.json").write_text(
+            json.dumps(["d2rloader/plugins/loot-filter.dll", "d2rloader/config/loot-filter.toml"]), "utf-8")
+        toml = (base / "config/loot-filter.toml").read_text("utf-8")
+        for key, was, now in (("light_beams", "true", "false"), ("drop_sounds", "true", "false"),
+                              ("drop_sound_3d_attenuation", "false", "true"), ("minimap_icons", "true", "false")):
+            self.assertIn(f"{key} = {was}", toml)
+            toml = toml.replace(f"{key} = {was}", f"{key} = {now}")
+        toml = toml.replace("filter/pd2r-starter.json", "filter/mine.json") + "\nmine = 7 # keep\n"
+        player = {"loot-filter.toml": toml.encode(), "filter/mine.json": b'{"name": "Mine", "rules": []}',
+                  "filter/pd2r-strict.json": b'{"name": "Strict, edited", "rules": []}',
+                  "filter/off/older.json": b"{}", "filter.json": b"[]"}
+        for rel, data in player.items():
+            (base / "config" / rel).parent.mkdir(parents=True, exist_ok=True)
+            (base / "config" / rel).write_bytes(data)
+        return base, player
+
+    def test_fresh_install_has_one_filter_ours(self):
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.filters(), [f"mods/{MOD}/d2rloader/plugins/loot-filter.dll"])
+        self.assertEqual((self.game / self.filters()[0]).read_bytes(), OUR_FILTER)
+
+    def test_update_over_pd2rs_filter(self):  # BRODIABLO/Diablo#1932
+        base, player = self.old_install()
+        for fail, dll, extra in (("companions", PD2R_FILTER, ()), ("", OUR_FILTER, ()), ("", OUR_FILTER, ("-KeepExtras",))):
+            with self.subTest(fail=fail, extra=extra):
+                result = self.run_install(fail, *extra)
+                self.assertEqual(result.returncode == 0, not fail, result.stderr)
+                self.assertEqual(self.filters(), [f"mods/{MOD}/d2rloader/plugins/loot-filter.dll"])
+                self.assertEqual((base / "plugins/loot-filter.dll").read_bytes(), dll)
+                self.assertEqual({rel: (base / "config" / rel).read_bytes() for rel in player}, player)
+        self.assertNotIn("d2rloader/plugins/loot-filter.dll", json.loads((base / "companions-installed.json").read_text("utf-8")))
+        self.assertTrue(any(p.read_bytes() == PD2R_FILTER for p in (self.tmp / "backup").rglob("loot-filter.dll")))
+
+    def test_manifest_cannot_bring_another_filter(self):
+        manifest = self.repo / "companions/manifest.json"
+        good = json.loads(manifest.read_text("utf-8"))
+        for target in ("d2rloader/plugins/loot-filter.dll", "d2rloader/plugins/Loot-Filter.dll"):
+            files = good["project_files"] | {"plugin/loot-filter/loot-filter.dll": target}
+            manifest.write_text(json.dumps(good | {"project_files": files}), "utf-8")
             result = self.run_install()
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("verified project loot filter", result.stderr)
+            self.assertIn("Expected one project loot filter", result.stderr)
+            self.assertEqual(self.calls(), [])
+
+    def test_plugin_only_install_never_joins_the_old_pyre_filter(self):
+        old = self.game / "mods" / MOD / "d2rloader/plugins/pyre-lootfilter.dll"
+        old.parent.mkdir(parents=True)
+        old.write_bytes(b"previous")
+        result = self.run_install("", data=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot install loot-filter.dll beside", " ".join(result.stderr.split()))
+        self.assertEqual(self.filters(), [f"mods/{MOD}/d2rloader/plugins/pyre-lootfilter.dll"])
+
+    def test_missing_or_corrupt_filter_stops_before_writes(self):
+        self.built_filter.unlink()
+        for data, why in ((None, "loot-filter.dll missing"), (b"wrong", "is not Ruff Loot Filter"),
+                          (PD2R_FILTER, "is not Ruff Loot Filter")):
+            if data:
+                self.built_filter.write_bytes(data)
+            result = self.run_install()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(why, " ".join(result.stderr.split()))
             self.assertEqual(self.calls(), [])
 
     def test_conflicting_filter_stops_before_install(self):

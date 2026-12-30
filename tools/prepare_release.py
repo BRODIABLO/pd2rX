@@ -17,7 +17,7 @@ new fragments into the same section. --dry-run prints the plan and changes nothi
 from datetime import date
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
@@ -60,7 +60,13 @@ def with_heading(changelog: str, version: str, day: str) -> str:
     return changelog[:start] + f"### {version} ({day})\n\n" + changelog[start:]
 
 
-FILTER_SOURCE = "plugin/loot-filter/loot-filter.dll"
+# pd2rX's own filter, built from plugin/ruff-loot-filter and staged like every [stage] plugin (BRODIABLO/Diablo#1932)
+FILTER_PLUGIN = "loot-filter"
+FILTER_BUILD = "plugin/build/Release/loot-filter.dll"
+# The ProductName in its version resource. PD2R's filter has the same file name and plugin id, but not this text.
+FILTER_MARK = "Ruff Loot Filter".encode("utf-16-le")
+FILTER_LICENSE = "plugin/ruff-loot-filter/LICENSE"
+FILTER_LICENSE_TARGET = "licenses/ruff-loot-filter/LICENSE"
 FILTER_TARGET = "d2rloader/plugins/loot-filter.dll"
 FILTER_PARTICLES = {
     "data/hd/vfx/particles/pd2r_private/beam.particles":
@@ -88,14 +94,24 @@ def verify_recap(root: Path, manifest: dict) -> None:
             raise ValueError(f"missing or mismatched Death Recap file: {name}")
 
 
-def verify_filter(root: Path, manifest: dict) -> None:
-    sources = [src for src, dst in manifest["project_files"].items() if dst.casefold() == FILTER_TARGET]
-    upstream = any(dst.casefold() == FILTER_TARGET for c in manifest["companions"] for dst in c["files"].values())
-    if upstream or sources != [FILTER_SOURCE]:
-        raise ValueError("expected exactly one project loot filter")
-    dll = root / FILTER_SOURCE
-    if not dll.is_file() or hashlib.sha256(dll.read_bytes()).hexdigest() != manifest.get("loot_filter_sha256"):
-        raise ValueError("missing or mismatched loot filter")
+def is_our_filter(dll: Path) -> bool:
+    return dll.is_file() and FILTER_MARK in dll.read_bytes()
+
+
+def verify_filter(root: Path, manifest: dict, plugins: list[str]) -> None:
+    """One loot-filter.dll, ours: built from source, never a prebuilt one in the companion manifest. `plugins` is
+    release.toml's [stage] list. A missing build is stage.py's refusal: a release PR prepares without one."""
+    targets = [dst for dst in manifest["project_files"].values()]
+    targets.extend(dst for c in manifest["companions"] for dst in c["files"].values())
+    if any(PurePosixPath(dst.replace("\\", "/")).name.casefold() == "loot-filter.dll" for dst in targets):
+        raise ValueError("expected exactly one loot filter: the companion manifest must not name another loot-filter.dll")
+    if [p.casefold() for p in plugins].count(FILTER_PLUGIN) != 1:
+        raise ValueError("expected exactly one loot filter in release.toml's [stage] plugins")
+    dll = root / FILTER_BUILD
+    if dll.exists() and not is_our_filter(dll):
+        raise ValueError(f"{FILTER_BUILD} is not Ruff Loot Filter: run plugin/build.ps1")
+    if manifest["project_files"].get(FILTER_LICENSE) != FILTER_LICENSE_TARGET:
+        raise ValueError("Ruff Loot Filter must ship with PyreFly's license")
     for rel, digest in FILTER_PARTICLES.items():
         graph = root / "files" / rel
         if not graph.is_file() or hashlib.sha256(graph.read_bytes()).hexdigest() != digest:
@@ -132,7 +148,7 @@ def prepare(root: Path) -> Path:
     if settings["stage"].get("companions"):
         # Stage the very same build inputs twice, before either distribution is hashed.
         manifest = json.loads((root / "companions/manifest.json").read_text("utf-8"))
-        verify_filter(root, manifest)
+        verify_filter(root, manifest, settings["stage"]["plugins"])
         verify_recap(root, manifest)
         manifest["project_files"].update(filter_lookups(manifest))
         (output / "release-companions.json").write_text(json.dumps(manifest, indent=2), "utf-8")

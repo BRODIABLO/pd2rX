@@ -330,7 +330,8 @@ and its matching HD layout together. The tested build at `e63ea0b9` has the same
 layout. Keep the DLL under `d2rloader/plugins/zz-death-recap.dll` after gameplay plugins, with both notices in
 `licenses/death-recap/`. The old release ZIP shares a version string but contains a different DLL.
 
-**Loot filter (#3446).** Check the reviewed project DLL against the manifest digest. The only installed
+**Loot filter (#3446).** pd2rX builds its own, Ruff Loot Filter, with the other plugins (BRODIABLO/Diablo#1932). The staged
+DLL's product name must be "Ruff Loot Filter", with PyreFly's license in `licenses/ruff-loot-filter/`. The only installed
 filter must be `d2rloader/plugins/loot-filter.dll` under the mod. Check both plugin folders. The filter reads
 six tables and all sixteen project sound files under `data/`. Verify each managed copy against the packed
 member before publication. The loader defaults travel with the project-maintained DPS Counter manifest entry.

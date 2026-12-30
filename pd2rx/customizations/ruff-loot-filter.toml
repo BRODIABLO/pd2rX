@@ -1,0 +1,397 @@
+# --- Ruff Loot Filter (plugin id loot-filter), pd2rX's own loot filter, built from PyreFly's Pyre Loot Filter
+# (BRODIABLO/Diablo#1932). It replaces PD2R's prebuilt plugin/loot-filter/loot-filter.dll. When a PD2R merge changes that DLL,
+# keep it deleted, and keep `loot_filter_sha256` out of companions/manifest.json. The sync opens a `loot-filter-update` ticket
+# for the change itself: port what does not conflict with ours (pd2rx/README.md, Sync).
+
+[[change]]
+id = "ruff-loot-filter-license"
+kind = "file"
+file = "plugin/ruff-loot-filter/LICENSE"
+contains = ['Copyright (c) 2026 PyreFly']
+why = "PyreFly's license for the code Ruff Loot Filter is built from (Pyre-Flies/D2R-Mods 734eda9d). PyreFly gave Vincent (RuffDood) permission to change and ship it on 2026-12-18."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-plugin"
+kind = "file"
+file = "plugin/ruff-loot-filter/plugin.cpp"
+contains = ['.id = "loot-filter"', '.name = "Ruff Loot Filter"']
+why = "pd2rX's own loot filter (BRODIABLO/Diablo#1932), stage 2: labels through SharedEventService, colors through two hooks."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-resource"
+kind = "file"
+file = "plugin/ruff-loot-filter/plugin.rc"
+contains = ['VALUE "ProductName", "Ruff Loot Filter"']
+why = "ABI manifest resource and version info."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-item-stats"
+kind = "file"
+file = "plugin/ruff-loot-filter/item_stats.h"
+contains = ['ReadEnhanced', 'toItemHandle', 'ValueKind::Effective']
+why = "Item stats for the filter's rules, enhanced defense and damage included, from a unit handle. A failed read shows the item and is not stored."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-sell-price"
+kind = "file"
+file = "plugin/ruff-loot-filter/sell_price.h"
+contains = ['sigscan::Entry ParentOwner {', 'Why::NoQuestRecord']
+why = "What Malah pays for an identified ground item, for sellPrice rules. The game's price function stops the game on bad input, so every check comes before the call."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-labels"
+kind = "file"
+file = "plugin/ruff-loot-filter/labels.h"
+contains = ['sigscan::Entry LabelPaint {', 'sigscan::Entry GlyphDraw {']
+why = "Signatures, expected bytes and the border drawing for a label's own colors."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-map-icons"
+kind = "file"
+file = "plugin/ruff-loot-filter/map_icons.h"
+contains = ['ShapeOutline', 'OnGround']
+why = "The filter's icons on the map, in PyreFly's shapes."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-join-labels"
+kind = "file"
+file = "plugin/ruff-loot-filter/join_labels.h"
+contains = ['SetShowItems', 'class Joiner']
+why = "Item labels on when a game starts."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-effect-plan"
+kind = "file"
+file = "plugin/ruff-loot-filter/effects/plan.h"
+contains = ['class Planner', 'FreshMs']
+why = "Which light beams and glows start, change and end, by PD2R's rules."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
+id = "ruff-loot-filter-effect-engine"
+kind = "file"
+file = "plugin/ruff-loot-filter/effects/engine.h"
+contains = ['class Engine', 'sigscan::Entry SpawnEffect {']
+why = "Makes, changes and ends the light beams and glows with the game's own particle effects, each call behind a check that the effect is ours."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
+id = "ruff-loot-filter-hidden-models"
+kind = "file"
+file = "plugin/ruff-loot-filter/effects/hidden_models.h"
+contains = ['class List', 'Shrunk(const Placement* given)']
+why = "A ground item that a rule hides loses its 3D model: the game places it with our own, tiny copy of the scale."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
+id = "ruff-loot-filter-drop-sounds"
+kind = "file"
+file = "plugin/ruff-loot-filter/drop_sounds.h"
+contains = ['FlippyRow = 216', 'class Drops']
+why = "A dropped item plays its rule's own sound instead of the game's two, and a hidden item drops in silence, through the SDK's sound listener."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
+id = "ruff-loot-filter-label-text"
+kind = "file"
+file = "plugin/ruff-loot-filter/label_text.h"
+contains = ['BuildLabelText']
+why = "The rule's own name and the stack count."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-store"
+kind = "file"
+file = "plugin/ruff-loot-filter/rule_store.h"
+contains = ['class RuleStore']
+why = "Keeps the last good rules when a file is refused."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-settings"
+kind = "file"
+file = "plugin/ruff-loot-filter/settings.h"
+contains = ['"[loot-filter]"']
+why = "Reads loot-filter.toml with the names PD2R's filter used."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-cache"
+kind = "file"
+file = "plugin/ruff-loot-filter/unit_cache.h"
+contains = ['class UnitEvaluationCache']
+why = "One decision per ground item, shared by the listener and the paint hook."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-json"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/json_value.h"
+contains = ['namespace RuffLootFilter::Json']
+why = "Pyre's JSON reader."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-schema"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/filter_schema.h"
+contains = ['ParseLightBeam', 'ParseLightGlow']
+why = "Pyre's rule format plus PD2R's lightBeam and lightGlow."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-files"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/filter_files.h"
+contains = ['ResolveConfiguredProfilePath']
+why = "Finds profiles and notices edits."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-utf8-path"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/utf8_path.h"
+contains = ['inline std::string Utf8(', 'inline std::filesystem::path PathOf(']
+why = "Filter file names as UTF-8. path::string() throws on a name outside the Windows code page, which turned the plugin off."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_exit_check."
+
+[[change]]
+id = "ruff-loot-filter-tables"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/filter_tables.h"
+contains = ['namespace RuffLootFilter::Tables']
+why = "Reads item, type, stat and skill names from the mod's tables."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-rules-check"
+kind = "file"
+file = "plugin/tests/loot_rules_check.cpp"
+contains = ['the last good rules stay']
+why = "Host test: the seven profiles, beam and glow limits, refused files, file names outside the Windows code page, settings."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-effects-check"
+kind = "file"
+file = "plugin/tests/loot_effects_check.cpp"
+contains = ['a unit id used again is another item']
+why = "Host test: which light beams and glows start, change and end."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
+id = "ruff-loot-filter-match-check"
+kind = "file"
+file = "plugin/tests/loot_match_check.cpp"
+contains = ['the first match wins']
+why = "Host test: first match, continue, hidden items, label text."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ['modkit_add_plugin(loot-filter VERSION "0.1.0" SOURCES']
+why = "Builds loot-filter.dll and its host tests."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-build"
+kind = "file"
+file = "plugin/build.ps1"
+contains = ['"loot-filter"']
+why = "Adds loot-filter to the plugin build."
+verify = "plugin/build.ps1 -Tests runs loot_rules_check and loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-exit-check"
+kind = "file"
+file = "plugin/tests/loot_exit_check.cpp"
+contains = ['D2RLoader ends the process without calling D2RLoaderUnloadPlugin']
+why = "Host test: the built DLL lets the game's process end cleanly while its worker thread runs, starts with any filter file name, tries a held file again, and stays fully off on another game image."
+verify = "plugin/build.ps1 -Tests runs loot_exit_check."
+
+[[change]]
+id = "ruff-loot-filter-settings-rows"
+kind = "file"
+file = "plugin/ruff-loot-filter/settings_client.h"
+contains = ['struct ServiceV1', 'None (Off)']
+why = "The Esc > Loot Filter rows, through aa-settings-host, under the names PD2R's filter used."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-ground-items"
+kind = "file"
+file = "plugin/ruff-loot-filter/ground_items.h"
+contains = ['.classId = D2RL::Units::InvalidUnitId']
+why = "The item scan of beams, glows, hidden models and map icons asks for every item class. Class 0 would mean Hand Axes only."
+verify = "plugin/build.ps1 -Tests runs loot_effects_check."
+
+[[change]]
+id = "ruff-loot-filter-pickup"
+kind = "file"
+file = "plugin/ruff-loot-filter/pickup.h"
+contains = ['Stops(const Click& click']
+why = "A plain click leaves a hidden item, Ctrl + click takes it, gold is always taken; LB shows hidden items on a controller."
+verify = "plugin/build.ps1 -Tests runs loot_match_check."
+
+[[change]]
+id = "ruff-loot-filter-pd2r-dll"
+kind = "file"
+file = "plugin/loot-filter/loot-filter.dll"
+deleted = true
+why = "PD2R's prebuilt filter. pd2rX ships its own under the same file name and plugin id, so both can never ship."
+verify = "python -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
+id = "ruff-loot-filter-manifest"
+kind = "file"
+file = "companions/manifest.json"
+contains = ['"plugin/ruff-loot-filter/LICENSE": "licenses/ruff-loot-filter/LICENSE"']
+excludes = ["loot_filter_sha256", "d2rloader/plugins/loot-filter.dll"]
+why = "The manifest no longer brings a prebuilt filter. PyreFly's license ships with ours."
+verify = "An installed mod folder has licenses/ruff-loot-filter/LICENSE."
+
+[[change]]
+id = "ruff-loot-filter-stage"
+kind = "file"
+file = "release.toml"
+contains = ['"aa-settings-host", "loot-filter", "d2rl-buffhud"', '"d2rloader/plugins/loot-filter.dll",']
+why = "Releases stage the filter and pack it with the other plugins built here."
+verify = "A staged release holds d2rloader/plugins/loot-filter.dll in the plugins pack."
+
+[[change]]
+id = "ruff-loot-filter-install"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['"aa-settings-host", "loot-filter", "d2rl-buffhud"', '"aa-settings-host.dll", "loot-filter.dll", "d2rl-buffhud.dll"', 'Test-RuffLootFilter $filterDll']
+why = "install.ps1 installs our build, refuses any other loot-filter.dll and never moves ours out as a stray."
+verify = "python -m unittest tools.tests.test_install_plugins passes."
+
+[[change]]
+id = "ruff-loot-filter-upgrade"
+kind = "file"
+file = "tools/loot_filter_upgrade.ps1"
+contains = ['function Test-RuffLootFilter', '[string]$Built']
+why = "An update backs up the earlier filter, puts ours in its place and keeps the player's settings and filter files."
+verify = "python -m unittest tools.tests.test_install_plugins passes."
+
+[[change]]
+id = "ruff-loot-filter-prepare"
+kind = "file"
+file = "tools/prepare_release.py"
+contains = ['FILTER_MARK = "Ruff Loot Filter"', 'def is_our_filter']
+why = "A release is refused when the manifest names another filter, or the built DLL is not ours."
+verify = "python -m unittest tools.tests.test_prepare_release passes."
+
+[[change]]
+id = "ruff-loot-filter-standalone"
+kind = "file"
+file = "tools/standalone_package.py"
+contains = ['is not Ruff Loot Filter']
+why = "The package check looks inside the staged filter, because PD2R's has the same path."
+verify = "python -m unittest tools.tests.test_standalone_package passes."
+
+[[change]]
+id = "ruff-loot-filter-install-test"
+kind = "file"
+file = "tools/tests/test_install_plugins.py"
+contains = ['test_update_over_pd2rs_filter', 'test_fresh_install_has_one_filter_ours']
+why = "Tests a fresh install and an update over PD2R's filter."
+verify = "python -m unittest tools.tests.test_install_plugins passes."
+
+[[change]]
+id = "ruff-loot-filter-prepare-test"
+kind = "file"
+file = "tools/tests/test_prepare_release.py"
+contains = ['test_filter_must_be_the_single_source_built_plugin']
+why = "Tests the release guards."
+verify = "python -m unittest tools.tests.test_prepare_release passes."
+
+[[change]]
+id = "ruff-loot-filter-standalone-test"
+kind = "file"
+file = "tools/tests/test_standalone_package.py"
+contains = ['test_our_filter_and_particle_graphs_stage']
+why = "Tests that the staged release holds one filter, ours, and its license."
+verify = "python -m unittest tools.tests.test_standalone_package passes."
+
+[[change]]
+id = "ruff-loot-filter-tracked-test"
+kind = "file"
+file = "tools/tests/test_no_game_files.py"
+contains = ['test_no_loot_filter_dll_is_tracked']
+why = "PD2R's DLL cannot come back with a merge."
+verify = "python -m unittest tools.tests.test_no_game_files passes."
+
+[[change]]
+id = "ruff-loot-filter-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ['**Ruff Loot Filter**', '`licenses/ruff-loot-filter/LICENSE`']
+why = "Credits PyreFly for the code ours is built from."
+verify = "The entry links plugin/ruff-loot-filter/LICENSE."
+
+[[change]]
+id = "ruff-loot-filter-allow"
+kind = "file"
+file = "check_public.allow"
+excludes = ["plugin/loot-filter/loot-filter.dll"]
+why = "The exception for PD2R's DLL goes with the DLL."
+verify = "The public check passes on the tracked tree."
+
+[[change]]
+id = "ruff-loot-filter-doc-manual"
+kind = "file"
+file = "docs/manual-install.md"
+contains = ['(Ruff Loot Filter)']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-doc-loader"
+kind = "file"
+file = "docs/loader-1.4.md"
+contains = ['| Ruff Loot Filter |']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-doc-release"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ['licenses/ruff-loot-filter/']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-doc-tools"
+kind = "file"
+file = "tools/README.md"
+contains = ['puts Ruff Loot Filter in its place']
+why = "Names pd2rX's own filter instead of PD2R's prebuilt one."
+verify = "The page names Ruff Loot Filter."
+
+[[change]]
+id = "ruff-loot-filter-commands"
+kind = "file"
+file = "plugin/ruff-loot-filter/commands.h"
+contains = ['namespace RuffLootFilter::Commands', 'inline Command Parse(']
+why = "The /filter chat command's subcommands and answers. It is registered through ChatCommandService."
+verify = "plugin/build.ps1 -Tests runs loot_match_check and loot_exit_check."
+
+[[change]]
+id = "ruff-loot-filter-layout-test"
+kind = "file"
+file = "tools/tests/test_layout.py"
+contains = ['"plugin/loot-filter")']
+why = "The sync code and pd2rx/README.md name PD2R's filter folder, which pd2rX deletes; the dangling-path rule must allow it."
+verify = "python -m unittest tools.tests.test_layout passes."

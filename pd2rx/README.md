@@ -14,7 +14,7 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any 
   Reconcile `release.toml` conflicts manually to preserve the Cathedral pack groups.
   A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
-- **Loot filter:** once pd2rX ships its own loot filter, the sync keeps PD2R's `plugin/loot-filter/loot-filter.dll` deleted,
+- **Loot filter:** pd2rX ships its own loot filter, so the sync keeps PD2R's `plugin/loot-filter/loot-filter.dll` deleted,
   hashes included, and still brings PD2R's profiles and settings page. Each PD2R commit that changes the DLL gets a
   `loot-filter-update` ticket here: compare the old and new DLL with REA, port what does not conflict with ours, and list
   what was skipped and why. The ticket never holds up a sync.
