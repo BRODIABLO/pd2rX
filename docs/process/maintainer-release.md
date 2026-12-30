@@ -129,8 +129,8 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
    - `D2R_TOOLKIT`: the d2rAI-toolkit checkout (its `d2r-data/` cache is reused; each job runs against the commit
      `toolkit.version` pins, in its own worktree under `<PD2R_CACHE>\toolkit`, made by `.github/actions/pin-toolkit`, so
      the checkout itself is only fetched, never moved);
-   - `PD2R_CACHE`: the runner's cache folder (the gate's extracts and the toolkit worktrees; unset, the runner's tool
-     cache is used);
+   - `PD2R_CACHE`: the runner's cache folder (the gate's extracts, the toolkit worktrees, and about 12 GB of PD2R's map art
+     for `pd2rx/tools/release_art.py`; unset, the runner's tool cache is used);
    - `PD2R_PD2_INSTALL`: the PD2 folder the gate extracts from.
 5. **Runner.** The release runs on a self-hosted Windows runner with the labels `self-hosted, windows, pd2rx`
    (Settings > Actions > Runners; the VINCEPC runners carry `pd2rx`; add the label when `config.cmd` asks). It needs the

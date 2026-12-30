@@ -45,6 +45,7 @@ class ReleaseArt(unittest.TestCase):
             put(side, f"{art.PRESETS}/crypt1.json", b"{}\n")
             put(side, f"{art.PRESETS}/lava1.json", b"painted\n")
             put(side, "hd/env/biome/pd2r25d_crypt1.json", b"{}\n")
+            put(side, "global/tiles/pd2r25d/crypt1.ds1", b"layout")
             put(side, "hd/env/vis/pd2r25d_crypt1.json", b"{}\n")
         put(self.art, f"{art.PRESETS}/lava1.json", b"moving\n")
         for path in (MAP, FLOW):
@@ -54,12 +55,13 @@ class ReleaseArt(unittest.TestCase):
         self.table(self.art, {MAP: entry(1.0), FLOW: entry(2.0)})
         self.table(self.data, {MAP: entry(1.0), OWN: entry(3.0)})
         self.painted = art.painted_digest(self.data, ["lava1"])
+        self.tiles = art.tiles_digest(self.data)
 
     def table(self, side: Path, models: dict) -> None:
         put(side, art.LOD_DESC, model_lod_desc.add_own(EMPTY, models))
 
     def check(self):
-        art.check(self.art, self.data, LIQUIDS, self.painted)
+        art.check(self.art, self.data, LIQUIDS, self.painted, self.tiles)
 
     def refused(self, why: str):
         with self.assertRaisesRegex(art.ArtError, why):
@@ -72,6 +74,21 @@ class ReleaseArt(unittest.TestCase):
     def test_a_changed_painted_map_is_refused(self):
         put(self.data, f"{art.PRESETS}/crypt1.json", b"{1}\n")
         self.refused("crypt1.json")
+
+    def test_a_changed_layout_or_tile_is_refused(self):
+        for rel in ("global/tiles/pd2r25d/crypt1.ds1", "global/tiles/PD2assets/new.dt1"):
+            with self.subTest(rel):
+                put(self.data, rel, b"changed")
+                self.refused("DS1 or DT1")
+
+    def test_a_runner_keeps_the_art_outside_its_checkout(self):
+        with mock.patch.dict("os.environ", {"PD2R_CACHE": "", "RUNNER_TOOL_CACHE": "R:/tools"}):
+            self.assertEqual(art.default_cache(), Path("R:/tools/pd2rx-release-art"))
+
+    def test_an_archive_without_a_liquids_models_is_refused(self):
+        put(self.data, f"{art.PRESETS}/lava1.json", b"painted\n")
+        with self.assertRaisesRegex(art.ArtError, "has no pd2r_blood models"):
+            art.check(self.art, self.data, {**LIQUIDS, "blood": ()}, self.painted, self.tiles)
 
     def test_a_new_map_is_refused(self):
         put(self.data, f"{art.PRESETS}/crypt2.json", b"{}\n")

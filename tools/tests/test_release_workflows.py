@@ -1,5 +1,7 @@
 """Static guards of the publishing workflows (#2448): only a validated promotion merge on main may publish."""
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -184,6 +186,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertNotIn("--extra-game-exe", self.release)
         step = build.split("- name: Release setup\n", 1)[1].split("\n      - ", 1)[0]
         self.assertIn('"D2R.exe")).VersionInfo.FileVersion; if (-not $want -or $got -ne $want) { throw', step)
+        # what the step expects is release.toml's build, spelled as the exe's FileVersion
+        line = next(text for text in step.splitlines() if '"D2R.exe"' in text)
+        code = line.split('py -3 -c "', 1)[1].split('"; $got', 1)[0]
+        want = subprocess.run([sys.executable, "-c", code], cwd=WORKFLOWS.parents[1], capture_output=True, text=True, check=True)
+        self.assertEqual(want.stdout.strip(), "3.4.95032")
 
     def test_publish_checks_the_token_before_it_touches_anything(self):
         publish = job(self.release, "publish")

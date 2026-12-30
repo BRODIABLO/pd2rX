@@ -32,3 +32,19 @@ file = "tools/tests/test_native_lava_maps.py"
 contains = ["pd2rx/tools/release_art.py liquids"]
 why = "The release takes the moving liquids from PD2R's archive; the test keeps the rule that a failure stops the release."
 verify = "Run tools/tests/test_native_lava_maps.py."
+
+[[change]]
+id = "release-art-agent-doc"
+kind = "file"
+file = "docs/agents/maintainer.md"
+contains = ["lays PD2R's finished liquids instead"]
+why = "Agents learn that a release does not build the moving liquids."
+verify = "Read Native map liquids."
+
+[[change]]
+id = "release-art-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["pd2rX's releases take the finished map"]
+why = "Credits PD2 Resurrected for the map art that pd2rX ships."
+verify = "Read the OpenAI image generation entry."
