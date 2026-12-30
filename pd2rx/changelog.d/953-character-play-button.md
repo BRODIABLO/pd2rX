@@ -1,0 +1,1 @@
+- Character selection has a Play button under your character.

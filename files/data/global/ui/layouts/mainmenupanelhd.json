@@ -4,7 +4,7 @@
   "fields": {
     "fitToParent": true,
     "offlinePlayButtonPosition": {
-      "x": -5000,
+      "x": -236,
       "y": 1938
     },
     "playerClassScale": [
@@ -396,11 +396,11 @@
           "x": 0.5
         },
         "rect": {
-          "x": -5000,
+          "x": -236,
           "y": 1938
         },
-        "filename": "ProjectMenu/FE_Button2",
-        "textString": "",
+        "filename": "ProjectMenu/ButtonMed_R",
+        "textString": "@d2r:PlayButton",
         "style": {
           "alignment": {
             "h": "center",
@@ -417,8 +417,8 @@
           "a": 1.0
         },
         "sound": "cursor_launch_game_hd",
-        "visible": false,
-        "active": false
+        "visible": true,
+        "active": true
       }
     },
     {
