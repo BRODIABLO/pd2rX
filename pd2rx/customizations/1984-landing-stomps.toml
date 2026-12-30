@@ -18,3 +18,10 @@ id = "landing-stomp-check"
 kind = "file"
 file = "plugin/tests/leap_stomp_check.cpp"
 why = "Host check of the stomp decision."
+
+[[change]]
+id = "landing-stomp-separation-allow"
+kind = "file"
+file = "tools/tests/test_lane_b_separation.py"
+contains = ["leap_stomp.h"]
+why = "The generic folder includes its own stomp rule header."
