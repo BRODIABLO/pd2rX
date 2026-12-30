@@ -94,7 +94,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 - New Previews button on the skill tree: browse every class's skills and watch the first clips.
 - Fire Ball, Frozen Orb and Blizzard previews re-recorded: zombies now die to the casts.
 - Skill previews for every active Sorceress skill.
-- Many skills have new Remodded effects, such as Volcano, Blizzard and Whirlwind.
+- Many skills have new effects, such as Volcano, Blizzard and Whirlwind.
 - Lesser Hydra is smaller than Hydra, so you can tell them apart.
 - Summon Grizzly's bear is visible as soon as you cast it.
 - Most summons, traps and walls start acting up to 0.8 seconds later.
@@ -257,7 +257,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 - Arrows and bolts now show an icon before their name, and the map, rune, uber material and orb icons have a hand-drawn look.
 - Maps, runes, uber materials, orbs, grimoires and shards now show an icon before their name.
 - Every item with magic properties shows a gold separator line under its last white line.
-- Tooltips styled after Remodded: green gem slot labels, colored map tier, grey cube hints.
+- Tooltips have a new style: green gem slot labels, colored map tier, grey cube hints.
 - Soul Shards now drop in unique maps, with better odds than any other map tier.
 - 11 unique HD inventory icons are repainted, including Martyr, Hadriel's Hand and Sacred Totem.
 - Soul Shards now drop from the mini-Ubers, Uber Tristram, Diablo Clone, Rathma and Lucion.
@@ -364,4 +364,4 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 - Several monster families attack or close in more often, and act bosses react sooner.
 - Random uniques roll Aura Enchanted and Multiple Shots more often.
 - Random uniques roll Mana Burn, Teleport and Spectral Hit less often.
-- Many map bosses, Uber Izual and the Light Ascendant hireling have new Remodded looks.
+- Many map bosses, Uber Izual and the Light Ascendant hireling have new looks.
