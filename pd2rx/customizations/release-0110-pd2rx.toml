@@ -1,0 +1,25 @@
+# The first pd2rX release (BRODIABLO/Diablo#844): its version, player notes and save notice.
+
+[[change]]
+id = "release-0110-pd2rx-version"
+kind = "file"
+file = "mod.json"
+contains = ['"version": "0.11.0-alpha.pd2rx"']
+why = "pd2rX releases carry PD2R's base version plus .pd2rx, so a pd2rX tag never takes a PD2R tag's name."
+verify = "The release workflow names the release v0.11.0-alpha.pd2rx."
+
+[[change]]
+id = "release-0110-pd2rx-notes"
+kind = "file"
+file = "release/notes/0.11.0-alpha.pd2rx.md"
+contains = ["## Install or update", "pd2rX launcher"]
+why = "pd2rX's own player notes for its first release; PD2R's 0.11.0-alpha notes stay as they are."
+verify = "Run tools/tests/test_prepare_release.py."
+
+[[change]]
+id = "release-0110-pd2rx-save-notice"
+kind = "file"
+file = "release.toml"
+contains = ["Saves played on this version may not load in an older pd2rX build."]
+why = "PD2R's notice names PD2R 0.3.x and 0.4.0, which no pd2rX player has."
+verify = "The launcher shows this notice before it installs pd2rX."

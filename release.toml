@@ -62,7 +62,7 @@ loader_versions = ["1.4.2-beta"]
 required_settings = [{file = "d2rloader/config/d2rloader.toml", key = "d2rcore.save_format.mode", value = "extended"}]
 save_breaking = true
 # Loader 1.4 rewrites saves on first save (#2854); the 2.5M stash-gold loss is accepted for the alpha (#2693).
-incompatibility_notice = "Saves played on 0.4.0 cannot go back to 0.3.x. Back up your save folder first. Personal-stash gold above 2,500,000 is lost on first load, so spend it before you update."
+incompatibility_notice = "Back up your save folder first. Saves played on this version may not load in an older pd2rX build. Only for characters last played on D2RLoader 1.3.1 or older: personal-stash gold above 2,500,000 is lost on first load, so spend it there first."
 # The save format the launcher compares (#2149): raise it, with save_breaking = true and a notice, in each release
 # that breaks saves. 1 = 0.2.5-alpha to 0.3.x (#1853); 2 = 0.4.0-alpha, loader 1.4 (#2854). Installs of the
 # unnumbered releases (0.2.6-alpha and older) read format 1 at most, so they get the launcher's save warning too.
