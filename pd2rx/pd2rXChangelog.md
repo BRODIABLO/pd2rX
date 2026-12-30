@@ -109,6 +109,11 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Most tier 1 to 3 maps now estimate their experience at your level, such as ~1.2x at Level 98.
+- Fire hits, such as Fireball's, play D2R's own sounds again.
+- Leap and Leap Attack now stomp on every landing.
+- The Experience line of a map now gives rarity rolls more weight and density rolls less.
+- The Chronicle now matches the Dark Cathedral look, and its filter dropdown is no longer broken.
 - Your mercenary now says thanks when a potion from its belt heals it.
 - An automatic pickup no longer puts an empty charged skill back over Attack.
 - Clicks on the stash search results no longer act on the cell behind the list.
@@ -217,6 +222,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- The `$` sell tag now also shows in the tooltip of items you own, not only on the ground.
+- Throwing potions have their own icon, so they no longer look like drinkable potions.
 - Ctrl + right click identifies an item with your scroll or tome; it no longer drops items.
 - Shift + left click no longer identifies.
 - Ground items show sell value and missing Grail items are marked; shops mark cheap items to craft.
