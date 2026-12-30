@@ -2,3 +2,10 @@
 *<b>Required Level:</b> 30
 * '''Radius''': 6 yards
 The storm lasts a while.
+
+{| class="wikitable"
+! scope="col" | Level !! 1 !! 2
+|-
+! scope="row" | Wind Speed
+| 4 || 5
+|}

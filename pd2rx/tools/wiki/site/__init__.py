@@ -37,7 +37,7 @@ def topic_pages(topic, others, pictures):
         introduction(page, renderer, found)
         entries(page, renderer, found, pictures)
         page.parts[:0] = [f'<p>This page lists all {escape(found["title"])}. See also: {", ".join(siblings)}.</p>',
-                          renderer.KEY, page.contents()]
+                          renderer.key(found["entries"]), page.contents()]
         out.append((found["id"], page))
     return out
 
@@ -55,7 +55,8 @@ def all_page(spec, topics, pictures):
             entries(page, renderer, found, pictures)
     files = {label: file_name(found["id"]) for label, (_, found) in built.items()}
     listed = menu_items([{"target": label, "label": label} for label in spec["sections"]], files)
-    keys = dict.fromkeys(RENDERERS[topic["kind"]].KEY for topic in topics)
+    keys = [RENDERERS[kind].key([e for t in topics if t["kind"] == kind for f in t["pages"] for e in f["entries"]])
+            for kind in dict.fromkeys(topic["kind"] for topic in topics)]
     page.parts[:0] = [f'<p>This page holds {escape(spec["title"])} in one place. Single pages:</p><ul>{listed}</ul>',
                       *keys, page.contents()]
     return page

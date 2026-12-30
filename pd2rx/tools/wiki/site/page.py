@@ -3,6 +3,9 @@
 import re
 from html import escape
 
+UNCHECKED = ' class="unc" title="From the PD2 wiki, not checked"'
+CORRECTED = ' class="fix" title="Corrected for pd2rX"'
+
 
 def file_name(page_id):
     return re.sub(r"[^\w()-]+", "_", page_id) + ".html"
@@ -45,6 +48,11 @@ class Page:
         return f'<details class="toc" open><summary>Contents</summary>{"".join(out)}</details>' if out else ""
 
 
+def mark(item):
+    """The look of an imported statement: dimmed until it is checked, green when we corrected it."""
+    return UNCHECKED if not item.get("checked", True) else CORRECTED if item.get("corrected") else ""
+
+
 def text_blocks(blocks):
     """Paragraphs (depth 0) and nested lists from [{depth, text}]."""
     out, open_lists = [], []  # open_lists: the depth of every open list
@@ -52,14 +60,14 @@ def text_blocks(blocks):
         while open_lists and open_lists[-1] > block["depth"]:
             open_lists.pop()
             out.append("</li></ul>")
-        text = escape(block["text"])
+        text, look = escape(block["text"]), mark(block)
         if not block["depth"]:
-            out.append(f"<p>{text}</p>")
+            out.append(f"<p{look}>{text}</p>")
         elif open_lists and open_lists[-1] == block["depth"]:
-            out.append(f"</li><li>{text}")
+            out.append(f"</li><li{look}>{text}")
         else:
             open_lists.append(block["depth"])
-            out.append(f"<ul><li>{text}")
+            out.append(f"<ul><li{look}>{text}")
     return "".join(out + ["</li></ul>"] * len(open_lists))
 
 
@@ -68,7 +76,7 @@ def notes(entry):
     for note in entry.get("imported", {}).get("notes", []):
         why = next((c["why"] for c in entry["corrections"] if c["text"] in note["text"]), "")
         out.append(f'<p class="fix" title="{escape(why)}">{escape(note["text"])} (corrected for pd2rX)</p>'
-                   if note["corrected"] else f'<p>{escape(note["text"])}</p>')
+                   if note["corrected"] else f'<p{mark(note)}>{escape(note["text"])}</p>')
     return "".join(out)
 
 

@@ -19,8 +19,11 @@ is never committed.
            pages: [{id, title, label, wiki_page, imported_intro?, entries: [entry]}]}]}
 ```
 
-`imported_intro` is `[{heading, blocks: [{depth, text}]}]`, the wiki's sections before the first entry; depth 0 is a
-paragraph, 1 and more a list item.
+`imported_intro` is `[{heading, blocks: [{depth, text, corrected, checked}]}]`, the wiki's sections before the first
+entry; depth 0 is a paragraph, 1 and more a list item.
+
+Every statement only the wiki has carries `checked` (false until a correction or a "checked" entry settles it) and
+`corrected`. `checked: false` is the work list of a page group; the website dims those statements.
 
 Every entry has `name`, `corrections` (`{text, why, source, corrected}`) and, when the wiki text was read and has
 the section, `imported`. Everything outside `imported` and `compared` builds from pd2rX alone.
@@ -28,13 +31,13 @@ the section, `imported`. Everything outside `imported` and `compared` builds fro
 - Runeword: `sockets`, `runes`, `required_level`, `variants` (`{types, excluded, lines: [{text, source}]}`).
   With the wiki, each variant has `compared`, the wiki's rows beside our lines: `{before, lines}` (indexes into
   the variant's `lines`; two when the wiki writes them as one), `{before, removed}`, or
-  `{before, wiki, checked: false}` for a value only the wiki has ("not checked"). `before` is empty in a new
+  `{before, wiki, checked, corrected}` for a value only the wiki has. `before` is empty in a new
   runeword and on lines the wiki lacks. A wiki line marked "(Staves Only)" counts only for the variant it names.
   `imported` is `{order, notes, changelog}`.
 - Druid Elemental skill: `skill_id`, `icon_frame`, `description`, `required_level`, `rows`
   (`{label, values, source}`, levels 1 to 60), `synergies` (`{skill, value, effect, source}`). `imported` is
-  `{order, facts, rows, synergies, notes, changelog}`: a row has `checked: false` when only the wiki has it, or
-  `replaced_by_pd2rx` with the wiki's old values; `synergies` are the ones only the wiki has; a note has `corrected`.
+  `{order, facts, rows, synergies, notes, changelog}`: a row has `checked` when only the wiki has it, or
+  `replaced_by_pd2rx` with the wiki's old values; `synergies` are the ones only the wiki has.
 
 The report holds `imported_text`, `applied`, `flagged` (corrections), `differences` (wiki against tables) and
 `unknown_properties`.
@@ -58,8 +61,9 @@ in `TOPICS` in `pd2rx/tools/wiki/content.py`. Reuse a `kind`, or add its module 
 
 ## Add a correction
 
-Add an entry to `pd2rx/wiki/corrections.json` with `page`, `section` (the entry's name), `wiki_sha`, `find`,
-`text` and `why`. `wiki_sha` is `corrections.fingerprint(body)` of the section at the pinned commit:
+Add an entry to `pd2rx/wiki/corrections.json` with `page`, `section` (the entry's name, or the heading of an
+introduction), `wiki_sha`, `find`, `text` and `why`. An empty `text` leaves the statement out. To correct a fact or a
+table row, put its whole line in `find` and `text`: the page then marks it as corrected. `wiki_sha` is `corrections.fingerprint(body)` of the section at the pinned commit:
 
 ```
 python -c "import sys; sys.path.insert(0, 'pd2rx/tools'); from wiki import corrections, source; print(corrections.fingerprint(source.sections(source.page(sys.argv[1], open('pd2rx/wiki/pin.txt').read().strip(), 'Elemental Skills'), 2)['Hurricane']))" CHECKOUT
@@ -67,6 +71,13 @@ python -c "import sys; sys.path.insert(0, 'pd2rx/tools'); from wiki import corre
 
 Runeword sections are heading level 3, skill sections level 2. When the section changes, the correction is listed
 under `flagged` and not applied.
+
+## Settle a statement that is right
+
+A wiki statement our tables do not hold stays "not checked" until someone proves it. When it is right as it stands,
+add an entry with `page`, `section`, `wiki_sha`, `checked` and `why` (the proof, never empty). `checked` is a list of
+names: the label of a fact or table row, the full text of a runeword value, or the first words of a note or an
+introduction line. The entry is flagged when the section changes or holds no statement of that name.
 
 ## Move the pin
 

@@ -218,21 +218,73 @@ class Content(Samples):
         built, report = self.build()
         rows = self.entry_of(built, 0)["variants"][0]["compared"]
         self.assertEqual(rows[0], {"before": "+3 to Strength", "lines": [0]})
-        self.assertEqual(rows[1], {"before": "+1 to Luck", "wiki": "+2 to Luck", "checked": False})
+        self.assertEqual(rows[1], {"before": "+1 to Luck", "wiki": "+2 to Luck", "checked": False,
+                                   "corrected": False})
         self.assertTrue(any("+[5-9]" in line for line in report["differences"]))
 
     def test_the_correction_is_applied_and_marked(self):
         built, report = self.build()
         notes = self.entry_of(built, 1)["imported"]["notes"]
-        self.assertIn({"text": "The storm lasts 60 seconds.", "corrected": True}, notes)
+        self.assertIn({"text": "The storm lasts 60 seconds.", "corrected": True, "checked": True}, notes)
         self.assertTrue(self.entry_of(built, 1)["corrections"][0]["corrected"])
         self.assertEqual((len(report["applied"]), report["flagged"]), (1, []))
 
     def test_a_changed_section_flags_the_correction(self):
         built, report = self.build(wiki_sha="0" * 16)
-        self.assertIn({"text": "The storm lasts a while.", "corrected": False},
+        self.assertIn({"text": "The storm lasts a while.", "corrected": False, "checked": False},
                       self.entry_of(built, 1)["imported"]["notes"])
         self.assertEqual((report["applied"], len(report["flagged"])), ([], 1))
+
+    def confirmed(self, page, section, names, **changes):
+        """(content, report) with a "checked" entry for the names of a section, tied to its present text."""
+        level = 2 if page == "Elemental Skills" or section.startswith("Sample ") else 3
+        text = (FIXTURES / f"{page.replace(' ', '_')}.wiki").read_text(encoding="utf-8")
+        entry = {"page": page, "section": section, "checked": names, "why": "Read in the tables.",
+                 "wiki_sha": corrections.fingerprint(source.sections(text, level)[section]), **changes}
+        return content.build(FIXTURES / "root", [entry], self.folder, self.pin)
+
+    def test_a_checked_entry_settles_values_notes_and_introductions_and_nothing_else(self):
+        built, report = self.confirmed("Elemental Skills", "Hurricane", ["Radius"])
+        imported = self.entry_of(built, 1)["imported"]
+        self.assertEqual(imported["facts"], [{"label": "Radius", "value": "6 yards", "checked": True,
+                                              "corrected": False}])
+        self.assertEqual([n["checked"] for n in imported["notes"]], [False])
+        self.assertEqual(report["flagged"], [])
+        built, _ = self.confirmed("Elemental Skills", "Hurricane", ["The storm lasts"])
+        self.assertEqual([n["checked"] for n in self.entry_of(built, 1)["imported"]["notes"]], [True])
+        built, _ = self.confirmed("RWHelms", "Sample", ["+2 to Luck"])
+        self.assertTrue(self.entry_of(built, 0)["variants"][0]["compared"][1]["checked"])
+        built, report = self.confirmed("RWWeapons", "Sample Requirements", ["A first rule."])
+        page = next(p for p in built["topics"][0]["pages"] if p["id"] == "RWWeapons")
+        self.assertEqual([b["checked"] for b in page["imported_intro"][0]["blocks"]][:2], [True, False])
+        self.assertEqual(report["flagged"], [])
+
+    def test_a_checked_entry_is_flagged_when_its_section_changed_or_lacks_the_name(self):
+        built, report = self.confirmed("Elemental Skills", "Hurricane", ["Radius"], wiki_sha="0" * 16)
+        self.assertFalse(self.entry_of(built, 1)["imported"]["facts"][0]["checked"])
+        self.assertEqual(len(report["flagged"]), 1)
+        _, report = self.confirmed("Elemental Skills", "Hurricane", ["Radius", "Range"])
+        self.assertEqual(report["flagged"], ["Elemental Skills / Hurricane: nothing there is named 'Range'"])
+
+    def test_a_checked_entry_needs_its_reason_and_names(self):
+        for changes in ({"why": ""}, {"checked": []}, {"checked": [""]}, {"checked": "Radius"}, {"text": "x"}):
+            with self.subTest(changes), self.assertRaisesRegex(ValueError, "checked entry needs"):
+                self.confirmed("Elemental Skills", "Hurricane", ["Radius"], **changes)
+
+    def test_a_corrected_value_counts_as_checked_and_is_marked(self):
+        built, _ = self.build(find="* '''Radius''': 6 yards", text="* '''Radius''': 7 yards")
+        self.assertEqual(self.entry_of(built, 1)["imported"]["facts"],
+                         [{"label": "Radius", "value": "7 yards", "checked": True, "corrected": True}])
+        row = 'scope="row" | Wind Speed\n| '
+        built, _ = self.build(find=row + "4 || 5", text=row + "3 || 4")
+        self.assertEqual(self.entry_of(built, 1)["imported"]["rows"],
+                         [{"label": "Wind Speed", "start": 1, "values": ["3", "4"], "checked": True, "corrected": True}])
+
+    def test_a_correction_with_no_text_leaves_the_statement_out_and_marks_nothing(self):
+        built, _ = self.build(find="* '''Radius''': 6 yards", text="")
+        entry = self.entry_of(built, 1)
+        self.assertEqual((entry["imported"]["facts"], entry["corrections"]), ([], []))
+        self.assertEqual([n["corrected"] for n in entry["imported"]["notes"]], [False])
 
     def test_the_build_without_the_imported_text_keeps_numbers_and_corrections(self):
         built, report = self.build(checkout=False)
@@ -300,7 +352,12 @@ class Site(Samples):
         sprite.parent.mkdir(parents=True)
         sprite.write_bytes(b"SpA1" + struct.pack("<HH8I", 31, 1, 62, 1, 0, 62, 0, 0, 248, 4) + bytes(range(248)))
         cls.site = cls.folder / "site"
-        cls.written = site.write(cls().build()[0], cls.folder / "root", cls.site)
+        text = (FIXTURES / "RWWeapons.wiki").read_text(encoding="utf-8")
+        intro = [{"page": "RWWeapons", "section": section, "checked": names, "why": "Sample text.",
+                  "wiki_sha": corrections.fingerprint(source.sections(text, 2)[section])}
+                 for section, names in (("Sample Requirements", ["A "]), ("Sample Changes", ["A change."]))]
+        cls.built, _ = content.build(FIXTURES / "root", [cls.entry, *intro], cls.folder, cls.pin)
+        cls.written = site.write(cls.built, cls.folder / "root", cls.site)
 
     def text(self, name):
         return (self.site / name).read_text(encoding="utf-8")
@@ -344,8 +401,29 @@ class Site(Samples):
     def test_a_flagged_correction_leaves_the_page_as_the_wiki_has_it(self):
         pages = site.render(self.build(wiki_sha="0" * 16)[0], self.folder / "root")
         page = pages["Elemental_Skills.html"].decode("utf-8")
-        self.assertIn("<p>The storm lasts a while.</p>", page)
+        self.assertIn('<p class="unc" title="From the PD2 wiki, not checked">The storm lasts a while.</p>', page)
         self.assertNotIn("(corrected for pd2rX)", page)
+
+    def test_a_table_row_only_the_wiki_has_is_dimmed_or_marked_as_corrected(self):
+        self.assertIn('<td class="unc" title="From the PD2 wiki, not checked">4</td>', self.text("Elemental_Skills.html"))
+        row = 'scope="row" | Wind Speed\n| '
+        built, _ = self.build(find=row + "4 || 5", text=row + "3 || 4")
+        page = site.render(built, self.folder / "root")["Elemental_Skills.html"].decode("utf-8")
+        self.assertIn('<td class="fix" title="Corrected for pd2rX">3</td>', page)
+
+    def test_the_key_names_dimmed_text_only_while_a_value_is_unchecked(self):
+        self.assertIn("is not checked yet", self.text("Elemental_Skills.html"))
+        body = source.sections((FIXTURES / "Elemental_Skills.wiki").read_text(encoding="utf-8"), 2)["Hurricane"]
+        radius = {"page": "Elemental Skills", "section": "Hurricane", "wiki_sha": corrections.fingerprint(body),
+                  "checked": ["Radius", "Wind Speed"], "why": "Read in the tables."}
+        built, _ = content.build(FIXTURES / "root", [self.entry, radius], self.folder, self.pin)
+        pages = site.render(built, self.folder / "root")
+        for name in ("Elemental_Skills.html", "All_Druid_Skills.html"):
+            with self.subTest(name):
+                page = pages[name].decode("utf-8")
+                self.assertIn("are corrected for pd2rX.</p>", page)
+                self.assertNotIn("not checked", page)
+                self.assertIn("<li><b>Radius:</b> 6 yards</li>", page)
 
     def test_contents_are_numbered_and_every_link_and_anchor_exists(self):
         self.assertIn('<details class="toc" open><summary>Contents</summary><ul><li><a href="#Helm_Runewords">1 &nbsp;'
@@ -396,7 +474,7 @@ class Site(Samples):
         folder = self.folder / "again"
         folder.mkdir()
         (folder / "Old.html").write_text("old", encoding="utf-8")
-        self.assertEqual(site.write(self.build()[0], self.folder / "root", folder), self.written)
+        self.assertEqual(site.write(self.built, self.folder / "root", folder), self.written)
         self.assertFalse((folder / "Old.html").exists())
         for name in self.written:
             self.assertEqual((folder / name).read_bytes(), (self.site / name).read_bytes())

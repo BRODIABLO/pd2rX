@@ -3,10 +3,9 @@
 from html import escape
 
 from .. import markup
-from .page import changelog, notes
+from .page import changelog, mark, notes
 
 HEADING = 3
-KEY = ""
 # itemtypes.txt names in the words of the wiki; any other name is shown as it is.
 WORDS = {"Armor": "Chests", "Missile": "Quivers", "Any Shield": "Shields", "Helm": "Helms", "Weapon": "Weapons",
          "Melee Weapon": "Melee Weapons", "Missile Weapon": "Missile Weapons", "Hand to Hand": "Claws",
@@ -24,6 +23,10 @@ def kinds(names):
         covered |= set(names) - {wide} if WITHIN[wide] is None else set(WITHIN[wide])
     words = [WORDS.get(name) or (name if name.endswith("s") else name + "s") for name in names if name not in covered]
     return ", ".join(dict.fromkeys(words))
+
+
+def key(entries):
+    return ""
 
 
 def order(entries):
@@ -50,7 +53,8 @@ def table(variant):
         elif ours:
             cell = f'<td{" class=n" if changed else ""}>{"<br>".join(map(escape, ours))}</td>'
         else:
-            cell = f'<td class="unc" title="From the PD2 wiki, not checked">{escape(row["wiki"])} (not checked)</td>'
+            look = mark(row) or (" class=n" if changed else "")
+            cell = f'<td{look}>{escape(row["wiki"])}{"" if row["checked"] else " (not checked)"}</td>'
         out.append("<tr>" + (f'<td{" class=o" if changed else ""}>{escape(before)}</td>' if both else "") + cell + "</tr>")
     return f'<table class="wt">{"".join(out)}</table>'
 

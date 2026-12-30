@@ -128,7 +128,7 @@ def differing_level(label, wiki, ours):
 
 
 def imported(context, entry, body):
-    """The wiki's facts, notes and changelog; values our rows do not hold are marked "not checked"."""
+    """The wiki's facts, notes and changelog; values our rows do not hold say whether they are checked."""
     name = entry["name"]
     body = context.corrected(PAGE, name, body)
     ours = {r["label"]: r for r in entry["rows"]}
@@ -136,7 +136,8 @@ def imported(context, entry, body):
     for start, label, values in wiki_tables(body):
         row = ours.get(label) if start == 1 else None
         if row is None:
-            result["rows"].append({"label": label, "start": start, "values": values, "checked": False})
+            result["rows"].append({"label": label, "start": start, "values": values,
+                                   **context.value_marks(PAGE, name, label, f"{label} {' '.join(values)}")})
         elif differing_level(label, values, row["values"]):
             level = differing_level(label, values, row["values"])
             result["rows"].append({"label": label, "start": start, "values": values, "replaced_by_pd2rx": True})
@@ -165,14 +166,15 @@ def imported(context, entry, body):
             if known is not None:
                 context.report["differences"].append(f"{PAGE} / {name}: {label} wiki {value}, pd2rX {known}")
             else:
-                result["facts"].append({"label": label, "value": value, "checked": False})
+                result["facts"].append({"label": label, "value": value,
+                                        **context.value_marks(PAGE, name, label, f"{label}: {value}")})
         elif in_synergies and raw.startswith("*"):
             if re.sub(r" \([^()]*\)$", "", text) in worded:  # the wiki adds a remark in parentheses
                 continue
             skill, _, rest = text.partition(":")
             said = re.search(r"\+(\d+)", rest)
             if skill not in values:
-                result["synergies"].append({"text": text, "checked": False})
+                result["synergies"].append({"text": text, **context.value_marks(PAGE, name, text, text)})
             if not said or values.get(skill) != said[1]:
                 context.report["differences"].append(
                     f"{PAGE} / {name}: wiki synergy {text}, pd2rX {values.get(skill, 'none')}")

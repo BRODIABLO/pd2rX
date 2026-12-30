@@ -3,6 +3,7 @@
 import hashlib
 
 FIELDS = ("page", "section", "wiki_sha", "find", "text", "why")
+CHECKED_FIELDS = ("page", "section", "wiki_sha", "checked", "why")
 
 
 def fingerprint(body):
@@ -25,3 +26,17 @@ def apply(body, entries):
         else:
             flagged.append(entry)
     return body, applied, flagged
+
+
+def confirmed(body, entries):
+    """(names, flagged) of the "checked" entries: wiki statements that are right as they stand in this section."""
+    names, flagged = [], []
+    for entry in entries:
+        empty = [field for field in CHECKED_FIELDS if not entry.get(field)]
+        if empty or not isinstance(entry["checked"], list) or not all(entry["checked"]) or set(entry) & {"find", "text"}:
+            raise ValueError(f"checked entry needs {', '.join(CHECKED_FIELDS)} and a list of names: {entry}")
+        if entry["wiki_sha"] == fingerprint(body):
+            names += entry["checked"]
+        else:
+            flagged.append(entry)
+    return names, flagged
