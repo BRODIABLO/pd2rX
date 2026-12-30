@@ -74,7 +74,7 @@ inline auto SameStats(const Saved& a, const Saved& b) noexcept -> bool {
 }
 
 // The first stat that is not the Area Level or the forced event, or -1. Those two stack as before (#1326); any other, as an Orb
-// of Fortification's, is lost on a split or a use from the stack, so a map with one must not stack (#3902).
+// of Fortification's, must not stack (#3902). Stacks made before that rule still hold them: see ToProperties.
 inline auto FirstExtra(const Saved& saved, int32_t mapLevelStat, int32_t forceEventStat) noexcept -> int32_t {
 	for (int32_t i = 0; i < saved.count; ++i) {
 		if (saved.entry[i].stat != mapLevelStat && saved.entry[i].stat != forceEventStat) {
