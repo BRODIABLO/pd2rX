@@ -18,7 +18,7 @@ PD2R's launcher and releases install PD2Resurrected, not pd2rX.
 3. Run the installer. It installs for your user only and needs no administrator rights. It is not Authenticode-signed,
    so Windows SmartScreen may warn you: choose **More info**, then **Run anyway**.
 
-**Needs:** Windows 10 (22H2) or Windows 11, 64-bit; your own Diablo II: Resurrected 3.4.0 or 3.3.0 with Reign of the
+**Needs:** Windows 10 (22H2) or Windows 11, 64-bit; your own Diablo II: Resurrected 3.4.0 (build 95032) with Reign of the
 Warlock; [D2RLoader](https://d2rloader.net/download.html) 1.4.2-beta (pd2rX supports that exact version, and the launcher tells you if it is missing
 or the wrong one); about **24.5 GB** of free disk space; and an internet connection to install and update.
 Linux players use the [Wine and Proton guide](../../docs/linux.md). It is PD2R's page: wherever it says 1.4.0-beta, pd2rX needs 1.4.2-beta.
@@ -53,6 +53,8 @@ If the launcher cannot reach its catalog for a moment, it keeps the last catalog
 - **Settings you edit are kept.** An update or repair keeps your edited `d2rloader\config\d2rloader.toml`,
   `d2rloader\config\loot-filter.toml` and the filter profiles in `d2rloader\config\filter\`. A shipped setting you
   never changed is upgraded to the new default.
+- **Loot filter.** pd2rX has its own loot filter plugin, Ruff Loot Filter. An update puts it in place of the earlier one
+  and keeps your chosen profile, your switches and your own filter files.
 - **A kept file that lacks a setting.** pd2rX adds each setting it depends on at game start, keeps the values you set
   and the old file as `d2rloader.toml.bak` (then `.bak2` to `.bak9`), and asks you to restart once. A key that is only
   commented out counts as missing: your line stays and a live one follows it. To turn one of these settings off, set it

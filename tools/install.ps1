@@ -75,11 +75,15 @@ $installHud = ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"
     ((Test-Path $hudMpq -PathType Leaf) -and
      (Get-FileHash -LiteralPath $hudMpq -Algorithm SHA256).Hash -eq "b2fcaebfc0840e421bc9901d10442ed2eea2e1ca817eae912b7707a0f9037950")
 if (-not $installHud) { Write-Warning "Buff HUD skipped. Use -Data . to install the pinned companion MPQ." }
-$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night", "d2rl-ruffneckk-merc-belt")) {
+$dlls = foreach ($name in @("core-rules", "core-events", "core-ui", "aa-settings-host", "loot-filter", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night", "d2rl-ruffneckk-merc-belt")) {
     if ($name -eq "d2rl-buffhud" -and -not $installHud) { continue }
     $dll = Join-Path $PSScriptRoot "..\plugin\build\Release\$name.dll"
     if (-not (Test-Path $dll) -and -not $DryRun) { throw "$dll missing: run plugin\build.ps1 first" }
     $dll
+}
+$filterDll = Join-Path $PSScriptRoot "..\plugin\build\Release\loot-filter.dll"
+if ((Test-Path -LiteralPath $filterDll) -and -not (Test-RuffLootFilter $filterDll)) {
+    throw "$filterDll is not Ruff Loot Filter: run plugin\build.ps1"
 }
 # The game-wide folder: our old copies there (core-*, aa-settings-host, cartographer, the removed Charm Inventory, and the
 # companions pre-#1180 installs put game-wide; names from this repo's companions/manifest.json) would load a second
@@ -106,19 +110,12 @@ foreach ($name in @("death-recap.dll", "zz-death-recap.dll")) {
 $upstreamRecap = Join-Path $plugins "death-recap.dll"
 $installRecap = $false
 $installRagdoll = $false
-$filterTarget = $null
 # Refuse before overlay, including -KeepExtras. Never move a player's standalone filter or settings.
 if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
     $manifest = Get-Content (Join-Path $Data "companions\manifest.json") -Raw | ConvertFrom-Json
     $targets = @(Get-CompanionTargets $manifest)
-    $filterTarget = "d2rloader/plugins/loot-filter.dll"
-    $filterSource = "plugin/loot-filter/loot-filter.dll"
-    $filterPath = Join-Path $Data $filterSource
-    if ($manifest.project_files.$filterSource -ne $filterTarget -or
-        @($targets | Where-Object { $_ -eq $filterTarget }).Count -ne 1 -or
-        !(Test-Path -LiteralPath $filterPath -PathType Leaf) -or
-        (Get-FileHash -LiteralPath $filterPath).Hash -ne $manifest.loot_filter_sha256) {
-        throw "Expected one verified project loot filter. Check the manifest and DLL."
+    if (@($targets | Where-Object { (Split-Path $_ -Leaf) -eq "loot-filter.dll" }).Count) {
+        throw "Expected one project loot filter, the one plugin\build.ps1 builds. Remove loot-filter.dll from the companion manifest."
     }
     $recapTarget = "d2rloader/plugins/zz-death-recap.dll"
     $recapSource = "plugin/death-recap/death-recap.dll"
@@ -140,6 +137,11 @@ if ($Data -and (Test-Path (Join-Path $Data "companions\manifest.json"))) {
     if ($targets -contains "d2rloader/plugins/pyre-lootfilter.dll" -or $targets -contains "d2rloader/plugins/unhoarder.dll") {
         throw "Legacy filter conflicts with loot-filter.dll."
     }
+}
+# Only a full install retires Pyre Loot Filter and moves its settings over; without one, both filters would load.
+$oldFilter = Join-Path $plugins "pyre-lootfilter.dll"
+if (-not $installRecap -and (Test-Path -LiteralPath $oldFilter)) {
+    throw "Cannot install loot-filter.dll beside ${oldFilter}: run the full -Data install, which replaces it and keeps its settings."
 }
 # Only a full install without -KeepExtras backs up the old mod DLL.
 if ((Test-Path -LiteralPath $upstreamRecap) -and ($KeepExtras -or -not $installRecap)) {
@@ -255,7 +257,7 @@ if ($Data) {
             if ($companions) {
                 Push-Location $Data
                 try {
-                    Invoke-LootFilterOverlay $root $backup $manifest.loot_filter_sha256 {
+                    Invoke-LootFilterOverlay $root $backup $filterDll {
                         py -3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; from release.companions import overlay; overlay(Path('.'), Path(sys.argv[2]), prune=True)" $Toolkit $root
                         if ($LASTEXITCODE -ne 0) { throw "companions overlay failed ($LASTEXITCODE)" }
                     }
@@ -267,7 +269,7 @@ if ($Data) {
             # so it is the one base install (#2617).
             Push-Location $Data
             try {
-                Invoke-LootFilterOverlay $root $backup $manifest.loot_filter_sha256 {
+                Invoke-LootFilterOverlay $root $backup $filterDll {
                     py -3 (Join-Path $Toolkit "release\companions.py") install --game $Game
                     if ($LASTEXITCODE -ne 0) { throw "companions install failed ($LASTEXITCODE)" }
                 }
@@ -329,7 +331,7 @@ if ($companionsInstalled -and -not $KeepExtras) {
     $listed = @($m.companions | ForEach-Object { $_.files.PSObject.Properties.Value }) + @($m.project_files.PSObject.Properties.Value) |
         Where-Object { $_ } | ForEach-Object { Split-Path $_ -Leaf }
     $stray = @(Get-ChildItem $plugins -Filter *.dll -File -Force -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-merc-belt.dll") -and $listed -notcontains $_.Name })
+        Where-Object { $_.Name -notlike "core-*" -and $_.Name -notin @("aa-settings-host.dll", "loot-filter.dll", "d2rl-buffhud.dll", "d2rl-ruffneckk-ragdoll-launch.dll", "d2rl-horror-night.dll", "d2rl-ruffneckk-merc-belt.dll") -and $listed -notcontains $_.Name })
     $rels = @($stray | ForEach-Object { "d2rloader/plugins/$($_.Name)"; "d2rloader/config/$($_.BaseName -replace '^d2rl-', '').toml" })
     $rels += @($retiredConfigs.Keys | Where-Object { $listed -notcontains $_ } | ForEach-Object { "d2rloader/config/$($retiredConfigs[$_])" })
     # Never moved (-notin ignores case): core-rules' own Bind and Summon reads both old plugins' settings (pd2rX, BRODIABLO/Diablo#1455).

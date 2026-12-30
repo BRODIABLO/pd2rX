@@ -20,9 +20,9 @@ verify = "plugin/build.ps1 -Tests runs map_grid_check and map_grid_draw_check an
 id = "1710-pad-slots"
 kind = "file"
 file = "plugin/common/map_ui.inc"
-contains = ['const bool pad=active && maps && PadInUse();']
-why = "In controller mode a material slot stays one enabled button, so the focus is never left on a hidden or disabled one."
-verify = "In game with a pad: take and put back a map material, the focus stays on its cell."
+contains = ['const bool pad=active && PadInUse();', 'map_tab_view::slotFace(id,n,held,visible,pad)']
+why = "In controller mode a slot stays one enabled button on the Maps and Materials tabs, so the focus is never left on a hidden or disabled one (BRODIABLO/Diablo#1834)."
+verify = "In game with a pad: on each of the two tabs take and put back one stored item, the focus stays on its cell."
 
 [[change]]
 id = "1710-pad-input"

@@ -5,14 +5,17 @@
 
 Building the art needs PD2R's private repaint art and its upscale cache (tools/pd2_25d_install.py, tools/native_lava_maps.py).
 Both results ship in PD2R's release archive, so release.yml takes them from there: TAG's archive, pinned by SHA256, is
-downloaded and extracted once into CACHE (default <PD2R_CACHE>/release-art, else .cache/release-art).
+downloaded and extracted once into CACHE (default <PD2R_CACHE>/release-art, else the runner's tool cache, else
+.cache/release-art; a runner's checkout is cleaned on every run). `liquids` needs the toolkit on PYTHONPATH.
 
 The art only fits the maps it was built for, so each run checks first and lays nothing on a mismatch:
+- the maps' DS1 and DT1 files still have the digest TILES;
 - every preset, biome and vis file of a painted map equals the archive's;
 - the presets that differ are exactly those of the maps with moving liquids, and their painted versions here still have the
   digest PAINTED, taken from PD2R's TAG;
 - hd/model_lod_desc.bin resolves every map model as the archive's does.
-After a PD2R sync that changes a map, move TAG, SHA256 and PAINTED to the PD2R release that ships it.
+After a PD2R sync that changes a map, move TAG, SHA256, TILES and PAINTED to the PD2R release that ships it. For a map that
+pd2rX itself changed, no PD2R release fits: if the change is visible, its art must be rebuilt; if not, move only the digest.
 
 pd2rX's own model table stays: only the liquid models' entries are added to the built one. CACHE is only read after the
 extraction; files go to the checkout as hard links where they can, and a file is replaced, never written through.
@@ -35,6 +38,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 TAG = "v0.11.0-alpha"
 ARCHIVE = "PD2Resurrected-0.11.0-alpha.7z"
 SHA256 = "39c38201ea4846d8d602c924c93933b3430ca251acf801e7077b63b9f3b6f580"
+# TAG's tiles, except necropolis_2.ds1: pd2rX removed four hidden exit tiles there, which draw nothing (BRODIABLO/Diablo#1502)
+TILES = "7b7e1da93be60b0e1705e738fceb0d33618f98b0c2a0baf1132d3473b50c4633"
 PAINTED = "a2674b345bb870f5523dee69a08745ab5ec97c4d83c5770bc5adbb3d35f125c3"
 URL = f"https://github.com/Project-Resurrected/pd2-resurrected/releases/download/{TAG}/{ARCHIVE}"
 INNER = "PD2Resurrected/PD2Resurrected.mpq/data"
@@ -42,6 +47,7 @@ INNER = "PD2Resurrected/PD2Resurrected.mpq/data"
 IMAGES = ("hd/env/model/pd2r25d", "hd/env/texture/pd2r25d")
 PRESETS = "hd/env/preset/pd2r25d"
 LOD_DESC = "hd/model_lod_desc.bin"
+TILE_FOLDERS = ("global/tiles/pd2r25d", "global/tiles/PD2assets")
 SCENES = ((PRESETS, "*.json"), ("hd/env/biome", "pd2r25d_*"), ("hd/env/vis", "pd2r25d_*"))
 
 
@@ -61,7 +67,10 @@ def text_bytes(path: Path) -> bytes:
 
 def default_cache() -> Path:
     shared = os.environ.get("PD2R_CACHE")
-    return Path(shared) / "release-art" if shared else ROOT / ".cache" / "release-art"
+    if shared:
+        return Path(shared) / "release-art"
+    runner = os.environ.get("RUNNER_TOOL_CACHE")
+    return Path(runner) / "pd2rx-release-art" if runner else ROOT / ".cache" / "release-art"
 
 
 def download(url: str, out: Path) -> None:
@@ -118,16 +127,27 @@ def painted_digest(data: Path, maps) -> str:
     return h.hexdigest()
 
 
+def tiles_digest(data: Path) -> str:
+    """One digest over the maps' layouts and tiles (DS1 and DT1)."""
+    h = hashlib.sha256()
+    for f in sorted((f for folder in TILE_FOLDERS for f in (data / folder).rglob("*") if f.is_file()), key=lambda f: f.as_posix()):
+        h.update(f"{f.relative_to(data).as_posix()} {sha256(f)}\n".encode())
+    return h.hexdigest()
+
+
 def model_paths(art: Path, folder: str) -> list[str]:
     """The game paths (data/hd/...) of the models below a folder of the art."""
     return sorted({"data/" + f.relative_to(art).as_posix().rsplit("_lod", 1)[0] + ".model"
                    for f in (art / folder).rglob("*_lod[0-9].model")})
 
 
-def check(art: Path, data: Path, liquids: dict, painted: str) -> None:
-    """Refuse art that was not built for DATA's maps (the module doc's three rules)."""
+def check(art: Path, data: Path, liquids: dict, painted: str, tiles: str) -> None:
+    """Refuse art that was not built for DATA's maps (the module doc's rules)."""
     from model_lod_records import fnv1a
     from pd2_25d_stage import lod_entries
+    if (got := tiles_digest(data)) != tiles:
+        raise ArtError(f"the maps' DS1 or DT1 files have digest {got}, not {tiles}: {TAG}'s pictures may no longer fit them "
+                       "(the module doc says which pin to move)")
     maps = {m for group in liquids.values() for m in group}
     changed = set()
     for folder, pattern in SCENES:
@@ -228,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         art = art_tree((a.cache or default_cache()).resolve())
         liquids = liquid_maps()
-        check(art, data, liquids, PAINTED)
+        check(art, data, liquids, PAINTED, TILES)
         if a.step == "images":
             print(f"release art: {lay_images(art, data)} map images of {TAG}")
         else:

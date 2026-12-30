@@ -1,0 +1,8 @@
+= Season 14 Sample - October 1st 2026 =
+=Project Diablo 2 Season 14 Sample Patch Notes=
+==General Changes==
+* A sample change
+==Season 14 Patch #1==
+* A sample fix
+==Season 14 Patch #2==
+* Another sample fix

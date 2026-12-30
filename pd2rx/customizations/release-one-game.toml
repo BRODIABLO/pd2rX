@@ -1,0 +1,44 @@
+# pd2rX releases for one D2R build, 3.4.95032 (BRODIABLO/Diablo#844).
+
+[[change]]
+id = "release-one-game-workflow"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["D2R_GAME holds D2R.exe $got, but release.toml [game] announces"]
+excludes = ["EXTRA_EXE", "EXTRA_GAME_EXE", "--extra-game-exe"]
+why = "PD2R's release needs a second D2R.exe because it accepts D2R 3.3 and 3.4. pd2rX supports 3.4.95032 only; checking the exe's own version prevents the wrong label that rule was made for (PD2R #1796)."
+verify = "Run tools/tests/test_release_workflows.py; the Release setup step stops on another D2R.exe."
+
+[[change]]
+id = "release-one-game-config"
+kind = "file"
+file = "release.toml"
+contains = ['version = "3.4.0"        # the only game build the launcher accepts']
+why = "The supported game build of pd2rX."
+verify = "Read [game]."
+
+[[change]]
+id = "release-one-game-readme"
+kind = "file"
+file = "README.md"
+contains = ["Supported D2R version: **3.4.0 (build 95032)**"]
+excludes = ["3.4.0 or 3.3.0"]
+why = "Players on D2R 3.3 cannot press Play in the pd2rX launcher."
+verify = "Read the README's game versions."
+
+[[change]]
+id = "release-one-game-docs"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ["the first step stops the release on another build"]
+excludes = ["D2R_GAME_EXTRA_EXE", "--extra-game-exe"]
+why = "The maintainer doc describes the one-build release."
+verify = "Read the repository variables."
+
+[[change]]
+id = "release-one-game-test"
+kind = "file"
+file = "tools/tests/test_release_workflows.py"
+contains = ["def test_the_release_accepts_one_game_build_and_checks_it_first"]
+why = "Pins the one-build rule."
+verify = "Run tools/tests/test_release_workflows.py."

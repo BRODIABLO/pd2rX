@@ -22,7 +22,8 @@ import sys
 from pathlib import Path, PurePosixPath
 
 import pd2_table
-from prepare_release import FILTER_TARGET, RECAP_LAYOUT, RECAP_TARGET, filter_lookups
+from prepare_release import (FILTER_LICENSE_TARGET, FILTER_TARGET, RECAP_LAYOUT, RECAP_TARGET, filter_lookups,
+                             is_our_filter)
 
 ROOT = Path(__file__).resolve().parent.parent
 V1_LIMIT = 4 << 30
@@ -97,8 +98,8 @@ def read_manifest(path: Path):
         # This manifest also goes to the launcher. Refuse a missing, preserved or stale lookup in either build.
         companions = json.loads((ROOT / "companions/manifest.json").read_text("utf-8"))
         dll = files.get(FILTER_TARGET, {})
-        if dll.get("ownership") != "managed" or dll.get("sha256") != companions["loot_filter_sha256"]:
-            raise PackageError("missing or mismatched managed loot filter")
+        if dll.get("ownership") != "managed" or files.get(FILTER_LICENSE_TARGET, {}).get("ownership") != "managed":
+            raise PackageError("missing managed loot filter or its license")
         for rel in filter_lookups(companions).values():
             source = files.get(f"{folder}.mpq/{rel}")
             lookup = files.get(rel)
@@ -131,6 +132,9 @@ def check_tree(tree: Path, files: dict) -> None:
         p = tree / rel
         if p.stat().st_size != f["size"] or sha256(p) != f["sha256"]:
             raise PackageError(f"{p} differs from the manifest (size or sha256)")
+    # The manifest names the filter by path and hash only: PD2R's has the same path, so look inside it
+    if FILTER_TARGET in files and not is_our_filter(tree / FILTER_TARGET):
+        raise PackageError("the staged loot-filter.dll is not Ruff Loot Filter")
 
 
 def entry_name(rel: str) -> bytes:

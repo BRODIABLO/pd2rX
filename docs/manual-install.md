@@ -18,7 +18,7 @@ Below, `<D2R>` is the game folder and `<mod>` is `<D2R>\mods\PD2Resurrected`.
 2. Extract the archive into `<D2R>\mods\`. You should have the **file** `<mod>\PD2Resurrected.mpq` and the folder
    `<mod>\d2rloader\`. Check that `<mod>\data\global\excel\itemtypes.txt` is present. If there is a second
    `PD2Resurrected` folder inside the first, move its content up one level.
-3. Keep only `loot-filter.dll` in the mod for filtering. Move any game-wide loot filter outside the game first.
+3. Keep only the bundled `loot-filter.dll` (Ruff Loot Filter) in the mod for filtering. Move any game-wide loot filter outside the game first.
 4. Set `default_mod = "PD2Resurrected"` in `<D2R>\d2rloader\config\d2rloader.toml`, then start `D2RLoader.exe`.
 
 ## Ground labels

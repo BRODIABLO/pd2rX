@@ -1,0 +1,5 @@
+This page lists patch notes for each season. Seasons are listed most recent first.
+<div id="S14"></div>
+{{:Patch:Season_14}}
+<div id="S13"></div>
+{{:Patch:Season_13}}

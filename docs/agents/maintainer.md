@@ -93,8 +93,9 @@ build (#2353). Read it before designing or briefing build, cache or install work
 
 ### Native map liquids
 
-`tools/native_lava_maps.py` (#3644) patches finished mod data: `install.ps1` runs it after the maps are linked, `release.yml` on
-`out/data` before staging. It never rebuilds a map and is not part of the map cache key.
+`tools/native_lava_maps.py` (#3644) patches finished mod data: `install.ps1` runs it after the maps are linked. pd2rX's
+`release.yml` lays PD2R's finished liquids instead (`pd2rx/tools/release_art.py`), so a new module needs a PD2R release that
+ships it. It never rebuilds a map and is not part of the map cache key.
 
 - To opt in, add `tools/native_liquid_<slug>.py` with a tuple of export names in `MAPS` and a `build(context)` function.
   See `native_liquid_lava.py` for Phlegethon and the `native_lava_maps.py` docstring for the interface. Both install and pack
@@ -113,7 +114,7 @@ build (#2353). Read it before designing or briefing build, cache or install work
 - The newest fitting export wins even on a cache hit. The key includes the headers of the installed floor textures
   referenced by the models, since their dimensions determine which band of the atlas each model uses.
 - If game files, CascLib, `scipy` or a matching 1x export are missing, an install reports it and keeps the affected maps painted.
-  A release (`--require`) stops before applying any partial overlay.
+  `--require` stops before applying any partial overlay.
 - D2R reads the terrain only from a preset's `entities` list, not from its `terrain` key. Without it a black plane covers the sunken lava.
 - `link_maps.py` first puts the painted presets back, so run the lava step after it.
 - Each preset is limited to 6,000 entities and 7,000,000 bytes. Only a painted layout already above 6,000 may opt in to

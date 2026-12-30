@@ -65,12 +65,12 @@ jobs:
         # command that creates it; the release token is checked first thing in publish, the only job that can read it.
         env:
           GAME: ${{ vars.D2R_GAME }}
-          GAME_EXTRA_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
           VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
           TOOLKIT: ${{ vars.D2R_TOOLKIT }}
         run: |
           if (-not $env:GAME -or -not (Test-Path (Join-Path $env:GAME "D2RLoader.exe"))) { throw "set the repository variable D2R_GAME (it feeds MODKIT_GAME) to the folder of the 3.4 D2R install that holds D2RLoader.exe (Settings > Secrets and variables > Actions > Variables)" }
-          if (-not $env:GAME_EXTRA_EXE -or -not (Test-Path $env:GAME_EXTRA_EXE)) { throw "set the repository variable D2R_GAME_EXTRA_EXE to another build's D2R.exe (#1796; Settings > Secrets and variables > Actions > Variables)" }
+          # the manifest labels its one accepted D2R.exe from release.toml [game], so the exe must be that build (PD2R #1796)
+          $want = py -3 -c "import tomllib; g = tomllib.load(open('release.toml','rb'))['game']; print('.'.join(g['version'].split('.')[:2] + [g['build']]))"; $got = (Get-Item (Join-Path $env:GAME "D2R.exe")).VersionInfo.FileVersion; if (-not $want -or $got -ne $want) { throw "D2R_GAME holds D2R.exe $got, but release.toml [game] announces ${want}: point the repository variable D2R_GAME at that build" }
           if (-not $env:VALIDATE_RELEASE -or -not (Test-Path $env:VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE to validate-release.exe built from launcher tag launcher-v0.2.1 or later (docs/process/maintainer-release.md, Release; Settings > Secrets and variables > Actions > Variables)" }
           if (-not $env:TOOLKIT -or -not (Test-Path $env:TOOLKIT)) { throw "set the repository variable D2R_TOOLKIT to the runner's d2rAI-toolkit checkout (Settings > Secrets and variables > Actions > Variables)" }
       - name: Version
@@ -101,18 +101,14 @@ jobs:
         run: powershell -ExecutionPolicy Bypass -File plugin\build.ps1
       - name: Companions and build
         env:
-          EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
           PD2RX_WIKI_BUTTON: ""  # players get no Wiki button, whatever the runner's environment holds
         run: |
           py -3 "$env:D2R_TOOLKIT\release\companions.py" fetch; if ($LASTEXITCODE) { throw "companions fetch failed" }
           # the 2.5D maps' models and textures (gitignored) come from PD2R's pinned release: building them needs its private
           # repaint art (pd2rx/tools/release_art.py, BRODIABLO/Diablo#844)
           py -3 pd2rx/tools/release_art.py images; if ($LASTEXITCODE) { throw "2.5D images failed" }
-          # the Cosmetics tab art renders from the 3.4 game files
-          $game34 = foreach ($g in @($env:MODKIT_GAME, (Split-Path $env:EXTRA_GAME_EXE))) { $bi = Join-Path $g ".build.info"; if (Test-Path $bi) { $l = Get-Content $bi; $c = ($l[0] -split "\|") | ForEach-Object { $_ -replace "!.*" }; if ((($l[1] -split "\|")[[array]::IndexOf($c, "Version")]) -like "3.4.*") { $g; break } } }
-          if (-not $game34) { throw "neither D2R_GAME nor D2R_GAME_EXTRA_EXE is a 3.4 build (#2503)" }
           # the Cosmetics tab art (gitignored, derived from Blizzard art) goes into the package the same way: players never render it
-          py -3 tools/cosmetics_art.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "Cosmetics tab art failed" }
+          py -3 tools/cosmetics_art.py --game "$env:MODKIT_GAME" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "Cosmetics tab art failed" }
           # validates (#171): a validation error or a validator crash exits non-zero and stops the release here
           py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed" }
           py -3 tools/mirror_base_bank.py; if ($LASTEXITCODE) { throw "mirror_base_bank failed" }
@@ -123,14 +119,11 @@ jobs:
           py -3 pd2rx/tools/release_art.py liquids; if ($LASTEXITCODE) { throw "moving liquids failed" }
       - name: Package
         env:
-          # a second D2R.exe (another build): with two exes each manifest entry is labelled from its own .build.info, not release.toml (#1796)
-          EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
           GH_TOKEN: ${{ github.token }}  # read-only: reused packs are checked on their earlier releases through the release API
           # the launcher's validate-release.exe (docs/process/maintainer-release.md, Release)
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
           PREVIOUS_MANIFEST: ${{ steps.gate.outputs.previous_manifest }}  # empty on a bootstrap
         run: |
-          if (-not $env:EXTRA_GAME_EXE -or -not (Test-Path $env:EXTRA_GAME_EXE)) { throw "set the D2R_GAME_EXTRA_EXE variable to another build's D2R.exe (#1796)" }
           # the stager hashes this exe as [d2rloader] version: another build would make the launcher refuse every correct install (#3119)
           $want = py -3 -c "import tomllib; print(tomllib.load(open('release.toml','rb'))['d2rloader']['version'])"; $got = (Get-Item "$env:MODKIT_GAME\D2RLoader.exe").VersionInfo.ProductVersion; if ($got -ne $want) { throw "D2R_GAME holds D2RLoader $got, the release needs $want" }
           if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE (Settings > Secrets and variables > Actions > Variables) to validate-release.exe built from launcher tag launcher-v0.2.1 or later, at the path docs/process/maintainer-release.md (Release) names" }
@@ -138,7 +131,7 @@ jobs:
           # with the config: its launcher-version gate reads the latest launcher-v* release of catalog.feed_repo (BRODIABLO/resurrected-launcher)
           py -3 tools/release_precheck.py --config dist/release-stage.toml; if ($LASTEXITCODE) { throw "release precheck failed (retired converter output, or no launcher release that reads packs yet)" }
           # the gate's pinned previous manifest (size and SHA-256 checked) in an incremental release; none on a bootstrap (a full build), never the repository's Latest
-          $stageArgs = @("--config", "dist/release-stage.toml", "--game", "$env:MODKIT_GAME", "--extra-game-exe", "$env:EXTRA_GAME_EXE")
+          $stageArgs = @("--config", "dist/release-stage.toml", "--game", "$env:MODKIT_GAME")
           if ($env:PREVIOUS_MANIFEST) { $stageArgs += @("--previous-manifest", $env:PREVIOUS_MANIFEST) }
           py -3 "$env:D2R_TOOLKIT\release\stage.py" @stageArgs
           if ($LASTEXITCODE) { throw "stage.py failed" }

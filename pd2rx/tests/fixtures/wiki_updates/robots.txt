@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /w/index.php
+Disallow: /wiki/Special:
+Crawl-delay: 7

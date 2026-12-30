@@ -18,11 +18,9 @@ TOP = {".claude", ".github", ".gitignore", ".gitattributes", ".ignore", "AGENTS.
 
 
 # Only these exact project plugin paths and reviewed builds may be tracked.
-FILTER = "plugin/loot-filter/loot-filter.dll"
-FILTER_SHA256 = "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9"
 RECAP = "plugin/death-recap/death-recap.dll"
 COMPENDIUM = "plugin/compendium/d2rl-ruffneckk-pd2rx-compendium.dll"  # plugin/compendium/README.md
-REVIEWED = {FILTER: FILTER_SHA256, RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
+REVIEWED = {RECAP: "3949ac97c4f6a1e6b9fa24883c0fa803992aa069c2130b2b256281642dd5f061",
             COMPENDIUM: "0b65b131264a145ffecdf6388709d1dc2c46bbbbdafd57812a31ba4e1e7649a7",
             "plugin/stash-page-grid/stash-page-grid.dll":  # plugin/stash-page-grid/README.md
                 "3fe984a120457bb1ad33d2e146661abf88f050b269801c5b9c2ac21962c114ae",
@@ -58,18 +56,25 @@ class NoGameFiles(unittest.TestCase):
                 "release/notes/0.2.5-alpha.md"]
         self.assertEqual(offenders(bad + good), bad)
 
-    def test_only_reviewed_filter_at_its_exact_path(self):
-        self.assertEqual(offenders([FILTER]), [])
+    def test_only_reviewed_dll_at_its_exact_path(self):
+        self.assertEqual(offenders([RECAP]), [])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            dll = root / FILTER
+            dll = root / RECAP
             dll.parent.mkdir(parents=True)
-            self.assertEqual(offenders([FILTER], root), [FILTER])
-            data = (ROOT / FILTER).read_bytes()
+            self.assertEqual(offenders([RECAP], root), [RECAP])
+            data = (ROOT / RECAP).read_bytes()
             dll.write_bytes(data + b"x")
-            other = "plugin/loot-filter/other.dll"
+            other = "plugin/death-recap/other.dll"
             (root / other).write_bytes(data)
-            self.assertEqual(offenders([FILTER, other], root), [FILTER, other])
+            self.assertEqual(offenders([RECAP, other], root), [RECAP, other])
+
+    def test_no_loot_filter_dll_is_tracked(self):
+        # Ours is built from plugin/ruff-loot-filter; PD2R's must not come back with a merge (BRODIABLO/Diablo#1932)
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True).stdout.splitlines()
+        for path in ["plugin/loot-filter/loot-filter.dll", *(p for p in tracked if p.lower().endswith("filter.dll"))]:
+            self.assertNotIn(path, tracked)
+            self.assertNotIn(path, REVIEWED)
 
     def test_recap_is_the_reviewed_build(self):
         self.assertEqual(offenders([RECAP]), [])
@@ -77,7 +82,7 @@ class NoGameFiles(unittest.TestCase):
             root = Path(tmp)
             dll = root / RECAP
             dll.parent.mkdir(parents=True)
-            dll.write_bytes((ROOT / FILTER).read_bytes())
+            dll.write_bytes((ROOT / COMPENDIUM).read_bytes())
             self.assertEqual(offenders([RECAP], root), [RECAP])
 
     def test_tracked_tree(self):

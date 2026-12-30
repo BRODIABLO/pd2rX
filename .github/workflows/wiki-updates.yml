@@ -1,0 +1,68 @@
+name: wiki-updates
+
+# Follows the PD2 wiki once a day (BRODIABLO/Diablo#2079); pd2rx/tools/wiki_updates.py does the work and
+# pd2rx/docs/wiki-updates.md has the rules. It is OFF: `enabled` in pd2rx/wiki/updates.json is read first, and every
+# later step, for a scheduled and a manual run alike, is skipped while it is false. It needs PD2RX_WIKI_TOKEN, a
+# fine-grained token with Contents and Pull requests read and write on pd2rX-wiki, and Contents and Issues read and
+# write on pd2rX. The pin is pushed with it, so that the push starts main's workflows.
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'BRODIABLO/pd2rX'
+    # GitHub-hosted: PD2R's fork validation keeps scheduled jobs off self-hosted runners, and the token stays off that PC.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Switch
+        id: switch
+        run: |
+          py -3 -B pd2rx/tools/wiki_updates.py switch | Tee-Object -Variable state
+          if ($LASTEXITCODE) { throw "cannot read the switch" }
+          $state | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Token
+        if: steps.switch.outputs.on == 'true'
+        env:
+          TOKEN: ${{ secrets.PD2RX_WIKI_TOKEN }}
+        run: if (-not $env:TOKEN) { throw "the PD2RX_WIKI_TOKEN secret is not set (see this workflow's header)" }
+
+      - uses: actions/checkout@v4
+        if: steps.switch.outputs.on == 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.PD2RX_WIKI_TOKEN }}
+
+      - uses: actions/checkout@v4
+        if: steps.switch.outputs.on == 'true'
+        with:
+          repository: BRODIABLO/pd2rX-wiki
+          path: wiki-text
+          fetch-depth: 0
+          token: ${{ secrets.PD2RX_WIKI_TOKEN }}
+
+      - name: Update
+        if: steps.switch.outputs.on == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PD2RX_WIKI_TOKEN }}
+        run: |
+          py -3 -B pd2rx/tools/wiki_updates.py run --wiki wiki-text
+          if ($LASTEXITCODE) { throw "wiki_updates.py failed" }

@@ -15,10 +15,11 @@ It does **not** cover, and grants no rights to:
   the Project Diablo 2 team and its contributors.
 - **The bundled companion plugins** below. Each retains its own license. The manifest lists downloaded
   builds and project files separately.
-- **The project loot filter** (`plugin/loot-filter/loot-filter.dll`) includes work by PyreFly and
-  Lukaszpg (Unhoarder). The project distributes the modified binary by permission; pd2rX
-  changes nine bytes of it for D2RLoader 1.4.2 ([how](pd2rx/companions/loot-filter/README.md)). The original authors
-  retain their rights. This permission does not relicense the binary under MIT.
+- **Ruff Loot Filter** (`loot-filter.dll`, source in [plugin/ruff-loot-filter](plugin/ruff-loot-filter/)) is pd2rX's own
+  loot filter, built from PyreFly's Pyre Loot Filter ([Pyre-Flies/D2R-Mods](https://github.com/Pyre-Flies/D2R-Mods)). pd2rX
+  changes and distributes that code with PyreFly's permission, given to Vincent (RuffDood) on 2026-12-18. PyreFly keeps all
+  rights: this permission does not relicense it under MIT. Its [license](plugin/ruff-loot-filter/LICENSE) ships as
+  `licenses/ruff-loot-filter/LICENSE`.
 - **The sixteen drop sounds** (`Filter01.flac` through `Filter16.flac` in `files/data/hd/global/sfx/item/`)
   are the sounds shipped with PD2 Resurrected 0.8.1-alpha. The project distributes them by permission
   as separate assets. The former plugin archive carried the files and does not establish their ownership.
@@ -91,7 +92,8 @@ It does **not** cover, and grants no rights to:
   locally by `tools/pd2_25d_upscale.py`. The tool itself is not bundled. Generated map textures and Cosmetics sprites remain derivative game art.
 - **OpenAI image generation** (the image tool built into Codex, ImageGen): the remastered map tiles in the release's 2.5D
   textures are repaints made with it from the game's own tiles ([`docs/process/art-generation.md`](docs/process/art-generation.md)).
-  They are derived from Blizzard and PD2 art, so the MIT license does not cover them. The unique item icons in
+  They are derived from Blizzard and PD2 art, so the MIT license does not cover them. pd2rX's releases take the finished map
+  models, textures and moving liquids from PD2 Resurrected's 0.11.0 release, by synpoox and its contributors. The unique item icons in
   [`merge/art/unique-icons/`](merge/art/unique-icons/README.md) (contributed by RuffDood) are also made with it, from Blizzard's art,
   and the MIT license does not cover them either.
 

@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "wiki": "https://wiki.projectdiablo2.com",
+  "sitemap": "https://wiki.projectdiablo2.com/sitemaps/projectdiablo2wiki/sitemaps/sitemap-index-projectdiablo2wiki.xml",
+  "api": "https://wiki.projectdiablo2.com/w/api.php",
+  "user_agent": "wiki-update-bot/1.0",
+  "delay_seconds": 5,
+  "baseline": {
+    "season": 14,
+    "patch": 2,
+    "dll_sha256": "e7eec2564811c7b347bc62b9d738569329c4971055b8f79ce42a9a5a250e903b"
+  },
+  "repo": "BRODIABLO/pd2rX",
+  "wiki_repo": "BRODIABLO/pd2rX-wiki"
+}
