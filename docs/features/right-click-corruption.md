@@ -75,7 +75,9 @@ rolls 250 of its 1,000 rolls on a weapon and 240 on body armor or a helm, shared
 | Belts, rings, amulets | energy | 7 of them, 5.1% or 5.2% |
 
 Shields, quivers, Annihilus and maps are unchanged, and so are the brick, socket, middle and top results.
-An item corrupted with a removed roll keeps its bonus; that tooltip line is no longer red.
+An item corrupted with a removed roll keeps its bonus, and that tooltip line stays red (a lower requirements line never was: its roll is negative). The red lines
+(`core-ui/corruption_marks.cpp`) read the enabled rows and the rows cubemain.txt switches off with a written `enabled` 0;
+PD2's own off rows leave that cell blank, or have no roll `value`, and mark nothing.
 
 ## How it works
 

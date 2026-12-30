@@ -1709,3 +1709,27 @@ kind = "file"
 file = "docs/features/right-click-corruption.md"
 contains = ["## Common rolls"]
 why = "The corruption page lists what pd2rX leaves out."
+
+[[change]]
+id = "2061-corruption-marks-header"
+kind = "file"
+file = "plugin/common/corruption_lines.h"
+contains = ["inline auto RemovedRolls(std::string_view cubemain)", "inline auto NamesOutcome("]
+why = "An item corrupted with a removed roll keeps its red line: the removed rows are told from PD2's own off rows by their written `enabled` 0."
+verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
+
+[[change]]
+id = "2061-corruption-marks-plugin"
+kind = "file"
+file = "plugin/core-ui/corruption_marks.cpp"
+contains = ["g_removed = lines::RemovedRolls(cubeText);", "lines::NamesOutcome(r[CubeEnabled]"]
+why = "The red lines read the removed rolls' rows too."
+verify = "In game, an item corrupted with a removed roll (life per kill on a weapon) still shows that line in red."
+
+[[change]]
+id = "2061-corruption-marks-check"
+kind = "file"
+file = "plugin/tests/corruption_lines_check.cpp"
+contains = ["static void RemovedRollRows("]
+why = "Pins the removed rolls' rows against the committed cubemain.txt."
+verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
