@@ -79,7 +79,7 @@ itself, so `pauselayouthd.json` is back to `main`.
 - R20's 26 small files were built from this branch's exact R6/R16 versions. Its card recipe
   (`recipe/apply_card_frames.cjs`, run through `integration/cathedral_r20.py` against this checkout only) patched
   all 2,976 baked cards under `compendium/` in place: only pixels matching its per-position frame palette change,
-  174,406 unrecognized pixels were kept. `r20-cards-sha256.json` lists the resulting card hashes. It also set
+  174,406 unrecognized pixels were kept. `r20-cards-sha256.json` lists the resulting card hashes. Those are the raw cards: since then every card is stored as BC3 (`SpA1` version 61) by `pd2rx/tools/compress_sprites.py`, so the shipped hashes differ. To change card art, start from the raw cards in the Git history at 7dc8bf887 and compress the result once. It also set
   `ProgressTrack` to `[0.18, 0.18, 0.18, 1]` and `ProgressFill` to `[0.68, 0.06, 0.09, 1]` in the desktop and
   controller `bankexpansionlayouthd.json`. R20 does not touch the 12 frame files rebuilt above or the crimson lines.
   Not applied here: R20's installer edits to the Diablo repo's Compendium source (`thin.py` hook and the
