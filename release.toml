@@ -9,7 +9,7 @@ save_folder = "pd2rX/"
 website = "https://github.com/Project-Resurrected/pd2-resurrected"
 
 [game]
-version = "3.4.0"        # the game the release is tested on; 3.3.0 (93847) runs the same build (#1509)
+version = "3.4.0"        # the only game build the launcher accepts: release.yml refuses another D2R.exe
 build = "95032"
 
 [d2rloader]

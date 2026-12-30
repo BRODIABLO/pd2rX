@@ -62,7 +62,7 @@ pd2rX installs only through the **pd2rX launcher**: there is no archive to downl
 <details>
 <summary>Game versions, disk space, saves, and updates</summary>
 
-- Supported D2R versions: **3.4.0 or 3.3.0** with Reign of the Warlock. The installed mod takes about **24.5 GB**.
+- Supported D2R version: **3.4.0 (build 95032)** with Reign of the Warlock. The installed mod takes about **24.5 GB**.
 - **Saves:** pd2rX keeps its own `mods\pd2rX` folder and its own saves in `%USERPROFILE%\Saved Games\Diablo II Resurrected\mods\pd2rX\`. The launcher never touches them, and an installed PD2Resurrected and its saves stay untouched.
 - **Updating?** Alpha updates can break save compatibility. Back up the whole `Saved Games\...\mods\pd2rX\` folder, then press **Update** in the launcher. It downloads only what changed and keeps your edited settings and loot filters. **Repair** in the **⋯** menu next to **Play** restores damaged files.
 - **Already have a manual install?** Back up your saves, then press **Install** in the launcher and choose **Clean install** when it reports conflicts. The old files go to a backup folder. See the [transition steps](pd2rx/docs/install.md#already-have-a-manual-pd2rx-install).
