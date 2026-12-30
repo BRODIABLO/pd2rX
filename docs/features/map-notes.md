@@ -201,7 +201,7 @@ Worked examples (printed by the host check from the real tables):
 
 ### Second line: against an average plain map, for the hovering character
 
-On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the two hidden ones
+On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden one
 ([which maps show it](#which-maps-show-it)). It shows at `~1.0x` too: that is an average map.
 
 ```
