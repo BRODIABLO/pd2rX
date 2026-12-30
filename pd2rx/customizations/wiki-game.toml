@@ -1,0 +1,15 @@
+[[change]]
+id = "wiki-game-install"
+kind = "file"
+file = "tools/install.ps1"
+contains = ['$wiki = Join-Path $Data "pd2rx\tools\build_wiki.py"', '[switch]$WikiButton,']
+why = "A local install writes pd2rX's in-game wiki pages into out\\data; -WikiButton adds the pause menu button, off by default. (BRODIABLO/Diablo#2065)"
+verify = "tools/install.ps1 -Data . leaves global/ui/layouts/pd2rx-wiki in out/data and no Wiki button in the pause menu."
+
+[[change]]
+id = "wiki-game-release"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ['py -3 pd2rx/tools/build_wiki.py game out/wiki --into out/data']
+why = "The release build writes the in-game wiki pages before the packs are made, without the Wiki button. (BRODIABLO/Diablo#2065)"
+verify = "A release dry run lists the pd2rx-wiki layouts in its packs."

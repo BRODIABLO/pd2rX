@@ -15,6 +15,8 @@
 # refuses slots): set MODKIT_TESTING_CONFIG, and MODKIT_RUN to the slot lock's owner.
 # modkit install writes only the out\data files that differ from the slot's, and touches nothing
 # outside <Game>\mods\<mod>, so swapping a slot between builds takes seconds.
+# -Data writes the in-game wiki pages of a project that has them (BRODIABLO/Diablo#2065), with the PD2 wiki's text when
+# PD2RX_WIKI_CHECKOUT names a pd2rX-wiki checkout; -WikiButton adds the pause menu's Wiki button (off by default).
 # -Data always validates: modkit build exits non-zero on a validation error or a validator crash, and the install stops before writing to -Game (#171).
 param(
     [Parameter(Mandatory)] [string]$Game,
@@ -24,6 +26,7 @@ param(
     [switch]$NoValidate,  # no-op since #171 (validation is mandatory); kept so older lane briefs still run
     [switch]$KeepExtras,  # keep third-party plugins in <Game>\d2rloader\plugins on a slot (a manual install always keeps them)
     [string]$BackupDir = "",  # where moved plugins go (default: MODKIT_BACKUPS, else <testing config folder>\backups, else ~\.d2r-modkit\backups)
+    [switch]$WikiButton,  # -Data: add the pause menu's Wiki button (also PD2RX_WIKI_BUTTON=1)
     [switch]$DryRun  # print what would be installed and moved; write nothing
 )
 $ErrorActionPreference = 'Stop'
@@ -189,6 +192,15 @@ if ($Data) {
         if (Test-Path $maps25d) {
             py -3 (Join-Path $PSScriptRoot "map_objects.py") (Join-Path $Data "out\data")
             if ($LASTEXITCODE -ne 0) { throw "map_objects failed ($LASTEXITCODE)" }
+        }
+        # the in-game wiki pages, written into out\data before anything lists its files (BRODIABLO/Diablo#2065)
+        $wiki = Join-Path $Data "pd2rx\tools\build_wiki.py"
+        if (Test-Path $wiki) {
+            $wikiArgs = @("game", (Join-Path $Data "out\wiki"), "--into", (Join-Path $Data "out\data"))
+            if ($env:PD2RX_WIKI_CHECKOUT) { $wikiArgs += @("--wiki", $env:PD2RX_WIKI_CHECKOUT) }
+            if ($WikiButton) { $wikiArgs += "--button" }
+            py -3 $wiki @wikiArgs
+            if ($LASTEXITCODE -ne 0) { throw "the in-game wiki pages failed ($LASTEXITCODE)" }
         }
     } finally { Pop-Location }
 }
