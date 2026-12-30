@@ -323,6 +323,19 @@ because a second, independent model (the filter's) agrees within 20%, which make
   may not be joined in the game.
 - m31's level 194 has no arrival point the model knows. That affects its monster count, not its path.
 
+Test clears of 2026-12-29 (run `20261229-1798-test-clears`, plain maps, one player, Hell, character level 90). One
+clear is one sample: the model's chance is about 5% to 6% of the count.
+
+- **m25** (full, nothing left alive): 1454 monsters besides summons (hydras 231, barbarians, portals), the model 1404
+  (1392 to 1424). Experience 9,255,278, or 8.41 million without the character's +10%, the model 7.73 million (+9%).
+  Counted over the model's path that is a value of about 1.04: ours 0.96, the filter's 1.22, so **ours is nearer**.
+  The killed monsters pay what our experience rule says (0.99).
+- **m26**: no result yet, the clear was not finished.
+- **m08** (full, nothing left alive): 1376 monsters, the model 1329 (+4%). Experience 6.48 million
+  without the +10% against 6.88 million (-6%). No Anodized Elite and no superunique was seen; 140 doomknights from outside the
+  level's pool were (likely what the DS1 objects make, not verified), so the one superunique the model counts is
+  **not confirmed**.
+
 Later clears:
 
 - **m20** (run `20261229-1798-indoor-walk`): 1031 kills, 0 left, `library_v2.ds1`; the model (1002) reads -3%.
