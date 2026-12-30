@@ -1,0 +1,1 @@
+- Your mercenary now says thanks when a potion from its belt heals it. It speaks at most once every 3 seconds, and only you hear it.
