@@ -111,6 +111,10 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- The Horadric Cube and Sacrifice Altar have new carved cathedral panels.
+- The Compendium's item cards take a quarter of the disk space they did.
+- Dead Skeleton Archers fall down in HD instead of standing where they died.
+- Halls of Torture maps now estimate their experience at your level.
 - The character creation cathedral takes about half the disk space, with its sky and fire still animated.
 - Auto Interact now opens searchable corpses such as Dead Rogues by default.
 - Worldstone Shard: white boots, gloves and belts now show 50% nothing instead of sockets.
@@ -351,4 +355,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Monsters
 
+- Campaign and map monsters move faster, react sooner and notice you from further away.
+- Several monster families attack or close in more often, and act bosses react sooner.
+- Random uniques roll Aura Enchanted and Multiple Shots more often.
+- Random uniques roll Mana Burn, Teleport and Spectral Hit less often.
 - Many map bosses, Uber Izual and the Light Ascendant hireling have new Remodded looks.

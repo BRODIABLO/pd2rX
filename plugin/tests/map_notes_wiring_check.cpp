@@ -504,14 +504,14 @@ static void ValueLine() {
 	check("29 T1-T3 maps in the average", tier == 29 && maps::MapClears.size() == 29);
 	check("own experience stat row", g_stat["item_addexperience"] == maps::AddExperienceStat);
 
-	// every T1-T3 map but the two whose value is more than 20% from the loot filter's (map-notes.md)
+	// every T1-T3 map but m26, whose value is more than 20% from the loot filter's (map-notes.md)
 	std::set<std::string> shown;
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
-		if (maps::IsTierMap(map.kind) && code != "m25" && code != "m26") {
+		if (maps::IsTierMap(map.kind) && code != "m26") {
 			shown.insert(code);
 		}
 	}
-	check("27 shown maps", shown.size() == 27);
+	check("28 shown maps", shown.size() == 28);
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
 		for (const int quality : {Normal, Magic, Rare}) {
 			for (const int level : {80, 98}) {
@@ -524,7 +524,7 @@ static void ValueLine() {
 
 	// the written calculation on the committed tables, one map of each tier, worked outside this code as well
 	for (const auto& [code, at90, at98] : std::initializer_list<std::tuple<const char*, const char*, const char*>> {
-	         {"m20", "0.8", "0.5"}, {"m28", "1.2", "0.9"}, {"m12", "0.8", "1.0"}, {"m07", "1.0", "1.5"}}) {
+	         {"m20", "0.8", "0.5"}, {"m28", "1.2", "0.9"}, {"m12", "0.8", "1.0"}, {"m07", "1.0", "1.5"}, {"m25", "1.0", "0.8"}}) {
 		const Facts f = Item(code, Normal, {});
 		check(std::string(code) + " at 90", LevelLineOf(f, 90) == "~" + std::string(at90) + "x at Level 90");
 		check(std::string(code) + " at 98", LevelLineOf(f, 98) == "~" + std::string(at98) + "x at Level 98");

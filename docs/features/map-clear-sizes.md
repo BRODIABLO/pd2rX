@@ -298,8 +298,8 @@ on m09 six flying monsters were still alive.
 
 **`ClearTable` is filled** (`MapClears`) with the monsters, their kinds and the path tiles of all 29 T1-T3 maps: the
 average needs every one. The value line does not follow the expected error above: it shows on the 27 maps whose value is
-within 20% of the loot filter's at character level 90, the six 30% maps included, and not on
-m25 and m26 ([map notes](map-notes.md#which-maps-show-it)). Each value is a
+within 20% of the loot filter's at character level 90, the six 30% maps included, and on m25 after its test clear below,
+but not on m26 ([map notes](map-notes.md#which-maps-show-it)). Each value is a
 mean over a map's layouts: the layout D2R picks is not known from the item. What a player sees in the value line (`x`,
 this map's experience per tile against the plain T1-T3 mean):
 
