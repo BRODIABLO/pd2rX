@@ -134,5 +134,21 @@
     "find": "! scope=\"row\" | Duration (seconds)\n|50||57||64||71||78||85||92||99||110||121||132||143||154||165||176||187||202||217||232||247||262||277||296||315||334||353||372||391||414||437||460||483||506||529||552||575||598||621||644||667||690||713||736||759||782||805||828||851||874||897||920||943||966||989||1012||1035||1058||1081||1104||1127",
     "text": "! scope=\"row\" | Duration (seconds)\n|60||63||66||69||72||75||78||81||84||87||90||93||96||99||102||105||108||111||114||117||120||123||126||129||132||135||138||141||144||147||150||153||156||159||162||165||168||171||174||177||180||183||186||189||192||195||198||201||204||207||210||213||216||219||222||225||228||231||234||237",
     "why": "skills.txt Hurricane auralencalc ln12 with Param1 1500 and Param2 75 frames: 60 seconds, plus 3 per level."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Voice of Reason",
+    "wiki_sha": "4dfe7937516b2b5a",
+    "find": "<span class=\"nmod\">+[280-325]%</span> Damage to Undead",
+    "text": "<span class=\"nmod\">+[325-355]%</span> Damage to Undead",
+    "why": "runes.txt Voice of Reason T1Code2 dmg-undead has min 280 and max 250; the game swaps them and rolls 250-280, and gems.txt r02 (Eld) weaponMod2 dmg-undead adds 75."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Dominion",
+    "wiki_sha": "2f962862d3910a0e",
+    "find": "\n|-\n| <span class=\"nmod\">+50% Damage to Undead</span>\n|}",
+    "text": "\n|}\nWands have a built-in +50% Damage to Undead.",
+    "why": "Neither runes.txt Dominion nor its runes give undead damage; the game adds +50% to a wand that has no undead damage bonus of its own."
   }
 ]
