@@ -1,0 +1,1 @@
+- Your mercenary now says thanks when a potion from its belt heals it.

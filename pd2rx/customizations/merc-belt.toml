@@ -7,9 +7,9 @@
 id = "merc-belt-plugin"
 kind = "file"
 file = "plugin/merc-belt/plugin.cpp"
-contains = ['constexpr const char* PluginId = "ruffneckk-merc-belt";', 'constexpr const char* PageId = "belt";', 'g_combat->applyTimedState(', 'sigscan::HookBySignature(g_context, "ClientGridPlace"', '.stockPanel = panels::StockPanel::HirelingInventory', '.callback = OnInput};', '.hostMessage = OnGuestMessage, .clientMessage = OnBeltState};', 'PetRecordPattern']
-why = "Keeps the mercenary's potions on a saved 4x4 page, opens as many rows as the worn belt has (belts.txt numboxes), and has the mercenary drink below the chosen life. Ctrl + Shift + left click sends a potion to the belt, or back. In a TCP/IP game the host runs each guest's belt with that guest's settings, over a network channel."
-verify = "In game, the button on the mercenary panel opens the belt, and a hurt mercenary uses up a potion from it; Ctrl + Shift + left click on a potion in the inventory moves it to the belt. All of it also works for a guest of a TCP/IP game."
+contains = ['constexpr const char* PluginId = "ruffneckk-merc-belt";', 'constexpr const char* PageId = "belt";', 'g_combat->applyTimedState(', 'sigscan::HookBySignature(g_context, "ClientGridPlace"', '.stockPanel = panels::StockPanel::HirelingInventory', '.callback = OnInput};', '.hostMessage = OnGuestMessage, .clientMessage = OnBeltState};', 'PetRecordPattern', 'ThanksLine(monster, roll, s_last)']
+why = "Keeps the mercenary's potions on a saved 4x4 page, opens as many rows as the worn belt has (belts.txt numboxes), and has the mercenary drink below the chosen life. Ctrl + Shift + left click sends a potion to the belt, or back. The mercenary thanks its player, in one of its own voice lines, after a potion healed it. In a TCP/IP game the host runs each guest's belt with that guest's settings, over a network channel."
+verify = "In game, the button on the mercenary panel opens the belt, and a hurt mercenary uses up a potion from it; Ctrl + Shift + left click on a potion in the inventory moves it to the belt. The mercenary says thanks when it drinks. All of it also works for a guest of a TCP/IP game."
 
 [[change]]
 id = "merc-belt-policy"
