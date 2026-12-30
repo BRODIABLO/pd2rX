@@ -156,7 +156,7 @@ if(MSVC)
 endif()
 
 # Bump with every release: Shared plugins must match between host and client.
-set(CORE_RULES_VERSION "0.10.0")
+set(CORE_RULES_VERSION "0.11.0")
 modkit_add_plugin(core-rules VERSION "${CORE_RULES_VERSION}" SOURCES
 	"${D2R_TOOLKIT_DIR}/plugin-template/src/skill_router.cpp"  # the toolkit's router: slot 190 dispatches this mod's skill routes
 	core-events/arena_spots.cpp  # Royal Fire's ring centre reads the arena's centre spot (#962)
@@ -186,7 +186,7 @@ target_include_directories(plugin_core_rules PRIVATE "${CMAKE_CURRENT_BINARY_DIR
 target_link_libraries(plugin_core_rules PRIVATE core_common player_store monocypher bcrypt ncrypt iphlpapi ws2_32 advapi32)
 target_include_directories(plugin_core_rules PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
-set(CORE_EVENTS_VERSION "0.10.0")
+set(CORE_EVENTS_VERSION "0.11.0")
 modkit_add_plugin(core-events VERSION "${CORE_EVENTS_VERSION}" SOURCES
 	core-events/plugin.rc
 	core-rules/sdk_functions/monster_ai.cpp  # pd2rX: monster AI on D2RLoader 1.4.2 (BRODIABLO/Diablo#1417)
@@ -204,7 +204,7 @@ target_sources(plugin_core_events PRIVATE ${PD2R_CORE_EVENTS_OWN})
 target_link_libraries(plugin_core_events PRIVATE core_common)
 
 # Client-only: not Shared, so its version need not match between host and client.
-set(CORE_UI_VERSION "0.10.0")
+set(CORE_UI_VERSION "0.11.0")
 modkit_add_plugin(core-ui VERSION "${CORE_UI_VERSION}" SOURCES
 	core-ui/plugin.rc
 )
@@ -220,7 +220,7 @@ target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 target_compile_definitions(plugin_core_ui PRIVATE PD2RX_COMPENDIUM_MAP_UI=1)
 
 # The settings host Pyre-Flies' companions look for (#2237): SDK only, client-only. Its id is the provider id they acquire.
-set(SETTINGS_HOST_VERSION "0.10.0")
+set(SETTINGS_HOST_VERSION "0.11.0")
 modkit_add_plugin(aa-settings-host VERSION "${SETTINGS_HOST_VERSION}" SOURCES
 	settings-host/plugin.cpp
 	settings-host/plugin.rc

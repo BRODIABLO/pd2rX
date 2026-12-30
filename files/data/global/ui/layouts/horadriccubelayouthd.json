@@ -15,7 +15,7 @@
         {
             "type": "ImageWidget", "name": "background",
             "fields": {
-                "filename": "PANEL\\Horadric_Cube\\HoradricCube_BG"
+                "filename": "PANEL\\pd2rx\\cathedral\\cube_reliquary_bg"
             },
         },
         {
