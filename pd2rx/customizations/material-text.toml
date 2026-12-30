@@ -567,3 +567,66 @@ key = { "code" = "rtmv" }
 cells = { spelldesc = "1", spelldescstr = "pd2rxNote_rtmv" }
 why = "Item description note (#1537)."
 verify = "Hover the item: the note shows."
+
+[[change]]
+id = "orb-facts-legacy-strings-imradesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51007 }
+cells = { enUS = "ÿc4Sold by:ÿc0 Anya\nÿc0with as many jewels and runes\nÿc4Infuse:ÿc0 Cube 1-10, 20, 30, 40 or 50 orbs,\nÿc5Does not work on corrupted mapsÿc0\nRune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a jewel, and a" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "orb-facts-legacy-strings-reradesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51184 }
+cells = { enUS = "ÿc4Sold by:ÿc0 Anya\nÿc0with as many runes and Perfect Gems\nÿc4Infuse:ÿc0 Cube 1-10, 20, 30, 40 or 50 orbs,\nÿc5Does not work on corrupted mapsÿc0\nRune to reroll its affixes\nCube with a ÿc9Rare Mapÿc0, a Perfect Gem, and a" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "orb-facts-legacy-strings-upmpdesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51353 }
+cells = { enUS = "ÿc4Sold by:ÿc0 Anya\nÿc5The new map is always Normal\nÿc5Tier 1 or 2 maps onlyÿc0\nto create 1 map of the next tier\nCube with 3 maps of the same tier" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "orb-facts-legacy-strings-irmadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51016 }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nupgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "orb-facts-legacy-strings-irradesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51018 }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "orb-facts-legacy-strings-urmadesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51355 }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[change]]
+id = "orb-facts-legacy-strings-rrradesc"
+kind = "string"
+file = "files/data/local/lng/strings-legacy/item-modifiers.json"
+key = { id = 51189 }
+cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto reroll its affixes\nCube with a ÿc9Rare Mapÿc0" }
+why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
+verify = "python -m unittest pd2rx.tests.test_material_text"

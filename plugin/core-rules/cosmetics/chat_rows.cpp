@@ -2,10 +2,12 @@
 // WidgetService handles are paths, so every row's MessageText would have the same handle. Use the
 // game's direct child lookup and native setters only during the actual HUD fill.
 #include "chat_rows.h"
+#include "chronicle_line.h"
 #include "presentation_glue.h"
 #include "part_registry.h"
 
 #include <D2RLPlugin/core_exports.h>
+#include <D2RLPlugin/server_commands.h>
 #include <Windows.h>
 #include <intrin.h>
 #include <ctime>
@@ -17,6 +19,7 @@ namespace net = D2RL::Network;
 Rows g_rows;
 thread_local Scope g_scope;
 thread_local bool g_ours = false;  // inside Badged
+thread_local ChronicleLine g_chronicle;
 uint64_t g_directReturn {};
 
 // 95032. Whole instructions before the cookie loads. Constructor includes its inline string setup
@@ -63,6 +66,13 @@ auto Command(const D2RL::PluginContext*, const net::ServerCommandRequest* reques
 	return net::ServerCommandOutcome::PassThrough;
 }
 
+// The SDK can only stop this whole command, which also records the find, and has no event for the line it prints.
+auto Chronicle(const D2RL::PluginContext*, const net::ServerCommandRequest* request, void*) noexcept -> net::ServerCommandOutcome {
+	if (request && request->structSize >= net::ServerCommandRequestRequiredSize && request->callNext)
+		g_chronicle.Dispatch([&] { request->callNext(request); });
+	return net::ServerCommandOutcome::PassThrough;
+}
+
 using PushFn = uint64_t (*)(void*, const void*, uint32_t, uint8_t, int*, void*, void*, void*, void*, uint8_t) noexcept;
 using BuildFn = void* (*)(void*, const void*, uint32_t, void*, uint8_t, int*, void*, void*, void*, void*, uint8_t) noexcept;
 using FillFn = void (*)(void*, void*, int) noexcept;
@@ -72,6 +82,7 @@ FillFn g_fill {};
 
 auto Push(void* data, const void* text, uint32_t colour, uint8_t quick, int* channel,
           void* account, void* character, void* epoch, void* report, uint8_t flag) noexcept -> uint64_t {
+	if (g_chronicle.Hidden()) return 0;  // the game ignores the result of this push
 	const bool direct = (g_ours || reinterpret_cast<uint64_t>(_ReturnAddress()) == g_directReturn) && !quick && channel && *channel == 4;
 	return g_scope.Push(direct, text, [&] {
 		return g_push(data, text, colour, quick, channel, account, character, epoch, report, flag);
@@ -210,7 +221,16 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	// Register last. Until the wrapper is active the hooks simply pass through with no sender.
 	const bool ok = Hook(context, BuildSite, 20, Build, &g_build) && Hook(context, PushSite, 19, Push, &g_push) &&
 	                Hook(context, FillSite, 23, Fill, &g_fill) && network->wrapServerCommand(context, &wrapper, &handle) == net::Result::Success;
-	std::snprintf(report, size, "%s", ok ? "on" : "off: hook or wrapper refused");
+	if (!ok) {
+		std::snprintf(report, size, "off: hook or wrapper refused");
+		return;
+	}
+	// On its own: without it the badges still work and the game's Chronicle line shows.
+	const net::ServerCommandWrapperRegistration chronicle {
+	    net::ServerCommandWrapperRegistrationSize, D2RL::ServerCommands::ChronicleUpdateOpcode, Chronicle, nullptr};
+	net::ServerCommandWrapperHandle chronicleHandle {};
+	const bool hidden = network->wrapServerCommand(context, &chronicle, &chronicleHandle) == net::Result::Success;
+	std::snprintf(report, size, "%s", hidden ? "on" : "on, Chronicle line not hidden");
 }
 
 parts::PartReg g_part(167, "chatrows", Install);

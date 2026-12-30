@@ -100,6 +100,8 @@ jobs:
       - name: Plugins
         run: powershell -ExecutionPolicy Bypass -File plugin\build.ps1
       - name: Companions and build
+        env:
+          PD2RX_WIKI_BUTTON: ""  # players get no Wiki button, whatever the runner's environment holds
         run: |
           py -3 "$env:D2R_TOOLKIT\release\companions.py" fetch; if ($LASTEXITCODE) { throw "companions fetch failed" }
           # the 2.5D maps' models and textures (gitignored) come from PD2R's pinned release: building them needs its private
@@ -111,6 +113,8 @@ jobs:
           py -3 -m modkit build .; if ($LASTEXITCODE) { throw "modkit build or validation failed" }
           py -3 tools/mirror_base_bank.py; if ($LASTEXITCODE) { throw "mirror_base_bank failed" }
           py -3 tools/map_objects.py out/data; if ($LASTEXITCODE) { throw "map_objects failed" }
+          # the in-game wiki pages, without the imported text and without the Wiki button (BRODIABLO/Diablo#2065)
+          py -3 pd2rx/tools/build_wiki.py game out/wiki --into out/data; if ($LASTEXITCODE) { throw "the in-game wiki pages failed" }
           # moving water, lava and blood from the same PD2R release: it fails rather than ship a painted liquid
           py -3 pd2rx/tools/release_art.py liquids; if ($LASTEXITCODE) { throw "moving liquids failed" }
       - name: Package

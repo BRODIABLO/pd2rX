@@ -1,4 +1,4 @@
-constexpr int discoverySound = 2594;
+constexpr int discoverySound = 418;  // cairn_success. PD2 plays object_malus (2594).
 constexpr const char* uniqueKeys[] = {
     "The Gnasher",
     "Deathspade",
@@ -611,7 +611,7 @@ constexpr const char* setKeys[] = {
     "Aldur's Gauntlet",
     "Aldur's Advance",
     "Immortal King's Will",
-    "Immortal King's Soul Cage ",
+    "Immortal King's Soul Cage",
     "Immortal King's Detail",
     "Immortal King's Forge",
     "Immortal King's Pillar",
