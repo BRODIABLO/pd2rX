@@ -1,0 +1,18 @@
+# The release takes the 2.5D map art from PD2R's pinned release (BRODIABLO/Diablo#844).
+
+[[change]]
+id = "release-art-workflow"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["py -3 pd2rx/tools/release_art.py images; if", "py -3 pd2rx/tools/release_art.py liquids; if"]
+excludes = ["pd2_25d_install.py", "native_lava_maps.py"]
+why = "Building the map images and moving liquids needs PD2R's private repaint art and upscale cache, which pd2rX's runner does not have; PD2R's release archive ships both results."
+verify = "Run pd2rx/tests/test_release_art.py; a release.yml dry run passes the Companions and build step."
+
+[[change]]
+id = "release-art-docs"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ["pd2rx/tools/release_art.py"]
+why = "The maintainer doc says where the map art comes from."
+verify = "Read What the workflow does."
