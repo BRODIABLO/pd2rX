@@ -1,0 +1,409 @@
+# Blue cold and yellow lightning throwing potions, held, dropped and thrown. Built from D2R's gas potions by
+# pd2rx/art/throwing-potions/build.py; run it again after a PD2R sync conflicts on the two index files.
+
+[[change]]
+id = "throwing-potions-invcpl-json"
+kind = "file"
+file = "files/data/hd/items/weapon/pd2/invcpl.json"
+contains = ['cold_potion_large.model']
+why = "The large cold potion had the large green gas bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-invcpm-json"
+kind = "file"
+file = "files/data/hd/items/weapon/pd2/invcpm.json"
+contains = ['cold_potion_medium.model']
+why = "The medium cold potion had the large green gas bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-invcps-json"
+kind = "file"
+file = "files/data/hd/items/weapon/pd2/invcps.json"
+contains = ['cold_potion_small.model']
+why = "The small cold potion had the large green gas bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-invlpl-json"
+kind = "file"
+file = "files/data/hd/items/weapon/pd2/invlpl.json"
+contains = ['lightning_potion_large.model']
+why = "The large lightning potion had the large green gas bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-invlpm-json"
+kind = "file"
+file = "files/data/hd/items/weapon/pd2/invlpm.json"
+contains = ['lightning_potion_medium.model']
+why = "The medium lightning potion had the large green gas bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-invlps-json"
+kind = "file"
+file = "files/data/hd/items/weapon/pd2/invlps.json"
+contains = ['lightning_potion_small.model']
+why = "The small lightning potion had the large green gas bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-large-alb-texture"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_alb.texture"
+why = "D2R's gas potion albedo with the liquid recolored."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-large-lod0-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_lod0.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-large-lod1-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_lod1.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-large-lod2-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_lod2.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-large-lod3-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_lod3.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-large-lod4-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_lod4.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-medium-alb-texture"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_alb.texture"
+why = "D2R's gas potion albedo with the liquid recolored."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-medium-lod0-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_lod0.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-medium-lod1-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_lod1.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-medium-lod2-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_lod2.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-medium-lod3-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_lod3.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-medium-lod4-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_lod4.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-small-alb-texture"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_alb.texture"
+why = "D2R's gas potion albedo with the liquid recolored."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-small-lod0-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_lod0.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-small-lod1-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_lod1.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-small-lod2-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_lod2.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-small-lod3-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_lod3.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-cold-potion-small-lod4-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_lod4.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-large-alb-texture"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_alb.texture"
+why = "D2R's gas potion albedo with the liquid recolored."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-large-lod0-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_lod0.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-large-lod1-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_lod1.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-large-lod2-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_lod2.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-large-lod3-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_lod3.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-large-lod4-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_lod4.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-medium-alb-texture"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_alb.texture"
+why = "D2R's gas potion albedo with the liquid recolored."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-medium-lod0-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_lod0.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-medium-lod1-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_lod1.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-medium-lod2-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_lod2.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-medium-lod3-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_lod3.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-medium-lod4-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_lod4.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-small-alb-texture"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_alb.texture"
+why = "D2R's gas potion albedo with the liquid recolored."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-small-lod0-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_lod0.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-small-lod1-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_lod1.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-small-lod2-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_lod2.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-small-lod3-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_lod3.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-lightning-potion-small-lod4-model"
+kind = "file"
+file = "files/data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_lod4.model"
+why = "D2R's gas potion model with the recolored albedo."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-missiles-json"
+kind = "file"
+file = "files/data/hd/missiles/missiles.json"
+contains = ['"tpot_cold_small":"mslcps"', '"tpot_cold_medium":"mslcpm"', '"tpot_cold_large":"mslcpl"', '"tpot_light_small":"msllps"', '"tpot_light_medium":"msllpm"', '"tpot_light_large":"msllpl"', '"tpot_gas_small":"mslgpl"', '"tpot_gas_large":"mslgps"']
+why = "Cold and lightning potions fly as their own bottles, and small and large gas potions as the right size."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-mslcpl-json"
+kind = "file"
+file = "files/data/hd/missiles/mslcpl.json"
+why = "Missile unit for the potion's own thrown bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-mslcpm-json"
+kind = "file"
+file = "files/data/hd/missiles/mslcpm.json"
+why = "Missile unit for the potion's own thrown bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-mslcps-json"
+kind = "file"
+file = "files/data/hd/missiles/mslcps.json"
+why = "Missile unit for the potion's own thrown bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-msllpl-json"
+kind = "file"
+file = "files/data/hd/missiles/msllpl.json"
+why = "Missile unit for the potion's own thrown bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-msllpm-json"
+kind = "file"
+file = "files/data/hd/missiles/msllpm.json"
+why = "Missile unit for the potion's own thrown bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-msllps-json"
+kind = "file"
+file = "files/data/hd/missiles/msllps.json"
+why = "Missile unit for the potion's own thrown bottle."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-model-lod-desc-bin"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "D2R never draws a model that has no record in this index."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-texture-desc-cache-json"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = ['data/hd/items/weapon/potion/cold_potion_small/cold_potion_small_alb.texture', 'data/hd/items/weapon/potion/cold_potion_medium/cold_potion_medium_alb.texture', 'data/hd/items/weapon/potion/cold_potion_large/cold_potion_large_alb.texture', 'data/hd/items/weapon/potion/lightning_potion_small/lightning_potion_small_alb.texture', 'data/hd/items/weapon/potion/lightning_potion_medium/lightning_potion_medium_alb.texture', 'data/hd/items/weapon/potion/lightning_potion_large/lightning_potion_large_alb.texture']
+why = "D2R reads a new texture's format and size from this index."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-vfx-mslcpl-particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/mslcpl/vfx_mslcpl.particles"
+why = "The thrown bottle's effect draws the potion's own model."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-vfx-mslcpm-particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/mslcpm/vfx_mslcpm.particles"
+why = "The thrown bottle's effect draws the potion's own model."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-vfx-mslcps-particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/mslcps/vfx_mslcps.particles"
+why = "The thrown bottle's effect draws the potion's own model."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-vfx-msllpl-particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/msllpl/vfx_msllpl.particles"
+why = "The thrown bottle's effect draws the potion's own model."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-vfx-msllpm-particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/msllpm/vfx_msllpm.particles"
+why = "The thrown bottle's effect draws the potion's own model."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[change]]
+id = "throwing-potions-vfx-msllps-particles"
+kind = "file"
+file = "files/data/hd/vfx/particles/missiles/msllps/vfx_msllps.particles"
+why = "The thrown bottle's effect draws the potion's own model."
+verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
