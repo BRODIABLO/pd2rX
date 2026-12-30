@@ -15,7 +15,7 @@ Local moves play the item drop sound; D2R plays it for an item that lands on the
 The sections below describe which shortcuts
 TCP/IP guests can use with the default bindings (#2130).
 
-Without a Horadric Cube in the backpack, personal stash or shared stash, `cube` sends nothing into the Cube: the item stays
+Without a Horadric Cube in the backpack or personal stash, `cube` sends nothing into the Cube: the item stays
 where it is (BRODIABLO/Diablo#1792). The Cube grid is the player's own, so any Cube picked up later shows what it holds.
 
 ## Stack split

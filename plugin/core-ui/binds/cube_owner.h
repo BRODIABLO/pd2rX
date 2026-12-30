@@ -1,6 +1,7 @@
 // core-ui: whether a player owns a Horadric Cube, asked before anything is sent into the Cube (BRODIABLO/Diablo#1792).
 // The Cube's grid is the player's own, so without a Cube to open it a stack sent there cannot be reached. A Cube counts
-// in the backpack, the personal stash or a shared stash tab, the places the game opens it from.
+// in the backpack or the personal stash, where a right click opens it. A shared stash tab refuses a Cube, so that place
+// never matches.
 #pragma once
 
 #include <D2RLPlugin/inventory.h>

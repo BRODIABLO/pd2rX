@@ -5,7 +5,7 @@ id = "1792-cube-owner-rule"
 kind = "file"
 file = "plugin/core-ui/binds/cube_owner.h"
 contains = ["constexpr bool IsOwnedCube(const items::ItemInfo& item) noexcept {", "inline bool Owned("]
-why = "The Cube grid belongs to the player, so without a Cube to open it a stack sent there cannot be reached. A Cube counts in the backpack, personal stash or shared stash."
+why = "The Cube grid belongs to the player, so without a Cube to open it a stack sent there cannot be reached. A Cube counts in the backpack or personal stash."
 verify = "plugin/build.ps1 -Tests runs cube_owner_check and it passes."
 
 [[change]]

@@ -202,7 +202,7 @@ void GuestToCube(const items::ItemInfo& item) noexcept {
 // UI thread: the chord's move, whichever way the stack was found
 void SendToCube(D2RL::PlayerHandle player, items::ItemContainer container, const items::ItemInfo& info) noexcept {
 	if (hotkeys::binds::CurrentGuest().epoch) {
-		// #1792: the host decides; this only avoids a request it would refuse
+		// #1792: a guest sends a request and the host's game answers it; without a Cube none is sent
 		if (pd2::cube_owner::Owned(g_context, g_inventory, player)) GuestToCube(info);
 		return;
 	}
