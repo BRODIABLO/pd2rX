@@ -1,0 +1,4 @@
+== Hurricane ==
+*<b>Required Level:</b> 30
+* '''Radius''': 6 yards
+The storm lasts a while.

@@ -173,9 +173,9 @@
     {
       "name": "MapSense",
       "repo": "RuffDood/RuffnecKk-D2RLoader-Suite",
-      "tag": "mapsense-v2.6.0",
-      "asset": "RuffnecKk-mapsense-v2.6.0.zip",
-      "sha256": "d5f3a4dd07fe8ed79ed48465fe69462e8b676448796b3a0ade9ce84e6dbeec1b",
+      "tag": "mapsense-v2.6.3",
+      "asset": "RuffnecKk-mapsense-v2.6.3.zip",
+      "sha256": "b0014f9740ef13ded099d7702b25944f0609bbda280c5d03ed37a3a0f1915e87",
       "files": {
         "plugins/d2rl-ruffneckk-mapsense.dll": "d2rloader/plugins/zz-d2rl-ruffneckk-mapsense.dll"
       }

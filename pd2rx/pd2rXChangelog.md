@@ -8,6 +8,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- MapSense labels, lines and markers no longer draw over open panels such as the Waypoint panel.
+- Cold potions are blue and lightning potions yellow in hand, on the ground and when thrown.
 - Split Throw: returning weapons no longer fly to the wrong player in multiplayer.
 - The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
 - An unidentified item's tooltip stays right after a very fast Shift + click with a Puzzlebox.
@@ -109,6 +111,24 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- The Compendium's item cards take a quarter of the disk space they did.
+- Dead Skeleton Archers fall down in HD instead of standing where they died.
+- Halls of Torture maps now estimate their experience at your level.
+- The character creation cathedral takes about half the disk space, with its sky and fire still animated.
+- Auto Interact now opens searchable corpses such as Dead Rogues by default.
+- Worldstone Shard: white boots, gloves and belts now show 50% nothing instead of sockets.
+- Most tier 1 to 3 maps now estimate their experience at your level, such as ~1.2x at Level 98.
+- Fire hits, such as Fireball's, play D2R's own sounds again.
+- Leap and Leap Attack now stomp on every landing.
+- The Experience line of a map now gives rarity rolls more weight and density rolls less.
+- The Chronicle now matches the Dark Cathedral look, and its filter dropdown is no longer broken.
+- Your mercenary now says thanks when a potion from its belt heals it.
+- An automatic pickup no longer puts an empty charged skill back over Attack.
+- Clicks on the stash search results no longer act on the cell behind the list.
+- Map Gheed: Refresh Stock no longer replaces his uniques or takes gold.
+- Stash grid page numbers are larger above 1440p, such as at 4K.
+- Very low Faster Cast Rate, as from Decrepify, no longer crashes the game when a cast starts.
+- Compendium: a Grail history that cannot be read now says so, not zero progress.
 - New D2Pack skill, hit and menu sounds; the Colossal Madawc's storm plays Eye of Zeus.
 - The Sacrifice Altar panel now matches the Dark Cathedral look.
 - Arrows, Meteor, Blade Fury and several other skills have new sounds from Enhanced Effects.
@@ -210,6 +230,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- The `$` sell tag now also shows in the tooltip of items you own, not only on the ground.
+- Throwing potions have their own icon, so they no longer look like drinkable potions.
 - Ctrl + right click identifies an item with your scroll or tome; it no longer drops items.
 - Shift + left click no longer identifies.
 - Ground items show sell value and missing Grail items are marked; shops mark cheap items to craft.
@@ -332,4 +354,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Monsters
 
+- Campaign and map monsters move faster, react sooner and notice you from further away.
+- Several monster families attack or close in more often, and act bosses react sooner.
+- Random uniques roll Aura Enchanted and Multiple Shots more often.
+- Random uniques roll Mana Burn, Teleport and Spectral Hit less often.
 - Many map bosses, Uber Izual and the Light Ascendant hireling have new Remodded looks.

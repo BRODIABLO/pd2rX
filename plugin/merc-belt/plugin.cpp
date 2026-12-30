@@ -30,6 +30,7 @@ namespace tables = D2RL::DataTables;
 namespace comm = D2RL::PluginCommunication;
 namespace input = D2RL::Input;
 namespace net = D2RL::Network;
+namespace sounds = D2RL::Sounds;
 using namespace merc_belt;
 
 constexpr const char* PluginId = "ruffneckk-merc-belt";
@@ -41,6 +42,7 @@ constexpr const char* ButtonId = "BeltButton";
 constexpr const char* StatsPanelName = "AdvancedStatsPanel";
 constexpr uint32_t HostFrames = 5;        // a fifth of a second
 constexpr uint32_t ClientMs = 50;
+constexpr auto ThanksEvery = std::chrono::seconds(3);  // one voice line at most in this time
 constexpr uint32_t BeltLocation = 8;      // bodylocs.txt belt
 constexpr uint32_t LifeStat = 6, RegenStat = 74, HealingState = 100;  // itemstatcost.txt, states.txt
 
@@ -94,6 +96,7 @@ const D2RL::ThreadService* g_threads = nullptr;
 const D2RL::PanelService* g_panels = nullptr;
 const D2RL::WidgetService* g_widgets = nullptr;
 const D2RL::PluginCommunicationService* g_comms = nullptr;
+const D2RL::SoundService* g_sounds = nullptr;  // null: the mercenary drinks without a word
 const D2RL::NetworkService* g_network = nullptr;  // null: no belt for the guests of a TCP/IP game
 net::ChannelHandle g_channel = net::InvalidChannelHandle;
 
@@ -110,6 +113,7 @@ std::atomic<bool> g_settingsSent {false};  // on a guest: the host has the curre
 // this player's belt, for the panel and the console: written by the host callback, or on a guest by the host's messages
 std::atomic<int> g_rows {1}, g_life {-1};
 std::atomic<uint32_t> g_filled {0};  // a bit per filled cell
+std::atomic<uint32_t> g_thanks {0};  // the monster class of this player's mercenary once it drank, 0 once the line played
 std::atomic<uint32_t> g_drunk {0}, g_moved {0}, g_failed {0};
 #ifdef MERC_BELT_TEST
 std::atomic<int> g_hurt {0};  // test builds: set the mercenary's life to this percent once
@@ -274,6 +278,7 @@ struct Search {
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle, mercenary = D2RL::InvalidUnitHandle;
 	D2RL::PlayerHandle owner = D2RL::InvalidPlayerHandle;
 	int players = 0;
+	uint32_t monster = 0;  // the mercenary's class
 };
 
 auto __cdecl PickPlayer(const D2RL::PluginContext*, const units::PlayerInfo* info, void* user) noexcept -> units::Visit {
@@ -300,6 +305,7 @@ auto __cdecl PickMercenary(const D2RL::PluginContext* context, const units::Unit
 		return units::Visit::Continue;
 	}
 	search.mercenary = unit;
+	search.monster = info->identity.classId;
 	return units::Visit::Stop;
 }
 
@@ -542,17 +548,18 @@ auto __cdecl OnInput(const D2RL::PluginContext* context, input::InputEvent* even
 	return taken ? input::InputEventResult::Consume : input::InputEventResult::Native;
 }
 
-void DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Belt& belt, int cell, const stats::StatVitals& vitals) noexcept {
+// True once the potion is used up and its healing is on the mercenary.
+auto DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Belt& belt, int cell, const stats::StatVitals& vitals) noexcept -> bool {
 	const Potion* p = Find(belt.code[cell]);
 	D2RL::ItemHandle item = D2RL::InvalidItemHandle;
 	if (p == nullptr || g_units->toItemHandle(g_context, belt.unit[cell], &item) != units::Result::Success) {
-		return;
+		return false;
 	}
 	// used up first: a refusal then costs a potion once instead of healing without end
 	if (const auto r = g_items->destroyItem(g_context, player, item, items::SocketedItemPolicy::RejectIfNotEmpty);
 	    r != items::Result::Success) {
 		Fail("using up a potion", static_cast<uint32_t>(r));
-		return;
+		return false;
 	}
 	uint32_t failed = 0;
 	if (p->kind == Kind::Rejuvenation) {
@@ -574,9 +581,10 @@ void DrinkPotion(D2RL::PlayerHandle player, D2RL::UnitHandle mercenary, const Be
 	}
 	if (failed != 0) {
 		Fail("the potion's healing", failed);
-		return;
+		return false;
 	}
 	++g_drunk;
+	return true;
 }
 
 // One player's belt. `rows` and `life` are kept from the last call.
@@ -586,6 +594,7 @@ struct Seat {
 	Settings settings;
 	int rows = 1, life = -1, hurt = 0;  // hurt: test builds, set the mercenary's life to this percent
 	uint32_t filled = 0;
+	uint32_t drank = 0;  // the mercenary's monster class when it drank on this pass
 };
 
 void RunBelt(const D2RL::PluginContext* context, Seat& seat, int players) noexcept {
@@ -619,7 +628,7 @@ void RunBelt(const D2RL::PluginContext* context, Seat& seat, int players) noexce
 	bool healing = false;
 	(void)g_stats->hasState(context, mercenary, HealingState, &healing);
 	if (const int cell = Drink(seat.settings, belt.grid, vitals.life, vitals.maxLife, healing); cell >= 0) {
-		DrinkPotion(seat.owner, mercenary, belt, cell, vitals);
+		seat.drank = DrinkPotion(seat.owner, mercenary, belt, cell, vitals) ? search.monster : 0;
 	} else if (const Move move = NextMove(belt.grid, seat.rows); move.from >= 0 && CursorEmpty(seat.owner)) {
 		MoveItem(seat.owner, seat.player, belt.unit[move.from], move.to);
 	}
@@ -686,6 +695,12 @@ void __cdecl OnGuestMessage(const D2RL::PluginContext* context, net::ChannelHand
 
 // On a guest, from the host.
 void __cdecl OnBeltState(const D2RL::PluginContext*, net::ChannelHandle, uint16_t id, const void* data, uint32_t size, void*) noexcept {
+	if (id == Drank && data != nullptr && size == sizeof(uint32_t)) {
+		uint32_t monster = 0;
+		std::memcpy(&monster, data, sizeof(monster));
+		g_thanks = monster;
+		return;
+	}
 	if (id != BeltState || data == nullptr || size != sizeof(WireState)) {
 		return;
 	}
@@ -733,6 +748,9 @@ void RunGuests(const D2RL::PluginContext* context, uint64_t game, int players) n
 			OnGuestClick(context, reinterpret_cast<void*>(static_cast<uintptr_t>(guest.peer)));
 		}
 		RunBelt(context, seat, players);
+		if (seat.drank != 0) {  // if refused, only the voice line is lost
+			(void)g_network->sendToClient(context, g_channel, guest.peer, Drank, &seat.drank, sizeof(seat.drank));
+		}
 		const WireState state {seat.filled, static_cast<int16_t>(seat.life), static_cast<uint16_t>(seat.rows)};
 		const bool sent = (guest.sent.life == NeverSent || Changed(state, guest.sent)) &&
 		                  g_network->sendToClient(context, g_channel, guest.peer, BeltState, &state, sizeof(state)) == net::Result::Success;
@@ -761,6 +779,7 @@ void SyncGuest(const D2RL::PluginContext* context) noexcept {
 		g_rows = 1;
 		g_life = -1;
 		g_filled = 0;
+		g_thanks = 0;
 	}
 	net::ChannelInfo info {};
 	info.structSize = net::ChannelInfoSize;
@@ -800,11 +819,46 @@ void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads
 		g_rows = seat.rows;
 		g_life = seat.life;
 		g_filled = seat.filled;
+		if (seat.drank != 0) {
+			g_thanks = seat.drank;
+		}
 	}
 	if (g_network != nullptr) {
 		RunGuests(context, event->generation, search.players);
 	}
 }
+
+// Only this player's PC plays the line, on the UI thread.
+void SayThanks(const D2RL::PluginContext* context) noexcept {
+	static std::chrono::steady_clock::time_point s_next {};
+	static int s_last = -1;
+	const uint32_t monster = g_thanks.exchange(0);
+	const auto now = std::chrono::steady_clock::now();
+	if (monster == 0 || g_sounds == nullptr || now < s_next) {
+		return;
+	}
+	const auto roll = static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+	const sounds::SoundRequest line {.structSize = sounds::SoundRequestSize, .kind = sounds::SoundKind::Name,
+	                                 .name = ThanksLine(monster, roll, s_last), .source = D2RL::InvalidUnitHandle, .volume = 1.0f};
+	const auto r = g_sounds->playSound(context, &line, nullptr);
+	if (r == sounds::Result::Success) {
+		s_next = now + ThanksEvery;
+	} else if (r != sounds::Result::Unavailable) {  // Unavailable: the sound is off
+		Fail("the mercenary's thanks", static_cast<uint32_t>(r));
+	}
+#ifdef MERC_BELT_TEST
+	plog::Info("thanks: %s result %u", line.name, static_cast<uint32_t>(r));
+#endif
+}
+
+#ifdef MERC_BELT_TEST
+// Test builds log each voice line of the mercenaries, to compare the game's own with ours.
+void __cdecl OnSound(const D2RL::PluginContext*, sounds::SoundEvent* event, void*) noexcept {
+	if (event->soundId >= 4612 && event->soundId <= 4628) {
+		plog::Info("sound row %u", event->soundId);
+	}
+}
+#endif
 
 // --- the panel --------------------------------------------------------------------------------------------------------
 // Each closed row has a cover that takes its clicks. A cover opens while its row still holds a potion that found no room.
@@ -814,6 +868,7 @@ void __cdecl OnClient(const D2RL::PluginContext* context, const D2RL::Threads::C
 		return;
 	}
 	SyncGuest(context);
+	SayThanks(context);
 	widgets::WidgetHandle panel {}, statsPanel {};
 	const bool advanced = g_widgets->findPanel(context, StatsPanelName, &statsPanel) == widgets::Result::Success;
 	if (advanced) {
@@ -954,6 +1009,17 @@ auto Install() noexcept -> const char* {
 	}
 	FindPetRecord();
 	OpenChannel();
+	if (!Query(g_sounds, D2RL::HasSoundServiceField, D2RL::SoundServicePlaySoundFieldEnd)) {
+		g_sounds = nullptr;
+		plog::Warn("no sound service: the mercenary drinks without a word");
+	}
+#ifdef MERC_BELT_TEST
+	const sounds::SoundListener ear {.structSize = sounds::SoundListenerSize, .callback = OnSound};
+	sounds::ListenerHandle heard {};
+	if (g_sounds != nullptr) {
+		(void)g_sounds->registerSoundListener(g_context, &ear, &heard);
+	}
+#endif
 	const D2RL::Threads::HostFrameCallbackRegistration host {.structSize = D2RL::Threads::HostFrameCallbackRegistrationSize,
 	                                                         .everyFrames = HostFrames, .callback = OnHostFrame};
 	const D2RL::Threads::ClientUpdateCallbackRegistration client {.structSize = D2RL::Threads::ClientUpdateCallbackRegistrationSize,

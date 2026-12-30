@@ -1,6 +1,6 @@
 # Map notes (BRODIABLO/Diablo#1538)
 
-Danger colours, a boss damage line and an experience line on white, magic, rare and unique maps, corrupted or not, under
+Danger colours, a boss damage line and two experience lines on white, magic, rare and unique maps, corrupted or not, under
 the [Item Notes](item-notes.md) setting. The rules are `plugin/common/item_notes/map_*.h`; host checks
 `plugin/tests/map_notes_check.cpp` (rules) and `plugin/tests/map_notes_wiring_check.cpp` (from stat entries to the
 tooltip text, against the committed tables).
@@ -167,8 +167,8 @@ Inferred, to confirm in game:
 
 ## Experience lines
 
-Both show two decimals: `1.72x Experience` and `2.56x at Level 98`. Only the first is built; the second is
-BRODIABLO/Diablo#1798.
+`1.72x Experience` and `~1.2x at Level 98`. The second (BRODIABLO/Diablo#1798) rests on a model of each map, so it has one
+decimal and a `~`.
 
 ### First line: against the same map without its rolls
 
@@ -176,14 +176,14 @@ On identified tier maps and dungeons that are not corrupted, with at least one r
 No line when the value rounds to `1.00x`.
 
 ```
-value = mix x fortify x (0.6 x (1 + density) + 0.4 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
+value = mix x fortify x (0.44 x (1 + density) + 0.56 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
 ```
 
 | Term | Input | Error |
 | --- | --- | --- |
 | density | `map_glob_density`; the plugin scales the level's `MonDen(H)` by it | the engine may run out of spawn spots on high rolls, so the line can read high; not measured |
 | rarity | `map_glob_monsterrarity`; it scales `MonUMin`/`MonUMax` | the same limit for packs |
-| 0.4 | assumed share of a clear's experience from champion and unique packs | 0.25 to 0.6 moves the second example from 2.32 to 2.12 (+4%, -5%) |
+| 0.56 | assumed share of a clear's experience from champion and unique packs, the [mean of five recorded clears](#share-of-the-packs) (0.51 to 0.59) | 0.51 to 0.59 moves the second example from 2.17 to 2.13 (+1%, -1%) |
 | experience | `map_play_addexperience` | exact |
 | XP(level) | `monlvl.txt` `L-XP(H)`; area level from `levels.txt`, bonus from `map_glob_arealevel` | about 2.5% a level; rank offsets ignored |
 | mix | added monsters: the level's `nmon` pool (`monstats.txt` `Exp(H)`, `Rarity`, mean group size), then the same pool plus the added row with rarity 1 | the game picks 8 of the pool; party minions ignored |
@@ -195,27 +195,123 @@ Character level is not counted, so area level raises the value less than a level
 
 Worked examples (printed by the host check from the real tables):
 
-- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.6 x 1.33 + 0.4 x 1.35) x 1.11 = `1.49x Experience`.
-- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.6 x 2 + 0.4 x 1.55) x 1.2 =
-  `2.23x Experience`.
+- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.44 x 1.33 + 0.56 x 1.35) x 1.11 = `1.49x Experience`.
+- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.44 x 2 + 0.56 x 1.55) x 1.2 =
+  `2.14x Experience`.
 
-### Second line: against an average plain map, for the hovering character (not shown)
+### Second line: against an average plain map, for the hovering character
 
-On every map, for characters of level 80 to 98.
+On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden one
+([which maps show it](#which-maps-show-it)). It shows at `~1.0x` too: that is an average map.
 
 ```
-per tile = monsters x mean Exp(H) x XP(level) x penalty(character, level) x rolls x (100 + own + map) / 100 / path tiles
+monsters = normal x penalty(level) x (1 + density) + (3 x champions x penalty(level + 2)
+           + 5 x (uniques + their minions) x penalty(level + 3)) x (1 + rarity)
+per tile = monsters x mean Exp(H) x XP(level) x mix x fortify x (100 + own + map) / 100 / path tiles
 value    = per tile of this map / mean per tile of the plain T1-T3 maps
 ```
 
-- `level` is the area level plus the map's bonus; `rolls` is mix x fortify x density-and-rarity above.
-- `penalty`: from character level 25, character/monster level below the monster; 81, 62, 43, 24% at 6 to 9 levels above
-  it and 5% from 10 on; then `experience.txt` `ExpRatio` / 1024. These are D2's rules; D2R's own function applies them.
-- `own` is the character's `item_addexperience` from everything but a map.
+- `level` is the area level plus the map's bonus; mix and fortify are those of the first line.
+- `penalty(monster level)`: from character level 25, character/monster level below the monster; 81, 62, 43, 24% at 6 to 9
+  levels above it and 5% from 10 on; then `experience.txt` `ExpRatio` / 1024. These are D2's rules; D2R's own function
+  applies them.
+- `own` is the character's `item_addexperience` from everything but a map. It changes the value only on a map that rolls
+  experience: otherwise it multiplies this map and the average alike.
+- The level and `own` are read for the character hovering the map: `UnitService::getPlayerInfo` and
+  `StatService::readStat` of stat 85, less what the current map gives (`readStateStat`, state `map`).
 
-**The tables do not hold two inputs**: each map's monsters on a plain clear and the length of its clear path. The code
-takes them as data (`ClearTable`) and shows no line without them. The filter's figures are PD2's maps' and are not used.
-This line should be its own ticket: it needs a measurement or a layout analysis of every map.
+**The tables do not hold the monsters of each kind and the length of the clear path.** The code takes them as data
+(`MapClears` in `map_clears.h`, from [map clear sizes](map-clear-sizes.md)) for all 29 T1-T3 maps, which the average
+needs, whether or not a map shows the line. The filter's figures are PD2's maps' and are not used.
+
+#### Champions, uniques and their minions
+
+| Monster | Experience against a normal one of its class | Level |
+| --- | --- | --- |
+| champion | x3 | area + 2 |
+| unique (random or super) | x5 | area + 3 |
+| minion of a unique | x5 | area + 3 |
+
+Two sources, which agree:
+
+- **The code**, read in the captured game image of D2RLoader 1.4.2 (`image.bin`, SHA-256 `0f927de2...90bf376`; addresses
+  are RVAs). The boss modifier 4 (`0x495390`) tests the champion flag (4) at `0x495476`: a champion gets level + 2
+  (`0x495494`) and experience x 3 (`0x4954a0`), anything else level + 3 (`0x4954b0`) and x 5 (`0x4954bc`). `0x49e780` runs
+  the modifiers 1 to 4 (list at `0x1d1df80`) on the boss, then on each of its minions; the makers of random uniques,
+  champions and superuniques all call it. A scan of the monster code
+  (`0x493cc0` to `0x4a6000`) found no other place that sets the experience of a made monster.
+- **Five recorded plain clears** at character level 90, where the bot logged each monster's class and flags. The
+  experience gained divided by the sum of the formula's kills is 1.100 on m11, m20 and m24, 1.101 on m09 and 1.122 on m10;
+  without the two multipliers it is 1.83 to 2.07. The character wore an Annihilus, which gives 5% to 10%.
+
+Assumed: the champions, uniques and minions of each map come from the [monster model](map-clear-sizes.md#monster-model),
+and boss monsters are of the map's mean class (in the clears their class gave 1.01 to 1.18 times the normal mean). If all
+of their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at level 98, and
+the same maps would show the line.
+
+##### Share of the packs
+
+The first line's 0.56. It is champions, uniques and their minions' part of the experience the formula gives the kills of
+each of the five clears, without a level penalty, as in the first line:
+
+| Clear | m09 | m10 | m11 | m24 | m20 | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| Share of the packs | 0.51 | 0.53 | 0.57 | 0.58 | 0.59 | 0.56 |
+
+Error: the standard deviation of the five is 0.04, the standard error of their mean 0.02, and with the level penalty of
+a level 90 character no share moves by more than 0.006. One number stands for every map: by the
+[monster model](map-clear-sizes.md#monster-model) the T1-T3 maps go from 0.38 (m12) to 0.59 (m15), mean 0.51, and it
+puts the five recorded maps at 0.50 to 0.56, so a map unlike them is further off. At 0.38 the second example would read
+2.24 instead of 2.14 (+5%).
+
+#### Which maps show it
+
+Every T1-T3 map whose plain value at character level 90 is within 20% of the value in Erazure's loot filter
+([Erazure-Main.filter](https://github.com/FiltersBy-Erazure/PD2-Loot-Filter), read 2026-12-29, numbers used with
+permission), and also m25, by its test clear. By the comments in that file its numbers come from the author's own
+offline model of a full clear of PD2's maps, so it is a second opinion, not a measurement. Our numbers are not fitted to
+it: they decide only what is shown.
+
+- **Hidden:** m26 (+40%), `NoLevelLineMaps` in `map_clears.h`. Its full test clear did not bear our value out
+  ([test clears](map-clear-sizes.md)).
+- **Shown:** the other 28. m25 is -22% from the filter, and its full test clear gave 1.04 at level 90 against our 0.96
+  and the filter's 1.22 (Vincent, 2026-12-30). m08, m09, m14, m17 and m19 are 15% to 18% apart, near the limit.
+- **Within 20% at level 90 but not at 98:** m08 (+26%), m14 (+20.4%) and m28 (-22%). They show the line at every level.
+- **Later:** m30 to m40.
+
+Mean difference 9% at level 90 and 12% at 98. Plain maps, no own bonus experience:
+
+| Map | Ours, 90 | Filter, 90 | Difference | Ours, 98 | Filter, 98 | Difference |
+| --- | --- | --- | --- | --- | --- | --- |
+| m01 | 1.27 | 1.31 | -3% | 0.93 | 0.94 | -2% |
+| m02 | 1.16 | 1.19 | -3% | 1.02 | 1.09 | -6% |
+| m03 | 0.93 | 1.08 | -14% | 0.60 | 0.69 | -13% |
+| m04 | 0.78 | 0.79 | -1% | 0.50 | 0.51 | -2% |
+| m05 | 0.90 | 0.94 | -4% | 0.75 | 0.84 | -11% |
+| m06 | 0.90 | 0.92 | -3% | 0.51 | 0.54 | -5% |
+| m07 | 1.01 | 0.93 | +8% | 1.54 | 1.36 | +14% |
+| m08 | 1.03 | 0.87 | +18% | 0.93 | 0.74 | +26% |
+| m09 | 0.85 | 1.03 | -17% | 1.27 | 1.51 | -16% |
+| m10 | 1.06 | 1.09 | -3% | 0.98 | 1.01 | -3% |
+| m11 | 0.87 | 0.95 | -8% | 1.31 | 1.39 | -6% |
+| m12 | 0.82 | 0.77 | +6% | 1.03 | 0.93 | +11% |
+| m13 | 1.06 | 1.02 | +4% | 0.66 | 0.61 | +8% |
+| m14 | 1.11 | 0.95 | +17% | 1.69 | 1.40 | +20% |
+| m15 | 1.29 | 1.24 | +4% | 1.38 | 1.33 | +4% |
+| m16 | 0.87 | 0.90 | -3% | 0.59 | 0.63 | -6% |
+| m17 | 0.90 | 1.07 | -16% | 0.91 | 1.06 | -14% |
+| m18 | 1.10 | 0.96 | +15% | 1.61 | 1.39 | +16% |
+| m19 | 0.97 | 1.14 | -15% | 1.46 | 1.70 | -14% |
+| m20 | 0.78 | 0.82 | -5% | 0.54 | 0.59 | -8% |
+| m21 | 1.00 | 1.00 | -0% | 1.03 | 1.03 | +0% |
+| m22 | 0.83 | 0.91 | -8% | 1.27 | 1.35 | -6% |
+| m23 | 1.01 | 0.96 | +5% | 0.64 | 0.61 | +5% |
+| m24 | 1.17 | 1.11 | +6% | 0.83 | 0.74 | +12% |
+| m25 | 0.96 | 1.22 | -22% | 0.82 | 1.16 | -29% |
+| m26 | 1.04 | 0.74 | +40% | 0.68 | 0.46 | +48% |
+| m27 | 0.98 | 0.91 | +7% | 1.48 | 1.33 | +12% |
+| m28 | 1.21 | 1.38 | -12% | 0.95 | 1.22 | -22% |
+| m29 | 1.14 | 1.13 | +1% | 1.07 | 1.07 | +0% |
 
 ## In the game
 
@@ -223,7 +319,7 @@ This line should be its own ticket: it needs a measurement or a layout analysis 
 `experience.txt` and `itemstatcost.txt` once at load; without them it logs why and the other item notes stay. A map's
 rolls are its stat entries (`stats_read.h`).
 
-- The boss and Experience lines are added with the other notes (`ItemTooltipListener`).
+- The boss, Experience and level lines are added with the other notes (`ItemTooltipListener`).
 - The colours are an edit of the complete item text (`ItemTooltipEditListener`, part `Body`), no hook or patch.
 - Both follow Item Notes: nothing when Off; with Hold key, a map with a line or a colour shows the hint until Ctrl.
 - An unidentified map gets the boss line only.
@@ -281,6 +377,7 @@ without a death, and their AI can still run. Use these instead:
 | No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
 | Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
 | Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
+| Level line | Ctrl+hover white m28, m20, m07, m25 and m26 maps at character level 90 and 98 | m28 `~1.2x` then `~0.9x`, m20 `~0.8x` then `~0.5x`, m07 `~1.0x` then `~1.5x`, m25 `~1.0x` then `~0.8x`, none on m26 |
 
 The limits on both sides and all 40 boss lines are the host checks' job, not the game's.
 

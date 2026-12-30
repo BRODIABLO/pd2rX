@@ -18,25 +18,23 @@ Run the following with the repository's pinned toolkit.
     python -B -m unittest pd2rx.tests.test_moonlit_cathedral pd2rx.tests.test_moonrise pd2rx.tests.test_mr_helmet_fit
     python -B pd2rx/tools/check_customizations.py
 
-The new data occupies about 1.9 GB before compression (5.9 GB before the light strips went to half resolution and all strips to 30 fps). Test complete package size and transport before publication. The change introduces no new table rows, string IDs or save format. To roll back a future install, restore the previous complete pd2rX package and plugin inventory. Removing only the clock leaves the reveal and animation widgets behind.
+The new data occupies about 1.07 GB (2.05 GB before the flame and storm strips became BC3, and 5.9 GB before the light strips went to half resolution and all strips to 30 fps). Test complete package size and transport before publication. The change introduces no new table rows, string IDs or save format. To roll back a future install, restore the previous complete pd2rX package and plugin inventory. Removing only the clock leaves the reveal and animation widgets behind.
 
 ## Runtime acceptance
 
 The approved 12D.14 scene used the earlier clock. Verify a cold entry and a return visit with the hardened clock. With separate authorization, use an isolated slot, save isolation, native 4K and the complete companion stack. Observe Moonrise, enter creation without choosing a class, check the reveal and watch at least three 16-second sky cycles. Check the whole lineup, connected coal fire, windows, smoke and UI. Compare logs and restore the slot with hashes. Do not infer physical presentation timing from the clock log.
 
-## 12D.16 offline storage
+## Compressed strips
 
-Keep both approved SpA1 v31 variants in the release. The 294 paired strips can be stored more compactly for offline transfer. The game and the launcher have no MC16 decoder. Never copy MC16 files into the staged mod or count backup savings toward either release gate.
+The 78 flame and 136 storm strips and their low-end twins are BC3 (`SpA1` version 61), which D2R reads directly, so they take a quarter of the space on disk and hold a quarter of the texture data. The 80 light strips stay uncompressed (version 31): they are 3 pixels wide and total 28 MB. The conversion keeps every frame and the resolution. Against the raw strips the average error is about 1 step in 255 (RGB weighted by alpha: flame 0.7, storm 1.4).
 
-Use Python with NumPy from the project test environment. From the repository root, choose two new directories outside the checkout. Replace BACKUP and RESTORED with their paths.
+BC3 works in blocks of 4 by 4 pixels, so a strip's total width and height must be multiples of 4. Heights that were not have up to 3 fully transparent rows added at the bottom.
 
-    python -B pd2rx/tools/cathedral_storage.py encode files/data/hd/global/ui/mc12d6 BACKUP
-    python -B pd2rx/tools/cathedral_storage.py decode BACKUP RESTORED
-    python -B -m unittest pd2rx.tests.test_cathedral_storage pd2rx.tests.test_moonlit_cathedral
+To compress a new raw strip, run this from the repository root, then regenerate the hashes in the integration index:
 
-Archive BACKUP with lossless compression. Keep the matching integration index with the project revision. The tool validates each pair against that index. After any failure, discard the incomplete output and retry in a new directory.
+    uv run --with numpy --with quicktex python pd2rx/tools/compress_sprites.py cathedral RAW OUTPUT
 
-Each `.mc16` file holds a four-byte magic, the original 40-byte HD header and unsigned temporal differences modulo 256 in channel, row, stride-column, frame order. Frame zero is literal. The full stride includes the guard columns. Magic `MC16` marks a full-resolution flame strip: its low-end image uses the visible width only and rounds each 2 by 2 RGBA sum with (sum + 2) // 4. Magic `MC16` also covers the full-resolution storm strips. Magic `MC17` marks a half-resolution light strip, whose low-end twin is a byte copy of the HD strip. Encoding fails if either reconstructed file differs by even one byte. Keep the approved originals independently.
+Compress from raw strips, never from strips that are already BC3. The approved raw strips are in the Git history at 7dc8bf887. The earlier offline backup tool (`cathedral_storage.py`, MC16 files) only handled raw pairs and was removed.
 
 ## Half-resolution strips
 
@@ -44,7 +42,7 @@ The 80 light strips are stored at half resolution (BRODIABLO/Diablo#1298). The 7
 
 ## 30 fps strips
 
-Every strip keeps 480 of its 1920 original frames, so new frame k is original frame 4k + 3, and the creation panel plays each `MC5_0_*` widget at 30 fps from frame 473 instead of 120 fps from frame 1895 (BRODIABLO/Diablo#1298). The loop still lasts 16 seconds and starts within 1/120 second of the original point. Vincent approved the 30 fps sky and fire at 4K on 2026-12-20. The cathedral-flight clock keeps its own 120 Hz timeline from the moment `MC5_0_0` appears and never reads the strip frame, so the flock and moon stay in step. The HD strips take 1.02 GB on disk, against 4.27 GB of RGBA for the original scene, which halves what the select preload holds. On slot 4 at 1280 by 720, save and exit took about 4 seconds from the click to character select.
+Every strip keeps 480 of its 1920 original frames, so new frame k is original frame 4k + 3, and the creation panel plays each `MC5_0_*` widget at 30 fps from frame 473 instead of 120 fps from frame 1895 (BRODIABLO/Diablo#1298). The loop still lasts 16 seconds and starts within 1/120 second of the original point. Vincent approved the 30 fps sky and fire at 4K on 2026-12-20. The cathedral-flight clock keeps its own 120 Hz timeline from the moment `MC5_0_0` appears and never reads the strip frame, so the flock and moon stay in step. The HD strips took 1.10 GB as RGBA, against 4.27 GB for the original scene. As BC3 the flame and storm strips now take 272 MB. On slot 4 at 1280 by 720, save and exit took about 4 seconds from the click to character select.
 
 ## Whole-pixel strip widths
 

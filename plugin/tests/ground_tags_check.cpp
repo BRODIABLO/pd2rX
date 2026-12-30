@@ -235,6 +235,26 @@ static void Vendor() {
 	check("no name, no change", TagVendorName(body, "Other").empty() && TagVendorName(body, "").empty());
 }
 
+// The sell tag in the tooltip of an item the player has: before the whole name line, which keeps its colour
+static void OwnedTooltip() {
+	const auto tagged = [](const std::string& body, const char* name, Sell sell, int price) {
+		return Shown(TagOwnedName(body, name, sell, price));
+	};
+	const std::string head = Coloured('0', "Defense: 6") + "\n" + Coloured('5', "I * Unraveller Head (68)");
+	check("the tag comes before the whole name line: " + tagged(head, "Unraveller Head (68)", Sell::Orange, 25000),
+	      tagged(head, "Unraveller Head (68)", Sell::Orange, 25000) == "{0}Defense: 6\n{5}({8}${5}) {0}{5}I * Unraveller Head (68)");
+	const std::string rare = Coloured('9', "Bone Shield") + "\nBeast Bite (81)";
+	const std::string rareTagged = "{9}Bone Shield\n{5}({5}${5}) {9}Beast Bite (81)";
+	check("a rare name above its base, with no code of its own", tagged(rare, "Bone Shield\nBeast Bite (81)", Sell::Gray, 10000) == rareTagged);
+	check("a rare name given first", tagged(rare, "Beast Bite (81)\nBone Shield", Sell::Gray, 10000) == rareTagged);
+	check("a shop's price line above the name stays as it is: " + tagged(head + "\nSell value: 5000", "Unraveller Head (68)", Sell::Orange, 25000),
+	      tagged(head + "\nSell value: 5000", "Unraveller Head (68)", Sell::Orange, 25000) ==
+	          "{0}Defense: 6\n{5}({8}${5}) {0}{5}I * Unraveller Head (68)\nSell value: 5000");
+	check("a price in thousands", tagged("Cap", "Cap", Sell::Thousands, 1999) == "{8}${0}1k {0}Cap");
+	check("no tag, no change", TagOwnedName(head, "Unraveller Head (68)", Sell::None, 0).empty());
+	check("no name, no tag", TagOwnedName(head, "", Sell::Orange, 25000).empty() && TagOwnedName(head, "Cap", Sell::Orange, 25000).empty());
+}
+
 // The price function reads the quest record only for the quest flags of the vendor's npc.txt row
 void Pricing() {
 	for (int difficulty = Normal; difficulty <= Hell; ++difficulty) {
@@ -271,6 +291,7 @@ int main() {
 	Grail();
 	GrailRecord();
 	Vendor();
+	OwnedTooltip();
 	std::printf(g_fail == 0 ? "ground_tags_check: ok\n" : "ground_tags_check: %d failed\n", g_fail);
 	return g_fail == 0 ? 0 : 1;
 }

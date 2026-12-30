@@ -1,0 +1,18 @@
+# The Chronicle panel in the Dark Cathedral colours. The other 45 Chronicle sprites keep their entries in lightning-ui.toml. (BRODIABLO/Diablo#2050)
+
+[[change]]
+id = "chronicle-cathedral-tabs"
+kind = "file"
+file = "files/data/hd/global/ui/panel/chronicle/chronicle_tabs.sprite"
+contains = ["SpA1"]
+why = "The Chronicle's art is recoloured from gold to iron and crimson by pd2rx/tools/build_chronicle_cathedral.py, to match the Dark Cathedral UI. (BRODIABLO/Diablo#2050)"
+verify = "Open the Chronicle: tabs, lists, bars and View Rewards show iron frames and crimson highlights, with no gold frame left."
+
+[[change]]
+id = "chronicle-filter-dropdown"
+kind = "file"
+file = "files/data/global/ui/layouts/chroniclebaselistpanelhd.json"
+contains = ['"filename": "PANEL/DropdownButton_Center"', '"x": -390, "y": 6, "width": 396, "height": 56']
+excludes = ["DropdownButton_Large"]
+why = "The game's own Chronicle list layout with one change: the All filter uses the regular dropdown art at its real size. The scaled large one drew without the middle of its frame. (BRODIABLO/Diablo#2050)"
+verify = "Open the Chronicle: the All filter has one unbroken frame, and its list opens and filters."

@@ -1,0 +1,2 @@
+Name	*Rune Name	complete	itype1	Rune1	Rune2	T1Code1	T1Min1	T1Max1
+Sample	Sample	1	helm	r01	r03	str	5	9

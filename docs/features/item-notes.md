@@ -14,8 +14,8 @@ cannot read (BRODIABLO/Diablo#1801).
 
 One rule for every note line, map notes included, written once in `Styled` (`plugin/common/item_notes/mode.h`):
 a label, up to and including its colon, is gold and its value white, `(crafted:` being a second label; a line that
-starts with a number has it white and its words gold (`1.48x Experience`); any other line is a how-to or a hint and is
-grey. A later note writes plain text. Only names carry their own codes: runes orange, gems their glyph's colour, "Rare"
+starts with a number, `~` before it or not, has it white and its words gold (`1.48x Experience`, `~1.2x at Level 98`);
+any other line is a how-to or a hint and is grey. A later note writes plain text. Only names carry their own codes: runes orange, gems their glyph's colour, "Rare"
 yellow, and boss damage elements the colours of the map's Immunities line (`MapTier<code>` strings; Fire is the same red
 and Magic the same purple as the danger colours of map rolls). A runeword's name and level are its label, so codes in
 its name string are dropped. Every line ends on white, as before.

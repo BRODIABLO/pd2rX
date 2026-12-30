@@ -29,8 +29,8 @@ verify = "plugin/build.ps1 -Tests runs it."
 id = "sync-1fc6-exploding-arrow-check"
 kind = "file"
 file = "plugin/tests/exploding_arrow_draw_check.cpp"
-contains = ["auto missiles::HitSubMissiles("]
-why = "Stands in for pd2rX's guard for a missile whose owner left (BRODIABLO/Diablo#1997)."
+contains = ["auto SlotFunction(const sigscan::Entry&, int) noexcept -> uint64_t { return 0; }"]
+why = "Stands in for sdk_functions, which pd2rX's sub_missiles.cpp installs through."
 verify = "plugin/build.ps1 -Tests runs it."
 
 [[change]]

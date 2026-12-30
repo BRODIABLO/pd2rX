@@ -285,8 +285,8 @@ void ForHeldShields(Visit&& visit) {
 	}
 }
 
-// The character's class, level and +to block, without the block of a shield it holds (the shield in the tooltip
-// replaces it)
+// The character's class, level, own +% experience and +to block, without the block of a shield it holds (the shield in the
+// tooltip replaces it)
 auto ReadWearer() noexcept -> notes::Wearer {
 	notes::Wearer out;
 	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
@@ -299,6 +299,8 @@ auto ReadWearer() noexcept -> notes::Wearer {
 	out.classId = static_cast<int>(info.classId);
 	out.level = static_cast<int>(info.level);
 	out.otherToBlock = ReadValue(player, g_statIds.toBlock);
+	// the current map's own experience roll is on the player too
+	out.ownXp = ReadValue(player, notes::maps::AddExperienceStat) - ReadMapValue(player, notes::maps::AddExperienceStat);
 	ForHeldShields([&out](D2RL::UnitHandle unit, notes::Facts& shield) {
 		ReadStats(unit, &shield);
 		out.otherToBlock -= shield.stats.toBlock;

@@ -1,0 +1,62 @@
+{
+ "MediaWiki:Sidebar": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 1,
+  "source": "https://wiki.example/wiki/MediaWiki:Sidebar"
+ },
+ "Main Page": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 2,
+  "source": "https://wiki.example/wiki/Main_Page"
+ },
+ "All Runewords": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 3,
+  "source": "https://wiki.example/wiki/All_Runewords"
+ },
+ "All Druid Skills": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 4,
+  "source": "https://wiki.example/wiki/All_Druid_Skills"
+ },
+ "Elemental Skills": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 5,
+  "source": "https://wiki.example/wiki/Elemental_Skills"
+ },
+ "RWHelms": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 6,
+  "source": "https://wiki.example/wiki/RWHelms"
+ },
+ "RWChests": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 7,
+  "source": "https://wiki.example/wiki/RWChests"
+ },
+ "RWShields": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 8,
+  "source": "https://wiki.example/wiki/RWShields"
+ },
+ "RWQuivers": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 9,
+  "source": "https://wiki.example/wiki/RWQuivers"
+ },
+ "RWWeapons": {
+  "changed": "2026-01-02T03:04:05Z",
+  "file": "",
+  "revision": 10,
+  "source": "https://wiki.example/wiki/RWWeapons"
+ }
+}

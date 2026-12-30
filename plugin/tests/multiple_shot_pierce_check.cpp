@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 
-namespace missiles {  // pd2rX: sub_missiles.cpp
-auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }
+namespace missiles {
+auto HitSubMissiles(Game*, Unit*, Unit*) noexcept -> int32_t { return 1; }  // sub_missiles.cpp's, not reached here
 }  // namespace missiles
 
 namespace {

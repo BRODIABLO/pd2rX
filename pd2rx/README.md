@@ -14,6 +14,10 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any 
   Reconcile `release.toml` conflicts manually to preserve the Cathedral pack groups.
   A player-facing file the merge adds `PD2Resurrected` to is a NEED. Resolving one: where PD2R now ships a feature pd2rX carried early, take PD2R's files
   and delete that feature's register file; keep every entry PD2R does not ship.
+- **Loot filter:** once pd2rX ships its own loot filter, the sync keeps PD2R's `plugin/loot-filter/loot-filter.dll` deleted,
+  hashes included, and still brings PD2R's profiles and settings page. Each PD2R commit that changes the DLL gets a
+  `loot-filter-update` ticket here: compare the old and new DLL with REA, port what does not conflict with ours, and list
+  what was skipped and why. The ticket never holds up a sync.
 - **Tables:** PD2R's committed TSV in `files/data/` is the source. Change existing rows in place. A new row in a
   numbered table or a new string id is pinned in `identities.toml` (Identities).
   To restyle a vanilla strings file PD2R does not ship (`item-gems.json`), ship the vanilla file with a pristine copy
@@ -32,6 +36,8 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any 
 - **Own code:** pd2rX's own plugins, tools and docs live under `pd2rx/`. pd2rX changes PD2R's `plugin/` and `tools/`
   like any other PD2R file: a `kind = "file"` entry per changed or added file. A core-rules change is a rule file under
   `plugin/core-rules/` (skill rules, `item/` rules), following PD2R's `AGENTS.md` "Plugin code".
+- **Wiki:** `pd2rx/tools/build_wiki.py` builds the wiki's content file and website from the tables, our corrections and the
+  imported wiki text (`pd2rx/docs/wiki.md`). Its output is never committed.
 
 ## Identities
 

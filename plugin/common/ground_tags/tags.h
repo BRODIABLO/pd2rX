@@ -184,6 +184,26 @@ inline auto WithPrefix(std::string_view text, const std::string& prefix) -> std:
 	return std::string(text.substr(0, name)) + prefix + std::string(text.substr(name));
 }
 
+// The tooltip text of an item the player has, with the sell tag before its name, or empty without a tag or when the name is
+// not in it. The game stores a tooltip bottom line first: a rare item's own name follows its base, and in a shop the "Sell
+// value" line follows the name, so the name's line is the last that has a line of `name`. The tag goes before all of that
+// line, a filter's marks included.
+inline auto TagOwnedName(std::string_view body, std::string_view name, Sell tag, int price) -> std::string {
+	size_t found = std::string_view::npos;
+	for (const std::string_view line : lines::Split(name)) {
+		const size_t at = line.empty() ? std::string_view::npos : body.rfind(line);
+		if (at != std::string_view::npos && (found == std::string_view::npos || at > found)) {
+			found = at;
+		}
+	}
+	if (tag == Sell::None || found == std::string_view::npos) {
+		return {};
+	}
+	const size_t at = NameLine(body.substr(0, found));
+	const char code = lines::LastCode(body.substr(0, at), WhiteCode);
+	return std::string(body.substr(0, at)) + SellText(tag, price) + " " + Coloured(code, "") + std::string(body.substr(at));
+}
+
 // ---- vendor deals ----
 
 // Body armour and shields; no shrunken heads, and no armour that returns damage to attackers

@@ -1,0 +1,3 @@
+code	name	namestr	levelreq	spawnable
+r01	El Rune	r01	11	1
+r03	Tir Rune	r03	13	1

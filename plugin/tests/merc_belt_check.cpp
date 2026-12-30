@@ -134,6 +134,25 @@ int main() {
 	}
 	CHECK(seen == static_cast<int>(std::size(Potions)));
 
+	{  // the thanks: the Rogue's own line, else one of four, never the same twice in a row, and all of them in sounds.txt
+		int last = -1;
+		CHECK(std::string(ThanksLine(RogueHireling, 3, last)) == FemaleThanks && last == -1);
+		for (uint32_t roll = 0; roll < 40; ++roll) {
+			const int before = last;
+			const std::string said = ThanksLine(338, roll / 5, last);
+			CHECK(said == MaleThanks[last]);
+			CHECK(last != before);
+		}
+		std::ifstream sounds(PD2RX_EXCEL_DIR "/sounds.txt", std::ios::binary);
+		size_t found = 0;
+		while (std::getline(sounds, line)) {
+			const std::string name = line.substr(0, line.find('\t'));
+			found += name == FemaleThanks;
+			for (const char* thanks : MaleThanks) found += name == thanks;
+		}
+		CHECK(found == 1 + std::size(MaleThanks));
+	}
+
 	std::ifstream armor(PD2RX_EXCEL_DIR "/armor.txt", std::ios::binary);
 	std::getline(armor, line);
 	const auto pieces = Row(line);

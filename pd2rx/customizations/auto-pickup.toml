@@ -30,8 +30,8 @@ verify = "Install a slot, enter a game and spawn a chest beside the player (chea
 id = "auto-pickup-settings"
 kind = "file"
 file = "companions/config/ruffneckk-auto-pickup.toml"
-contains = ["interact_range = 4", "locked_chests = false", "corpses = false"]
-why = "BRODIABLO/Diablo#1387: Auto Interact on for chests, rocks and weapon and armor racks within 4 units, without walking to them; corpses and locked chests off; item pickup keeps the shipped defaults (nothing selected)."
+contains = ["interact_range = 4", "locked_chests = false", "corpses = true"]
+why = "BRODIABLO/Diablo#1387: Auto Interact on for chests, searchable corpses, rocks and weapon and armor racks within 4 units, without walking to them; locked chests off; item pickup keeps the shipped defaults (nothing selected)."
 verify = "Confirm that the installed d2rloader/config/ruffneckk-auto-pickup.toml matches the source and Ctrl+P shows Auto Interact enabled."
 
 [[change]]

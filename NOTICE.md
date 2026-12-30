@@ -73,6 +73,12 @@ It does **not** cover, and grants no rights to:
   permission notice shall be included in all copies or substantial portions of the Software." The upstream catalogs
   (from the D2R Reimagined website and wiki, with plugin-specific permission only) are **not** used: pd2rX's
   catalogs come from its own tables. The build also uses the D2RLoader PluginSDK (MIT) and nlohmann/json 3.12.0 (MIT).
+- **Project Diablo 2 Wiki** ([wiki.projectdiablo2.com](https://wiki.projectdiablo2.com/wiki/Main_Page), text by its contributors,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)): the `pages/` folder of the private `BRODIABLO/pd2rX-wiki`
+  repository holds the imported wiki text, and `pd2rx/tools/build_wiki.py` builds the pd2rX wiki website from it. That folder, the
+  website text adapted from it and the wiki sentences quoted in `pd2rx/wiki/corrections.json` are under CC BY-SA 4.0, not pd2rX's
+  license. Every website page made from a wiki page links to it, names its revision and states the license. No image of the wiki
+  is used, and the samples in `pd2rx/tests/fixtures/wiki/` are our own text.
 - **Real-ESRGAN** ncnn-vulkan v0.2.5.0 (MIT, Xintao Wang; models BSD-3-Clause; ncnn BSD-3-Clause, Tencent): run
   locally by `tools/pd2_25d_upscale.py`. The tool itself is not bundled. Generated map textures and Cosmetics sprites remain derivative game art.
 - **OpenAI image generation** (the image tool built into Codex, ImageGen): the remastered map tiles in the release's 2.5D

@@ -1,8 +1,10 @@
 # Native map clear sizes (BRODIABLO/Diablo#1798)
 
-The monsters of a full plain clear (no map affix, density 0) and the length of its clear path, for each map item m01 to
-m40. The value line of [map notes](map-notes.md) takes both as data (`ClearTable`) and divides this map's experience per
-tile by the mean of the plain T1-T3 maps. This is a record: nothing in the mod reads it yet.
+The monsters of a full plain clear (no map affix, density 0), the champions, uniques and uniques' minions among them, and
+the length of its clear path, for each map item m01 to
+m40. The value line of [map notes](map-notes.md) takes them as data (`ClearTable`) and divides this map's experience per
+tile by the mean of the plain T1-T3 maps. The mod holds the T1-T3 rows (`plugin/common/item_notes/map_clears.h`); a host
+check fails when they differ from the table below.
 
 ```
 py -3.12 tools/map_clear_sizes.py --game "<D2R install>" [--check]
@@ -16,52 +18,54 @@ exits 1 when the table below is out of date. `tools/tests/test_map_clear_sizes.p
 A layout is one of the DS1 files D2R picks from. "Monsters" and "Path tiles" are the mean over the layouts, "Range" the
 lowest and highest. A map of several levels adds its levels. "Separate areas" counts the parts of the walk grid that
 it does not join (the game can: see [expected error](#expected-error)): the fewest and most of the layouts. "Arrival rule" says whether the count leaves out the points near the level's
-arrival point ([points the game refuses](#points-the-game-refuses)): "no" and "partly" maps may read high.
+arrival point ([points the game refuses](#points-the-game-refuses)): "no" and "partly" maps may read high. "Champions",
+"Uniques" (superuniques included) and "Unique minions" are means and part of "Monsters": the game pays more for them
+([map notes](map-notes.md#champions-uniques-and-their-minions)).
 
 <!-- table: tools/map_clear_sizes.py -->
 
-| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas | Arrival rule |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| m01 | Fall of Caldeum | 1 | 3 | 887 | 823-944 | 703 | 651-735 | 1-3 | yes |
-| m02 | Throne Map | 1 | 3 | 1289 | 1170-1360 | 817 | 753-865 | 1 | yes |
-| m03 | Ice Map | 1 | 3 | 1246 | 1065-1342 | 952 | 810-1046 | 1 | yes |
-| m04 | Jungle Map | 1 | 3 | 1281 | 1172-1465 | 1240 | 1081-1403 | 1 | yes |
-| m05 | Canyon Map | 1 | 3 | 1452 | 1390-1535 | 962 | 927-1031 | 1 | yes |
-| m06 | Lava | 1 | 3 | 1612 | 1361-1953 | 1133 | 962-1332 | 1 | yes |
-| m07 | River Of Blood | 1 | 4 | 1081 | 1053-1109 | 952 | 927-982 | 1 | yes |
-| m08 | ArcaneMap | 1 | 2 | 1614 | 1614-1614 | 1036 | 1036-1036 | 1 | yes |
-| m09 | Siege Map | 1 | 2 | 1180 | 1146-1214 | 1165 | 1155-1175 | 1 | yes |
-| m10 | Ashen Plains | 1 | 3 | 1133 | 1088-1170 | 901 | 811-978 | 1 | yes |
-| m11 | Desert Map | 1 | 1 | 1145 | 1145-1145 | 1052 | 1052-1052 | 1 | yes |
-| m12 | Graveyard Map | 1 | 3 | 1674 | 1546-1779 | 1027 | 966-1077 | 1 | yes |
-| m13 | Kurast | 1 | 3 | 1414 | 1385-1446 | 1062 | 1059-1066 | 1 | yes |
-| m14 | Skovos Stronghold | 1 | 2 | 1070 | 1068-1072 | 900 | 899-901 | 1 | no |
-| m15 | Pandemonium Citadel | 1 | 3 | 818 | 799-842 | 755 | 721-776 | 1 | yes |
-| m16 | WestmarchMap | 1 | 3 | 1095 | 1027-1130 | 904 | 816-949 | 1 | yes |
-| m17 | Sewers | 1 | 3 | 994 | 898-1083 | 887 | 844-930 | 1 | yes |
-| m18 | Fortress Map | 1 | 3 | 1178 | 1110-1229 | 789 | 742-815 | 1 | yes |
-| m19 | KyovashadMap | 1 | 2 | 1071 | 1060-1083 | 972 | 960-984 | 1 | yes |
-| m20 | LibraryMap | 1 | 3 | 1042 | 1002-1097 | 1180 | 1165-1198 | 1 | yes |
-| m21 | Ruined Cistern | 1 | 3 | 977 | 949-1001 | 808 | 784-826 | 1 | yes |
-| m22 | CryptsMap | 1 | 3 | 1069 | 966-1157 | 1009 | 926-1084 | 3-4 | yes |
-| m23 | Tomb Map | 1 | 4 | 1306 | 1260-1374 | 798 | 761-878 | 1 | yes |
-| m24 | Lost Temple | 1 | 3 | 939 | 892-990 | 837 | 806-876 | 1 | yes |
-| m25 | HallsOfTortureMap | 1 | 3 | 1404 | 1392-1424 | 1251 | 1228-1268 | 1 | yes |
-| m26 | PoisonedWellMap | 1 | 3 | 1152 | 1130-1169 | 851 | 844-857 | 1 | no |
-| m27 | Demon Road | 1 | 4 | 1059 | 1043-1080 | 925 | 921-931 | 1 | yes |
-| m28 | DarkTempleMap | 1 | 3 | 1678 | 1621-1715 | 1088 | 1075-1095 | 1 | no |
-| m29 | DescentMap | 1 | 4 | 1187 | 1151-1218 | 885 | 852-910 | 1 | yes |
-| m30 | Torment Map | 2 | 3 | 2294 | 2241-2389 | 1463 | 1417-1542 | 2 | no |
-| m31 | SanctuaryOfSinMap | 2 | 3 | 1540 | 1521-1551 | 1220 | 1181-1246 | 2 | partly |
-| m32 | KanemithOutside | 2 | 1 | 1839 | 1839-1839 | 1169 | 1169-1169 | 5 | no |
-| m33 | ZharLibraryMap | 4 | 1 | 1250 | 1250-1250 | 1449 | 1449-1449 | 6 | no |
-| m34 | HellcavesMap | 2 | 1 | 2438 | 2438-2438 | 1719 | 1719-1719 | 3 | no |
-| m35 | FallenGardensMap | 2 | 1 | 816 | 816-816 | 1186 | 1186-1186 | 4 | yes |
-| m36 | ImperialPalaceMap | 2 | 1 | 805 | 805-805 | 1278 | 1278-1278 | 2 | yes |
-| m37 | OuterVoidMap | 1 | 1 | 455 | 455-455 | 812 | 812-812 | 3 | yes |
-| m38 | UrehCityMap | 2 | 1 | 912 | 912-912 | 1296 | 1296-1296 | 2 | no |
-| m39 | DjinnsDomainMap | 3 | 1 | 1305 | 1305-1305 | 1456 | 1456-1456 | 15 | no |
-| m40 | NaKrulAbyssMap | 1 | 2 | 1138 | 1114-1162 | 859 | 849-870 | 1 | yes |
+| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas | Arrival rule | Champions | Uniques | Unique minions |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| m01 | Fall of Caldeum | 1 | 3 | 887 | 823-944 | 703 | 651-735 | 1-3 | yes | 23 | 31 | 141 |
+| m02 | Throne Map | 1 | 3 | 1289 | 1170-1360 | 817 | 753-865 | 1 | yes | 25 | 33 | 148 |
+| m03 | Ice Map | 1 | 3 | 1246 | 1065-1342 | 952 | 810-1046 | 1 | yes | 25 | 34 | 152 |
+| m04 | Jungle Map | 1 | 3 | 1281 | 1172-1465 | 1240 | 1081-1403 | 1 | yes | 26 | 35 | 154 |
+| m05 | Canyon Map | 1 | 3 | 1452 | 1390-1535 | 962 | 927-1031 | 1 | yes | 25 | 33 | 148 |
+| m06 | Lava | 1 | 3 | 1612 | 1361-1953 | 1133 | 962-1332 | 1 | yes | 26 | 34 | 154 |
+| m07 | River Of Blood | 1 | 4 | 1081 | 1053-1109 | 952 | 927-982 | 1 | yes | 29 | 34 | 154 |
+| m08 | ArcaneMap | 1 | 2 | 1329 | 1329-1329 | 1036 | 1036-1036 | 1 | yes | 26 | 35 | 162 |
+| m09 | Siege Map | 1 | 2 | 1180 | 1146-1214 | 1165 | 1155-1175 | 1 | yes | 26 | 34 | 154 |
+| m10 | Ashen Plains | 1 | 3 | 1133 | 1088-1170 | 901 | 811-978 | 1 | yes | 24 | 32 | 142 |
+| m11 | Desert Map | 1 | 1 | 1145 | 1145-1145 | 1052 | 1052-1052 | 1 | yes | 26 | 34 | 154 |
+| m12 | Graveyard Map | 1 | 3 | 1674 | 1546-1779 | 1027 | 966-1077 | 1 | yes | 25 | 31 | 133 |
+| m13 | Kurast | 1 | 3 | 1416 | 1387-1448 | 1062 | 1059-1066 | 1 | yes | 26 | 35 | 160 |
+| m14 | Skovos Stronghold | 1 | 2 | 1070 | 1068-1072 | 900 | 899-901 | 1 | no | 25 | 33 | 149 |
+| m15 | Pandemonium Citadel | 1 | 3 | 820 | 801-844 | 755 | 721-776 | 1 | yes | 22 | 30 | 140 |
+| m16 | WestmarchMap | 1 | 3 | 1095 | 1027-1130 | 904 | 816-949 | 1 | yes | 25 | 33 | 150 |
+| m17 | Sewers | 1 | 3 | 996 | 900-1085 | 887 | 844-930 | 1 | yes | 24 | 33 | 148 |
+| m18 | Fortress Map | 1 | 3 | 1178 | 1110-1229 | 789 | 742-815 | 1 | yes | 24 | 32 | 145 |
+| m19 | KyovashadMap | 1 | 2 | 1071 | 1060-1083 | 972 | 960-984 | 1 | yes | 24 | 32 | 146 |
+| m20 | LibraryMap | 1 | 3 | 1042 | 1002-1097 | 1180 | 1165-1198 | 1 | yes | 28 | 33 | 149 |
+| m21 | Ruined Cistern | 1 | 3 | 977 | 949-1001 | 808 | 784-826 | 1 | yes | 26 | 34 | 154 |
+| m22 | CryptsMap | 1 | 3 | 1069 | 966-1157 | 1009 | 926-1084 | 3-4 | yes | 28 | 33 | 149 |
+| m23 | Tomb Map | 1 | 4 | 1306 | 1260-1374 | 798 | 761-878 | 1 | yes | 26 | 34 | 154 |
+| m24 | Lost Temple | 1 | 3 | 941 | 894-992 | 837 | 806-876 | 1 | yes | 23 | 31 | 142 |
+| m25 | HallsOfTortureMap | 1 | 3 | 1404 | 1392-1424 | 1251 | 1228-1268 | 1 | yes | 26 | 34 | 154 |
+| m26 | PoisonedWellMap | 1 | 3 | 1152 | 1130-1169 | 851 | 844-857 | 1 | no | 24 | 32 | 145 |
+| m27 | Demon Road | 1 | 4 | 1059 | 1043-1080 | 925 | 921-931 | 1 | yes | 25 | 33 | 148 |
+| m28 | DarkTempleMap | 1 | 3 | 1678 | 1621-1715 | 1088 | 1075-1095 | 1 | no | 26 | 34 | 154 |
+| m29 | DescentMap | 1 | 4 | 1187 | 1151-1218 | 885 | 852-910 | 1 | yes | 26 | 34 | 154 |
+| m30 | Torment Map | 2 | 3 | 2294 | 2241-2389 | 1463 | 1417-1542 | 2 | no | 34 | 48 | 206 |
+| m31 | SanctuaryOfSinMap | 2 | 3 | 1542 | 1523-1553 | 1220 | 1181-1246 | 2 | partly | 44 | 61 | 272 |
+| m32 | KanemithOutside | 2 | 1 | 1839 | 1839-1839 | 1169 | 1169-1169 | 5 | no | 48 | 64 | 288 |
+| m33 | ZharLibraryMap | 4 | 1 | 1250 | 1250-1250 | 1449 | 1449-1449 | 6 | no | 60 | 76 | 343 |
+| m34 | HellcavesMap | 2 | 1 | 2426 | 2426-2426 | 1719 | 1719-1719 | 3 | no | 51 | 73 | 321 |
+| m35 | FallenGardensMap | 2 | 1 | 816 | 816-816 | 1186 | 1186-1186 | 4 | yes | 23 | 31 | 136 |
+| m36 | ImperialPalaceMap | 2 | 1 | 805 | 805-805 | 1278 | 1278-1278 | 2 | yes | 23 | 31 | 139 |
+| m37 | OuterVoidMap | 1 | 1 | 459 | 459-459 | 812 | 812-812 | 3 | yes | 21 | 30 | 135 |
+| m38 | UrehCityMap | 2 | 1 | 912 | 912-912 | 1296 | 1296-1296 | 2 | no | 107 | 39 | 174 |
+| m39 | DjinnsDomainMap | 3 | 1 | 1305 | 1305-1305 | 1456 | 1456-1456 | 15 | no | 42 | 57 | 255 |
+| m40 | NaKrulAbyssMap | 1 | 2 | 1138 | 1114-1162 | 859 | 849-870 | 1 | yes | 0 | 0 | 0 |
 
 <!-- end of table -->
 
@@ -92,8 +96,12 @@ A roll spawns a pack with `MonDen(H) + 1` chances in 100,000, if 20 random tries
 pack is the `Rarity`-weighted mean pack of the `nmon` pool ([Groups and parties](#groups-and-parties)). `MonUMin` boss monsters, plus 6% of the other
 packs up to `MonUMax`, are unique (1 + 3 to 6) or champion (2 to 4) packs. The two columns count boss monsters, not
 packs (D2MOO `MonsterUnique.cpp`): a unique pack is one, a champion pack three. The champion share of 20% is assumed.
-DS1 monsters are added. Not counted: monsters summoned or revived, events, and bosses the plugin adds without a DS1
-object (a boss swapped for a placeholder keeps the placeholder's count).
+Six recorded clears (m09, m10, m11, m20, m22, m24) gave 14%; that would move no value of the line by
+more than about 5% (level 98; 3% at 90). They held 6 to 22 champions, 32 to 39 uniques and 144 to 166 minions a map,
+against 23 to 28, 31 to 34 and 142 to 154 here.
+DS1 monsters are added; a superunique whose `Stacks` is 0 is made once in a game, however often the DS1 holds it, and
+in Hell brings 2 minions more than its `MinGrp` and `MaxGrp` ([superuniques](#superuniques-of-a-ds1)). Not
+counted: monsters summoned or revived, events, and bosses the plugin adds without a DS1 object (a boss swapped for a placeholder keeps the placeholder's count).
 
 ### Groups and parties
 
@@ -118,6 +126,15 @@ by the kills, per rarity weight (boss packs left out):
 | --- | --- | --- | --- | --- |
 | m10 `fetish3Ash` | 290 | 58 | 32 | 22 to 39 |
 | m24 `fetishblowSpider` | 180 | 45 | 30 | 13 to 37 |
+
+### Superuniques of a DS1
+
+Read in the same image. The superunique maker looks at the row's `Stacks` (`0x499c53`): when it is 0 and the game's list of
+made superuniques (game + `0x1d8`, tested at `0x499c6d`, set at `0x499d97`) already has it, nothing is made. It adds the
+difficulty, 2 in Hell, to `MinGrp` and `MaxGrp` when neither is 0 (`0x49a051` to `0x49a06d`). This matters on m08: its two
+DS1s hold 42 objects of `Anodized Elite`, whose `Stacks` is 0. The table counted all 42 with six minions each before
+(1614 monsters); now one with eight (1329). The clear of
+m08 then showed that these 42 objects are not superuniques at all ([test clears](#expected-error)).
 
 ### Points the game refuses
 
@@ -162,7 +179,7 @@ same boss count and both refusal rules:
 | --- | --- | --- | --- |
 | m01 | 889 (+9%) | 823 (0%) | 819 |
 | m10 | 1772 (+50%) | 1142 (-3%) | 1180 |
-| m24 | 856 (-8%) | 990 (+6%) | 933 |
+| m24 | 858 (-8%) | 992 (+6%) | 933 |
 | m11 (`Logicals` 0: no cuts) | 1145 (+9%) | 1145 (+9%) | 1048 |
 
 - The floor count is out: its errors run from -8% to +50%. The first layer's run from -3% to +9%.
@@ -187,7 +204,7 @@ Four maps were measured, each as a plain white clear brought to density 0:
 | m01 Fall of Caldeum | 0 of 3 | 1 | 823 | 819 (781 to 882, four clears) | 0% |
 | m10 Ashen Plains | 2 of 3 | 1 | 1142 | 1180 (one clear) | -3% |
 | m11 Desert Map | the only one | 0 | 1145 | 1048 (one clear) | +9% |
-| m24 Lost Temple | 0 of 3 | 1 | 990 | 933 (one clear) | +6% |
+| m24 Lost Temple | 0 of 3 | 1 | 992 | 933 (one clear) | +6% |
 
 - m01: all four clears ran on `caldeum.ds1` (88 of the 92 rooms the game counted fit it, against 52 and 60 for the other
   two); run `20261226-1538-map-clears`.
@@ -279,17 +296,25 @@ on m09 six flying monsters were still alive.
   part of each ratio is where the walk began.
 - A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
-**`ClearTable`: the measurements are in; filling it is the maintainer's call.** What a player would see in the value
-line (`x`, this map's experience per tile against the plain T1-T3 mean):
+**`ClearTable` is filled** (`MapClears`) with the monsters, their kinds and the path tiles of all 29 T1-T3 maps: the
+average needs every one. The value line does not follow the expected error above: it shows on the 27 maps whose value is
+within 20% of the loot filter's at character level 90, the six 30% maps included, and on m25 after its test clear below,
+but not on m26 ([map notes](map-notes.md#which-maps-show-it)). Each value is a
+mean over a map's layouts: the layout D2R picks is not known from the item. What a player sees in the value line (`x`,
+this map's experience per tile against the plain T1-T3 mean):
 
 - **Path part:** the five whole-map ratios lie 9% below to 7% above their mean (1.31). Separate areas do not change that
   for m22, whose areas the game joins.
 - **Count part:** the table above, 15% for most maps, 30% to 45% for those with several levels or a large wall-layer effect.
-- **Together** (judgement, the two added in quadrature): about 17% on a 15% map, so a line reading `1.20x` stands for
-  roughly `1.0x` to `1.4x`; about 31% on a 30% map and 46% on a 45% map, where `1.20x` does not tell whether the map is
+- **Kinds part:** champions, uniques and their minions give about half of a clear's experience, and their number hardly
+  differs between maps (`MonUMin` and `MonUMax` are the same), so an error in the count of normal packs weighs about half.
+  If their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at 98.
+- **Together** (judgement, the two added in quadrature, the count part at its full weight): about 17% on a 15% map, so a line reading `~1.2x` stands for
+  roughly `1.0x` to `1.4x`; about 31% on a 30% map and 46% on a 45% map, where `~1.2x` does not tell whether the map is
   better or worse than the mean.
 
-So it is good enough to rank maps that differ by a quarter or more, among the 15% maps, and not for the rest.
+So on its own the model ranks maps that differ by a quarter or more, among the 15% maps. The 30% maps show the line
+because a second, independent model (the filter's) agrees within 20%, which makes a large error unlikely and proves none.
 
 - Counts: with a party for each group member and the two refusal rules the four clears above read m01 0%, m10 -3%,
   m11 +9% and m24 +6%. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet
@@ -299,11 +324,41 @@ So it is good enough to rank maps that differ by a quarter or more, among the 15
   may not be joined in the game.
 - m31's level 194 has no arrival point the model knows. That affects its monster count, not its path.
 
+Test clears of 2026-12-29 and 2026-12-30 (run `20261229-1798-test-clears`, plain maps, one player, Hell, character level
+90, nothing left alive on any). One clear is one sample: the model's chance is about 5% to 6% of the count. "Value" is the
+measured experience, without the character's +10%, over the model's path and T1-T3 mean: the path was not measured.
+
+| Map | Killed | Model | Experience (millions) | Model | Value: clear | Ours | Filter | Nearer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| m25 | 1454 | 1404 | 8.41 | 7.73 | 1.04 | 0.96 | 1.22 | ours |
+| m26 | 961 | 1152 | 3.12 | 5.70 | 0.57 | 1.04 | 0.74 | the filter |
+| m08 | 1376 | 1329 | 6.48 | 6.88 | 0.97 | 1.03 | 0.87 | ours |
+
+On all three the killed monsters pay what our experience rule says (0.99 to 1.00), so the differences are in the monsters.
+
+- **m25**: the count leaves out 250 units that are not of the packs: 231 hydras, caged barbarians, portals and a hireling.
+- **m26**: far below the model, more than chance explains, and below the filter too. 149 of the 961 are the crow nests'
+  `foulcrowNoRewardPoisonedWell`, which pay nothing, so about 810 paying monsters stand against 1152. Two known faults
+  of the model point that way: this map's arrival point is unknown (its count may read high), and the value line's mean
+  experience leaves out minion parties, here the cheap Fallen of each Fallen Shaman. With the parties our value would be
+  0.96, still 30% over the filter's. The rest of the gap has no known cause.
+- **m08**: the count holds, its **one superunique does not exist**. By this clear (not read in the image) the
+  game looks up a DS1's monster ids in `monpreset.txt` by the act in the DS1's own header (2 here), and the tool by the
+  level's act (5). So the 42 objects are
+  `lightningspire`, not Anodized Elite, and the last one is `ArcaneBoss`. The clear shows it: no superunique, the
+  ArcaneBoss and nine spires, each on its object's spot of `arcanemap.ds1`. Why nine of 42 stood there is not known. The
+  model's Anodized Elite and 8 minions are wrong and what stood there was 10, so the total is right by luck. The 140
+  `doomknight1Arcane` are the minions of the pool's `doomknightArcane`, which the model counts.
+
+**Not corrected yet:** the table above still reads the level's act. The header's act would change m38 by -50 monsters, m37
+by -12, m30 by -11, m15 by -8, m24 by -7, m12 and m13 by -6, m17 by -5, m07, m20 and m22 by -2, m06 and m14 by +1, and m08
+by +33 if every spire counts.
+
 Later clears:
 
 - **m20** (run `20261229-1798-indoor-walk`): 1031 kills, 0 left, `library_v2.ds1`; the model (1002) reads -3%.
 - **m22** (run `20261229-1798-areas-walk`): 1029 kills, 0 left, `royalcrypts.ds1`; the model (966) reads -6%.
 - **m33** (Zhar's Sanctum): only its first level is placed monsters only (`NumMon` 0, one DS1 monster, plus the plugin's
   bosses). Its other three levels roll packs as usual, so it needs no clear of its own for the count.
-- **m37** (Outer Void): random packs plus three placed superuniques; the plugin's random bosses are a few monsters in
+- **m37** (Outer Void): random packs plus three placed monsters (superuniques in the table, hydras by the DS1's own act); the plugin's random bosses are a few monsters in
   about 500, so they change the count little. Their experience is the value line's question, not this table's.

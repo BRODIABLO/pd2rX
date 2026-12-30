@@ -23,7 +23,7 @@ class EffectSoundTests(unittest.TestCase):
 
     def test_every_registered_sound_is_a_16_bit_flac(self):
         files = [e["file"] for e in tomllib.loads(REGISTER.read_text("utf-8"))["change"] if e["kind"] == "file"]
-        self.assertEqual(len(files), 56)
+        self.assertEqual(len(files), 50)
         for name in files:
             data = (ROOT / name).read_bytes()
             with self.subTest(file=name):
@@ -56,8 +56,8 @@ class EffectSoundTests(unittest.TestCase):
             "impact_arrow_1": some("arrow", 1, 2, 3, 4, 5, 6, 8),
             "impact_punch_1": some("blow", 1, 2, 3, 4) + some("blow_heavy", 1, 2, 3, 4),
             "impact_double_1": ["critical_shot.flac"] + some("double", 1, 2, 3),
-            "impact_fire_1": some("sizzle", 1, 2, 3),
-            "impact_fire_layer_1": some("singe", 1, 2, 3),
+            "impact_fire_1": [f"impact_fire_{i}_hd.flac" for i in (1, 2, 3)],
+            "impact_fire_layer_1": [f"impact_fire_layer_{i}_hd.flac" for i in (1, 2, 3)],
             "impact_goo_1": some("goohit", 1, 2, 3, 4, 5),
             "impact_stone_1": some("stone", 1, 2, 3),
         }

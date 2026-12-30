@@ -1,0 +1,138 @@
+[
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "find": "Hurricane is periodic damage, similar to Paladin damage Auras, not a damage-over-time effect.",
+    "text": "Hurricane lasts 60 seconds at level 1, plus 3 seconds per level. It deals periodic damage like a Paladin's damage auras, not damage over time.",
+    "why": "The wiki's duration row starts at 50 seconds and grows by 7; pd2rX's skill table gives 60 plus 3 per level."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Flickering Flame",
+    "wiki_sha": "4d65be5939680713",
+    "find": "|| Poison Length Reduced by 50%",
+    "text": "|| Poison Length Reduced by 25%",
+    "why": "runes.txt Flickering Flame T1Code6 res-pois-len is 25."
+  },
+  {
+    "page": "RWHelms",
+    "section": "Dream",
+    "wiki_sha": "483a06df4269abc6",
+    "find": "<span class=\"nmod\">+50%</span> Enhanced Defense",
+    "text": "<span class=\"nmod\">+75%</span> Enhanced Defense",
+    "why": "gems.txt r21 (Pul) helmMod1 ac% is 75."
+  },
+  {
+    "page": "RWChests",
+    "section": "Gloom",
+    "wiki_sha": "a2142674db09dd55",
+    "find": "<span class=\"nmod\">+[220-280]%</span>",
+    "text": "<span class=\"nmod\">+[245-305]%</span>",
+    "why": "runes.txt Gloom T1Code1 ac% is 170-230, and gems.txt r21 (Pul) helmMod1 ac% adds 75."
+  },
+  {
+    "page": "RWChests",
+    "section": "Principle",
+    "wiki_sha": "a6b7ebb94891a2cb",
+    "find": "| +[100-150] to Life || +[50-100] to Life",
+    "text": "| <span class=\"omod\">+[50-100] to Life</span> || <span class=\"nmod\">+[100-150]</span> to Life",
+    "why": "runes.txt Principle T1Code3 hp is 100-150; the wiki's two columns are swapped."
+  },
+  {
+    "page": "RWChests",
+    "section": "Fortitude",
+    "wiki_sha": "3048887939bce854",
+    "find": "<span class=\"nmod\">+4%</span> to Maximum Lightning Resist",
+    "text": "<span class=\"nmod\">+5%</span> to Maximum Lightning Resist",
+    "why": "gems.txt r28 (Lo) helmMod1 res-ltng-max is 5."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Fortitude",
+    "wiki_sha": "9c820e5f30d5ed68",
+    "find": "<span class=\"nmod\">+[325-375]%</span>",
+    "text": "<span class=\"nmod\">+[320-370]%</span>",
+    "why": "runes.txt Fortitude (weapon) T1Code2 dmg% is 300-350, and gems.txt r14 (Dol) weaponMod1 dmg% adds 20."
+  },
+  {
+    "page": "RWShields",
+    "section": "Sanctuary",
+    "wiki_sha": "ff8656fa62b51c72",
+    "find": "Magic Damage Taken Reduced by <span class=\"nmod\">7</span>",
+    "text": "Magic Damage Taken Reduced by <span class=\"nmod\">9</span>",
+    "why": "gems.txt r23 (Mal) shieldMod1 red-mag is 9."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Neophyte",
+    "wiki_sha": "92be07439ea7d91c",
+    "find": "<span class=\"nmod\">Physical Damage Taken Reduced by [2-4]</span>",
+    "text": "<span class=\"nmod\">Physical Damage Taken Reduced by [2-4] ''(Non-Staves Only)''</span>\n|-\n| <span class=\"nmod\">Physical Damage Taken Reduced by [4-6] ''(Staves Only)''</span>",
+    "why": "runes.txt Neophyte T1Code2 red-dmg is 2-4; Neophyte2, the staff version, has 4-6."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Echo",
+    "wiki_sha": "e0a1a4b68ef2afed",
+    "find": "| <span class=\"nmod\">50% Bonus to Attack Rating</span>\n|-\n| <span class=\"nmod\">Physical Damage Taken Reduced By 9</span>",
+    "text": "| <span class=\"nmod\">50% Bonus to Attack Rating</span>",
+    "why": "runes.txt Echo Weapon has no red-dmg; in a weapon gems.txt r12 (Sol) weaponMod1 gives dmg-min 9 only."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Unbending Will",
+    "wiki_sha": "a6fb04f6bba15277",
+    "find": "| <span class=\"omod\">Prevent Monster Heal</span> || <span class=\"omod\">Removed</span>",
+    "text": "| Prevent Monster Heal || Prevent Monster Heal",
+    "why": "runes.txt Unbending Will T1Code7 noheal is 1."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Loyalty",
+    "wiki_sha": "c036beeeab7945d0",
+    "find": "<span class=\"nmod\">+[200-245]% Enhanced Damage</span>",
+    "text": "<span class=\"nmod\">+[220-265]% Enhanced Damage</span>",
+    "why": "runes.txt Loyalty Spear and Loyalty Bow T1Code1 dmg% is 200-245, and gems.txt r14 (Dol) weaponMod1 dmg% adds 20."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Asylum",
+    "wiki_sha": "846083c3b9640aea",
+    "find": "| <span class=\"nmod\">+30% Chance of Open Wounds</span>",
+    "text": "| <span class=\"nmod\">+30% Chance of Open Wounds</span>\n|-\n| <span class=\"nmod\">+120 Open Wounds Damage Per Second</span>",
+    "why": "gems.txt r22 (Um) weaponMod2 Deep-Wounds is 120."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Pride",
+    "wiki_sha": "0a5975b8c94814f0",
+    "find": "Cast Level <span class=\"nmod\">30</span> [[Fire Wall]]",
+    "text": "Cast Level <span class=\"nmod\">40</span> [[Fire Wall]]",
+    "why": "runes.txt Pride T1Code5 gethit-skill Fire Wall is 25, level 40."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Zenith",
+    "wiki_sha": "a4817aa6c5e033b4",
+    "find": "<span class=\"nmod\">Adds 430-500 Fire Damage</span>\n|-\n| <span class=\"nmod\">Adds 430-500 Lightning Damage</span>\n|-\n| <span class=\"nmod\">Adds 430-500 Cold Damage</span>",
+    "text": "<span class=\"nmod\">Adds 435-530 Fire Damage</span>\n|-\n| <span class=\"nmod\">Adds 431-550 Lightning Damage</span>\n|-\n| <span class=\"nmod\">Adds 433-514 Cold Damage</span>",
+    "why": "runes.txt Zenith T1Code6 dmg-elem is 430-500, and gems.txt Ral dmg-fire 5-30, Ort dmg-ltng 1-50 and Thul dmg-cold 3-14 add to it."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "find": "! scope=\"row\" | Cold Damage (max)\n|50||54||58||62||66||70||74||78||86||94||102||110||118||126||134||142||154||166||178||190||202||214||230||246||262||278||294||310||330||350||370||390||410||430||450||470||490||510||530||550||570||590||610||630||650||670||690||710||730||750||770||790||810||830||850||870||890||910||930||950",
+    "text": "! scope=\"row\" | Cold Damage (max)\n|50||57||64||71||78||85||92||99||110||121||132||143||154||165||176||187||202||217||232||247||262||277||296||315||334||353||372||391||414||437||460||483||506||529||552||575||598||621||644||667||690||713||736||759||782||805||828||851||874||897||920||943||966||989||1012||1035||1058||1081||1104||1127",
+    "why": "skills.txt Hurricane EMax is 50 and EMaxLev1 to 5 are 7, 11, 15, 19, 23; the wiki's duration row holds these numbers."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "find": "! scope=\"row\" | Duration (seconds)\n|50||57||64||71||78||85||92||99||110||121||132||143||154||165||176||187||202||217||232||247||262||277||296||315||334||353||372||391||414||437||460||483||506||529||552||575||598||621||644||667||690||713||736||759||782||805||828||851||874||897||920||943||966||989||1012||1035||1058||1081||1104||1127",
+    "text": "! scope=\"row\" | Duration (seconds)\n|60||63||66||69||72||75||78||81||84||87||90||93||96||99||102||105||108||111||114||117||120||123||126||129||132||135||138||141||144||147||150||153||156||159||162||165||168||171||174||177||180||183||186||189||192||195||198||201||204||207||210||213||216||219||222||225||228||231||234||237",
+    "why": "skills.txt Hurricane auralencalc ln12 with Param1 1500 and Param2 75 frames: 60 seconds, plus 3 per level."
+  }
+]

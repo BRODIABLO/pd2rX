@@ -32,6 +32,22 @@ inline constexpr auto IsHireling(uint32_t monster) noexcept -> bool {
 	return false;
 }
 
+// The game's own thank-you recordings of the mercenaries (sounds.txt): one female, four male. `roll` is any
+// number; the line after `last` replaces a repeat of it.
+inline constexpr uint32_t RogueHireling = 271;
+inline constexpr const char* MaleThanks[] = {"hireable_male_thanks_1", "hireable_male_thanks_2", "hireable_male_thanks_3",
+                                             "hireable_male_thanks_4"};
+inline constexpr const char* FemaleThanks = "hireable_female_thank_you";
+inline constexpr auto ThanksLine(uint32_t monster, uint32_t roll, int& last) noexcept -> const char* {
+	if (monster == RogueHireling) {
+		return FemaleThanks;
+	}
+	constexpr int Lines = static_cast<int>(sizeof(MaleThanks) / sizeof(MaleThanks[0]));
+	const int line = static_cast<int>(roll % Lines);
+	last = line == last ? (line + 1) % Lines : line;
+	return MaleThanks[last];
+}
+
 enum class Kind : uint8_t { None, Healing, Rejuvenation, Other };
 
 inline constexpr auto Code(const char (&text)[4]) noexcept -> uint32_t {
@@ -175,9 +191,10 @@ inline constexpr auto NextMove(const Grid& grid, int rows) noexcept -> Move {
 	return {};
 }
 
-// A TCP/IP game: the host runs every player's belt. A guest sends its own settings and clicks, and gets its belt's state.
+// A TCP/IP game: the host runs every player's belt. A guest sends its own settings and clicks, and gets its belt's state and,
+// when its mercenary drank, the mercenary's monster class. A version without Drank ignores it: WireVersion stays 1.
 inline constexpr uint64_t WireVersion = 0x4d42454c54000001ULL;  // "MBELT" 1: both sides must match
-enum Message : uint16_t { GuestSettings = 1, GuestClick = 2, BeltState = 3, GuestHurt = 4 };  // GuestHurt: test builds
+enum Message : uint16_t { GuestSettings = 1, GuestClick = 2, BeltState = 3, GuestHurt = 4, Drank = 5 };  // GuestHurt: test builds
 struct WireSettings {
 	uint8_t on, healing, rejuvenation;
 };

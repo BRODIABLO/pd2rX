@@ -5,7 +5,7 @@
 # missing0_<*ID> with their .lowend twins, 216 files for 54 *IDs. Their entries stay in compendium-stash.toml, but
 # for those *IDs this tool's output replaces the art approved on slot 3 (2026-12-17): to verify one, open its card
 # in the stash and compare it with the unique's icon, not with the slot 3 screenshots.
-# pd2rx/tests/test_unique_icons.py fails if a card differs from what the tool draws.
+# pd2rx/tests/test_unique_icons.py fails if a card differs from what the tool draws, beyond the small loss of BC3 compression.
 
 [[change]]
 id = "unique-hd-icons-uniques-json"

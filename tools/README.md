@@ -27,6 +27,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
   `testing/install_target.py` decides what `-Game` is and where its backups go (#2523).
 - `loot_filter_upgrade.ps1` backs up the previous filter, puts Ruff Loot Filter in its place and keeps player settings and profiles.
 - `mirror_base_bank.py`: copies the RotW tables into the Classic/LoD bank, `excel/base/` (#1853).
+- `map_objects.py` translates negative object IDs in the packaged native maps (#3770, #4036, #4037).
 - `model_lod_records.py`: the loader's saved model records for the mod's models (#2732).
 - `loader140_cache.py`: generates `plugin/common/loader140_cache.inc`, the loader 1.4.0 image build cache (#2680). No test: run once per loader image; its output is committed.
 - `address_rows.py`: generates `plugin/common/address_rows.inc`, the places of the engine signatures on one D2RLoader build, so a start

@@ -24,6 +24,12 @@ was applied over the ones before it, in the order they arrived (BRODIABLO/Diablo
 | R20 | `pd2rX-R20-Compendium-Frames-and-Controls-Claude.zip` | 26 + 2,976 cards | Unique/Set/Runeword card frames in cleaned gray metal (red paint removed), set plaque and filter frames, crimson hover on Show All/Missing/Owned, the progress button, bar hover and page arrows; crimson progress fill on a gray track |
 | R18 | same archive | 4 | Frameless main-menu hover (`ProjectMenu/NavGold` frames 1 and 3) and a dedicated controller focus `ProjectMenu/NavCrimsonFocus` |
 
+The Chronicle panel (`panel/chronicle/`, 46 files) was left gold by these packages. `pd2rx/tools/build_chronicle_cathedral.py`
+recolours it afterwards; its hashes are not in `final-sha256.json`.
+
+The open Horadric Cube and Sacrifice Altar panels have their own paintings (BRODIABLO/Diablo#2102): see
+`pd2rx/art/cube-reliquary/` and `pd2rx/art/altar-sacrificial-slab/`.
+
 The result covers 574 sprite paths under `files/data/hd/global/ui/`. 22 of them are new to pd2rX (registered in
 `pd2rx/customizations/dark-cathedral-ui.toml`): R14 adds 14 native resource paths pd2rX did not override before and
 4 pd2rX `numeric_*` arrows, R18 adds 2 controller focus sprites and R21 adds 2 NPC border sprites. Every other path
@@ -76,7 +82,7 @@ itself, so `pauselayouthd.json` is back to `main`.
 - R20's 26 small files were built from this branch's exact R6/R16 versions. Its card recipe
   (`recipe/apply_card_frames.cjs`, run through `integration/cathedral_r20.py` against this checkout only) patched
   all 2,976 baked cards under `compendium/` in place: only pixels matching its per-position frame palette change,
-  174,406 unrecognized pixels were kept. `r20-cards-sha256.json` lists the resulting card hashes. It also set
+  174,406 unrecognized pixels were kept. `r20-cards-sha256.json` lists the resulting card hashes. Those are the raw cards: since then every card is stored as BC3 (`SpA1` version 61) by `pd2rx/tools/compress_sprites.py`, so the shipped hashes differ. To change card art, start from the raw cards in the Git history at 7dc8bf887 and compress the result once. It also set
   `ProgressTrack` to `[0.18, 0.18, 0.18, 1]` and `ProgressFill` to `[0.68, 0.06, 0.09, 1]` in the desktop and
   controller `bankexpansionlayouthd.json`. R20 does not touch the 12 frame files rebuilt above or the crimson lines.
   Not applied here: R20's installer edits to the Diablo repo's Compendium source (`thin.py` hook and the

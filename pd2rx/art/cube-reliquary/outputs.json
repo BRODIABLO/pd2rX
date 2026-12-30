@@ -1,0 +1,41 @@
+{
+  "source_sha256": "510f25e6226a8d54b89308ac3fcd389e00ae02e5e136b20c2b0ee86f23f21a0b",
+  "outputs": [
+    {
+      "file": "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_bg.sprite",
+      "size": [
+        1162,
+        1507
+      ],
+      "bytes": 1755352,
+      "sha256": "4dc9930fb424ef1b7c97772962acb25d35535a4a623de30d622c78ab8fad9fa5"
+    },
+    {
+      "file": "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_bg.lowend.sprite",
+      "size": [
+        581,
+        753
+      ],
+      "bytes": 441544,
+      "sha256": "1bf766abde718550d5724d9497550b34cb7cb20760d948c108f6cd89fcad17e4"
+    },
+    {
+      "file": "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_controller_bg.sprite",
+      "size": [
+        1302,
+        1414
+      ],
+      "bytes": 1846504,
+      "sha256": "ec51562a769d3668b7409aa2dbd8a05fd22a175547340b9cdfcd74ac25bce9e4"
+    },
+    {
+      "file": "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_controller_bg.lowend.sprite",
+      "size": [
+        651,
+        707
+      ],
+      "bytes": 461656,
+      "sha256": "8c94985712fb6dfe4feba884aca323e5737db7d2aef5e7321537af1bd6634318"
+    }
+  ]
+}
