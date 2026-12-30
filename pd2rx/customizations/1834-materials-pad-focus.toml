@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#1834: the Materials tab with a controller
+
+[[change]]
+id = "1834-slot-face"
+kind = "file"
+file = "plugin/common/map_tab_view.h"
+contains = ['constexpr SlotFace slotFace(', 'struct PadPress']
+why = "A slot keeps its own button for the pad's focus on every tab that has slots, and a held or repeated A counts as one press."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[change]]
+id = "1834-pad-press"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ['auto PadMoves() noexcept -> bool', 'g_padA.down();']
+why = "One take or put for each A press of the pad."
+verify = "In game with a pad: hold A on a stored slot, the item moves once."
+
+[[change]]
+id = "1834-check"
+kind = "file"
+file = "plugin/tests/map_grid_check.cpp"
+contains = ['pad, Materials, after a take: the focused button stays']
+why = "Host check of the slot buttons under the pad and the mouse."
+verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."

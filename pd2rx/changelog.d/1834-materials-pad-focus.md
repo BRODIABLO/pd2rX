@@ -1,0 +1,1 @@
+- With a controller, a Materials tab slot keeps focus after a take or put: A works again at once.

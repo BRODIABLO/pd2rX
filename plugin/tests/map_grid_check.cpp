@@ -86,6 +86,34 @@ int main() {
 	Check(!pad::refocus("RXGridCell45", 0, 13, 1, to) && !pad::refocus("horadriccube_grid", 0, 13, 1, to) && !pad::refocus("", 0, 13, 1, to),
 	      "the grid, the Cube and no focus are left alone");
 
+	// The pad's slot buttons (#1834). ubtm, lsvl and llmr are slots of the Materials tab
+	for (const char* code : {"ubtm", "lsvl", "llmr"}) {
+		const int id = map_slots::index(pd2::affinity::Code(code));
+		const auto taken = pad::slotFace(id, 0, id, true, true), put = pad::slotFace(id, 1, 0, true, true),
+		           empty = pad::slotFace(id, 0, 0, true, true);
+		Check(map_slots::available(id, map_slots::materialsView) && !taken.drop && taken.enabled,
+		      "pad, Materials, after a take: the focused button stays");
+		Check(!put.drop && put.enabled && !empty.drop && empty.enabled, "pad, Materials, after a put: the focused button stays");
+		const auto mouseTaken = pad::slotFace(id, 0, id, true, false), mousePut = pad::slotFace(id, 1, 0, true, false),
+		           mouseEmpty = pad::slotFace(id, 0, 0, true, false);
+		Check(mouseTaken.drop && !mouseTaken.enabled && !mousePut.drop && mousePut.enabled && !mouseEmpty.drop && !mouseEmpty.enabled,
+		      "mouse, Materials: the drop face takes the empty slot's place, as before");
+	}
+	const int material = 41;  // the first map material: on every tier of the Maps tab
+	Check(!pad::slotFace(material, 0, material, true, true).drop && pad::slotFace(material, 0, material, true, true).enabled &&
+	      pad::slotFace(13, 0, 0, true, true).enabled, "pad, Maps: the focused button stays");
+	Check(pad::slotFace(material, 0, material, true, false).drop && !pad::slotFace(material, 0, 0, true, false).enabled &&
+	      pad::slotFace(13, 0, 0, true, false).enabled && !pad::slotFace(13, 0, 13, true, false).enabled,
+	      "mouse, Maps: unchanged");
+	Check(!pad::slotFace(material, 0, material, false, true).enabled && !pad::slotFace(material, 0, material, false, false).drop,
+	      "a slot off show has no button");
+	pad::PadPress a;
+	Check(a.take() && a.take(), "no A seen by the listener blocks nothing");
+	a.down();
+	Check(a.take() && !a.take() && !a.take(), "a held or repeated A counts as one press");
+	a.down();
+	Check(a.take(), "the next press counts again");
+
 	// A click names the map that was drawn when the button went down
 	View turning;
 	turning.open = true;

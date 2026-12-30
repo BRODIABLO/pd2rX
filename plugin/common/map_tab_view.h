@@ -61,6 +61,27 @@ constexpr int stepMap(int tier,int selected,int by) noexcept {
         if(Rows[tier][count]==selected) at=count;
     return Rows[tier][((at+by)%count+count)%count];
 }
+// A slot's two buttons, its own and the drop face of an empty one
+struct SlotFace { bool drop, enabled; };
+// pad: the game is in controller mode. There the slot's own button stays, enabled, on every tab that has slots: D2R's focus
+// is lost with a button that hides or is disabled, so after a take or a put A would do nothing (BRODIABLO/Diablo#1834)
+constexpr SlotFace slotFace(int id,int count,int held,bool visible,bool pad) noexcept {
+    const bool row=id<=40;  // the map row selects: a button of it answers an empty hand even when nothing is stored
+    return {visible && !pad && map_slots::dropTarget(id,count,held),
+            visible && (pad || (row && !held ? true : map_slots::selectable(id,count,held) &&
+                                 (!held || (held==id && count<map_slots::cap(id)))))};
+}
+// A held or repeated A is one press (BRODIABLO/Diablo#1834). down: each A the pad reports going down, not a repeat. take:
+// true once for each; always true before the first one, so a missing input listener blocks nothing.
+struct PadPress {
+    unsigned downs{},taken{};
+    void down() noexcept { ++downs; }
+    bool take() noexcept {
+        if(downs && taken==downs) return false;
+        taken=downs;
+        return true;
+    }
+};
 // The last name of a focused widget's path
 inline const char* leaf(const char* path) noexcept {
     const char* slash=std::strrchr(path,'/');
