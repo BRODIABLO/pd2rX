@@ -55,9 +55,18 @@ the pd2rX group. An entry links as soon as a page with its `target` as id exists
 
 `build_wiki.py game OUT --into DATA [--wiki CHECKOUT] [--button]` writes one panel per page into the mod data
 folder DATA (`global/ui/layouts/pd2rx-wiki/`) and the two side frames. `--button`, or `PD2RX_WIKI_BUTTON=1`, adds
-the pause menu's Wiki button. The layouts are in `pd2rx/tools/wiki/game/`; a page over 1,000 widgets stops the build. A
+the pause menu's Wiki button; a run without it takes the button out again. The layouts are in `pd2rx/tools/wiki/game/`; a page over 1,000 widgets stops the build. A
 synergy with an empty `skill` is a whole tooltip line: print its `effect` alone. Never print `corrections[].text`
 in game: it can hold wiki table markup.
+
+Two builds run it on `out/data`, after `tools/map_objects.py`:
+
+- `tools/install.ps1 -Data`, the local install. It reads the wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki
+  checkout.
+- `.github/workflows/release.yml`, before the packs are made. It reads no wiki text, so releases have our numbers only.
+
+The Wiki button is off by default in both. `tools/install.ps1 -WikiButton` or `PD2RX_WIKI_BUTTON=1` turns it on for a
+local install; the release workflow sets neither. The pages are never committed.
 
 ## Add a topic
 

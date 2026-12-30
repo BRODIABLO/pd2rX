@@ -147,6 +147,15 @@ class Pages(unittest.TestCase):
                    if "OpenPanel:" in node["fields"].get("onClickMessage", "")}
         self.assertEqual(targets, written)
 
+    def test_every_page_and_the_notice_credit_the_generator_and_the_work_in_it(self):
+        game.write(CONTENT, ROOT, self.data)
+        notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
+        for name in ("Skorbis", "Finkster", "jeffjks"):
+            self.assertIn(name, notice)
+            for panel in self.panels():
+                texts = [node["fields"].get("text", "") for node in walk(panel)]
+                self.assertTrue(any(name in text for text in texts), (panel["name"], name))
+
     def test_two_runs_give_identical_files(self):
         game.write(CONTENT, ROOT, self.data, button=True)
         first = files(self.data)

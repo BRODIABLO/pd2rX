@@ -4,8 +4,8 @@ import struct
 from functools import lru_cache
 
 FONT = "files/data/hd/ui/fonts/exocetblizzardot-medium.otf"
-# Measured in game at point size 30: pixels per em, pixels added to every character and to a space,
-# and how much narrower than the game this sum comes out.
+# At point size 30: pixels per em, pixels added to every character and to a space, from Skorbis Ingame Wiki (MIT,
+# see NOTICE.md), and how much narrower than the game this sum comes out, measured in game.
 EM, TRACKING, SPACE, NARROW, SIZE = 38.68, 0.74, 6.07, 0.93, 30
 
 

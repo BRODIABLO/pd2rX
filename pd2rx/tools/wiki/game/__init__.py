@@ -29,6 +29,7 @@ def put(path, data):
 
 
 def button_row(page, newline):
+    """The row Skorbis Ingame Wiki adds to the pause menu (MIT, see NOTICE.md)."""
     row = {"type": "TableRowWidget", "name": ROW, "children": [{"type": "ButtonWidget", "name": "pd2rXWiki", "fields": {
         "filename": "PauseMenu\\PauseButton", "hoveredFrame": 3, "textString": "Wiki",
         "onClickMessage": f"PanelManager:OpenPanel:{pages.NS}/{page}", "textColor": "$LightButtonTextColor",

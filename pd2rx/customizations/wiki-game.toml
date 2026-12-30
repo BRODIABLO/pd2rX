@@ -7,6 +7,14 @@ why = "A local install writes pd2rX's in-game wiki pages into out\\data; -WikiBu
 verify = "tools/install.ps1 -Data . leaves global/ui/layouts/pd2rx-wiki in out/data and no Wiki button in the pause menu."
 
 [[change]]
+id = "wiki-game-notice"
+kind = "file"
+file = "NOTICE.md"
+contains = ["Skorbis Ingame Wiki", "Copyright (c) 2026 Skorbis", "Finkster", "jeffjks"]
+why = "The in-game wiki pages adapt Skorbis Ingame Wiki (MIT), which includes work by Finkster and jeffjks. (BRODIABLO/Diablo#2065)"
+verify = "NOTICE.md credits all three and holds Skorbis's MIT notice."
+
+[[change]]
 id = "wiki-game-release"
 kind = "file"
 file = ".github/workflows/release.yml"

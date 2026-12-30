@@ -18,7 +18,7 @@ PITCH = 1.5  # line height / point size, measured in game
 LEVELS = (1, 5, 10, 15, 20, 25, 30, 40, 50, 60)
 HARD_LEVELS = (0, 1, 5, 10, 15, 20)
 LABEL_WIDTH, VALUE_WIDTH = 500, 125
-CREDITS = ("Made with the Skorbis", "Ingame Wiki generator (MIT)")
+CREDITS = ("Based on Skorbis", "Ingame Wiki (MIT),", "with work by", "Finkster and jeffjks")
 TEXT_CREDIT = "Text: PD2 Wiki, CC BY-SA 4.0"
 
 

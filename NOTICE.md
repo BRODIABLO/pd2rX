@@ -78,6 +78,15 @@ It does **not** cover, and grants no rights to:
   website text adapted from it and the wiki sentences quoted in `pd2rx/wiki/corrections.json` are under CC BY-SA 4.0, not pd2rX's
   license. Every website page made from a wiki page links to it, names its revision and states the license. No image of the wiki
   is used, and the samples in `pd2rx/tests/fixtures/wiki/` are our own text.
+- **Skorbis Ingame Wiki** 0.2.1 ([Skorbis/d2rl-skorbis-suite](https://github.com/Skorbis/d2rl-skorbis-suite), MIT, Copyright (c)
+  2026 Skorbis) at commit `22b647f37f9b68de3f3bc6e4adfa9fd831064fde`: `pd2rx/tools/wiki/game/`, which writes pd2rX's in-game wiki
+  pages, adapts its panel approach, its pause menu button and its text width numbers. None of its files is included. Its MIT
+  notice is [below](#skorbis-ingame-wiki). By its own
+  [credits](https://github.com/Skorbis/d2rl-skorbis-suite/blob/22b647f37f9b68de3f3bc6e4adfa9fd831064fde/CREDITS.md), that wiki includes work by
+  **Finkster** ([Runewords Info UI Panel for D2RMM](https://www.nexusmods.com/diablo2resurrected/mods/417) 2.3: the runeword list
+  and its affix text) and **jeffjks** ([Item Dictionary for D2RMM](https://www.nexusmods.com/diablo2resurrected/mods/582) 2.12:
+  the item base layout, item frames and item pictures). Skorbis's MIT license does not cover their work. pd2rX includes no code,
+  data or picture of either.
 - **Real-ESRGAN** ncnn-vulkan v0.2.5.0 (MIT, Xintao Wang; models BSD-3-Clause; ncnn BSD-3-Clause, Tencent): run
   locally by `tools/pd2_25d_upscale.py`. The tool itself is not bundled. Generated map textures and Cosmetics sprites remain derivative game art.
 - **OpenAI image generation** (the image tool built into Codex, ImageGen): the remastered map tiles in the release's 2.5D
@@ -202,6 +211,30 @@ SOFTWARE.
 MIT License
 
 Copyright (c) 2026 Synpoo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+### Skorbis Ingame Wiki
+
+MIT License
+
+Copyright (c) 2026 Skorbis
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
