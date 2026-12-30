@@ -1,6 +1,7 @@
 # --- Ruff Loot Filter (plugin id loot-filter), pd2rX's own loot filter, built from PyreFly's Pyre Loot Filter
 # (BRODIABLO/Diablo#1932). It replaces PD2R's prebuilt plugin/loot-filter/loot-filter.dll. When a PD2R merge changes that DLL,
-# keep it deleted, and keep `loot_filter_sha256` out of companions/manifest.json.
+# keep it deleted, and keep `loot_filter_sha256` out of companions/manifest.json. The sync opens a `loot-filter-update` ticket
+# for the change itself: port what does not conflict with ours (pd2rx/README.md, Sync).
 
 [[change]]
 id = "ruff-loot-filter-license"
@@ -386,3 +387,11 @@ file = "plugin/ruff-loot-filter/commands.h"
 contains = ['namespace RuffLootFilter::Commands', 'inline Command Parse(']
 why = "The /filter chat command's subcommands and answers. It is registered through ChatCommandService."
 verify = "plugin/build.ps1 -Tests runs loot_match_check and loot_exit_check."
+
+[[change]]
+id = "ruff-loot-filter-layout-test"
+kind = "file"
+file = "tools/tests/test_layout.py"
+contains = ['"plugin/loot-filter")']
+why = "The sync code and pd2rx/README.md name PD2R's filter folder, which pd2rX deletes; the dangling-path rule must allow it."
+verify = "python -m unittest tools.tests.test_layout passes."
