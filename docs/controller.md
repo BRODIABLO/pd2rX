@@ -99,6 +99,22 @@ One line per PD2 pad bind, with its status.
 
 PD2's own combos can't be mirrored: its LT + X multi-buy was cut (#3180), and its other three are keyboard-only in PD2.
 
+## Dark Cathedral Cube
+
+The controller Cube uses a separately fitted Dark Cathedral background,
+`PANEL\pd2rx\cathedral\cube_reliquary_controller_bg`, at its native 1302 x 1414 texture size. Its layout changes
+only the background filename. The grid at (449, 448), Transmute at (589, 882), localized title, native buttons,
+focus art, navigation and actions retain their existing definitions. No binds change.
+
+See the [art and build notes](../pd2rx/art/cube-reliquary/README.md).
+
+## Dark Cathedral Sacrifice Altar
+
+The Altar's painted background is shared by desktop and controller: 1162 x 1507 pixels, with a 581 x 753 low-end
+variant. The painting supplies the empty slot frame, so the paperdoll amulet overlay is gone. The 98 x 98 item cell
+stays at (529, 683) and the confirm button at (520, 969). No binds change.
+See the [art and build notes](../pd2rx/art/altar-sacrificial-slab/README.md).
+
 ## Shop confirmation text
 
 The native Buy confirmation keeps its gold item-name color and omits a redundant inline gold marker from Anya's map

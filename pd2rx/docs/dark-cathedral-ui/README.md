@@ -27,6 +27,9 @@ was applied over the ones before it, in the order they arrived (BRODIABLO/Diablo
 The Chronicle panel (`panel/chronicle/`, 46 files) was left gold by these packages. `pd2rx/tools/build_chronicle_cathedral.py`
 recolours it afterwards; its hashes are not in `final-sha256.json`.
 
+The open Horadric Cube and Sacrifice Altar panels have their own paintings (BRODIABLO/Diablo#2102): see
+`pd2rx/art/cube-reliquary/` and `pd2rx/art/altar-sacrificial-slab/`.
+
 The result covers 574 sprite paths under `files/data/hd/global/ui/`. 22 of them are new to pd2rX (registered in
 `pd2rx/customizations/dark-cathedral-ui.toml`): R14 adds 14 native resource paths pd2rX did not override before and
 4 pd2rX `numeric_*` arrows, R18 adds 2 controller focus sprites and R21 adds 2 NPC border sprites. Every other path

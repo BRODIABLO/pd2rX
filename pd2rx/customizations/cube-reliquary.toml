@@ -1,0 +1,65 @@
+# Dark Cathedral Cube reliquary: dedicated art keeps the Altar's source background intact.
+
+[[change]]
+id = "cube-reliquary-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/horadriccubelayouthd.json"
+contains = ['PANEL\\pd2rx\\cathedral\\cube_reliquary_bg']
+why = "Use the approved Dark Cathedral reliquary artwork behind the native desktop Cube widgets. (BRODIABLO/Diablo#2102)"
+verify = "Check the Cube at both texture settings: title, all sixteen item cells, Transmute, close and native flourishes."
+
+[[change]]
+id = "cube-reliquary-controller-layout"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/horadriccubelayouthd.json"
+contains = ['PANEL\\pd2rx\\cathedral\\cube_reliquary_controller_bg']
+why = "Use a separately registered Dark Cathedral background at the controller Cube's existing coordinates. (BRODIABLO/Diablo#2102)"
+verify = "Check controller Cube alignment, focus, navigation and Transmute at both texture settings."
+
+[[change]]
+id = "cube-reliquary-background"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_bg.sprite"
+contains = ["SpA1"]
+why = "Ship the desktop Cube reliquary background, built from pd2rx/art/cube-reliquary. (BRODIABLO/Diablo#2102)"
+verify = "Run python pd2rx/tools/build_cube_reliquary.py --check and compare the desktop Cube in game."
+
+[[change]]
+id = "cube-reliquary-background-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_bg.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the matching low-end desktop Cube reliquary background. (BRODIABLO/Diablo#2102)"
+verify = "Run python pd2rx/tools/build_cube_reliquary.py --check and check the desktop Cube at low texture quality."
+
+[[change]]
+id = "cube-reliquary-controller-background"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_controller_bg.sprite"
+contains = ["SpA1"]
+why = "Ship the native controller Cube reliquary background at its original panel dimensions. (BRODIABLO/Diablo#2102)"
+verify = "Run python pd2rx/tools/build_cube_reliquary.py --check and compare the controller Cube in game."
+
+[[change]]
+id = "cube-reliquary-controller-background-lowend"
+kind = "file"
+file = "files/data/hd/global/ui/panel/pd2rx/cathedral/cube_reliquary_controller_bg.lowend.sprite"
+contains = ["SpA1"]
+why = "Ship the matching low-end controller Cube reliquary background. (BRODIABLO/Diablo#2102)"
+verify = "Run python pd2rx/tools/build_cube_reliquary.py --check and check the controller Cube at low texture quality."
+
+[[change]]
+id = "cube-reliquary-controller-doc"
+kind = "file"
+file = "docs/controller.md"
+contains = ["## Dark Cathedral Cube", "cube_reliquary_controller_bg"]
+why = "Document the separately fitted controller Cube background, unchanged native controls and pending live appearance check. (BRODIABLO/Diablo#2102)"
+verify = "Compare the documented art reference and coordinates with controller/horadriccubelayouthd.json."
+
+[[change]]
+id = "cathedral-panels-test"
+kind = "file"
+file = "pd2rx/tests/test_cathedral_panels.py"
+contains = ["test_the_shipped_art_is_the_registered_painting", "test_the_cube_layouts_line_up_with_the_painting"]
+why = "Keeps the shipped Cube and Altar art equal to the registered paintings, and the Cube widgets on their painted cells. (BRODIABLO/Diablo#2102)"
+verify = "Run the test module."
