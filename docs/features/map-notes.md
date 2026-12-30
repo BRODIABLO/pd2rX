@@ -176,14 +176,14 @@ On identified tier maps and dungeons that are not corrupted, with at least one r
 No line when the value rounds to `1.00x`.
 
 ```
-value = mix x fortify x (0.6 x (1 + density) + 0.4 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
+value = mix x fortify x (0.44 x (1 + density) + 0.56 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
 ```
 
 | Term | Input | Error |
 | --- | --- | --- |
 | density | `map_glob_density`; the plugin scales the level's `MonDen(H)` by it | the engine may run out of spawn spots on high rolls, so the line can read high; not measured |
 | rarity | `map_glob_monsterrarity`; it scales `MonUMin`/`MonUMax` | the same limit for packs |
-| 0.4 | assumed share of a clear's experience from champion and unique packs; five clears gave 0.51 to 0.59 | 0.25 to 0.6 moves the second example from 2.32 to 2.12 (+4%, -5%) |
+| 0.56 | assumed share of a clear's experience from champion and unique packs, the [mean of five recorded clears](#share-of-the-packs) (0.51 to 0.59) | 0.51 to 0.59 moves the second example from 2.17 to 2.13 (+1%, -1%) |
 | experience | `map_play_addexperience` | exact |
 | XP(level) | `monlvl.txt` `L-XP(H)`; area level from `levels.txt`, bonus from `map_glob_arealevel` | about 2.5% a level; rank offsets ignored |
 | mix | added monsters: the level's `nmon` pool (`monstats.txt` `Exp(H)`, `Rarity`, mean group size), then the same pool plus the added row with rarity 1 | the game picks 8 of the pool; party minions ignored |
@@ -195,9 +195,9 @@ Character level is not counted, so area level raises the value less than a level
 
 Worked examples (printed by the host check from the real tables):
 
-- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.6 x 1.33 + 0.4 x 1.35) x 1.11 = `1.49x Experience`.
-- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.6 x 2 + 0.4 x 1.55) x 1.2 =
-  `2.23x Experience`.
+- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.44 x 1.33 + 0.56 x 1.35) x 1.11 = `1.49x Experience`.
+- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.44 x 2 + 0.56 x 1.55) x 1.2 =
+  `2.14x Experience`.
 
 ### Second line: against an average plain map, for the hovering character
 
@@ -244,13 +244,25 @@ Two sources, which agree:
   experience gained divided by the sum of the formula's kills is 1.100 on m11, m20 and m24, 1.101 on m09 and 1.122 on m10;
   without the two multipliers it is 1.83 to 2.07. The character wore an Annihilus, which gives 5% to 10%.
 
-Champions, uniques and their minions gave 51% to 59% of the experience in those clears, not the 40% that the first line
-assumes. The first line is unchanged.
-
 Assumed: the champions, uniques and minions of each map come from the [monster model](map-clear-sizes.md#monster-model),
 and boss monsters are of the map's mean class (in the clears their class gave 1.01 to 1.18 times the normal mean). If all
 of their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at level 98, and
 the same maps would show the line.
+
+##### Share of the packs
+
+The first line's 0.56. It is champions, uniques and their minions' part of the experience the formula gives the kills of
+each of the five clears, without a level penalty, as in the first line:
+
+| Clear | m09 | m10 | m11 | m24 | m20 | Mean |
+| --- | --- | --- | --- | --- | --- | --- |
+| Share of the packs | 0.51 | 0.53 | 0.57 | 0.58 | 0.59 | 0.56 |
+
+Error: the standard deviation of the five is 0.04, the standard error of their mean 0.02, and with the level penalty of
+a level 90 character no share moves by more than 0.006. One number stands for every map: by the
+[monster model](map-clear-sizes.md#monster-model) the T1-T3 maps go from 0.38 (m12) to 0.59 (m15), mean 0.51, and it
+puts the five recorded maps at 0.50 to 0.56, so a map unlike them is further off. At 0.38 the second example would read
+2.24 instead of 2.14 (+5%).
 
 #### Which maps show it
 

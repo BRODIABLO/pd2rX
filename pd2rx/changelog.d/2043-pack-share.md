@@ -1,0 +1,1 @@
+- The Experience line of a map now gives rarity rolls more weight and density rolls less.
