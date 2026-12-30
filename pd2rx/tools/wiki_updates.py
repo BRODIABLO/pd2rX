@@ -257,9 +257,12 @@ class GitHub:
     def edit_pr(self, repo, number, body):
         self.gh("pr", "edit", str(number), "--repo", repo, "--body", body)
 
-    def checks(self, repo, number):
-        """The states of the pull request's checks; empty when it has none."""
-        rollup = json.loads(self.gh("pr", "view", str(number), "--repo", repo, "--json", "statusCheckRollup"))
+    def checks(self, repo, number, head):
+        """The states of the checks on `head`; empty when it has none, pending while the pull request is elsewhere."""
+        rollup = json.loads(self.gh("pr", "view", str(number), "--repo", repo, "--json",
+                                    "headRefOid,statusCheckRollup"))
+        if rollup["headRefOid"] != head:  # just after a push GitHub can still show the old head's green checks
+            return ["PENDING"]
         return [check.get("conclusion") or check.get("state") or "PENDING" for check in rollup["statusCheckRollup"]]
 
     def merge(self, repo, number, head):
@@ -439,7 +442,8 @@ def update(root, wiki, hub, http=fetch, sleep=time.sleep, tables=None):
     body = f"New text from the PD2 wiki, fetched by pd2rX's `wiki-updates` workflow.\n\n{listed}\n"
     if waiting:
         body += "\nWaits for a person:\n" + "\n".join(f"- {line}" for line in waiting) + "\n"
-    if changed:
+    # Also a merge of main alone: the pull request must hold the commit that is checked and merged.
+    if not number or head != git(wiki, "rev-parse", f"origin/{BRANCH}").stdout.strip():
         hub.push(wiki, BRANCH, force=not number)
     if number:
         hub.edit_pr(repo, number, body)
@@ -448,7 +452,7 @@ def update(root, wiki, hub, http=fetch, sleep=time.sleep, tables=None):
     if waiting:
         print(f"pull request {number} waits for a person:", *waiting, sep="\n  ")
         return 0
-    states = hub.checks(repo, number)
+    states = hub.checks(repo, number, head)
     # With workflows in the wiki repository, no check yet means not reported yet.
     if (not states and (wiki / ".github/workflows").exists()) or any(
             state not in ("SUCCESS", "NEUTRAL", "SKIPPED") for state in states):

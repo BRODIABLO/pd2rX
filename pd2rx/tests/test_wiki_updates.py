@@ -3,9 +3,11 @@
 No request leaves the machine: the wiki is a fake HTTP function, GitHub a fake over two local bare repositories.
 """
 
+import codecs
 import gzip
 import io
 import json
+import os
 import shutil
 import struct
 import sys
@@ -121,7 +123,7 @@ class FakeGitHub(wiki_updates.GitHub):
     def edit_pr(self, repo, number, body):
         self.prs[number]["body"] = body
 
-    def checks(self, repo, number):
+    def checks(self, repo, number, head):
         return self.states
 
     def merge(self, repo, number, head):
@@ -253,6 +255,22 @@ class Changes(Job):
         self.hub.states = ["SUCCESS"]
         self.assertEqual(self.daily(), 0, self.out)
         self.assertEqual(self.hub.merges, [1], self.out)
+
+    def test_a_main_that_moved_while_the_pull_request_waited_still_merges(self):
+        self.site.edit("RWHelms", self.site.pages["RWHelms"][0] + "More.\n")
+        self.hub.states = ["FAILURE"]
+        self.assertEqual(self.daily(), 0, self.out)
+        other = self.folder / "other"
+        run(["git", "clone", "-q", "-c", "core.autocrlf=false", str(self.wiki_bare), str(other)], check=True,
+            capture_output=True)
+        write(other / "README.md", "A person's note.\n")
+        git(other, "add", "README.md")
+        git(other, "commit", "-q", "-m", "note")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        self.hub.states = ["SUCCESS"]
+        self.assertEqual(self.daily(), 0, self.out)
+        self.assertEqual(self.hub.merges, [1], self.out)
+        self.assertEqual(self.pinned(), git(self.wiki_bare, "rev-parse", "main"))
 
     def test_text_that_does_not_build_waits(self):
         self.site.edit("MediaWiki:Sidebar", "no menu at all\n* Skills\n** Mercenary Skills|x\n", listed="Main Page")
@@ -431,6 +449,17 @@ class Switch(Job):
         for step in steps:
             self.assertIn("if: steps.switch.outputs.on == 'true'", step)
 
+    @unittest.skipUnless(shutil.which("powershell"), "needs Windows PowerShell, the workflow's shell")
+    def test_the_switch_output_is_written_as_utf8(self):
+        text = (ROOT / ".github/workflows/wiki-updates.yml").read_text(encoding="utf-8")
+        [line] = [row.strip() for row in text.splitlines() if "$env:GITHUB_OUTPUT" in row]
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "output"
+            output.touch()  # the runner makes the file before the step
+            run(["powershell", "-NoProfile", "-Command", f"$state = 'on=true'; {line}"], check=True,
+                capture_output=True, env={**os.environ, "GITHUB_OUTPUT": str(output)})
+            self.assertEqual(output.read_bytes().removeprefix(codecs.BOM_UTF8).splitlines(), [b"on=true"])
+
 
 class Calls(unittest.TestCase):
     def test_the_merge_is_tied_to_the_checked_head(self):
@@ -439,6 +468,14 @@ class Calls(unittest.TestCase):
         self.assertEqual(hub.merge("owner/wiki", 3, "def"), "abc")
         self.assertEqual(calls[0], ("pr", "merge", "3", "--repo", "owner/wiki", "--squash", "--delete-branch",
                                     "--match-head-commit", "def"))
+
+    def test_checks_of_an_older_head_do_not_count(self):
+        hub, calls = wiki_updates.GitHub(), []
+        rollup = {"headRefOid": "old", "statusCheckRollup": [{"conclusion": "SUCCESS"}]}
+        hub.gh = lambda *args: calls.append(args) or json.dumps(rollup)
+        self.assertEqual(hub.checks("owner/wiki", 3, "new"), ["PENDING"])
+        self.assertEqual(hub.checks("owner/wiki", 3, "old"), ["SUCCESS"])
+        self.assertEqual(calls[0][-1], "headRefOid,statusCheckRollup")
 
 
 if __name__ == "__main__":

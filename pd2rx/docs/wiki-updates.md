@@ -49,9 +49,10 @@ job holds. Close the hold issue yourself.
 - The admins' agreement (BRODIABLO/Diablo#2080).
 - A repository secret `PD2RX_WIKI_TOKEN` on `BRODIABLO/pd2rX`: a fine-grained token with Contents and Pull requests
   read and write on `BRODIABLO/pd2rX-wiki`, and Contents and Issues read and write on `BRODIABLO/pd2rX`.
-- `sitemap` and `api` in `updates.json` checked against the live site and its `robots.txt`. Neither address has been
-  requested: they are the standard MediaWiki places. If `robots.txt` forbids the API, agree another way with the
-  admins.
+- `sitemap` and `api` in `updates.json` checked against the live site and its `robots.txt`. A sitemap index downloaded
+  on 2026-12-29 for the first import backs the `sitemap` address. The `api` address has never been requested or
+  verified: it is the standard MediaWiki place. If `robots.txt` forbids the API, agree another way with the admins.
+- Know that `BRODIABLO/pd2rX-wiki` has no checks of its own: the job's build is the only gate before a merge.
 - Check that `baseline` still matches the installed PD2 baseline: it says Season 14 patch 2, the last patch the
   imported notes list.
 - Turn `enabled` to `true`.

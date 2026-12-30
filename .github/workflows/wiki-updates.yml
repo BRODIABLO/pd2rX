@@ -36,7 +36,7 @@ jobs:
         run: |
           py -3 -B pd2rx/tools/wiki_updates.py switch | Tee-Object -Variable state
           if ($LASTEXITCODE) { throw "cannot read the switch" }
-          $state >> $env:GITHUB_OUTPUT
+          $state | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Token
         if: steps.switch.outputs.on == 'true'
