@@ -111,6 +111,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- The character creation cathedral takes about half the disk space, with its sky and fire still animated.
 - Auto Interact now opens searchable corpses such as Dead Rogues by default.
 - Worldstone Shard: white boots, gloves and belts now show 50% nothing instead of sockets.
 - Most tier 1 to 3 maps now estimate their experience at your level, such as ~1.2x at Level 98.
