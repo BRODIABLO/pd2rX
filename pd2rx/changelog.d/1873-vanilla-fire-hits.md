@@ -1,0 +1,1 @@
+- Fire hits, such as Fireball's, play D2R's own sounds again.

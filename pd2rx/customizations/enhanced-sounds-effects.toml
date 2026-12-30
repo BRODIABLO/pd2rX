@@ -136,42 +136,6 @@ file = "files/data/hd/global/sfx/skill/sorceress/thundercast.flac"
 why = "D2Pack thundercast sound."
 
 [[change]]
-id = "effect-sound-file-sizzle1"
-kind = "file"
-file = "files/data/hd/global/sfx/combat/impact/sizzle1.flac"
-why = "D2Pack sizzle1 sound."
-
-[[change]]
-id = "effect-sound-file-sizzle2"
-kind = "file"
-file = "files/data/hd/global/sfx/combat/impact/sizzle2.flac"
-why = "D2Pack sizzle2 sound."
-
-[[change]]
-id = "effect-sound-file-sizzle3"
-kind = "file"
-file = "files/data/hd/global/sfx/combat/impact/sizzle3.flac"
-why = "D2Pack sizzle3 sound."
-
-[[change]]
-id = "effect-sound-file-singe1"
-kind = "file"
-file = "files/data/hd/global/sfx/combat/impact/singe1.flac"
-why = "D2Pack singe1 sound."
-
-[[change]]
-id = "effect-sound-file-singe2"
-kind = "file"
-file = "files/data/hd/global/sfx/combat/impact/singe2.flac"
-why = "D2Pack singe2 sound."
-
-[[change]]
-id = "effect-sound-file-singe3"
-kind = "file"
-file = "files/data/hd/global/sfx/combat/impact/singe3.flac"
-why = "D2Pack singe3 sound."
-
-[[change]]
 id = "effect-sound-file-stone1"
 kind = "file"
 file = "files/data/hd/global/sfx/combat/impact/stone1.flac"
@@ -562,60 +526,6 @@ file = "files/data/global/excel/sounds.txt"
 key = { "Sound" = "explosionlarge_hd_3" }
 cells = { "FileName" = "combat\\explosion\\explosionlarge5.flac", "Volume Min" = "255", "Volume Max" = "255" }
 why = "BKVince's large explosion sound on the HD row."
-verify = "Trigger the sound in HD: it plays BKVince's recording."
-
-[[change]]
-id = "effect-sound-row-impact-fire-hd-1"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "impact_fire_hd_1" }
-cells = { "FileName" = "combat\\impact\\sizzle1.flac", "Volume Min" = "255", "Volume Max" = "255" }
-why = "BKVince's impact_fire hit sound on the HD row."
-verify = "Trigger the sound in HD: it plays BKVince's recording."
-
-[[change]]
-id = "effect-sound-row-impact-fire-hd-2"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "impact_fire_hd_2" }
-cells = { "FileName" = "combat\\impact\\sizzle2.flac", "Volume Min" = "255", "Volume Max" = "255" }
-why = "BKVince's impact_fire hit sound on the HD row."
-verify = "Trigger the sound in HD: it plays BKVince's recording."
-
-[[change]]
-id = "effect-sound-row-impact-fire-hd-3"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "impact_fire_hd_3" }
-cells = { "FileName" = "combat\\impact\\sizzle3.flac", "Volume Min" = "255", "Volume Max" = "255" }
-why = "BKVince's impact_fire hit sound on the HD row."
-verify = "Trigger the sound in HD: it plays BKVince's recording."
-
-[[change]]
-id = "effect-sound-row-impact-fire-layer-hd-1"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "impact_fire_layer_hd_1" }
-cells = { "FileName" = "combat\\impact\\singe1.flac", "Volume Min" = "255", "Volume Max" = "255" }
-why = "BKVince's impact_fire_layer hit sound on the HD row."
-verify = "Trigger the sound in HD: it plays BKVince's recording."
-
-[[change]]
-id = "effect-sound-row-impact-fire-layer-hd-2"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "impact_fire_layer_hd_2" }
-cells = { "FileName" = "combat\\impact\\singe2.flac", "Volume Min" = "255", "Volume Max" = "255" }
-why = "BKVince's impact_fire_layer hit sound on the HD row."
-verify = "Trigger the sound in HD: it plays BKVince's recording."
-
-[[change]]
-id = "effect-sound-row-impact-fire-layer-hd-3"
-kind = "row"
-file = "files/data/global/excel/sounds.txt"
-key = { "Sound" = "impact_fire_layer_hd_3" }
-cells = { "FileName" = "combat\\impact\\singe3.flac", "Volume Min" = "255", "Volume Max" = "255" }
-why = "BKVince's impact_fire_layer hit sound on the HD row."
 verify = "Trigger the sound in HD: it plays BKVince's recording."
 
 [[change]]
