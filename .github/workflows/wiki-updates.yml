@@ -20,7 +20,8 @@ concurrency:
 jobs:
   update:
     if: github.repository == 'BRODIABLO/pd2rX'
-    runs-on: [self-hosted, windows, pd2rx]
+    # GitHub-hosted: PD2R's fork validation keeps scheduled jobs off self-hosted runners, and the token stays off that PC.
+    runs-on: windows-latest
     timeout-minutes: 30
     defaults:
       run:
