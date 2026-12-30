@@ -60,6 +60,23 @@ The shard's own description has the same odds: white boots, gloves and belts tur
 
 A mirrored item, an item already corrupted, a white map, a unique map, a stack of more than one map and an item in a locked inventory row are refused. A refused item stays in its cell.
 
+## Common rolls
+
+pd2rX leaves out PD2's weakest common rolls (BRODIABLO/Diablo#2061); their odds are shared by the common rolls that stay.
+The odds below are for an item that has sockets or cannot get them. An item that can still get sockets gives the common
+rolls 250 of its 1,000 rolls on a weapon and 240 on body armor or a helm, shared the same way.
+
+| Item | Removed | Each common roll |
+|---|---|---|
+| Weapons | lower requirements, life per kill, undead damage | 7 of them, 5.3% or 5.4% |
+| Body armor | enhanced defense on its own | 7 of them, 5.1% or 5.2% |
+| Helms | enhanced defense on its own, life regeneration | 6 of them, 6% |
+| Gloves, boots | enhanced defense, mana regeneration | 6 of them, 6% |
+| Belts, rings, amulets | energy | 7 of them, 5.1% or 5.2% |
+
+Shields, quivers, Annihilus and maps are unchanged, and so are the brick, socket, middle and top results.
+An item corrupted with a removed roll keeps its bonus; that tooltip line is no longer red.
+
 ## How it works
 
 `binds/shard_corrupt.cpp` walks the compiled cubemain rows that take the shard and the item, in file order, with the
