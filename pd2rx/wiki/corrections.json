@@ -1,0 +1,10 @@
+[
+  {
+    "page": "Elemental Skills",
+    "section": "Hurricane",
+    "wiki_sha": "c90137ebc3623903",
+    "find": "Hurricane is periodic damage, similar to Paladin damage Auras, not a damage-over-time effect.",
+    "text": "Hurricane lasts 60 seconds at level 1, plus 3 seconds per level. It deals periodic damage like a Paladin's damage auras, not damage over time.",
+    "why": "The wiki's duration row starts at 50 seconds and grows by 7; pd2rX's skill table gives 60 plus 3 per level."
+  }
+]

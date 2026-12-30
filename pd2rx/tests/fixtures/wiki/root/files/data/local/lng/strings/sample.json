@@ -1,0 +1,34 @@
+[
+ {
+  "Key": "ModStr",
+  "enUS": "to Strength"
+ },
+ {
+  "Key": "ModMana",
+  "enUS": "to Mana"
+ },
+ {
+  "Key": "Sample",
+  "enUS": "Sample"
+ },
+ {
+  "Key": "r01",
+  "enUS": "El Rune"
+ },
+ {
+  "Key": "r03",
+  "enUS": "Tir Rune"
+ },
+ {
+  "Key": "HurricaneName",
+  "enUS": "Hurricane"
+ },
+ {
+  "Key": "HurricaneLong",
+  "enUS": "A storm"
+ },
+ {
+  "Key": "TornadoName",
+  "enUS": "Tornado"
+ }
+]
