@@ -6,6 +6,7 @@
 
 namespace {
 bool g_moving = false;
+uint32_t g_id = 7;  // the stack on the cursor
 }
 
 bool controller_split::ModifierHeld() noexcept { return true; }  // LB held all along
@@ -49,7 +50,7 @@ int main() {
 		return Inventory::Result::Success;
 	};
 	inventory.getCursorItem = [](const PluginContext*, PlayerHandle, ItemHandle* item) noexcept {
-		*item = 7;
+		*item = g_id;
 		return onCursor ? Inventory::Result::Success : Inventory::Result::NotFound;
 	};
 	inventory.forEachInventoryItem = [](const PluginContext*, PlayerHandle, const Inventory::ItemFilter*, Inventory::ItemCallback, void*) noexcept {
@@ -57,7 +58,7 @@ int main() {
 	};
 	ItemService items {};
 	items.getItemInfo = [](const PluginContext*, ItemHandle, Items::ItemInfo* info) noexcept {
-		*info = {.structSize = Items::ItemInfoSize, .handle = 7, .code = Items::MakeItemCode("r01"), .runtimeId = 7,
+		*info = {.structSize = Items::ItemInfoSize, .handle = g_id, .code = Items::MakeItemCode("r01"), .runtimeId = g_id,
 		         .container = Items::ItemContainer::Cursor};
 		info->quantity = 10;
 		return Items::Result::Success;
@@ -80,6 +81,14 @@ int main() {
 	Check(PutDown(true, false) == 0, "a returned stack does not");
 	Check(PutDown(true, true) == 0, "nor when the move's result arrives first");
 	Check(PutDown(false, false) == 1, "the next stack the player picks up splits again");
+	// swapped on the cursor for a stack the player takes: the cursor never empties in between
+	g_moving = true;
+	onCursor = true;
+	stack_split::g_watching = false;
+	stack_split::StartWatch(nullptr, nullptr, nullptr);
+	g_moving = false;
+	g_id = 8;
+	Check(PutDown(false, false) == 1, "a stack swapped onto the cursor splits");
 	std::printf(failures == 0 ? "all passed\n" : "%d failed\n", failures);
 	return failures == 0 ? 0 : 1;
 }

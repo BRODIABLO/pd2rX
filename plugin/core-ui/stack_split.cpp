@@ -265,7 +265,7 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 			g_held.quantity = 0;
 		}
 		// a returned stack lands while LB may still be held (BRODIABLO/Diablo#1792)
-		g_heldMoved = g_heldMoved || item_moves::Moving(g_held.runtimeId);
+		g_heldMoved = (g_heldMoved && g_held.runtimeId == was.runtimeId) || item_moves::Moving(g_held.runtimeId);
 		// Noted once per held stack, before any put-down can merge it
 		if (g_held.quantity > 1 && (g_held.runtimeId != was.runtimeId || g_held.quantity != was.quantity)) {
 			g_notePlayer = player;

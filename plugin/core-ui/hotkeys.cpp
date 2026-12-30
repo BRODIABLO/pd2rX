@@ -373,7 +373,7 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 		                                                     : (from == items::ItemContainer::Inventory ? items::ItemContainer::PersonalStash : items::ItemContainer::Inventory);
 		// #1792: nothing is sent into a Cube the player does not own
 		if (to == items::ItemContainer::Cube && !pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {
-			plog::Info("hotkeys: Cube refused: no Horadric Cube");
+			if (item_moves::MayLog()) plog::Info("hotkeys: Cube refused: no Horadric Cube");
 			return;
 		}
 		done = to == items::ItemContainer::Cube && CubeSplit(job.player, find.info, &direct);

@@ -98,7 +98,7 @@ void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
 	}
 	// #1792: no Cube owned, then the stack stays where it is
 	if (!pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {
-		plog::Info("padbinds: stack of %d not sent: no Horadric Cube", job.quantity);
+		if (item_moves::MayLog()) plog::Info("padbinds: stack of %d not sent: no Horadric Cube", job.quantity);
 		return;
 	}
 	// #2899: a stash tab's stack past its max stack sends only the max (hotkeys::CubeSplit, shared with Ctrl+Shift+right click)

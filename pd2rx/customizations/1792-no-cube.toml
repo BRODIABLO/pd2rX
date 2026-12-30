@@ -36,7 +36,7 @@ verify = "plugin/build.ps1 -Tests runs item_moves_check (cases 52 and 94) and it
 id = "1792-returned-stack-whole"
 kind = "file"
 file = "plugin/core-ui/stack_split.cpp"
-contains = ["g_heldMoved = g_heldMoved || item_moves::Moving(g_held.runtimeId);", "if (ctrl && !moved && !g_busy.exchange(true)) {"]
+contains = ["g_heldMoved = (g_heldMoved && g_held.runtimeId == was.runtimeId) || item_moves::Moving(g_held.runtimeId);", "if (ctrl && !moved && !g_busy.exchange(true)) {"]
 why = "A refused move returns the stack through the cursor; with LB still held the split took it apart."
 verify = "plugin/build.ps1 -Tests runs stack_split_return_check and it passes."
 
