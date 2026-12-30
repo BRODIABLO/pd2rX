@@ -503,8 +503,9 @@ def build(context):
         install = (repo / "tools/install.ps1").read_text("utf-8")
         self.assertLess(install.index("tools\\link_maps.py"), install.index("tools\\native_lava_maps.py"))
         release = (repo / ".github/workflows/release.yml").read_text("utf-8")
-        step = next(line for line in release.splitlines() if "tools/native_lava_maps.py" in line)
-        self.assertIn("--require", step)
+        # pd2rX lays PD2R's finished liquids, and the step fails the release instead of keeping the painted ones
+        step = next(line for line in release.splitlines() if "pd2rx/tools/release_art.py liquids" in line)
+        self.assertIn('throw "moving liquids failed"', step)
         self.assertLess(release.index("mirror_base_bank.py"), release.index(step))
         self.assertLess(release.index(step), release.index("release\\stage.py"))
 

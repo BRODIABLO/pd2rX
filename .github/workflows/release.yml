@@ -104,11 +104,12 @@ jobs:
           EXTRA_GAME_EXE: ${{ vars.D2R_GAME_EXTRA_EXE }}
         run: |
           py -3 "$env:D2R_TOOLKIT\release\companions.py" fetch; if ($LASTEXITCODE) { throw "companions fetch failed" }
-          # the 2.5D maps' models and textures (gitignored) go into the package: players never build them (#2418)
-          # the shared 2.5D cache was built on D2R 3.4, so the map keys only hit against 3.4 (#2503)
+          # the 2.5D maps' models and textures (gitignored) come from PD2R's pinned release: building them needs its private
+          # repaint art (pd2rx/tools/release_art.py, BRODIABLO/Diablo#844)
+          py -3 pd2rx/tools/release_art.py images; if ($LASTEXITCODE) { throw "2.5D images failed" }
+          # the Cosmetics tab art renders from the 3.4 game files
           $game34 = foreach ($g in @($env:MODKIT_GAME, (Split-Path $env:EXTRA_GAME_EXE))) { $bi = Join-Path $g ".build.info"; if (Test-Path $bi) { $l = Get-Content $bi; $c = ($l[0] -split "\|") | ForEach-Object { $_ -replace "!.*" }; if ((($l[1] -split "\|")[[array]::IndexOf($c, "Version")]) -like "3.4.*") { $g; break } } }
           if (-not $game34) { throw "neither D2R_GAME nor D2R_GAME_EXTRA_EXE is a 3.4 build (#2503)" }
-          py -3 tools/pd2_25d_install.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "2.5D images failed" }
           # the Cosmetics tab art (gitignored, derived from Blizzard art) goes into the package the same way: players never render it
           py -3 tools/cosmetics_art.py --game "$game34" --toolkit "$env:D2R_TOOLKIT"; if ($LASTEXITCODE) { throw "Cosmetics tab art failed" }
           # validates (#171): a validation error or a validator crash exits non-zero and stops the release here
@@ -117,8 +118,8 @@ jobs:
           py -3 tools/map_objects.py out/data; if ($LASTEXITCODE) { throw "map_objects failed" }
           # the in-game wiki pages, without the imported text and without the Wiki button (BRODIABLO/Diablo#2065)
           py -3 pd2rx/tools/build_wiki.py game out/wiki --into out/data; if ($LASTEXITCODE) { throw "the in-game wiki pages failed" }
-          # moving lava for the Phlegethon maps, from the game's own files (#3644): --require, so painted lava never ships
-          py -3 tools/native_lava_maps.py out/data --game "$game34" --toolkit "$env:D2R_TOOLKIT" --require; if ($LASTEXITCODE) { throw "native lava failed" }
+          # moving water, lava and blood from the same PD2R release: it fails rather than ship a painted liquid
+          py -3 pd2rx/tools/release_art.py liquids; if ($LASTEXITCODE) { throw "moving liquids failed" }
       - name: Package
         env:
           # a second D2R.exe (another build): with two exes each manifest entry is labelled from its own .build.info, not release.toml (#1796)

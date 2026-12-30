@@ -11,7 +11,7 @@ are redrawn with the same picture on the collection card frames, placed the way 
 the base item art, so the stash shows the new icon too (BRODIABLO/Diablo#1274).
 Rerunning is safe: the result is the same.
 
-Needs Pillow and the toolkit (modkit). Run from the repository root: py -3 pd2rx/tools/make_unique_icons.py
+Needs Pillow, numpy, quicktex and the toolkit (modkit). Run from the repository root: py -3 pd2rx/tools/make_unique_icons.py
 Then: py -3 -m unittest pd2rx.tests.test_unique_icons, and add new sprites to pd2rx/customizations/unique-hd-icons.toml.
 """
 from __future__ import annotations
@@ -22,6 +22,9 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageEnhance, ImageOps
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compress_sprites import compress_card  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "pd2rx/art/unique-icons"
@@ -159,7 +162,9 @@ def card_path(suffix: str, card_id: int) -> Path:
 
 
 def write_card(images, path: Path, card: Image.Image) -> None:
+    """Write one card as BC3, as every Compendium card is stored (pd2rx/tools/compress_sprites.py)."""
     images.write_sprite(path, (card.width, card.height, card.tobytes()), lowend=False)
+    path.write_bytes(compress_card(path.read_bytes()))
 
 
 def main() -> None:

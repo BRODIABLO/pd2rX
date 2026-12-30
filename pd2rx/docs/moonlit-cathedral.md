@@ -32,7 +32,7 @@ BC3 works in blocks of 4 by 4 pixels, so a strip's total width and height must b
 
 To compress a new raw strip, run this from the repository root, then regenerate the hashes in the integration index:
 
-    uv run --with numpy --with quicktex python pd2rx/tools/cathedral_compress.py RAW OUTPUT
+    uv run --with numpy --with quicktex python pd2rx/tools/compress_sprites.py cathedral RAW OUTPUT
 
 Compress from raw strips, never from strips that are already BC3. The approved raw strips are in the Git history at 7dc8bf887. The earlier offline backup tool (`cathedral_storage.py`, MC16 files) only handled raw pairs and was removed.
 

@@ -1,0 +1,23 @@
+{
+  "source_sha256": "ea3facf7e9ccd7c874721b88be7a0b6cc88d6135bc2ddfabec7db301b30dc261",
+  "outputs": [
+    {
+      "file": "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.sprite",
+      "size": [
+        1162,
+        1507
+      ],
+      "bytes": 1755352,
+      "sha256": "194147263525990f0b933bf9736845d8f75ed1ae82425a11f818bca009902d28"
+    },
+    {
+      "file": "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.lowend.sprite",
+      "size": [
+        581,
+        753
+      ],
+      "bytes": 441544,
+      "sha256": "6235bd5ba1d82c67d93df659d2815332d8fed8ad9706c96f30a332c598a984e1"
+    }
+  ]
+}

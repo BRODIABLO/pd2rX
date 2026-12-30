@@ -2,7 +2,7 @@
 
 [Design](README.md) · [Targets](balance.md) · [Registry guide](registry.md) · [Checks](validation.md)
 
-This plan describes future work. The documentation package makes no gameplay changes. No generated patch,
+The first test version follows this plan for the campaign and for map monsters. No generated patch,
 new numbered row, new string, DLL, launcher setting, save migration or separate profile is planned.
 
 ## 1. Reconcile the baseline
@@ -26,13 +26,10 @@ Use exact case for `Id` and table headers. Resolve any missing or duplicate key 
 | Slice | Allowed target | Expected evidence |
 |---|---|---|
 | Random uniques | `monumod.txt` IDs 25–27, 29, 30 | 9 changed weights at baseline |
-| Elite offense | Same table, IDs 10–15 | 6 changed constants with matching descriptions |
-| Global skills | `difficultylevels.txt` Hell | 1 changed cell |
 | Movement and awareness | `monstats.txt` mobile rows | Mode checks, shorter effective delays, distance precedence and exact boss overrides |
 | Combat decisions | Same table, verified AI parameters | Decision branch and current values, preserved special conditions, evidence for every field |
-| Physical attacks | Same table, active direct attack coefficients | Source-to-attack trace and rounded paired minima and maxima |
 
-Limit gameplay changes to those three tables. A chapter of this plan is not permission to change a fourth
+Limit gameplay changes to those two tables. A chapter of this plan is not permission to change a third
 table. If a target needs other assets or native code, document the gap and seek a separate decision.
 
 ## 3. Trace attacks and decisions
@@ -60,8 +57,8 @@ gameplay. Deployment, game startup, Git delivery and publication require separat
 
 ## 5. Rollback
 
-Retain independently reversible cell groups for weights, elite constants, global skill bonus, movement,
-AI decisions, physical damage and bosses. Revert only cells still matching the candidate and reconcile their
+Retain independently reversible cell groups for weights, movement,
+AI decisions and bosses. Revert only cells still matching the candidate and reconcile their
 register entries. Investigate any intervening changes. Recheck protected values, references, checkout diff and
 the failing scenario. Restore any separately authorized test runtime through its own backup procedure. A source
 revert alone cannot establish the state of a persistent Revive or an installed game.
