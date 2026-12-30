@@ -111,6 +111,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- The Horadric Cube and Sacrifice Altar have new carved cathedral panels.
 - The Compendium's item cards take a quarter of the disk space they did.
 - Dead Skeleton Archers fall down in HD instead of standing where they died.
 - Halls of Torture maps now estimate their experience at your level.

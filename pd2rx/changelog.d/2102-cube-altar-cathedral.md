@@ -1,1 +1,0 @@
-- The Horadric Cube and Sacrifice Altar have new carved cathedral panels.
