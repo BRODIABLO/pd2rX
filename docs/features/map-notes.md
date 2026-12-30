@@ -201,7 +201,7 @@ Worked examples (printed by the host check from the real tables):
 
 ### Second line: against an average plain map, for the hovering character
 
-On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the two hidden ones
+On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden one
 ([which maps show it](#which-maps-show-it)). It shows at `~1.0x` too: that is an average map.
 
 ```
@@ -268,11 +268,14 @@ puts the five recorded maps at 0.50 to 0.56, so a map unlike them is further off
 
 Every T1-T3 map whose plain value at character level 90 is within 20% of the value in Erazure's loot filter
 ([Erazure-Main.filter](https://github.com/FiltersBy-Erazure/PD2-Loot-Filter), read 2026-12-29, numbers used with
-permission). By the comments in that file its numbers come from the author's own offline model of a full clear of PD2's
-maps, so it is a second opinion, not a measurement. Our numbers are not fitted to it: they decide only what is shown.
+permission), and also m25, by its test clear. By the comments in that file its numbers come from the author's own
+offline model of a full clear of PD2's maps, so it is a second opinion, not a measurement. Our numbers are not fitted to
+it: they decide only what is shown.
 
-- **Hidden:** m25 (-22%) and m26 (+40%), `NoLevelLineMaps` in `map_clears.h`. Each waits for a full test clear.
-- **Shown:** the other 27. m08, m09, m14, m17 and m19 are 15% to 18% apart, near the limit.
+- **Hidden:** m26 (+40%), `NoLevelLineMaps` in `map_clears.h`. Its full test clear did not bear our value out
+  ([test clears](map-clear-sizes.md)).
+- **Shown:** the other 28. m25 is -22% from the filter, and its full test clear gave 1.04 at level 90 against our 0.96
+  and the filter's 1.22 (Vincent, 2026-12-30). m08, m09, m14, m17 and m19 are 15% to 18% apart, near the limit.
 - **Within 20% at level 90 but not at 98:** m08 (+26%), m14 (+20.4%) and m28 (-22%). They show the line at every level.
 - **Later:** m30 to m40.
 
@@ -374,7 +377,7 @@ without a death, and their AI can still run. Use these instead:
 | No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
 | Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
 | Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
-| Level line | Ctrl+hover white m28, m20, m07 and m25 maps at character level 90 and 98 | m28 `~1.2x` then `~0.9x`, m20 `~0.8x` then `~0.5x`, m07 `~1.0x` then `~1.5x`, none on m25 |
+| Level line | Ctrl+hover white m28, m20, m07, m25 and m26 maps at character level 90 and 98 | m28 `~1.2x` then `~0.9x`, m20 `~0.8x` then `~0.5x`, m07 `~1.0x` then `~1.5x`, m25 `~1.0x` then `~0.8x`, none on m26 |
 
 The limits on both sides and all 40 boss lines are the host checks' job, not the game's.
 

@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "source": {
+    "file": "source.png",
+    "size": [
+      1100,
+      1429
+    ],
+    "sha256": "ea3facf7e9ccd7c874721b88be7a0b6cc88d6135bc2ddfabec7db301b30dc261",
+    "description": "Approved Sacrifice Altar artwork, with only its painted title removed so the native title is drawn once."
+  },
+  "panel": {
+    "size": [
+      1162,
+      1507
+    ],
+    "sprite": "files/data/hd/global/ui/panel/pd2rx/cathedral/altar_bg.sprite",
+    "slot_rect": [
+      529,
+      683,
+      98,
+      98
+    ],
+    "button_rect": [
+      520,
+      969,
+      117,
+      116
+    ],
+    "prompt_rect": [
+      0,
+      300,
+      1162,
+      160
+    ]
+  },
+  "registration": {
+    "source_x": [
+      0,
+      300,
+      800,
+      1100
+    ],
+    "destination_x": [
+      0,
+      314,
+      842,
+      1162
+    ],
+    "source_y": [
+      0,
+      124,
+      300,
+      436,
+      480,
+      940,
+      1180,
+      1429
+    ],
+    "destination_y": [
+      0,
+      131,
+      300,
+      470,
+      493,
+      967,
+      1230,
+      1507
+    ],
+    "method": "Broad registration fits the reserved text band and preserves the circular stonework. Local feathered fits place the two empty recesses at the native cell and button bounds without distorting whole vertical strips of the artwork.",
+    "recesses": [
+      {
+        "name": "amulet",
+        "source_outer": [
+          505,
+          666,
+          595,
+          759
+        ],
+        "source_inner": [
+          512,
+          673,
+          587,
+          751
+        ],
+        "source_patch": [
+          460,
+          620,
+          640,
+          807
+        ],
+        "destination_outer": [
+          525,
+          679,
+          631,
+          785
+        ],
+        "destination_inner": [
+          529,
+          683,
+          627,
+          781
+        ],
+        "feather": 12
+      },
+      {
+        "name": "sacrifice",
+        "source_outer": [
+          494,
+          959,
+          605,
+          1068
+        ],
+        "source_inner": [
+          503,
+          969,
+          595,
+          1058
+        ],
+        "source_patch": [
+          450,
+          909,
+          650,
+          1140
+        ],
+        "destination_outer": [
+          516,
+          965,
+          641,
+          1089
+        ],
+        "destination_inner": [
+          520,
+          969,
+          637,
+          1085
+        ],
+        "feather": 14
+      }
+    ]
+  },
+  "native_layers": {
+    "title": "Sacrifice Altar",
+    "title_rect": [
+      91,
+      64,
+      972,
+      71
+    ],
+    "prompt": "Place a corrupted amulet into the blood altar",
+    "button": "PANEL\\Horadric_Cube\\TransmuteButton",
+    "button_hover_frame": 2,
+    "desktop_close_origin": [
+      1075,
+      9
+    ],
+    "desktop_close": "PANEL\\closebtn_4x",
+    "desktop_close_hover_frame": 3,
+    "controller_focus": "Controller/HoverImages/Transmute_Hover",
+    "slot_overlay": "Removed only the decorative slot_bg; the painting supplies the empty frame and interior."
+  }
+}

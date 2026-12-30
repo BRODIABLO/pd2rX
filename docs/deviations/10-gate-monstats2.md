@@ -11,3 +11,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Lucion's new HD and Legacy art draws one layer: monstats2 S1 and S2 are off | `monstats2.Lucion.S1` `monstats2.Lucion.S2` `monstats2.Lucion.S1v` `monstats2.Lucion.S2v` |
 | Zhar's new HD and Legacy art draws one layer: monstats2 S1 is off | `monstats2.zhar.S1` `monstats2.zhar.S1v` |
 | pd2rX Raise Skeleton Archer: the archer keeps one colour (monstats2 `Utrans` blank) | `monstats2.necroarcher.Utrans*` |
+| pd2rX Raise Skeleton Archer: dead archers fall down (monstats2 `compositeDeath` blank) | `monstats2.necroarcher.compositeDeath` |

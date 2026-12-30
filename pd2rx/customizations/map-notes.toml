@@ -46,7 +46,7 @@ id = "map-notes-clears"
 kind = "file"
 file = "plugin/common/item_notes/map_clears.h"
 contains = ['inline const ClearTable MapClears', 'NoLevelLineMaps']
-why = "Monsters by kind and clear path per T1-T3 map, and the two maps without the value line (BRODIABLO/Diablo#1798)."
+why = "Monsters by kind and clear path per T1-T3 map, and the map without the value line (BRODIABLO/Diablo#1798)."
 verify = "plugin/tests/map_notes_wiring_check.cpp passes."
 
 [[change]]

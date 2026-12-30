@@ -3,26 +3,27 @@
 [Campaign decisions](README.md) · [Registry](monsters.tsv) · [Implementation](implementation.md)
 
 All triples are **Normal / Nightmare / Hell**. The registry stores the **original** values. Use the following
-targets once against the unmodified pd2rX baseline. A dash in the damage column means no change.
+targets once against the unmodified pd2rX baseline. No target raises monster damage.
 
 ## Mobile combat roles
 
-| Role | Walk and supported run delta | AI delay in frames | Detection distance | Physical damage increase (%) |
-|---|---:|---|---|---|
-| Swarmer | +2 | 12/9/6 | 38/42/46 | 0/5/10 |
-| Basic infantry | +1 | 13/10/7 | 36/40/44 | 0/10/15 |
-| Aggressive melee | +2 | 12/8/5 | 38/44/48 | 0/10/20 |
-| Heavy brute | +1 | 14/11/8 | 36/40/44 | 5/15/25 |
-| Physical ranged | +1 | 14/12/9 | 35/38/40 | 0/0/5 |
-| Arcane caster | +1 | 15/13/10 | 35/37/40 | — |
-| Support | +1 | 13/10/7 | 38/42/46 | — |
+| Role | Walk and supported run delta | AI delay in frames | Detection distance |
+|---|---:|---|---|
+| Swarmer | +2 | 12/9/6 | 38/42/46 |
+| Basic infantry | +1 | 13/10/7 | 36/40/44 |
+| Aggressive melee | +2 | 12/8/5 | 38/44/48 |
+| Heavy brute | +1 | 14/11/8 | 36/40/44 |
+| Physical ranged | +1 | 14/12/9 | 35/38/40 |
+| Arcane caster | +1 | 15/13/10 | 35/37/40 |
+| Support | +1 | 13/10/7 | 38/42/46 |
 
 ### Apply in this order
 
 1. Resolve exact `Id`, AI, role, spawn context and `MonStatsEx`. Hold stationary and special rows. Apply the five
    act boss overrides separately. Never infer eligibility by matching a name prefix.
 2. Add the delta to positive `Velocity` with walking support (`mWL`). Add it to positive `Run` only with
-   `mRN` and an applicable run path. Do not invent missing modes or change skill movement. Inspect family
+   `mRN` and an applicable run path. Do not invent missing modes or change skill movement: rows with
+   `MonCharge` keep their `Run`, because the charge reads it as its base speed. Inspect family
    animation timing when changing `BaseId` members. Movement fields are shared across difficulties.
 3. For ordinary `aidel` take the shorter positive delay per difficulty. A zero on the neutral scheduling path
    means 15 frames. Check zero or empty fields against the specific routine before using any default. Preserve
@@ -30,15 +31,10 @@ targets once against the unmodified pd2rX baseline. A dash in the damage column 
 4. For `aidist` take the larger of the effective source value and role target. Blank or zero ordinarily means 35.
    Preserve 60 on all seven Bat Demons. For verified named-only SuperUnique classes use 40/44/48 as the
    minimum instead. Shared classes keep the ordinary role rule. Act bosses use their exact values below.
-5. Scale only verified physical attack coefficients. Use `A1MinD`, `A1MaxD`, `A2MinD` and `A2MaxD`
-   with the correct difficulty suffix where the attack actually consumes them. Trace skills and missiles first.
-   Preserve empty, zero, unused and sentinel fields. Never cascade increases or apply them twice to a missile.
-
-For integer coefficients the proposed implementation convention is nearest integer, with positive ties rounded
-up, `floor((old * (100 + percent) + 50) / 100)`. This is an engineering convention to preview in the cell diff.
-Keep min ≤ max, check field capacity and leave rounded no-ops out of the diff. Avoid independent changes to
-skill damage, `S1`, elemental fields, attack rating and explosion damage. A shared source that would also
-alter protected damage requires review before editing.
+5. Leave every damage field unchanged, including `A1`, `A2` and `S1` coefficients, skill, missile, elemental
+   and explosion damage, and attack rating.
+6. For [map monsters](map-monsters.tsv), apply the same walk and run delta and only the **Hell** delay, detection
+   and attack decision targets. Maps open in Hell only.
 
 ## Attack decisions
 
@@ -60,7 +56,8 @@ controls timing and movement. A family rule controls a particular decision. They
 | Blowgun Fetish shooting | 60/75/85 | Behavioral target only. FetishBlowgun `aip2` governs escape. Shooting follows range and order checks |
 | Succubus ranged pressure | 60/70/80 | Behavioral target only. Succubus `aip3` gates curses and `aip2` approach. Check SK5 and `aip8` interactions per variant |
 
-The final two targets have no established independent shooting probability. Keep unrelated parameters intact.
+The final two targets have no established independent shooting probability, so the first version leaves them
+unmet and changes no `aip` cell for those two AIs. Keep unrelated parameters intact.
 Record observed behavior and any unmet targets. Never substitute a curse chance, flee chance or distance for
 a shooting probability. The table above records the tuning proposals under the approved custom approach.
 There is no universal `aip` multiplier.
@@ -75,6 +72,7 @@ separate from approach and attack chance. Do not raise attack distance simply be
 
 Set `aidist` to **42/46/50** on these five rows. Copy the exact MR delay triples even for the one-frame
 Nightmare Mephisto slowdown. Preserve all other boss fields, including `aip`, attack coefficients and skill levels.
+Mephisto, Diablo and Baal choose targets with their own scans, so expect little from `aidist` on those three.
 
 | Id | Original delay | Target delay | Walk / run retained |
 |---|---|---|---|
@@ -111,24 +109,13 @@ random rolls can still reflect these weights.
 
 ### Elite bonuses
 
-The `constants` column has a separate meaning from the modifier on the same row. Check both the numeric
-ID and `*constant desc` before writing. Do not change the row's selection properties.
-
-| ID | Constant (%) | Before | After |
-|---:|---|---:|---:|
-| 10 | Champion attack rating | 75 | 90 |
-| 11 | Champion damage | 100 | 115 |
-| 12 | Minion attack rating | 50 | 65 |
-| 13 | Unique attack rating | 100 | 125 |
-| 14 | Extra Strong minion damage | 75 | 85 |
-| 15 | Extra Strong unique damage | 150 | 165 |
-
-Keep HP bonus constants 1–9 in order. Minion 100/75/50, champion 200/150/100, unique 300/200/100.
-Leave other constants untouched. The six offensive changes apply across difficulties.
+Leave the whole `constants` column unchanged, including the champion, unique and minion HP, damage and
+attack rating bonuses. It has a separate meaning from the modifier on the same row, so changing a weight
+must not touch it.
 
 ## Difficulty settings
 
-In [difficultylevels.txt](../../../files/data/global/excel/difficultylevels.txt), change only the Hell
-`MonsterSkillBonus` from 7 to 9. The result is 0/3/9. Preserve `UniqueDamageBonus` and `ChampionDamageBonus`
-at 90/75/66, `ResistPenalty` at 0/−40/−100 and all leech settings. Global changes can affect bosses, shared
-and dedicated endgame encounters even when their individual skill and damage fields stay identical.
+Leave [difficultylevels.txt](../../../files/data/global/excel/difficultylevels.txt) unchanged. Keep
+`MonsterSkillBonus` at 0/3/7, `UniqueDamageBonus` and `ChampionDamageBonus` at 90/75/66, `ResistPenalty`
+at 0/−40/−100 and all leech settings. A higher skill bonus would raise spell damage for every Hell monster
+with skills, including act bosses and dedicated endgame encounters.

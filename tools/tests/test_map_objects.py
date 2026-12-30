@@ -91,7 +91,8 @@ class MapObjects(unittest.TestCase):
                           "placearcanethingamajig", "skeletonspawnhell", "skeletonspawnhell2"} & totals.keys())
 
     def test_install_and_release_translate_after_build(self):
-        for path in ("tools/install.ps1", ".github/workflows/release.yml"):
+        # pd2rX's release lays PD2R's finished liquids instead of building them (pd2rx/tools/release_art.py)
+        for path, liquids in (("tools/install.ps1", "native_lava_maps.py"), (".github/workflows/release.yml", "release_art.py liquids")):
             script = (ROOT / path).read_text("utf-8")
             self.assertLess(script.index("-m modkit build"), script.index("map_objects.py"))
-            self.assertLess(script.index("map_objects.py"), script.index("native_lava_maps.py"))
+            self.assertLess(script.index("map_objects.py"), script.index(liquids))

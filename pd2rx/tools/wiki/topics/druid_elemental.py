@@ -13,6 +13,7 @@ ALL_PAGE = {"id": "All Druid Skills", "title": "All Druid Skills", "wiki_page": 
 ICONS = "files/data/hd/global/ui/spells/druid/drskillicon.sprite"
 SKILL_PAGE_OF = "Hurricane"  # skills on the same tab of the Druid's tree as this one
 SYNERGY_LINE = "76"
+TEXT_LINE = "18"  # in the synergy block: a bonus in words, from no skill
 PER_USE = {"Arctic Blast": 25, "Firestorm": 75}  # tables hold these per frame; the wiki shows them per second
 BOUNDS = ((2, 8), (9, 16), (17, 22), (23, 28), (29, 999))
 PER_FRAME = re.compile(r"\s*See below for unrounded per-frame data:$")  # tables we do not import
@@ -78,6 +79,8 @@ def synergies(context, row, desc):
             found.append({"skill": context.gen.tr(desc[f"dsc3textb{i}"]),
                           "value": value,
                           "effect": effect(context.gen.tr(desc[f"dsc3texta{i}"], ""), value), "source": "pd2rx"})
+        elif desc.get(f"dsc3line{i}") == TEXT_LINE:
+            found.append({"skill": "", "value": "", "effect": context.gen.tr(desc[f"dsc3texta{i}"]), "source": "pd2rx"})
     return found
 
 
@@ -143,6 +146,7 @@ def imported(context, entry, body):
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
     values = {s["skill"]: s["value"] for s in entry["synergies"]}
+    worded = {s["effect"] for s in entry["synergies"] if not s["skill"]}
     for line in main.split("\n"):
         raw, text = line.strip(), markup.plain(line).lstrip("*: ")
         if not text or raw.startswith(("{", "|", "!")):
@@ -163,6 +167,8 @@ def imported(context, entry, body):
             else:
                 result["facts"].append({"label": label, "value": value, "checked": False})
         elif in_synergies and raw.startswith("*"):
+            if re.sub(r" \([^()]*\)$", "", text) in worded:  # the wiki adds a remark in parentheses
+                continue
             skill, _, rest = text.partition(":")
             said = re.search(r"\+(\d+)", rest)
             if skill not in values:

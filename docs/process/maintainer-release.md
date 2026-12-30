@@ -120,8 +120,7 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
    - `D2R_GAME`: the 3.4 D2R folder that holds `D2RLoader.exe`, which must be the `[d2rloader] version` of `release.toml`
      (the workflow's `MODKIT_GAME` comes from it);
    - `D2R_GAME_EXTRA_EXE`: a D2R.exe of the other supported build (3.4 if `D2R_GAME` is 3.3), so the launcher manifest
-     lists both (#1796). The release builds the 2.5D maps against whichever of the two is 3.4, because the shared cache
-     is keyed on 3.4 (#2503);
+     lists both (#1796). The Cosmetics tab art renders from whichever of the two is 3.4 (#2503);
    - `RESURRECTED_VALIDATE_RELEASE`: the launcher's validator, built from launcher tag `launcher-v0.2.1` or later (an
      older build refuses schema-4 manifests) in that checkout's `src-tauri` with
      `cargo build --locked --release --example validate-release`; point the variable at
@@ -204,8 +203,9 @@ decides from the facts, and refuses instead of guessing:
 What the workflow does:
 
 - `build` (read-only token): checks the owner's variables, reads the version from `mod.json`, runs the bootstrap gate,
-  pins the toolkit, runs the tool tests, builds the plugins, fetches the companions, installs the 2.5D images,
-  builds and validates the mod, then `prepare_release.py`, `release_precheck.py --config dist/release-stage.toml` (the launcher
+  pins the toolkit, runs the tool tests, builds the plugins, fetches the companions, lays the 2.5D map
+  images of PD2R's pinned release (`pd2rx/tools/release_art.py`), builds and validates the mod, adds that release's moving
+  liquids, then `prepare_release.py`, `release_precheck.py --config dist/release-stage.toml` (the launcher
   gate: the latest release of the launcher repository must be a `launcher-v*` release at least as new as the config's
   minimum), the toolkit's `stage.py` with the gate's pinned previous manifest, and the launcher's validator on `dist/`.
   Unchanged packs are reused by URL from the release that first published them and checked there before anything

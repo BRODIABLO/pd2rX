@@ -32,6 +32,9 @@ views and the Holy Grail counters. It is a prebuilt RuffnecKk plugin, installed 
   (BRODIABLO/Diablo#1978). A history loaded later, at the next game, shows by itself. With a core-events without
   `Pd2rXReadLoadedDiscoveryHistory` the views work as in 0.3.10. Built as 0.3.7 was.
   SHA-256 `782b63e281e6d9b31e402f10077b47ded119abe4b16d0504bbc1d500ca7418af`.
+- 0.3.12: a card's picture is drawn in a 408x392 box, because the cards are BC3 now and hold 6 transparent rows below
+  their 386 (`pd2rx/tools/compress_sprites.py`). The concealed `???` frame stays raw, at 386. Built as 0.3.7 was.
+  SHA-256 `0b65b131264a145ffecdf6388709d1dc2c46bbbbdafd57812a31ba4e1e7649a7`.
 - Core counterpart: core-ui (stash pages, map slots), core-events (`maps/discovery.inc`, Grail discovery on drops)
   and core-rules (`discovery_socket.inc`, Grail discovery on socketing) carry the shared headers it expects.
 - Art: `files/data/hd/global/ui/compendium/` and the stash layouts in `files/data/global/ui/layouts/`.

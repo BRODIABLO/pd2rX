@@ -42,13 +42,6 @@
             }
         },
         {
-            "type": "ImageWidget", "name": "slot_bg",
-            "fields": {
-                "rect": { "x": 529, "y": 683 },
-                "filename": "PANEL\\Inventory\\Inventory_Paperdoll_Amulet"
-            }
-        },
-        {
             "type": "InventoryGridWidget", "name": "core-maps/AltarSlot",
             "fields": {
                 "rect": { "x": 529, "y": 683 },
