@@ -8,6 +8,7 @@ bool controller_split::ModifierHeld() noexcept { return false; }
 bool controller_split::ModifierIsLb() noexcept { return false; }
 void stash_tabs::CancelBaseStep() noexcept {}
 bool stash_tabs::OwnView() noexcept { return false; }
+bool item_moves::Moving(uint32_t) noexcept { return false; }
 
 namespace {
 

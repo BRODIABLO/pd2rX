@@ -1,0 +1,57 @@
+# --- BRODIABLO/Diablo#1792: nothing is sent into the Cube of a player who owns no Horadric Cube.
+
+[[change]]
+id = "1792-cube-owner-rule"
+kind = "file"
+file = "plugin/core-ui/binds/cube_owner.h"
+contains = ["constexpr bool IsOwnedCube(const items::ItemInfo& item) noexcept {", "inline bool Owned("]
+why = "The Cube grid belongs to the player, so without a Cube to open it a stack sent there cannot be reached. A Cube counts in the backpack or personal stash."
+verify = "plugin/build.ps1 -Tests runs cube_owner_check and it passes."
+
+[[change]]
+id = "1792-pad-chord"
+kind = "file"
+file = "plugin/core-ui/pad_binds.cpp"
+contains = ["if (!pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {", "if (pd2::cube_owner::Owned(g_context, g_inventory, player)) GuestToCube(info);"]
+why = "LB + RB + A: asked on the game thread before the move, and by a guest before its request."
+verify = "plugin/build.ps1 -Tests runs pad_transfer_check (cases 9, 10 and 44) and it passes."
+
+[[change]]
+id = "1792-cube-bind"
+kind = "file"
+file = "plugin/core-ui/hotkeys.cpp"
+contains = ["if (to == items::ItemContainer::Cube && !pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {", "!pd2::cube_owner::Owned(g_context, g_inventory, job.player) ||"]
+why = "Ctrl + Shift + right click, on the server: single player, host and a guest's Cube request."
+verify = "plugin/build.ps1 -Tests runs padlock_charm_check and it passes."
+
+[[change]]
+id = "1792-stack-tab-and-moving"
+kind = "file"
+file = "plugin/core-ui/binds/item_moves.cpp"
+contains = ["if (cube && !pd2::cube_owner::Owned(g_context, g_inventory, player)) return;", "bool Moving(uint32_t runtimeId) noexcept {"]
+why = "The chord on a Gems, Materials or Runes cell, and which stack an open guest move has on the cursor."
+verify = "plugin/build.ps1 -Tests runs item_moves_check (cases 52 and 94) and it passes."
+
+[[change]]
+id = "1792-returned-stack-whole"
+kind = "file"
+file = "plugin/core-ui/stack_split.cpp"
+contains = ["g_heldMoved = (g_heldMoved && g_held.runtimeId == was.runtimeId) || item_moves::Moving(g_held.runtimeId);", "if (ctrl && !moved && !g_busy.exchange(true)) {"]
+why = "A refused move returns the stack through the cursor; with LB still held the split took it apart."
+verify = "plugin/build.ps1 -Tests runs stack_split_return_check and it passes."
+
+[[change]]
+id = "1792-cube-owner-check"
+kind = "file"
+file = "plugin/tests/cube_owner_check.cpp"
+contains = ["Check(!Owns(box, C::Cursor), \"not one on the cursor\");"]
+why = "Host check of where a Cube counts as owned."
+verify = "plugin/build.ps1 -Tests runs it and it passes."
+
+[[change]]
+id = "1792-returned-stack-check"
+kind = "file"
+file = "plugin/tests/stack_split_return_check.cpp"
+contains = ["Check(PutDown(true, false) == 0, \"a returned stack does not\");"]
+why = "Host check that a stack our own move returns is not split."
+verify = "plugin/build.ps1 -Tests runs it and it passes."

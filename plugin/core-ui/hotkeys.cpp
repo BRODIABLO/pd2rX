@@ -18,6 +18,7 @@
 #include "binds/identify.h"
 #include "hotkey_gate.h"
 #include "binds/guest_stash.h"
+#include "binds/cube_owner.h"
 #include "binds/item_moves.h"
 #include "binds/receipt.h"
 #include "binds/shard_corrupt.h"
@@ -340,12 +341,10 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 	if (guest) {
 		// The host's panel and guest's selected tab cannot prove access to stored items.
 		D2RL::ItemHandle held {};
-		Find box {binds::Box, 0, 0};
 		const int bottom = binds::BottomRow(find.info);
 		if (!binds::Matches(*guest, find.info) || bottom < 0 ||
 		    g_inventory->getCursorItem(g_context, job.player, &held) != D2RL::Inventory::Result::NotFound ||
-		    !Look(job.player, items::ContainerBit(items::ItemContainer::Inventory), &box) ||
-		    box.info.container != items::ItemContainer::Inventory ||
+		    !pd2::cube_owner::Owned(g_context, g_inventory, job.player) ||
 		    (job.container == items::ItemContainer::Inventory && !inventory_lock::GuestMoveAllowed(job.player, find.info.runtimeId, bottom))) return;
 	}
 	items::ExistingItemOperation ops[1] {};
@@ -372,6 +371,11 @@ void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
 		}
 		const items::ItemContainer to = job.act == Act::Cube ? (from == items::ItemContainer::Cube ? items::ItemContainer::Inventory : items::ItemContainer::Cube)
 		                                                     : (from == items::ItemContainer::Inventory ? items::ItemContainer::PersonalStash : items::ItemContainer::Inventory);
+		// #1792: nothing is sent into a Cube the player does not own
+		if (to == items::ItemContainer::Cube && !pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {
+			if (item_moves::MayLog()) plog::Info("hotkeys: Cube refused: no Horadric Cube");
+			return;
+		}
 		done = to == items::ItemContainer::Cube && CubeSplit(job.player, find.info, &direct);
 		ops[0].structSize = items::ExistingItemOperationSize;
 		ops[0].kind = items::ExistingItemOperationKind::Move;
@@ -564,7 +568,7 @@ auto RightClick(const items::ItemInfo* item, uint32_t mods) noexcept -> bool {
 		return true;
 	}
 	if (what == Act::Cube && (item->container == binds::C::PersonalStash || item->container == binds::C::SharedStash)) {
-		if (binds::CanStage(*item)) item_moves::Start(*item, items::ItemContainer::Cube);
+		if (binds::CanStage(*item) && pd2::cube_owner::Owned(g_context, g_inventory, player)) item_moves::Start(*item, items::ItemContainer::Cube);
 		return true;
 	}
 	// The host moves reserved items and backpack to Cube in one step (its plugin channels); the rest are requests.

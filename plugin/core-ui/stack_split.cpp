@@ -24,6 +24,7 @@
 // moves there (executeExistingItemTransaction, SharedStashWrite), splitStack takes N-1 to the cursor, and the rest moves
 // back to its page and cell. No room in the inventory: no split, the stack stays down whole.
 #include "stack_split.h"
+#include "binds/item_moves.h"
 #include "part_registry.h"
 #include "../core-rules/item/stack_split_back.h"
 
@@ -85,6 +86,7 @@ items::ItemInfo g_held {};
 bool g_heldRefused = false;  // UI thread: RefusedByType of g_held, read when the held stack changes
 bool g_splitOffered = false;  // UI thread: a splittable stack is held and the inventory panel is open
 LbClaim g_lb {};  // UI thread
+bool g_heldMoved = false;  // UI thread: our own move had this stack on the cursor, so putting it down never splits it (#1792)
 
 // RefusedByType for the client's item (the SDK's type test runs on the UI thread too)
 auto HeldRefused(const items::ItemInfo& held) noexcept -> bool {
@@ -262,6 +264,8 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 		if (g_items->getItemInfo(g_context, cursor, &g_held) != items::Result::Success) {
 			g_held.quantity = 0;
 		}
+		// a returned stack lands while LB may still be held (BRODIABLO/Diablo#1792)
+		g_heldMoved = (g_heldMoved && g_held.runtimeId == was.runtimeId) || item_moves::Moving(g_held.runtimeId);
 		// Noted once per held stack, before any put-down can merge it
 		if (g_held.quantity > 1 && (g_held.runtimeId != was.runtimeId || g_held.quantity != was.quantity)) {
 			g_notePlayer = player;
@@ -288,7 +292,9 @@ void Watch(const D2RL::PluginContext*, void*) noexcept {
 	if (ctrl) {
 		stash_tabs::CancelBaseStep();  // LB was the split's
 	}
-	if (ctrl && !g_busy.exchange(true)) {
+	const bool moved = g_heldMoved;
+	g_heldMoved = false;
+	if (ctrl && !moved && !g_busy.exchange(true)) {
 		g_job = {player, g_held.code, g_held.runtimeId, g_held.quantity};
 		if (const auto queued = g_threads->runOnGameThread(g_context, SplitNow, nullptr); queued != D2RL::Threads::Result::Success) {
 			g_busy = false;
