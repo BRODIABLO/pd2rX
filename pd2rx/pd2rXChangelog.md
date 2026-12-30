@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- MapSense labels, lines and markers no longer draw over open panels such as the Waypoint panel.
 - Cold potions are blue and lightning potions yellow in hand, on the ground and when thrown.
 - Split Throw: returning weapons no longer fly to the wrong player in multiplayer.
 - The Invader Necromancer's skeletons carry weapons in HD and are bone white in Legacy.
@@ -110,6 +111,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Auto Interact now opens searchable corpses such as Dead Rogues by default.
+- Worldstone Shard: white boots, gloves and belts now show 50% nothing instead of sockets.
 - Most tier 1 to 3 maps now estimate their experience at your level, such as ~1.2x at Level 98.
 - Fire hits, such as Fireball's, play D2R's own sounds again.
 - Leap and Leap Attack now stomp on every landing.

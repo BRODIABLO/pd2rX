@@ -1,7 +1,7 @@
 # Auto Pickup
 
 `d2rl-ruffneckk-auto-pickup.dll` picks up selected items and gold while walking or after a cast, routes potions to
-belt columns, and opens chests, rocks and weapon and armor racks within 4 units, while standing or walking (Auto
+belt columns, and opens chests, searchable corpses, rocks and weapon and armor racks within 4 units, while standing or walking (Auto
 Interact; barrels only while standing, at the game's kick reach). A TCP/IP guest gets Auto Interact too: it picks
 the object with its own settings and its host opens it (BRODIABLO/Diablo#1337). Ctrl+P opens its item picker. It is a prebuilt
 RuffnecKk plugin, installed like Compendium through `companions/manifest.json` `project_files`; pd2rX's settings are

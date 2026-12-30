@@ -1,5 +1,5 @@
-# pd2rX: Auto Interact opens chests, rocks and weapon and armor racks at native reach (BRODIABLO/Diablo#1202).
-# Corpses and locked chests stay off. Item pickup keeps the shipped defaults: nothing selected.
+# pd2rX: Auto Interact opens chests, searchable corpses, rocks and weapon and armor racks at native reach (BRODIABLO/Diablo#1202).
+# Locked chests stay off. Item pickup keeps the shipped defaults: nothing selected.
 # Auto Pickup 3.0.0 (config/ID: ruffneckk-auto-pickup)
 # Nothing is selected or automated by default. Choose your settings before enabling.
 # Ctrl+P opens the optional item picker. Apply & Save updates pickup settings live.
@@ -54,7 +54,7 @@ validate_only = false
 # Ordinary loot containers: chests, hidden stashes, hollow logs, baskets,
 # jars/urns, crates, normal barrels, cocoons and jungle stashes.
 chests = true
-corpses = false
+corpses = true
 rocks = true
 weapon_racks = true
 armor_racks = true
