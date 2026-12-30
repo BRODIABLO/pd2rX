@@ -19,6 +19,8 @@ Amazon - Charged Strike
 Amazon - Physical Strafe
 Amazon - Lightning Bolt
 Amazon - Zeal Amazon
+Amazon - Decoy Specialist
+Amazon - Strafe and Valkyries
 Assassin - Chain Lightning Sentry
 Assassin - Wake of Fire
 Assassin - Death Sentry
@@ -46,6 +48,10 @@ Assassin - Fire Blast
 Assassin - Psychic Hammer
 Assassin - Kicks / Trap Hybrid
 Assassin - Blade Shield Proc Assassin
+Assassin - Shadow Trap Summoner
+Assassin - Shadow Martial Artist
+Assassin - Shadow Mind Blast
+Assassin - Shadow Blade Sentinel
 Barbarian - Berserk
 Barbarian - Leap Attack
 Barbarian - Double Throw
@@ -72,6 +78,12 @@ Barbarian - Frenzy — Bleed
 Barbarian - Two-Handed WW — Bleed
 Barbarian - Gold Find / Travincal Horker
 Barbarian - Stun Barbarian
+Barbarian - Static Leap and Shouts
+Barbarian - Twilight Static Leap
+Barbarian - Grim Ward and Shouts
+Barbarian - Whirlwind and Shouts
+Barbarian - Magic Whirlwind
+Barbarian - Bear Barbarian
 Druid - Volcano/Armageddon
 Druid - Twister/Tornado
 Druid - Arctic Blast
@@ -92,6 +104,10 @@ Druid - Energy Shield Cold Druid
 Druid - Molten Boulder
 Druid - Firestorm
 Druid - Raven Summoner
+Druid - Spirits and Vines
+Druid - Bear Summoner
+Druid - Wolf Summoner
+Druid - Fissure
 Necromancer - Poison Nova
 Necromancer - Bone — Teeth / Bone Spear
 Necromancer - Corpse Explosion
@@ -115,6 +131,8 @@ Necromancer - Elemental Mages / Elemental Revives
 Necromancer - Pure Skeleton Archers
 Necromancer - Desecrate
 Necromancer - Bone Spirit Specialist
+Necromancer - Giga Curse Support
+Necromancer - Desecrate and Revive
 Paladin - Holy Fire Charge
 Paladin - Holy Shock Charge
 Paladin - Holy Freeze Charge
@@ -145,6 +163,11 @@ Paladin - Pure Holy Bolt
 Paladin - Two-Handed Zenith Vengeance
 Paladin - Dragon / Hand of Justice Charge
 Paladin - Holy Nova Support
+Paladin - Multishot Paladin
+Paladin - Elemental Beardin
+Paladin - Elemental Charge
+Paladin - Elemental Sacrifice
+Paladin - Principle Strafe
 Sorceress - Meteor
 Sorceress - Combustion/Hydra
 Sorceress - Combustion/Fire Ball
@@ -168,6 +191,13 @@ Sorceress - Endlesshail Strafe
 Sorceress - Dragon Hydra
 Sorceress - Summon Sorceress
 Sorceress - Hellslayer Fire Ball Procs
+Sorceress - Firewall
+Sorceress - Fire Enchant — Demon Machine
+Sorceress - Dual Enchant Support
+Sorceress - Pull Sorceress
+Sorceress - Kingslayer Vengeance
+Sorceress - Cold Enchant Werebear
+Sorceress - Dual Enchant Multishot
 Warlock - Echoing Strike — Hex Purge
 Warlock - Echoing Strike — Mirrored Blades
 Warlock - Echoing Strike — Hex Bane
