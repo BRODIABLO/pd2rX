@@ -13427,3 +13427,7 @@ impact_double_hd2_d2p	13424		sfx/combat/impacts_hd	combat\impact\double1.flac	0	
 impact_double_hd3_d2p	13425		sfx/combat/impacts_hd	combat\impact\double2.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 impact_double_hd4_d2p	13426		sfx/combat/impacts_hd	combat\impact\double3.flac	0	0	0	0	0	200	200	90	110	0	0	0	0	0	1	0	0	0	1	20	90	100	0	0	0	0	0	-1	-1	-1	0	0	
 colossal_thunderstorm_d2p	13427		sfx/player-skills_hd	skill\amazon\eyeofzeus.flac	0	0	0	0	0	255	255	100	100	0	0	0	0	0	1	0	0	0	1	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+leapstomp_hd1	13428		sfx/combat/impacts_hd	leapstomp1_hd.flac	0	0	0	0	0	125	125	100	100	4	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+leapstomp_hd2	13429		sfx/combat/impacts_hd	leapstomp2_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+leapstomp_hd3	13430		sfx/combat/impacts_hd	leapstomp3_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	
+leapstomp_hd4	13431		sfx/combat/impacts_hd	leapstomp4_hd.flac	0	0	0	0	0	125	125	100	100	0	0	0	0	0	0	0	0	4	2	25	90	100	0	0	1	0	0	-1	-1	-1	0	0	

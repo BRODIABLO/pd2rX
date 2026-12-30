@@ -97,6 +97,27 @@ class SkillAnimationSoundTests(unittest.TestCase):
         self.assertEqual(held, dict.fromkeys(held, []))
 
 
+class LandingStompTests(unittest.TestCase):
+    """The rows core-events' leap stomp part names (plugin/common/leap_stomp.h, BRODIABLO/Diablo#1984)."""
+    ROOT = Path(__file__).resolve().parents[2]
+
+    def test_the_trigger_rows_and_the_stomp_groups(self):
+        head, *rows = [line.split("\t") for line in
+                       (self.ROOT / "files" / "data" / "global" / "excel" / "sounds.txt").read_text("latin-1").splitlines()]
+        # The SoundService listener gets row numbers: the plugin holds these two.
+        self.assertEqual((rows[2514][0], rows[2517][0]), ("barbarian_leap_1", "barbarian_leap_land"))
+        by_name = {row[0]: row for row in rows}
+        for stomp, size in (("leapstomp", 4), ("warstomp", 3)):
+            names = [f"{stomp}_hd{n}" for n in range(1, size + 1)]
+            self.assertEqual([by_name[n][head.index("FileName")] for n in names],
+                             [f"{stomp}{n}_hd.flac" for n in range(1, size + 1)])
+            self.assertEqual(by_name[names[0]][head.index("Group Size")], str(size))
+            self.assertEqual([int(by_name[n][head.index("*Index")]) for n in names],
+                             [rows.index(by_name[names[0]]) + i for i in range(size)])
+            for n in range(1, size + 1):
+                self.assertTrue((self.ROOT / "files" / "data" / "hd" / "global" / "sfx" / f"{stomp}{n}_hd.flac").is_file())
+
+
 class RuleTests(unittest.TestCase):
     def test_listed_sound_appends_with_like_columns_and_a_flac(self):
         with tempfile.TemporaryDirectory() as tmp:
