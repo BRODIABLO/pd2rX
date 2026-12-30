@@ -111,6 +111,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- With a controller, a Materials tab slot keeps focus after a take or put: A works again at once.
+- pd2rX has its own loot filter, with the same profiles. The volume sliders now affect drop sounds once.
+- Character selection has a Play button under your character.
 - The Horadric Cube and Sacrifice Altar have new carved cathedral panels.
 - The Compendium's item cards take a quarter of the disk space they did.
 - Dead Skeleton Archers fall down in HD instead of standing where they died.
