@@ -16,16 +16,21 @@ Every entry has `name`, `corrections` (`{text, why, source, corrected}`) and, wh
 the section, `imported`. Everything outside `imported` and `compared` builds from pd2rX alone.
 
 - Runeword: `sockets`, `runes`, `required_level`, `variants` (`{types, excluded, lines: [{text, source}]}`).
-  With the wiki, each variant has `compared`, the wiki's rows beside our lines: `{before, line}` (index into
-  `lines`), `{before, removed}`, or `{before, wiki, checked: false}` for a value only the wiki has ("not checked").
+  With the wiki, each variant has `compared`, the wiki's rows beside our lines: `{before, lines}` (indexes into
+  the variant's `lines`; two when the wiki writes them as one), `{before, removed}`, or
+  `{before, wiki, checked: false}` for a value only the wiki has ("not checked"). `before` is empty in a new
+  runeword and on lines the wiki lacks. A wiki line marked "(Staves Only)" counts only for the variant it names.
   `imported` is `{order, notes, changelog}`.
 - Druid Elemental skill: `skill_id`, `icon_frame`, `description`, `required_level`, `rows`
   (`{label, values, source}`, levels 1 to 60), `synergies` (`{skill, percent, source}`). `imported` is
-  `{order, facts, rows, notes, changelog}`: a row has `checked: false` when only the wiki has it, or
-  `replaced_by_pd2rx` with the wiki's old values; a note has `corrected`.
+  `{order, facts, rows, synergies, notes, changelog}`: a row has `checked: false` when only the wiki has it, or
+  `replaced_by_pd2rx` with the wiki's old values; `synergies` are the ones only the wiki has; a note has `corrected`.
 
 The report holds `imported_text`, `applied`, `flagged` (corrections), `differences` (wiki against tables) and
 `unknown_properties`.
+
+Lines are paired by meaning: add a wording the wiki and the game use for the same property to `SAME_WORDS` in
+`pd2rx/tools/wiki/markup.py`. Never add one that hides a different number.
 
 ## Add a topic
 

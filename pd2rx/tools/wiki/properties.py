@@ -9,7 +9,8 @@ CLASSES = list(db.CLASS_NAMES.values())
 FIXED = {
     "dmg%": "+{v}% Enhanced Damage", "dmg-min": "+{v} to Minimum Damage", "dmg-max": "+{v} to Maximum Damage",
     "indestruct": "Indestructible", "res-all": "All Resistances +{v}", "all-stats": "+{v} to all Attributes",
-    "fireskill": "+{v} to Fire Skills", "freeze": "Freezes Target +{v}", "noheal": "Prevent Monster Heal",
+    "fireskill": "+{v} to Fire Skills", "noheal": "Prevent Monster Heal",
+    "explosivearrow": "Fires Explosive Arrows or Bolts (Level {v})",
 }
 ADDED = {"dmg-norm": "", "dmg-fire": "Fire ", "dmg-ltng": "Lightning ", "dmg-cold": "Cold ", "dmg-mag": "Magic ",
          "dmg-elem": "Fire/Lightning/Cold "}
@@ -81,12 +82,16 @@ class Properties:
             return [f"Level {value} Energy Shield When Equipped"]
         if code in FIXED:
             return [FIXED[code].format(v=value)]
+        if code == "freeze":
+            return ["Freezes Target" + (f" +{value}" if hi > 1 else "")]
+        if code in ADDED and lo == hi:
+            return [f"+{num(lo)} {ADDED[code]}Damage"]
         if code in ADDED:
             return [f"Adds {num(lo)}-{num(hi)} {ADDED[code]}Damage"]
         if code == "dmg-pois":
             frames = db.number(param)
             a, b = round(lo * frames / 256), round(hi * frames / 256)
-            return [(f"+{a}" if a == b else f"Adds {a}-{b}") + f" Poison Damage over {num(frames / 25)} Seconds"]
+            return [(f"+{a}" if a == b else f"Adds {a}-{b}") + f" Poison Damage over {num(frames // 25)} Seconds"]
         row = self.gen.props.get(code)
         if not row:
             self.unknown.add(code)

@@ -6,9 +6,10 @@ import item_database as db
 
 from .. import markup, source
 
-# (our page id and the wiki page's title, item class, itemtypes code, gems.txt column prefix), in menu order.
+# (our page id and the wiki page's title, itemtypes code, gems.txt column prefix), in menu order.
+# The prefix follows gemapplytype in the item tables; quivers use the shield columns.
 PAGES = (("RWHelms", "Helm Runewords", "helm", "helmMod"), ("RWChests", "Chest Runewords", "tors", "helmMod"),
-         ("RWShields", "Shield Runewords", "shld", "shieldMod"), ("RWQuivers", "Quiver Runewords", "misl", "helmMod"),
+         ("RWShields", "Shield Runewords", "shld", "shieldMod"), ("RWQuivers", "Quiver Runewords", "misl", "shieldMod"),
          ("RWWeapons", "Weapon Runewords", "weap", "weaponMod"))
 QUIVERS = ("misl", "bowq", "xboq", "mboq", "mxbq")
 RESISTS = ["res-fire", "res-cold", "res-ltng", "res-pois"]
@@ -30,6 +31,8 @@ def merged(properties, prefix, own, runes, gems):
         code = code.lower()
         high = high if high != "" else low
         for part in SPLIT.get(code, [SAME.get(code, code)]):
+            if part in NEVER_SUM and any(e[:2] == [part, param] for e in found):
+                continue
             function = properties.gen.props.get(part, {}).get("func1")
             fixed = part in NEVER_SUM or part == "dmg-pois" or function == "17" \
                 or (function in ("11", "19", "22") and part not in ("skill", "oskill"))
@@ -59,6 +62,12 @@ def merged(properties, prefix, own, runes, gems):
             for entry in [e for e in found if e[0] == code]:
                 physical[index] = str(db.number(physical[index]) + db.number(entry[2]))
                 found.remove(entry)
+    poison = [e for e in found if e[0] == "dmg-pois"]
+    if len(poison) > 1:  # the game adds the damage per frame and takes the average length
+        lengths = [db.number(e[1]) for e in poison]
+        poison[0][1:4] = [str(sum(lengths) // len(lengths)),
+                          *(str(sum(db.number(e[i]) for e in poison)) for i in (2, 3))]
+        found = [e for e in found if e not in poison[1:]]
     return [line for e in found
             if not (properties.gen.props.get(e[0], {}).get("func1") in ("1", "3", "8")
                     and db.number(e[2]) == db.number(e[3]) == 0)
@@ -112,48 +121,110 @@ def page_of(gen, code):
 
 
 def wiki_rows(body):
-    """[(before, after)] from the section's comparison tables."""
+    """[(before, after)] from the section's tables; before is empty in a new runeword's one-column table."""
     rows = []
     for table in re.findall(r"\{\|(?! class=\"non-table).*?\n\|\}", body, re.S):
         for row in re.split(r"\n\|-", table)[1:]:
             for line in row.split("\n"):
-                if line.startswith("|") and not line.startswith(("|}", "|+")) and "||" in line:
-                    before, after = line[1:].split("||", 1)
+                if line.startswith("|") and not line.startswith(("|}", "|+")):
+                    before, after = line[1:].split("||", 1) if "||" in line else ("", line[1:])
                     rows.append((markup.plain(before), markup.plain(after)))
     return rows
+
+
+# The wiki's words for weapon types in "(Staves Only)", and the itemtypes names of pd2rX's variants.
+WEAPONS = {"staves": ["Staff"], "polearms": ["Polearm"], "spears": ["Spear"], "axes": ["Axe"], "swords": ["Sword"],
+           "scepters": ["Scepter"], "claws": ["Hand to Hand"], "throwing": ["Thrown Weapon", "Throwing Axe"],
+           "throwing weapons": ["Thrown Weapon", "Throwing Axe"], "bows": ["Missile Weapon"],
+           "crossbows": ["Missile Weapon"]}
+ONLY = re.compile(r"\s*\(((?:Non-)?[\w/ ]+) Only\)$", re.I)
+
+
+def applies(line, types, others):
+    """Whether a wiki line marked "(Staves Only)" is about these item types; `others` have a variant of their own."""
+    found = ONLY.search(line)
+    words = found[1].lower() if found else ""
+    exclude = words.startswith("non-")
+    if words == "melee":
+        words, exclude = "throwing", True
+    names = words.removeprefix("non-").split("/")
+    if not found or not all(name in WEAPONS for name in names):
+        return True
+    named = {kind for name in names for kind in WEAPONS[name]}
+    if exclude:
+        return not named & set(types)
+    return bool(named & set(types)) or not named & set(others)
+
+
+def for_types(rows, types, others):
+    """The wiki rows about these item types. The old value of a row about others moves to the line that replaces it."""
+    def effect(line):
+        return re.sub(r" (?:on|when) \w+$", "", ONLY.sub("", line))
+
+    kept = [[before, after] for before, after in rows if applies(after, types, others)]
+    for before, after in rows:
+        if before and not applies(after, types, others):
+            heir = next((r for r in kept if not r[0] and markup.key(effect(r[1])) == markup.key(effect(after))), None)
+            if heir:
+                heir[0] = before
+            else:
+                kept.append([before, "Removed"])
+    return kept
 
 
 def paired(lines, rows):
     """The wiki's rows side by side with our lines. A wiki value no table line says is "not checked"."""
     free = list(range(len(lines)))
+    found = [None] * len(rows)
+    wanted = [markup.parts(before if after == "Removed" else after) for before, after in rows]
+    for exact in (True, False):  # the line with the same numbers first
+        for number, parts in enumerate(wanted):
+            picked = []
+            for part in parts if found[number] is None else []:
+                index = next((i for i in free if i not in picked and markup.key(lines[i]) == markup.key(part)
+                              and (not exact or markup.numbers(lines[i]) == markup.numbers(part))), None)
+                picked += [] if index is None else [index]
+            if picked and len(picked) == len(parts):
+                found[number] = picked
+                free = [i for i in free if i not in picked]
     out = []
-    for before, after in rows:
-        wanted = markup.key(before if after == "Removed" else after)
-        index = next((i for i in free if markup.key(lines[i]) == wanted), None)
-        if index is not None:
-            free.remove(index)
-            out.append({"before": before, "line": index})
+    for (before, after), picked in zip(rows, found):
+        if picked:
+            out.append({"before": before, "lines": picked})
         elif after == "Removed":
             out.append({"before": before, "removed": True})
         else:
             out.append({"before": before, "wiki": after, "checked": False})
-    return out + [{"before": "", "line": i} for i in free]
+    return out + [{"before": "", "lines": [i]} for i in free]
+
+
+def compare(context, where, lines, rows):
+    """`paired` rows; every value that is not the same on both sides goes to the report."""
+    out = paired(lines, rows)
+    differences = context.report["differences"]
+    for row, (before, after) in zip(out, rows):
+        ours = "; ".join(lines[i] for i in row.get("lines", []))
+        said = "; ".join(markup.parts(after))
+        if "wiki" in row:
+            differences.append(f"{where}: only the wiki says {after}")
+        elif ours and after == "Removed":
+            differences.append(f"{where}: the wiki says removed, pd2rX {ours}")
+        elif ours and markup.numbers(ours) != markup.numbers(said):
+            differences.append(f"{where}: wiki {after}, pd2rX {ours}")
+    for row in out[len(rows):]:
+        differences.append(f"{where}: only pd2rX says {lines[row['lines'][0]]}")
+    return out
 
 
 def imported(context, page, entry, body):
     body = context.corrected(page, entry["name"], body)
     rows = wiki_rows(body)
+    every = [kind for variant in entry["variants"] for kind in variant["types"]]
     for variant in entry["variants"]:
-        lines = [x["text"] for x in variant["lines"]]
-        variant["compared"] = paired(lines, rows)
-        for row in variant["compared"]:
-            where = f"{page} / {entry['name']} ({', '.join(variant['types'])})"
-            if "wiki" in row:
-                context.report["differences"].append(f"{where}: only the wiki says {row['wiki']}")
-        for before, after in rows:
-            index = next((i for i, line in enumerate(lines) if markup.key(line) == markup.key(after)), None)
-            if index is not None and markup.numbers(lines[index]) != markup.numbers(after):
-                context.report["differences"].append(f"{where}: wiki {after}, pd2rX {lines[index]}")
+        types = variant["types"]
+        variant["compared"] = compare(context, f"{page} / {entry['name']} ({', '.join(types)})",
+                                      [x["text"] for x in variant["lines"]],
+                                      for_types(rows, types, [kind for kind in every if kind not in types]))
     level = re.search(r"Required Level:(?:</b>)?\s*(\d+)", body)
     if level and int(level[1]) != entry["required_level"]:
         context.report["differences"].append(

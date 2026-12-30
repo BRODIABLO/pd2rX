@@ -99,9 +99,11 @@ def wiki_tables(body):
     return out
 
 
-def differs(label, wiki, ours):
+def differing_level(label, wiki, ours):
+    """The first level at which the wiki's value is not ours, past rounding; None when there is none."""
     limit = 0.11 if label in FRACTIONAL else 1
-    return any(abs(db.number(a) - db.number(b)) > limit for a, b in zip(wiki, ours))
+    return next((level for level, (a, b) in enumerate(zip(wiki, ours), 1)
+                 if abs(db.number(a) - db.number(b)) > limit), None)
 
 
 def imported(context, entry, body):
@@ -109,15 +111,17 @@ def imported(context, entry, body):
     name = entry["name"]
     body = context.corrected(PAGE, name, body)
     ours = {r["label"]: r for r in entry["rows"]}
-    result = {"facts": [], "rows": [], "notes": [], "changelog": markup.changelog(body)}
+    result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": markup.changelog(body)}
     for start, label, values in wiki_tables(body):
         row = ours.get(label) if start == 1 else None
         if row is None:
             result["rows"].append({"label": label, "start": start, "values": values, "checked": False})
-        elif differs(label, values, row["values"]):
+        elif differing_level(label, values, row["values"]):
+            level = differing_level(label, values, row["values"])
             result["rows"].append({"label": label, "start": start, "values": values, "replaced_by_pd2rx": True})
             context.report["differences"].append(
-                f"{PAGE} / {name}: {label} differs, level 1 wiki {values[0]}, pd2rX {row['values'][0]}")
+                f"{PAGE} / {name}: {label} at level {level}: wiki {values[level - 1]}, "
+                f"pd2rX {row['values'][level - 1]}")
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
     percents = {s["skill"]: s["percent"] for s in entry["synergies"]}
@@ -143,6 +147,8 @@ def imported(context, entry, body):
         elif in_synergies and raw.startswith("*"):
             skill, _, rest = text.partition(":")
             said = re.search(r"\+(\d+)", rest)
+            if skill not in percents:
+                result["synergies"].append({"text": text, "checked": False})
             if not said or percents.get(skill) != said[1]:
                 context.report["differences"].append(
                     f"{PAGE} / {name}: wiki synergy {text}, pd2rX {percents.get(skill, 'none')}")
