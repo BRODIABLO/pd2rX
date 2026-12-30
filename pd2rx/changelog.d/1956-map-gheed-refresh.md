@@ -1,1 +1,0 @@
-- Map Gheed: Refresh Stock no longer replaces his uniques or takes gold.

@@ -109,6 +109,12 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- An automatic pickup no longer puts an empty charged skill back over Attack.
+- Clicks on the stash search results no longer act on the cell behind the list.
+- Map Gheed: Refresh Stock no longer replaces his uniques or takes gold.
+- Stash grid page numbers are larger above 1440p, such as at 4K.
+- Very low Faster Cast Rate, as from Decrepify, no longer crashes the game when a cast starts.
+- Compendium: a Grail history that cannot be read now says so, not zero progress.
 - New D2Pack skill, hit and menu sounds; the Colossal Madawc's storm plays Eye of Zeus.
 - The Sacrifice Altar panel now matches the Dark Cathedral look.
 - Arrows, Meteor, Blade Fury and several other skills have new sounds from Enhanced Effects.

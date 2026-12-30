@@ -1,1 +1,0 @@
-- Very low Faster Cast Rate, as from Decrepify, no longer crashes the game when a cast starts.

@@ -1,1 +1,0 @@
-- Stash grid page numbers are larger above 1440p, such as at 4K.
