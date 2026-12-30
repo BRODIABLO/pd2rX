@@ -389,6 +389,12 @@ void GridPage(int by) noexcept;
 bool GridClick(int cell, bool press) noexcept;
 void ForgetMapGrid() noexcept;
 
+auto PadInUse() noexcept -> bool;
+map_tab_view::PadPress g_padA;  // UI thread: OnPadInput counts the pad's A presses
+
+// True: the take or put a button asks for is the first of this A press, or comes from no pad (#1834)
+auto PadMoves() noexcept -> bool { return !PadInUse() || g_padA.take(); }
+
 void Click(const char* what) noexcept {
 	++g_clicks;
 	int32_t t = 0, i = 0;
@@ -403,7 +409,7 @@ void Click(const char* what) noexcept {
 	}
 	const bool put=sscanf_s(what, "Put%d", &i)==1;
     if (sscanf_s(what, "Grid%d", &i) == 1) {
-        if(!map_slots::gesture.message(200+i,(GetKeyState(VK_LBUTTON)&0x8000)!=0) && !g_pending && g_stashOpen) GridClick(i-1,false);
+        if(!map_slots::gesture.message(200+i,(GetKeyState(VK_LBUTTON)&0x8000)!=0) && !g_pending && g_stashOpen && PadMoves()) GridClick(i-1,false);
         return;
     }
     if (!std::strcmp(what, "GridPrev") || !std::strcmp(what, "GridNext")) {
@@ -422,6 +428,7 @@ void Click(const char* what) noexcept {
             const int n=map_slots::total[i].load();
             // The pad has no drop face on a slot: its button's take puts the held item in (#1710)
             if(put ? !map_slots::dropTarget(i,n,held) : !map_slots::selectable(i,n,held) && !map_slots::dropTarget(i,n,held)) return;
+            if(!PadMoves()) return;
             const bool quick=!held && (GetKeyState(VK_CONTROL)&0x8000);
             const bool modified=((GetKeyState(VK_SHIFT)|GetKeyState(VK_MENU)|GetKeyState(VK_RBUTTON))&0x8000)!=0;
             stash_affinity::QueueMapClick(held ? i+map_slots::putOffset : quick ? -i : i,runtime,false,modified);
@@ -875,6 +882,7 @@ auto __cdecl OnPadInput(const D2RL::PluginContext* context, D2RL::Input::InputEv
 	const auto button = static_cast<ControllerButton>(event->code);
 	const bool bumper = button == ControllerButton::LeftBumper || button == ControllerButton::RightBumper;
 	if (event->kind == InputEventKind::Down) {
+		if (button == ControllerButton::A) g_padA.down();  // D2R still gets it
 		SyncStashOpen();
 		return g_select && g_stashOpen && !ui_dialog::Above(context, g_widgets) && OnPadPress(button) ? InputEventResult::Consume
 		                                                                                             : InputEventResult::Native;

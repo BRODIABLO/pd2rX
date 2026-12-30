@@ -75,8 +75,8 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         !(GetKeyState(VK_MENU)&0x8000) && !(GetKeyState(VK_RBUTTON)&0x8000) &&
         !(g_widgets->findPanel(g_context,"PauseLayout",&pause)==Result::Success && pause &&
           g_widgets->getWidgetState(g_context,pause,&state)==Result::Success && state.visible);
-    // #1710: in controller mode the Maps tab's widgets stay where the pad's focus can rest
-    const bool pad=active && maps && PadInUse();
+    // #1710, #1834: in controller mode the widgets of the Maps and Materials tabs stay where the pad's focus can rest
+    const bool pad=active && PadInUse();
     const int focus=pad ? map_tab_view::focusedCell(FocusedName()) : -1;
     auto done=completedAt.load();
     static int lastFlags[last+1]{},lastColor[last+1]{};
@@ -106,10 +106,8 @@ void DrawMapSlots(bool maps,bool materials,bool early=false,bool inputOnly=false
         if(!visible && !reset && id!=legacyBones) continue;
         const bool accepts=held==id && runtime && acceptedCursor.load()==runtime && n>=0 && n<cap(id);
         // The pad keeps one button a slot: the drop face would hide the focused one (Click takes its put).
-        const bool drop=visible && !pad && dropTarget(id,n,held);
-        // The map row selects: a button of it answers an empty hand even when nothing is stored.
-        const bool row=id<=40;
-        const bool enabled=visible && (pad || (row && !held ? true : selectable(id,n,held) && (!held || (held==id && n<cap(id)))));
+        const auto [drop,enabled]=map_tab_view::slotFace(id,n,held,visible,pad);
+        const bool row=id<=40;  // the map row selects
         const int flags=int(visible) | (drop<<1) | (enabled<<2) | ((n>0)<<3) | ((n!=0)<<4);
         if(reset || flags!=lastFlags[id]) {
             lastFlags[id]=flags;
