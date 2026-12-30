@@ -183,27 +183,27 @@ id = "glyph-gaps-item-names-cpl"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 50961 }
-cells = { enUS = "ÿc3 ÿc03", zhTW = "ÿc3 ÿc03", deDE = "ÿc3 ÿc03", esES = "ÿc3 ÿc03", frFR = "ÿc3 ÿc03", itIT = "ÿc3 ÿc03", koKR = "ÿc3 ÿc03", plPL = "ÿc3 ÿc03", esMX = "ÿc3 ÿc03", jaJP = "ÿc3 ÿc03", ptBR = "ÿc3 ÿc03", ruRU = "ÿc3 ÿc03", zhCN = "ÿc3 ÿc03" }
-why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
-verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+cells = { enUS = "ÿc3 ÿc03", zhTW = "ÿc3 ÿc03", deDE = "ÿc3 ÿc03", esES = "ÿc3 ÿc03", frFR = "ÿc3 ÿc03", itIT = "ÿc3 ÿc03", koKR = "ÿc3 ÿc03", plPL = "ÿc3 ÿc03", esMX = "ÿc3 ÿc03", jaJP = "ÿc3 ÿc03", ptBR = "ÿc3 ÿc03", ruRU = "ÿc3 ÿc03", zhCN = "ÿc3 ÿc03" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "glyph-gaps-item-names-cpm"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 50962 }
-cells = { enUS = "ÿc3 ÿc02", zhTW = "ÿc3 ÿc02", deDE = "ÿc3 ÿc02", esES = "ÿc3 ÿc02", frFR = "ÿc3 ÿc02", itIT = "ÿc3 ÿc02", koKR = "ÿc3 ÿc02", plPL = "ÿc3 ÿc02", esMX = "ÿc3 ÿc02", jaJP = "ÿc3 ÿc02", ptBR = "ÿc3 ÿc02", ruRU = "ÿc3 ÿc02", zhCN = "ÿc3 ÿc02" }
-why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
-verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+cells = { enUS = "ÿc3 ÿc02", zhTW = "ÿc3 ÿc02", deDE = "ÿc3 ÿc02", esES = "ÿc3 ÿc02", frFR = "ÿc3 ÿc02", itIT = "ÿc3 ÿc02", koKR = "ÿc3 ÿc02", plPL = "ÿc3 ÿc02", esMX = "ÿc3 ÿc02", jaJP = "ÿc3 ÿc02", ptBR = "ÿc3 ÿc02", ruRU = "ÿc3 ÿc02", zhCN = "ÿc3 ÿc02" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "glyph-gaps-item-names-cps"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 50963 }
-cells = { enUS = "ÿc3 ÿc01", zhTW = "ÿc3 ÿc01", deDE = "ÿc3 ÿc01", esES = "ÿc3 ÿc01", frFR = "ÿc3 ÿc01", itIT = "ÿc3 ÿc01", koKR = "ÿc3 ÿc01", plPL = "ÿc3 ÿc01", esMX = "ÿc3 ÿc01", jaJP = "ÿc3 ÿc01", ptBR = "ÿc3 ÿc01", ruRU = "ÿc3 ÿc01", zhCN = "ÿc3 ÿc01" }
-why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
-verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+cells = { enUS = "ÿc3 ÿc01", zhTW = "ÿc3 ÿc01", deDE = "ÿc3 ÿc01", esES = "ÿc3 ÿc01", frFR = "ÿc3 ÿc01", itIT = "ÿc3 ÿc01", koKR = "ÿc3 ÿc01", plPL = "ÿc3 ÿc01", esMX = "ÿc3 ÿc01", jaJP = "ÿc3 ÿc01", ptBR = "ÿc3 ÿc01", ruRU = "ÿc3 ÿc01", zhCN = "ÿc3 ÿc01" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "glyph-gaps-item-names-crfb"
@@ -489,18 +489,18 @@ id = "glyph-gaps-item-names-lpl"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 51047 }
-cells = { enUS = "ÿc9 ÿc03", zhTW = "ÿc9 ÿc03", deDE = "ÿc9 ÿc03", esES = "ÿc9 ÿc03", frFR = "ÿc9 ÿc03", itIT = "ÿc9 ÿc03", koKR = "ÿc9 ÿc03", plPL = "ÿc9 ÿc03", esMX = "ÿc9 ÿc03", jaJP = "ÿc9 ÿc03", ptBR = "ÿc9 ÿc03", ruRU = "ÿc9 ÿc03", zhCN = "ÿc9 ÿc03" }
-why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
-verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+cells = { enUS = "ÿc9 ÿc03", zhTW = "ÿc9 ÿc03", deDE = "ÿc9 ÿc03", esES = "ÿc9 ÿc03", frFR = "ÿc9 ÿc03", itIT = "ÿc9 ÿc03", koKR = "ÿc9 ÿc03", plPL = "ÿc9 ÿc03", esMX = "ÿc9 ÿc03", jaJP = "ÿc9 ÿc03", ptBR = "ÿc9 ÿc03", ruRU = "ÿc9 ÿc03", zhCN = "ÿc9 ÿc03" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "glyph-gaps-item-names-lpm"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 51048 }
-cells = { enUS = "ÿc9 ÿc02", zhTW = "ÿc9 ÿc02", deDE = "ÿc9 ÿc02", esES = "ÿc9 ÿc02", frFR = "ÿc9 ÿc02", itIT = "ÿc9 ÿc02", koKR = "ÿc9 ÿc02", plPL = "ÿc9 ÿc02", esMX = "ÿc9 ÿc02", jaJP = "ÿc9 ÿc02", ptBR = "ÿc9 ÿc02", ruRU = "ÿc9 ÿc02", zhCN = "ÿc9 ÿc02" }
-why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
-verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+cells = { enUS = "ÿc9 ÿc02", zhTW = "ÿc9 ÿc02", deDE = "ÿc9 ÿc02", esES = "ÿc9 ÿc02", frFR = "ÿc9 ÿc02", itIT = "ÿc9 ÿc02", koKR = "ÿc9 ÿc02", plPL = "ÿc9 ÿc02", esMX = "ÿc9 ÿc02", jaJP = "ÿc9 ÿc02", ptBR = "ÿc9 ÿc02", ruRU = "ÿc9 ÿc02", zhCN = "ÿc9 ÿc02" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "glyph-gaps-item-names-lpp"
@@ -516,9 +516,9 @@ id = "glyph-gaps-item-names-lps"
 kind = "string"
 file = "files/data/local/lng/strings/item-names.json"
 key = { id = 51051 }
-cells = { enUS = "ÿc9 ÿc01", zhTW = "ÿc9 ÿc01", deDE = "ÿc9 ÿc01", esES = "ÿc9 ÿc01", frFR = "ÿc9 ÿc01", itIT = "ÿc9 ÿc01", koKR = "ÿc9 ÿc01", plPL = "ÿc9 ÿc01", esMX = "ÿc9 ÿc01", jaJP = "ÿc9 ÿc01", ptBR = "ÿc9 ÿc01", ruRU = "ÿc9 ÿc01", zhCN = "ÿc9 ÿc01" }
-why = "Item name gains its Caleb glyph (pd2rX item glyph gaps), matching the other item names."
-verify = "The item name on the ground and in its tooltip starts with its glyph; no box or blank square shows."
+cells = { enUS = "ÿc9 ÿc01", zhTW = "ÿc9 ÿc01", deDE = "ÿc9 ÿc01", esES = "ÿc9 ÿc01", frFR = "ÿc9 ÿc01", itIT = "ÿc9 ÿc01", koKR = "ÿc9 ÿc01", plPL = "ÿc9 ÿc01", esMX = "ÿc9 ÿc01", jaJP = "ÿc9 ÿc01", ptBR = "ÿc9 ÿc01", ruRU = "ÿc9 ÿc01", zhCN = "ÿc9 ÿc01" }
+why = "Throwing potions show their own glyph U+E939, a flask in flight, with their color and tier, so they do not read as drinkable potions."
+verify = "The throwing potion shows the ringed flask in flight; healing, mana and other drinkable potions keep the plain flask; no box shows."
 
 [[change]]
 id = "glyph-gaps-item-names-lsvl"
