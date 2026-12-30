@@ -63,12 +63,21 @@ class MagicMapTests(unittest.TestCase):
             "scouDesc": f"to downgrade it to a Normal Map\nCube with a {magic} or {rare}",
             "upmaDesc": f"Rune to upgrade it to a {rare}\nCube with a {magic}, a Perfect Gem, and a",
         }
+        # pd2rX's lines (BRODIABLO/Diablo#1743) sit under PD2's: stored ahead of them, the same in both folders
+        sold, not_corrupted = "\u00ffc4Sold by:\u00ffc0 Anya\n", "\u00ffc5Does not work on corrupted maps\u00ffc0\n"
+        infuse = "\u00ffc4Infuse:\u00ffc0 Cube 1-10, 20, 30, 40 or 50 orbs,\n"
+        added = {
+            "immaDesc": sold + "\u00ffc0with as many jewels\n" + infuse + not_corrupted,
+            "scouDesc": sold + not_corrupted,
+            "upmaDesc": sold + "\u00ffc0with as many runes and Perfect Gems\n" + infuse + not_corrupted,
+        }
         for folder in ("strings", "strings-legacy"):
             path = data_tables.DATA / f"local/lng/{folder}/item-modifiers.json"
             shown = {e["Key"]: e["enUS"] for e in json.loads(path.read_text("utf-8-sig"))}
             for key, want in texts.items():
                 # HD greys each line and returns to grey (c5) where the legacy text returns to white (c0).
-                got = shown[key]
+                self.assertTrue(shown[key].startswith(added[key]), (folder, key, shown[key]))
+                got = shown[key].removeprefix(added[key])
                 if folder == "strings":
                     got = got.replace("\u00ffc0", "").replace("\u00ffc5", "")
                     self.assertEqual(got, want.replace("\u00ffc0", ""), key)

@@ -10083,7 +10083,7 @@
   {
     "id": 50990,
     "Key": "fortDesc",
-    "enUS": "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nÿc5Cube with a map to add fortify bonuses",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nMonsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nÿc5Cube with a map to add fortify bonuses",
     "zhTW": "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
     "deDE": "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
     "esES": "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses",
@@ -10100,7 +10100,7 @@
   {
     "id": 51004,
     "Key": "immaDesc",
-    "enUS": "ÿc5to upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map and a jewel\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nÿc0with as many jewels\nÿc4Infuse:ÿc0 Cube 1-10, 20, 30, 40 or 50 orbs,\nÿc5Does not work on corrupted mapsÿc0\nÿc5to upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map and a jewel\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or",
     "zhTW": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
     "deDE": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
     "esES": "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
@@ -10117,7 +10117,7 @@
   {
     "id": 51007,
     "Key": "imraDesc",
-    "enUS": "ÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map, a jewel, and a",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nÿc0with as many jewels and runes\nÿc4Infuse:ÿc0 Cube 1-10, 20, 30, 40 or 50 orbs,\nÿc5Does not work on corrupted mapsÿc0\nÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map, a jewel, and a",
     "zhTW": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a jewel, and a",
     "deDE": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a jewel, and a",
     "esES": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map, a jewel, and a",
@@ -10219,7 +10219,7 @@
   {
     "id": 51016,
     "Key": "irmaDesc",
-    "enUS": "ÿc5upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map to\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map to\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or",
     "zhTW": "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
     "deDE": "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
     "esES": "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or",
@@ -10236,7 +10236,7 @@
   {
     "id": 51018,
     "Key": "irraDesc",
-    "enUS": "ÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map",
     "zhTW": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "deDE": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
     "esES": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a Normal Map",
@@ -10389,7 +10389,7 @@
   {
     "id": 51036,
     "Key": "iwssDesc",
-    "enUS": "ÿc5to add a random event to it\nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5",
+    "enUS": "ÿc5ÿc3Magicÿc5 or Rare maps onlyÿc0\nÿc5to add a random event to it\nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5",
     "zhTW": "to add a random event to it\nCube with a ÿc9Rare Mapÿc0",
     "deDE": "to add a random event to it\nCube with a ÿc9Rare Mapÿc0",
     "esES": "to add a random event to it\nCube with a ÿc9Rare Mapÿc0",
@@ -10576,7 +10576,7 @@
   {
     "id": 51184,
     "Key": "reraDesc",
-    "enUS": "ÿc5Rune to reroll its affixes\nÿc5Cube with a ÿc9Rare Mapÿc5, a Perfect Gem, and a",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nÿc0with as many runes and Perfect Gems\nÿc4Infuse:ÿc0 Cube 1-10, 20, 30, 40 or 50 orbs,\nÿc5Does not work on corrupted mapsÿc0\nÿc5Rune to reroll its affixes\nÿc5Cube with a ÿc9Rare Mapÿc5, a Perfect Gem, and a",
     "zhTW": "Rune to reroll its affixes\nCube with a ÿc9Rare Mapÿc0, a Perfect Gem, and a",
     "deDE": "Rune to reroll its affixes\nCube with a ÿc9Rare Mapÿc0, a Perfect Gem, and a",
     "esES": "Rune to reroll its affixes\nCube with a ÿc9Rare Mapÿc0, a Perfect Gem, and a",
@@ -10610,7 +10610,7 @@
   {
     "id": 51189,
     "Key": "rrraDesc",
-    "enUS": "ÿc5to reroll its affixes\nÿc5Cube with a ÿc9Rare Mapÿc5",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5to reroll its affixes\nÿc5Cube with a ÿc9Rare Mapÿc5",
     "zhTW": "to reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
     "deDE": "to reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
     "esES": "to reroll its affixes\nCube with a ÿc9Rare Mapÿc0",
@@ -10661,7 +10661,7 @@
   {
     "id": 51197,
     "Key": "scouDesc",
-    "enUS": "ÿc5to downgrade it to a Normal Map\nÿc5Cube with a ÿc3Magic Mapÿc5 or ÿc9Rare Mapÿc5",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nÿc5Does not work on corrupted mapsÿc0\nÿc5to downgrade it to a Normal Map\nÿc5Cube with a ÿc3Magic Mapÿc5 or ÿc9Rare Mapÿc5",
     "zhTW": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
     "deDE": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
     "esES": "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0",
@@ -10712,7 +10712,7 @@
   {
     "id": 51294,
     "Key": "stdDesc",
-    "enUS": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nÿc5Cube with a ÿc3Magic Mapÿc5, ÿc9Rare Mapÿc5 or ÿc4Unique Mapÿc5 to add Heroic bonuses",
+    "enUS": "ÿc5Not for Normal mapsÿc0\n+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nÿc5Cube with a ÿc3Magic Mapÿc5, ÿc9Rare Mapÿc5 or ÿc4Unique Mapÿc5 to add Heroic bonuses",
     "zhTW": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc9Rare Mapÿc0 or a ÿc4Unique Mapÿc0 to add Heroic bonuses",
     "deDE": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc9Rare Mapÿc0 or a ÿc4Unique Mapÿc0 to add Heroic bonuses",
     "esES": "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nCube with a ÿc9Rare Mapÿc0 or a ÿc4Unique Mapÿc0 to add Heroic bonuses",
@@ -10797,7 +10797,7 @@
   {
     "id": 51351,
     "Key": "upmaDesc",
-    "enUS": "ÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5, a Perfect Gem, and a",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nÿc0with as many runes and Perfect Gems\nÿc4Infuse:ÿc0 Cube 1-10, 20, 30, 40 or 50 orbs,\nÿc5Does not work on corrupted mapsÿc0\nÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5, a Perfect Gem, and a",
     "zhTW": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
     "deDE": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
     "esES": "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a",
@@ -10814,7 +10814,7 @@
   {
     "id": 51353,
     "Key": "upmpDesc",
-    "enUS": "ÿc5to create 1 map of the next tier\nÿc5Cube with 3 maps of the same tier",
+    "enUS": "ÿc4Sold by:ÿc0 Anya\nÿc5The new map is always Normal\nÿc5Tier 1 or 2 maps onlyÿc0\nÿc5to create 1 map of the next tier\nÿc5Cube with 3 maps of the same tier",
     "zhTW": "to create 1 map of the next tier\nCube with 3 maps of the same tier",
     "deDE": "to create 1 map of the next tier\nCube with 3 maps of the same tier",
     "esES": "to create 1 map of the next tier\nCube with 3 maps of the same tier",
@@ -10831,7 +10831,7 @@
   {
     "id": 51355,
     "Key": "urmaDesc",
-    "enUS": "ÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5",
+    "enUS": "ÿc5Needs only the map - no jewel, rune or gemÿc0\nÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5",
     "zhTW": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0",
     "deDE": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0",
     "esES": "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0",
