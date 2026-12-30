@@ -75,6 +75,23 @@ class MoonlitCathedral(unittest.TestCase):
         self.assertEqual(len(matches), len(wanted))
         self.assertEqual({r["filename"]: digest(r) for r in matches}, wanted)
 
+    def test_strip_formats(self):
+        # Fire and sky are BC3 (v61, whole 4-pixel blocks); the small light strips stay raw (v31).
+        for name in INDEX["files"]:
+            if "/mc12d6/" not in name:
+                continue
+            path = ROOT / name
+            with path.open("rb") as stream:
+                magic, version, width, total, height, _, frames, _, _, size, channels = struct.unpack(
+                    "<4sHH8I", stream.read(40))
+            light = path.name.startswith("light")
+            self.assertEqual((magic, version, frames, channels), (b"SpA1", 31 if light else 61, 480, 4), name)
+            self.assertIn(total // frames - width, (0, 1, 2), name)
+            self.assertEqual(size, total * height * (4 if light else 1), name)
+            self.assertEqual(path.stat().st_size, 40 + size, name)
+            if not light:
+                self.assertEqual((total % 4, height % 4), (0, 0), name)
+
     def test_companion_and_payload(self):
         mapping = json.loads((ROOT / "companions/manifest.json").read_bytes())["project_files"]
         self.assertEqual(mapping[CLOCK], "d2rloader/plugins/cathedral-flight.dll")

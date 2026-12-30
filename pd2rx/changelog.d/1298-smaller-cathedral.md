@@ -1,0 +1,1 @@
+- The character creation cathedral takes about half the disk space, with its sky and fire still animated.
