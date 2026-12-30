@@ -1,10 +1,10 @@
-# Ground tags (BRODIABLO/Diablo#1539): [GRAIL] and the $ sell tag on ground labels, ($) on shop items worth crafting.
+# Ground tags (BRODIABLO/Diablo#1539): [GRAIL] and the $ sell tag on ground labels, the $ tag in tooltips of owned items, ($) on shop items worth crafting.
 
 [[change]]
 id = "ground-tags-plugin"
 kind = "file"
 file = "plugin/core-ui/ground_tags/ground_tags.cpp"
-contains = ['registerGroundItemLabelListener', 'registerVendorPriceListener', 'Pd2rXReadLoadedDiscoveryHistory', 'sigscan::Entry ItemPrice', 'sigscan::Entry QuestRecord']
+contains = ['registerGroundItemLabelListener', 'registerVendorPriceListener', 'void TagOwned(', 'Pd2rXReadLoadedDiscoveryHistory', 'sigscan::Entry ItemPrice', 'sigscan::Entry QuestRecord']
 why = "Writes the tags through PluginSDK's ground label, tooltip and vendor price listeners. No SDK service prices an item outside a shop, so it calls the game's own price function with the client's quest record; no hook."
 verify = "In game, a unique the Grail misses reads [GRAIL] on the ground and `ground-tags` lists it as missing."
 
@@ -12,7 +12,7 @@ verify = "In game, a unique the Grail misses reads [GRAIL] on the ground and `gr
 id = "ground-tags-rules"
 kind = "file"
 file = "plugin/common/ground_tags/tags.h"
-contains = ['Erazure', 'constexpr auto SellTag(', 'inline auto Label(', 'inline auto IsVendorDeal(']
+contains = ['Erazure', 'constexpr auto SellTag(', 'inline auto Label(', 'inline auto TagOwnedName(', 'inline auto IsVendorDeal(']
 why = "The limits (numbers used with permission, NOTICE.md), the Grail rule and the tag texts, free of engine types."
 verify = "plugin/tests/ground_tags_check.cpp passes."
 
