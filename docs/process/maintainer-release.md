@@ -118,9 +118,8 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
    still reports success.
 4. **Repository variables** of this repository (Settings > Secrets and variables > Actions > Variables):
    - `D2R_GAME`: the 3.4 D2R folder that holds `D2RLoader.exe`, which must be the `[d2rloader] version` of `release.toml`
-     (the workflow's `MODKIT_GAME` comes from it);
-   - `D2R_GAME_EXTRA_EXE`: a D2R.exe of the other supported build (3.4 if `D2R_GAME` is 3.3), so the launcher manifest
-     lists both (#1796). The Cosmetics tab art renders from whichever of the two is 3.4 (#2503);
+     (the workflow's `MODKIT_GAME` comes from it). Its `D2R.exe` must be the build of `release.toml` `[game]`: it is the
+     only one the launcher accepts, and the first step stops the release on another build;
    - `RESURRECTED_VALIDATE_RELEASE`: the launcher's validator, built from launcher tag `launcher-v0.2.1` or later (an
      older build refuses schema-4 manifests) in that checkout's `src-tauri` with
      `cargo build --locked --release --example validate-release`; point the variable at
@@ -152,7 +151,7 @@ Credentials stay with the owner: no agent creates or reads them (BRODIABLO/Diabl
    (the launcher's self-update reads `releases/latest/download/latest.json`).
 
 A setup gap fails early with a message that names the fix: the build job's first step checks `D2R_GAME`,
-`D2R_GAME_EXTRA_EXE`, `RESURRECTED_VALIDATE_RELEASE` and `D2R_TOOLKIT`, the bootstrap gate checks the catalog release,
+`RESURRECTED_VALIDATE_RELEASE` and `D2R_TOOLKIT`, the bootstrap gate checks the catalog release,
 and the publish job's first step checks that the token exists, that `catalog.feed_repo` is
 `BRODIABLO/resurrected-launcher`, and that the token can write to both repositories.
 
@@ -299,7 +298,7 @@ python tools/prepare_release.py                          # dist/release-stage.to
 python tools/release_precheck.py --config dist/release-stage.toml   # retired converter output, and a launcher release that reads packs
 python tools/release_bootstrap_gate.py --bootstrap false            # read-only: prints bootstrap or incremental, or the refusal
 # --game: D2RLoader.exe there must be [d2rloader] version, its bytes are pinned in the manifest (#3119)
-python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --extra-game-exe EXE --previous-manifest <the gate's URL> --dry-run
+python <toolkit>/release/stage.py --config dist/release-stage.toml --game DIR --previous-manifest <the gate's URL> --dry-run
 python <toolkit>/release/release_validate.py dist     # the launcher's validate-release (RESURRECTED_VALIDATE_RELEASE) on the whole set
 python -m unittest discover -s tools/tests            # includes test_release_workflows.py, test_release_packs.py, test_release_bootstrap_gate.py
 python pd2rx/tools/check_customizations.py            # the customization register

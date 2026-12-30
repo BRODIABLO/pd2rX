@@ -164,7 +164,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         build = job(self.release, "build")
         self.assertIn("- name: Release setup\n", build)
         step = build.split("- name: Release setup\n", 1)[1].split("\n      - ", 1)[0]
-        for name in ("D2R_GAME_EXTRA_EXE", "RESURRECTED_VALIDATE_RELEASE", "D2R_GAME", "D2R_TOOLKIT"):
+        for name in ("RESURRECTED_VALIDATE_RELEASE", "D2R_GAME", "D2R_TOOLKIT"):
             self.assertIn(f"vars.{name}", step)
             self.assertRegex(step, rf'throw "[^"]*\b{name}\b[^"]*(Settings|variable)[^"]*"')
         self.assertIn("MODKIT_GAME", step)
@@ -176,6 +176,14 @@ class ReleaseWorkflowTests(unittest.TestCase):
         gate = (WORKFLOWS.parents[1] / "tools" / "release_bootstrap_gate.py").read_text(encoding="utf-8")
         self.assertIn("gh release create", gate)
         self.assertLess(build.index("id: gate"), build.index("modkit build"))
+
+    def test_the_release_accepts_one_game_build_and_checks_it_first(self):
+        # pd2rX supports one D2R build: the manifest labels it from release.toml, so the exe must be that build
+        build = job(self.release, "build")
+        self.assertNotIn("EXTRA_EXE", self.release)
+        self.assertNotIn("--extra-game-exe", self.release)
+        step = build.split("- name: Release setup\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertIn('"D2R.exe")).VersionInfo.FileVersion; if (-not $want -or $got -ne $want) { throw', step)
 
     def test_publish_checks_the_token_before_it_touches_anything(self):
         publish = job(self.release, "publish")
