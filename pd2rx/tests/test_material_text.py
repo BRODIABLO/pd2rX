@@ -3,6 +3,7 @@
 Every recipe, drop source and chance in those texts is derived here from the tables (and, for the drops the plugins
 make, from their source), then compared with the strings. A changed recipe or chance fails until the text follows.
 The colour codes follow one rule, `coloured` (BRODIABLO/Diablo#1826).
+The map orbs add who sells them and which maps and batches their recipes take (BRODIABLO/Diablo#1743).
 Where no table holds a fact, the plugin line that makes it true is pinned exactly in PINS.
 """
 import copy
@@ -47,6 +48,15 @@ SPLIT = {**dict.fromkeys(("dcbl", "dcho", "dcso"), "dcxxDesc"), **dict.fromkeys(
 NEW = {code: f"pd2rxNote_{code}" for code in KEYS + ORGANS + ESSENCES + RUNES[:-1] + tuple(SPLIT)}
 # The uber keys whose use the plugin refuses under its level. ubtm and uba are not usable items, so they keep their text
 UBER_KEYS = ("rtmaDesc", "DCloneDesc", "lucaDesc")
+
+ORBS = ("imma", "imra", "rera", "scou", "upma", "upmp", "fort")
+# orb -> its Infused version
+INFUSED = {"imma": "irma", "imra": "irra", "upma": "urma", "rera": "rrra"}
+# the cube codes of the infusing ingredients, as the text names them
+INGREDIENTS = {"jewg": "jewels", "rune": "runes", "ggm4": "Perfect Gems"}
+MAP_CODES = ("t1me", "t2me", "t3me", "t4me", "t5me", "map", "cmap")
+# the strings that gain lines from #1743. Their older lines may be uncoded, so each block ends in white
+ORB_KEYS = tuple(f"{c}Desc" for c in (*ORBS, *INFUSED.values()))
 
 PLUGIN_FILES = ("common/boss_sets.h", "common/cube_refusals.h", "core-events/cube_ops.cpp", "core-events/key_drops.cpp",
                 "core-events/lucion.cpp", "core-events/maps/native_area.h", "core-events/maps/native_open.h",
@@ -452,13 +462,100 @@ def plain(text):
     return re.sub("ÿc.", "", text)
 
 
-def stored(lines):
+def vendors(t, code):
+    row = next(r for r in t["misc"] if r["code"] == code)
+    return [m[1] for column, value in row.items() if value not in ("", "0")
+            and (m := re.fullmatch(r"([A-Z][a-z]+)Min", column or ""))]
+
+
+def map_rows(t, code):
+    """Enabled cube rows that take `code` and a map, as (map words, the other input codes, row)."""
+    found = []
+    for inputs, _, row in recipes(t):
+        codes = [c for c, _ in inputs]
+        maps = [row[f"input {n}"].strip('"').split(",") for n in range(1, 8)]
+        maps = [words for words in maps if words[0] in MAP_CODES]
+        if code in codes and maps:
+            found.append((maps[0], [c for c in codes if c != code and c not in MAP_CODES], row))
+    if not found:
+        raise AssertionError(f"{code}: no map recipe")
+    return found
+
+
+def batches(numbers):
+    """1, 2, 3, 10, 20 -> "1-3, 10 or 20"."""
+    runs = []
+    for n in sorted(numbers):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    words = [str(a) if a == b else f"{a}-{b}" for a, b in runs]
+    return " or ".join(filter(None, (", ".join(words[:-1]), words[-1])))
+
+
+def infusing_lines(t, code):
+    sizes, ingredients = [], set()
+    for inputs, out, row in recipes(t):
+        if out != INFUSED[code] or code not in [c for c, _ in inputs]:
+            continue
+        size = one([q for _, q in inputs], f"{code} batch")
+        if f"qty={size}" not in row["output"]:
+            raise AssertionError(f"{code}: {size} orbs make {row['output']}")
+        sizes.append(size)
+        ingredients.add(tuple(c for c, _ in inputs if c != code))
+    if len(ingredients) != 1 or len(sizes) != len(set(sizes)):
+        raise AssertionError(f"{code}: infusing rows take {sorted(ingredients)} in {sorted(sizes)}")
+    return [f"Infuse: Cube {batches(sizes)} orbs,",
+            f"with as many {' and '.join(INGREDIENTS[c] for c in ingredients.pop())}"]
+
+
+def refuse_corrupted_maps(t, code):
+    """Every map row of `code` asks for stat 414 equal to 0: a map that is not corrupted."""
+    gates = {(row["op"], row["param"], row["value"]) for _, _, row in map_rows(t, code)}
+    if gates != {("18", "414", "0")}:
+        raise AssertionError(f"{code}: map rows gated on {sorted(gates)}")
+    return "Does not work on corrupted maps"
+
+
+def orb_lines(t):
+    """The lines #1743 adds, per string Key."""
+    added = {}
+    for code in ORBS:
+        lines = []
+        # these orbs change a map's quality: every such row asks for a map that is not corrupted
+        if code in ("scou", *INFUSED):
+            lines.append(refuse_corrupted_maps(t, code))
+        if code in INFUSED:
+            lines += infusing_lines(t, code)
+        if code == "upmp":
+            taken = map_rows(t, code)
+            if any(len(words) > 1 and words[1] in ("nor", "mag", "rar", "uni") for words, _, _ in taken):
+                raise AssertionError("upmp: a row names a map quality")
+            made = {(words[0], row["output"].strip('"')) for words, _, row in taken}
+            if made != {("t1me", "t2me,nor"), ("t2me", "t3me,nor")}:
+                raise AssertionError(f"upmp: makes {sorted(made)}")
+            lines += ["Tier 1 or 2 maps only", "The new map is always Normal"]
+        lines.append(f"Sold by: {', '.join(vendors(t, code))}")
+        added[f"{code}Desc"] = lines
+    for code in INFUSED.values():
+        if vendors(t, code) or any(others for _, others, _ in map_rows(t, code)):
+            raise AssertionError(f"{code}: sold, or takes more than the map")
+        added[f"{code}Desc"] = [refuse_corrupted_maps(t, code), "Needs only the map - no jewel, rune or gem"]
+    return added
+
+
+def block(key, lines):
+    return stored(lines, WHITE if key in ORB_KEYS else GREY)
+
+
+def stored(lines, behind=GREY):
     """D2R draws a description bottom line first, so the string holds the display lines in reverse order. A colour
-    carries into the lines stored after it, so a block whose last line is not grey ends by going back to grey: the older
-    uncoded lines behind it stay grey."""
+    carries into the lines stored after it, so the block ends in `behind`, the colour the older lines start in: grey for
+    the older uncoded how-to lines of #1537."""
     text = [coloured(line, above) for above, line in zip(["", *lines], lines)]
-    if not text[0].startswith(GREY):
-        text[0] += GREY
+    if re.findall("ÿc.", text[0])[-1] != behind:
+        text[0] += behind
     return "\n".join(reversed(text))
 
 
@@ -507,6 +604,7 @@ def expected(t):
     added["llmrDesc"] = mirror_lines(t)
     added["lsvlDesc"] = vial_lines(t)
     added["wssDesc"] = shard_lines(t)
+    added.update(orb_lines(t))
     return new, added
 
 
@@ -520,7 +618,7 @@ def mismatches(t, strings):
             wrong.append(NEW[code])
     # added lines sit below the text the item already had, which starts the stored string
     for key, lines in added.items():
-        below = stored(lines) + "\n"
+        below = block(key, lines) + "\n"
         if key in UBER_KEYS:
             below += f"ÿc1Requires level {uber_key_lines(t)[0]}\n"
         if not strings.get(key, "").startswith(below):
@@ -577,10 +675,13 @@ class MaterialTextTests(unittest.TestCase):
     def test_legacy_copies_match(self):
         legacy, modern = load_strings("strings-legacy"), self.tables["strings"]
         for key, lines in expected(self.tables)[1].items():
-            added = stored(lines) + "\n"
+            added = block(key, lines) + "\n"
             self.assertTrue(legacy[key].startswith(added) and modern[key].startswith(added), key)
         for key in UBER_KEYS:
             self.assertIn("ÿc1Requires level 80\n", legacy[key])
+        # the Infused orbs' older legacy lines say what the modern ones say
+        for key in ("irmaDesc", "urmaDesc"):
+            self.assertEqual(plain(legacy[key]), plain(modern[key]), key)
         # legacy graphics read strings-legacy: every new key must exist there, with the same id and text
         for key in NEW.values():
             self.assertEqual(string_record("strings-legacy", key), string_record("strings", key), key)
@@ -685,6 +786,40 @@ class MaterialTextTests(unittest.TestCase):
     def test_catches_a_changed_socket_count(self):
         t = self.changed("cubemain", lambda r: r["input 2"].strip('"').startswith("lpp"), **{"mod 1 max": "3"})
         self.assertEqual(mismatches(t, self.tables["strings"]), ["lppDesc"])
+
+    def test_orb_lines_leave_the_older_lines_as_they_were(self):
+        self.assertEqual(stored(["Tier 1 or 2 maps only"], WHITE), "ÿc5Tier 1 or 2 maps onlyÿc0")
+        self.assertEqual(stored(["Sold by: Anya"], WHITE), "ÿc4Sold by:ÿc0 Anya")
+        self.assertEqual(batches([50, 1, 2, 3, 40]), "1-3, 40 or 50")
+
+    def test_catches_a_changed_vendor_column(self):
+        for code, cells in (("upmp", {"AnyaMin": ""}), ("imma", {"AkaraMin": "1"})):
+            t = self.changed("misc", lambda r: r["code"] == code, **cells)
+            self.assertEqual(mismatches(t, self.tables["strings"]), [f"{code}Desc"], cells)
+        t = self.changed("misc", lambda r: r["code"] == "irma", AnyaMin="1")
+        with self.assertRaisesRegex(AssertionError, "irma: sold"):
+            mismatches(t, self.tables["strings"])
+
+    def test_catches_a_changed_infusing_batch(self):
+        for code, size in (("imma", "1"), ("rera", "50")):
+            t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == f"{code},qty={size}", enabled="0")
+            self.assertEqual(mismatches(t, self.tables["strings"]), [f"{code}Desc"], (code, size))
+        t = self.changed("cubemain", lambda r: r["input 1"].strip('"') == "imra,qty=7", **{"input 3": ""})
+        with self.assertRaisesRegex(AssertionError, "imra: infusing rows take"):
+            mismatches(t, self.tables["strings"])
+
+    def test_catches_a_changed_map_recipe(self):
+        def first_two(row):
+            return [row[f"input {n}"].strip('"').split(",") for n in (1, 2)]
+
+        for match, cells, error in (
+                (lambda r: r["description"] == "t2 map scour rare", {"op": ""}, "scou: map rows gated"),
+                (lambda r: first_two(r)[0] == ["t2me", "qty=3"], {"output": "t3me,mag"}, "upmp: makes"),
+                (lambda r: r["description"] == "imbued t1 map reroll rare", {"op": ""}, "rrra: map rows gated"),
+                (lambda r: r["description"] == "imbued t1 map reroll rare", {"input 3": "jewg"}, "rrra: sold, or")):
+            t = self.changed("cubemain", match, **cells)
+            with self.assertRaisesRegex(AssertionError, error):
+                mismatches(t, self.tables["strings"])
 
     def test_catches_a_changed_level_in_the_plugin(self):
         t = self.plugin_changed("core-events/uber_entry.cpp", "MinCharLevel = 80;", "MinCharLevel = 70;")

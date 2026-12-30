@@ -1,0 +1,1 @@
+- Map orb tooltips now say who sells them, which maps they take and how to infuse them.
