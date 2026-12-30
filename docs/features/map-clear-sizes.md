@@ -133,7 +133,8 @@ Read in the same image. The superunique maker looks at the row's `Stacks` (`0x49
 made superuniques (game + `0x1d8`, tested at `0x499c6d`, set at `0x499d97`) already has it, nothing is made. It adds the
 difficulty, 2 in Hell, to `MinGrp` and `MaxGrp` when neither is 0 (`0x49a051` to `0x49a06d`). This matters on m08: its two
 DS1s hold 42 objects of `Anodized Elite`, whose `Stacks` is 0. The table counted all 42 with six minions each before
-(1614 monsters); now one with eight (1329). Not seen in a clear: m08 was never cleared.
+(1614 monsters); now one with eight (1329). The clear of
+m08 then showed that these 42 objects are not superuniques at all ([test clears](#expected-error)).
 
 ### Points the game refuses
 
@@ -323,11 +324,41 @@ because a second, independent model (the filter's) agrees within 20%, which make
   may not be joined in the game.
 - m31's level 194 has no arrival point the model knows. That affects its monster count, not its path.
 
+Test clears of 2026-12-29 and 2026-12-30 (run `20261229-1798-test-clears`, plain maps, one player, Hell, character level
+90, nothing left alive on any). One clear is one sample: the model's chance is about 5% to 6% of the count. "Value" is the
+measured experience, without the character's +10%, over the model's path and T1-T3 mean: the path was not measured.
+
+| Map | Killed | Model | Experience (millions) | Model | Value: clear | Ours | Filter | Nearer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| m25 | 1454 | 1404 | 8.41 | 7.73 | 1.04 | 0.96 | 1.22 | ours |
+| m26 | 961 | 1152 | 3.12 | 5.70 | 0.57 | 1.04 | 0.74 | the filter |
+| m08 | 1376 | 1329 | 6.48 | 6.88 | 0.97 | 1.03 | 0.87 | ours |
+
+On all three the killed monsters pay what our experience rule says (0.99 to 1.00), so the differences are in the monsters.
+
+- **m25**: the count leaves out 250 units that are not of the packs: 231 hydras, caged barbarians, portals and a hireling.
+- **m26**: far below the model, more than chance explains, and below the filter too. 149 of the 961 are the crow nests'
+  `foulcrowNoRewardPoisonedWell`, which pay nothing, so about 810 paying monsters stand against 1152. Two known faults
+  of the model point that way: this map's arrival point is unknown (its count may read high), and the value line's mean
+  experience leaves out minion parties, here the cheap Fallen of each Fallen Shaman. With the parties our value would be
+  0.96, still 30% over the filter's. The rest of the gap has no known cause.
+- **m08**: the count holds, its **one superunique does not exist**. By this clear (not read in the image) the
+  game looks up a DS1's monster ids in `monpreset.txt` by the act in the DS1's own header (2 here), and the tool by the
+  level's act (5). So the 42 objects are
+  `lightningspire`, not Anodized Elite, and the last one is `ArcaneBoss`. The clear shows it: no superunique, the
+  ArcaneBoss and nine spires, each on its object's spot of `arcanemap.ds1`. Why nine of 42 stood there is not known. The
+  model's Anodized Elite and 8 minions are wrong and what stood there was 10, so the total is right by luck. The 140
+  `doomknight1Arcane` are the minions of the pool's `doomknightArcane`, which the model counts.
+
+**Not corrected yet:** the table above still reads the level's act. The header's act would change m38 by -50 monsters, m37
+by -12, m30 by -11, m15 by -8, m24 by -7, m12 and m13 by -6, m17 by -5, m07, m20 and m22 by -2, m06 and m14 by +1, and m08
+by +33 if every spire counts.
+
 Later clears:
 
 - **m20** (run `20261229-1798-indoor-walk`): 1031 kills, 0 left, `library_v2.ds1`; the model (1002) reads -3%.
 - **m22** (run `20261229-1798-areas-walk`): 1029 kills, 0 left, `royalcrypts.ds1`; the model (966) reads -6%.
 - **m33** (Zhar's Sanctum): only its first level is placed monsters only (`NumMon` 0, one DS1 monster, plus the plugin's
   bosses). Its other three levels roll packs as usual, so it needs no clear of its own for the count.
-- **m37** (Outer Void): random packs plus three placed superuniques; the plugin's random bosses are a few monsters in
+- **m37** (Outer Void): random packs plus three placed monsters (superuniques in the table, hydras by the DS1's own act); the plugin's random bosses are a few monsters in
   about 500, so they change the count little. Their experience is the value line's question, not this table's.
