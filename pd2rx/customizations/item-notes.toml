@@ -78,7 +78,7 @@ id = "item-notes-mode"
 kind = "file"
 file = "plugin/common/item_notes/mode.h"
 contains = ['inline auto Compose(', 'inline auto Styled(']
-why = "The Item Notes setting, its saved form, the hint line and the colour rule of the note lines (BRODIABLO/Diablo#1832)."
+why = "The Item Notes setting, its saved form, the hint line and the colour rule of the note lines, a leading ~ included (BRODIABLO/Diablo#1832, #1798)."
 verify = "plugin/tests/item_notes_check.cpp passes."
 
 [[change]]

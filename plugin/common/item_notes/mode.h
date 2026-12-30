@@ -50,14 +50,15 @@ inline auto Shows(Mode mode, bool held) -> bool { return mode == Mode::Always ||
 
 // The colour rule of the notes (BRODIABLO/Diablo#1832), written here only, so a note builds its line without colour
 // codes: a label, up to and including its colon, is gold and its value white, "(crafted:" being a second label; a line
-// that starts with a number has it white and its words gold; any other line is a how-to or a hint and is grey. Codes a
-// note puts on names (runes, gems, elements, "Rare") stay.
+// that starts with a number ("1.48x", "~1.2x") has it white and its words gold; any other line is a how-to
+// or a hint and is grey. Codes a note puts on names (runes, gems, elements, "Rare") stay.
 inline auto Styled(std::string_view line) -> std::string {
 	const auto code = [](char colour) { return std::string(pd2::corruption_lines::Lead) + colour; };
 	const std::string gold = code(pd2rx::upgrade_note::GoldCode), white = code(pd2rx::upgrade_note::WhiteCode);
 	const size_t colon = line.find(':');
 	if (colon == std::string_view::npos) {
-		if (line.empty() || line.front() < '0' || line.front() > '9') {
+		const std::string_view number = line.substr(line.starts_with('~') ? 1 : 0);
+		if (number.empty() || number.front() < '0' || number.front() > '9') {
 			return code(GreyCode) + std::string(line);
 		}
 		const size_t space = line.find(' ');

@@ -65,6 +65,7 @@ struct Wearer {
 	int classId = -1;
 	int level = 0;
 	int otherToBlock = 0;  // the character's +to block from everything but a shield it holds
+	int ownXp = 0;         // +% experience from everything but a map (BRODIABLO/Diablo#1798)
 };
 
 }  // namespace pd2rx::item_notes
