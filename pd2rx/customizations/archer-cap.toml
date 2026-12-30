@@ -1,0 +1,26 @@
+# Dead Skeleton Archers fall down in HD (BRODIABLO/Diablo#1530).
+
+[[change]]
+id = "archer-cap-composite-death"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "necroarcher" }
+cells = { "compositeDeath" = "" }
+why = "With 1, the death modes ask for the archer's own weapon class, bow. The borrowed HD model sk_archer1 has Death and Dead only for hth, so D2R keeps drawing an archer above the cap, or a killed one, standing. sk_archer1 itself has the cell blank. PD2R `next` still has 1. pd2rx/tests/test_archer_death.py holds it."
+verify = "In HD, cast Raise Skeleton Archer above its cap: the oldest archer falls into a bone pile."
+
+[[change]]
+id = "archer-cap-deviation-row"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["| pd2rX Raise Skeleton Archer: dead archers fall down (monstats2 `compositeDeath` blank) | approximated |"]
+why = "PD2R's table-diff gate needs zero open deviations; the blank cell above differs from PD2's 1."
+verify = "python -m unittest tools.tests.test_upstream_reference passes."
+
+[[change]]
+id = "archer-cap-gate-pattern"
+kind = "file"
+file = "docs/deviations/10-gate-monstats2.md"
+contains = ["`monstats2.necroarcher.compositeDeath`"]
+why = "Gate pattern that covers the cell under the deviation row above."
+verify = "python -m unittest tools.tests.test_upstream_reference passes."
