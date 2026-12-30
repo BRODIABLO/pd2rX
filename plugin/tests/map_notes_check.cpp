@@ -321,10 +321,25 @@ static void Value() {
 	check("dungeon", near(*LevelValue(t, clears, "m30", none, viewer), plain[2] / average));
 	check("unique shows", near(*LevelValue(t, clears, "m33", none, viewer), 2 * plain[2] / average));
 	check("corrupted shows", near(*LevelValue(t, clears, "m01", With({{S::Density, 100}, {S::Corrupted, 84}}), viewer),
-	                              1.6 * plain[0] / average));
+	                              2.0 * plain[0] / average));
 	check("own experience dilutes the map's", near(*LevelValue(t, clears, "m01", With({{S::AddXp, 50}}), Viewer {87, 100}),
 	                                              1.25 * plain[0] / average));
 	check("outside 80 to 98", !LevelValue(t, clears, "m01", none, Viewer {79, 0}) && !LevelValue(t, clears, "m01", none, Viewer {99, 0}));
+
+	// 70 normal, 6 champions (x3, 2 levels up), 4 uniques and 20 minions (x5, 3 levels up)
+	clears["m01"] = {.monsters = 100, .pathTiles = 10, .champions = 6, .uniques = 4, .minions = 20};
+	const auto mixed = [&](int level, double normal, double packs) {
+		const double mine = 10 * (normal * 70 * LevelPenalty(t, level, 87) +
+		                          packs * (18 * LevelPenalty(t, level, 89) + 120 * LevelPenalty(t, level, 90)));
+		const double own = 10 * (70 * LevelPenalty(t, level, 87) + 18 * LevelPenalty(t, level, 89) + 120 * LevelPenalty(t, level, 90));
+		return mine / ((own + 1100 * LevelPenalty(t, level, 88) + 1200 * LevelPenalty(t, level, 89)) / 3);
+	};
+	check("champions and uniques", near(*LevelValue(t, clears, "m01", none, viewer), mixed(87, 1, 1)));
+	check("their own level penalty", near(*LevelValue(t, clears, "m01", none, Viewer {96, 0}), mixed(96, 1, 1)));
+	const double withPacks = 10 * (70 + 18 * 87.0 / 89 + 120 * 87.0 / 90) + plain[1] + plain[2];
+	check("they count in the average", near(*LevelValue(t, clears, "m03", none, viewer), 3 * plain[2] / withPacks));
+	check("density is the normal monsters'", near(*LevelValue(t, clears, "m01", With({{S::Density, 100}}), viewer), mixed(87, 2, 1)));
+	check("rarity is the packs'", near(*LevelValue(t, clears, "m01", With({{S::Rarity, 100}}), viewer), mixed(87, 1, 2)));
 	clears.erase("m02");
 	check("missing T1-T3 data", !LevelValue(t, clears, "m01", none, viewer));
 }

@@ -37,7 +37,7 @@ verify = "plugin/tests/map_notes_check.cpp passes."
 id = "map-notes-value"
 kind = "file"
 file = "plugin/common/item_notes/map_value.h"
-contains = ['inline auto RollsValue(']
+contains = ['inline auto RollsValue(', 'UniqueXp = 5']
 why = "The two experience lines of a map."
 verify = "plugin/tests/map_notes_check.cpp passes."
 
@@ -45,8 +45,8 @@ verify = "plugin/tests/map_notes_check.cpp passes."
 id = "map-notes-clears"
 kind = "file"
 file = "plugin/common/item_notes/map_clears.h"
-contains = ['inline const ClearTable MapClears', 'LevelLineMaps']
-why = "Monsters and clear path per T1-T3 map and the maps that show the value line (BRODIABLO/Diablo#1798)."
+contains = ['inline const ClearTable MapClears', 'NoLevelLineMaps']
+why = "Monsters by kind and clear path per T1-T3 map, and the two maps without the value line (BRODIABLO/Diablo#1798)."
 verify = "plugin/tests/map_notes_wiring_check.cpp passes."
 
 [[change]]

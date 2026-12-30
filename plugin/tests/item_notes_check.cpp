@@ -472,12 +472,14 @@ static void Colours() {
 	is("Enigma (65): " + c('8', "Jah Ith Ber"), gold("Enigma (65):") + white(" ") + c('8', "Jah Ith Ber"));
 	is("Blood: " + c('8', "Ith"), gold("Blood:") + white(" ") + c('8', "Ith"));
 	is("1.48x Experience", white("1.48x ") + gold("Experience"));
+	is("~1.2x at Level 98", white("~1.2x ") + gold("at Level 98"));
+	is("~ about", c('5', "~ about"));
 	for (const char* hint : {"Cube for crafting recipes", "+3 more in the Cube"}) {
 		is(hint, c('5', hint));
 	}
 	check("the hint is grey", note_colours::FollowsRule(Compose(Mode::Hold, false, {"a"})));
 	for (const std::string& broken : {c('1', "Good for: Lucion"), "Good for: " + gold("Lucion"), "Good for" + white(": Lucion"),
-	                                  c('0', "Cube for crafting recipes")}) {
+	                                  c('0', "Cube for crafting recipes"), c('5', "~1.2x at Level 98")}) {
 		check("a note that breaks the rule fails: " + broken, !note_colours::Keeps(broken));
 	}
 }

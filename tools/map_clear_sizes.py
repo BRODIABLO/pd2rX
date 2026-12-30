@@ -17,6 +17,7 @@ import re
 import struct
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 from map_immunities import DATA, EXCEL, MAPS, ROOT, _rows, ds1_objects
 from native_map_rooms import MIN_AREA, NO_WALK, ROOM, dt1_blocks
@@ -25,12 +26,22 @@ from pd2_blank_tiles import HIDDEN
 
 DOC = ROOT / "docs/features/map-clear-sizes.md"
 BEGIN, END = "<!-- table: tools/map_clear_sizes.py -->", "<!-- end of table -->"
-UNIQUE_PACK = 1 + 4.5   # a unique and 3 to 6 minions
+UNIQUE_MINIONS = 4.5    # a unique has 3 to 6
+HELL = 2                # the difficulty, which the game adds to a superunique's MinGrp and MaxGrp
 CHAMPION_PACK = 3.0     # 2 to 4 champions
 CHAMPION_SHARE = 0.2    # assumed share of the boss packs that are champions
 ONE_LEADER = ("fallen1", "scarab1")   # BaseId of the classes whose MinGrp and MaxGrp the game ignores
 WAYPOINT = 64           # objects.txt SubClass bit
 CHAMPIONS = 3           # MonUMin and MonUMax count boss monsters: a unique pack holds one, a champion pack each champion
+
+
+class Monsters(NamedTuple):
+    """Expected monsters by what the game pays for them: the minions of a unique count like it, a normal pack's do not."""
+    normal: float = 0.0
+    champions: float = 0.0
+    uniques: float = 0.0   # superuniques too
+    minions: float = 0.0
+
 
 # D2MOO DRLGLOGIC_SetTileGridFlags: what the fill does on a wall cell, by the class of the cell's orientation and the
 # side it came from (none, west, north, east, south): 1 take the cell, 2/4/8/16 go on east/south/west/north, 32 step
@@ -311,7 +322,7 @@ def pack_size(row: dict, monstats: dict) -> float:
     return group * (1 + party) * (int(mon["sparsePopulate"] or 0) or 100) / 100
 
 
-def random_monsters(level: dict, packs_of_size: dict, monstats: dict, monstats2: dict) -> float:
+def random_monsters(level: dict, packs_of_size: dict, monstats: dict, monstats2: dict) -> Monsters:
     """Expected monsters of a level's random packs: the Rarity-weighted mean pack of its nmon pool (the game picks NumMon
     of them uniformly), each row's Rarity cut by the share of its footprint size's packs that found
     room (`packs_of_size`, from expected_packs). MonUMin to MonUMax boss monsters turn that many packs less into unique or champion packs."""
@@ -325,34 +336,41 @@ def random_monsters(level: dict, packs_of_size: dict, monstats: dict, monstats2:
                for m, w in zip(pool, rarity) for size in [size_of(monstats[m], monstats2)]]
     packs = sum(packs_of_size.values())
     if not int(level["NumMon"] or 0) or not sum(weights):
-        return 0.0
+        return Monsters()
     normal = sum(w * pack_size(m, monstats) for m, w in zip(pool, weights)) / sum(weights)
     low, high = int(level["MonUMin(H)"] or 0), int(level["MonUMax(H)"] or 0)
     bosses = min(high, low + 0.06 * max(0.0, packs - low))
     boss = min(packs, bosses / (CHAMPION_SHARE * CHAMPIONS + 1 - CHAMPION_SHARE))
-    boss_size = CHAMPION_SHARE * CHAMPION_PACK + (1 - CHAMPION_SHARE) * UNIQUE_PACK
-    return (packs - boss) * normal + boss * boss_size
+    unique = (1 - CHAMPION_SHARE) * boss
+    return Monsters((packs - boss) * normal, CHAMPION_SHARE * boss * CHAMPION_PACK, unique, unique * UNIQUE_MINIONS)
 
 
-def placed_monsters(ids: list, places: list, monstats: dict, supers: dict) -> float:
-    """Expected monsters of a DS1's monster objects, by their monpreset Place."""
-    total = 0.0
+def placed_monsters(ids: list, places: list, monstats: dict, supers: dict) -> Monsters:
+    """Expected monsters of a DS1's monster objects, by their monpreset Place. A superunique without Stacks comes once."""
+    normal, champions, uniques, minions = 0.0, 0.0, 0.0, 0.0
+    made = set()
     for i in ids:
         place = places[i] if 0 <= i < len(places) else ""
         if place in supers:
             boss = supers[place]
-            total += 1 + (int(boss["MinGrp"] or 0) + int(boss["MaxGrp"] or 0)) / 2
+            if place in made and boss["Stacks"] != "1":
+                continue
+            made.add(place)
+            uniques += 1
+            low, high = int(boss["MinGrp"] or 0), int(boss["MaxGrp"] or 0)
+            minions += (low + high) / 2 + HELL if low and high else (low + high) / 2
         elif place == "place_champion":
-            total += CHAMPION_PACK
+            champions += CHAMPION_PACK
         elif place == "place_unique_pack":
-            total += UNIQUE_PACK
+            uniques += 1
+            minions += UNIQUE_MINIONS
         elif place in monstats and monstats[place]["npc"] != "1" and monstats[place]["killable"] == "1":
-            total += pack_size(place, monstats) if place.startswith("place_") else 1
+            normal += pack_size(place, monstats) if place.startswith("place_") else 1
         elif match := re.fullmatch(r"place_group(\d+)", place):
-            total += int(match[1])
+            normal += int(match[1])
         elif place.startswith("place_") and place != "place_nothing":
-            total += 1   # one monster per place_ object, such as place_reanimateddead
-    return total
+            normal += 1   # one monster per place_ object, such as place_reanimateddead
+    return Monsters(normal, champions, uniques, minions)
 
 
 def path_length(width: int, free: bytearray, rooms: dict) -> tuple:
@@ -395,7 +413,8 @@ def path_length(width: int, free: bytearray, rooms: dict) -> tuple:
 
 
 def table(stock) -> list:
-    """[(map code, map name, layouts, levels, [monsters], [path tiles], [separate areas], arrival rule)], a map of
+    """[(map code, map name, layouts, levels, [monsters], [path tiles], [separate areas], arrival rule, (champions,
+    uniques, unique's minions))], a map of
     several levels summed by taking each level's mean, lowest and highest layout; `stock` returns the bytes of a game
     file under data/global, or None. The arrival rule reads "yes", "no" or "partly": whether the levels that roll packs
     have a known arrival point."""
@@ -447,9 +466,10 @@ def table(stock) -> list:
             if int(level["MonDen(H)"] or 0) and int(level["NumMon"] or 0):
                 arrivals.add(bool(refused))
             ids = [i for kind, i in ds1_objects(path)[1] if kind == 1]
-            monsters = random_monsters(level, packs, monstats, monstats2) if level["MonDen(H)"] else 0.0
-            monsters += placed_monsters(ids, places[int(level["Act"]) + 1], monstats, supers)
-            out.append((monsters, *path_length(width, free, rooms)))
+            monsters = random_monsters(level, packs, monstats, monstats2) if level["MonDen(H)"] else Monsters()
+            placed = placed_monsters(ids, places[int(level["Act"]) + 1], monstats, supers)
+            counts = [a + b for a, b in zip(monsters, placed, strict=True)]
+            out.append((sum(counts), *path_length(width, free, rooms), *counts[1:]))
         return out, arrivals
 
     out = []
@@ -461,8 +481,9 @@ def table(stock) -> list:
             arrival = "partly" if len(arrivals) > 1 else "yes" if True in arrivals else "no"
             monsters, path, areas = ([sum(pick(v[c] for v in p) for p in parts)
                                       for pick in (min, lambda v: mean(v), max)] for c in range(3))
+            elites = [sum(mean(v[c] for v in p) for p in parts) for c in (3, 4, 5)]
             out.append((item["code"], levels[str(entry)]["LevelName"], max(len(p) for p in parts), len(parts),
-                        monsters, path, areas, arrival))
+                        monsters, path, areas, arrival, elites))
             print(f"{item['code']}: {monsters[1]:.0f} monsters, {path[1]:.0f} tiles", flush=True)
     return out
 
@@ -475,13 +496,13 @@ def mean(values) -> float:
 def render(rows: list) -> str:
     lines = [BEGIN, "",
              "| Map | Level name | Levels | Layouts | Monsters | Range | Path tiles | Range | Separate areas "
-             "| Arrival rule |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for code, name, layouts, count, monsters, path, areas, arrival in rows:
+             "| Arrival rule | Champions | Uniques | Unique minions |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for code, name, layouts, count, monsters, path, areas, arrival, elites in rows:
         parts = f"{areas[0]}" if areas[0] == areas[2] else f"{areas[0]}-{areas[2]}"
         lines.append(f"| {code} | {name} | {count} | {layouts} | {monsters[1]:.0f} | {monsters[0]:.0f}-{monsters[2]:.0f} "
                      f"| {path[1]:.0f} | {path[0]:.0f}-{path[2]:.0f} | {parts} "
-                     f"| {arrival} |")
+                     f"| {arrival} | {elites[0]:.0f} | {elites[1]:.0f} | {elites[2]:.0f} |")
     return "\n".join([*lines, "", END])
 
 

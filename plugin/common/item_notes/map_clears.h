@@ -1,4 +1,4 @@
-// core-ui: map notes (BRODIABLO/Diablo#1798): the data of the "at Level" line and the maps that show it. The calculation
+// core-ui: map notes (BRODIABLO/Diablo#1798): the data of the "at Level" line and the maps without it. The calculation
 // is in map_value.h. No engine or Windows types (host check plugin/tests/map_notes_wiring_check.cpp).
 #pragma once
 
@@ -12,26 +12,28 @@ namespace pd2rx::item_notes::maps {
 // itemstatcost.txt row of item_addexperience, the character's own +% experience
 inline constexpr int AddExperienceStat = 85;
 
-// The mean monsters and path tiles of each T1-T3 map: the table of docs/features/map-clear-sizes.md, which the host check
-// compares. The line's average needs every one of them.
+// Each T1-T3 map's plain clear, as the mean of its layouts: monsters, path tiles, champions, uniques and uniques' minions.
+// From the table of docs/features/map-clear-sizes.md, which the host check compares. The line's average needs every one.
 inline const ClearTable MapClears = {
-    {"m01", {887, 703}},   {"m02", {1289, 817}},  {"m03", {1246, 952}},  {"m04", {1281, 1240}}, {"m05", {1452, 962}},
-    {"m06", {1612, 1133}}, {"m07", {1081, 952}},  {"m08", {1614, 1036}}, {"m09", {1180, 1165}}, {"m10", {1133, 901}},
-    {"m11", {1145, 1052}}, {"m12", {1674, 1027}}, {"m13", {1414, 1062}}, {"m14", {1070, 900}},  {"m15", {818, 755}},
-    {"m16", {1095, 904}},  {"m17", {994, 887}},   {"m18", {1178, 789}},  {"m19", {1071, 972}},  {"m20", {1042, 1180}},
-    {"m21", {977, 808}},   {"m22", {1069, 1009}}, {"m23", {1306, 798}},  {"m24", {939, 837}},   {"m25", {1404, 1251}},
-    {"m26", {1152, 851}},  {"m27", {1059, 925}},  {"m28", {1678, 1088}}, {"m29", {1187, 885}}};
+    {"m01", {887, 703, 23, 31, 141}}, {"m02", {1289, 817, 25, 33, 148}}, {"m03", {1246, 952, 25, 34, 152}},
+    {"m04", {1281, 1240, 26, 35, 154}}, {"m05", {1452, 962, 25, 33, 148}}, {"m06", {1612, 1133, 26, 34, 154}},
+    {"m07", {1081, 952, 29, 34, 154}}, {"m08", {1329, 1036, 26, 35, 162}}, {"m09", {1180, 1165, 26, 34, 154}},
+    {"m10", {1133, 901, 24, 32, 142}}, {"m11", {1145, 1052, 26, 34, 154}}, {"m12", {1674, 1027, 25, 31, 133}},
+    {"m13", {1416, 1062, 26, 35, 160}}, {"m14", {1070, 900, 25, 33, 149}}, {"m15", {820, 755, 22, 30, 140}},
+    {"m16", {1095, 904, 25, 33, 150}}, {"m17", {996, 887, 24, 33, 148}}, {"m18", {1178, 789, 24, 32, 145}},
+    {"m19", {1071, 972, 24, 32, 146}}, {"m20", {1042, 1180, 28, 33, 149}}, {"m21", {977, 808, 26, 34, 154}},
+    {"m22", {1069, 1009, 28, 33, 149}}, {"m23", {1306, 798, 26, 34, 154}}, {"m24", {941, 837, 23, 31, 142}},
+    {"m25", {1404, 1251, 26, 34, 154}}, {"m26", {1152, 851, 24, 32, 145}}, {"m27", {1059, 925, 25, 33, 148}},
+    {"m28", {1678, 1088, 26, 34, 154}}, {"m29", {1187, 885, 26, 34, 154}}};
 
-// The maps that show the line: the T1-T3 maps with a 15% expected error (map-clear-sizes.md, "Expected error"). m04, m13,
-// m14, m17, m18 and m27 wait for one full test clear each; a map is added here when its estimate holds.
-inline constexpr std::string_view LevelLineMaps[] = {
-    "m01", "m02", "m03", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m15",
-    "m16", "m19", "m20", "m21", "m22", "m23", "m24", "m25", "m26", "m28", "m29"};
+// The T1-T3 maps without the line: at character level 90 their plain value is more than 20% from that of Erazure's loot
+// filter (map-notes.md, "Which maps show it"). Each waits for a full test clear.
+inline constexpr std::string_view NoLevelLineMaps[] = {"m25", "m26"};
 
-// "~1.2x at Level 98"; nothing on another map, or for a character outside level 80 to 98
+// "~1.2x at Level 98"; nothing on a map without clear data, or for a character outside level 80 to 98
 inline auto LevelNote(const MapTables& tables, std::string_view code, const Rolls& r, const Viewer& v)
     -> std::optional<std::string> {
-	if (std::find(std::begin(LevelLineMaps), std::end(LevelLineMaps), code) == std::end(LevelLineMaps)) {
+	if (std::find(std::begin(NoLevelLineMaps), std::end(NoLevelLineMaps), code) != std::end(NoLevelLineMaps)) {
 		return std::nullopt;
 	}
 	const auto value = LevelValue(tables, MapClears, code, r, v);

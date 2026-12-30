@@ -37,7 +37,8 @@ inline auto FollowsRule(std::string_view line) -> bool {
 		const size_t after = r.colours.find_first_not_of('4');
 		return value == std::string::npos ? after == std::string::npos : after == colon + 1 && r.colours[value] != '4';
 	}
-	if (!r.text.empty() && r.text.front() >= '0' && r.text.front() <= '9') {
+	const std::string_view number = std::string_view(r.text).substr(r.text.starts_with('~') ? 1 : 0);
+	if (!number.empty() && number.front() >= '0' && number.front() <= '9') {
 		const size_t word = r.text.find(' ') + 1;
 		return word != 0 && r.colours.substr(0, word) == std::string(word, '0') &&
 		       r.colours.substr(word) == std::string(r.colours.size() - word, '4');

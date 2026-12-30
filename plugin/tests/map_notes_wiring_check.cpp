@@ -9,6 +9,7 @@
 #include "item_notes/stats_read.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -454,10 +455,10 @@ static auto LevelLineOf(const Facts& facts, int level, int ownXp = 0) -> std::st
 	return {};
 }
 
-// The table of docs/features/map-clear-sizes.md: monsters and path tiles by map code
-static auto DocClears() -> std::map<std::string, std::pair<int, int>> {
+// The table of docs/features/map-clear-sizes.md: the plugin's columns by map code
+static auto DocClears() -> std::map<std::string, std::array<int, 5>> {
 	std::ifstream in(std::string(PD2RX_EXCEL_DIR) + "/../../../../docs/features/map-clear-sizes.md", std::ios::binary);
-	std::map<std::string, std::pair<int, int>> out;
+	std::map<std::string, std::array<int, 5>> out;
 	bool table = false;
 	for (std::string row; std::getline(in, row);) {
 		if (row.find("<!-- table:") == 0) {
@@ -471,8 +472,10 @@ static auto DocClears() -> std::map<std::string, std::pair<int, int>> {
 				const size_t from = cell.find_first_not_of(' '), to = cell.find_last_not_of(' ');
 				cells.push_back(from == std::string::npos ? std::string {} : cell.substr(from, to - from + 1));
 			}
-			// Map, Level name, Levels, Layouts, Monsters, Range, Path tiles
-			out[cells.at(0)] = {std::atoi(cells.at(4).c_str()), std::atoi(cells.at(6).c_str())};
+			// Map, Level name, Levels, Layouts, Monsters, Range, Path tiles, Range, Separate areas, Arrival rule, Champions,
+			// Uniques, Unique minions
+			const auto number = [&](size_t column) { return std::atoi(cells.at(column).c_str()); };
+			out[cells.at(0)] = {number(4), number(6), number(10), number(11), number(12)};
 		}
 	}
 	return out;
@@ -489,16 +492,24 @@ static void ValueLine() {
 		}
 		++tier;
 		const auto own = maps::MapClears.find(code);
-		check(code + " clear data equals the doc",
-		      own != maps::MapClears.end() && doc.count(code) == 1 && own->second.monsters == doc.at(code).first &&
-		          own->second.pathTiles == doc.at(code).second);
+		check(code + " is in both tables", own != maps::MapClears.end() && doc.count(code) == 1);
+		if (own != maps::MapClears.end() && doc.count(code) == 1) {
+			const maps::ClearData& c = own->second;
+			const std::array<double, 5> held = {c.monsters, c.pathTiles, c.champions, c.uniques, c.minions};
+			check(code + " clear data equals the doc", std::equal(held.begin(), held.end(), doc.at(code).begin()));
+		}
 	}
 	check("29 T1-T3 maps in the average", tier == 29 && maps::MapClears.size() == 29);
 	check("own experience stat row", g_stat["item_addexperience"] == maps::AddExperienceStat);
 
-	const std::set<std::string> shown = {"m01", "m02", "m03", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m15",
-	                                     "m16", "m19", "m20", "m21", "m22", "m23", "m24", "m25", "m26", "m28", "m29"};
-	check("23 shown maps", shown.size() == 23);
+	// every T1-T3 map but the two whose value is more than 20% from the loot filter's (map-notes.md)
+	std::set<std::string> shown;
+	for (const auto& [code, map] : g_data.maps.tables.maps) {
+		if (maps::IsTierMap(map.kind) && code != "m25" && code != "m26") {
+			shown.insert(code);
+		}
+	}
+	check("27 shown maps", shown.size() == 27);
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
 		for (const int quality : {Normal, Magic, Rare}) {
 			for (const int level : {80, 98}) {
@@ -511,7 +522,7 @@ static void ValueLine() {
 
 	// the written calculation on the committed tables, one map of each tier, worked outside this code as well
 	for (const auto& [code, at90, at98] : std::initializer_list<std::tuple<const char*, const char*, const char*>> {
-	         {"m20", "0.7", "0.3"}, {"m28", "1.4", "0.6"}, {"m12", "1.0", "2.2"}}) {
+	         {"m20", "0.8", "0.5"}, {"m28", "1.2", "0.9"}, {"m12", "0.8", "1.0"}, {"m07", "1.0", "1.5"}}) {
 		const Facts f = Item(code, Normal, {});
 		check(std::string(code) + " at 90", LevelLineOf(f, 90) == "~" + std::string(at90) + "x at Level 90");
 		check(std::string(code) + " at 98", LevelLineOf(f, 98) == "~" + std::string(at98) + "x at Level 98");
@@ -519,8 +530,8 @@ static void ValueLine() {
 	// the map's experience roll, diluted by the character's own
 	const Facts white = Item("m28", Normal, {});
 	const Facts xp = Item("m28", Rare, {{"map_play_addexperience", 50}});
-	check("map experience", LevelLineOf(xp, 90) == "~2.0x at Level 90");
-	check("own experience dilutes the map's", LevelLineOf(xp, 90, 100) == "~1.7x at Level 90");
+	check("map experience", LevelLineOf(xp, 90) == "~1.8x at Level 90");
+	check("own experience dilutes the map's", LevelLineOf(xp, 90, 100) == "~1.5x at Level 90");
 	check("own experience alone cancels", LevelLineOf(white, 90) == LevelLineOf(white, 90, 100));
 	check("outside 80 to 98", LevelLineOf(white, 79).empty() && LevelLineOf(white, 99).empty());
 	Facts unidentified = Item("m28", Rare, {});
