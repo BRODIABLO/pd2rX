@@ -284,7 +284,8 @@ inline auto Collect(const Context& c) -> Lines {
 			out.push_back(std::move(line));
 		}
 	}
-	maps::MapNotes(c.data.maps, c.facts.code, quality == Unique, c.facts.identified || quality <= Superior, c.facts.rolls, out);
+	maps::MapNotes(c.data.maps, c.facts.code, quality == Unique, c.facts.identified || quality <= Superior, c.facts.rolls,
+	               {c.wearer.level, c.wearer.ownXp}, out);
 	return out;
 }
 

@@ -1,6 +1,6 @@
 # Map notes (BRODIABLO/Diablo#1538)
 
-Danger colours, a boss damage line and an experience line on white, magic, rare and unique maps, corrupted or not, under
+Danger colours, a boss damage line and two experience lines on white, magic, rare and unique maps, corrupted or not, under
 the [Item Notes](item-notes.md) setting. The rules are `plugin/common/item_notes/map_*.h`; host checks
 `plugin/tests/map_notes_check.cpp` (rules) and `plugin/tests/map_notes_wiring_check.cpp` (from stat entries to the
 tooltip text, against the committed tables).
@@ -167,8 +167,8 @@ Inferred, to confirm in game:
 
 ## Experience lines
 
-Both show two decimals: `1.72x Experience` and `2.56x at Level 98`. Only the first is built; the second is
-BRODIABLO/Diablo#1798.
+`1.72x Experience` and `~1.2x at Level 98`. The second (BRODIABLO/Diablo#1798) rests on a model of each map, so it has one
+decimal and a `~`.
 
 ### First line: against the same map without its rolls
 
@@ -199,9 +199,17 @@ Worked examples (printed by the host check from the real tables):
 - River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.6 x 2 + 0.4 x 1.55) x 1.2 =
   `2.23x Experience`.
 
-### Second line: against an average plain map, for the hovering character (not shown)
+### Second line: against an average plain map, for the hovering character
 
-On every map, for characters of level 80 to 98.
+On identified maps of the 23 listed below, corrupted ones included, for characters of level 80 to 98. It shows at
+`~1.0x` too: that is an average map.
+
+- **Shown:** the T1-T3 maps with a 15% expected error in [map clear sizes](map-clear-sizes.md#expected-error): m01 m02
+  m03 m05 m06 m07 m08 m09 m10 m11 m12 m15 m16 m19 m20 m21 m22 m23 m24 m25 m26 m28 m29 (`LevelLineMaps` in
+  `map_clears.h`).
+- **Not yet:** m04, m13, m14, m17, m18 and m27, at 30% the estimate does not tell whether a map is better or worse than
+  the average. Each gets one full test clear and is added if it holds.
+- **Later:** m30 to m40.
 
 ```
 per tile = monsters x mean Exp(H) x XP(level) x penalty(character, level) x rolls x (100 + own + map) / 100 / path tiles
@@ -211,11 +219,14 @@ value    = per tile of this map / mean per tile of the plain T1-T3 maps
 - `level` is the area level plus the map's bonus; `rolls` is mix x fortify x density-and-rarity above.
 - `penalty`: from character level 25, character/monster level below the monster; 81, 62, 43, 24% at 6 to 9 levels above
   it and 5% from 10 on; then `experience.txt` `ExpRatio` / 1024. These are D2's rules; D2R's own function applies them.
-- `own` is the character's `item_addexperience` from everything but a map.
+- `own` is the character's `item_addexperience` from everything but a map. It changes the value only on a map that rolls
+  experience: otherwise it multiplies this map and the average alike.
+- The level and `own` are read for the character hovering the map: `UnitService::getPlayerInfo` and
+  `StatService::readStat` of stat 85, less what the current map gives (`readStateStat`, state `map`).
 
 **The tables do not hold two inputs**: each map's monsters on a plain clear and the length of its clear path. The code
-takes them as data (`ClearTable`) and shows no line without them. The filter's figures are PD2's maps' and are not used.
-This line should be its own ticket: it needs a measurement or a layout analysis of every map.
+takes them as data (`MapClears` in `map_clears.h`, from [map clear sizes](map-clear-sizes.md)) for all 29 T1-T3 maps,
+which the average needs, whether or not a map shows the line. The filter's figures are PD2's maps' and are not used.
 
 ## In the game
 
@@ -223,7 +234,7 @@ This line should be its own ticket: it needs a measurement or a layout analysis 
 `experience.txt` and `itemstatcost.txt` once at load; without them it logs why and the other item notes stay. A map's
 rolls are its stat entries (`stats_read.h`).
 
-- The boss and Experience lines are added with the other notes (`ItemTooltipListener`).
+- The boss, Experience and level lines are added with the other notes (`ItemTooltipListener`).
 - The colours are an edit of the complete item text (`ItemTooltipEditListener`, part `Body`), no hook or patch.
 - Both follow Item Notes: nothing when Off; with Hold key, a map with a line or a colour shows the hint until Ctrl.
 - An unidentified map gets the boss line only.
@@ -281,6 +292,7 @@ without a death, and their AI can still run. Use these instead:
 | No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
 | Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
 | Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
+| Level line | Ctrl+hover white m28, m12 and m04 maps at character level 90 and 98 | m28 `~1.4x` then `~0.6x`, m12 `~1.0x` then `~2.2x`, none on m04 |
 
 The limits on both sides and all 40 boss lines are the host checks' job, not the game's.
 

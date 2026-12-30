@@ -138,7 +138,7 @@ inline auto LevelValue(const MapTables& tables, const ClearTable& clears, std::s
 	return mine / (sum / count);
 }
 
-// "1.72x Experience" and "2.56x at Level 98"
+// "1.72x Experience" and "~2.6x at Level 98": the second is an estimate from a model of the map
 inline auto RollsLine(double value) -> std::string {
 	char out[32];
 	std::snprintf(out, sizeof(out), "%.2fx Experience", value);
@@ -146,7 +146,7 @@ inline auto RollsLine(double value) -> std::string {
 }
 inline auto LevelLine(double value, int level) -> std::string {
 	char out[32];
-	std::snprintf(out, sizeof(out), "%.2fx at Level %d", value, level);
+	std::snprintf(out, sizeof(out), "~%.1fx at Level %d", value, level);
 	return out;
 }
 

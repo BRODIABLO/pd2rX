@@ -302,7 +302,8 @@ static void Value() {
 	// pool of 100s plus a 300 (monstats row 3): (100 + 100 + 300) / 3 / 100
 	check("added monster", near(*RollsValue(t, "m01", With({{S::Horde, 3}})), 5.0 / 3));
 	check("fortify halves monsters and doubles experience", near(*RollsValue(t, "m01", With({{S::Fortify, 50}})), 1.0));
-	check("line", RollsLine(1.716) == "1.72x Experience" && LevelLine(2.5612, 98) == "2.56x at Level 98");
+	check("line", RollsLine(1.716) == "1.72x Experience" && LevelLine(2.5612, 98) == "~2.6x at Level 98" &&
+	                LevelLine(1.0, 80) == "~1.0x at Level 80");
 
 	check("penalty below the monster", near(LevelPenalty(t, 87, 89), 87.0 / 89));
 	check("penalty 5 above", near(LevelPenalty(t, 87, 82), 1.0));

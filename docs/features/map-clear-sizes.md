@@ -2,7 +2,8 @@
 
 The monsters of a full plain clear (no map affix, density 0) and the length of its clear path, for each map item m01 to
 m40. The value line of [map notes](map-notes.md) takes both as data (`ClearTable`) and divides this map's experience per
-tile by the mean of the plain T1-T3 maps. This is a record: nothing in the mod reads it yet.
+tile by the mean of the plain T1-T3 maps. The mod holds the T1-T3 rows (`plugin/common/item_notes/map_clears.h`); a host
+check fails when they differ from the table below.
 
 ```
 py -3.12 tools/map_clear_sizes.py --game "<D2R install>" [--check]
@@ -279,14 +280,16 @@ on m09 six flying monsters were still alive.
   part of each ratio is where the walk began.
 - A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
-**`ClearTable`: the measurements are in; filling it is the maintainer's call.** What a player would see in the value
-line (`x`, this map's experience per tile against the plain T1-T3 mean):
+**`ClearTable` is filled** (`MapClears`) with the monsters and path tiles of all 29 T1-T3 maps: the average needs every
+one. The value line shows only on the 23 of them with a 15% expected error ([map notes](map-notes.md)). Each value is a
+mean over a map's layouts: the layout D2R picks is not known from the item. What a player sees in the value line (`x`,
+this map's experience per tile against the plain T1-T3 mean):
 
 - **Path part:** the five whole-map ratios lie 9% below to 7% above their mean (1.31). Separate areas do not change that
   for m22, whose areas the game joins.
 - **Count part:** the table above, 15% for most maps, 30% to 45% for those with several levels or a large wall-layer effect.
-- **Together** (judgement, the two added in quadrature): about 17% on a 15% map, so a line reading `1.20x` stands for
-  roughly `1.0x` to `1.4x`; about 31% on a 30% map and 46% on a 45% map, where `1.20x` does not tell whether the map is
+- **Together** (judgement, the two added in quadrature): about 17% on a 15% map, so a line reading `~1.2x` stands for
+  roughly `1.0x` to `1.4x`; about 31% on a 30% map and 46% on a 45% map, where `~1.2x` does not tell whether the map is
   better or worse than the mean.
 
 So it is good enough to rank maps that differ by a quarter or more, among the 15% maps, and not for the rest.
