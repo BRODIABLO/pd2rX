@@ -7,6 +7,14 @@ using namespace D2RL;
 using namespace ItemInteractions;
 using C = Items::ItemContainer;
 Items::ItemInfo source {};
+bool cubeOwned = true;  // #1792: a Horadric Cube in the backpack
+// True when the lookup was for the Cube, which it then answers
+bool CubeAsked(const PluginContext* ctx, const Inventory::ItemFilter* filter, Inventory::ItemCallback visit, void* user) noexcept {
+	if (filter == nullptr || filter->containerMask != pd2::cube_owner::Places) return false;
+	const Items::ItemInfo box {.code = Items::MakeItemCode('b', 'o', 'x', ' '), .container = Items::ItemContainer::Inventory};
+	if (cubeOwned) visit(ctx, &box, user);
+	return true;
+}
 Threads::Callback callback {};
 void* queued {};
 bool busy {};
@@ -134,6 +142,11 @@ int Slots() {
 	source.sharedStashPage = pd2::affinity::HomeOf(source.code).page;
 	stat70 = 1;
 	const auto before = starts, sentCommands = commands, jobs = scheduled;
+	cubeOwned = false;  // #1792: a guest without a Cube asks the host for nothing
+	stat70 = 3;
+	if (!SlotToCube(21, source) || starts != before || commands != sentCommands || scheduled != jobs) return 44;
+	cubeOwned = true;
+	stat70 = 1;
 	if (SlotToCube(21, source) || starts != before || scheduled != jobs) return 40;  // one map: its button takes it
 	stat70 = 3;
 	if (!SlotToCube(21, source) || starts != before + 1 || askedTo != C::Cube || asked.quantity != 3 || commands != sentCommands) return 41;
@@ -172,8 +185,9 @@ int main() {
 	};
 	g_threads = &threads;
 	InventoryService inventory {};
-	inventory.forEachInventoryItem = [](const PluginContext* ctx, PlayerHandle, const Inventory::ItemFilter*,
+	inventory.forEachInventoryItem = [](const PluginContext* ctx, PlayerHandle, const Inventory::ItemFilter* filter,
 	                                    Inventory::ItemCallback visit, void* user) noexcept {
+		if (CubeAsked(ctx, filter, visit, user)) return Inventory::Result::Success;
 		++lookups;
 		visit(ctx, &source, user);
 		return Inventory::Result::Success;
@@ -203,8 +217,14 @@ int main() {
 	if (!activate() || scheduled != 4) return 7;
 	callback(nullptr, queued);
 	if (lookups != 2 || moves != 2) return 8;
-	inventory.forEachInventoryItem = [](const PluginContext* ctx, PlayerHandle, const Inventory::ItemFilter*,
+	cubeOwned = false;  // #1792: the chord is still ours, and nothing moves
+	if (!activate()) return 9;
+	callback(nullptr, queued);
+	if (moves != 2) return 10;
+	cubeOwned = true;
+	inventory.forEachInventoryItem = [](const PluginContext* ctx, PlayerHandle, const Inventory::ItemFilter* filter,
 	                                    Inventory::ItemCallback visit, void* user) noexcept {
+		if (CubeAsked(ctx, filter, visit, user)) return Inventory::Result::Success;
 		for (unsigned i = 0; i < backpackCount; ++i) visit(ctx, &backpack[i], user);
 		return Inventory::Result::Success;
 	};

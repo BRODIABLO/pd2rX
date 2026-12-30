@@ -4,6 +4,7 @@
 // The chords on a Gems, Materials or Runes cell are in binds/item_moves.cpp: D2R sends no item event there.
 // shortcut: the SDK emits no shop, merc or "Move 5" event, so those three PD2 binds are not here (docs/controller.md).
 #include "pad_binds.h"
+#include "binds/cube_owner.h"
 #include "binds/item_moves.h"
 #include "binds/pad_stage.h"
 #include "binds/stock_exchange.h"
@@ -93,6 +94,11 @@ void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
 	const auto found = job.found;
 	if (found == D2RL::InvalidItemHandle) {
 		plog::Info("padbinds: stack of %d to the Cube failed: item not found", job.quantity);
+		return;
+	}
+	// #1792: no Cube owned, then the stack stays where it is
+	if (!pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {
+		plog::Info("padbinds: stack of %d not sent: no Horadric Cube", job.quantity);
 		return;
 	}
 	// #2899: a stash tab's stack past its max stack sends only the max (hotkeys::CubeSplit, shared with Ctrl+Shift+right click)
@@ -196,7 +202,8 @@ void GuestToCube(const items::ItemInfo& item) noexcept {
 // UI thread: the chord's move, whichever way the stack was found
 void SendToCube(D2RL::PlayerHandle player, items::ItemContainer container, const items::ItemInfo& info) noexcept {
 	if (hotkeys::binds::CurrentGuest().epoch) {
-		GuestToCube(info);
+		// #1792: the host decides; this only avoids a request it would refuse
+		if (pd2::cube_owner::Owned(g_context, g_inventory, player)) GuestToCube(info);
 		return;
 	}
 	// Once claimed, never let a repeat or a failed queue also take the stack to hand (#1772).

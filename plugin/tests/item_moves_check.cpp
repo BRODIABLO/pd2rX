@@ -21,6 +21,7 @@ uint32_t g_cubed {};
 int g_mapAction {};
 uint32_t g_mapItem {};
 int g_putAway {};
+bool g_cube = true;  // #1792: a Horadric Cube in the backpack
 }  // namespace
 
 bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
@@ -170,7 +171,12 @@ int Fills() {
 
 // Orbs on the Maps page lie under the button RXMapSlot41 + index: the stack on the shown page answers, no other page's.
 int MapSlots(D2RL::InventoryService& inventory) {
-	inventory.forEachInventoryItem = [](const PluginContext* context, D2RL::PlayerHandle, const inv::ItemFilter*, inv::ItemCallback visit, void* user) noexcept {
+	inventory.forEachInventoryItem = [](const PluginContext* context, D2RL::PlayerHandle, const inv::ItemFilter* filter, inv::ItemCallback visit, void* user) noexcept {
+		if (filter != nullptr && filter->containerMask == pd2::cube_owner::Places) {
+			const items::ItemInfo box {.code = items::MakeItemCode('b', 'o', 'x', ' '), .container = Container::Inventory};
+			if (g_cube) visit(context, &box, user);
+			return inv::Result::Success;
+		}
 		for (const auto& item : g_bag) visit(context, &item, user);
 		return inv::Result::Success;
 	};
@@ -363,6 +369,8 @@ int TabStacks(D2RL::UnitService& units, D2RL::InventoryService& inventory) {
 	if (takes({page, belt, loaded, carried}) != 3) return 91;
 	if (takes({belt, carried, page}) != 0 || !g_asked.empty()) return 92;
 	if (takes({placed, loaded}) != 0) return 93;
+	Begin(Cap());
+	if (Moving(9) || !Start(Cap(), Container::Cube) || !Moving(9) || Moving(8)) return 94;
 	g_move = {};
 	return 0;
 }
@@ -384,7 +392,12 @@ int Singles(D2RL::ItemService& service) {
 	if (g_tab != 14 || g_calls != 7) return 50;
 	g_room = 2;
 	TakeNow(nullptr, reinterpret_cast<void*>(Pack(515, 6, true)));
-	return g_tab == 12 ? 0 : 51;
+	if (g_tab != 12) return 51;
+	g_cube = false;  // #1792: without a Cube the tab keeps its stack
+	g_room = 40;
+	TakeNow(nullptr, reinterpret_cast<void*>(Pack(515, 6, true)));
+	g_cube = true;
+	return g_tab == 12 ? 0 : 52;
 }
 
 // A deposit credits every unit of the stack. As measured in game: a Place alone adds 1, whatever the stack holds, and a cell that
@@ -490,7 +503,12 @@ int main() {
 		*id = g_asked.size();
 		return g_accept;
 	};
-	inventory.forEachInventoryItem = [](const PluginContext* context, D2RL::PlayerHandle, const inv::ItemFilter*, inv::ItemCallback visit, void* user) noexcept {
+	inventory.forEachInventoryItem = [](const PluginContext* context, D2RL::PlayerHandle, const inv::ItemFilter* filter, inv::ItemCallback visit, void* user) noexcept {
+		if (filter != nullptr && filter->containerMask == pd2::cube_owner::Places) {
+			const items::ItemInfo box {.code = items::MakeItemCode('b', 'o', 'x', ' '), .container = Container::Inventory};
+			if (g_cube) visit(context, &box, user);
+			return inv::Result::Success;
+		}
 		for (const auto& item : g_bag) visit(context, &item, user);
 		return inv::Result::Success;
 	};

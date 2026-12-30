@@ -82,6 +82,7 @@ int main() {
 	                                    void* user) noexcept {
 		items::ItemInfo box {.handle = 5, .code = hotkeys::binds::Box, .runtimeId = 5, .container = C::Inventory};
 		box.quantity = 1;
+		if (!cubeOwned) box.code = 0;  // #1792
 		for (const auto* one : {&item, &box}) {
 			if ((filter->containerMask & items::ContainerBit(one->container)) != 0 && callback(context, one, user) == Inventory::IterationAction::Stop) break;
 		}
@@ -112,6 +113,10 @@ int main() {
 	Check(!inventory_lock::Holds(unit, 4) && inventory_lock::Holds(nullptr, 4), "a clicked item: no charm goes, one without a unit stays");
 	inventory_lock::g_locked = false;
 	Check(Moves(Act::Stash, true, 4), "unlocked: a charm leaves row 5");
+	cubeOwned = false;  // #1792
+	Check(!Moves(Act::Cube, false, 0), "no Horadric Cube: nothing is sent into the Cube");
+	Check(Moves(Act::Stash, false, 0), "no Horadric Cube: the stash bind still moves");
+	cubeOwned = true;
 
 	// A guest on this host, through the call its Cube request makes; the lock is the one the guest sent
 	Check(GuestMoves(false, 4), "guest, lock not known yet: an item that is no charm goes");
@@ -122,6 +127,8 @@ int main() {
 	Check(!GuestMoves(true, 2) && GuestMoves(true, 1), "guest, locked: a charm that reaches into row 5 stays");
 	inventory_lock::g_guests.Set(1, Player, 11, 4);
 	Check(GuestMoves(true, 4), "guest, unlocked: a charm goes");
+	cubeOwned = false;  // #1792
+	Check(!GuestMoves(false, 4), "guest without a Horadric Cube: the host refuses the Cube request");
 	std::printf("%d failure(s)\n", failures);
 	return failures == 0 ? 0 : 1;
 }

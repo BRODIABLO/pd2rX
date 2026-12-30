@@ -83,6 +83,8 @@ bool Install(const D2RL::PluginContext* context) noexcept;
 bool Guest() noexcept;
 // A guest move is open. Start and Drop refuse until its result is in.
 bool Busy() noexcept;
+// True while a guest move of this item is open: its stack on the cursor is ours, not the player's (#1792).
+bool Moving(uint32_t runtimeId) noexcept;
 
 using Arrived = void (*)(const items::ItemInfo& now) noexcept;
 // Asks for one move to an automatic cell. arrived (optional) runs once when the item is seen at the target.

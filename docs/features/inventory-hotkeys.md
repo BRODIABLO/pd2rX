@@ -15,6 +15,9 @@ Local moves play the item drop sound; D2R plays it for an item that lands on the
 The sections below describe which shortcuts
 TCP/IP guests can use with the default bindings (#2130).
 
+Without a Horadric Cube in the backpack, personal stash or shared stash, `cube` sends nothing into the Cube: the item stays
+where it is (BRODIABLO/Diablo#1792). The Cube grid is the player's own, so any Cube picked up later shows what it holds.
+
 ## Stack split
 
 core-ui's `split` part: with a stack held, Ctrl + left click puts one item down and keeps the rest on the cursor (#316,
@@ -106,7 +109,7 @@ The `core-ui` console command also prints how many item sounds the plugin has pl
 
 ## Guest Cube moves and reserved deposits (#2130)
 
-Ctrl + Shift + right click moves an item between the backpack and a carried Cube. The host resolves the sender on the game thread, checks the source cell, quantity, empty cursor and backpack lock, then runs the same Cube move or capped split. The guest plays the item's drop sound once the request is sent;
+Ctrl + Shift + right click moves an item between the backpack and the Cube of a player who owns one (#1792). The host resolves the sender on the game thread, checks the source cell, quantity, empty cursor and backpack lock, then runs the same Cube move or capped split. The guest plays the item's drop sound once the request is sent;
 the host can still refuse it (a full Cube, a changed item), so check the Cube. Shift + right click on an eligible backpack item with Maps or Bossing open uses the same deposit request as Ctrl + click (#3322). Native drop and stock tab deposits keep their original paths.
 
 On Personal or ordinary Shared pages, guests can Ctrl + Shift + right click any occupied cell of

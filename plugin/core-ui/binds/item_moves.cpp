@@ -10,6 +10,7 @@
 #include "../stash_affinity.h"
 #include "shard_corrupt.h"
 #include "stock_take.h"
+#include "cube_owner.h"
 #include "log.h"
 #include "map_grid.h"
 #include "map_slots.h"
@@ -218,6 +219,7 @@ void TakeNow(const D2RL::PluginContext*, void* token) noexcept {
 	                                             .quantity = static_cast<uint32_t>(job >> 1) & 0x7fff,
 	                                             .place = Automatic(cube ? Container::Cube : Container::Inventory)};
 	if (g_inventory->getLocalPlayer(g_context, &player) != inv::Result::Success || !PlayerUnit(player, &request.place.owner)) return;
+	if (cube && !pd2::cube_owner::Owned(g_context, g_inventory, player)) return;  // #1792
 	request.player = player;
 	items::AdvancedStashWithdrawResult result {.structSize = items::AdvancedStashWithdrawResultSize};
 	auto status = g_items->withdrawAdvancedStashItem(g_context, &request, &result);
@@ -239,6 +241,8 @@ void TakeNow(const D2RL::PluginContext*, void* token) noexcept {
 bool TakeFromTab(uint32_t classId, uint32_t limit, bool cube) noexcept {
 	D2RL::PlayerHandle player {};
 	if (!EmptyCursor(&player)) return false;
+	// #1792: ours, so D2R does not pick the stack up either, and nothing is taken
+	if (cube && !pd2::cube_owner::Owned(g_context, g_inventory, player)) return true;
 	const uint32_t wanted = TabTake(TabCount(player, classId), limit);
 	if (wanted == 0) return false;
 	if (!Guest()) {
@@ -410,6 +414,8 @@ bool Guest() noexcept {
 }
 
 bool Busy() noexcept { return g_move.open; }
+
+bool Moving(uint32_t runtimeId) noexcept { return g_move.open && g_move.from.runtimeId == runtimeId; }
 
 bool Start(const items::ItemInfo& item, Container target, uint32_t page, Arrived arrived) noexcept {
 	if (g_inventory == nullptr || g_move.open) return false;

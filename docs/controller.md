@@ -68,6 +68,9 @@ Leaving a game cancels any queued LB + RB + A stash transfer. The next game can 
 
 On a cell of the Maps page or the Bossing block, LB + RB + A sends the slot's first stack to the Cube the same way, in
 single player, as the host and as a TCP/IP guest; A alone still takes from the slot (BRODIABLO/Diablo#1620).
+
+A character who owns no Horadric Cube (backpack, personal or shared stash) sends nothing: the stack stays where it is, on a
+stack-tab cell too (BRODIABLO/Diablo#1792). A stack a refused guest move puts back is never split, also with LB held.
 The chord does not move a single map: A takes it as usual. For a
 guest the host does what A asks (BRODIABLO/pd2rX#114); with a full Cube or no free backpack cell the stack stays where it was.
 
