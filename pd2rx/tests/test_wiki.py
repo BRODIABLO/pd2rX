@@ -285,6 +285,13 @@ class Site(Samples):
         self.assertIn("+2 to Luck (not checked)", page)
         self.assertIn("Sample note of our own.", page)
 
+    def test_another_property_with_the_same_number_is_marked_as_changed(self):
+        lines = [{"text": "Level 15 Desecrate"}, {"text": "7% Mana stolen per hit"}]
+        table = site.runewords.table({"lines": lines, "compared": [
+            {"before": "Level 15 Poison Explosion", "lines": [0]}, {"before": "7% Mana Stolen per Hit", "lines": [1]}]})
+        self.assertIn("<td class=n>Level 15 Desecrate</td>", table)
+        self.assertIn("<td>7% Mana stolen per hit</td>", table)
+
     def test_the_skill_page_shows_our_numbers_and_the_marked_correction(self):
         page = self.text("Elemental_Skills.html")
         self.assertIn('title="The skill table says so.">The storm lasts 60 seconds. (corrected for pd2rX)', page)

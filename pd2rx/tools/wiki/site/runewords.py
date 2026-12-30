@@ -43,7 +43,8 @@ def table(variant):
     for row in rows:
         before = row["before"]
         ours = [lines[i] for i in row.get("lines", [])]
-        changed = "removed" in row or markup.numbers(before) != markup.numbers(" ".join(ours or [row.get("wiki", "")]))
+        after = " ".join(ours or [row.get("wiki", "")])
+        changed = "removed" in row or any(read(before) != read(after) for read in (markup.numbers, markup.key))
         if "removed" in row:
             cell = '<td class="n">Removed</td>'
         elif ours:
