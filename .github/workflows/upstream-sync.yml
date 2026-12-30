@@ -23,7 +23,7 @@ jobs:
   sync:
     if: github.repository == 'BRODIABLO/pd2rX'
     runs-on: [self-hosted, windows, pd2rx]
-    timeout-minutes: 15
+    timeout-minutes: 45
     defaults:
       run:
         shell: powershell
