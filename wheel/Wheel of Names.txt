@@ -1,0 +1,200 @@
+Amazon - Pure Summoner
+Amazon - Magic Arrow
+Amazon - Cold Arrow
+Amazon - Freezing Arrow
+Amazon - Fire Arrow
+Amazon - Demon Machine Strafe
+Amazon - Multishot
+Amazon - Jab/Fend
+Amazon - Lightning Strike
+Amazon - Lightning Fury
+Amazon - Plague Javelin
+Amazon - Physical Bear
+Amazon - Power Strike
+Amazon - Exploding Arrow
+Amazon - Immolation Arrow
+Amazon - Split Throw — Jealousy
+Amazon - Lightning Bow — Crackleshot
+Amazon - Charged Strike
+Amazon - Physical Strafe
+Amazon - Lightning Bolt
+Amazon - Zeal Amazon
+Assassin - Chain Lightning Sentry
+Assassin - Wake of Fire
+Assassin - Death Sentry
+Assassin - Physical Blade Sentinel
+Assassin - Blade Fury
+Assassin - Blade Fury Meme Procs
+Assassin - Physical Blade Dance
+Assassin - Poison Blade Dance
+Assassin - Phoenix Strike
+Assassin - Dragon Tail (Kicks)
+Assassin - Cobra Strike
+Assassin - Fists of Fire
+Assassin - Claws of Thunder
+Assassin - Blades of Ice
+Assassin - Tiger Strike
+Assassin - Dragon Claw
+Assassin - Dragon Talon
+Assassin - Mind Blast
+Assassin - Pure Shadow Master Summoner
+Assassin - Venom Blade Sentinel
+Assassin - Venom Multishot
+Assassin - Lightning Sentry
+Assassin - Wake of Inferno
+Assassin - Fire Blast
+Assassin - Psychic Hammer
+Assassin - Kicks / Trap Hybrid
+Assassin - Blade Shield Proc Assassin
+Barbarian - Berserk
+Barbarian - Leap Attack
+Barbarian - Double Throw
+Barbarian - 2 Hand WW (Frenzy on Swap)
+Barbarian - Frenzy
+Barbarian - Concentrate
+Barbarian - Bash
+Barbarian - Bow Barbarian
+Barbarian - Dual Wield WW (Bleed)
+Barbarian - Dual Wield WW (Pure Phys)
+Barbarian - Dual Wield Elemental WW (Fire)
+Barbarian - Double Throw (Bleed)
+Barbarian - Leap Attack Meme Procs
+Barbarian - Wolf Barbarian
+Barbarian - Eternity Barb
+Barbarian - War Cry
+Barbarian - Zeal
+Barbarian - Fend
+Barbarian - Split Throw
+Barbarian - Split Throw — Bleed
+Barbarian - Widowmaker Multishot — Bleed
+Barbarian - Double Swing
+Barbarian - Frenzy — Bleed
+Barbarian - Two-Handed WW — Bleed
+Barbarian - Gold Find / Travincal Horker
+Barbarian - Stun Barbarian
+Druid - Volcano/Armageddon
+Druid - Twister/Tornado
+Druid - Arctic Blast
+Druid - Wind Innocence Procs
+Druid - Pure Summoner
+Druid - Pure Poison Creeper
+Druid - Thorns Pacifist Druid
+Druid - Fire Claws
+Druid - Shock Wave
+Druid - Maul
+Druid - Fury
+Druid - Rabies
+Druid - Pure Twister
+Druid - Armageddon Autobomber
+Druid - Twister Proc Werewolf
+Druid - Arctic Blast / Hurricane
+Druid - Energy Shield Cold Druid
+Druid - Molten Boulder
+Druid - Firestorm
+Druid - Raven Summoner
+Necromancer - Poison Nova
+Necromancer - Bone — Teeth / Bone Spear
+Necromancer - Corpse Explosion
+Necromancer - Poison Strike
+Necromancer - Innocence Brand Procs
+Necromancer - Mages/Archers/Revives
+Necromancer - Pure Fire Golems
+Necromancer - Clay / Blood Golems
+Necromancer - Physical Summoner
+Necromancer - Green Goblin
+Necromancer - Dark Pact
+Necromancer - Bonehew Bear Bone Procs
+Necromancer - Walking Bear Brand Bone Procs
+Necromancer - Tricurse Skelemancer
+Necromancer - Grim's Magemancer
+Necromancer - Pure Blood Golems
+Necromancer - Pure Clay Golems
+Necromancer - Pure Iron Golems
+Necromancer - Pure Revive
+Necromancer - Elemental Mages / Elemental Revives
+Necromancer - Pure Skeleton Archers
+Necromancer - Desecrate
+Necromancer - Bone Spirit Specialist
+Paladin - Holy Fire Charge
+Paladin - Holy Shock Charge
+Paladin - Holy Freeze Charge
+Paladin - Physical Charge
+Paladin - Holy Fire Zeal
+Paladin - Holy Shock Zeal
+Paladin - Physical Zeal
+Paladin - Smite
+Paladin - Fist of the Heavens
+Paladin - Blessed Hammer Procs
+Paladin - Blessed Hammer Self-cast
+Paladin - Sanctuary Zeal
+Paladin - One-Handed Vengeance
+Paladin - Holy Fire Sacrifice
+Paladin - Holy Shock Sacrifice
+Paladin - Holy Freeze Sacrifice
+Paladin - Physical Sacrifice
+Paladin - Holy Fire Beardin
+Paladin - Holy Freeze Beardin
+Paladin - Holy Shock Beardin
+Paladin - Thorns
+Paladin - Bow Paladin
+Paladin - Sanctuary Sacrifice
+Paladin - Holy Freeze Zeal
+Paladin - Holy Shock Multishot
+Paladin - Principle Holy Bolt Bow
+Paladin - Pure Holy Bolt
+Paladin - Two-Handed Zenith Vengeance
+Paladin - Dragon / Hand of Justice Charge
+Paladin - Holy Nova Support
+Sorceress - Meteor
+Sorceress - Combustion/Hydra
+Sorceress - Combustion/Fire Ball
+Sorceress - Inferno
+Sorceress - Fire Bear
+Sorceress - Nova / Thunder Storm
+Sorceress - Chain Lightning
+Sorceress - Charged Bolt
+Sorceress - Lightning Bear
+Sorceress - Blizzard
+Sorceress - Frost Nova
+Sorceress - Frozen Orb
+Sorceress - Ice Barrage
+Sorceress - Cold Bow Sorceress
+Sorceress - Zeal
+Sorceress - Pure Hydra
+Sorceress - Pure Combustion
+Sorceress - Pure Thunder Storm
+Sorceress - Multishot Fire Enchantress
+Sorceress - Endlesshail Strafe
+Sorceress - Dragon Hydra
+Sorceress - Summon Sorceress
+Sorceress - Hellslayer Fire Ball Procs
+Warlock - Echoing Strike — Hex Purge
+Warlock - Echoing Strike — Mirrored Blades
+Warlock - Echoing Strike — Hex Bane
+Warlock - Echoing Strike — Demon Hybrid
+Warlock - Cleave — Physical
+Warlock - Cleave — Mirrored Blades
+Warlock - Cleave — Hex Purge
+Warlock - Eldritch Blast
+Warlock - Blade Warp Assassin
+Warlock - Mirrored Blades — Physical Bowlock
+Warlock - Apocalypse
+Warlock - Abyss
+Warlock - Miasma Chain
+Warlock - Miasma Bolt
+Warlock - Flame Wave
+Warlock - Ring of Fire
+Warlock - Apocalypse / Abyss Hybrid
+Warlock - Sigil of Death — Abyss
+Warlock - Goatman Army
+Warlock - Tainted Army
+Warlock - Defiler Army
+Warlock - Bind Demon — Elite Summoner
+Warlock - Blood Boil — Physical
+Warlock - Blood Boil — Fire
+Warlock - Mixed Demon Army
+Warlock - Infernal Descent — Imp Summoner
+Warlock - Bearlock
+Warlock - Demon Machine — Exploding Bowlock
+Warlock - Innocence — Walking Hexlock
+Warlock - Hellslayer — Fire Cleave

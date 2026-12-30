@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pd2rX • Wheel of Fate</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#090809;color:#f8e7c7;font:16px Georgia,serif;--gold:#dab06f;--border:#705338;--muted:#c1b39e}
+body{margin:0;min-height:100vh;background:linear-gradient(#07060788,transparent 40%,#07050799)}
+#land{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+button,input,select{font:inherit;color:inherit}button,select,input[type=checkbox]{cursor:pointer}button{background:none;border:0;padding:9px 12px;color:var(--gold)}button:hover{color:#fff2c7;text-shadow:0 0 12px #fca545}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #ffc373;outline-offset:3px}
+header,footer,.line,nav,.controls,.meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:12px 4vw;border-bottom:1px solid #74503288;background:#080708d9}
+.logo{font:bold 26px Georgia;letter-spacing:-1.4px;color:#eacb93}.logo b{color:#ee5939;font-size:32px}
+nav{gap:2px}nav button,.cap,label.small,footer,.tag,summary{font:600 11px/1.5 Arial,sans-serif;letter-spacing:1.7px;text-transform:uppercase}
+nav button{display:flex;align-items:center;gap:8px}nav svg{width:18px;stroke:currentColor;fill:none;stroke-width:1.5}
+main{width:min(1140px,94%);margin:auto;padding:clamp(18px,4vh,55px) 0}
+.title{text-align:center}.cap{color:var(--gold);letter-spacing:3px}.title .cap:before,.title .cap:after{content:'◆';margin:0 15px;font-size:9px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,4.7vw,70px);font-weight:400;letter-spacing:.08em;font-variant:small-caps;color:#ffe6b5;text-shadow:0 2px 3px black,0 0 32px #e78c3944}
+.stage{display:grid;grid-template-columns:1fr minmax(340px,390px);gap:4%;align-items:center;margin:14px auto 18px;max-width:1060px}
+#wheel{position:relative;width:min(100%,67vh,620px);aspect-ratio:1;margin:auto;filter:drop-shadow(0 12px 28px #000)}
+canvas{display:block;width:100%;height:100%}
+#spin{position:absolute;inset:38.5%;border-radius:100%;font-weight:bold;font-size:clamp(16px,2.1vw,30px);letter-spacing:.08em;text-transform:uppercase;color:#ffe5a4;text-shadow:0 2px 3px #290100;border:3px double #ffce77;background:radial-gradient(ellipse at 50% 27%,#bb3922,#780f0b 52%,#310402 85%);box-shadow:0 0 0 4px #281612,0 0 0 6px #b48446,inset 0 0 14px #ff8a3655,0 0 25px black;padding:0}
+#spin:hover{filter:brightness(1.28)}#spin:active{transform:scale(.97)}
+.panel,dialog{background:linear-gradient(125deg,#231a16f7,#100e10fa 58%,#191311fa);border:1px solid #9f7746;box-shadow:inset 0 0 0 4px #110e0e,inset 0 0 0 5px #523823,0 10px 45px #0009;padding:26px;position:relative}
+.panel:before,.panel:after{content:'◆';position:absolute;top:-10px;color:#d3a35f}.panel:before{left:-6px}.panel:after{right:-6px}
+h2{font-size:29px;font-weight:400;color:#ffdfa8}h3{font-size:22px;font-weight:400}
+hr{border:0;height:1px;background:linear-gradient(90deg,transparent,#876139,transparent);margin:16px 0}
+label.small,summary{color:#d9b47d;display:block;margin:14px 0 6px}summary{cursor:pointer;display:list-item}
+select,input[type=search],.box{border:1px solid #624a36;background:#0c0a0b;padding:10px 12px;border-radius:2px;width:100%;min-width:0}select:hover,.box:hover{border-color:#d6a566}
+p,.check,.desc{font:14px/1.5 system-ui;color:var(--muted)}p{margin-top:8px}
+.check{display:flex;gap:9px;align-items:center;margin:10px 0;cursor:pointer}input[type=checkbox]{accent-color:#b44124;width:17px;height:17px;margin:0}
+.primary{background:linear-gradient(#962a19,#55100b);color:#ffe6bc;border:1px solid #db935c;box-shadow:inset 0 0 0 2px #460e0b;padding:14px 10px;width:100%;text-transform:uppercase;font: bold 15px Georgia;letter-spacing:1.6px;margin-top:9px}
+.primary:hover{background:linear-gradient(#b53c22,#65120c)}.tag{color:#efc684;border:1px solid #715332;padding:4px 7px;letter-spacing:1px;font-size:10px;display:inline-block;margin:3px 4px 3px 0}
+#status{font-size:clamp(21px,2vw,28px);overflow-wrap:anywhere}#detail{min-height:64px}
+footer{padding:14px 3px;border-top:1px solid #72563777;color:#ba9e7b;letter-spacing:1px;flex-wrap:wrap}
+dialog{width:min(680px,96vw);max-height:90dvh;color:inherit}dialog::backdrop{background:#030203d9}dialog .line{flex-wrap:wrap}
+#list article{padding:12px 0;border-bottom:1px solid #534131}article p{margin:4px 0}article b{color:#ecc280}#list{max-height:51vh;overflow:auto;margin-top:12px;padding-right:8px}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}.controls>*{flex:1}#result{border-left:2px solid #a33821;padding-left:12px;margin:12px 0}#result:empty{display:none}
+[hidden]{display:none!important}a{color:#e9bd7c}
+@media(max-width:800px){.stage{display:flex;flex-direction:column;gap:12px}.panel{width:min(100%,500px);padding:20px}#wheel{width:min(100%,52vh,495px)}main{padding:16px 0}.cap{font-size:10px;letter-spacing:2px}nav button{padding:8px 6px;letter-spacing:1px;font-size:10px}nav svg{display:none}header{padding:6px 3vw}.title .cap:before,.title .cap:after{margin:0 6px}.logo{font-size:21px}footer{justify-content:center}#detail{min-height:0}}
+@media(max-width:500px){main{padding:10px 0}.stage{margin:6px auto;gap:6px}.panel{padding:16px}hr{margin:10px 0}#wheel{width:min(100%,42svh)}.check{margin:8px 0}.primary{margin-top:5px}label.small,summary{margin:9px 0 5px}}
+</style>
+<canvas id="land" aria-hidden="true"></canvas>
+<header><div class="logo">pd2r<b>X</b></div><nav>
+<button id="catalog"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q16 3 12 6V21"/></svg>Builds</button>
+<button id="history"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 5M3 4v7h7M12 6v6l4 3"/></svg>History</button>
+<button id="export"><svg viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>Export</button></nav></header>
+<main><div class="title"><div class="cap">Season XIV &nbsp; · &nbsp; Build roulette</div><h1>Wheel of Fate</h1></div>
+<div class="stage"><div id="wheel"><canvas id="disc" width="1600" height="1600" aria-hidden="true"></canvas><button id="spin" aria-label="Spin wheel">Spin</button></div>
+<section class="panel">
+<div class="line"><div class="cap" id="step"></div><span id="count" class="tag"></span></div>
+<hr><section aria-live="polite"><h2 id="status"></h2><p id="detail"></p><div id="result"></div></section>
+<div id="settings">
+<label class="small" for="mode">Spin mode</label>
+<select id="mode"><option>Class Roulette</option><option>Total Chaos</option><option>Choose Your Class</option><option>Madness</option></select>
+<div id="classWrap" hidden><label class="small" for="classPick">Character class</label><select id="classPick"></select></div>
+<details><summary id="filterTitle">Build filters</summary><div id="filters">
+<select aria-label="Playstyle" id="stylePick"></select><select aria-label="Build group" id="groupPick"></select>
+</div><label class="check"><input id="gear" type="checkbox">Hide gear-dependent builds</label>
+<label class="check"><input id="unique" type="checkbox">Skip previous rolls</label>
+<button id="clearFilters" class="box">Reset filters</button></details>
+<label class="check"><input type="checkbox" id="challenge">Add a challenge spin</label>
+</div>
+<button class="primary" id="action"></button><button id="back" class="box" style="margin-top:9px" hidden>Start over</button>
+</section></div>
+<footer><span id="totals"></span><button id="rules">Challenge rules</button><button id="about">About the builds</button></footer></main>
+<dialog id="modal" aria-labelledby="heading"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="Close dialog" style="font-size:25px">×</button></div><hr>
+<div id="searchWrap"><input type="search" id="search" placeholder="Search class, build, skill or item…" aria-label="Search builds"></div>
+<div id="list"></div><div id="tools"></div></dialog>
+<script>
+'use strict';
+const classes=["Amazon","Assassin","Barbarian","Druid","Necromancer","Paladin","Sorceress","Warlock"];
+const roster=[
+[
+["Pure Summoner","s","Lead with Valkyries and Decoys. Let your summons secure the kills."],
+["Magic Arrow","r","Convert bow damage into magic damage with Magic Arrow."],
+["Cold Arrow","r","Slow the front line with a spread of Cold Arrows."],
+["Freezing Arrow","r","Freeze tight packs and shatter them with repeated volleys."],
+["Fire Arrow","r","Stack fire damage on rapid Fire Arrow volleys."],
+["Demon Machine Strafe","pU","Strafe with Demon Machine. Triggered Multishot cannot trigger further procs."],
+["Multishot","r","Stack physical bow damage and fire wide volleys."],
+["Jab/Fend","m","Alternate Jab on bosses with Fend in crowds."],
+["Lightning Strike","m","Chain lightning through packs from spear range."],
+["Lightning Fury","r","Pierce dense packs to multiply lightning projectiles."],
+["Plague Javelin","r","Kite enemies through overlapping poison clouds."],
+["Physical Bear","mR","Transform with Beast and lean on physical attacks."],
+["Power Strike","m","Deliver lightning damage through close-range spear strikes."],
+["Exploding Arrow","rA","Aim at the middle of packs for overlapping explosions."],
+["Immolation Arrow","rE","Lay burning ground along enemy paths."],
+["Split Throw — Jealousy","rBR","Use Jealousy in Amazon javelins to unlock Split Throw."],
+["Lightning Bow — Crackleshot","pBU","Trigger Lightning Bolt and Lightning Fury with Crackleshot."],
+["Charged Strike","mA","Get close enough for several charged bolts to connect."],
+["Physical Strafe","rB","Scale physical arrows without relying on Demon Machine."],
+["Lightning Bolt","rC","Specialize in thrown Lightning Bolt attacks."],
+["Zeal Amazon","mEG","Find a source of Zeal and build around Amazon passives."]
+],
+[
+["Chain Lightning Sentry","c","Deploy Chain Lightning Sentries across crowded lanes."],
+["Wake of Fire","c","Stagger fire traps to sweep approaching packs. Optional Shadow Warriors."],
+["Death Sentry","c","Start a corpse chain with Death Sentry. Optional Shadow Warriors."],
+["Physical Blade Sentinel","r","Scale physical damage on returning blades. Optional Shadow Warriors."],
+["Blade Fury","r","Channel blades from a safe angle."],
+["Blade Fury Meme Procs","pG","Stack on-striking effects and test them with Blade Fury."],
+["Physical Blade Dance","mR","Use Chaos claws for Blade Dance and scale physical hits. Optional Shadow Warriors."],
+["Poison Blade Dance","mR","Use Chaos claws to apply Venom with repeated Blade Dance hits. Optional Shadow Warriors."],
+["Phoenix Strike","m","Rotate elemental releases from Phoenix Strike."],
+["Dragon Tail (Kicks)","m","Build kick damage and detonate tight packs."],
+["Cobra Strike","m","Spread poison with martial arts attacks."],
+["Fists of Fire","m","Focus your martial arts rotation on fire. Optional Shadow Warriors."],
+["Claws of Thunder","m","Release lightning charges at close range. Optional Shadow Warriors."],
+["Blades of Ice","m","Use cold charges to control packs in melee. Optional Shadow Warriors."],
+["Tiger Strike","m","Build physical charges before delivering a finisher."],
+["Dragon Claw","m","Dual wield claws for paired strikes."],
+["Dragon Talon","m","Specialize in rapid kicks and crushing blows."],
+["Mind Blast","c","Use Mind Blast to control packs from range. Optional Shadow Warriors."],
+["Pure Shadow Master Summoner","s","Let Shadow Masters do the fighting."],
+["Venom Blade Sentinel","rB","Apply Venom through traveling blades."],
+["Venom Multishot","rBU","Use Widowmaker to spread Venom through Multishot."],
+["Lightning Sentry","cA","Line up enemies in front of Lightning Sentries."],
+["Wake of Inferno","cC","Keep enemies in the path of sustained flame traps."],
+["Fire Blast","cE","Throw fire bombs into tight groups."],
+["Psychic Hammer","cC","Push Psychic Hammer as your main attack."],
+["Kicks / Trap Hybrid","hB","Open with traps and finish survivors with kicks."],
+["Blade Shield Proc Assassin","pEG","Test on-hit effects with Blade Shield at close range."]
+],
+[
+["Berserk","m","Use heavy Berserk strikes against priority targets."],
+["Leap Attack","m","Leap directly onto packs with a heavy weapon."],
+["Double Throw","r","Alternate throwing weapons for physical damage."],
+["2 Hand WW (Frenzy on Swap)","m","Build Frenzy stacks on swap before two-handed Whirlwind."],
+["Frenzy","m","Chain attacks to maintain Frenzy speed."],
+["Concentrate","m","Trade blows with Concentrate and a defensive setup."],
+["Bash","m","Specialize in heavy single-hit physical attacks."],
+["Bow Barbarian","rG","Trade melee weapons for a bow and scale physical hits."],
+["Dual Wield WW (Bleed)","m","Stack Open Wounds on dual-wield Whirlwind."],
+["Dual Wield WW (Pure Phys)","m","Maximize direct physical hits with two weapons."],
+["Dual Wield Elemental WW (Fire)","mU","Stack Holy Fire with two Flamebellows and spin."],
+["Double Throw (Bleed)","r","Spread Open Wounds with Double Throw."],
+["Leap Attack Meme Procs","pG","Land on packs with a selection of hit-triggered spells."],
+["Wolf Barbarian","mU","Use Wolfhowl for melee. War Cry cannot be cast in wolf form."],
+["Eternity Barb","sR","Raise a Revive army with Eternity. Try two if available."],
+["War Cry","c","Stun and damage nearby packs with War Cry."],
+["Zeal","mG","Acquire Zeal and build for repeated melee hits."],
+["Fend","mU","Equip The Impaler for Fend and surround yourself with targets."],
+["Split Throw","rA","Use Split Throw to cover a wide arc."],
+["Split Throw — Bleed","rE","Combine Split Throw with Open Wounds."],
+["Widowmaker Multishot — Bleed","rBU","Use Widowmaker volleys to spread Open Wounds."],
+["Double Swing","mC","Make Double Swing the centerpiece of a dual-wield build."],
+["Frenzy — Bleed","mE","Maintain Frenzy speed and stack bleeding damage."],
+["Two-Handed WW — Bleed","mB","Apply Open Wounds with a heavy two-handed Whirlwind."],
+["Gold Find / Travincal Horker","hB","Hunt the Travincal Council and use Find Item on corpses."],
+["Stun Barbarian","mC","Keep enemies staggered with repeated Stun attacks."]
+],
+[
+["Volcano/Armageddon","c","Combine targeted volcanoes with falling fire."],
+["Twister/Tornado","c","Alternate Twister and Tornado at close range."],
+["Arctic Blast","c","Channel cold damage through approaching packs."],
+["Wind Innocence Procs","pR","Use Innocence and wind-triggering gear to automate hits."],
+["Pure Summoner","s","Command wolves, bears and ravens from behind the pack."],
+["Pure Poison Creeper","s","Let Poison Creeper spread poison under enemies."],
+["Thorns Pacifist Druid","s","Use summons and reflected damage to secure kills."],
+["Fire Claws","m","Deliver fire damage in shapeshifted melee."],
+["Shock Wave","c","Cast stunning waves in bear form."],
+["Maul","m","Build up crushing physical hits as a bear."],
+["Fury","m","Chain rapid melee strikes in wolf form."],
+["Rabies","m","Infect the front line and let poison spread."],
+["Pure Twister","cA","Focus on casting dense waves of Twisters."],
+["Armageddon Autobomber","cB","Keep Armageddon active and move through packs."],
+["Twister Proc Werewolf","pBU","Trigger Twisters in wolf form with Windhammer and Deadly Strike gear."],
+["Arctic Blast / Hurricane","cB","Slow packs with Hurricane while channeling Arctic Blast."],
+["Energy Shield Cold Druid","cBU","Use Uldyssian’s Awakening for Energy Shield and channel cold spells."],
+["Molten Boulder","cE","Roll boulders through narrow lanes."],
+["Firestorm","cE","Sweep Firestorm across packs. Trails no longer shotgun."],
+["Raven Summoner","sC","Keep ravens attacking as your main damage source."]
+],
+[
+["Poison Nova","c","Pulse poison through packs and reposition."],
+["Bone — Teeth / Bone Spear","c","Use Teeth for packs and Bone Spear for lines."],
+["Corpse Explosion","c","Chain corpse explosions through dense packs."],
+["Poison Strike","m","Deliver poison directly with a melee weapon."],
+["Innocence Brand Procs","pR","Combine Innocence and Brand to trigger Bone Spears."],
+["Mages/Archers/Revives","s","Combine ranged skeletons with tactical Revives."],
+["Pure Fire Golems","s","Stack Fire Golems and scale their elemental damage."],
+["Clay / Blood Golems","s","Mix Clay and Blood Golems on the front line."],
+["Physical Summoner","s","Support a physical army with Amplify Damage."],
+["Green Goblin","hG","Build around a heavily equipped mercenary and skeleton support."],
+["Dark Pact","c","Layer curses and detonate them with Dark Pact."],
+["Bonehew Bear Bone Procs","pG","Transform into a bear and trigger Bone Spear with Bonehew."],
+["Walking Bear Brand Bone Procs","pR","Use Beast for bear form and Brand for Bone Spear procs."],
+["Tricurse Skelemancer","s","Support a skeleton army with three curses."],
+["Grim's Magemancer","sG","Build around Grim’s equipment and Skeletal Mages."],
+["Pure Blood Golems","sA","Focus exclusively on Blood Golems."],
+["Pure Clay Golems","sB","Hold the front line with an army of Clay Golems."],
+["Pure Iron Golems","sC","Experiment with item-based Iron Golems and expendable gear."],
+["Pure Revive","sBG","Use Eternity and Sacred Totem to raise additional Revives."],
+["Elemental Mages / Elemental Revives","sA","Pair elemental Revives with mages and Lower Resist."],
+["Pure Skeleton Archers","sER","Focus on ranged skeletons and aim for Brand."],
+["Desecrate","cE","Make poison from Desecrate your main damage source."],
+["Bone Spirit Specialist","cC","Focus on homing Bone Spirits for priority targets."]
+],
+[
+["Holy Fire Charge","m","Charge with native Holy Fire."],
+["Holy Shock Charge","m","Deliver lightning damage with Holy Shock and Charge."],
+["Holy Freeze Charge","m","Chill approaching enemies and charge through them."],
+["Physical Charge","m","Use a heavy two-handed weapon for physical Charge."],
+["Holy Fire Zeal","m","Apply Holy Fire damage through rapid Zeal hits."],
+["Holy Shock Zeal","m","Pair lightning aura damage with rapid attacks."],
+["Physical Zeal","m","Scale physical Zeal with Fanaticism."],
+["Smite","m","Use shield strikes and crushing blows against bosses."],
+["Fist of the Heavens","c","Drop lightning on targets and spread Holy Bolts."],
+["Blessed Hammer Procs","pG","Trigger Blessed Hammers through weapon attacks."],
+["Blessed Hammer Self-cast","c","Position packs in the spiral of manually cast hammers."],
+["Sanctuary Zeal","m","Combine Sanctuary magic damage with rapid attacks."],
+["One-Handed Vengeance","m","Pair one-handed Vengeance with a shield."],
+["Holy Fire Sacrifice","m","Deliver fire damage through Sacrifice."],
+["Holy Shock Sacrifice","m","Combine Sacrifice with Holy Shock."],
+["Holy Freeze Sacrifice","m","Slow packs with Holy Freeze before using Sacrifice."],
+["Physical Sacrifice","m","Maximize physical Sacrifice and sustain through hits."],
+["Holy Fire Beardin","mR","Use Beast to deliver Holy Fire in bear form."],
+["Holy Freeze Beardin","mR","Use Beast to deliver Holy Freeze in bear form."],
+["Holy Shock Beardin","mR","Use Beast to deliver Holy Shock in bear form."],
+["Thorns","s","Let enemies take reflected damage from Thorns."],
+["Bow Paladin","rG","Use a bow and offensive auras for ranged damage."],
+["Sanctuary Sacrifice","mA","Use Sanctuary to add magic damage to Sacrifice."],
+["Holy Freeze Zeal","mB","Pair Holy Freeze crowd control with Zeal."],
+["Holy Shock Multishot","rBU","Use Widowmaker to carry native Holy Shock on volleys."],
+["Principle Holy Bolt Bow","pBG","Pair Principle with a Multishot bow to trigger Holy Bolts."],
+["Pure Holy Bolt","cA","Specialize in manually cast Holy Bolts."],
+["Two-Handed Zenith Vengeance","mBR","Wield a two-handed Zenith for elemental Vengeance."],
+["Dragon / Hand of Justice Charge","mBR","Stack equipment auras with Hand of Justice and Dragon."],
+["Holy Nova Support","cC","Use Holy Nova to support allies and fight nearby packs."]
+],
+[
+["Meteor","c","Predict enemy movement and drop meteors."],
+["Combustion/Hydra","c","Place Hydras before bursting packs with Combustion."],
+["Combustion/Fire Ball","c","Alternate Combustion with rapid Fire Balls."],
+["Inferno","c","Channel fire through clustered enemies."],
+["Fire Bear","mR","Use Beast and Enchant Fire for bear attacks."],
+["Nova / Thunder Storm","c","Pulse Nova while Thunder Storm strikes overhead."],
+["Chain Lightning","c","Bounce lightning between clustered targets."],
+["Charged Bolt","c","Cast close enough for multiple bolts to hit."],
+["Lightning Bear","mR","Transform with Beast and stack lightning damage."],
+["Blizzard","c","Keep enemies under repeated ice storms."],
+["Frost Nova","c","Teleport near packs and pulse cold damage."],
+["Frozen Orb","c","Aim the orb’s final burst at priority targets."],
+["Ice Barrage","c","Fire concentrated waves of ice projectiles."],
+["Cold Bow Sorceress","rG","Use Cold Enchant to empower a bow."],
+["Zeal","mG","Acquire Zeal and enchant your melee weapon."],
+["Pure Hydra","cA","Rely on Hydra turrets for sustained fire damage."],
+["Pure Combustion","cA","Optimize burst damage from Combustion alone."],
+["Pure Thunder Storm","cB","Let Thunder Storm do the killing as you reposition."],
+["Multishot Fire Enchantress","rBU","Combine Widowmaker with Enchant Fire."],
+["Endlesshail Strafe","pBU","Strafe with Endlesshail to trigger Ice Barrage."],
+["Dragon Hydra","cBR","Use Dragon equipment to specialize in Hydra summons."],
+["Summon Sorceress","sBG","Acquire summons from gear and enchant the army."],
+["Hellslayer Fire Ball Procs","pEU","Use Hellslayer melee strikes to trigger Fire Balls."]
+],
+[
+["Echoing Strike — Hex Purge","rA","Spread Hex Purge and detonate packs with Echoing Strike."],
+["Echoing Strike — Mirrored Blades","rA","Combine copied weapons with ranged physical strikes."],
+["Echoing Strike — Hex Bane","rB","Enhance ranged weapon attacks with Hex Bane."],
+["Echoing Strike — Demon Hybrid","hB","Bind a powerful demon and fight beside it from range."],
+["Cleave — Physical","mA","Swing a heavy weapon through groups at close range."],
+["Cleave — Mirrored Blades","mB","Pair melee sweeps with duplicated weapons."],
+["Cleave — Hex Purge","mB","Apply Hex Purge and start chain explosions with Cleave."],
+["Eldritch Blast","cA","Blade Warp into packs, spread Purge and release Eldritch Blast."],
+["Blade Warp Assassin","mE","Dive onto priority targets with Blade Warp and finish in melee."],
+["Mirrored Blades — Physical Bowlock","rBG","Test physical bow attacks with Mirrored Blades and Hex Bane."],
+["Apocalypse","cA","Blanket packs in area fire damage."],
+["Abyss","cA","Place Abyss where enemies converge for sustained magic damage."],
+["Miasma Chain","cB","Link groups with magical chains."],
+["Miasma Bolt","cC","Push Miasma Bolt as a dedicated projectile spell."],
+["Flame Wave","cB","Line up advancing enemies and sweep them with fire."],
+["Ring of Fire","cB","Fight inside packs with close-range fire rings."],
+["Apocalypse / Abyss Hybrid","cE","Alternate fire and magic against resistant enemies."],
+["Sigil of Death — Abyss","cB","Establish a Sigil of Death zone before placing Abyss."],
+["Goatman Army","sB","Direct a physical Goatman pack with Death Mark."],
+["Tainted Army","sB","Command ranged fire damage from Tainted demons."],
+["Defiler Army","sB","Experiment with Defiler damage links across packs."],
+["Bind Demon — Elite Summoner","sB","Invest in a single captured elite and protect it with Blood Oath."],
+["Blood Boil — Physical","hA","Build around the physical side of Blood Boil."],
+["Blood Boil — Fire","hB","Combine Blood Boil with Tainted fire damage."],
+["Mixed Demon Army","sA","Mix complementary demon types and direct their attacks."],
+["Infernal Descent — Imp Summoner","hE","Call down meteors and Imps. Invest in Tainted, Blood Boil and Demonic Mastery."],
+["Bearlock","mBR","Transform with Beast and test Hex Bane with Defiler links."],
+["Demon Machine — Exploding Bowlock","pBU","Try Demon Machine explosive shots and hexes. Triggered Multishot cannot chain procs."],
+["Innocence — Walking Hexlock","pER","Test Blade Shield from Innocence with hexes and on-hit effects."],
+["Hellslayer — Fire Cleave","pEU","Use Cleave to test Hellslayer’s Fire Ball triggers."]
+]
+];
+const $=id=>document.getElementById(id),tau=Math.PI*2;
+const roles={s:'Summoner',r:'Ranged',c:'Caster',p:'Proc',m:'Melee',h:'Hybrid'};
+const groups={L:'Original wheel',A:'Established',B:'Community',E:'Experimental',C:'Challenge'};
+const builds=roster.flatMap((rows,i)=>rows.map(([name,flags,tip])=>({
+ name,tip,cls:classes[i],label:classes[i]+' - '+name,role:roles[flags[0]],group:groups[flags[1]]||groups.L,
+ gear:flags.match(/[RUG]/)?.[0]||'',wild:/[EC]/.test(flags)||flags[0]=='p'||/bear|wolf|pacifist|bow barb|eternity|summon sorceress|meme|shadow master/i.test(name)
+})));
+const rules=[
+['Born Alone','Solo self-found. No trading or shared gear.'],
+['One Life','Play Hardcore. Death ends the run.'],
+['No Second Chances','Never reset your stats or skills.'],
+['The Purist','Play without a mercenary.'],
+['Runeless','Never equip a runeword.'],
+['The Collector','Replace each slot with a set or unique item when available.'],
+['The Craftsman','Use crafted gear in every slot that supports crafting.'],
+['The Forgotten','Never equip unique items.'],
+['The Gambler','Gamble for every slot that can be gambled.'],
+['The Wanderer','Complete every quest and activate every waypoint.'],
+['The Pacifist','Only minions, mercenaries and reflected damage may kill.'],
+['Cursed Destiny','Draw two compatible restrictions.']
+].map(([name,tip],id)=>({name,tip,id}));
+function compatible(b){
+ return rules.filter(({id})=>{
+ if(id===3&&b.name==='Green Goblin')return false;
+ if(id===10)return b.role==='Summoner'&&!/Poison Creeper|Tricurse|Green Goblin|Elemental Mages/.test(b.name);
+ if(!b.gear)return true;
+ if([5,6,8].includes(id))return false;
+ if(id===4)return b.gear==='U';
+ if(id===7)return b.gear==='R'&&!/Walking Bear|Innocence Brand/.test(b.name);
+ return true;
+ });
+}
+function canPair(a,b){return a.id!==b.id&&!( [5,6,7,8].includes(a.id)&&[5,6,7,8].includes(b.id))&&![ [3,10],[0,8] ].some(pair=>pair.includes(a.id)&&pair.includes(b.id))}
+function random(n){let r=new Uint32Array(1);do{crypto.getRandomValues(r)}while(r[0]>=4294967296-4294967296%n);return r[0]%n}
+function drawLand(){
+ const c=$('land'),w=c.width=innerWidth,h=c.height=innerHeight,x=c.getContext('2d');
+ let seed=834;function rand(){return (seed=seed*16807%2147483647)/2147483647}
+ let g=x.createRadialGradient(.18*w,.49*h,5,.18*w,.49*h,.77*w);
+ ['#b24822','#52201a','#221319','#0a0a10'].forEach((v,i)=>g.addColorStop(i/3,v));x.fillStyle=g;x.fillRect(0,0,w,h);
+ for(let i=0;i<180;i++){x.fillStyle='rgba(15,9,11,'+rand()*.086+')';x.beginPath();x.ellipse(rand()*w,rand()*h,rand()*w*.28,rand()*h*.044,-.06,0,tau);x.fill()}
+ function poly(points,color){x.fillStyle=color;x.beginPath();for(let p of points)x.lineTo(...p);x.closePath();x.fill()}
+ for(let k=0;k<4;k++){
+ let pts=[[0,h]],color=['#301619','#211214','#160e11','#0b090c'][k];
+ for(let a=0;a<w+40;a+=14){let y=h*(.52+k*.105+.11*Math.sin(a*8/w+k*2)-.1*rand());pts.push([a,y]);}
+ poly([...pts,[w,h]],color);
+ if(k===1)for(let [cx,y] of pts){if(rand()<.62)continue;
+ let t=(rand()*.19+.05)*h,b=6+rand()*11;
+ poly([[cx-b,y+120],[cx-b*.72,y],[cx-b*.72,y-t*.45],[cx-b,y-t*.49],[cx-b*.6,y-t*.49],[cx,y-t],[cx+b*.6,y-t*.49],[cx+b,y-t*.49],[cx+b*.72,y-t*.45],[cx+b,y+120]],'#170d10');
+ x.fillStyle='#c85626';for(let j=0;j<3;j++)if(rand()<.6)x.fillRect(cx-1,y-t*.38+j*12,2,6)
+ }}
+ for(let i=0;i<w*h/12;i++){x.fillStyle=rand()>.5?'#fff1':'#0002';x.fillRect(rand()*w,rand()*h,1,1)}
+ for(let i=0;i<135;i++){x.fillStyle='rgba(255,132,48,'+rand()*.8+')';x.fillRect(rand()*w,rand()*h,rand()*2,rand()*4)}
+}
+drawLand();addEventListener('resize',drawLand);
+const colors=['#8a361f','#4a375d','#73421e','#31534a','#3a5060','#84601e','#284970','#6e1d32'];
+// Original etched emblems in a 64-unit square, centered at the origin.
+const emblems=[
+'M-23 20 Q-25 -23 22 -21 L-23 20 M-21 -20 L22 22 M12 21 L22 22 21 12 M-14 -13 L-21 -12 M-14 -13 L-13 -21',
+'M-23 -23 L19 19 M-18 -23 L-1 -16 9 3 M4 15 L15 4 M23 -23 L-19 19 M18 -23 L1 -16 -9 3 M-4 15 L-15 4',
+'M0 -25 V25 M-3 -14 Q-13 -12 -21 -22 Q-29 -9 -20 4 Q-15 -6 -3 -5 Z M3 -14 Q13 -12 21 -22 Q29 -9 20 4 Q15 -6 3 -5 Z',
+'M0 24 L-10 7 -7 -4 0 1 7 -4 10 7 Z M-7 -4 L-20 -12 -21 -24 M-17 -10 L-11 -21 M7 -4 L20 -12 21 -24 M17 -10 L11 -21',
+'M-11 11 Q-25 6 -18 -13 Q0 -29 18 -13 Q25 6 11 11 L10 20 H-10 Z M-13 -3 L-4 0 -8 5 -13 3 Z M13 -3 L4 0 8 5 13 3 Z M0 7 V11 M-4 15 V20 M4 15 V20',
+'M0 -23 Q10 -16 20 -16 Q21 12 0 24 Q-21 12 -20 -16 Q-10 -16 0 -23 Z M0 -14 V14 M-10 -4 H10',
+'M0 -25 V25 M-22 -13 L22 13 M-22 13 L22 -13 M0 -18 L15 -9 15 9 0 18 -15 9 -15 -9 Z M0 -9 L8 5 -8 5 Z',
+'M-24 -22 Q-23 0 0 -9 Q23 0 24 -22 Q29 9 10 8 L0 24 -10 8 Q-29 9 -24 -22 M-11 0 L-3 4 M11 0 L3 4 M0 -24 L4 -17 0 -11 -4 -17 Z'];
+const plate=document.createElement('canvas'),ctx=plate.getContext('2d'),face=$('disc').getContext('2d');
+plate.width=plate.height=1600;
+function ring(g,r,width,color){g.beginPath();g.arc(0,0,r,0,tau);g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+function brass(g){let a=g.createLinearGradient(-300,-710,300,710);['#734323','#f3ce85','#8d6033','#382012','#b58b4b','#573219','#e5b979'].forEach((c,i)=>a.addColorStop(i/6,c));return a}
+function prepare(){
+ const g=ctx,n=pool.length||1,arc=tau/n;
+ g.setTransform(1,0,0,1,800,800);g.clearRect(-800,-800,1600,1600);
+ for(let i=0;i<n;i++){
+ let item=pool[i],ci=phase==='class'?classes.indexOf(item):phase==='build'?classes.indexOf(item?.cls):i%8;
+ g.save();g.rotate(i*arc-Math.PI/2);g.beginPath();g.moveTo(0,0);g.arc(0,0,713,-arc/2,arc/2);g.closePath();
+ let grad=g.createRadialGradient(0,0,175,0,0,713);
+ grad.addColorStop(0,'#120c0c');grad.addColorStop(.66,colors[Math.max(0,ci)]);grad.addColorStop(1,'#1d1112');
+ g.fillStyle=grad;g.fill();if(i%2&&phase==='build'){g.fillStyle='#0003';g.fill()}
+ g.strokeStyle='#d6a25b';g.lineWidth=n>70?1:2.3;g.stroke();
+ g.fillStyle='#ffe9b5';g.textAlign='center';g.textBaseline='middle';g.shadowColor='black';g.shadowBlur=5;
+ if(phase==='class'&&item){
+ g.translate(492,0);g.rotate(Math.PI/2-i*arc);g.save();g.translate(0,-43);g.scale(2.25,2.25);g.strokeStyle='#f0c686';g.lineWidth=2;g.lineJoin='round';g.stroke(new Path2D(emblems[ci]));g.restore();
+ g.font='bold 39px Georgia';g.fillText(item.toUpperCase(),0,56,280);
+ }else if(n<=60&&item){
+ let label=item.name;g.font='bold '+Math.min(38,Math.floor(2240/n))+'px Georgia';
+ if(i>n/2)g.rotate(Math.PI);
+ g.fillText(label,i>n/2?-465:465,0,414);
+ }else if(item){g.font='bold 18px Arial';g.fillText(i+1,614,0)}
+ g.restore();
+ }
+ for(let [r,w,c] of [[724,42,'#160e0b'],[743,9,brass(g)],[731,3,'#deb472'],[708,6,brass(g)],[691,2,'#bf9652'],[241,14,brass(g)],[255,2,'#c6a363']])ring(g,r,w,c);
+ for(let i=0;i<144;i++){g.save();g.rotate(i*tau/144);g.fillStyle=i%6?'#825a36':'#ebc782';g.translate(0,-720);g.rotate(.785);let s=i%6?3:6;g.fillRect(-s,-s,s*2,s*2);g.restore()}
+}
+function paint(angle){
+ face.setTransform(1,0,0,1,800,800);face.clearRect(-800,-800,1600,1600);face.save();face.rotate(angle);face.drawImage(plate,-800,-800);face.restore();
+ face.fillStyle=brass(face);face.strokeStyle='#361f13';face.lineWidth=5;face.fill(new Path2D('M-60 -779 L0 -793 60 -779 0 -639 Z'));face.stroke(new Path2D('M-60 -779 L0 -793 60 -779 0 -639 Z'));face.fillStyle='#991f10';face.fill(new Path2D('M0 -779 L25 -758 0 -699 -25 -758Z'));
+}
+const options=(id,values)=>values.forEach(v=>$(id).add(new Option(v,v)));
+options('classPick',classes);options('stylePick',['All playstyles',...Object.values(roles)]);options('groupPick',['All groups',...Object.values(groups)]);
+let phase,pool=[],angle=0,busy=false,selected,drawn=[],log=[];
+try{log=JSON.parse(localStorage.getItem('pd2rx-fate-v1')||'[]');if(!Array.isArray(log))log=[]}catch{log=[]}
+function persist(){try{localStorage.setItem('pd2rx-fate-v1',JSON.stringify(log))}catch{/* History remains available for this session. */}}
+function eligible(){
+ const used=new Set(log.map(x=>x.label)),mode=$('mode').selectedIndex;
+ return builds.filter(b=>(mode!==2||b.cls===$('classPick').value)&&(mode!==3||b.wild)&&
+ (!$('stylePick').selectedIndex||$('stylePick').value===b.role)&&(!$('groupPick').selectedIndex||$('groupPick').value===b.group)&&
+ (!$('gear').checked||!b.gear)&&(!$('unique').checked||!used.has(b.label)))
+}
+function tags(b){return [b.role,b.group,b.gear?'Gear required':''].filter(Boolean).map(s=>'<span class="tag">'+s+'</span>').join('')}
+function textStatus(title,detail){$('status').textContent=title;$('detail').textContent=detail}
+function configure(next,items,step,title,tip,action){
+ phase=next;pool=items;angle=0;$('step').textContent=step;$('count').textContent=items.length+' '+(next==='class'?'classes':next==='build'?'builds':'rules');
+ textStatus(title,tip);$('action').textContent=action;$('spin').textContent='Spin';$('action').disabled=$('spin').disabled=!pool.length;
+ prepare();paint(0)
+}
+function reset(){
+ selected=null;drawn=[];$('result').replaceChildren();$('settings').hidden=false;$('back').hidden=true;
+ const mode=$('mode').selectedIndex,all=eligible();$('classWrap').hidden=mode!==2;
+ $('filterTitle').textContent='Build filters'+(all.length!==builds.length?' · '+all.length+' eligible':'');
+ if(mode===0)configure('class',classes.filter(c=>all.some(b=>b.cls===c)),'I  /  Class','Choose your fate','Each eligible class has equal odds. Spin again to reveal a build for that class.','Spin for class');
+ else configure('build',all,'Build', ['','Total Chaos',$('classPick').value,'Madness'][mode],['','Every eligible build has equal odds. Numbers follow the filtered Builds list.','Roll a build for your chosen class.','Unusual builds, transformations, triggered spells and experimental picks.'][mode],'Spin for build');
+ if(!all.length)textStatus('No eligible builds','Reset the filters, switch modes or clear your roll history.');
+}
+function complete(){
+ phase='done';$('step').textContent='Your fate';$('count').textContent=selected.cls;
+ textStatus(selected.name,selected.tip);
+ $('result').innerHTML=tags(selected)+(drawn.length===2?'<p class="cap">Cursed Destiny</p>':'')+drawn.map(r=>'<p><b>'+r.name+'</b> · '+r.tip+'</p>').join('');
+ log.unshift({label:selected.label,ids:drawn.map(r=>r.id)});log=log.slice(0,500);persist();
+ $('action').textContent='Roll again';$('spin').textContent='Again';$('back').textContent='Change settings';
+}
+function finish(item){
+ $('settings').hidden=true;$('back').hidden=false;$('back').textContent='Start over';
+ if(phase==='class'){
+ configure('build',eligible().filter(b=>b.cls===item),'II  /  Build',item,'Your class is sealed. Spin for a specialization.','Spin for build');
+ }else if(phase==='build'){
+ selected=item;
+ if(!$('challenge').checked)return complete();
+ configure('challenge',compatible(item),'Challenge',item.cls+' · '+item.name,item.tip,'Spin for challenge');
+ $('result').innerHTML=tags(item)+'<p>Only compatible challenges are on this wheel. Cursed Destiny draws two.</p>';
+ }else{
+ if(item.id===11){
+ const candidates=pool.filter(r=>r.id!==11),first=candidates[random(candidates.length)],rest=candidates.filter(r=>canPair(first,r));
+ drawn=[first,rest[random(rest.length)]];
+ }else drawn=[item];
+ complete();
+ }
+}
+function spin(){
+ if(busy)return;
+ if(phase==='done')reset();if(!pool.length)return;
+ busy=true;document.querySelectorAll('button,select,input').forEach(e=>e.disabled=true);
+ const index=random(pool.length),arc=tau/pool.length,end=5*tau-index*arc,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:3650;
+ $('action').textContent='Spinning…';$('spin').textContent='◆';
+ function tick(now){
+ let p=duration?Math.max(0,Math.min(1,(now-start)/duration)):1;
+ angle=end*(1-(1-p)**4);paint(angle);
+ const under=pool[(pool.length-Math.round(angle/arc)%pool.length)%pool.length];
+ $('status').textContent=under.label||under.name||under;
+ if(p<1)return requestAnimationFrame(tick);
+ busy=false;document.querySelectorAll('button,select,input').forEach(e=>e.disabled=false);finish(pool[index]);
+ }
+ requestAnimationFrame(tick)
+}
+$('action').onclick=$('spin').onclick=spin;$('back').onclick=reset;
+$('settings').onchange=reset;$('clearFilters').onclick=()=>{
+ $('stylePick').selectedIndex=$('groupPick').selectedIndex=0;$('gear').checked=$('unique').checked=false;reset()
+};
+function download(rows){
+ const blob=new Blob([rows.map(b=>b.label).join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pd2rX - '+rows.length+' builds.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function library(){
+ const list=$('list'),q=$('search').value.trim().toLowerCase(),rows=phase==='build'?pool:eligible();
+ const found=rows.map((b,i)=>[b,i+1]).filter(([b,i])=>(i+' '+b.label+' '+b.tip+' '+b.role+' '+b.group).toLowerCase().includes(q));
+ $('heading').textContent='Builds · '+found.length;
+ list.innerHTML=found.map(([b,i])=>'<article><b>'+i+' · '+b.label+'</b><p>'+b.tip+'</p>'+tags(b)+'</article>').join('')||'<p>No matches. Try another search or change the filters.</p>';
+ list.scrollTop=0;
+}
+function tool(name,fn){const el=document.createElement('button');el.className='box';el.style.marginTop='10px';el.textContent=name;el.onclick=fn;$('tools').append(el)}
+function show(page){
+ const list=$('list');$('tools').replaceChildren();$('searchWrap').hidden=page!=='catalog';$('search').value='';
+ $('heading').textContent={history:'Roll history',rules:'Challenge rules',export:'Wheel of Names',about:'About the builds'}[page]||'Builds';
+ if(page==='catalog')library();
+ if(page==='history'){
+ list.replaceChildren();for(let entry of log){const row=document.createElement('article');row.textContent=entry.label;const p=document.createElement('p');p.textContent=entry.ids.map(i=>rules[i]?.name).join(' + ');row.append(p);list.append(row)}
+ if(!log.length)list.textContent='Completed rolls will appear here.';
+ else tool('Clear history',()=>{if(confirm('Remove all saved rolls from this browser?')){log=[];persist();$('modal').close();reset()}})
+ }
+ if(page==='rules')list.innerHTML='<p>Enable the challenge spin before rolling. Gear conflicts are filtered conservatively. Cursed Destiny draws two rules automatically.</p>'+rules.map(r=>'<article><b>'+r.name+'</b><p>'+r.tip+'</p></article>').join('');
+ if(page==='export'){
+ list.innerHTML='<p>Download a plain text list, then paste its contents into the Entries field at <a href="https://wheelofnames.com/" target="_blank" rel="noreferrer">Wheel of Names</a>. Each line is one equally weighted build. Nothing is uploaded automatically.</p>';
+ tool('Download all '+builds.length+' builds',()=>download(builds));const rows=phase==='build'?pool:eligible();if(rows.length&&rows.length<builds.length)tool('Download current pool ('+rows.length+')',()=>download(rows))
+ }
+ if(page==='about')list.innerHTML='<p>Built for pd2rX and Season 14. Includes the <a href="https://wheelofnames.com/6pr-xgw" target="_blank" rel="noreferrer">original wheel</a>, <a href="https://hiimpd2.com/solo" target="_blank" rel="noreferrer">seasonal picks</a>, <a href="https://www.icy-veins.com/d2/warlock-class-and-builds" target="_blank" rel="noreferrer">Warlock archetypes</a> and experiments.</p><p>Original wheel marks the source. Other groups describe the evidence or intent behind each idea. Gear tags flag key dependencies. These are build concepts, not guarantees of in-game performance. Experimental interactions need testing.</p><p>Season 14 rules exclude chained procs from triggered Multishot and War Cry in shapeshift forms. Older entries remain when their core mechanic survives.</p><p>Up to 500 completed rolls are saved locally when your browser allows it. No game access or network connection required.</p>';
+ list.scrollTop=0;$('modal').showModal();
+}
+for(const id of ['catalog','history','export','rules','about'])$(id).onclick=()=>show(id);
+$('search').oninput=library;$('close').onclick=()=>$('modal').close();
+$('totals').textContent=classes.length+' classes   /   '+builds.length+' builds   /   '+rules.length+' challenges';
+reset();
+</script></html>
