@@ -252,8 +252,10 @@ SOCKETABLE = ({"weap"}, {"weap", "2han"}, {"weap", "misl", "bow", "2han"}, {"wea
 NEVER_SOCKETED = ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}, {"ring", "rin"}, {"amul"})
 BETTER = ("mag", "rar", "set", "uni", "crf")
 QUIVERS = {"misl"}
+# boots, gloves and belts: no socket in the game whatever a `sock` row rolls, so their white rows' sockets share is nothing
+WORN = ({"armo", "boot"}, {"armo", "glov"}, {"armo", "belt"})
 # What the "White, can gain sockets" line covers, as (cube types, quality). Quivers have a normal white row only. Boots, gloves and
-# belts are not covered: they cannot gain sockets (armor.txt hasinv 0), whatever their white rows roll
+# belts have their own line: they cannot gain sockets (armor.txt gemsockets 0), whatever their white rows roll
 WHITE_LINE = tuple((k, q) for k in SOCKETABLE for q in ("nor", "hiq", "low")) + ((QUIVERS, "nor"),)
 
 
@@ -278,8 +280,10 @@ def shard_lines(t):
     open_ = [(k, q, False) for k in (*SOCKETABLE, QUIVERS) for q in BETTER]
     # the non-white items that cannot gain sockets: the types that never have any, and items that already have them
     closed = [(k, q, False) for k in NEVER_SOCKETED for q in BETTER] + [(k, q, True) for k in SOCKETABLE for q in BETTER]
+    white_worn = [(k, q, False) for k in WORN for q in ("nor", "hiq", "low")]
     other, two, bow, xbow, *worn = SOCKETABLE
     return [f"White, can gain sockets: {odds(white, labels | {'sockets': sockets(items=white) + ' sockets'})}",
+            f"White boots, gloves, belts: {odds(white_worn, labels | {'sockets': 'nothing'})}",
             f"Can gain sockets: {odds(open_)}",
             f"Two-handed, bow, crossbow: {sockets(two, bow, xbow)}. Other weapons: {sockets(other)}",
             f"Helm, armor, shield: {sockets(*worn)}. Quiver: {sockets(QUIVERS)}",
@@ -593,7 +597,9 @@ class MaterialTextTests(unittest.TestCase):
             self.assertRegex(self.tables["strings"][NEW[code]], rf"\A{GOLD}Upgrade:{WHITE} \dx \w+ = \w+{GREY}\Z")
 
     def test_no_shard_line_claims_a_bonus_for_white_boots_gloves_or_belts(self):
-        for kinds in ({"armo", "belt"}, {"armo", "boot"}, {"armo", "glov"}):
+        worn = [r for r in rows("armor") if r["type"] in ("boot", "glov", "belt")]
+        self.assertEqual({r["gemsockets"] or "0" for r in worn}, {"0"})
+        for kinds in WORN:
             for quality in ("nor", "hiq", "low"):
                 self.assertNotIn("bonus", shard_roll(self.tables, kinds, quality, False)[0], (kinds, quality))
         for folder in ("strings", "strings-legacy"):
@@ -615,10 +621,10 @@ class MaterialTextTests(unittest.TestCase):
         for first, line, text in (
                 (("weap,nos,nor", "weap,nos,hiq", "weap,nos,low", "armo,nos,nor", "armo,nos,hiq", "armo,nos,low",
                   "misl,nos,nor"), 0, "1-7 sockets"),
-                (("bow,nos", "xbow,nos", "2han,nos"), 2, "Two-handed, bow, crossbow: 3-7."),
-                (("weap,nos",), 2, "Other weapons: 2-7"),
-                (("tors,nos", "helm,nos", "shld,nos"), 3, "Helm, armor, shield: 1-7."),
-                (("misl,nos",), 3, "Quiver: 1-7")):
+                (("bow,nos", "xbow,nos", "2han,nos"), 3, "Two-handed, bow, crossbow: 3-7."),
+                (("weap,nos",), 3, "Other weapons: 2-7"),
+                (("tors,nos", "helm,nos", "shld,nos"), 4, "Helm, armor, shield: 1-7."),
+                (("misl,nos",), 4, "Quiver: 1-7")):
             t = dict(self.tables)
             t["cubemain"] = copy.deepcopy(t["cubemain"])
             hits = [r for r in t["cubemain"] if r["input 1"].strip('"') in first

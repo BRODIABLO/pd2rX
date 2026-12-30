@@ -1,0 +1,1 @@
+- Worldstone Shard: white boots, gloves and belts now show 50% nothing instead of sockets.

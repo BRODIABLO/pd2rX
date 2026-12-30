@@ -333,6 +333,7 @@ struct Asked {
 	bool otherStats = false;  // a map material on a stack: HasOtherStats
 	int socketLimit = 0;      // a Larzuk material: SocketLimit
 	int playerLevel = 0;      // an infusion: PlayerLevel
+	bool socketless = false;  // a shard: SocketLimit is 0 (boots, gloves, belts); a failed read keeps "Adds sockets"
 	bool room = false;        // a Demonic Cube: Room
 	uint32_t told = 0;        // hidden::Fact and level, from the host: what this game does not know of the item
 };
@@ -356,6 +357,7 @@ auto Ask(uint32_t materialCode, const items::ItemInfo& target) noexcept -> Asked
 	return {.otherStats = orb::IsBonus(materialCode) && target.quantity > 1 && HasOtherStats(target),
 	        .socketLimit = sockets::IsMaterial(materialCode) ? SocketLimit(target.handle) : 0,
 	        .playerLevel = craft::IsInfusion(materialCode) ? PlayerLevel(target) : 0,
+	        .socketless = IsShard(materialCode) && SocketLimit(target.handle) == 0,
 	        .room = materialCode == reroll::DemonicCube && Room(target)};
 }
 
@@ -440,7 +442,8 @@ void Judge(Unit* item, const items::ItemInfo& info, uint32_t materialCode, int32
 	out->rows = ReadRows(*out->recipes, item, shardClass, info.quality == items::Quality::Unique ? info.qualityRecordId : -1, is(hidden::Sockets));
 	out->plan = odds::MakePlan(out->rows, is(hidden::Corrupted), is(hidden::Mirrored), info.quality == items::Quality::Unique);
 	out->target = {.map = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, ItemTypeMap) != 0,
-	               .filled = HasSocketed(item)};
+	               .filled = HasSocketed(item),
+	               .socketless = asked.socketless};
 	if (out->plan.refusal == odds::Refusal::None && out->target.map && info.quantity > 1) {
 		out->plan = {odds::Refusal::Stacked};  // one shard, one map: a new map would take the whole stack
 	}

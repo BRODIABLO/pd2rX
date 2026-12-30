@@ -151,6 +151,20 @@ int main(int, char** argv) {
 		std::printf("%s: %d replaced, %d sockets of %d\n", c.name, replaced, sockets, o.total);
 		Check(sum == o.total && (c.replaced < 0 || replaced == c.replaced) && (c.sockets < 0 || sockets == c.sockets), std::string(c.name) + ": odds");
 	}
+	// White boots, gloves and belts take the same white armor rows as a helm, but the game never gives them a socket
+	const auto white = [&](const char* type, const char* quality, bool socketless) {
+		const auto found = RowsFor(table, {{type, "armo"}, quality, false}, "wss", &known);
+		return TargetText(MakePlan(found, false), found, {.socketless = socketless});
+	};
+	const std::string half = Coloured(Gold, "Click to corrupt") + "\n" + Coloured(Red, "50% - Replaced by a random rare") + "\n";
+	for (const char* quality : {"low", "nor", "hiq"}) {
+		for (const char* type : {"boot", "glov", "belt"}) {
+			Check(white(type, quality, true) == half + Coloured(White, "50% - No change"), std::string(quality) + " " + type + ": no sockets to add");
+		}
+		for (const char* type : {"helm", "tors"}) {
+			Check(white(type, quality, false) == half + Coloured(White, "50% - Adds sockets"), std::string(quality) + " " + type + ": adds sockets");
+		}
+	}
 	for (const char* tier : {"t1me", "t2me", "t3me", "t4me"}) {
 		const auto found = RowsFor(table, {{tier, "map"}, "rar", false}, "wss", &known);
 		const Plan p = MakePlan(found, false);
