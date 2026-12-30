@@ -16,3 +16,19 @@ file = "docs/process/maintainer-release.md"
 contains = ["pd2rx/tools/release_art.py"]
 why = "The maintainer doc says where the map art comes from."
 verify = "Read What the workflow does."
+
+[[change]]
+id = "release-art-map-objects-test"
+kind = "file"
+file = "tools/tests/test_map_objects.py"
+contains = ['"release_art.py liquids"']
+why = "The release lays PD2R's finished liquids after the map objects, so the order test looks for that step."
+verify = "Run tools/tests/test_map_objects.py."
+
+[[change]]
+id = "release-art-lava-test"
+kind = "file"
+file = "tools/tests/test_native_lava_maps.py"
+contains = ["pd2rx/tools/release_art.py liquids"]
+why = "The release takes the moving liquids from PD2R's archive; the test keeps the rule that a failure stops the release."
+verify = "Run tools/tests/test_native_lava_maps.py."
