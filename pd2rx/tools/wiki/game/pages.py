@@ -113,13 +113,17 @@ def runeword_page(font, page):
             y += column.block(x + 22, y, inner, [types], LIGHT)
             y += column.block(x + 22, y + 6, inner, [line["text"] for line in variant["lines"]], BLUE) + 6
         for note in notes_of(entry):
-            color = GREEN if note["corrected"] else GREY
-            y += column.block(x + 22, y + 6, inner, [note["text"]], color, 26) + 6
+            y += column.block(x + 22, y + 6, inner, [note["text"]], look(note), 26) + 6
         height = y - top + 18
         column.children[at]["fields"]["rect"]["height"] = round(height)
         ends[side] += height + 18
     column.y = max(ends)
     return column
+
+
+def look(item):
+    """The color of an imported statement: green when we corrected it, grey until it is checked."""
+    return GREEN if item.get("corrected") else WHITE if item.get("checked") else GREY
 
 
 def notes_of(entry):
@@ -137,7 +141,7 @@ def skill_tables(column, entry):
         groups.setdefault((1, len(row["values"])), []).append((row, color))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
-            groups.setdefault((row["start"], len(row["values"])), []).append((row, GREY))
+            groups.setdefault((row["start"], len(row["values"])), []).append((row, look(row)))
     for (start, count), rows in groups.items():
         levels = [level for level in (LEVELS if start else HARD_LEVELS) if 0 <= level - start < count]
         column.y += 6
@@ -157,9 +161,12 @@ def skill_tables(column, entry):
         column.y += 14
 
 
-def skill_page(font, page, icons, imported):
+def skill_page(font, page, icons):
     column = Column(font)
-    key = ["Green: corrected for pd2rX."] + (["Grey: from the PD2 wiki, not checked."] if imported else [])
+    shown = [item for entry in page["entries"] for kind in ("rows", "synergies", "notes")
+             for item in entry.get("imported", {}).get(kind, []) if not item.get("replaced_by_pd2rx")]
+    key = ["Green: corrected for pd2rX."] + \
+        (["Grey: from the PD2 wiki, not checked."] if GREY in map(look, shown) else [])
     column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
     for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
         extra = entry.get("imported", {})
@@ -182,15 +189,16 @@ def skill_page(font, page, icons, imported):
         skill_tables(column, entry)
         # a synergy without a skill is a whole line of the game's tooltip
         ours = [f"{s['skill']}: {s['effect']}" if s["skill"] else s["effect"] for s in entry["synergies"]]
-        theirs = [s["text"] for s in extra.get("synergies", [])]
+        theirs = extra.get("synergies", [])
         if ours or theirs:
             column.y += column.block(10, column.y, TEXT_WIDTH, [f"{entry['name']} Receives Bonuses From:"], LIGHT)
-            for lines, color in ((ours, BLUE), (theirs, GREY)):
+            for lines, color in [(ours, BLUE)] + [([s["text"] for s in theirs if look(s) == color], color)
+                                                  for color in (WHITE, GREY, GREEN)]:
                 if lines:
                     column.y += column.block(40, column.y, TEXT_WIDTH - 30, lines, color)
             column.y += 8
-        for corrected, color in ((False, GREY), (True, GREEN)):
-            lines = [f"- {n['text']}" for n in notes_of(entry) if n["corrected"] is corrected]
+        for color in (WHITE, GREY, GREEN):
+            lines = [f"- {n['text']}" for n in notes_of(entry) if look(n) == color]
             if lines:
                 column.y += column.block(10, column.y, TEXT_WIDTH, lines, color) + 8
     return column
@@ -206,7 +214,7 @@ def pages(content, font):
                             runeword_page(font, page)))
             elif topic["kind"] == "skills":
                 out.append(("Skills", topic["title"].removesuffix(" Skills").replace(" - ", " "), slug(page["id"]),
-                            topic["title"], skill_page(font, page, icon_file(topic), content["imported_text"])))
+                            topic["title"], skill_page(font, page, icon_file(topic))))
             else:
                 raise SystemExit(f"in-game wiki: no page layout for topic kind {topic['kind']!r}")
     return out

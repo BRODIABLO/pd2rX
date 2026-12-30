@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
 from wiki import content, corrections, markup, site, source  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
 SAMPLE = (ROOT / "pd2rx/tests/fixtures/wiki/Sample_Skills.wiki").read_text(encoding="utf-8")
@@ -487,6 +488,28 @@ class Site(Samples):
         self.assertTrue(build_wiki.ignored_or_outside(ROOT / "out/wiki"))
         self.assertTrue(build_wiki.ignored_or_outside(self.folder))
         self.assertFalse(build_wiki.ignored_or_outside(ROOT / "pd2rx/wiki/site"))
+
+
+class InGame(unittest.TestCase):
+    def shown(self, **marks):
+        """{text: color} of an in-game skill page whose wiki row, synergy and note carry `marks`."""
+        entry = {"name": "Gale", "icon_frame": 0, "description": "wind", "required_level": 1, "rows": [], "synergies": [],
+                 "imported": {"order": 0, "facts": [], "synergies": [{"text": "A synergy", **marks}],
+                              "rows": [{"label": "A row", "start": 1, "values": ["7"] * 60, **marks}],
+                              "notes": [{"text": "A note", **marks}]}}
+        column = pages.skill_page(font.load(ROOT), {"entries": [entry]}, "icons")
+        return {line: child["fields"]["style"]["fontColor"] for child in column.children
+                if "text" in child["fields"] for line in child["fields"]["text"].split("\n")}
+
+    def test_only_an_unchecked_statement_is_grey_and_only_then_the_key_names_grey(self):
+        key = "Grey: from the PD2 wiki, not checked."
+        for marks, color in (({"checked": False, "corrected": False}, pages.GREY),
+                             ({"checked": True, "corrected": False}, pages.WHITE),
+                             ({"checked": True, "corrected": True}, pages.GREEN)):
+            with self.subTest(marks):
+                shown = self.shown(**marks)
+                self.assertEqual([shown[x] for x in ("A row", "A synergy", "- A note")], [color] * 3)
+                self.assertEqual(key in shown, color == pages.GREY)
 
 
 if __name__ == "__main__":
