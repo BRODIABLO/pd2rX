@@ -420,11 +420,13 @@ static void Experience() {
 	check("worked example 1", has(NotesOf(Item("m01", Magic, first)), "1.49x Experience"));
 	check("worked example 2", has(NotesOf(Item("m07", Rare, {{"map_glob_density", 100}, {"map_glob_monsterrarity", 55},
 	                                                       {"map_play_addexperience", 20}, {"map_glob_add_mon_souls", 935}})),
-	                              "2.23x Experience"));
+	                              "2.14x Experience"));
 	for (const maps::Kind kind : {maps::Kind::Tier1, maps::Kind::Tier2, maps::Kind::Tier3, maps::Kind::Dungeon}) {
 		const std::string code = CodeOf(kind);
 		for (const int quality : {Normal, Magic, Rare}) {
-			check(code + " density", has(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}})), "1.60x Experience"));
+			check(code + " density", has(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}})), "1.44x Experience"));
+			check(code + " rarity",
+			      has(NotesOf(Item(code.c_str(), quality, {{"map_glob_monsterrarity", 100}})), "1.56x Experience"));
 			check(code + " no roll", !any(NotesOf(Item(code.c_str(), quality, {{"map_mon_crushingblow", 20}}))));
 			check(code + " corrupted",
 			      !any(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}, {"corrupted", 80}}))));

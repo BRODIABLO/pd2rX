@@ -13,8 +13,9 @@
 
 namespace pd2rx::item_notes::maps {
 
-// Assumption of the first line: the share of a plain clear's experience that comes from champion and unique packs
-inline constexpr double PackShare = 0.4;
+// Assumption of the first line: the share of a plain clear's experience that comes from champion and unique packs, the
+// mean of five recorded clears (docs/features/map-notes.md)
+inline constexpr double PackShare = 0.56;
 
 // The part of a map's rolls that every monster of a clear shares: added monsters and fortify
 inline auto MixFactor(const MapTables& tables, const Map& map, const Rolls& r) -> double {

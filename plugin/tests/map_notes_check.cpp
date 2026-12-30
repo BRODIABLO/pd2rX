@@ -289,9 +289,9 @@ static void Value() {
 	check("fixture maps", t.maps.size() == 5 && t.byRow.size() == 4);
 	const Rolls none;
 	const Rolls rolls = With({{S::Density, 50}, {S::Rarity, 25}, {S::AddXp, 10}});
-	// (0.6 * 1.5 + 0.4 * 1.25) * 1.1
+	// (0.44 * 1.5 + 0.56 * 1.25) * 1.1
 	for (const char* code : {"m01", "m02", "m03", "m30"}) {
-		check("density, rarity and xp", near(RollsValue(t, code, rolls).value_or(0), 1.54));
+		check("density, rarity and xp", near(RollsValue(t, code, rolls).value_or(0), 1.496));
 		check("no experience roll", !RollsValue(t, code, With({{S::Crush, 20}})));
 		check("corrupted", !RollsValue(t, code, With({{S::Density, 50}, {S::Corrupted, 84}})));
 	}
