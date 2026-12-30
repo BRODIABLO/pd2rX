@@ -1,0 +1,1 @@
+- The Compendium's item cards take a quarter of the disk space they did.
