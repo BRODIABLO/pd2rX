@@ -1,12 +1,12 @@
 # --- BRODIABLO/Diablo#1798: monsters and clear path per native map, for the map value line. A record and a script; the
-# mod does not change.
+# mod holds the T1-T3 rows in plugin/common/item_notes/map_clears.h (map-notes.toml).
 
 [[change]]
 id = "map-clear-sizes-script"
 kind = "file"
 file = "tools/map_clear_sizes.py"
 contains = ["def expected_packs(", "def path_length("]
-why = "Derives each map's monster count and clear path from the layouts and tables."
+why = "Derives each map's monster count, by kind, and clear path from the layouts and tables."
 verify = "tools/tests/test_map_clear_sizes.py."
 
 [[change]]

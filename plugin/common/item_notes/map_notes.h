@@ -7,6 +7,7 @@
 #pragma once
 
 #include "map_boss.h"
+#include "map_clears.h"
 #include "map_danger.h"
 #include "map_value.h"
 
@@ -51,10 +52,10 @@ inline auto ParseLineKeys(std::string_view itemstatcost) -> LineKeys {
 	return out;
 }
 
-// The boss line and the Experience line. The Experience line needs the rolls, so an unidentified map and a unique one
-// never have it
+// The boss line, the Experience line and the "at Level" line for `viewer`, the hovering character. Both values need the
+// rolls, so an unidentified map has neither; a unique one has no Experience line
 inline void MapNotes(const MapData& data, std::string_view code, bool unique, bool identified, const Rolls& rolls,
-                     std::vector<std::string>& out) {
+                     const Viewer& viewer, std::vector<std::string>& out) {
 	if (data.tables.maps.find(code) == data.tables.maps.end()) {
 		return;
 	}
@@ -67,6 +68,11 @@ inline void MapNotes(const MapData& data, std::string_view code, bool unique, bo
 			if (std::string line = RollsLine(*value); line != RollsLine(1.0)) {
 				out.push_back(std::move(line));
 			}
+		}
+	}
+	if (identified) {
+		if (auto line = LevelNote(data.tables, code, rolls, viewer)) {
+			out.push_back(std::move(*line));
 		}
 	}
 }

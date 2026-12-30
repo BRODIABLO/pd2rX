@@ -3,11 +3,13 @@
 // and one point below, the recoloured text, all 40 boss lines and the Experience line.
 #include "item_note_colours.h"
 #include "item_notes/map_character.h"
+#include "item_notes/map_clears.h"
 #include "item_notes/mode.h"
 #include "item_notes/notes.h"
 #include "item_notes/stats_read.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -440,6 +442,104 @@ static void Experience() {
 	check("unidentified", !any(NotesOf(unidentified)) && NotesOf(unidentified).size() == 1);
 }
 
+// The "at Level" line's data and place (BRODIABLO/Diablo#1798)
+static auto LevelLineOf(const Facts& facts, int level, int ownXp = 0) -> std::string {
+	Context c {.data = g_data, .facts = facts};
+	c.wearer.level = level;
+	c.wearer.ownXp = ownXp;
+	for (const std::string& line : Collect(c)) {
+		if (line.find(" at Level ") != std::string::npos) {
+			return line;
+		}
+	}
+	return {};
+}
+
+// The table of docs/features/map-clear-sizes.md: the plugin's columns by map code
+static auto DocClears() -> std::map<std::string, std::array<int, 5>> {
+	std::ifstream in(std::string(PD2RX_EXCEL_DIR) + "/../../../../docs/features/map-clear-sizes.md", std::ios::binary);
+	std::map<std::string, std::array<int, 5>> out;
+	bool table = false;
+	for (std::string row; std::getline(in, row);) {
+		if (row.find("<!-- table:") == 0) {
+			table = true;
+		} else if (row.find("<!-- end of table") == 0) {
+			table = false;
+		} else if (table && row.find("| m") == 0 && row.find("| Map ") != 0) {
+			std::vector<std::string> cells;
+			std::istringstream split(row.substr(1));
+			for (std::string cell; std::getline(split, cell, '|');) {
+				const size_t from = cell.find_first_not_of(' '), to = cell.find_last_not_of(' ');
+				cells.push_back(from == std::string::npos ? std::string {} : cell.substr(from, to - from + 1));
+			}
+			// Map, Level name, Levels, Layouts, Monsters, Range, Path tiles, Range, Separate areas, Arrival rule, Champions,
+			// Uniques, Unique minions
+			const auto number = [&](size_t column) { return std::atoi(cells.at(column).c_str()); };
+			out[cells.at(0)] = {number(4), number(6), number(10), number(11), number(12)};
+		}
+	}
+	return out;
+}
+
+static void ValueLine() {
+	const auto doc = DocClears();
+	check("the doc table has 40 maps", doc.size() == 40);
+	int tier = 0;
+	for (const auto& [code, map] : g_data.maps.tables.maps) {
+		if (!maps::IsTierMap(map.kind)) {
+			check(code + " has no clear data", maps::MapClears.count(code) == 0);
+			continue;
+		}
+		++tier;
+		const auto own = maps::MapClears.find(code);
+		check(code + " is in both tables", own != maps::MapClears.end() && doc.count(code) == 1);
+		if (own != maps::MapClears.end() && doc.count(code) == 1) {
+			const maps::ClearData& c = own->second;
+			const std::array<double, 5> held = {c.monsters, c.pathTiles, c.champions, c.uniques, c.minions};
+			check(code + " clear data equals the doc", std::equal(held.begin(), held.end(), doc.at(code).begin()));
+		}
+	}
+	check("29 T1-T3 maps in the average", tier == 29 && maps::MapClears.size() == 29);
+	check("own experience stat row", g_stat["item_addexperience"] == maps::AddExperienceStat);
+
+	// every T1-T3 map but the two whose value is more than 20% from the loot filter's (map-notes.md)
+	std::set<std::string> shown;
+	for (const auto& [code, map] : g_data.maps.tables.maps) {
+		if (maps::IsTierMap(map.kind) && code != "m25" && code != "m26") {
+			shown.insert(code);
+		}
+	}
+	check("27 shown maps", shown.size() == 27);
+	for (const auto& [code, map] : g_data.maps.tables.maps) {
+		for (const int quality : {Normal, Magic, Rare}) {
+			for (const int level : {80, 98}) {
+				check(code + " level line", !LevelLineOf(Item(code.c_str(), quality, {}), level).empty() == (shown.count(code) == 1));
+			}
+		}
+		check(code + " corrupted level line",
+		      !LevelLineOf(Item(code.c_str(), Rare, {{"corrupted", 80}}), 90).empty() == (shown.count(code) == 1));
+	}
+
+	// the written calculation on the committed tables, one map of each tier, worked outside this code as well
+	for (const auto& [code, at90, at98] : std::initializer_list<std::tuple<const char*, const char*, const char*>> {
+	         {"m20", "0.8", "0.5"}, {"m28", "1.2", "0.9"}, {"m12", "0.8", "1.0"}, {"m07", "1.0", "1.5"}}) {
+		const Facts f = Item(code, Normal, {});
+		check(std::string(code) + " at 90", LevelLineOf(f, 90) == "~" + std::string(at90) + "x at Level 90");
+		check(std::string(code) + " at 98", LevelLineOf(f, 98) == "~" + std::string(at98) + "x at Level 98");
+	}
+	// the map's experience roll, diluted by the character's own
+	const Facts white = Item("m28", Normal, {});
+	const Facts xp = Item("m28", Rare, {{"map_play_addexperience", 50}});
+	check("map experience", LevelLineOf(xp, 90) == "~1.8x at Level 90");
+	check("own experience dilutes the map's", LevelLineOf(xp, 90, 100) == "~1.5x at Level 90");
+	check("own experience alone cancels", LevelLineOf(white, 90) == LevelLineOf(white, 90, 100));
+	check("outside 80 to 98", LevelLineOf(white, 79).empty() && LevelLineOf(white, 99).empty());
+	Facts unidentified = Item("m28", Rare, {});
+	unidentified.identified = false;
+	check("unidentified has no level line", LevelLineOf(unidentified, 90).empty());
+	check("notes off adds nothing", Compose(Mode::Off, true, {LevelLineOf(white, 90)}).empty());
+}
+
 static void Setting() {
 	check("unique maps are noted", Noted(Unique) && Noted(Normal));
 	check("sets are noted for their skill totals, no quality outside the game's is", Noted(Set) && !Noted(0));
@@ -469,6 +569,7 @@ int main() {
 	Boss();
 	BossPhysical();
 	Experience();
+	ValueLine();
 	Setting();
 	std::printf(g_fail == 0 ? "map notes wiring: ok\n" : "map notes wiring: %d failed\n", g_fail);
 	return g_fail != 0;

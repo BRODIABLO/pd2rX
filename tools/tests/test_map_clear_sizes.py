@@ -113,7 +113,7 @@ class MapClearSizes(unittest.TestCase):
         level = {"NumMon": "2", "nmon1": "small", "nmon2": "large", "MonUMin(H)": "0", "MonUMax(H)": "0"}
 
         def monsters(packs):
-            return sizes.random_monsters(level, packs, monstats, SIZES)
+            return sum(sizes.random_monsters(level, packs, monstats, SIZES))
         self.assertAlmostEqual(10 * 4, monsters({1: 10, 3: 0}))
         self.assertAlmostEqual(8 * 4 + 2 * 1, monsters({1: 8, 3: 2}))
 
@@ -147,9 +147,9 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual(2, sizes.path_length(width, free, sizes.room_walk(width, floor, free))[1])
 
     def test_separate_areas_are_printed_as_a_range(self):
-        row = ("m01", "A", 1, 3, [1, 2, 3], [4, 5, 6])
-        self.assertIn("| 4-6 | 1-3 | yes |", sizes.render([(*row, [1, 5 / 3, 3], "yes")]))
-        self.assertIn("| 4-6 | 2 | no |", sizes.render([(*row, [2, 2, 2], "no")]))
+        row, elites = ("m01", "A", 1, 3, [1, 2, 3], [4, 5, 6]), [7.4, 8, 9.6]
+        self.assertIn("| 4-6 | 1-3 | yes | 7 | 8 | 10 |", sizes.render([(*row, [1, 5 / 3, 3], "yes", elites)]))
+        self.assertIn("| 4-6 | 2 | no | 7 | 8 | 10 |", sizes.render([(*row, [2, 2, 2], "no", elites)]))
 
     def test_every_member_of_a_group_brings_its_own_party(self):
         party = {"MinGrp": "2", "MaxGrp": "4", "PartyMin": "1", "PartyMax": "3"}
@@ -167,13 +167,23 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual(3, sizes.pack_size("a", monstats))
         self.assertEqual(4, sizes.pack_size("b", monstats))
         level = {"NumMon": "2", "nmon1": "a", "nmon2": "b", "MonUMin(H)": "0", "MonUMax(H)": "0"}
-        self.assertAlmostEqual(100 * 3.75, sizes.random_monsters(level, {1: 100}, monstats, SIZES))
+        self.assertEqual((375, 0, 0, 0), sizes.random_monsters(level, {1: 100}, monstats, SIZES))
         boss = {**level, "MonUMin(H)": "10", "MonUMax(H)": "10"}
         # MonUMin and MonUMax count boss monsters, and a champion pack holds three of them: 10 are 10 / 1.4 packs.
-        self.assertAlmostEqual((100 - 10 / 1.4) * 3.75 + 10 / 1.4 * 5.0, sizes.random_monsters(boss, {1: 100}, monstats, SIZES))
-        supers = {"Boss": {"MinGrp": "2", "MaxGrp": "4"}}
+        # A fifth of the packs are champions; every unique has 4.5 minions.
+        packs = 10 / 1.4
+        for expected, got in zip(((100 - packs) * 3.75, packs * 0.2 * 3, packs * 0.8, packs * 0.8 * 4.5),
+                                 sizes.random_monsters(boss, {1: 100}, monstats, SIZES), strict=True):
+            self.assertAlmostEqual(expected, got)
+        # Hell adds 2 to a superunique's minions, unless it has none.
+        supers = {"Boss": {"MinGrp": "2", "MaxGrp": "4", "Stacks": "0"}, "Again": {"MinGrp": "0", "MaxGrp": "0", "Stacks": "1"}}
         places = ["a", "Boss", "place_champion", "place_reanimateddead", "place_nothing"]
-        self.assertEqual(1 + 4 + 3 + 1, sizes.placed_monsters([0, 1, 2, 3, 4], places, monstats, supers))
+        # normal, champions, uniques, minions: a superunique counts as a unique
+        self.assertEqual((2, 3, 1, 5), sizes.placed_monsters([0, 1, 2, 3, 4], places, monstats, supers))
+        self.assertEqual((0, 0, 1, 4.5), sizes.placed_monsters([0], ["place_unique_pack"], monstats, supers))
+        # The game makes a superunique without Stacks once, however often the DS1 holds it.
+        self.assertEqual((0, 0, 1, 5), sizes.placed_monsters([0, 0, 0], ["Boss"], monstats, supers))
+        self.assertEqual((0, 0, 3, 0), sizes.placed_monsters([0, 0, 0], ["Again"], monstats, supers))
 
 
 if __name__ == "__main__":
