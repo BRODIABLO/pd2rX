@@ -1,0 +1,1 @@
+- Auto Interact now opens searchable corpses such as Dead Rogues by default.
