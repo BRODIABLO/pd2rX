@@ -3,7 +3,8 @@
 //
 // How a line is known to be the corruption's: a corruption puts its outcome's code (cubemain's `corrupt` mod value) in
 // the item's `corrupted` stat (413). The cubemain rows with that code whose first input matches the item (PD2's own
-// check, cube_input_match.h) name the properties the outcome put on; properties.txt names their stats. D2R's property
+// check, cube_input_match.h) name the properties the outcome put on, the rolls pd2rX removed included (an item keeps
+// its bonus, BRODIABLO/Diablo#2061); properties.txt names their stats. D2R's property
 // lines (0x2dc4b0) are built once as they are, then twice more with each of those stats lowered and raised by its row's
 // minimum on the client copy (set back right after each), and a line is red only when neither of those builds has it
 // (corruption_lines.h). A merged line (the item's own +200% and the corruption's +40% Enhanced Damage) is therefore red
@@ -67,6 +68,7 @@ struct Property {
 std::vector<Property> g_props;     // by properties.txt row number (propids)
 std::vector<int32_t> g_valShift;   // by itemstatcost id
 int32_t g_corrupt = -1, g_corruptNum = -1;
+std::vector<int32_t> g_removed;    // lines::RemovedRolls, by cubemain row
 
 std::atomic<uint32_t> g_calls {0}, g_corrupted {0}, g_rows {0}, g_items {0}, g_marked {0}, g_sockets {0}, g_separated {0}, g_upgrades {0};
 pd2rx::upgrade_note::Data g_upgrade;  // the cubemain upgrade rows (upgrade_note.h); empty leaves the note off
@@ -95,6 +97,12 @@ auto Load(const D2RL::PluginContext* context) -> bool {
 	std::string propText, statText;
 	if (!propids::ReadExcel(context, "properties.txt", &propText) || !propids::ReadExcel(context, "itemstatcost.txt", &statText)) {
 		return false;
+	}
+	std::string cubeText;
+	if (propids::ReadExcel(context, "cubemain.txt", &cubeText)) {
+		g_removed = lines::RemovedRolls(cubeText);
+	} else {
+		plog::Warn("corruption marks: cubemain.txt not read; a removed roll's line stays blue");
 	}
 	const lines::Table stats = lines::ParseTable(statText);
 	// D2R numbers stats by row, as properties (the *ID column is only a comment, #1355)
@@ -159,8 +167,9 @@ auto Collect(Unit* item, std::vector<Lowered>* out, bool* sockets, bool count = 
 	std::map<int32_t, int32_t> by;  // stat -> the smallest minimum among the matching rows
 	for (int32_t i = 0; i < rows; ++i) {
 		const uint8_t* r = recipes->Row(i);
-		if (r == nullptr || r[CubeEnabled] == 0 || (r[CubeOp] != 16 && r[CubeOp] != 18) ||
-		    At<int32_t>(r, CubeParam) != StatCorruptor || At<int32_t>(r, CubeValue) == 0) {
+		if (r == nullptr || (r[CubeOp] != 16 && r[CubeOp] != 18) || At<int32_t>(r, CubeParam) != StatCorruptor ||
+		    At<int32_t>(r, CubeValue) == 0 ||
+		    !lines::NamesOutcome(r[CubeEnabled], At<int32_t>(r, CubeValue), g_removed, static_cast<size_t>(i))) {
 			continue;
 		}
 		bool ours = false;

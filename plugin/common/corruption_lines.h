@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -176,6 +177,25 @@ inline auto Number(std::string_view s) -> int {
 		v = v * 10 + (s[i] - '0');
 	}
 	return neg ? -v : v;
+}
+
+// pd2rX (BRODIABLO/Diablo#2061): an item corrupted earlier keeps a removed roll, so its cubemain row still names the
+// outcome. The removed rolls are switched off with a written `enabled` 0; PD2's own off rows leave that cell blank, or
+// (two charm rows) have no roll `value`. The compiled rows keep neither difference, so it is read from the text: by row
+// number (the compiled record's index), a removed roll's `value`, 0 for every other row.
+inline auto RemovedRolls(std::string_view cubemain) -> std::vector<int32_t> {
+	const Table t = ParseTable(cubemain);
+	const int enabled = t.Column("enabled"), value = t.Column("value");
+	std::vector<int32_t> removed;
+	for (const auto& row : t.rows) {
+		removed.push_back(Table::Cell(row, enabled) == "0" ? Number(Table::Cell(row, value)) : 0);
+	}
+	return removed;
+}
+
+// Whether compiled row `index` can name an outcome: it is enabled, or it is the removed roll the text has there
+inline auto NamesOutcome(int32_t enabled, int32_t value, const std::vector<int32_t>& removed, size_t index) -> bool {
+	return enabled != 0 || (value != 0 && index < removed.size() && removed[index] == value);
 }
 
 }  // namespace pd2::corruption_lines

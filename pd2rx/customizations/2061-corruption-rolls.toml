@@ -1,0 +1,1735 @@
+# --- BRODIABLO/Diablo#2061: the weakest common corruption rolls are removed from pd2rX items.
+
+[[change]]
+id = "2061-corruption-001"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,nos", "mod 3" = "dmg%", "mod 3 min" = "40" }
+cells = { "value" = "536" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-002"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,nos", "mod 3" = "att", "mod 3 min" = "150" }
+cells = { "value" = "572" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-003"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,nos", "mod 3" = "heal-hit", "mod 3 min" = "3" }
+cells = { "value" = "608" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-004"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,nos", "mod 3" = "att-demon", "mod 3 min" = "200" }
+cells = { "value" = "644" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-005"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "corrupt requirements Spellsteel (no sockets)", "input 1" = "Spellsteel,nos", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-006"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "corrupt requirements Pus Spiter (no sockets)", "input 1" = "Pus Spiter,nos", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-007"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "corrupt requirements The Reedeemer (no sockets)", "input 1" = "The Reedeemer,nos", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-008"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "weap,nos", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-009"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "weap,nos", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "680" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-010"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,nos", "mod 3" = "heal-kill", "mod 3 min" = "3" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-011"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,nos", "mod 3" = "mana-kill", "mod 3 min" = "3" }
+cells = { "value" = "715" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-012"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,nos", "mod 3" = "cast2", "mod 3 min" = "10" }
+cells = { "value" = "750" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-013"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,nos", "mod 3" = "att-undead", "mod 3 min" = "200" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-014"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "tors,nos", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-015"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "tors,nos", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "535" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-016"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "tors,nos", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "570" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-017"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "tors,nos", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "604" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-018"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "tors,nos", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "638" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-019"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "tors,nos", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "672" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-020"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "tors,nos", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "706" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-021"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "helm,nos", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-022"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "helm,nos", "mod 3" = "regen", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-023"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "helm,nos", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "540" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-024"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "helm,nos", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "580" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-025"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "helm,nos", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "620" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-026"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "helm,nos", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "660" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-027"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "helm,nos", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "700" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-028"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "boot,nos", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-029"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "boot,nos", "mod 3" = "mag%", "mod 3 min" = "10" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-030"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "boot,nos", "mod 3" = "gold%", "mod 3 min" = "50" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-031"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "boot,nos", "mod 3" = "res-cold", "mod 3 min" = "15" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-032"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "boot,nos", "mod 3" = "res-ltng", "mod 3 min" = "15" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-033"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "boot,nos", "mod 3" = "res-pois", "mod 3 min" = "15" }
+cells = { "value" = "610" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-034"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 8", "input 1" = "boot,nos", "mod 3" = "regen-mana", "mod 3 min" = "10" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-035"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "glov,nos", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-036"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "glov,nos", "mod 3" = "mag%", "mod 3 min" = "10" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-037"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "glov,nos", "mod 3" = "gold%", "mod 3 min" = "50" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-038"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "glov,nos", "mod 3" = "res-cold", "mod 3 min" = "10" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-039"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "glov,nos", "mod 3" = "res-ltng", "mod 3 min" = "10" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-040"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "glov,nos", "mod 3" = "res-pois", "mod 3 min" = "10" }
+cells = { "value" = "610" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-041"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 8", "input 1" = "glov,nos", "mod 3" = "regen-mana", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-042"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "belt", "mod 3" = "str", "mod 3 min" = "7" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-043"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "belt", "mod 3" = "dex", "mod 3 min" = "7" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-044"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "belt", "mod 3" = "vit", "mod 3 min" = "7" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-045"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "belt", "mod 3" = "enr", "mod 3 min" = "7" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-046"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "belt", "mod 3" = "res-fire", "mod 3 min" = "10" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-047"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "belt", "mod 3" = "res-cold", "mod 3 min" = "10" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-048"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "belt", "mod 3" = "res-ltng", "mod 3 min" = "10" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-049"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "rin,nos", "mod 3" = "str", "mod 3 min" = "7" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-050"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "rin,nos", "mod 3" = "dex", "mod 3 min" = "7" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-051"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "rin,nos", "mod 3" = "vit", "mod 3 min" = "7" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-052"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "rin,nos", "mod 3" = "enr", "mod 3 min" = "7" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-053"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "rin,nos", "mod 3" = "res-fire", "mod 3 min" = "10" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-054"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "rin,nos", "mod 3" = "res-cold", "mod 3 min" = "10" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-055"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "rin,nos", "mod 3" = "res-ltng", "mod 3 min" = "10" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-056"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "amul", "mod 3" = "str", "mod 3 min" = "6" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-057"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "amul", "mod 3" = "dex", "mod 3 min" = "6" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-058"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "amul", "mod 3" = "vit", "mod 3 min" = "6" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-059"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "amul", "mod 3" = "enr", "mod 3 min" = "6" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-060"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "amul", "mod 3" = "res-fire", "mod 3 min" = "15" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-061"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "amul", "mod 3" = "res-cold", "mod 3 min" = "15" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-062"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "amul", "mod 3" = "res-ltng", "mod 3 min" = "15" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-063"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,mag", "mod 3" = "dmg%", "mod 3 min" = "40" }
+cells = { "value" = "304" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-064"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,mag", "mod 3" = "att", "mod 3 min" = "150" }
+cells = { "value" = "358" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-065"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,mag", "mod 3" = "heal-hit", "mod 3 min" = "3" }
+cells = { "value" = "412" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-066"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,mag", "mod 3" = "att-demon", "mod 3 min" = "200" }
+cells = { "value" = "466" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-067"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "weap,sock,mag", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-068"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "weap,sock,mag", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "519" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-069"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,mag", "mod 3" = "heal-kill", "mod 3 min" = "3" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-070"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,mag", "mod 3" = "mana-kill", "mod 3 min" = "3" }
+cells = { "value" = "572" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-071"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,mag", "mod 3" = "cast2", "mod 3 min" = "10" }
+cells = { "value" = "625" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-072"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,mag", "mod 3" = "att-undead", "mod 3 min" = "200" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-073"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,rar", "mod 3" = "dmg%", "mod 3 min" = "40" }
+cells = { "value" = "304" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-074"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,rar", "mod 3" = "att", "mod 3 min" = "150" }
+cells = { "value" = "358" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-075"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,rar", "mod 3" = "heal-hit", "mod 3 min" = "3" }
+cells = { "value" = "412" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-076"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,rar", "mod 3" = "att-demon", "mod 3 min" = "200" }
+cells = { "value" = "466" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-077"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "weap,sock,rar", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-078"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "weap,sock,rar", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "519" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-079"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,rar", "mod 3" = "heal-kill", "mod 3 min" = "3" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-080"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,rar", "mod 3" = "mana-kill", "mod 3 min" = "3" }
+cells = { "value" = "572" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-081"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,rar", "mod 3" = "cast2", "mod 3 min" = "10" }
+cells = { "value" = "625" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-082"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,rar", "mod 3" = "att-undead", "mod 3 min" = "200" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-083"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,set", "mod 3" = "dmg%", "mod 3 min" = "40" }
+cells = { "value" = "304" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-084"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,set", "mod 3" = "att", "mod 3 min" = "150" }
+cells = { "value" = "358" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-085"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,set", "mod 3" = "heal-hit", "mod 3 min" = "3" }
+cells = { "value" = "412" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-086"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,set", "mod 3" = "att-demon", "mod 3 min" = "200" }
+cells = { "value" = "466" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-087"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "weap,sock,set", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-088"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "weap,sock,set", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "519" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-089"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,set", "mod 3" = "heal-kill", "mod 3 min" = "3" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-090"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,set", "mod 3" = "mana-kill", "mod 3 min" = "3" }
+cells = { "value" = "572" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-091"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,set", "mod 3" = "cast2", "mod 3 min" = "10" }
+cells = { "value" = "625" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-092"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,set", "mod 3" = "att-undead", "mod 3 min" = "200" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-093"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,uni", "mod 3" = "dmg%", "mod 3 min" = "40" }
+cells = { "value" = "304" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-094"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,uni", "mod 3" = "att", "mod 3 min" = "150" }
+cells = { "value" = "358" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-095"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,uni", "mod 3" = "heal-hit", "mod 3 min" = "3" }
+cells = { "value" = "412" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-096"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,uni", "mod 3" = "att-demon", "mod 3 min" = "200" }
+cells = { "value" = "466" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-097"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "corrupt requirements Spellsteel (socketed)", "input 1" = "Spellsteel,sock", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-098"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "corrupt requirements Pus Spiter (socketed)", "input 1" = "Pus Spiter,sock", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-099"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "corrupt requirements The Reedeemer (socketed)", "input 1" = "The Reedeemer,sock", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-100"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "weap,sock,uni", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-101"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "weap,sock,uni", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "519" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-102"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,uni", "mod 3" = "heal-kill", "mod 3 min" = "3" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-103"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,uni", "mod 3" = "mana-kill", "mod 3 min" = "3" }
+cells = { "value" = "572" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-104"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,uni", "mod 3" = "cast2", "mod 3 min" = "10" }
+cells = { "value" = "625" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-105"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,uni", "mod 3" = "att-undead", "mod 3 min" = "200" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-106"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,crf", "mod 3" = "dmg%", "mod 3 min" = "40" }
+cells = { "value" = "304" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-107"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,crf", "mod 3" = "att", "mod 3 min" = "150" }
+cells = { "value" = "358" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-108"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,crf", "mod 3" = "heal-hit", "mod 3 min" = "3" }
+cells = { "value" = "412" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-109"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,crf", "mod 3" = "att-demon", "mod 3 min" = "200" }
+cells = { "value" = "466" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-110"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "weap,sock,crf", "mod 3" = "ease", "mod 3 min" = "-25" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-111"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "weap,sock,crf", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "519" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-112"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "weap,sock,crf", "mod 3" = "heal-kill", "mod 3 min" = "3" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-113"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "weap,sock,crf", "mod 3" = "mana-kill", "mod 3 min" = "3" }
+cells = { "value" = "572" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-114"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "weap,sock,crf", "mod 3" = "cast2", "mod 3 min" = "10" }
+cells = { "value" = "625" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-115"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "weap,sock,crf", "mod 3" = "att-undead", "mod 3 min" = "200" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-116"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "tors,sock,mag", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-117"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "tors,sock,mag", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-118"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "tors,sock,mag", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-119"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "tors,sock,mag", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-120"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "tors,sock,mag", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-121"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "tors,sock,mag", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-122"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "tors,sock,mag", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-123"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "tors,sock,rar", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-124"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "tors,sock,rar", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-125"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "tors,sock,rar", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-126"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "tors,sock,rar", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-127"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "tors,sock,rar", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-128"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "tors,sock,rar", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-129"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "tors,sock,rar", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-130"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "tors,sock,set", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-131"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "tors,sock,set", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-132"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "tors,sock,set", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-133"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "tors,sock,set", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-134"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "tors,sock,set", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-135"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "tors,sock,set", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-136"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "tors,sock,set", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-137"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "tors,sock,uni", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-138"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "tors,sock,uni", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-139"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "tors,sock,uni", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-140"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "tors,sock,uni", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-141"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "tors,sock,uni", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-142"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "tors,sock,uni", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-143"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "tors,sock,uni", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-144"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "tors,sock,crf", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-145"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "tors,sock,crf", "mod 3" = "mag%", "mod 3 min" = "20" }
+cells = { "value" = "302" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-146"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "tors,sock,crf", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "354" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-147"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "tors,sock,crf", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "406" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-148"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "tors,sock,crf", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "457" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-149"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "tors,sock,crf", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "508" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-150"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "tors,sock,crf", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "559" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-151"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "helm,sock,mag", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-152"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "helm,sock,mag", "mod 3" = "regen", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-153"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "helm,sock,mag", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-154"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "helm,sock,mag", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-155"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "helm,sock,mag", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "430" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-156"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "helm,sock,mag", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-157"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "helm,sock,mag", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-158"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "helm,sock,rar", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-159"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "helm,sock,rar", "mod 3" = "regen", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-160"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "helm,sock,rar", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-161"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "helm,sock,rar", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-162"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "helm,sock,rar", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "430" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-163"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "helm,sock,rar", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-164"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "helm,sock,rar", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-165"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "helm,sock,set", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-166"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "helm,sock,set", "mod 3" = "regen", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-167"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "helm,sock,set", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-168"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "helm,sock,set", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-169"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "helm,sock,set", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "430" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-170"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "helm,sock,set", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-171"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "helm,sock,set", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-172"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "helm,sock,uni", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-173"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "helm,sock,uni", "mod 3" = "regen", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-174"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "helm,sock,uni", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-175"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "helm,sock,uni", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-176"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "helm,sock,uni", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "430" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-177"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "helm,sock,uni", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-178"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "helm,sock,uni", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-179"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 1", "input 1" = "helm,sock,crf", "mod 3" = "ac%", "mod 3 min" = "50" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-180"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 2", "input 1" = "helm,sock,crf", "mod 3" = "regen", "mod 3 min" = "20" }
+cells = { "enabled" = "0" }
+why = "Removed common corruption roll."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-181"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 3", "input 1" = "helm,sock,crf", "mod 3" = "balance1", "mod 3 min" = "20" }
+cells = { "value" = "310" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-182"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 4", "input 1" = "helm,sock,crf", "mod 3" = "res-fire", "mod 3 min" = "30" }
+cells = { "value" = "370" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-183"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 5", "input 1" = "helm,sock,crf", "mod 3" = "res-cold", "mod 3 min" = "30" }
+cells = { "value" = "430" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-184"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 6", "input 1" = "helm,sock,crf", "mod 3" = "res-ltng", "mod 3 min" = "30" }
+cells = { "value" = "490" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-185"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "item -> added mod 7", "input 1" = "helm,sock,crf", "mod 3" = "res-pois", "mod 3 min" = "30" }
+cells = { "value" = "550" }
+why = "The removed rolls' share goes to the common rolls that stay."
+verify = "tools/tests/test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-test"
+kind = "file"
+file = "tools/tests/test_corruption_common_rolls.py"
+contains = ["test_common_odds_of_every_kind_and_version", "test_everything_else_is_unchanged"]
+why = "The odds of every item kind and version, and the unchanged rest."
+verify = "python -m unittest discover -s tools/tests -p test_corruption_common_rolls.py"
+
+[[change]]
+id = "2061-corruption-requirements-test"
+kind = "file"
+file = "tools/tests/test_corrupted_weapon_requirements.py"
+contains = ["test_no_weapon_corruption_lowers_requirements"]
+excludes = ["test_named_overrides_are_exact_and_first"]
+why = "PD2R checks its capped rows for three unique weapons; pd2rX disables them with the roll."
+verify = "python -m unittest discover -s tools/tests -p test_corrupted_weapon_requirements.py"
+
+[[change]]
+id = "2061-corruption-deviation-cut"
+kind = "file"
+file = "docs/deviations/01-features-cut.md"
+contains = ["Corruption: the weakest common rolls are removed (pd2rX)"]
+why = "The removed rolls differ from PD2."
+
+[[change]]
+id = "2061-corruption-deviation-capped"
+kind = "file"
+file = "docs/deviations/03-features-approximated-1.md"
+excludes = ["Corruption: three unique weapons cap"]
+why = "The capped rows are disabled: the deviation is gone."
+
+[[change]]
+id = "2061-corruption-deviation-gate"
+kind = "file"
+file = "docs/deviations/10-gate-cubemain.md"
+contains = ["| Corruption: the weakest common rolls are removed (pd2rX) |"]
+why = "Gate patterns of the changed cells."
+
+[[change]]
+id = "2061-corruption-feature-doc"
+kind = "file"
+file = "docs/features/right-click-corruption.md"
+contains = ["## Common rolls"]
+why = "The corruption page lists what pd2rX leaves out."
+
+[[change]]
+id = "2061-corruption-marks-header"
+kind = "file"
+file = "plugin/common/corruption_lines.h"
+contains = ["inline auto RemovedRolls(std::string_view cubemain)", "inline auto NamesOutcome("]
+why = "An item corrupted with a removed roll keeps its red line: the removed rows are told from PD2's own off rows by their written `enabled` 0."
+verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
+
+[[change]]
+id = "2061-corruption-marks-plugin"
+kind = "file"
+file = "plugin/core-ui/corruption_marks.cpp"
+contains = ["g_removed = lines::RemovedRolls(cubeText);", "lines::NamesOutcome(r[CubeEnabled]"]
+why = "The red lines read the removed rolls' rows too."
+verify = "In game, an item corrupted with a removed roll (life per kill on a weapon) still shows that line in red."
+
+[[change]]
+id = "2061-corruption-marks-check"
+kind = "file"
+file = "plugin/tests/corruption_lines_check.cpp"
+contains = ["static void RemovedRollRows("]
+why = "Pins the removed rolls' rows against the committed cubemain.txt."
+verify = "plugin/build.ps1 -Tests runs corruption_lines_check."

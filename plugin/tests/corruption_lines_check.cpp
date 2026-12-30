@@ -3,6 +3,9 @@
 
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <string>
 
 using namespace pd2::corruption_lines;
@@ -17,7 +20,54 @@ static auto Marked(const std::string& with, const std::string& lower, const std:
 	return buf;
 }
 
-int main() {
+// BRODIABLO/Diablo#2061: against the committed cubemain.txt, which rows still name a corrupted item's outcome
+// The check runs from plugin/build/<config>/: walk up from the executable to the checkout holding files/data.
+static void RemovedRollRows(const std::filesystem::path& exe) {
+	std::filesystem::path path;
+	for (auto dir = exe.parent_path(); dir != dir.parent_path(); dir = dir.parent_path()) {
+		if (std::filesystem::exists(dir / "files/data/global/excel/cubemain.txt")) {
+			path = dir / "files/data/global/excel/cubemain.txt";
+			break;
+		}
+	}
+	std::ifstream file(path, std::ios::binary);
+	const std::string text {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+	const Table t = ParseTable(text);
+	const std::vector<int32_t> removed = RemovedRolls(text);
+	CHECK("cubemain.txt is read", !t.rows.empty() && removed.size() == t.rows.size());
+	if (t.rows.empty()) {
+		return;
+	}
+	const int enabled = t.Column("enabled"), value = t.Column("value"), input = t.Column("input 1"), stat = t.Column("mod 3");
+	// what the plugin sees: the compiled row has 0 for a written 0 and for a blank cell
+	const auto names = [&](size_t i) {
+		return NamesOutcome(Number(Table::Cell(t.rows[i], enabled)), Number(Table::Cell(t.rows[i], value)), removed, i);
+	};
+	const auto find = [&](std::string_view in, std::string_view prop) {
+		for (size_t i = 0; i < t.rows.size(); ++i) {
+			if (Table::Cell(t.rows[i], input).find(in) != std::string_view::npos && Table::Cell(t.rows[i], stat) == prop) {
+				return i;
+			}
+		}
+		return t.rows.size() - 1;
+	};
+	int off = 0;
+	for (const int32_t v : removed) {
+		off += v != 0;
+	}
+	CHECK("the removed rolls are the 49 rows of #2061 and no other", off == 49);
+	const size_t gone = find("weap,nos", "heal-kill"), stays = find("weap,nos", "mana-kill"), pd2Off = find("thro", "heal-kill");
+	CHECK("a removed roll still names its outcome: an old item's line is marked",
+	      Table::Cell(t.rows[gone], enabled) == "0" && names(gone));
+	CHECK("a roll that stays names its outcome", Table::Cell(t.rows[stays], enabled) == "1" && names(stays));
+	CHECK("a row PD2 had already switched off names nothing",
+	      Table::Cell(t.rows[pd2Off], enabled) != "1" && Number(Table::Cell(t.rows[pd2Off], value)) != 0 && !names(pd2Off));
+	CHECK("another value at that row is not the removed roll", !NamesOutcome(0, removed[gone] + 1, removed, gone));
+	CHECK("no table read: only enabled rows name", !NamesOutcome(0, removed[gone], {}, gone) && NamesOutcome(1, 0, {}, gone));
+}
+
+int main(int argc, char** argv) {
+	RemovedRollRows(std::filesystem::absolute(argc > 0 ? argv[0] : "."));
 	const std::string red = std::string(Lead) + RedCode, blue = std::string(Lead) + BlueCode;
 	const auto r = [&](const char* line) { return red + line + blue; };
 	CHECK("only the changed line is red, the others stay as they are",
@@ -25,6 +75,8 @@ int main() {
 	             "+20% Faster Cast Rate\n+200% Enhanced Damage\n+10 to Strength",
 	             "+20% Faster Cast Rate\n+280% Enhanced Damage\n+10 to Strength") ==
 	          "+20% Faster Cast Rate\n" + r("+240% Enhanced Damage") + "\n+10 to Strength");
+	CHECK("the item's own affix merged with the corruption's roll: the whole line is red",
+	      Marked("+8 Life after each Kill", "+5 Life after each Kill", "+11 Life after each Kill") == r("+8 Life after each Kill"));
 	CHECK("an added line is red", Marked("a\nb", "a", "a\nc") == "a\n" + r("b"));
 	CHECK("a line the corruption did not touch is never red, also when it repeats",
 	      Marked("x\nx\ny", "x\nx\ny", "x\nx\ny") == "x\nx\ny");
