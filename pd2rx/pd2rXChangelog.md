@@ -109,6 +109,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Your mercenary now says thanks when a potion from its belt heals it.
 - An automatic pickup no longer puts an empty charged skill back over Attack.
 - Clicks on the stash search results no longer act on the cell behind the list.
 - Map Gheed: Refresh Stock no longer replaces his uniques or takes gold.
