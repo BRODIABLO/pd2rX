@@ -6,9 +6,11 @@ namespace itemrules {
 
 // --- Replenish charges (IR5) ---------------------------------------------------------------------------------------
 // PD2 (ProjectDiablo.dll 0x10345130, 0x103450b0, 0x103451a0) runs item_replenish_charges on the replenish event (3):
-// equipping an item with the stat schedules it 2500 / stat + 1 frames on, and each run adds one charge to the item's
-// first charged skill below its max (sent to the owner's client) and schedules the next. No SDK service covers unit
-// events or charged skills, so both D2R functions are hooked: the scheduler, which every equip calls, and the handler.
+// it is scheduled 2500 / stat + 1 frames on, and each run adds one charge to the item's first charged skill below its max
+// (sent to the owner's client) and schedules the next. D2R's scheduler runs as an item is made or loaded, in any container.
+// PluginSDK 0.6.0 covers neither half, so both D2R functions are hooked (BRODIABLO/Diablo#1594): setStat and addStat change
+// an item's base value, but the charges are in an affix list and the owner's client is not told, and a loaded item raises
+// no item change event.
 // PD2's handler (0x10345320) runs the durability step, else the quantity step, and only when neither added anything
 // the charge step, which schedules the next run whatever is pending (D2R frees the firing event only after its handler
 // returns, so a pending check there always sees it). The port matches: D2R's step first, then the charges only when
@@ -26,11 +28,11 @@ std::atomic<uint32_t> g_chargesReplenished {0};
 void ScheduleCharges(Game* game, Unit* item, bool pending) noexcept {
 	using namespace d2r::rva;
 	const int32_t rate = Stat(item, StatReplenishCharges);
-	if (rate <= 0 || (pending && d2r::Engine<int32_t (*)(Game*, Unit*, int32_t, int32_t) noexcept>(UnitEventFrame)(
+	if (rate <= 0 || (pending && d2r::Engine<int32_t (*)(Game*, Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitEventFrame)(
 	                                 game, item, UnitEventReplenish, 0) != 0)) {
 		return;
 	}
-	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept>(AddUnitEvent)(
+	d2r::Engine<void (*)(Game*, Unit*, int32_t, int32_t, int32_t, int32_t, int32_t) noexcept>(d2r::sig::AddUnitEvent)(
 		game, item, UnitEventReplenish, At<int32_t>(game, GameFrame) + 1 + ReplenishFrames / rate, 0, 0, 0);
 }
 
@@ -49,7 +51,7 @@ void AddCharge(Game* game, Unit* item) noexcept {
 	using namespace d2r::rva;
 	using Entry = pd2::mapstack::Entry;  // 16 bytes under D2RCore (map_stack.h)
 	Entry entries[64] {};
-	const int32_t count = d2r::Engine<int32_t (*)(Unit*, uint32_t, Entry*, int32_t) noexcept>(UnitStatEntries)(
+	const int32_t count = d2r::Engine<int32_t (*)(Unit*, uint32_t, Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries)(
 		item, StatChargedSkill, entries, 64);
 	const uint32_t dataFlag = d2r::DataFlag(game);
 	if (count <= 0 || DataTables(dataFlag) == nullptr) {
@@ -60,27 +62,27 @@ void AddCharge(Game* game, Unit* item) noexcept {
 	const int32_t level = static_cast<int32_t>(layer & LayerMask(dataFlag));
 	int32_t charges = 0;
 	void* list = nullptr;
-	if (d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t, int32_t*, void**) noexcept>(ChargedSkillList)(
+	if (d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t, int32_t*, void**) noexcept>(d2r::sig::ChargedSkillList)(
 	        item, skill, level, &charges, &list) == 0 || list == nullptr) {
 		return;
 	}
-	const int32_t value = d2r::Engine<int32_t (*)(uint32_t, void*, uint32_t, uint32_t) noexcept>(ListStatValue)(
+	const int32_t value = d2r::Engine<int32_t (*)(uint32_t, void*, uint32_t, uint32_t) noexcept>(d2r::sig::ListStatValue)(
 		dataFlag, list, StatChargedSkill, layer);
 	if ((value & 0xff) >= (value >> 8)) {
 		return;
 	}
-	d2r::Engine<void (*)(uint32_t, void*, uint32_t, int32_t, uint32_t, Unit*) noexcept>(SetListStatOf)(
+	d2r::Engine<void (*)(uint32_t, void*, uint32_t, int32_t, uint32_t, Unit*) noexcept>(d2r::sig::SetListStatOf)(
 		dataFlag, list, StatChargedSkill, value + 1, layer, item);
 	const uint32_t n = ++g_chargesReplenished;
-	const int32_t ownerId = d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemOwnerId)(item);
-	Unit* owner = ownerId != -1 ? d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(FindUnit)(game, 0, ownerId)
+	const int32_t ownerId = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemOwnerId)(item);
+	Unit* owner = ownerId != -1 ? d2r::Engine<Unit* (*)(Game*, int32_t, int32_t) noexcept>(d2r::sig::FindUnit)(game, 0, ownerId)
 	                            : nullptr;
 	// The playerbody guard is D2R's durability step's (0x46f4f0); PD2's charge step sends to any player owner
-	if (owner == nullptr || d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitHasState)(owner, StatePlayerBody) != 0) {
+	if (owner == nullptr || d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(owner, StatePlayerBody) != 0) {
 		return;
 	}
-	if (void* client = d2r::Engine<void* (*)(Unit*) noexcept>(PlayerClient)(owner)) {
-		d2r::Engine<void (*)(void*, Unit*, int32_t, uint32_t, int32_t, uint32_t) noexcept>(SendUnitStat)(
+	if (void* client = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::PlayerClient)(owner)) {
+		d2r::Engine<void (*)(void*, Unit*, int32_t, uint32_t, int32_t, uint32_t) noexcept>(d2r::sig::SendUnitStat)(
 			client, item, 1, StatChargedSkill, value + 1, layer);
 	}
 }
@@ -104,10 +106,10 @@ auto ChargesReplenishEvent(Game* game, Unit* item, int32_t type) noexcept -> voi
 static void InstallItemReplenish(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;
 	// The scheduler first: the handler alone would only see events that durability or quantity items schedule
-	const bool replenish = context->InstallInlineHook(ScheduleReplenish, ScheduleReplenishEntry,
+	const bool replenish = context->InstallInlineHook(d2r::sig::ScheduleReplenish.rva, ScheduleReplenishEntry,
 	                                                  sizeof(ScheduleReplenishEntry), ReplenishSchedule,
 	                                                  &g_scheduleReplenishOriginal) &&
-	                       context->InstallInlineHook(ReplenishEvent, ReplenishEventEntry, sizeof(ReplenishEventEntry),
+	                       context->InstallInlineHook(d2r::sig::ReplenishEvent.rva, ReplenishEventEntry, sizeof(ReplenishEventEntry),
 	                                                  ChargesReplenishEvent, &g_replenishEventOriginal);
 	rule(replenish, "replenish charges");
 }

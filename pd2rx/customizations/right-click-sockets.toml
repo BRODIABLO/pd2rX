@@ -1,0 +1,58 @@
+# Right-click Larzuk's items: sockets without the Cube (docs/features/right-click-sockets.md, BRODIABLO/Diablo#1495).
+# The part, its click handlers and its guest channel are right-click-corruption.toml's.
+
+[[change]]
+id = "right-click-sockets-question-order"
+kind = "file"
+file = "plugin/core-ui/binds/shard_channel.cpp"
+contains = ["if (asks && last != nullptr && last->asks) {", "if (g_own.serial != reinterpret_cast<uintptr_t>(serial) || g_ownSession != g_session) {"]
+why = "A tooltip's question asked after a click is answered after that click, for a guest and for the host (BRODIABLO/Diablo#1880)."
+verify = "plugin/build.ps1 -Tests runs shard_channel_check and it passes."
+
+[[change]]
+id = "right-click-sockets-rules"
+kind = "file"
+file = "plugin/common/larzuk_sockets.h"
+contains = ["constexpr auto Added(int roll, const Facts& facts) noexcept -> int {", "constexpr auto MakePlan(const Row& row, const Facts& facts) noexcept -> Plan {", "auto Commit(int count, Add add, Held held, Clear clear, Take take) -> Outcome {"]
+why = "Which items a Puzzlebox, a Puzzlepiece and the Malus take, the sockets each can get, the refusals and the tooltip lines."
+verify = "plugin/build.ps1 -Tests runs larzuk_sockets_check and it passes."
+
+[[change]]
+id = "right-click-sockets-part"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["auto ReadSocketRow(const pd2::cuberecipes::Table& recipes, Unit* item, Unit* material) -> sockets::Row {", "auto UseSockets("]
+why = "An armed Larzuk item reads its cubemain row and adds the rolled sockets with the row's own mod, as the Cube does, for one material."
+verify = "Right-click a Puzzlebox and click a Two-Handed Sword without sockets: its tooltip says 2-3 sockets, it gets 2 or 3 in its cell and one Puzzlebox is used."
+
+[[change]]
+id = "right-click-sockets-check"
+kind = "file"
+file = "plugin/tests/larzuk_sockets_check.cpp"
+contains = ['#include "larzuk_sockets.h"']
+why = "Host check of the rules on every base of the committed tables."
+verify = "plugin/build.ps1 -Tests runs larzuk_sockets_check and it passes."
+
+[[change]]
+id = "right-click-sockets-doc"
+kind = "file"
+file = "docs/features/right-click-sockets.md"
+contains = ["# Right-click Larzuk's items"]
+why = "How the feature plays and how it works."
+verify = "Read it."
+
+[[change]]
+id = "right-click-sockets-hidden-facts"
+kind = "file"
+file = "plugin/common/hidden_facts.h"
+contains = ["constexpr auto Needed(uint32_t material) noexcept -> uint32_t {", "auto Look(const Item& item, uint64_t now) -> View {"]
+why = "What a player's game does not know of an unidentified item, when the tooltip asks the host, and which answers it takes."
+verify = "Right-click a Puzzlebox and hover an unidentified item that has sockets: it says Already has sockets, in single player and for a guest."
+
+[[change]]
+id = "right-click-sockets-hidden-facts-check"
+kind = "file"
+file = "plugin/tests/hidden_facts_check.cpp"
+contains = ['#include "hidden_facts.h"']
+why = "Host check of the questions, the answers and the tooltip lines they give."
+verify = "plugin/build.ps1 -Tests runs hidden_facts_check and it passes."

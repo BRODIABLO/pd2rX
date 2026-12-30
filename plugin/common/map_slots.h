@@ -5,7 +5,10 @@
 #include <chrono>
 namespace stash_affinity {
 int MapCursorSlot(uint32_t* runtime=nullptr,uint32_t* code=nullptr) noexcept;
-bool QueueMapClick(int action,uint32_t runtime,bool press=false,bool modified=false) noexcept;
+// item: the stored map to take, by runtime ID; 0 takes the slot's first one.
+bool QueueMapClick(int action,uint32_t runtime,bool press=false,bool modified=false,uint32_t item=0) noexcept;
+// UI thread, once a frame: a TCP/IP guest's quick take of one map waits here for that map to reach the cursor.
+void TickGuestSlot() noexcept;
 }
 namespace stash_tabs { void PresentMapMove() noexcept; }
 namespace hotkeys { void MapSound(int id) noexcept; }
@@ -18,8 +21,8 @@ inline constexpr const char* miscSingles[]{"lsvl","llmr"};
 constexpr int last=lastBoss+int(std::size(miscSingles));
 constexpr bool tall(int id) { return id>lastBoss && id<=last; }
 constexpr int materialsView=a::Tiers;
-static_assert(lastBoss==77 && last==79);
-static_assert(lastMap==63 && a::CurrencyCell(22).x==8 && a::CurrencyCell(22).y==9);
+static_assert(lastBoss==78 && last==80);
+static_assert(lastMap==64 && a::CurrencyCell(23).x==9 && a::CurrencyCell(23).y==9);
 constexpr uint32_t code(int id) {
     if(id<1 || id>last) return 0;
     if(tall(id)) return a::Code(miscSingles[id-lastBoss-1]);
@@ -40,8 +43,13 @@ constexpr int index(uint32_t raw) {
     const int boss=a::IndexIn(a::Bossing,item);
     return boss<0 ? 0 : boss+lastMap+1;
 }
+static_assert([] {  // every slot id answers its own item code, so no code opens a neighbour's slot (#1712)
+    for(int id=1;id<=last;++id) if(index(code(id))!=id) return false;
+    return true;
+}());
+static_assert(code(64)==a::Code("ivew") && code(63)==a::Code("std") && code(65)==a::Code("ubtm"));
 constexpr int legacyBones=index(a::Code("rtmf"));
-static_assert(legacyBones==72);
+static_assert(legacyBones==73);
 constexpr bool belongs(int id,uint32_t page,int x,int y) {
     if(!code(id) || x<0 || y<0 || x>=10 || y>=10) return false;
     const auto home=a::HomeOf(code(id));
@@ -60,7 +68,9 @@ constexpr uint32_t viewPage(int tier) {
 constexpr int units(int id,int quantity) {
     return individual(id) ? 1 : quantity;
 }
-constexpr int cap(int id) { return id<=40 ? 50 : individual(id) ? 1 : 255; }
+constexpr int stackCap(int id) { return individual(id) ? 1 : id<=40 ? 50 : 255; }
+// A map base has no limit but its tier's storage page (BRODIABLO/Diablo#1709).
+constexpr int cap(int id) { return id<=40 ? a::PageWidth*a::PageWidth*stackCap(id) : stackCap(id); }
 constexpr bool fits(int id,int stored,int incoming) {
     return id!=legacyBones && code(id) && stored>=0 && incoming>0 && incoming<=cap(id)-stored;
 }
@@ -71,11 +81,12 @@ constexpr bool available(int id,int tier) {
 inline std::atomic<int> total[last+1]{};
 inline std::atomic<int> request{};
 inline std::atomic<bool> busy{},reconcile{};
-inline std::atomic<uint32_t> acceptedCursor{},clickCursor{};
+inline std::atomic<uint32_t> acceptedCursor{},clickCursor{},clickItem{};
 inline std::atomic<int64_t> clickedAt{},completedAt{},transferStart{};
 inline std::atomic<int> completedSlot{},completedAction{};
 inline std::atomic<int64_t> claimedAt{},scannedAt{};
 inline std::atomic<bool> pressPath{},modifiedPickup{};
+inline std::atomic<uint32_t> nativeAsk{};  // the sequence of the local click whose move is a native one
 // UI thread only. An accepted button press owns its subsequent release,
 // even if the original widget has changed from Drop to Take or vice versa.
 struct Gesture {
@@ -131,10 +142,14 @@ constexpr bool selectable(int id,int count,int held) {
     return count>0 && (held==0 || (id!=legacyBones && held==id));
 }
 constexpr int putOffset=100;
+// A tall item's take to the cursor or put from it. A quick take (negative) does not use the cursor.
+constexpr bool nativeHand(int action) { return tall(action>putOffset ? action-putOffset : action); }
 inline void clear() noexcept {
     request.store(0);
     busy.store(false);
+    nativeAsk.store(0);
     clickCursor.store(0);
+    clickItem.store(0);
     reconcile.store(true);
     acceptedCursor.store(0);
     completedAt.store(0);

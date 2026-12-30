@@ -28,6 +28,10 @@ movement remains unchanged. Later lists overlap 112 IDs directly. Another 17 are
 without appearing directly. This measures possible reach, including stationary entities. It does not
 establish spawn frequency, every runtime path or 129 mobile map monsters.
 
+Since the snapshot, the Dark Elder SuperUnique uses its own `darkelder` row for its HD model. That row keeps
+the stats of `zombie5`, so it takes the same changes. The Cow King's `cowking` row stays unchanged, like
+`hellbovine`. Neither row is in the registry files.
+
 ## Reconstruct the snapshot
 
 1. Read [levels](../../../files/data/global/excel/levels.txt) with PD2R level IDs 1–132 excluding 39

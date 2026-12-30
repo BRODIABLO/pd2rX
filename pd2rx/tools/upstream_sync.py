@@ -11,6 +11,9 @@ with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register b
    pd2rX's in-place edits, fresh fillers, the pinned rows at their IDs). It never renumbers: when PD2R changed a pinned
    table's columns, row order or a row pd2rX edited, or reached the reserve, the merge aborts and the issue says why.
    Only mod.json can be resolved by renaming. A release.toml conflict needs manual pack reconciliation.
+   PD2R's loot-filter.dll stays deleted, because pd2rX ships its own, and a conflict that is only that DLL's new hash
+   resolves with it. Step 1 has already opened a `loot-filter-update` ticket for each PD2R commit that changes the
+   DLL, so its improvements are looked at without holding up the sync.
 3. Run check_customizations.py --sync <sha> on the merge (it also validates identities.toml), then set the register's `upstream` to <sha> and commit.
    A player-facing file in which the merge adds PD2R's mod name turns a clean check into a NEED, so it never merges on
    green with a PD2Resurrected path pd2rX would miss. So does a merge that changes release.toml's release contract: the
@@ -26,6 +29,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -43,6 +47,11 @@ BOT_EMAIL = "upstream-sync@users.noreply.github.com"
 UPSTREAM_LINE = re.compile(r'^upstream = "[^"]*"', re.MULTILINE)
 # Files whose every pd2rX customization is the mod name (mod-folder-pd2rx.toml), so a conflict resolves by renaming.
 RENAMED_FILES = ("mod.json",)
+FILTER_DIR = "plugin/loot-filter"
+FILTER_DLL = f"{FILTER_DIR}/loot-filter.dll"
+FILTER_LABEL = "loot-filter-update"
+FILTER_BUILT_FROM = "91c1e075e5d3"   # PD2R's last filter update when pd2rX built its own; later ones get a ticket
+FILTER_PIN = re.compile(rb'"loot_filter_(?:sha256|source_commit)": "([0-9a-f]+)"')
 PD2R_NAMES = (b"PD2Resurrected", b"PD2 Resurrected")
 MOD_NAME = b"pd2rX"
 
@@ -111,6 +120,46 @@ def resolve_identity_conflicts(files: list[str], base: str, sha: str, manifest: 
     return ""
 
 
+def own_filter() -> bool:
+    """True once main ships pd2rX's own loot filter, so PD2R's DLL is deleted there."""
+    return run("git", "cat-file", "-e", f"HEAD:{FILTER_DLL}", check=False).returncode != 0
+
+
+def without_new_pins(theirs: bytes, old_manifest: bytes, new_manifest: bytes) -> bytes:
+    """PD2R's file with its filter DLL's new hash and source commit put back to the old ones, so they are no change."""
+    old, new = FILTER_PIN.findall(old_manifest), FILTER_PIN.findall(new_manifest)
+    for was, now in zip(old, new) if len(old) == len(new) else ():
+        theirs = theirs.replace(now, was)
+    return theirs
+
+
+def merge_text(ours: bytes, base: bytes, theirs: bytes) -> bytes | None:
+    """git's three-way merge of one file, or None when it conflicts."""
+    with tempfile.TemporaryDirectory() as folder:
+        paths = [Path(folder, name) for name in ("ours", "base", "theirs")]
+        for path, data in zip(paths, (ours, base, theirs)):
+            with open(path, "wb") as f:
+                f.write(data)
+        merged = subprocess.run(["git", "merge-file", "-p", *map(str, paths)], capture_output=True)
+    return merged.stdout if merged.returncode == 0 else None
+
+
+def resolve_filter_pins(files: list[str], base: str, sha: str) -> dict[str, bytes]:
+    """The conflicted files whose only conflict is the filter DLL's new hash, merged. Writes nothing."""
+    path = "companions/manifest.json"
+    manifests = git_bytes("show", f"{base}:{path}"), git_bytes("show", f"{sha}:{path}")
+    fixed = {}
+    for f in files:
+        try:
+            ours, old, theirs = (git_bytes("show", f"{ref}:{f}") for ref in ("HEAD", base, sha))
+        except subprocess.CalledProcessError:
+            continue   # added or deleted on one side
+        reverted = without_new_pins(theirs, *manifests)
+        if reverted != theirs and (merged := merge_text(ours, old, reverted)) is not None:
+            fixed[f] = merged
+    return fixed
+
+
 def rename_mod(data: bytes) -> bytes:
     """PD2R's file with its mod name, in both spellings, renamed to pd2rX's."""
     for name in PD2R_NAMES:
@@ -119,7 +168,8 @@ def rename_mod(data: bytes) -> bytes:
 
 
 def resolve_conflicts(files: list[str], base: str, sha: str, manifest: identities.Manifest | None = None) -> str:
-    """Resolve the merge in progress: renamed release files from PD2R's side, pinned tables by regeneration. Returns
+    """Resolve the merge in progress: renamed release files from PD2R's side, pinned tables by regeneration, and
+    PD2R's loot filter DLL (with its hash) as deleted. Returns
     "" when it resolved every file, else why it did not (nothing is written then)."""
     if "release.toml" in files:
         return "Reconcile release.toml manually to preserve the Cathedral pack groups"
@@ -128,10 +178,18 @@ def resolve_conflicts(files: list[str], base: str, sha: str, manifest: identitie
     except subprocess.CalledProcessError:
         return "PD2R deleted a release identity file"
     rest = [f for f in files if f not in renamed]
+    drop_dll = FILTER_DLL in rest and own_filter()
+    if drop_dll:
+        rest.remove(FILTER_DLL)
+        merged = resolve_filter_pins(rest, base, sha) if rest else {}
+        renamed.update(merged)
+        rest = [f for f in rest if f not in merged]
     if rest:
         reason = resolve_identity_conflicts(rest, base, sha, manifest)
         if reason:
-            return reason
+            return f"{reason}: {', '.join(rest)}" if drop_dll else reason
+    if drop_dll:
+        run("git", "rm", "--quiet", "--", FILTER_DLL)
     for f, data in renamed.items():
         (REPO_ROOT / f).write_bytes(data)
         run("git", "add", f)
@@ -201,6 +259,9 @@ def report_conflict(repo: str, sha: str, files: list[str], reason: str = "") -> 
     title = "PD2R sync: merging next conflicts"
     listing = "\n".join(f"- `{f}`" for f in files)
     why = f"Identity regeneration refused: {reason}\n\n" if reason else ""
+    if FILTER_DLL in files and own_filter():
+        why += (f"Keep `{FILTER_DLL}` and its hashes deleted: pd2rX ships its own loot filter. What PD2R changed in it has its "
+                f"own `{FILTER_LABEL}` ticket and does not hold up this merge.\n\n")
     body = (f"Merging PD2R `{PD2R_BRANCH}` at [{sha[:12]}]({PD2R}/commit/{sha}) into main conflicts in:\n\n{listing}\n\n{why}"
             f"Resolve it on a `{branch_for(sha)}` branch (`pd2rx/README.md`, Sync) and open the PR with `Closes` this "
             "issue. Each scheduled sync updates this issue until then.")
@@ -214,11 +275,42 @@ def report_conflict(repo: str, sha: str, files: list[str], reason: str = "") -> 
         print("conflict: opened an issue")
 
 
+def ticket_filter_updates(repo: str, sha: str) -> None:
+    """Open one ticket for the PD2R commits that change its loot filter plugin and are in no ticket yet. The range
+    starts at a fixed commit, not at the last sync, so a commit a person merged between two runs is still found."""
+    if not own_filter():
+        return
+    log = run("git", "log", "--reverse", "--format=%H%x09%s", f"{FILTER_BUILT_FROM}..{sha}", "--", FILTER_DIR).stdout
+    commits = [line.split("\t", 1) for line in log.splitlines()]
+    if not commits:
+        return
+    known = "\n".join(i["body"] for i in gh_json("issue", "list", "--repo", repo, "--state", "all", "--label", FILTER_LABEL,
+                                                 "--limit", "1000", "--json", "body"))
+    fresh = [(commit, subject) for commit, subject in commits if commit not in known]
+    if not fresh:
+        return
+    # In code marks a subject links no pd2rX issue and pings nobody.
+    listing = "\n".join(f"- [{commit[:12]}]({PD2R}/commit/{commit}) `{subject.replace('`', chr(39))}`"
+                        for commit, subject in fresh)
+    body = (f"PD2R changed its loot filter plugin:\n\n{listing}\n\n"
+            "pd2rX ships its own, Ruff Loot Filter, so the sync does not bring these changes. PD2R's profiles, "
+            "settings page and other files still arrive with the sync.\n\n"
+            "1. Read each commit and its PD2R pull request.\n"
+            f"2. Compare `{FILTER_DLL}` before and after each commit with REA; its source is closed.\n"
+            "3. Port what does not conflict with ours.\n"
+            "4. Before closing, list here what was ported, and what was skipped and why.\n")
+    run("gh", "label", "create", FILTER_LABEL, "--repo", repo, "--color", "5319e7", "--force")
+    created = run("gh", "issue", "create", "--repo", repo, "--title", f"PD2R loot filter update {fresh[-1][0][:12]}",
+                  "--label", FILTER_LABEL, "--body", body)
+    print(f"loot filter update: {created.stdout.strip()}")
+
+
 def main() -> int:
     repo = os.environ["REPO"]
     base = tomllib.loads(REGISTER.read_text(encoding="utf-8"))["upstream"]
     run("git", "fetch", "--no-tags", "--quiet", PD2R, PD2R_BRANCH)
     sha = run("git", "rev-parse", "FETCH_HEAD").stdout.strip()
+    ticket_filter_updates(repo, sha)   # first: an open sync PR or an up-to-date main must not hide an update
     if run("git", "merge-base", "--is-ancestor", sha, "HEAD", check=False).returncode == 0:
         print(f"up to date: main contains PD2R {PD2R_BRANCH} {sha[:12]}")
         return 0

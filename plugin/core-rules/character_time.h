@@ -2,6 +2,7 @@
 
 #include "player_persistence.h"
 #include "lan_identity.h"
+#include "set_home.h"
 #include "cosmetics/choices.h"
 
 #include <cstddef>
@@ -30,11 +31,14 @@ auto CosmeticIdentity() noexcept -> persistence::HomeIdentity;
 auto LoadedCosmetics() noexcept -> std::optional<std::pair<persistence::HomeIdentity, CosmeticChoices>>;
 void RefreshCosmetics() noexcept;
 auto IsReplicaSession() noexcept -> bool;
+// A guest whose own machine names its character (guest_progress/character.h): its rows are used from now on, as after a
+// relay's binding. True too when they already are; false outside such a game.
+auto BindOwnCharacter(const persistence::HomeIdentity& identity, persistence::ProgressMode mode, int64_t created) noexcept -> bool;
 auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool;
 void ReceiveReplicaBinding(const lan::TimeBinding& binding) noexcept;
 struct ReplicaCharacter {
 	persistence::HomeIdentity identity;
-	char name[16];
+	char name[sethome::NameBytes];
 	persistence::ProgressMode mode;
 };
 auto ReadReplicaCharacter() noexcept -> ReplicaCharacter;

@@ -1,0 +1,17 @@
+{
+ "skill": "Tiger Strike",
+ "template": "charge-up",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.8509,
+  0.5722
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "kills": 3,
+ "cast": {
+  "at": "each"
+ }
+}

@@ -31,35 +31,28 @@ false_health = true
 [sounds]
 # Whispers and other sounds in the dark. Seconds between them (random between the two), loudness 0-300.
 enabled = true
-min_interval = 70
-max_interval = 200
-volume = 60
+min_interval = 90
+max_interval = 240
+volume = 15
 
 [weather]
-# On: the game's own rain (Acts 1 and 3) and snow (Act 5) always falls outdoors. Off (pd2rX): rain
-# and snow come and go as the game decides. How heavy, when on: 5-100.
-enabled = false
+# The game's own rain (Acts 1 and 3) and snow (Act 5) falls outdoors, as heavy as each zone's own
+# storm strength: none in the first zones of an act, a downpour in the last. How heavy at most: 5-100.
+enabled = true
 intensity = 100
-
-[cycle]
-# Day and night, with the mod's Night storms (Always night off): the plugin keeps the clock. Minutes
-# for a whole day and night (4-240), and the percent of it that is night (10-70). Storms and the
-# lightning sky come only at night.
-minutes = 40
-night_percent = 40
 
 [storm]
 # Lightning and thunder where it rains. Seconds between strikes (random between the two).
 enabled = true
-min_interval = 15
-max_interval = 70
+min_interval = 12
+max_interval = 35
 # Thunder loudness, 0-300.
-volume = 100
+volume = 95
 # The sky lights up, and bolts strike the ground near you.
 sky_flash = true
 lightning_bolts = true
-# A strike can hit you: percent of strikes, and the percent of MAXIMUM life it takes (never kills).
-direct_hits = true
+# With direct_hits on, a strike can hit you: percent of strikes, and the percent of MAXIMUM life it takes (never kills).
+direct_hits = false
 direct_hit_chance = 6
 direct_hit_damage_min = 5
 direct_hit_damage_max = 10
@@ -67,36 +60,37 @@ direct_hit_damage_max = 10
 indoor_thunder = true
 
 [rainstorm]
-# Wind-blown rain in Act 1: fog hangs in the tree tops and the wind drives past. Lightning is as it was.
+# Wind-blown rain in Act 1: mist drifts and leaves blow past. Lightning is as it was.
 enabled = true
 # It never stops while you are out in the rain. false = it comes and goes: calm for min_calm to
 # max_calm seconds, then blowing for min_length to max_length.
-always = false
+always = true
 min_calm = 60
 max_calm = 240
 min_length = 45
 max_length = 120
 # What blows past, each part on or off. Fewer parts are lighter on the frame rate.
 effect1 = true  # the rain falling on you
-effect2 = true  # fog in the tree tops
-effect3 = true  # wind
+effect2 = true  # splashes
+effect3 = true  # mist
+effect4 = true  # blowing leaves
 # How far out the blowing field reaches, 0-5. Lower this first if the area runs slowly.
 field_radius = 3
 # Loudness, 0-300 (0 = none).
-wind_volume = 40
+wind_volume = 14
 
 [sandstorm]
 # Sandstorms in the Act 2 desert.
 enabled = true
 # It never stops while you are out there. false = sandstorms that come and go: calm for min_calm to
 # max_calm seconds, then blowing for min_length to max_length.
-always = false
+always = true
 min_calm = 60
 max_calm = 240
 min_length = 45
 max_length = 120
 # How far the look goes at its height, 10-100.
-strength = 100
+strength = 95
 # What blows past, each part on or off. Fewer parts are lighter on the frame rate.
 effect1 = true  # thin sand
 effect2 = true  # huge clouds of sand
@@ -104,12 +98,12 @@ effect3 = true  # haze
 # How far out the blowing field reaches, 0-5. Lower this first if the area runs slowly.
 field_radius = 3
 # Loudness, 0-300 (0 = none).
-wind_volume = 70
-# Dust devils: during a storm a few whirlwinds (devil_min to devil_max of them) stand up around
+wind_volume = 25
+# Dust devils (off as shipped): during a storm a few whirlwinds (devil_min to devil_max of them) stand up around
 # you every devil_min_interval to devil_max_interval seconds and wander off. Keep out of them:
 # being inside one drains devil_damage percent of your maximum life a second (it never kills;
 # 0 = they never hurt).
-devils = true
+devils = false
 devil_min_interval = 20
 devil_max_interval = 50
 devil_min = 4
@@ -121,13 +115,13 @@ devil_damage = 5
 enabled = true
 # It never stops while you are out there. false = monsoons that come and go: calm for min_calm to
 # max_calm seconds, then blowing for min_length to max_length.
-always = false
+always = true
 min_calm = 60
 max_calm = 240
 min_length = 45
 max_length = 120
 # How far the look goes at its height, 10-100.
-strength = 100
+strength = 90
 # What blows past, each part on or off. Fewer parts are lighter on the frame rate.
 effect1 = true  # the rain falling on you
 effect2 = true  # flat fog
@@ -138,25 +132,25 @@ effect6 = true  # wide blowing leaves
 # How far out the blowing field reaches, 0-5. Lower this first if the area runs slowly.
 field_radius = 3
 # Loudness, 0-300 (0 = none).
-wind_volume = 80
+wind_volume = 20
 # The lightning lights up the sky during a monsoon too.
 sky_flash = true
 # The downpour and the jungle at night, and the calls from the jungle now and then.
-rain_volume = 90
-jungle_volume = 70
+rain_volume = 22
+jungle_volume = 18
 
 [ashstorm]
 # Ash storms in Act 4, with meteors.
 enabled = true
 # It never stops while you are out there. false = ash storms that come and go: calm for min_calm to
 # max_calm seconds, then blowing for min_length to max_length.
-always = false
+always = true
 min_calm = 60
 max_calm = 240
 min_length = 45
 max_length = 120
 # How far the look goes at its height, 10-100.
-strength = 100
+strength = 90
 # What blows past, each part on or off. Fewer parts are lighter on the frame rate.
 effect1 = true  # ash and embers
 effect2 = true  # fog
@@ -166,16 +160,17 @@ effect5 = true  # smoke columns
 # How far out the blowing field reaches, 0-5. Lower this first if the area runs slowly.
 field_radius = 3
 # Loudness, 0-300 (0 = none).
-wind_volume = 190
+wind_volume = 35
 # The fire under the wind, and the steam vents and rockfalls now and then.
-fire_volume = 70
-burst_volume = 70
+fire_volume = 18
+burst_volume = 18
 # Meteors fall: seconds between volleys (random between the two).
 meteors = true
 meteor_min_interval = 40
 meteor_max_interval = 80
-# One can be aimed at you: step out of its marker, or lose this percent of MAXIMUM life (never kills).
-meteor_hits = true
+# With meteor_hits on, one can be aimed at you: step out of its marker, or lose this percent of
+# MAXIMUM life (never kills).
+meteor_hits = false
 meteor_hit_damage_min = 5
 meteor_hit_damage_max = 10
 
@@ -184,13 +179,13 @@ meteor_hit_damage_max = 10
 enabled = true
 # It never stops while you are out there. false = blizzards that come and go: calm for min_calm to
 # max_calm seconds, then blowing for min_length to max_length.
-always = false
+always = true
 min_calm = 60
 max_calm = 240
 min_length = 45
 max_length = 120
 # How far the look goes at its height, 10-100.
-strength = 100
+strength = 90
 # What blows past, each part on or off. Fewer parts are lighter on the frame rate.
 effect1 = true  # the snow falling on you
 effect2 = true  # drifting snow
@@ -201,15 +196,16 @@ effect6 = true  # small drifting snow
 # How far out the blowing field reaches, 0-5. Lower this first if the area runs slowly.
 field_radius = 3
 # Loudness, 0-300 (0 = none).
-wind_volume = 120
+wind_volume = 22
 # The mountain wind under the gusts, and the hard gusts now and then.
-howl_volume = 70
-gust_volume = 80
+howl_volume = 18
+gust_volume = 20
 # Ice falls: seconds between volleys (random between the two).
 ice = true
 ice_min_interval = 20
 ice_max_interval = 60
-# One can be aimed at you: step out of its marker, or lose this percent of MAXIMUM life (never kills).
-ice_hits = true
+# With ice_hits on, one can be aimed at you: step out of its marker, or lose this percent of
+# MAXIMUM life (never kills).
+ice_hits = false
 ice_hit_damage_min = 5
 ice_hit_damage_max = 10

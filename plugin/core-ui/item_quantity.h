@@ -6,6 +6,9 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <string_view>
 
 namespace item_quantity {
 
@@ -56,11 +59,77 @@ constexpr auto TextRect(Rect picture, int32_t pad) noexcept -> Rect {
 // only. Returns the report for the log.
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// Hooks the Gems/Materials/Runes slot draw and GetMaxStack (by signature) so a tab cell tooltip shows its count of
-// set_materials_limit (#1827). Returns the report for the log.
+// `line` (a tooltip's Quantity line) with its two numbers `was` and `wasMax` replaced by a tab cell's count and limit, into
+// `out`; returns its length, 0 when the numbers are not both there or it does not fit.
+inline auto CellLine(std::string_view line, int32_t was, int32_t wasMax, uint32_t count, uint32_t limit, char* out, uint32_t size) noexcept
+    -> uint32_t {
+	char first[12], second[12];
+	std::snprintf(first, sizeof(first), "%d", was);
+	std::snprintf(second, sizeof(second), "%d", wasMax);
+	const size_t max = line.rfind(second);
+	const size_t at = max == std::string_view::npos || max == 0 ? max : line.rfind(first, max - 1);
+	const size_t firstEnd = at + std::strlen(first), secondEnd = max + std::strlen(second);
+	if (max == std::string_view::npos || max == 0 || at == std::string_view::npos || firstEnd > max) {
+		return 0;
+	}
+	const int length = std::snprintf(out, size, "%.*s%u%.*s%u%.*s", static_cast<int>(at), line.data(), count, static_cast<int>(max - firstEnd),
+	                                 line.data() + firstEnd, limit, static_cast<int>(line.size() - secondEnd), line.data() + secondEnd);
+	return length > 0 && static_cast<uint32_t>(length) < size ? static_cast<uint32_t>(length) : 0;
+}
+
+// The tab items whose tooltip has no Quantity line of its own to edit, because D2R does not stack them, but whose cell shows
+// the count: the Materials rows of misc.txt with stackable 0 and a `spelldesc` other than 1 (1 replaces the item's text, so
+// those cells show no count). tools/tests/test_tab_count_lines.py holds the list to the table.
+inline constexpr std::string_view UnstackedCells[] = {"rvs ", "ua1 ", "ua2 ", "ua3 ", "ua4 ", "ua5 "};
+inline auto IsUnstackedCell(uint32_t code) noexcept -> bool {
+	for (const std::string_view cell : UnstackedCells) {
+		if (std::memcmp(cell.data(), &code, sizeof(code)) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// `body` (a whole tooltip, its lowest line first) with a Quantity line as its lowest, into `out`; `format` is D2R's
+// "Quantity: %d of %d". The line goes after the colour code that opens the body. Returns the length, 0 when the format has
+// not its two numbers or the text does not fit.
+inline auto AddCountLine(std::string_view body, std::string_view format, uint32_t count, uint32_t limit, char* out, uint32_t size) noexcept
+    -> uint32_t {
+	const size_t first = format.find("%d");
+	const size_t second = first == std::string_view::npos ? first : format.find("%d", first + 2);
+	if (second == std::string_view::npos) {
+		return 0;
+	}
+	constexpr std::string_view Colour = "\xEE\x81\xBE" "0";
+	const std::string_view rest = body.starts_with(Colour) ? body.substr(Colour.size()) : body;
+	const int length = std::snprintf(out, size, "%s%.*s%u%.*s%u%.*s\n%.*s", Colour.data(), static_cast<int>(first), format.data(), count,
+	                                 static_cast<int>(second - first - 2), format.data() + first + 2, limit,
+	                                 static_cast<int>(format.size() - second - 2), format.data() + second + 2, static_cast<int>(rest.size()),
+	                                 rest.data());
+	return length > 0 && static_cast<uint32_t>(length) < size ? static_cast<uint32_t>(length) : 0;
+}
+
+// Whether `widget` (a UiFocus widget path) is the Gems/Materials/Runes tab cell of the item code `code`: such a cell is named
+// "advancedstash<tab>/<item code>".
+inline auto IsCellOf(std::string_view widget, uint32_t code) noexcept -> bool {
+	const size_t slash = widget.rfind('/');
+	if (!widget.starts_with("advancedstash") || slash == std::string_view::npos) {
+		return false;
+	}
+	const std::string_view leaf = widget.substr(slash + 1);
+	if (leaf.size() < 3 || leaf.size() > 4) {
+		return false;
+	}
+	char text[4] = {' ', ' ', ' ', ' '};
+	std::memcpy(text, leaf.data(), leaf.size());
+	return std::memcmp(text, &code, sizeof(text)) == 0;
+}
+
+// Listens for tooltips so a Gems/Materials/Runes tab cell shows its count of the tab's limit (#1827). Returns the report
+// for the log.
 void InstallTabTooltip(const D2RL::PluginContext* context, char* report, size_t size) noexcept;
 
-// The hooks' counters, for the status command.
+// The counters, for the status command.
 void Counters(char* out, size_t size) noexcept;
 
 }  // namespace item_quantity

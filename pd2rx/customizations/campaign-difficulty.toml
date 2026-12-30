@@ -92,6 +92,15 @@ why = "Basic infantry target for walk speed, run speed, AI delay, detection dist
 verify = "Fight it on each difficulty: it notices the player sooner, closes in and attacks without stalling."
 
 [[change]]
+id = "campaign-difficulty-monstats-darkelder"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "darkelder" }
+cells = { "Velocity" = "2", "Run" = "6", "aidel" = "13", "aidist" = "36", "aidel(N)" = "10", "aidist(N)" = "40", "aidel(H)" = "7", "aidist(H)" = "44", "aip1(N)" = "75", "aip1(H)" = "95" }
+why = "The Dark Elder fights like zombie5, as in PD2; pd2rX gives this SuperUnique its own class for its HD model."
+verify = "Find the Dark Elder in Lost City: he notices the player sooner and closes in without stalling."
+
+[[change]]
 id = "campaign-difficulty-monstats-bighead1"
 kind = "row"
 file = "files/data/global/excel/monstats.txt"

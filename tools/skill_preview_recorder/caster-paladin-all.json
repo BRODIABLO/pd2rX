@@ -1,0 +1,66 @@
+{
+ "description": "Skill preview caster with every Paladin skill: plain gear, no procs, no mercenary",
+ "class": "Paladin",
+ "name": "Previewpal",
+ "level": 90,
+ "progress": "all",
+ "stats": {
+  "strength": 200,
+  "dexterity": 120,
+  "vitality": 100,
+  "energy": 119
+ },
+ "skills": {
+  "Sacrifice": 3,
+  "Smite": 3,
+  "Might": 3,
+  "Prayer": 3,
+  "Resist Fire": 3,
+  "Holy Bolt": 3,
+  "Holy Fire": 3,
+  "Thorns": 3,
+  "Defiance": 3,
+  "Resist Cold": 3,
+  "Zeal": 3,
+  "Charge": 3,
+  "Blessed Aim": 3,
+  "Cleansing": 3,
+  "Resist Lightning": 3,
+  "Vengeance": 3,
+  "Blessed Hammer": 3,
+  "Concentration": 3,
+  "Holy Freeze": 3,
+  "Vigor": 3,
+  "Conversion": 3,
+  "Holy Shield": 3,
+  "Holy Shock": 3,
+  "Sanctuary": 3,
+  "Meditation": 3,
+  "Fist of the Heavens": 3,
+  "Fanaticism": 3,
+  "Conviction": 3,
+  "Redemption": 3,
+  "Salvation": 3,
+  "Holy Nova": 3,
+  "Holy Light": 3,
+  "Joust": 3
+ },
+ "items": [
+  {
+   "normal": "War Scepter",
+   "slot": "right_hand"
+  },
+  {
+   "normal": "Tower Shield",
+   "slot": "left_hand"
+  },
+  {
+   "normal": "Dusk Shroud",
+   "slot": "torso"
+  },
+  {
+   "normal": "War Hat",
+   "slot": "head"
+  }
+ ]
+}

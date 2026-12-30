@@ -1,12 +1,12 @@
 // Crushing blow, open wounds and deep wounds (IR3): PD2's hit events in place of D2R's.
 // Moved verbatim from item_rules.cpp (#2198).
 #include "shared.h"
-#include "../../core-events/maps/native_area.h"
 #include "blow_life.h"
 #include "dps_credit_v1.h"
 #include "kill_owner.h"
-
-#include <vector>
+#include "boss_sets.h"
+#include "../sdk_functions/item_effects.h"
+#include "../skill/common.h"
 
 namespace itemrules {
 
@@ -42,7 +42,7 @@ auto DpsCredit() noexcept -> const pd2r::dps::CreditServiceV1* {
 auto CreditPlayer(Unit* player, int32_t life) noexcept -> void {
 	const pd2r::dps::CreditServiceV1* service = life > 0 ? DpsCredit() : nullptr;
 	if (service != nullptr && service->credit != nullptr) {
-		const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitId)(player, __FILE__, __LINE__);
+		const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(player, __FILE__, __LINE__);
 		service->credit(static_cast<uint32_t>(id), life);
 	}
 }
@@ -56,7 +56,7 @@ auto CreditBlow(Game* game, Unit* unit, Unit* target, double blow, int32_t lifeA
 	if (credit <= 0 || At<int32_t>(target, UnitType) != 1) {
 		return;
 	}
-	const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(unit, __FILE__, __LINE__);
+	const auto id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(unit, __FILE__, __LINE__);
 	const D2RL::Lifecycle::UnitIdentity attacker {static_cast<D2RL::Lifecycle::UnitType>(At<int32_t>(unit, UnitType)),
 	                                              static_cast<uint32_t>(id), 0, 0};
 	if (Unit* player = pd2::lan::PlayerOwner(game, attacker)) {
@@ -65,7 +65,7 @@ auto CreditBlow(Game* game, Unit* unit, Unit* target, double blow, int32_t lifeA
 }
 
 // PD2's divisor: 10 on a player or hireling; on a prime evil (monstats flag) 30 when it is a map boss (installed
-// 0x10371300, PD2.gpr 0x10371290: PD2's six boss sets, native_area::IsMapBoss), else 70 + 10 per missing life percent
+// 0x10371300, PD2.gpr 0x10371290: common/boss_sets.h), else 70 + 10 per missing life percent
 // (1.13c's D2Common #11027 is the life percent); 8 on others; a monster then adds its player count's life bonus / 50.
 auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 	using namespace d2r::rva;
@@ -83,15 +83,11 @@ auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 		}
 	}
 	double divisor = 8.0;
-	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(d2r::DataFlag(game), classId);
+	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(d2r::DataFlag(game), classId);
 	if (record != nullptr && (At<uint32_t>(record, MonFlags) & MonPrimeEvil) != 0) {
-		if (native_area::IsMapBoss(classId)) {
-			divisor = 30.0;
-		} else {
-			const int32_t maxLife = Stat(target, StatMaxLife) >> 8;
-			const int32_t lifePercent = maxLife != 0 ? (Stat(target, StatLife) >> 8) * 100 / maxLife : 0;
-			divisor = (100.0 - lifePercent) * 10.0 + 70.0;
-		}
+		const int32_t maxLife = Stat(target, StatMaxLife) >> 8;
+		const int32_t lifePercent = maxLife != 0 ? (Stat(target, StatLife) >> 8) * 100 / maxLife : 0;
+		divisor = native_area::PrimeEvilBlowDivisor(classId, lifePercent);
 	}
 	const int32_t players = std::max(Stat(target, StatPlayerCount), 1);
 	const int32_t bonus = players < 9 ? (players > 1 ? (players - 1) * 70 : 0) : (players - 2) * 50;  // D2Game 0xaf5f0 as PD2 patches it (#2025)
@@ -103,14 +99,14 @@ auto BlowDivisor(Game* game, Unit* target) noexcept -> double {
 // points (1.13c's skill +0x28)
 auto BlowEffectiveness(Game* game, Unit* unit) noexcept -> double {
 	using namespace d2r::rva;
-	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(unit);
+	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit);
 	if (current == nullptr ||
-	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(UnitSkillId)(current, __FILE__, __LINE__) !=
+	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::sig::UnitSkillId)(current, __FILE__, __LINE__) !=
 	        SkillSmite) {
 		return 1.0;
 	}
 	const uint8_t* record = d2r::api.getSkillRecord(d2r::DataFlag(game), SkillSmite);
-	const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(UnitSkillLevel)(unit, current, 0);
+	const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, current, 0);
 	return record != nullptr ? 1.0 + d2r::EvalCalc(game, unit, record, SkCalc4, SkillSmite, level) / 100.0 : 1.0;
 }
 
@@ -127,7 +123,7 @@ auto BlowAmount(Game* game, Unit* unit, Unit* target, bool missile, double life)
 
 // The loader's crushing blow event (CombatService, #2695): the loader keeps the life write, the kill flag and
 // the overlay; the amount is PD2's. core-rules rolls the chance itself: Smite's in skill/holy_sword_parry.cpp, a hit's in
-// HitEvent below.
+// OnBlowHit below.
 void BlowListener(const D2RL::PluginContext*, D2RL::Combat::CrushingBlowEvent* event, void*) noexcept {
 	auto* game = reinterpret_cast<Game*>(event->game);
 	auto* unit = reinterpret_cast<Unit*>(event->attackerUnit);
@@ -179,31 +175,22 @@ void HitCrushingBlow(Game* game, Unit* unit, Unit* target, void* damage, bool mi
 	d2r::CrushingBlowArgs args {damage, {4, 10, 10}, static_cast<uint8_t>(missile ? 1 : 0)};
 	const HitBlow outer = t_hitBlow;
 	t_hitBlow = {true, 0, 0.0};
-	d2r::Engine<int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept>(d2r::rva::CrushingBlowApply)(
+	d2r::Engine<int32_t (*)(Game*, Unit*, Unit*, d2r::CrushingBlowArgs*) noexcept>(d2r::sig::CrushingBlowApply)(
 		game, unit, target, &args);
 	t_hitBlow = outer;
 }
 
-// PD2's event 16 roll on a hit: item_crushingblow plus its per-hand sum, % 100 on the unit's seed. D2R would roll it
-// from the item's event node (itemeventfunc 16), but that node runs D2RCore's own copy of the event table: D2R's blow
-// (a quarter of a monster's life, less its damage resist), never D2R's event 16 or CrushingBlowApply's slot (seen in
-// game, #446). core-rules hides those nodes from D2RCore's event dispatch for the call (no SDK service reaches it) and
-// rolls PD2's blow itself after it.
-// Smite rolls its own (skill_functions.cpp, srvdo 150) with calc3 added, so a Smite hit gets no second roll.
+// PD2's event 16 roll on a hit: item_crushingblow plus its per-hand sum, % 100 on the unit's seed.
+// pd2rX: the roll, PD2's open wounds and the outer missiles' filter run on the SDK's item effect listener, which the loader
+// calls before D2R's item event functions 15 and 16 (BRODIABLO/Diablo#1591).
+// Smite rolls its own (skill_functions.cpp, srvdo 150) with calc3 added, so a Smite hit gets no second roll. The hits of
+// its splash do not come from srvdo 150: SmiteSplashBlow rolls them with Smite's chance, as PD2's event 16 does on every
+// splash hit. It is no listener rule, as Smite's own chance needs no crushing blow item and so has no event node.
 constexpr uint32_t StatCrushingBlow = 136;
 constexpr int32_t EventMeleeDamage = 5, EventMissileDamage = 6;
-constexpr int MaxHiddenNodes = 16;  // a unit wears 12 items; more only guards a corrupt chain
-constexpr uint16_t NoEvent = 0xffff;  // no event raises it
 
 std::atomic<uint32_t> g_blowRolls {0};
 
-// D2R's unit-stat event function (93847: 0x44d570; game, event, attacker, target, damage), which HitEvents (0x44ce80)
-// calls for events 5 and 6 and which reaches D2RCore's dispatcher through the 0x5881e0 thunk and its slot. Taken from
-// the two call sites' own rel32 (below), not a fixed address.
-using HitEventFn = int32_t (*)(Game*, int32_t, Unit*, Unit*, void*) noexcept;
-HitEventFn g_hitEventOriginal = nullptr;
-
-// PD2's open wounds (below): item_openwounds and map_mon_openwounds nodes are hidden the same way
 constexpr uint32_t StatOpenWounds = 135;     // item_openwounds
 constexpr uint32_t StatMapOpenWounds = 460;  // map_mon_openwounds (PD2 407), the same event
 auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept -> void;
@@ -213,128 +200,112 @@ thread_local void* t_filteredMissileDamage = nullptr;
 using MissileHitEventsFn = void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept;
 uint64_t g_missileHitEventsAddress = 0;
 
-auto MultipleShotHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isMissile, void* damage) noexcept -> void {
+auto OuterMissileHitEvents(Game* game, Unit* attacker, Unit* target, int32_t isMissile, void* damage) noexcept -> void {
 	using namespace d2r::rva;
 	auto original = reinterpret_cast<MissileHitEventsFn>(g_missileHitEventsAddress);
 	if (isMissile == 0 || damage == nullptr || (At<uint32_t>(damage, 0) & NoMissileProcs) == 0 ||
-	    !MultipleShotHit(attacker, target)) {
+	    !OuterMissileHit(attacker, target)) {
 		original(game, attacker, target, isMissile, damage);
 		return;
 	}
 	void* const outer = t_filteredMissileDamage;
 	t_filteredMissileDamage = damage;
 	auto& flags = *static_cast<uint32_t*>(damage);
-	flags &= ~NoMissileProcs;  // let the native attacker branch reach HitEvent, which immediately restores the flag
+	bool effects = false;
+	d2r::ForEachEventNode(attacker, [&](uint8_t* node) noexcept {
+		effects = At<uint16_t>(node, EventNodeEvent) == EventMissileDamage;
+		return !effects;
+	});
+	if (effects) {
+		flags &= ~NoMissileProcs;  // the attacker's event 6 runs; its first call restores the flag (FilterOuterMissile)
+	}
 	original(game, attacker, target, isMissile, damage);
 	flags |= NoMissileProcs;  // misses can skip the attacker branch
 	t_filteredMissileDamage = outer;
 }
-thread_local int32_t t_hiddenEvent = -1;  // the event whose nodes an outer HitEvent on this thread has hidden
 
-// Called in place of D2R's unit-stat event function at HitEvents' two calls that raise events 5 and 6 (relayed by
-// PatchHitEvents). Not the dispatch slot: Cast Triggers requires D2RCore's own dispatcher there (#385).
-auto HitEvent(Game* game, int32_t event, Unit* unit, Unit* target, void* damage) noexcept -> int32_t {
-	using namespace d2r::rva;
-	if ((event != EventMeleeDamage && event != EventMissileDamage) || game == nullptr || unit == nullptr ||
-	    target == nullptr || damage == nullptr) {
-		return g_hitEventOriginal(game, event, unit, target, damage);
+// PD2's event 6 permits only event functions 9 (Blind), 15, 16 and 19 (Slow) for an outer missile of Multiple Shot or Split
+// Throw.
+auto FilterOuterMissile(const item_effects::Call& call) noexcept -> bool {
+	if (t_filteredMissileDamage == nullptr || call.damage != t_filteredMissileDamage || call.event != EventMissileDamage) {
+		return false;
 	}
-	d2r::EventNodeRef hidden[MaxHiddenNodes];
-	uint32_t woundStats[MaxHiddenNodes];
-	int count = 0, wounds = 0;
-	for (auto* node = At<uint8_t*>(unit, UnitEventNodes);
-	     node != nullptr && count < MaxHiddenNodes && wounds < MaxHiddenNodes; node = At<uint8_t*>(node, EventNodeNext)) {
-		const uint16_t nodeEvent = At<uint16_t>(node, EventNodeEvent);
-		const auto stat = static_cast<uint32_t>(At<int32_t>(node, EventNodeStat));
-		const bool wound = stat == StatOpenWounds || stat == StatMapOpenWounds;
-		// A hit inside the outer dispatch (a splash item event hitting more units) finds the nodes the outer call hid;
-		// PD2 runs open wounds on those hits too
-		if (nodeEvent == NoEvent && wound && t_hiddenEvent == event) {
-			woundStats[wounds++] = stat;
-			continue;
-		}
-		if (nodeEvent != event) {
-			continue;
-		}
-		if (stat == StatCrushingBlow || wound) {
-			*reinterpret_cast<uint16_t*>(node + EventNodeEvent) = NoEvent;
-			hidden[count++] = d2r::RefEventNode(node);
-			if (stat != StatCrushingBlow) {
-				woundStats[wounds++] = stat;
-			}
-		}
-	}
-	const int32_t outerHidden = t_hiddenEvent;
-	if (count != 0) {
-		t_hiddenEvent = event;
-	}
-	// PD2's event 6 permits only event functions 9, 15, 16 and 19 for the flagged hit.
-	// OW and CB are already handled by this wrapper; native Blind and Slow keep their existing paths.
-	std::vector<d2r::EventNodeRef> disallowed;
-	const bool filtered = event == EventMissileDamage && damage == t_filteredMissileDamage &&
-	                      (At<uint32_t>(damage, 0) & NoMissileProcs) == 0;
-	if (filtered) {
-		*static_cast<uint32_t*>(damage) |= NoMissileProcs;
-		d2r::ForEachEventNode(unit, [&](uint8_t* node) noexcept {
-			if (At<uint16_t>(node, EventNodeEvent) != event) {
-				return true;
-			}
-			const auto stat = At<int32_t>(node, EventNodeStat);
-			if (stat == 113 || stat == 150) {  // item_stupidity (Blind), item_slow
-				return true;
-			}
-			disallowed.push_back(d2r::RefEventNode(node));
-			*reinterpret_cast<uint16_t*>(node + EventNodeEvent) = NoEvent;
-			return true;
-		});
-	}
-	const int32_t result = g_hitEventOriginal(game, event, unit, target, damage);
-	// Inside the hidden-node window, so the splashed units get open wounds as a plain splash's do
-	if (event == EventMeleeDamage) {
-		SpinSplashes(game, event, unit, target, static_cast<const uint8_t*>(damage));
-	}
-	for (const auto& node : disallowed) {
-		d2r::RestoreEventNode(unit, node, NoEvent, static_cast<uint16_t>(event));
-	}
-	t_hiddenEvent = outerHidden;
-	for (int i = 0; i < count; ++i) {
-		d2r::RestoreEventNode(unit, hidden[i], NoEvent, static_cast<uint16_t>(event));
-	}
-	for (int i = 0; i < wounds; ++i) {
-		if (d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(target) == 0) {
-			OpenWounds(game, unit, target, woundStats[i]);
-		}
-	}
-	const int32_t chance = Stat(unit, StatCrushingBlow) + HandStatSum(unit, StatCrushingBlow);
-	if (chance <= 0 || d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitDead)(target) != 0) {
-		return result;
-	}
-	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(CurrentSkill)(unit);
-	if (current != nullptr &&
-	    d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(UnitSkillId)(current, __FILE__, __LINE__) ==
-	        SkillSmite) {
-		return result;
-	}
-	const int32_t roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit), 100));
-	++g_blowRolls;
-	if (roll < chance) {
-		HitCrushingBlow(game, unit, target, damage, event == EventMissileDamage);
-	}
-	return result;
+	*static_cast<uint32_t*>(call.damage) |= NoMissileProcs;
+	return call.handler != 9 && call.handler != 15 && call.handler != 16 && call.handler != 19;
 }
 
-// HitEvents' two calls to the event function, found by their argument set-up (event 6 missile, event 5 melee; 93847:
-// 0x44cfc5 and 0x44cfe4), each followed by `E8 rel32`.
-sigscan::Entry HitMissileCall {"HitEventMissile", "hitevent", sigscan::Kind::Code, 0, 0,
-                               "4c 8b ce 48 89 7c 24 20 4d 8b c6 ba 06 00 00 00 49 8b cf e8 ?? ?? ?? ??"};
-sigscan::Entry HitMeleeCall {"HitEventMelee", "hitevent", sigscan::Kind::Code, 0, 0,
-                             "4c 8b ce 48 89 7c 24 20 4d 8b c6 ba 05 00 00 00 49 8b cf e8 ?? ?? ?? ??"};
-sigscan::Entry* const HitOwn[] = {&HitMissileCall, &HitMeleeCall};
-constexpr int HitCallAt = 19;  // the E8 inside the match
+auto LandedHit(const item_effects::Call& call) noexcept -> bool {
+	return (call.event == EventMeleeDamage || call.event == EventMissileDamage) && call.game != nullptr &&
+	       call.unit != nullptr && call.target != nullptr && call.damage != nullptr;
+}
 
-// A 14-byte `jmp [rip+0]; &HitEvent` within +-2 GB of the image: a rel32 call reaches it, which the SDK's
-// PatchCallRel32 cannot target (plugin memory). No SDK service covers unit events (#385), so the two calls are
-// rewritten with the MutationService's byte patch (PatchBytes), as Cast Triggers does for its own relays.
+// Event function 15: one roll per node, as PD2's dispatcher runs each. A Blood Golem has the skill's own event (the stat
+// where a skill id goes) beside the stat's node; the node's call is the one that rolls.
+auto OnWoundHit(const item_effects::Call& call) noexcept -> bool {
+	const bool own = call.Stat() == 0 && call.Skill() == static_cast<int32_t>(StatOpenWounds);
+	const uint32_t stat = own ? StatOpenWounds : static_cast<uint32_t>(call.Stat());
+	if ((stat != StatOpenWounds && stat != StatMapOpenWounds) || !LandedHit(call)) {
+		return false;
+	}
+	if (own && item_effects::FirstLayer(call.unit, call.event, StatOpenWounds) >= 0) {
+		return true;
+	}
+	if (d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(call.target) == 0) {
+		OpenWounds(call.game, call.unit, call.target, stat);
+	}
+	return true;
+}
+
+// The unit's current skill when it is Smite, else null
+auto CurrentSmite(Unit* unit) noexcept -> void* {
+	void* current = d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::CurrentSkill)(unit);
+	return current != nullptr && d2r::Engine<int32_t (*)(const void*, const char*, int32_t) noexcept>(d2r::sig::UnitSkillId)(
+	                                 current, __FILE__, __LINE__) == SkillSmite
+	           ? current
+	           : nullptr;
+}
+
+void RollBlow(Game* game, Unit* unit, Unit* target, void* damage, int32_t chance, bool missile) noexcept {
+	const auto roll = static_cast<int32_t>(
+		d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit), 100));
+	++g_blowRolls;
+	if (roll < chance) {
+		HitCrushingBlow(game, unit, target, damage, missile);
+	}
+}
+
+// Event function 16 for item_crushingblow; the other rows' events (map monsters, Smite, the Goatman) stay D2R's
+auto OnBlowHit(const item_effects::Call& call) noexcept -> bool {
+	using namespace d2r::rva;
+	if (call.Stat() != static_cast<int32_t>(StatCrushingBlow) || !LandedHit(call)) {
+		return false;
+	}
+	if (item_effects::FirstLayer(call.unit, call.event, StatCrushingBlow) != call.Layer()) {
+		return true;  // one roll per hit: the chance is the unit's total
+	}
+	const int32_t chance = Stat(call.unit, StatCrushingBlow) + HandStatSum(call.unit, StatCrushingBlow);
+	if (chance <= 0 || d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(call.target) != 0) {
+		return true;
+	}
+	if (CurrentSmite(call.unit) != nullptr) {
+		return true;  // srvdo 150 or SmiteSplashBlow rolls this hit
+	}
+	RollBlow(call.game, call.unit, call.target, call.damage, chance, call.event == EventMissileDamage);
+	return true;
+}
+
+auto SmiteSplashBlow(Game* game, Unit* unit, Unit* target, void* damage) noexcept -> void {
+	void* smite = CurrentSmite(unit);
+	if (smite == nullptr || d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitDead)(target) != 0) {
+		return;
+	}
+	const int32_t level = d2r::Engine<int32_t (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::UnitSkillLevel)(unit, smite, 1);
+	if (const int32_t chance = pd2r::skills::SmiteBlowChance(game, unit, level); chance > 0) {
+		RollBlow(game, unit, target, damage, chance, false);
+	}
+}
+
+// A page within +-2 GB of the image, so a rel32 call reaches a 14-byte `jmp [rip+0]` in it (patches.cpp, charms.cpp and others).
 auto AllocateRelay(uint64_t image) noexcept -> uint8_t* {
 	// From the far ends of the window, so the near range stays free for other plugins' relays (Cast Triggers'
 	// allocation failed intermittently when this took a block next to the image).
@@ -356,82 +327,12 @@ auto AllocateRelay(uint64_t image) noexcept -> uint8_t* {
 	return nullptr;
 }
 
-// Both calls or neither: one MutationService transaction checks and writes both, and restores both on a failure.
-auto PatchHitEvents(const D2RL::PluginContext* context) noexcept -> bool {
-	sigscan::Resolve(HitOwn, std::size(HitOwn), context->exeBase, nullptr, 0);
-	if (HitMissileCall.state != sigscan::State::Ok || HitMeleeCall.state != sigscan::State::Ok) {
-		return false;
-	}
-	const uint64_t sites[2] = {HitMissileCall.address + HitCallAt, HitMeleeCall.address + HitCallAt};
-	uint8_t stock[2][5];
-	uint64_t target[2];
-	for (int i = 0; i < 2; ++i) {
-		std::memcpy(stock[i], reinterpret_cast<const void*>(sites[i]), 5);
-		int32_t rel;
-		std::memcpy(&rel, stock[i] + 1, 4);
-		target[i] = sites[i] + 5 + static_cast<int64_t>(rel);
-	}
-	if (target[0] != target[1]) {
-		return false;
-	}
-	const D2RL::MutationService* mutations = nullptr;
-	if (context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRequiredSize)) {
-		return false;
-	}
-	uint8_t* relay = AllocateRelay(context->exeBase);
-	if (relay == nullptr) {
-		return false;
-	}
-	const uint64_t entry = reinterpret_cast<uint64_t>(&HitEvent);
-	const uint8_t jump[6] = {0xff, 0x25, 0, 0, 0, 0};
-	std::memcpy(relay, jump, sizeof(jump));
-	std::memcpy(relay + sizeof(jump), &entry, 8);
-	DWORD old;
-	uint8_t call[2][5] = {{0xe8}, {0xe8}};
-	bool ok = VirtualProtect(relay, 0x1000, PAGE_EXECUTE_READ, &old) != 0;
-	for (int i = 0; ok && i < 2; ++i) {
-		const int64_t rel = static_cast<int64_t>(reinterpret_cast<uint64_t>(relay)) - static_cast<int64_t>(sites[i] + 5);
-		const int32_t rel32 = static_cast<int32_t>(rel);
-		ok = rel == rel32;
-		std::memcpy(call[i] + 1, &rel32, 4);
-	}
-	D2RL::Mutations::TransactionHandle transaction = 0;
-	ok = ok && mutations->beginTransaction(context, &transaction) == D2RL::Mutations::Result::Success;
-	if (!ok) {
-		VirtualFree(relay, 0, MEM_RELEASE);
-		return false;
-	}
-	g_hitEventOriginal = reinterpret_cast<HitEventFn>(target[0]);  // before any call can reach HitEvent
-	D2RL::Mutations::CommitResult result{.structSize = D2RL::Mutations::CommitResultSize};
-	for (int i = 0; ok && i < 2; ++i) {
-		const D2RL::Mutations::BytePatchRequest patch{.structSize = D2RL::Mutations::BytePatchRequestSize,
-		                                              .rva = sites[i] - context->exeBase,
-		                                              .expected = stock[i],
-		                                              .expectedSize = 5,
-		                                              .bytes = call[i],
-		                                              .size = 5};
-		D2RL::Mutations::OperationHandle operation = 0;
-		ok = mutations->stageBytePatch(context, transaction, &patch, &operation) == D2RL::Mutations::Result::Success;
-	}
-	const bool staged = ok;
-	if (!ok || mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success) {
-		mutations->cancelTransaction(context, transaction);
-		// A failed commit that did not restore the stock bytes may leave a call aimed at the relay: keep the page then.
-		if (!staged || D2RL::Mutations::HasFlag(result.flags, D2RL::Mutations::CommitFlags::OriginalStateRestored)) {
-			VirtualFree(relay, 0, MEM_RELEASE);
-		}
-		return false;
-	}
-	return true;
-}
-
 // --- Open wounds (IR3): PD2's event 15 (0x103463f0) in place of D2R's ----------------------------------------------
 constexpr uint32_t StatLevel = 12;
 constexpr uint32_t StatHpRegen = 74;
 constexpr uint32_t StatOpenWoundsStack = 373;  // openwounds_stack (PD2 189)
 constexpr uint32_t StatDeepWounds = 554;       // deep_wounds (PD2 501)
-constexpr uint32_t StatPhysPierce = 478;       // passive_phys_pierce (PD2 425)
+constexpr uint32_t StatPhysPierce = 366;       // passive_dmg_pierce, the stat D2R's hits read (PD2 425; #3610)
 constexpr int32_t StateOpenWounds = 62;
 constexpr int32_t StateDeepWounds = 271;  // the Barbarian's Deep Wounds passive (PD2 225)
 constexpr int32_t BloodGolem = 290;
@@ -468,24 +369,6 @@ auto WoundsByLevel(int32_t level) noexcept -> int32_t {
 		}
 	}
 	return v + 40;
-}
-
-// PD2's 0x103749f0 (unit, 1) is a player: the monster's owner, or its owner's owner, is a player (a summon, a
-// hireling, a summon's own minion)
-auto OwnedByPlayer(Game* game, Unit* unit) noexcept -> bool {
-	using namespace d2r::rva;
-	for (int depth = 0; depth < 2 && unit != nullptr && At<int32_t>(unit, UnitType) == 1; ++depth) {
-		const int32_t type = At<int32_t>(unit, UnitOwnerType);
-		const uint32_t id = At<uint32_t>(unit, UnitOwnerId);
-		if (id == 0 || id == UINT32_MAX) {
-			return false;
-		}
-		if (type == 0) {
-			return true;
-		}
-		unit = type == 1 ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(FindUnit)(game, 1, id) : nullptr;
-	}
-	return false;
 }
 
 // --- Open wounds per attacker (#3366) ---
@@ -538,7 +421,7 @@ void WoundsEnded(uintptr_t dataFlag, Unit* unit, int32_t state, void* list) noex
 	});
 	if (g_woundsTrace.load(std::memory_order_relaxed)) {
 		plog::Info("wounds trace: a list ended on unit id %d, state %s",
-		           d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::rva::UnitId)(unit, __FILE__, __LINE__),
+		           d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(unit, __FILE__, __LINE__),
 		           other ? "kept (another attacker's list runs)" : "ended");
 	}
 	if (!other) {
@@ -555,7 +438,7 @@ auto ApplyWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_t* 
 	-> void* {
 	using namespace d2r::rva;
 	const int32_t type = At<int32_t>(unit, UnitType);
-	const int32_t id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(unit, __FILE__, __LINE__);
+	const int32_t id = d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(unit, __FILE__, __LINE__);
 	uint8_t* hidden[MaxWoundLists];
 	int hiddenCount = 0;
 	ForEachStateList(target, StateOpenWounds, [&](uint8_t* list) {
@@ -573,7 +456,7 @@ auto ApplyWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_t* 
 	}
 	if (g_woundsTrace.load(std::memory_order_relaxed)) {
 		const uint32_t dataFlag = d2r::DataFlag(game);
-		const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
+		const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
 		int32_t lists = 0, total = 0;
 		ForEachStateList(target, StateOpenWounds, [&](uint8_t* l) {
 			++lists;
@@ -581,7 +464,7 @@ auto ApplyWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_t* 
 			return true;
 		});
 		const int32_t targetId =
-			d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(target, __FILE__, __LINE__);
+			d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(target, __FILE__, __LINE__);
 		plog::Info("wounds trace: frame %d, unit type %d id %d on unit id %d: stack %d, own %d/256 per frame, ends frame %d; "
 		           "target: %d lists, %d/256 per frame",
 		           At<int32_t>(game, GameFrame), type, id, targetId, *stacks,
@@ -595,9 +478,9 @@ auto ApplyOwnWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_
 	-> void* {
 	using namespace d2r::rva;
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
-	void* old = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(target, StateOpenWounds);
+	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat);
+	void* old = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList)(target, StateOpenWounds);
 	*stacks = 1;
 	*refreshLeft = NoRefresh;
 	if (old != nullptr) {
@@ -615,7 +498,7 @@ auto ApplyOwnWounds(Game* game, Unit* unit, Unit* target, int32_t damage, int32_
 	                               StateOpenWounds,
 	                               WoundsEndDefault.state == sigscan::State::Ok ? reinterpret_cast<void (*)()>(&WoundsEnded)
 	                                                                            : nullptr};
-	void* list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(NewStateList)(&request);
+	void* list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(d2r::sig::NewStateList)(&request);
 	if (list != nullptr) {
 		setStat(dataFlag, list, StatOpenWoundsStack, *stacks, 0);
 	}
@@ -637,7 +520,7 @@ auto CreditWounds(Unit* unit, Unit* target, int32_t damage, uint32_t refreshLeft
 // - damage per frame (1/256 life): the level table + 5 x deep_wounds. On a player, the level part times 8 / 6 / 4%
 //   by difficulty; deep_wounds the same (half again from a Blood Golem), the Deep Wounds passive's part a third of
 //   that;
-// - less the target's damageresist after the attacker's passive_phys_pierce (a negative result counts half; 100 or
+// - less the target's damageresist after the attacker's passive_dmg_pierce (a negative result counts half; 100 or
 //   more ignores the pierce): a player loses at most 50%. A monster a player owns takes a quarter;
 // - on one of Rathma's clones with both boss slots set, the damage is halved and the other clone,
 //   unless it is dying or dead or has resistall (state 8), gets the same half on its own list (#645; the lookup is common/rathma_pair.h,
@@ -654,13 +537,13 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 	if (chance <= 0) {
 		return;
 	}
-	const int32_t roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(UnitSeed)(unit), 100));
+	const int32_t roll = static_cast<int32_t>(d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::UnitSeed)(unit), 100));
 	if (roll >= chance) {
 		return;
 	}
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto stateList = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList);
+	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto stateList = d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList);
 	const bool player = At<int32_t>(target, UnitType) == 0;
 	int32_t base = WoundsByLevel(std::max(Stat(unit, StatLevel), 1));
 	int32_t deep = Stat(unit, StatDeepWounds);
@@ -682,7 +565,7 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 		r /= 2;
 	}
 	damage = player && r > 50 ? Percent(damage, 50.0) : Percent(damage, 100.0 - r);
-	if (!player && OwnedByPlayer(game, target)) {
+	if (!player && pd2::lan::OwnedByPlayer(game, target)) {
 		damage /= 4;
 	}
 	Unit* other = pd2::rathma::Other(game, target);
@@ -696,7 +579,7 @@ auto OpenWounds(Game* game, Unit* unit, Unit* target, uint32_t stat) noexcept ->
 	if (other != nullptr) {
 		const int32_t mode = At<int32_t>(other, UnitMode);
 		const bool otherList = mode != 0 && mode != 12 &&
-			d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(UnitHasState)(other, StateResistAll) == 0;
+			d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState)(other, StateResistAll) == 0;
 		int32_t otherStacks = 0;
 		uint32_t otherLeft = NoRefresh;
 		if (otherList) {
@@ -715,18 +598,20 @@ void SetWoundsTrace(bool on) noexcept {
 // Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
 static void InstallItemCrushingBlowRoll(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	itemrules::g_dpsContext = context;
-	const bool blowRoll = PatchHitEvents(context);
+	const bool blowRoll = item_effects::Add(context, 16, itemrules::OnBlowHit) &&
+	                      item_effects::Add(context, 15, itemrules::OnWoundHit) &&
+	                      item_effects::SetFilter(context, itemrules::FilterOuterMissile);
 	// Only the direct missile damage path passes this call. Leave the global HitEvents gate intact.
 	const bool multiShot = blowRoll && RedirectCall(context,
 		"f6 43 04 01 74 ?? 41 b9 01 00 00 00 48 89 5c 24 20 4d 8b c7 48 8b d6 49 8b ce e8 ?? ?? ?? ?? 4c 8b cb",
-		26, reinterpret_cast<uint64_t>(&MultipleShotHitEvents), &g_missileHitEventsAddress);
-	rule(multiShot, "multiple shot outer effects", " FAILED (hit event signature or relay)");
+		26, reinterpret_cast<uint64_t>(&OuterMissileHitEvents), &g_missileHitEventsAddress);
+	rule(multiShot, "outer missile effects", " FAILED (missile hit signature or listener)");
 	// Without it the lists end with NewStateList's own callback: the state bit may end before another attacker's list
 	sigscan::Entry* const woundsEnd[] = {&itemrules::WoundsEndDefault};
 	sigscan::Resolve(woundsEnd, std::size(woundsEnd), context->exeBase, nullptr, 0);
 	plog::Info("open wounds: state kept while another attacker's list runs %s",
 	           itemrules::WoundsEndDefault.state == sigscan::State::Ok ? "on" : "FAILED (signature)");
-	rule(blowRoll, "crushing blow roll", " FAILED (call sites)");
+	rule(blowRoll, "crushing blow roll", " FAILED (combat service)");
 }
 PD2R_ITEM_RULE(InstallItemCrushingBlowRoll, 40)
 

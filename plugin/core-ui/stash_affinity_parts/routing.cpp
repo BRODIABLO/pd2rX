@@ -8,21 +8,7 @@ namespace stash_affinity {
 namespace detail {
 
 // A fixed cell's stack tops up to its cap and the rest stays on the item, in the inventory (Withdraw #1763, quick-move #1771)
-#ifdef PD2RX_COMPENDIUM_MAP_UI
-bool FitsMap(const items::ItemInfo&) noexcept;
-#endif
-auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexcept -> bool {
-#ifdef PD2RX_COMPENDIUM_MAP_UI
-    D2RL::PlayerHandle local{};
-    const bool localOverlay=!base && g_inventory->getLocalPlayer(g_context,&local)==D2RL::Inventory::Result::Success &&
-        player==local;
-    if(localOverlay && aff::BaseOf(item.code).tier>=0 && !FitsMap(item)) {
-        const items::ItemDestination bag{.structSize=items::ItemDestinationSize,.container=C::Inventory,
-            .placement=items::Placement::Automatic};
-        if(item.container==C::SharedStash && Move(player,item.handle,bag)==items::Result::Success) ++g_returned;
-        return false;
-    }
-#endif
+auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base, bool deposit) noexcept -> bool {
 	const aff::Home home = aff::HomeOf(item.code);
 	const bool atHome = aff::AtHome(home, item.code, base, item.container == C::SharedStash, item.sharedStashPage, item.x, item.y);
 	if (atHome && home.category != aff::Category::Maps) {
@@ -30,17 +16,18 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexc
 	}
 	items::Result moved = items::Result::Conflict;
 	bool full = false;  // the shown base's Maps view has no free cell (#2095)
+	bool noRoom = false;  // neither the inventory nor the personal stash could hold the stack for its merge (#1739)
 	if (home.category == aff::Category::Maps) {
 		const bool shown = base != 0 && aff::Normal(item.code) == aff::Normal(base);
 		// A stack of the same map below a full one takes it first (#1759), also a map quick-moved onto a free cell of its
 		// own page, which AtHome already calls home (#2096); a full stack or a failed merge falls through
 		const uint32_t stackPage = shown ? aff::MapsPage : home.page;
-		for (uint32_t i = 0; i < g_pass.reservedCount && moved != items::Result::Success; ++i) {
+		for (uint32_t i = 0; i < g_pass.reservedCount && moved != items::Result::Success && !noRoom; ++i) {
 			items::ItemInfo& stack = g_pass.reserved[i];
 			if (stack.code != 0 && stack.runtimeId != item.runtimeId && stack.container == C::SharedStash &&
 			    aff::Normal(stack.code) == aff::Normal(item.code) &&
 			    MapRefusal(item, stack, stackPage, aff::InMapView(stack.x, stack.y), shown) == nullptr) {
-				moved = Merge(player, item, stack);
+				moved = Merge(player, item, stack, false, &noRoom);
 				// A committed sum left in the bag must never be retried or flashed.
 				if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 			}
@@ -55,7 +42,8 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexc
 		}
 		const aff::Cell cell = shown ? FreeMapCell() : aff::Cell {};
 		// #2095: with the shown base's view full the map stays in the inventory (below); its storage row is not on screen, so it looked deleted
-		if (cell.x >= 0) {
+		if (noRoom) {  // #1739: its stack could not be taken: it stays in the inventory, never a second cell beside the stack
+		} else if (cell.x >= 0) {
 			moved = MoveTo(player, item, aff::MapsPage, cell.x, cell.y);
 		} else if (!shown) {
 			moved = ToStorage(player, item);
@@ -73,7 +61,7 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexc
 			}
 		} else if (on >= 0 && aff::Stacks(item.code) && aff::Normal(g_pass.reserved[on].code) == aff::Normal(item.code)) {
 			auto& stack = g_pass.reserved[on];
-			moved = Merge(player, item, stack, true);
+			moved = Merge(player, item, stack, true, &noRoom);
 			if (moved == items::Result::Success && stack.container != C::SharedStash) return false;
 		}
 	}
@@ -82,10 +70,11 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexc
 		++g_routed;
 		return true;
 	}
-	// The page or cell is full or missing (add_shared_tabs below aff::RequiredExtraTabs): back to the inventory
+	// The page or cell is full or missing (add_shared_tabs below aff::RequiredExtraTabs): back to the inventory. The one-press
+	// deposit's item has not left its cell; a withdrawal's move back also sends the client the count just set.
 	const items::ItemDestination back {.structSize = items::ItemDestinationSize, .container = C::Inventory,
 	                                   .placement = items::Placement::Automatic};
-	const items::Result returned = Move(player, item.handle, back);
+	const items::Result returned = deposit ? items::Result::Success : Move(player, item.handle, back);
 	(returned == items::Result::Success ? g_returned : g_failed)++;
 	// at most 64 lines a game; the last says the rest are quiet (#2631)
 	using Say = pd2::LogCapped::Say;
@@ -97,8 +86,9 @@ auto Route(D2RL::PlayerHandle player, items::ItemInfo item, uint32_t base) noexc
 	}
 	// a stuck item retries about once a second: one line per item and page (#1705, #2094)
 	if (const Say say = g_failLogged.First(pd2::Key(item.runtimeId, home.page)); say != Say::Quiet) {
-		plog::Info("affinity: %08x could not go to page %u (result %u); back to the inventory: result %u%s", item.code, home.page,
-		           static_cast<uint32_t>(moved), static_cast<uint32_t>(returned), say == Say::Summary ? More : "");
+		plog::Info("affinity: %08x could not go to page %u (result %u%s); back to the inventory: result %u%s", item.code, home.page,
+		           static_cast<uint32_t>(moved), noRoom ? ", no free cell in the inventory or personal stash for its stack" : "",
+		           static_cast<uint32_t>(returned), say == Say::Summary ? More : "");
 	}
 	// Unsupported: a stack count that could not be read; a page the stash has is full or its cell taken, not missing (#1705)
 	if (moved != items::Result::Unsupported && !stash_tabs::HasPage(home.page) && !g_hinted.exchange(true)) {
@@ -249,7 +239,10 @@ void Swap(D2RL::PlayerHandle player, uint32_t want) noexcept {
 
 // While a reserved tab is up: an item on a reserved page off its place (one put straight onto the page on show, left under
 // the buttons or the cube, or a save's map whose tier or row #2383 changed) goes where Route sends it; an item no rule
-// takes (a save's general item on a page that became a storage page) goes back to the inventory
+// takes (a save's general item on a page that became a storage page) goes back to the inventory. A map anywhere on its
+// tier's storage page stays stored, for the host and a guest: the HD Maps grid shows the whole page, a base may run past its
+// row, and a full page would send it to the inventory. Legacy shows only the Maps page's map cells, so there a map of the
+// shown base stored past its row moves into a free one. A map in those cells stays while no base is shown there (HD)
 void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 	for (uint32_t i = 0; i < g_pass.reservedCount; ++i) {
 		const items::ItemInfo& item = g_pass.reserved[i];
@@ -257,9 +250,11 @@ void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 			continue;
 		}
 		const aff::Home home = aff::HomeOf(item.code);
-		if (!guest && !base && home.category==aff::Category::Maps &&
-            map_slots::belongs(map_slots::index(item.code),item.sharedStashPage,item.x,item.y)) continue;
-        if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
+		const bool stored = home.category == aff::Category::Maps && item.sharedStashPage == home.page;
+		const bool pull = stored && base && aff::Normal(item.code) == aff::Normal(base) && item.y != home.row && FreeMapCell().x >= 0;
+		if (!pull && home.category == aff::Category::Maps &&
+		    (stored || (!base && map_slots::belongs(map_slots::index(item.code), item.sharedStashPage, item.x, item.y)))) continue;
+		if (aff::AtHome(home, item.code, base, true, item.sharedStashPage, item.x, item.y)) {
 			continue;
 		}
 		bool found = false;  // Route has it already, from its own copy
@@ -267,6 +262,12 @@ void Tidy(D2RL::PlayerHandle player, uint32_t base, bool guest) noexcept {
 			found = g_pass.found[j].runtimeId == item.runtimeId;
 		}
 		if (found) {
+			continue;
+		}
+		if (pull) {  // a refused move leaves the map stored
+			items::ItemInfo next = item;
+			const aff::Cell cell = FreeMapCell();
+			MoveTo(player, next, aff::MapsPage, cell.x, cell.y);
 			continue;
 		}
 		if (home.category != aff::Category::None) {

@@ -26,7 +26,7 @@ fragments = "changelog.d"
 github = "BRODIABLO/pd2rX"   # content releases (packs, release-manifest.json, SHA256SUMS) upload here; PD2R's repository is only the website above
 
 [stage]
-plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night"]
+plugins = ["core-rules", "core-events", "core-ui", "aa-settings-host", "d2rl-buffhud", "d2rl-ruffneckk-ragdoll-launch", "d2rl-horror-night", "d2rl-ruffneckk-merc-belt"]
 companions = true
 companions_manifest = "dist/release-companions.json"  # prepare_release.py adds the filter's filesystem inputs
 item_type_check = false   # not checked before the toolkit either: a mod table's item type ids are its own
@@ -38,6 +38,7 @@ notes = "release/notes/{version}.md"   # the only player notes, without issue nu
 preserve = [
   "d2rloader/config/d2rloader.toml",
   "d2rloader/config/loot-filter.toml",
+  "d2rloader/config/stash-page-grid.toml",
   "d2rloader/config/filter/pd2r-endgame.json",
   "d2rloader/config/filter/pd2r-regular.json",
   "d2rloader/config/filter/pd2r-semi-strict.json",
@@ -126,7 +127,7 @@ groups = [
   {name = "art-act3-travincal", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act3-travincal-*"]},
   {name = "art-act4-diab", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-diab-*"]},
   {name = "art-act4-fort", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-fort-*"]},
-  {name = "art-act4-lava", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-lava-*"]},
+  {name = "art-act4-lava", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-lava-*", "pd2rX.mpq/data/hd/env/*/pd2r_lava/*"]},
   {name = "art-act4-mesa", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/act4-mesa-*"]},
   {name = "art-expansion-baallair", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-baallair-*"]},
   {name = "art-expansion-icecave", paths = ["pd2rX.mpq/data/hd/env/*/pd2r25d/wallsprite/t/expansion-icecave-*"]},
@@ -143,5 +144,6 @@ groups = [
   # the [stage] plugins this repo builds: byte-reproducible (#2537), so this pack moves only when the DLL bytes do (a version bump stamps the core DLLs) (companions stay in core)
   {name = "plugins", paths = ["d2rloader/plugins/aa-settings-host.dll", "d2rloader/plugins/core-events.dll",
                               "d2rloader/plugins/core-rules.dll", "d2rloader/plugins/core-ui.dll", "d2rloader/plugins/d2rl-buffhud.dll", "d2rloader/plugins/d2rl-horror-night.dll",
+                              "d2rloader/plugins/d2rl-ruffneckk-merc-belt.dll",
                               "d2rloader/plugins/d2rl-ruffneckk-ragdoll-launch.dll"]},
 ]

@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+import re
 import sys
 import tempfile
 import tomllib
@@ -41,7 +42,7 @@ class PrepareRelease(unittest.TestCase):
     def test_filter_must_be_the_single_reviewed_project_file(self):
         repo = Path(__file__).resolve().parents[2]
         manifest = json.loads((repo / "companions/manifest.json").read_text("utf-8"))
-        self.assertEqual(manifest["loot_filter_sha256"], "dc363ebf0d75b1f1a52f95da4c4daa88efc8ad74b05a885bc1e717db1cb11b8b")
+        self.assertEqual(manifest["loot_filter_sha256"], "1903cd8a116090fd3ee14e07b927bab28e140616a2b67864368ceb6402f561e9")
         self.assertEqual(prepare_release.FILTER_PARTICLES, {
             "data/hd/vfx/particles/pd2r_private/beam.particles":
                 "8d1652818037d38dc10aa023b48d882a4464ec3cc427391bf8ac9306a9db2f9e",
@@ -88,6 +89,26 @@ class PrepareRelease(unittest.TestCase):
         manifest["companions"][0]["files"]["old.dll"] = prepare_release.FILTER_TARGET.upper()
         with self.assertRaisesRegex(ValueError, "exactly one"):
             prepare_release.verify_filter(repo, manifest)
+
+    def test_a_repair_keeps_what_the_options_rows_write(self):  # #3861
+        # A row "<plugin>/<key>" is saved by its plugin in d2rloader/config/<plugin>.toml: that file is the player's (preserve), or
+        # the settings host keeps the row's choice. Reticle Overlay ships off for loader 1.4 (#2726): a Repair is the way back.
+        repo = Path(__file__).resolve().parents[2]
+        layouts = repo / "files/data/global/ui/layouts"
+        rows = set(re.findall(r'"Row ([a-z-]+/[a-z0-9_-]+)"', "".join(
+            (layouts / name).read_text("utf-8-sig") for name in ("gameplayoptionspanelhd.json", "aa-settings-host/lootfilterhd.json"))))
+        kept = set(re.findall(r'^\t"([a-z-]+/[a-z0-9_-]+)",$', (repo / "plugin/settings-host/choices.h").read_text("utf-8"), re.M))
+        preserve = tomllib.loads((repo / "release.toml").read_text("utf-8"))["package"]["preserve"]
+        files = {row: f"d2rloader/config/{row.split('/')[0]}.toml" for row in rows}
+        # pd2rX: a config the release does not ship is the player's too (Merc Belt, Item Notes). Every row PD2R's host keeps is
+        # Controller QoL's, which pd2rX does not ship (BRODIABLO/Diablo#1160), so no shipped row may need the host.
+        shipped = {f"d2rloader/config/{path.name}" for path in (repo / "companions/config").glob("*.toml")}
+        self.assertIn("d2rloader/config/loot-filter.toml", shipped)
+        self.assertEqual({row for row in rows if files[row] in shipped and files[row] not in preserve}, set())
+        self.assertEqual({row.split("/")[0] for row in kept}, {"controller-qol-updates"})
+        self.assertFalse(kept & rows)
+        # League checks every managed file before Play, and this one holds compatibility settings
+        self.assertNotIn("d2rloader/config/controller-qol-updates.toml", preserve)
 
     def test_packaging_uses_a_seed_copy_and_keeps_sources_and_notes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -273,6 +294,11 @@ class ReleasePr(unittest.TestCase):
         self.git("commit", "-qm", "late ticket")
         with self.assertRaisesRegex(ValueError, "unreleased fragments"):   # stale: prepare again
             detect("HEAD~2")
+        self.bump()   # main has v but its release failed: the fix keeps the version and is a release again
+        shutil.rmtree(self.root / "dist")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "prepare again")
+        self.assertEqual(detect("main"), v)
 
     def test_drafted_notes_describe_launcher_only_installation(self):
         self.fragment("1-fix.md", "- Fixed it (#1).\n")
@@ -305,6 +331,10 @@ class ReleasePr(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "drafted"):
             self.bump()
         self.assertTrue((self.root / "changelog.d/1-fix.md").is_file())   # nothing written
+
+    def test_draft_notes_keep_the_thanks_without_the_issue(self):  # #4024
+        notes = prepare_release.player_notes("- One (#1, thanks @name)\n- Two (#2, #3, thanks @name).\n- Three (#4)\n")
+        self.assertEqual(notes, "- One (thanks @name)\n- Two (thanks @name).\n- Three\n")
 
     def test_release_pr_workflow_never_publishes(self):
         text = (self.repo / ".github/workflows/release-pr.yml").read_text("utf-8")

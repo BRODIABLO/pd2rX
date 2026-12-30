@@ -25,9 +25,10 @@
 //   generation, so D2R's staffmods step (0x58a050) is wrapped: an item of the seven classes gets PD2's roll; a
 //   Warlock item (PD2 has no list) keeps D2R's.
 // - seal kills (#664): the monsters Chaos Sanctuary's sweep kills when the fifth seal opens drop nothing. PD2 sets
-//   their no-treasure-class flag before 1.13c's kill (0x10372e10 over +0xbb4b8). No SDK service runs before a drop
-//   (the monster-death event comes after it and only observes), so D2R's mode command (0x4471e0) is wrapped: called
-//   from the sweep (its return address), it sets the flag on the monster first.
+//   their no-treasure-class flag before 1.13c's kill (0x10372e10 over +0xbb4b8). A PluginSDK monster drop listener
+//   skips the drop (BRODIABLO/Diablo#1593). The event names no cause, so the seal quest's own state tells a sweep kill
+//   (SealSweepRuns): the sweep runs inside one call, with no killer. The flag is set too, because D2R also reads it
+//   after the drop, when a terrorized kill can bring a Herald.
 // - Armageddon Blade (#1843): an imbued Phase Blade (`7cr `) becomes the unique 2H Phase Blade (`7cr2`, the uniqueitems
 //   row on it) 1 time in 280 / 140 / 70 (Normal / Nightmare / Hell). PD2 (ProjectDiablo.dll 0x10374c30, 0x10374ca0
 //   installed) replaces Charsi's item-maker call (1.13c D2Game +0xc0422 in the NPC service +0xc00c0, NPC class 0x9a,
@@ -47,6 +48,7 @@
 #include "part_registry.h"
 
 #include "item_rules.h"
+#include "kick_base.h"
 #include "pd2_engine.h"
 #include "log.h"
 #include "sig.h"
@@ -54,8 +56,10 @@
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
+#include <D2RLPlugin/lifecycle.h>
 #include <D2RLPlugin/mutations.h>
 #include <D2RLPlugin/threads.h>
+#include <D2RLPlugin/units.h>
 
 #include <intrin.h>
 
@@ -80,18 +84,6 @@ std::atomic<uint32_t> g_rareBlocked {0};
 std::atomic<uint32_t> g_staffMods {0};
 std::atomic<uint32_t> g_sealKills {0};
 
-using ModeCmdInitFn = uint64_t (*)(Unit*, int32_t, void*) noexcept;
-ModeCmdInitFn g_modeCmdInitOriginal = nullptr;
-
-auto SealSweepModeCmd(Unit* unit, int32_t mode, void* cmd) noexcept -> uint64_t {
-	using namespace d2r::rva;
-	if (unit != nullptr && reinterpret_cast<uint64_t>(_ReturnAddress()) == d2r::imageBase + SealSweepKillReturn) {
-		d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetUnitFlags)(unit, UnitNoDrop, 1);
-		++g_sealKills;
-	}
-	return g_modeCmdInitOriginal(unit, mode, cmd);
-}
-
 constexpr int32_t QualityRare = 6, QualityCrafted = 8, QualityTempered = 9;
 
 using AffixAllowedFn = int32_t (*)(Unit*, const uint8_t*) noexcept;
@@ -109,7 +101,7 @@ auto RareAffixAllowed(Unit* item, const uint8_t* affix) noexcept -> int32_t {
 	if (item != nullptr && affix != nullptr) {
 		const uint8_t rare = affix[d2r::rva::AffixRare];
 		if (rare >= 2) {
-			const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::rva::ItemQuality)(item);
+			const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item);
 			if (!RareAllows(rare, quality)) {
 				++g_rareBlocked;
 				return 0;
@@ -127,8 +119,8 @@ static_assert(Bonus(100) == 125 && Bonus(7) == 8 && Bonus(0) == 0);
 
 auto Scale(Unit* item, int32_t stat) noexcept -> void {
 	using namespace d2r::rva;
-	const int32_t value = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitBaseStat)(item, stat, 0);
-	d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(SetUnitStat)(item, stat, Bonus(value), 0);
+	const int32_t value = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitBaseStat)(item, stat, 0);
+	d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(item, stat, Bonus(value), 0);
 }
 
 // D2R's ApplyEthereal with PD2's factor
@@ -137,9 +129,9 @@ auto ApplyEthereal(Unit* item) noexcept -> void {
 	if (item == nullptr) {
 		return;
 	}
-	d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(SetItemFlag)(item, ItemFlagEthereal, 1);
-	const bool weapon = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType)(item, TypeWeapon) != 0;
-	const int32_t before = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitBaseStat)(
+	d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetItemFlag)(item, ItemFlagEthereal, 1);
+	const bool weapon = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, TypeWeapon) != 0;
+	const int32_t before = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitBaseStat)(
 		item, weapon ? WeaponStats[1] : StatArmorClass, 0);
 	if (weapon) {
 		for (const int32_t stat : WeaponStats) {
@@ -163,9 +155,11 @@ auto PatchDecoder(const D2RL::PluginContext* context) noexcept -> bool {
 	    mutations->beginTransaction(context, &transaction) != D2RL::Mutations::Result::Success) {
 		return false;
 	}
-	uint8_t expected[std::size(DecodeEtherealDamage)][16];
-	uint8_t bytes[std::size(DecodeEtherealDamage)][16];
-	for (size_t i = 0; i < std::size(DecodeEtherealDamage); ++i) {
+	const sigscan::Entry* const sites[] = {&d2r::sig::DecodeEtherealDamage0, &d2r::sig::DecodeEtherealDamage1, &d2r::sig::DecodeEtherealDamage2,
+	                                       &d2r::sig::DecodeEtherealDamage3, &d2r::sig::DecodeEtherealDamage4, &d2r::sig::DecodeEtherealDamage5};
+	uint8_t expected[std::size(sites)][16];
+	uint8_t bytes[std::size(sites)][16];
+	for (size_t i = 0; i < std::size(sites); ++i) {
 		const auto stat = static_cast<uint8_t>(WeaponStats[i]);
 		// lea eax,[rax+rax*2] / cdq / sub eax,edx / mov edx,stat / sar eax,1 / mov r8d,eax
 		const uint8_t from[16] = {0x8d, 0x04, 0x40, 0x99, 0x2b, 0xc2, 0xba, stat, 0, 0, 0, 0xd1, 0xf8, 0x44, 0x8b, 0xc0};
@@ -174,7 +168,7 @@ auto PatchDecoder(const D2RL::PluginContext* context) noexcept -> bool {
 		std::memcpy(expected[i], from, 16);
 		std::memcpy(bytes[i], pd2, 16);
 		const D2RL::Mutations::BytePatchRequest patch{.structSize = D2RL::Mutations::BytePatchRequestSize,
-		                                              .rva = DecodeEtherealDamage[i],
+		                                              .rva = sites[i]->rva,
 		                                              .expected = expected[i],
 		                                              .expectedSize = 16,
 		                                              .bytes = bytes[i],
@@ -295,32 +289,32 @@ StaffModsFn g_staffModsOriginal = nullptr;
 
 auto Roll(Unit* item, int32_t n) noexcept -> uint32_t {
 	using namespace d2r::rva;
-	return d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(ItemSeed)(item), static_cast<uint32_t>(n));
+	return d2r::RandomBelow(d2r::Engine<uint32_t* (*)(Unit*) noexcept>(d2r::sig::ItemSeed)(item), static_cast<uint32_t>(n));
 }
 
 // skills.txt reqlevel, or -1 for a skill the table lacks
 auto SkillReq(uint32_t dataFlag, int32_t skill) noexcept -> int32_t {
 	using namespace d2r::rva;
 	const uint8_t* record =
-		d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(GetSkillRecord)(dataFlag, skill);
+		d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::GetSkillRecord)(dataFlag, skill);
 	return record == nullptr ? -1 : d2r::At<uint16_t>(record, SkReqLevel);
 }
 
 // item_singleskill on the item's magic list (flags 0x40), made and attached when it has none, as D2R's roll does
 auto SetSingleSkill(Unit* item, uint32_t dataFlag, int32_t skill, int32_t level) noexcept -> void {
 	using namespace d2r::rva;
-	void* list = d2r::Engine<void* (*)(Unit*, int32_t, uint32_t) noexcept>(UnitListByFlags)(item, 0, ListFlagMagic);
+	void* list = d2r::Engine<void* (*)(Unit*, int32_t, uint32_t) noexcept>(d2r::sig::UnitListByFlags)(item, 0, ListFlagMagic);
 	if (list == nullptr) {
 		const int32_t id =
-			d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(UnitId)(item, __FILE__, __LINE__);
-		list = d2r::Engine<void* (*)(int32_t, int32_t, int32_t, int32_t) noexcept>(NewStatList)(ListFlagMagic, 0, 4,
+			d2r::Engine<int32_t (*)(Unit*, const char*, int32_t) noexcept>(d2r::sig::UnitId)(item, __FILE__, __LINE__);
+		list = d2r::Engine<void* (*)(int32_t, int32_t, int32_t, int32_t) noexcept>(d2r::sig::NewStatList)(ListFlagMagic, 0, 4,
 		                                                                                       id);
 		if (list == nullptr) {
 			return;
 		}
-		d2r::Engine<void (*)(Unit*, void*, int32_t) noexcept>(AttachStatList)(item, list, 1);
+		d2r::Engine<void (*)(Unit*, void*, int32_t) noexcept>(d2r::sig::AttachStatList)(item, list, 1);
 	}
-	d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat)(dataFlag, list,
+	d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat)(dataFlag, list,
 	                                                                                      StatSingleSkill, level, skill);
 }
 
@@ -328,7 +322,7 @@ auto SetSingleSkill(Unit* item, uint32_t dataFlag, int32_t skill, int32_t level)
 auto RollStaffMods(Unit* item, uint32_t list, int32_t ilvl, int32_t bonus) noexcept -> void {
 	using namespace d2r::rva;
 	const uint32_t total = ++g_staffMods;  // every roll PD2's function runs, the early-out ones too
-	const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(ItemQuality)(item);
+	const int32_t quality = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item);
 	if (ilvl == 1 && quality == QualityInferior) {
 		return;
 	}
@@ -336,11 +330,11 @@ auto RollStaffMods(Unit* item, uint32_t list, int32_t ilvl, int32_t bonus) noexc
 	if (count == 0) {
 		return;
 	}
-	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(UnitDataFlag)(item);
-	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType);
+	const uint32_t dataFlag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item);
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	const bool wand = isType(item, TypeWand) != 0, scepter = isType(item, TypeScepter) != 0;
 	const bool levelOne =
-		d2r::Engine<uint16_t (*)(Unit*) noexcept>(ItemVersion)(item) >= 100 && quality == QualityInferior;
+		d2r::Engine<uint16_t (*)(Unit*) noexcept>(d2r::sig::ItemVersion)(item) >= 100 && quality == QualityInferior;
 	const int32_t levelRange = 90 + (ilvl / 3 > 10 ? 10 : ilvl / 3);
 	int32_t picked[3] = {-1, -1, -1};
 	int32_t set = 0;
@@ -372,15 +366,15 @@ auto StaffMods(Unit* item, const uint8_t* drop) noexcept -> void {
 		return;
 	}
 	// PD2's caller (1.13c +0x13de0) takes classes 0-6; D2R's 7 is the Warlock, which PD2 lacks: D2R's roll
-	const uint32_t cls = d2r::Engine<uint32_t (*)(Unit*) noexcept>(StaffModsClass)(item);
+	const uint32_t cls = d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::StaffModsClass)(item);
 	if (cls >= ClassCount) {
 		g_staffModsOriginal(item, drop);
 		return;
 	}
-	const bool knife = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(ItemIsType)(item, TypeKnife) != 0;
+	const bool knife = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(item, TypeKnife) != 0;
 	const int32_t ilvl = d2r::At<int32_t>(drop, DropItemLevel);
 	// PD2's stubs: a version-0 item (1.13c +0x135e0) rolls with no bonus, else the item level when the drop asks
-	const bool classic = d2r::Engine<uint16_t (*)(Unit*) noexcept>(ItemVersion)(item) == 0;
+	const bool classic = d2r::Engine<uint16_t (*)(Unit*) noexcept>(d2r::sig::ItemVersion)(item) == 0;
 	const int32_t bonus = !classic && (d2r::At<uint32_t>(drop, DropFlags) & DropFlagStaffModsBonus) != 0 ? ilvl : 0;
 	RollStaffMods(item, knife ? ClassCount : cls, ilvl, bonus);
 }
@@ -577,6 +571,66 @@ auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*h
 	return service != nullptr;
 }
 
+// --- Seal kills ---
+const D2RL::UnitService* g_units = nullptr;
+using QuestDataFn = const uint8_t* (*)(D2RL::Native::Game*, int32_t) noexcept;
+QuestDataFn g_questData = nullptr;
+
+// 0x5e50dd, one of the sweep's callers: QuestData(game, 23), then its `diablo out` byte
+constexpr const char* SealQuestPattern =
+    "ba 17 00 00 00 48 8b 09 e8 ?? ?? ?? ?? 48 8b f8 48 85 c0 0f 84 ?? ?? ?? ?? 80 78 31 00";
+constexpr uint32_t QuestDataCallAt = 8;
+// 0x5e5136, the same caller: Sweep(game, quest data + 0x20), then the `sweep done` byte
+constexpr const char* SealSweepCallPattern = "48 8b 0e 48 8d 57 20 e8 ?? ?? ?? ?? 80 7f 21 00 75 27";
+// 0x5e5996, the sweep's head: it runs once, by quest data + 0x20 + 0x13
+constexpr const char* SealSweepHeadPattern = "80 7a 13 00 48 8b e9 0f 85 ?? ?? ?? ?? c6 42 13 01";
+constexpr int32_t SealQuest = 23;
+constexpr uint32_t ChaosSanctuary = 108;
+
+// Sets the no-drop flag on a monster that the sweep kills; `swept` gets whether it is one
+void SweepVictim(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* unit, void* swept) noexcept {
+	if (game == nullptr || !SealSweepRuns(g_questData(game, SealQuest))) {
+		return;
+	}
+	d2r::Engine<void (*)(Unit*, uint32_t, int32_t) noexcept>(d2r::sig::SetUnitFlags)(reinterpret_cast<Unit*>(unit),
+	                                                                                d2r::rva::UnitNoDrop, 1);
+	*static_cast<bool*>(swept) = true;
+}
+
+void OnMonsterDrop(const D2RL::PluginContext* context, D2RL::Lifecycle::MonsterDropEvent* event, void*) noexcept {
+	if (event == nullptr || event->source != D2RL::Lifecycle::MonsterDropSource::Normal ||
+	    event->killer != D2RL::InvalidUnitHandle) {
+		return;
+	}
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	bool swept = false;
+	if (g_units->getUnitInfo(context, event->monster, &info) != D2RL::Units::Result::Success || info.levelId != ChaosSanctuary ||
+	    g_units->withNativeUnit(context, event->monster, SweepVictim, &swept) != D2RL::Units::Result::Success || !swept) {
+		return;
+	}
+	event->action = D2RL::Lifecycle::MonsterDropAction::Skip;
+	if (g_sealKills.fetch_add(1, std::memory_order_relaxed) == 0) {
+		plog::Info("loot: the seal sweep's kills drop nothing (first: monster %u); logged once", info.identity.classId);
+	}
+}
+
+auto InstallSealKills(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::LifecycleService* lifecycle = nullptr;
+	Query(context, lifecycle, D2RL::HasLifecycleServiceField, D2RL::LifecycleServiceRegisterMonsterDropListenerFieldEnd);
+	Query(context, g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceWithNativeUnitFieldEnd);
+	g_questData = reinterpret_cast<QuestDataFn>(kick_base::CallTarget(context->exeBase, SealQuestPattern, QuestDataCallAt));
+	uint64_t match = 0;
+	if (lifecycle == nullptr || g_units == nullptr || g_questData == nullptr ||
+	    sigscan::ScanUnique(context->exeBase, SealSweepCallPattern, 0, &match) != 1 ||
+	    sigscan::ScanUnique(context->exeBase, SealSweepHeadPattern, 0, &match) != 1) {
+		return false;
+	}
+	const D2RL::Lifecycle::MonsterDropListener listener {.structSize = D2RL::Lifecycle::MonsterDropListenerSize,
+	                                                     .callback = OnMonsterDrop};
+	D2RL::Lifecycle::ListenerHandle handle {};
+	return lifecycle->registerMonsterDropListener(context, &listener, &handle) == D2RL::Lifecycle::Result::Success;
+}
+
 auto InstallArmageddon(const D2RL::PluginContext* context) noexcept -> bool {
 	g_context = context;
 	Query(context, g_items, D2RL::HasItemServiceField, D2RL::ItemServiceRequiredSize);
@@ -626,23 +680,22 @@ auto InstallLootRules(const D2RL::PluginContext* context, char* report, size_t r
 	// The hook only after the decoder patch: a new item at 5/4 that reloads at 3/2 is worse than 3/2 throughout.
 	// Nothing calls through: PD2 replaces the whole function too
 	const bool decoder = PatchDecoder(context);
-	const bool ethereal = decoder && context->InstallInlineHook(ItemApplyEthereal, ItemApplyEtherealEntry,
+	const bool ethereal = decoder && context->InstallInlineHook(d2r::sig::ItemApplyEthereal.rva, ItemApplyEtherealEntry,
 	                                                            sizeof(ItemApplyEtherealEntry),
 	                                                            reinterpret_cast<void*>(&ApplyEthereal));
-	const bool rare = context->InstallInlineHook(AffixAllowed, AffixAllowedEntry, sizeof(AffixAllowedEntry),
+	const bool rare = context->InstallInlineHook(d2r::sig::AffixAllowed.rva, AffixAllowedEntry, sizeof(AffixAllowedEntry),
 	                                             &RareAffixAllowed, &g_affixAllowedOriginal);
 	const bool etherealDurability = PatchEtherealDurability(context);
-	const bool staffMods = context->InstallInlineHook(ItemStaffMods, ItemStaffModsEntry, sizeof(ItemStaffModsEntry),
+	const bool staffMods = context->InstallInlineHook(d2r::sig::ItemStaffMods.rva, ItemStaffModsEntry, sizeof(ItemStaffModsEntry),
 	                                                  &StaffMods, &g_staffModsOriginal);
-	const bool seals = context->InstallInlineHook(ModeCmdInit, ModeCmdInitEntry, sizeof(ModeCmdInitEntry),
-	                                              &SealSweepModeCmd, &g_modeCmdInitOriginal);
+	const bool seals = InstallSealKills(context);
 	const bool armageddon = InstallArmageddon(context);
 	std::snprintf(report, reportSize,
 	              "ethereal bonus%s; affix rare%s; ethereal durability%s; staffmods%s; seal kills drop nothing%s; armageddon imbue%s%s%s",
 	              !decoder ? " FAILED (decoder bytes differ)" : ethereal ? "" : " FAILED (bytes differ)",
 	              rare ? "" : " FAILED (bytes differ)",
 	              etherealDurability ? "" : " FAILED (signature or bytes differ)",
-	              staffMods ? "" : " FAILED (bytes differ)", seals ? "" : " FAILED (bytes differ)",
+	              staffMods ? "" : " FAILED (bytes differ)", seals ? "" : " FAILED (service or signature)",
 	              armageddon ? "" : " FAILED (", armageddon ? "" : g_armageddonOff, armageddon ? "" : ")");
 	return (ethereal ? 1 : 0) + (rare ? 1 : 0) + (etherealDurability ? 1 : 0) + (staffMods ? 1 : 0) + (seals ? 1 : 0) + (armageddon ? 1 : 0);
 }

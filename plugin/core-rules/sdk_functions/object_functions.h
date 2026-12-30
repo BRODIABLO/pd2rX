@@ -5,6 +5,7 @@
 #include "d2r.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/units.h>
 
 #include <cstdint>
 
@@ -14,6 +15,7 @@ struct ObjectOperate {
 	d2r::Unit* object;
 	d2r::Unit* player;
 	int32_t classId;  // the object's objects.txt row
+	D2RL::UnitHandle playerHandle;  // `player` for the SDK's services
 };
 
 namespace object_functions {

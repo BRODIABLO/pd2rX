@@ -94,7 +94,7 @@ id = "remodded-tooltip-dclonedesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50092 }
-cells = { enUS = "ÿc1Recommended level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Reward:ÿc0 Annihilus\nÿc4Opens:ÿc0 Diablo Cloneÿc5\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -166,7 +166,7 @@ id = "remodded-tooltip-cwssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50981 }
-cells = { enUS = "ÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it" }
+cells = { enUS = "ÿc5(the Small Charm replaces the Annihilus)\nÿc0+20-25 Vit and +10-15 Energy, or a ÿc3magic Small Charmÿc0\nÿc420% each:ÿc0 +1 All Skills, 3-5% Experience, +5-10 All Resists,ÿc5\nÿc5Annihilus can only be corrupted once\nÿc5Or cube with Annihilus\nÿc5Right-click, then click Annihilus to corrupt it" }
 why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 
@@ -175,8 +175,8 @@ id = "remodded-tooltip-fortdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 50990 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters deal +20% damage\n-50% base monster density\nMonsters grant +100% experience\n \nÿc5Cube with a map to add fortify bonuses" }
-why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
+cells = { enUS = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nÿc5Cube with a map to add fortify bonuses", zhTW = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", deDE = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", esES = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", frFR = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", itIT = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", koKR = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", plPL = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", esMX = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", jaJP = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", ptBR = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", ruRU = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", zhCN = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses" }
+why = "PD2's Orb of Fortification text, with its drop chance line (BRODIABLO/Diablo#1708). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
 [[change]]
@@ -184,9 +184,9 @@ id = "remodded-tooltip-immadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51004 }
-cells = { enUS = "ÿc5to make a new Normal Map of the same tier\nÿc5Cube with a Normal Map" }
-why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
-verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
+cells = { enUS = "ÿc5to upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map and a jewel\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or", zhTW = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", deDE = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esES = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", frFR = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", itIT = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", koKR = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", plPL = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esMX = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", jaJP = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ptBR = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ruRU = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or", zhCN = "to upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map and a jewel\nCube with a ÿc3Magic Mapÿc0 to reroll it or" }
+why = "PD2's Arcane Orb text: it upgrades a Normal Map to a Magic Map with a jewel and rerolls a Magic Map (BRODIABLO/Diablo#1708). Remodded cube hint: grey lines in enUS."
+verify = "The item's text names the map qualities its recipes take; colored map names keep their colors."
 
 [[change]]
 id = "remodded-tooltip-imradesc"
@@ -211,7 +211,7 @@ id = "remodded-tooltip-irmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51016 }
-cells = { enUS = "ÿc5upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map to\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or" }
+cells = { enUS = "ÿc5upgrade it to a ÿc3Magic Mapÿc5\nÿc5Cube with a Normal Map to\nÿc5Cube with a ÿc3Magic Mapÿc5 to reroll it or", zhTW = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", deDE = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esES = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", frFR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", itIT = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", koKR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", plPL = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", esMX = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", jaJP = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ptBR = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", ruRU = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or", zhCN = "upgrade it to a ÿc3Magic Mapÿc0\nCube with a Normal Map to\nCube with a ÿc3Magic Mapÿc0 to reroll it or" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -229,7 +229,7 @@ id = "remodded-tooltip-iveadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51022 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters have +10% chance of deadly strike\nMonsters have +120% faster hit recovery\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional melee weapons\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nMonsters have +10% chance of deadly strike\nMonsters have +120% faster hit recovery\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional melee weapons\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -238,7 +238,7 @@ id = "remodded-tooltip-ivebdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51024 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters have +20% chance of crushing blow\nMonsters have +25% enhanced physical damage\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional helmets and body armors\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nMonsters have +20% chance of crushing blow\nMonsters have +25% enhanced physical damage\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional helmets and body armors\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -247,7 +247,7 @@ id = "remodded-tooltip-iveddesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51026 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters have +25% of physical damage as extra fire damage\nPlayers have -5% to all maximum resistances\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional class-specific items\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nMonsters have +25% of physical damage as extra fire damage\nPlayers have -5% to all maximum resistances\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional class-specific items\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -256,7 +256,7 @@ id = "remodded-tooltip-ivendesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51028 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters have +50% of physical damage as extra poison damage over 5 seconds\nPlayers have -100 drain life\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional accessories\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nMonsters have +50% of physical damage as extra poison damage over 5 seconds\nPlayers have -100 drain life\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional accessories\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -265,7 +265,7 @@ id = "remodded-tooltip-ivepdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51030 }
-cells = { enUS = "Monsters have +100% increased health\nPlayers have -5% physical damage reduction\nMonsters have +50% to attack rating\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional shields\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nPlayers have -5% physical damage reduction\nMonsters have +50% to attack rating\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional shields\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -274,7 +274,7 @@ id = "remodded-tooltip-ivesdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51032 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters have +50% of physical damage as extra lightning damage\nPlayers have -25% to all resistances\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional caster weapons\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nMonsters have +50% of physical damage as extra lightning damage\nPlayers have -25% to all resistances\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional caster weapons\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -283,7 +283,7 @@ id = "remodded-tooltip-ivezdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51034 }
-cells = { enUS = "Monsters have +100% increased health\nMonsters have +50% increased cast and attack speed\nMonsters have +25% increased velocity\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional ranged weapons\n+10% monster rarity\n \nÿc5Cube with a map to add treacherous bonuses" }
+cells = { enUS = "Monsters have +100% increased health\nMonsters have +50% increased cast and attack speed\nMonsters have +25% increased velocity\nMonsters have +50% chance to drop additional items\nMonsters have +10% chance to drop additional ranged weapons\n+10% monster rarity\n \nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5 to add treacherous bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -292,7 +292,7 @@ id = "remodded-tooltip-iwssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51036 }
-cells = { enUS = "ÿc5to add a random event to it\nÿc5Cube with a map" }
+cells = { enUS = "ÿc5to add a random event to it\nÿc5Cube with a ÿc3Magic Mapÿc5 or a ÿc9Rare Mapÿc5" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -301,7 +301,7 @@ id = "remodded-tooltip-lboxdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51041 }
-cells = { enUS = "ÿc5Cube with an item to add sockets" }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc4Other weapons, helms, armor, shields, quivers:ÿc0 1-2\nÿc4Two-handed weapons, bows, crossbows:ÿc0 2-4 socketsÿc5\nÿc5Cube with an item to add sockets" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -310,7 +310,7 @@ id = "remodded-tooltip-llmrdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51044 }
-cells = { enUS = "ÿc5Cube with an item to permanently mirror it" }
+cells = { enUS = "ÿc5Mirrored items cannot be used in the Cube again\nÿc5You end up with 2 of the item, both mirrored\nÿc4ÿc3Magicÿc4, ÿc9rareÿc4, ÿc8craftedÿc4:ÿc0 weapon, armor, ring, amulet, quiverÿc5\nÿc5Cube with an item to permanently mirror it" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -319,7 +319,7 @@ id = "remodded-tooltip-lppdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51050 }
-cells = { enUS = "ÿc1Does not work with uniques and sets\nÿc5Cube with an item to add sockets" }
+cells = { enUS = "ÿc5Item must have no sockets; its base maximum applies\nÿc4Other weapons, helms, armor, shields, quivers:ÿc0 1-2\nÿc4Two-handed weapons, bows, crossbows:ÿc0 2-4 socketsÿc5\nÿc1Does not work with uniques and sets\nÿc5Cube with an item to add sockets" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -328,7 +328,7 @@ id = "remodded-tooltip-lsvldesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51053 }
-cells = { enUS = "ÿc5Cube with an item to make it ethereal" }
+cells = { enUS = "ÿc5Not bows, crossbows or indestructible items\nÿc5Weapons and armor only\nÿc5Cube with an item to make it ethereal" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -337,7 +337,7 @@ id = "remodded-tooltip-lucadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51055 }
-cells = { enUS = "ÿc1Recommended level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Success:ÿc0 50% (tier 0), 60% (tiers 1-2), else a new ÿc9rare amuletÿc0\nÿc4Reward:ÿc0 1 try to desecrate a corrupted amulet\nÿc4Opens:ÿc0 Lucionÿc5\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -364,7 +364,7 @@ id = "remodded-tooltip-rtmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51191 }
-cells = { enUS = "ÿc1Recommended level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
+cells = { enUS = "ÿc4Tier 0:ÿc0 3 portals to return. ÿc4Tiers 1-2:ÿc0 no return\nÿc4Reward:ÿc0 Tainted Worldstone Shard\nÿc4Opens:ÿc0 Rathma and Mendelnÿc5\nÿc1Requires level 80\nÿc5Cube to cycle difficulty tiers\nÿc5Use at the blood fountain in Harrogath" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -373,9 +373,9 @@ id = "remodded-tooltip-scoudesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51197 }
-cells = { enUS = "ÿc5to downgrade it to a Normal Map\nÿc5Cube with a ÿc9Rare Mapÿc5" }
-why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
-verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
+cells = { enUS = "ÿc5to downgrade it to a Normal Map\nÿc5Cube with a ÿc3Magic Mapÿc5 or ÿc9Rare Mapÿc5", zhTW = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", deDE = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", esES = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", frFR = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", itIT = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", koKR = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", plPL = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", esMX = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", jaJP = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", ptBR = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", ruRU = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0", zhCN = "to downgrade it to a Normal Map\nCube with a ÿc3Magic Mapÿc0 or ÿc9Rare Mapÿc0" }
+why = "PD2's Orb of Destruction text: it takes a Magic or Rare Map (BRODIABLO/Diablo#1708). Remodded cube hint: grey lines in enUS."
+verify = "The item's text names the map qualities its recipes take; colored map names keep their colors."
 
 [[change]]
 id = "remodded-tooltip-scrbdesc"
@@ -391,7 +391,7 @@ id = "remodded-tooltip-stddesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51294 }
-cells = { enUS = "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nÿc5Cube with a map to add Heroic bonuses" }
+cells = { enUS = "+20% Magic and Gold Find\n+20% Monster Density\n+10% Experience\n \nÿc5Cube with a ÿc3Magic Mapÿc5, ÿc9Rare Mapÿc5 or ÿc4Unique Mapÿc5 to add Heroic bonuses" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -400,9 +400,9 @@ id = "remodded-tooltip-upmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51351 }
-cells = { enUS = "ÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a Normal Map, a Perfect Gem, and a" }
-why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
-verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
+cells = { enUS = "ÿc5Rune to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5, a Perfect Gem, and a", zhTW = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", deDE = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", esES = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", frFR = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", itIT = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", koKR = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", plPL = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", esMX = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", jaJP = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", ptBR = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", ruRU = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a", zhCN = "Rune to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0, a Perfect Gem, and a" }
+why = "PD2's Angelic Orb text: it takes a Magic Map (BRODIABLO/Diablo#1708). Remodded cube hint: grey lines in enUS."
+verify = "The item's text names the map qualities its recipes take; colored map names keep their colors."
 
 [[change]]
 id = "remodded-tooltip-upmpdesc"
@@ -418,7 +418,7 @@ id = "remodded-tooltip-urmadesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51355 }
-cells = { enUS = "ÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5" }
+cells = { enUS = "ÿc5to upgrade it to a ÿc9Rare Mapÿc5\nÿc5Cube with a ÿc3Magic Mapÿc5", zhTW = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", deDE = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", esES = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", frFR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", itIT = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", koKR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", plPL = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", esMX = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", jaJP = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", ptBR = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", ruRU = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0", zhCN = "to upgrade it to a ÿc9Rare Mapÿc0\nCube with a ÿc3Magic Mapÿc0" }
 why = "Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' lines are grey; red warnings and colored map names keep their colors."
 
@@ -427,7 +427,7 @@ id = "remodded-tooltip-wssdesc"
 kind = "string"
 file = "files/data/local/lng/strings/item-modifiers.json"
 key = { id = 51357 }
-cells = { enUS = "ÿc5An item can only be corrupted once\nÿc5Or cube with a map or an item\nÿc5Right-click, then click an item or map to corrupt it" }
+cells = { enUS = "ÿc5The item's maximum sockets still apply\nÿc4Not white, cannot gain sockets:ÿc0 25% turns into a random ÿc9rareÿc0, 75% bonus\nÿc4Helm, armor, shield:ÿc0 1-3. ÿc4Quiver:ÿc0 1-2\nÿc4Two-handed, bow, crossbow:ÿc0 3-6. ÿc4Other weapons:ÿc0 2-4\nÿc4Can gain sockets:ÿc0 25% turns into a random ÿc9rareÿc0, 25% sockets, 50% bonus\nÿc4White boots, gloves, belts:ÿc0 50% turns into a random ÿc9rareÿc0, 50% nothing\nÿc4White, can gain sockets:ÿc0 50% turns into a random ÿc9rareÿc0, 50% 1-6 socketsÿc5\nÿc5An item can only be corrupted once\nÿc5Or cube with a ÿc3Magic Mapÿc5, ÿc9Rare Mapÿc5 or an item\nÿc5Right-click, then click an item or map to corrupt it" }
 why = "Says how to corrupt by right-click (right-click-corruption.toml). Remodded cube hint: the 'Cube with ...' instruction in grey so it reads apart from the item's effect."
 verify = "The item's 'Cube with ...' and right-click lines are grey; red warnings and colored map names keep their colors."
 

@@ -4,6 +4,7 @@
 #include "corruption_roll.h"
 
 #include "cube_input_match.h"
+#include "cube_recipes.h"
 #include "log.h"
 #include "property_ids.h"
 
@@ -49,16 +50,16 @@ auto CorruptItem(Game* game, Unit* item, bool desecrate) noexcept -> bool {
 		return false;
 	}
 	const uint32_t dataFlag = d2r::DataFlag(game);
-	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(UnitStat);
+	const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
 	if (!desecrate && stat(item, StatCorrupted, 0) != 0) {
 		return false;
 	}
-	const auto record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(CubeRecipe);
-	const int32_t rows = d2r::Engine<int32_t (*)(uint32_t) noexcept>(CubeRecipeCount)(dataFlag);
+	const auto recipes = pd2::cuberecipes::Get(dataFlag);
+	const int32_t rows = recipes->Count();
 	int32_t floor = desecrate ? DesecrateFloor : 0;
 	int32_t roll = desecrate ? DesecrateFloor + RollRand() % (1000 - DesecrateFloor) : 0;
 	for (int32_t i = 0; i < rows; ++i) {
-		const uint8_t* r = record(dataFlag, i);
+		const uint8_t* r = recipes->Row(i);
 		if (r == nullptr || r[CubeEnabled] == 0 || (r[CubeOp] != 16 && r[CubeOp] != 18) ||
 		    At<int32_t>(r, CubeParam) != StatCorruptor || At<int32_t>(r, CubeValue) == 0) {
 			continue;
@@ -86,7 +87,7 @@ auto CorruptItem(Game* game, Unit* item, bool desecrate) noexcept -> bool {
 				prop = prop == props.corrupt ? props.desecrate : prop == props.corruptNum ? props.desecrateNum : prop;
 			}
 			int32_t property[4] = {prop, At<int16_t>(mod, 4), At<int16_t>(mod, 6), At<int16_t>(mod, 8)};
-			d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(ApplyCubeMod)(item, property);
+			d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::ApplyCubeMod)(item, property);
 		}
 		return true;
 	}

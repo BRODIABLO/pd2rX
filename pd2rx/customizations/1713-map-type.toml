@@ -1,0 +1,11 @@
+# --- BRODIABLO/Diablo#1713: a unique map refuses the shard. PD2R's own rows take the `map` type since 5641c01660d3.
+# The Warlock ear's three rows are registered in 1712-warlock-ear.toml.
+
+[[change]]
+id = "1713-unique-map-shard"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "unique map + shard" }
+cells = { "enabled" = "1", "version" = "2", "op" = "30", "numinputs" = "2", "input 1" = "\"map,uni\"", "input 2" = "\"wss,qty=1\"", "output" = "useitem", "ilvl" = "100", "*eol" = "0" }
+why = "PD2's roll on a unique map has no outcome row, so it marks nothing: pd2rX refuses it instead."
+verify = "tools/tests/test_map_recipes.py passes."

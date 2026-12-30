@@ -1,0 +1,17 @@
+# Chests in a terrorized Hell zone roll the last act's treasure class: the core-rules rule and its host check (BRODIABLO/Diablo#1700).
+
+[[change]]
+id = "terror-zone-chests"
+kind = "file"
+file = "plugin/core-rules/skill/terror_zone_chests.cpp"
+contains = ["PD2R_RULE(InstallTerrorZoneChests, 10130)", "constexpr const char* TerrorChest = \"Act 5 (H) Chest C\";", "world->registerTreasureRollListener(context, &listener, &handle)"]
+why = "An act's Hell chests stop at that act's rune tier (Act 1 at Vex), while a Terror Zone raises only their item level. In a terrorized Hell zone the listener rolls Act 5 (H) Chest C instead, so every rune up to Zod can drop. The class is looked up by name and the odds stay in TreasureClassEx. Rule order 10130: the next free pd2rX order (pd2rx/README.md, Rule orders)."
+verify = "plugin/tests/terror_zone_chests_check.cpp. In game: at load the log says 'terror-chests: on'. The first chest opened in a terrorized Act 1 Hell zone logs 'terror-chests: object ... TC ... -> ...' once; repeat with a sparkling chest."
+
+[[change]]
+id = "terror-zone-chests-check"
+kind = "file"
+file = "plugin/tests/terror_zone_chests_check.cpp"
+contains = ["terrorized: all 14 lower Hell chest classes roll Act 5 (H) Chest C with its own Picks"]
+why = "As terror-zone-chests."
+verify = "plugin/build.ps1 -Tests runs terror_zone_chests_check."

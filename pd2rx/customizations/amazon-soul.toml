@@ -1458,7 +1458,7 @@ verify = "python -m unittest tools.tests.test_upstream_reference passes; python 
 [[change]]
 id = "souls-aitype-gate-patterns"
 kind = "file"
-file = "docs/deviations/10-gate-patterns.md"
+file = "docs/deviations/10-gate-skills.md"
 contains = ["`skills.Inner Sight.aitype` `skills.Charged Strike.aitype` `skills.Plague Javelin.aitype` `skills.Lightning Strike.aitype` `skills.Lightning Fury.aitype`"]
 why = "Gate patterns that cover the Soul's five aitype cells under the deviation row above (#917)."
 verify = "python tools/pd2_diff.py --scope alpha shows skills 0 open."

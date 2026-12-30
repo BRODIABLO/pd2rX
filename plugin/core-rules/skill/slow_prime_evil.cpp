@@ -29,8 +29,12 @@ const D2RL::DataTableService* g_tables = nullptr;
 std::atomic<bool> g_trace {false};  // `slow-trace on`, a test aid, off at start
 std::atomic<bool> g_itemSlowLogged {false}, g_slowMissilesLogged {false}, g_unreadLogged {false};
 
-// The target's monstats `primeevil` cell; empty when a service does not answer
-auto IsPrimeEvil(const D2RL::PluginContext* context, const D2RL::Lifecycle::UnitIdentity& target) noexcept -> std::optional<bool> {
+}  // namespace
+
+auto pd2::slow::PrimeEvil(const D2RL::PluginContext* context, const D2RL::Lifecycle::UnitIdentity& target) noexcept -> std::optional<bool> {
+	if (g_units == nullptr || g_tables == nullptr) {
+		return std::nullopt;
+	}
 	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
 	tables::Bank bank {};
 	tables::RowView row {.structSize = tables::RowViewSize};
@@ -46,6 +50,8 @@ auto IsPrimeEvil(const D2RL::PluginContext* context, const D2RL::Lifecycle::Unit
 	return value.integer != 0;
 }
 
+namespace {
+
 void OnTimedState(const D2RL::PluginContext* context, combat::TimedStateEvent* event, void*) noexcept {
 	using pd2::slow::Rule;
 	if (event == nullptr) {
@@ -55,7 +61,7 @@ void OnTimedState(const D2RL::PluginContext* context, combat::TimedStateEvent* e
 	if (rule == Rule::None) {
 		return;
 	}
-	const auto prime = IsPrimeEvil(context, event->target);
+	const auto prime = pd2::slow::PrimeEvil(context, event->target);
 	if (!prime.has_value()) {
 		if (!g_unreadLogged.exchange(true, std::memory_order_relaxed)) {
 			plog::Warn("slow: monstats row %u not read, its slow is applied; logged once", event->target.classId);

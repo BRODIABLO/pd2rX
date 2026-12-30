@@ -44,9 +44,13 @@ auto GuestAura(d2r::Game* game, d2r::Unit* unit, uint32_t clientId,
 void SetGuestAura(const Ticket& ticket, int choice, int footsteps, int back) noexcept;
 // Verified presentation (#3540): the companion's game token for this game, and a guest's signed presentation, which
 // waits for its peer to bind to an admitted slot (presentation::link::Session holds both).
-void OpenPresentation(uint64_t epoch, std::string_view game, int64_t expires) noexcept;
+auto OpenPresentation(uint64_t epoch, std::string_view game, int64_t expires) noexcept -> bool;
 void OfferPresentation(const D2RL::PluginContext* context, uint64_t channel, uint64_t peer,
                        const char* text, uint32_t size) noexcept;
+// The host's own player: the name the game gives it (empty: none), and its presentation, checked and relayed like a
+// guest's (#3603).
+void HostName(char (&out)[16]) noexcept;
+void PresentHost(std::string_view text) noexcept;
 auto StillBound(d2r::Game* game, void* client, d2r::Unit* player, const Ticket& ticket) noexcept -> bool;
 void RequestChat(const D2RL::PluginContext* context, uint64_t channel, uint64_t peer,
                  const char* text, uint32_t size) noexcept;

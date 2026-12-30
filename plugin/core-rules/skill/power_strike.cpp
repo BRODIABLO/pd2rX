@@ -70,8 +70,8 @@ auto InstallPowerStrike(const D2RL::PluginContext* context, char* report, size_t
 	bool on = d2r::imageBase == context->exeBase && d2r::api.getSkillRecord &&
 		std::all_of(std::begin(uses), std::end(uses), [](const auto* e) { return e->state == sigscan::State::Ok; });
 	if (on) {
-		const uint64_t own = sdk_functions::SlotFunction(d2r::sig::SrvStTable.rva, 10);
-		on = own != 0 && sdk_functions::Replace(d2r::sig::SrvStTable.rva, 10, own, reinterpret_cast<const void*>(&SrvStPowerStrike));
+		const uint64_t own = sdk_functions::SlotFunction(d2r::sig::SrvStTable, 10);
+		on = own != 0 && sdk_functions::Replace(d2r::sig::SrvStTable, 10, own, reinterpret_cast<const void*>(&SrvStPowerStrike));
 	}
 	plog::Info("power-strike: PD2 srvst 10 %s", on ? "on" : "FAILED (image, signatures or slot)");
 	const size_t used = std::strlen(report);

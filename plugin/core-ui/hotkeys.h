@@ -12,6 +12,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 // UI thread. True after a guest transfer was sent. Never queue another move on success.
 auto SendGuestTransfer(pd2::hotkey_gate::Act act, const D2RL::Items::ItemInfo& item) noexcept -> bool;
 
+// True when a right click with these modifiers is the stash bind (the Maps tab's grid, BRODIABLO/Diablo#1709).
+auto IsStashRight(uint32_t mods) noexcept -> bool;
 // True when the stash bind is on and is Shift + right click (the stack tabs' take-out follows it, #2180).
 auto StashBindIsShiftRight() noexcept -> bool;
 

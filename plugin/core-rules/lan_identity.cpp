@@ -12,6 +12,7 @@
 #include "mod_resources.h"
 #include "combat_stats.h"
 #include "chat_commands.h"
+#include "guest_chat_reply.h"
 #include "host_game.h"
 #include "image_gate.h"
 #include "sig_hook.h"
@@ -95,6 +96,8 @@ std::array<Request, 16> g_requests {};
 Game* g_game = nullptr;
 Unit* g_progressHost = nullptr;
 HomeIdentity g_progressHostIdentity {};
+char g_hostName[16] {};  // the host's own player, as the game names its client
+uint32_t g_hostUnit = 0;
 persistence::ProgressSession g_progressSession {};
 bool g_hadGuest = false;
 uint64_t g_epoch = 0;
@@ -133,6 +136,14 @@ void IdentityOf(const Admission& entry, HomeIdentity& identity) noexcept {
 
 auto IsBindRequest(const char* text) noexcept -> bool {
 	return std::strncmp(text, TimeBindPrefix, sizeof(TimeBindPrefix) - 1) == 0;
+}
+
+// Shown to a bound guest at once. Anything else waits for its move (BindMover).
+auto IsDisplay(const char* text, uint32_t size) noexcept -> bool {
+	const bool time = std::strncmp(text, TimeDisplayPrefix, sizeof(TimeDisplayPrefix) - 1) == 0;
+	const bool combat = size == pd2::combat::EnvelopeSize &&
+	                    std::memcmp(text, pd2::combat::DisplayPrefix, sizeof(pd2::combat::DisplayPrefix) - 1) == 0;
+	return time || combat || IsCosmeticDisplay(text, size) || guestchat::Parse(text);
 }
 
 void Expire() noexcept {
@@ -453,6 +464,7 @@ void ResolvePeer(const D2RL::PluginContext* context, void* token) noexcept {
 	HomeIdentity identity {};
 	uint32_t client = InvalidClient;
 	uint32_t unit = 0;
+	const bool display = IsDisplay(copy.text, copy.size);
 	{
 		std::lock_guard lock(g_lock);
 		for (auto& pending : g_requests) {
@@ -462,24 +474,35 @@ void ResolvePeer(const D2RL::PluginContext* context, void* token) noexcept {
 				break;
 			}
 			pending.player = player;
-			const bool time = std::strncmp(copy.text, TimeDisplayPrefix, sizeof(TimeDisplayPrefix) - 1) == 0;
-			const bool combat = copy.size == pd2::combat::EnvelopeSize &&
-			                    std::memcmp(copy.text, pd2::combat::DisplayPrefix, sizeof(pd2::combat::DisplayPrefix) - 1) == 0;
-			if (!time && !combat && !IsCosmeticDisplay(copy.text, copy.size)) break;
+			if (!display && IsBindRequest(copy.text)) break;
 			for (const auto& entry : g_admissions) {
 				if (!entry.retired && entry.unit && entry.peer == copy.peer && entry.peerPlayer == player) {
 					ticket = entry.grant.token;
 					client = entry.client;
 					unit = entry.unitId;
 					IdentityOf(entry, identity);
-					pending = {};
+					if (display) pending = {};  // a command stays until the guest moves (BindMover)
 					break;
 				}
+			}
+			// One request per peer waits for a move, as BindMover refuses two: a command goes before an unbound guest's display.
+			if (display && ticket == Empty && std::any_of(g_requests.begin(), g_requests.end(), [&](const Request& other) {
+				    return other.peer == copy.peer && other.serial != serial;
+			    })) {
+				pending = {};
 			}
 			break;
 		}
 	}
-	if (ticket != Empty) QueueBoundHostChat(context, client, unit, ticket, identity, copy.text, copy.size);
+	if (ticket == Empty) return;
+	if (display) {
+		QueueBoundHostChat(context, client, unit, ticket, identity, copy.text, copy.size);
+	} else {
+		// The guest cannot show its own "move" line (#3433), and a message for it would replace the waiting command.
+		char hint[guestchat::MaxText];
+		const uint32_t size = guestchat::Format({guestchat::Reply::Waiting}, hint);
+		QueueBoundHostChat(context, client, unit, ticket, identity, hint, size);
+	}
 }
 
 // Game thread: check each waiting presentation against the slot its peer is bound to, with the name the game gives that
@@ -535,7 +558,9 @@ void ResolveOffers(const D2RL::PluginContext* context, void* = nullptr) noexcept
 	}
 }
 
-// A guest's first move names its native client and player: bind the peer whose request waits for that player.
+// A guest's first move names its native client and player: bind the peer whose request waits for that player. This works
+// only while the command carries the same player handle as getPeerPlayer gave ResolvePeer. The SDK does not promise that:
+// if they differ, the guest is never bound.
 void BindMover(const D2RL::PluginContext* context, const net::ClientCommandRequest* request) noexcept {
 	if (!g_required || !request || request->structSize < net::ClientCommandRequestSize ||
 	    request->player == D2RL::InvalidPlayerHandle || request->clientId == 0 || request->clientId == InvalidClient) return;
@@ -625,7 +650,7 @@ void BindMover(const D2RL::PluginContext* context, const net::ClientCommandReque
 auto OnNative(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept
     -> net::ClientCommandOutcome {
 	BindMover(context, request);
-	// PassThrough only forwards the result: without callNext the SDK drops the move (#3434).
+	// SDK 0.6.0 runs the lower layers itself after PassThrough. Before that, a wrapper without callNext dropped the move (#3434).
 	if (request) (void)request->callNext(request);
 	return net::ClientCommandOutcome::PassThrough;
 }
@@ -708,6 +733,8 @@ void GameLeft() noexcept {
 		g_game = nullptr;
 		g_progressHost = nullptr;
 		g_progressHostIdentity = {};
+		std::memset(g_hostName, 0, sizeof(g_hostName));
+		g_hostUnit = 0;
 		g_progressSession = {};
 		g_hadGuest = false;
 		++g_epoch;
@@ -766,6 +793,8 @@ auto AfterSave(Game* game, void* client, Unit* player, const Ticket& ticket, Hom
 	if (At<uint32_t>(client, 0) == 0) {
 		if (player && g_game != game) {
 			g_game = game;
+			std::memcpy(g_hostName, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(g_hostName) - 1);
+			g_hostUnit = At<uint32_t>(player, d2r::rva::UnitIdField);
 			presentation::link::Session().Begin(g_epoch);
 			presentation::link::OpenGame(g_epoch);  // only queues: the companion answers on its own thread
 		}
@@ -915,9 +944,19 @@ void SetGuestAura(const Ticket& ticket, int choice, int footsteps, int back) noe
 		}
 }
 
-void OpenPresentation(uint64_t epoch, std::string_view game, int64_t expires) noexcept {
+auto OpenPresentation(uint64_t epoch, std::string_view game, int64_t expires) noexcept -> bool {
 	std::lock_guard lock(g_lock);
-	if (g_required && g_game && epoch == g_epoch) presentation::link::Session().Opened(epoch, game, expires, std::time(nullptr));
+	return g_required && g_game && epoch == g_epoch && presentation::link::Session().Opened(epoch, game, expires, std::time(nullptr));
+}
+
+void HostName(char (&out)[16]) noexcept {
+	std::lock_guard lock(g_lock);
+	std::memcpy(out, g_hostName, sizeof(out));
+}
+
+void PresentHost(std::string_view text) noexcept {
+	std::lock_guard lock(g_lock);
+	if (g_required && g_game) presentation::link::Session().Own(g_hostUnit, g_hostName, text, std::time(nullptr), presentation::Pinned);
 }
 
 void OfferPresentation(const D2RL::PluginContext* context, uint64_t, uint64_t peer, const char* text, uint32_t size) noexcept {
@@ -948,20 +987,26 @@ void RequestChat(const D2RL::PluginContext* context, uint64_t channel, uint64_t 
 		std::lock_guard lock(g_lock);
 		if (!g_game) return;
 		Expire();
-		Request* empty = nullptr;
+		const bool display = IsDisplay(text, size);
+		Request* slot = nullptr;
 		for (auto& request : g_requests) {
 			if (request.peer == peer) {
 				// A guest repeats its binding request until it moves: that never replaces a command waiting for the same move.
 				if (IsBindRequest(text) && !IsBindRequest(request.text)) return;
-				empty = &request;
-				break;
+				// Nor does a display, which the guest's client also sends by itself: it takes a slot of its own until ResolvePeer.
+				// It does replace a binding request, which the guest sends again.
+				const bool waits = !IsDisplay(request.text, request.size) && !IsBindRequest(request.text);
+				if (display && waits) continue;
+				slot = &request;
+				if (display || waits) break;
+			} else if (!slot && request.peer == net::InvalidPeerHandle) {
+				slot = &request;
 			}
-			if (!empty && request.peer == net::InvalidPeerHandle) empty = &request;
 		}
-		if (!empty) return;
+		if (!slot) return;
 		serial = ++g_nextRequest;
-		*empty = {channel, peer, GetTickCount64() + Lifetime, serial, D2RL::InvalidPlayerHandle, size, {}};
-		std::memcpy(empty->text, text, size);
+		*slot = {channel, peer, GetTickCount64() + Lifetime, serial, D2RL::InvalidPlayerHandle, size, {}};
+		std::memcpy(slot->text, text, size);
 	}
 	if (g_threads->runOnGameThread(context, ResolvePeer, reinterpret_cast<void*>(static_cast<uintptr_t>(serial))) !=
 	    D2RL::Threads::Result::Success) {

@@ -7,7 +7,9 @@
 
 #include "character_time.h"
 #include "character_time_reply.h"
+#include "guest_chat_reply.h"
 
+#include "guest_progress/guest_progress.h"
 #include "host_game.h"
 #include "log.h"
 #include "lan_identity.h"
@@ -38,6 +40,7 @@ namespace store = pd2::persistence;
 namespace home = pd2::sethome;
 namespace lan = pd2::lan;
 namespace characterTime = pd2::playtime;
+namespace guestchat = pd2::guestchat;
 
 constexpr size_t MaxText = 256;
 constexpr uint32_t InvalidUnit = 0xffffffffu;
@@ -73,7 +76,7 @@ struct Completion {
 struct StatRequest {
 	store::HomeWrite target;
 	char command[MaxText];
-	char name[16];
+	char name[home::NameBytes];
 	store::ProgressMode mode;
 };
 struct StatReply {
@@ -342,7 +345,7 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 				std::memcpy(&report, command.text + sizeof(DisplayPrefix)-1, sizeof(report));
 				if (ValidDisplay(report)) {
 					if (!CombatSourceReady(report.view)) report.view = View::Unavailable;
-					char name[16] {};
+					char name[home::NameBytes] {};
 					std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name)-1);
 					RenderCombat(report, name, [&](const char* line) { Say(client, line); });
 				}
@@ -351,6 +354,10 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 			const std::string_view text(command.text);
 			if (text.starts_with(lan::TimeDisplayPrefix)) {
 				SayGuestTime(client, text.substr(sizeof(lan::TimeDisplayPrefix) - 1));
+				continue;
+			}
+			if (const auto message = guestchat::Parse(text)) {
+				guestchat::Render(*message, [&](const char* line) { Say(client, line); });
 				continue;
 			}
 		}
@@ -393,7 +400,7 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 				std::lock_guard lock(g_mail);
 				if (g_localGame == game && g_localPlayer == player) command.identity = g_localIdentity;
 			} else {
-				char name[16] {};
+				char name[home::NameBytes] {};
 				std::memcpy(name, static_cast<const char*>(client) + d2r::rva::ClientName, sizeof(name) - 1);
 				store::ResolveHomeIdentity(name, nullptr, command.identity);
 			}
@@ -406,37 +413,33 @@ void RunPending(const D2RL::PluginContext*, void*) noexcept {
 	}
 }
 
-template<class Reply>
-void QueryAura(const char* args, store::HomeWrite write, Reply reply) noexcept {
-	const auto aura = store::ReadAura(write.identity.View());
-	if (!aura) {
-		reply("Cosmetic auras are unavailable.");
-		return;
+// /aura and /portal are informational only: Inventory > Cosmetics is the one place to equip (#3426)
+auto QueryAura(const store::HomeIdentity& identity) noexcept -> guestchat::Message {
+	const auto aura = store::ReadAura(identity.View());
+	if (!aura) return {guestchat::Reply::AuraUnavailable};
+	guestchat::Message message {guestchat::Reply::Aura};
+	static_assert(std::tuple_size_v<decltype(message.backlights)> == std::size(pd2::aura::Bosses));
+	for (size_t i = 0; i < message.backlights.size(); ++i) {
+		const int choice = pd2::aura::Bosses[i].choice;
+		message.backlights[i] = aura->selected == choice ? guestchat::Backlight::Equipped :
+		                        aura->Allows(choice)     ? guestchat::Backlight::Unlocked :
+		                                                   guestchat::Backlight::Locked;
 	}
-	// informational only: Inventory > Cosmetics is the one place to equip (#3426)
-	(void)args;
-	constexpr const char* Titles[] = {"Diablo Clone", "Rathma", "Lucion"};
-	static_assert(std::size(Titles) == std::size(pd2::aura::Bosses));
-	for (size_t i = 0; i < std::size(Titles); ++i) {
-		const auto& boss = pd2::aura::Bosses[i];
-		char line[80];
-		std::snprintf(line, sizeof(line), "%s aura: %s", Titles[i],
-		    aura->selected == boss.choice ? "equipped" : aura->Allows(boss.choice) ? "unlocked" : "locked (solo Tier 2 kill)");
-		reply(line);
-	}
-	reply("Equip backlights in Inventory > Cosmetics.");
+	return message;
 }
 
-template<class Reply>
-void QueryPortal(const char* args, store::HomeWrite write, Reply reply) noexcept {
-	const auto portal = store::ReadPortal(write.identity.View());
-	if (!portal) {
-		reply("Town portals are unavailable.");
-		return;
+auto QueryPortal(const store::HomeIdentity& identity) noexcept -> guestchat::Message {
+	return {store::ReadPortal(identity.View()) ? guestchat::Reply::Portal : guestchat::Reply::PortalUnavailable};
+}
+
+// On the player's own client. A guest's host writes the lines, as the local reply never shows there (#3433).
+void Answer(const D2RL::PluginContext* context, const guestchat::Message& message) noexcept {
+	if (characterTime::IsReplicaSession()) {
+		char text[guestchat::MaxText];
+		const uint32_t size = guestchat::Format(message, text);
+		if (SendChatCommandToHost(context, text, size)) return;
 	}
-	// informational only: Inventory > Cosmetics is the one place to equip (#3426)
-	(void)args;
-	reply("Equip town portals in Inventory > Cosmetics.");
+	guestchat::Render(message, [&](const char* line) { g_chat->reply(context, line); });
 }
 
 void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
@@ -457,9 +460,9 @@ void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
 			if (reply.count < reply.MaxLines) std::snprintf(reply.lines[reply.count++], sizeof(reply.lines[0]), "%s", line);
 		};
 		if (std::string_view(command) == "aura" || std::string_view(command).starts_with("aura ")) {
-			QueryAura(command[4] ? command + 5 : "", target, append);
+			guestchat::Render(QueryAura(target.identity), append);
 		} else if (std::string_view(command) == "portal" || std::string_view(command).starts_with("portal ")) {
-			QueryPortal(command[6] ? command + 7 : "", target, append);
+			guestchat::Render(QueryPortal(target.identity), append);
 		} else if (!ShowCombat(command, target.identity, mode, name, append)) {
 			const auto times = characterTime::ReadCharacterTimes(target.identity.View());
 			char line[96];
@@ -478,7 +481,13 @@ void ReadStatRequests(const D2RL::PluginContext* context) noexcept {
 }
 
 void OnWritten(const store::HomeWrite& write, bool committed) noexcept {
-	if (write.aura >= 0 || write.portal >= 0 || write.footsteps >= 0 || write.back >= 0) {
+	const bool look = write.aura >= 0 || write.portal >= 0 || write.footsteps >= 0 || write.back >= 0;
+	if (!look && !write.gameKey) {
+		pd2::guest_progress::HomeWritten(write.act, committed);
+		return;
+	}
+	if (look && !committed && pd2::guest_progress::Bound()) pd2::guest_progress::CosmeticNotSaved();
+	if (look) {
 		if (committed) characterTime::RefreshCosmetics();
 		else plog::Warn("Could not save cosmetic choice");
 		if (!write.gameKey) return;  // replica, no local server
@@ -529,6 +538,7 @@ void OnSession(const D2RL::PluginContext*, const D2RL::Lifecycle::GameplayEvent*
 	} else {
 		characterTime::GameLeft();
 		lan::GameLeft();
+		pd2::guest_progress::GameLeft();
 		store::CheckpointPlayerPersistence();
 		store::QueueSessionHint(false);  // after the checkpoint request; the late Recreate Game leave returned above
 	}
@@ -561,8 +571,15 @@ auto Queue(const D2RL::PluginContext* context, uint32_t unitId, bool local, cons
 void OnCommand(const D2RL::PluginContext* context, const char* args, void* userData) noexcept {
 	const bool noExp = userData != nullptr;
 	if (noExp && args && *args) {
-		g_chat->reply(context, "Use /noexp without arguments.");
+		Answer(context, {guestchat::Reply::NoExpUsage});
 		return;
+	}
+	auto route = pd2::guest_progress::HomeRoute::Relay;
+	if (!noExp && characterTime::IsReplicaSession()) {
+		const char* line = nullptr;
+		route = pd2::guest_progress::SetHome(home::ParseAct(args), line);
+		if (line) g_chat->reply(context, line);
+		if (route == pd2::guest_progress::HomeRoute::Done) return;
 	}
 	char text[MaxText];
 	const int n = noExp ? std::snprintf(text, sizeof(text), "noexp") :
@@ -576,8 +593,16 @@ void OnCommand(const D2RL::PluginContext* context, const char* args, void* userD
 	if (scheduled == D2RL::Threads::Result::Busy) {
 		g_chat->reply(context, noExp ? "Experience toggle is busy." : "Could not save the home town.");
 	} else if (scheduled != D2RL::Threads::Result::Success) {
-		if (SendChatCommandToHost(context, text, size)) {
-			g_chat->reply(context, "Request sent. Move within eight seconds and retry if the host does not reply.");
+		// A guest whose profile did not open has no clock and no replica session, so it arrives here
+		if (const char* why = noExp || characterTime::IsReplicaSession() ? nullptr : pd2::guest_progress::WhyNot()) {
+			g_chat->reply(context, why);
+		} else if (SendChatCommandToHost(context, text, size)) {
+			if (route == pd2::guest_progress::HomeRoute::Held) {
+				g_chat->reply(context, "The home town will be sent once the host answers. Move, and retry if nothing is said.");
+			} else if (!characterTime::ReadReplicaCharacter().identity.key[0]) {
+				// A verified guest's host says this instead (lan_identity.cpp ResolvePeer).
+				guestchat::Render({guestchat::Reply::Waiting}, [&](const char* line) { g_chat->reply(context, line); });
+			}
 		} else {
 			g_chat->reply(context, "The host did not answer: PD2 Resurrected's core rules are not connected.");
 		}
@@ -594,22 +619,24 @@ void OnCombatCommand(const D2RL::PluginContext* context, const char* args, void*
 	}
 	if (characterTime::IsReplicaSession()) {
 		const auto replica = characterTime::ReadReplicaCharacter();
+		if (const char* why = replica.identity.key[0] ? nullptr : pd2::guest_progress::WhyNot()) {
+			g_chat->reply(context, why);
+			return;
+		}
 		if (std::string_view(verb) == "aura" || std::string_view(verb) == "portal") {
 			if (!replica.identity.key[0]) {
 				characterTime::RequestReplicaBinding(context);
 				g_chat->reply(context, "Move to verify your character, then retry the cosmetic command.");
 				return;
 			}
-			store::HomeWrite write {};
-			write.identity = replica.identity;
-			const auto reply = [&](const char* line) { g_chat->reply(context, line); };
-			if (std::string_view(verb) == "portal") QueryPortal(args, write, reply);
-			else QueryAura(args, write, reply);
+			Answer(context, std::string_view(verb) == "portal" ? QueryPortal(replica.identity) : QueryAura(replica.identity));
 			return;
 		}
 		pd2::combat::Display report;
 		QueryCombat(text, replica.identity, replica.mode, report);
-		if (verb == AccountStats) {
+		if (pd2::guest_progress::Bound()) {
+			RenderCombat(report, replica.name, [&](const char* line) { g_chat->reply(context, line); });
+		} else if (verb == AccountStats) {
 			if (report.view == pd2::combat::View::AccountUnavailable && !replica.identity.key[0] &&
 			    characterTime::RequestReplicaBinding(context)) {
 				g_chat->reply(context, "Move to verify your LAN character, then retry /accountstats.");
@@ -630,6 +657,15 @@ void OnTimeCommand(const D2RL::PluginContext* context, const char* args, void* c
 	const bool played = command != nullptr;
 	const bool usage = args && *args;
 	if (characterTime::IsReplicaSession()) {
+		if (pd2::guest_progress::Bound()) {  // answered from this machine's own profile
+			char line[96];
+			const auto times = usage ? std::nullopt : characterTime::ReadReplicaTimes();
+			if (times && played) characterTime::FormatPlayed(times->playedSeconds, line, sizeof(line));
+			else if (times) characterTime::FormatAge(times->createdUnixSeconds, line, sizeof(line));
+			else std::snprintf(line, sizeof(line), "%s", usage ? (played ? PlayedUsage : AgeUsage) : TimeUnavailable);
+			g_chat->reply(context, line);
+			return;
+		}
 		if (usage) {
 			SendGuestTimeReply(context, played ? GuestTimeReply::PlayedUsage : GuestTimeReply::AgeUsage);
 		} else if (const auto times = characterTime::ReadReplicaTimes()) {
@@ -709,6 +745,7 @@ void RememberLocalHome(Game* game, Unit* player, const store::HomeIdentity* iden
 auto InstallChatCommands(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> int {
 	const bool host = InstallHostDispatch(context);
 	const bool writable = host && store::StartPlayerPersistence(context, OnWritten);
+	if (host) pd2::guest_progress::Start(context, writable);
 	g_writable = writable;
 	const bool chatAvailable = context->QueryService(&g_chat) == D2RL::ServiceQueryResult::Success &&
 	                           D2RL::HasChatCommandServiceField(g_chat, D2RL::ChatCommandServiceRequiredSize);

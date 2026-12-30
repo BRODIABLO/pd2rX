@@ -53,6 +53,10 @@ If the launcher cannot reach its catalog for a moment, it keeps the last catalog
 - **Settings you edit are kept.** An update or repair keeps your edited `d2rloader\config\d2rloader.toml`,
   `d2rloader\config\loot-filter.toml` and the filter profiles in `d2rloader\config\filter\`. A shipped setting you
   never changed is upgraded to the new default.
+- **A kept file that lacks a setting.** pd2rX adds each setting it depends on at game start, keeps the values you set
+  and the old file as `d2rloader.toml.bak` (then `.bak2` to `.bak9`), and asks you to restart once. A key that is only
+  commented out counts as missing: your line stays and a live one follows it. To turn one of these settings off, set it
+  to another value. The exceptions are `add_shared_tabs` below 19 and `set_materials_limit` below 255, which are raised.
 - **A required setting.** pd2rX needs `d2rcore.save_format.mode = "extended"` in `d2rloader.toml`. If an edited file
   breaks a required setting, the launcher reports it before anything changes.
 - **Saves are never touched.** They live in

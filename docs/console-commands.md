@@ -58,6 +58,12 @@ needs no clicks. `personal` and `materials` are the stock tabs, `maps` and `boss
 `aa-settings-host` : writes the plugin version, image check, every part's state (the dropdown signatures included),
 and the Options rows and clicks counted so far. No arguments. Example: `aa-settings-host`.
 
+## ruffneckk-merc-belt (pd2rX)
+
+`mercbelt` : prints the mercenary belt's open rows, its filled cells, the mercenary's life, the settings, and the potions
+drunk and moved. In a TCP/IP game the host's counts include every guest's belt; on a guest the counts stay 0, and the life
+is from the last change of the belt. No arguments. Example: `mercbelt`.
+
 ## ruffneckk-ragdoll-launch (pd2rX)
 
 `ragdolllaunch` : prints whether Ragdoll Launch is on, the fresh kills it saw, and how many kills each of its skills
@@ -65,7 +71,7 @@ launched. No arguments. Example: `ragdolllaunch`.
 
 ## horror-night (pd2rX)
 
-`horror` : A Darker Atmosphere. `horror status` says what is going on (storms, the day and night clock, effects),
+`horror` : A Darker Atmosphere. `horror status` says what is going on (storms, the zone's darkness, effects),
 `horror toggle` switches the plugin off and on (Ctrl+H in game). The other words (`sky`, `fx`, `sand`, `ash`, `devil`,
 `probe`, `test`) are its author's tuning tools; `horror` alone lists them.
 

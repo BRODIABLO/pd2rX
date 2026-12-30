@@ -39,6 +39,15 @@ inline constexpr uint32_t RequiredExtraTabs = LastReservedPage + 1 - MinStockSha
 static_assert(MinStockSharedPages + RequiredExtraTabs > LastReservedPage && VanillaSharedPages + RequiredExtraTabs > LastReservedPage);
 inline constexpr int32_t PageWidth = 10;  // inventory.txt Big Bank Page: 10 x 10
 
+// A page the stock Shared tab never shows: Maps, Bossing or stored maps
+constexpr auto ReservedPage(uint32_t page) noexcept -> bool { return page >= FirstReservedPage && page <= LastReservedPage; }
+// Where a step of the pad's LB/RB or of D2R's Previous/Next Stash Page key lands: round both ends of the `count` pages
+constexpr auto CycledPage(uint32_t page, uint32_t count, bool right) noexcept -> uint32_t {
+	return right ? (page + 1 < count ? page + 1 : 0) : (page > 0 ? page : count) - 1;
+}
+static_assert(ReservedPage(CycledPage(0, 22, false)) && !ReservedPage(CycledPage(0, 24, false)));  // Classic/LoD's 22 pages, RotW's 24
+static_assert(CycledPage(23, 24, true) == 0 && CycledPage(5, 24, true) == 6 && CycledPage(5, 24, false) == 4);
+
 // The maps by PD2 tier (misc.txt type t1m-t5m, #2383; tools/tests/test_stash_affinity.py checks them against the table).
 // A base's row on its tier's page is its place in the list. m34, m39 and m40 sit on a PD2-only level type (#2370) and
 // cannot open yet; they stash by their tier like the rest.
@@ -57,7 +66,7 @@ inline constexpr const char* Tier5[] = {"m33", "m34", "m35", "m36", "m37", "m38"
 // invader ears the map + ear recipes take. Each plain orb is followed by its ready orb, so the two share a row (#1776)
 inline constexpr const char* MapMaterials[] = {"imma", "irma", "imrn", "irrn", "imra", "irra", "rera", "rrra",
                                                "upma", "urma", "scou", "upmp", "fort", "scrb", "iwss", "ivea",
-                                               "ivez", "iveb", "ived", "iven", "ivep", "ives", "std"};
+                                               "ivez", "iveb", "ived", "iven", "ivep", "ives", "std", "ivew"};
 
 // PD2's uber encounter items (misc.txt type ubr) the RotW Materials tab does not take, and the Torch Fragment. PD2's
 // Uber Ancients map and keys (uba, ubaa-ubac) have no cell since #1776: they go anywhere, like any other item
@@ -200,6 +209,24 @@ constexpr auto HomeOf(uint32_t raw) noexcept -> Home {
 	return {};
 }
 
+// A map: a tiered map (m01-m40) or one of the four boss maps. The Uber Ancients map (uba) has no cell (Project-Resurrected/pd2-resurrected#1776).
+constexpr auto IsMap(uint32_t raw) noexcept -> bool {
+	const uint32_t code = Normal(raw);
+	return BaseOf(code).tier >= 0 || IndexIn(BossingMaps, code) >= 0;
+}
+
+// What the one-press deposit puts away: every map, map material and boss item with a home (BRODIABLO/Diablo#1711). The
+// legacy Bone Fragment (rtmf) stays where a quick-move leaves it.
+constexpr auto DepositsWithAll(uint32_t raw) noexcept -> bool {
+	const uint32_t code = Normal(raw);
+	return HomeOf(code).category != Category::None && code != Code("rtmf");
+}
+static_assert(DepositsWithAll(Code("imma")) && DepositsWithAll(Code("ivea")) && DepositsWithAll(Code("dcbl")) &&
+              DepositsWithAll(Code("cm2f")) && DepositsWithAll(Code("lsvl")) && DepositsWithAll(Code("m01")) &&
+              DepositsWithAll(Code("m40")) && DepositsWithAll(Code("ubtm")) && DepositsWithAll(Code("luca")) &&
+              !DepositsWithAll(Code("rtmf")) && !DepositsWithAll(Code("uba")) && !DepositsWithAll(Code("box")));
+static_assert(IsMap(Code("m01")) && IsMap(Code("m40")) && IsMap(Code("dcma")) && !IsMap(Code("dcbl")) && !IsMap(Code("imma")));
+
 // Whether an item already sits where it belongs: on its page, in a map's row, on a currency's cell; a map of the
 // shown base (shown: its code, 0 for none) also belongs in the Maps tab's map cells
 constexpr auto AtHome(const Home& home, uint32_t code, uint32_t shown, bool sharedStash, uint32_t page, int32_t x,
@@ -244,7 +271,8 @@ constexpr auto CubeCount(int32_t sdk, int32_t native, bool requireStack) noexcep
 // Hold the Maps base step until release so a chord can cancel it before the displayed items change.
 struct BasePress {
 	int pending = 0;
-	constexpr void Begin(int direction) noexcept { pending = pending == -direction ? 0 : direction; }
+	// A press while the other button is down is part of a chord or follows one: its release steps nothing
+	constexpr void Begin(int direction, bool otherHeld) noexcept { pending = otherHeld ? 0 : direction; }
 	constexpr auto End(int direction) noexcept -> int {
 		if (pending != direction) return 0;
 		pending = 0;
@@ -338,7 +366,9 @@ static_assert(HomeOf(Code("dcma")).category == Category::Bossing && HomeOf(Code(
 static_assert(HomeOf(Code("pk1")).category == Category::None);  // the RotW Materials tab keeps the keys
 static_assert(HomeOf(Code("r01")).category == Category::None);
 static_assert(CurrencyCell(11).x == 1 && CurrencyCell(11).y == 9 && CurrencyCell(12).x == 8 && CurrencyCell(12).y == 4);
-static_assert(CurrencyCell(21).x == 9 && CurrencyCell(21).y == 8 && CurrencyCell(22).x == 8 && CurrencyCell(22).y == 9 && CurrencyCell(23).x == -1);
+static_assert(CurrencyCell(21).x == 9 && CurrencyCell(21).y == 8 && CurrencyCell(22).x == 8 && CurrencyCell(22).y == 9);
+static_assert(CurrencyCell(23).x == 9 && CurrencyCell(23).y == 9 && CurrencyCell(24).x == -1);
+static_assert(HomeOf(Code("ivew")).category == Category::MapMaterials && HomeOf(Code("ivew")).column == 9 && HomeOf(Code("ivew")).row == 9);
 static_assert(MapView(0).y == 2 && MapView(19).x == 9 && MapView(19).y == 3 && MapView(20).x == -1);
 static_assert(InMapView(5, 3) && !InMapView(5, 4) && !InMapView(1, 4) && !InMapView(4, 5));
 static_assert([] {  // no map cell is a currency cell

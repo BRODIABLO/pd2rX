@@ -3,7 +3,8 @@
     "fields": {
         "priority": 9003,
         "rect": "$LootFilterOptionsPanelRect",
-        "anchor": { "x": 0.5 }
+        "anchor": { "x": 0.5 },
+        "defaultWidget": "loot-filter:loot-filter_selected_filter"
     },
     "children": [
         {
@@ -79,7 +80,7 @@
         },
         {
             "type": "Widget", "name": "FilterRows",
-            "fields": { "rect": { "x": 0, "y": 40 } },
+            "fields": { "rect": { "x": 0, "y": 0 } },
             "children": [
                 {
                     "type": "TableWidget", "name": "FilterTable",
@@ -129,7 +130,6 @@
                                             "Ultra strict",
                                             "Endgame"
                                         ],
-                                        "onUpdateMessage": "PanelManager:OpenPanel:aa-settings-host",
                                         "text/style": "$StyleSettingsCarousel",
                                         "textColor": "$FontColorLightGold",
                                         "tooltipString": "Select a filter or turn filtering off.",

@@ -23186,8 +23186,8 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-events-maps-discovery-inc"
 kind = "file"
 file = "plugin/core-events/maps/discovery.inc"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. Identified uniques and sets come from D2RLoader's item change notice, not a hook on the game's identify function (BRODIABLO/Diablo#1419)."
-verify = "Core-events logs 'Grail Season 14 drop and identification observer=1 ... identify=loader notice' at load. In game, a unique that dropped in the same game and is then identified by scroll, Cain or the Horadric Almanac logs 'Grail identified ... recipients=1' and one 'Grail discovery saved'; so does a gambled unique."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. Drops, identifies, finished Runewords, players, peers and the game come from PluginSDK 0.6.0 services (BRODIABLO/Diablo#1419, #1934). Only the row of a finished Runeword still needs D2R's ResolveRuneword: getItemDetails gives runewordRecordId -1."
+verify = "Core-events logs 'Grail Season 14 drop and identification observer=1 ... identify=loader notice' at load. In game, a unique that dropped in the same game and is then identified by scroll, Cain or the Horadric Almanac logs 'Grail identified ... recipients=1' and one 'Grail discovery saved', also after its area unloaded; so do a gambled unique and a Runeword made from runes."
 
 [[change]]
 id = "compendium-plugin-common-grail-identify-h"
@@ -23242,7 +23242,7 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-events-maps-discovery-rules-h"
 kind = "file"
 file = "plugin/core-events/maps/discovery_rules.h"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. A vendor-made unique or set item credits its buyer alone (BRODIABLO/Diablo#1419)."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. A vendor-made unique or set item credits its buyer alone (BRODIABLO/Diablo#1419). A drop is named by generation seed, quality, row and base code, because an area unload changes the unit ID, address and item seed (BRODIABLO/Diablo#1938)."
 verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
 
 [[change]]
@@ -23256,7 +23256,7 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-events-maps-native-area-cpp"
 kind = "file"
 file = "plugin/core-events/maps/native_area.cpp"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. The Grail part no longer needs the identify function's address (BRODIABLO/Diablo#1419)."
+why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads. The Grail part needs no game address: the DropItemAt hook only marks the call, and the loader's Created notice records the item (BRODIABLO/Diablo#1934)."
 verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
 
 [[change]]
@@ -23270,20 +23270,6 @@ verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tab
 id = "compendium-plugin-core-rules-discovery-discovery-managed-inc"
 kind = "file"
 file = "plugin/core-rules/discovery/discovery_managed.inc"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
-verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
-
-[[change]]
-id = "compendium-plugin-core-rules-discovery-discovery-rules-h"
-kind = "file"
-file = "plugin/core-rules/discovery/discovery_rules.h"
-why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
-verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
-
-[[change]]
-id = "compendium-plugin-core-rules-discovery-discovery-socket-inc"
-kind = "file"
-file = "plugin/core-rules/discovery/discovery_socket.inc"
 why = "Give core plugins the Compendium stash pages, map slots and Holy Grail discovery the Compendium plugin reads."
 verify = "Build plugin/ with -Tests, then open the stash in game: Compendium tabs page, maps move, Grail counters rise on a new unique."
 
@@ -23361,13 +23347,6 @@ verify = "Run py -3 -m unittest discover -s tools/tests."
 id = "compendium-tools-tests-test-panels-py"
 kind = "file"
 file = "tools/tests/test_panels.py"
-why = "Check the shipped Compendium stash art, layouts and plugin instead of the pre-Compendium files."
-verify = "Run py -3 -m unittest discover -s tools/tests."
-
-[[change]]
-id = "compendium-tools-tests-test-pause-loot-filter-py"
-kind = "file"
-file = "tools/tests/test_pause_loot_filter.py"
 why = "Check the shipped Compendium stash art, layouts and plugin instead of the pre-Compendium files."
 verify = "Run py -3 -m unittest discover -s tools/tests."
 

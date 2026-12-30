@@ -1,15 +1,19 @@
 #include "character_time.h"
 
 #include "host_game.h"
+#include "chat_line.h"
 #include "account_appearance.h"
 #include "cosmetic_aura.h"
+#include "cosmetics/chat_rows.h"
 #include "cosmetics/choices.h"
+#include "cosmetics/chronicle.h"
 #include "cosmetics/tab.h"
 #include "cosmetics/portal.h"
 #include "lan_progress.h"
 #include "log.h"
 #include "socket_rules.h"
 #include "chat_commands.h"
+#include "guest_progress/guest_progress.h"
 
 #include <D2RLPlugin/threads.h>
 #include <D2RLPlugin/plugin_communication.h>
@@ -31,7 +35,20 @@ namespace {
 
 using namespace std::chrono;
 using namespace std::chrono_literals;
-using Clock = steady_clock;
+// The time the PC is awake: steady_clock also counts sleep and hibernation, so a game left open overnight on a sleeping PC
+// added the whole night to the played time (#3826)
+struct Clock {
+	using duration = std::chrono::duration<int64_t, std::ratio<1, 10'000'000>>;
+	using rep = duration::rep;
+	using period = duration::period;
+	using time_point = std::chrono::time_point<Clock>;
+	static constexpr bool is_steady = true;
+	static auto now() noexcept -> time_point {
+		ULONGLONG ticks = 0;
+		QueryUnbiasedInterruptTime(&ticks);
+		return time_point(duration(static_cast<int64_t>(ticks)));
+	}
+};
 namespace store = persistence;
 constexpr auto Counter = store::LanCounter::PlaytimeSeconds;
 
@@ -71,7 +88,7 @@ store::HomeIdentity g_replica {};
 store::ProgressMode g_replicaMode {};
 int64_t g_replicaCreated = 0;
 uint32_t g_readyUnit = 0xffffffffu;
-char g_replicaName[16] {};
+char g_replicaName[sethome::NameBytes] {};
 char g_replicaNonce[17] {};
 lan::TimeBinding g_replicaBinding {};
 
@@ -159,6 +176,7 @@ void Sample(const D2RL::PluginContext*, void*) noexcept {
 		if (d2r::At<uint32_t>(client, 0) == 0) {
 			if (!ResolveLocalProgress(game, unitId, write)) continue;
 		} else if (!lan::ResolveProgressActor(game, unitId, write)) {
+			if (d2r::At<int>(client, d2r::rva::ClientState) == d2r::rva::ClientInGame) guest_progress::ApplyLook(game, unit, unitId);
 			continue;
 		}
 		int selected = -1;
@@ -273,7 +291,7 @@ void LoadCosmetics(const D2RL::PluginContext* context) noexcept {
 
 void VerifyReplicaBinding() noexcept {
 	lan::TimeBinding binding {};
-	char name[16] {};
+	char name[sethome::NameBytes] {};
 	{
 		std::lock_guard lock(g_lock);
 		if (!g_ready || g_local.game || g_replica.key[0] || !g_replicaBinding.nonce[0]) return;
@@ -335,6 +353,18 @@ void RepeatReplicaBinding(const D2RL::PluginContext* context) noexcept {
 	RequestReplicaBinding(context);
 }
 
+// chat_line.h. A guest reads its own save's header: the host's binding can come later or never.
+auto CharacterMode() noexcept -> store::ProgressMode {
+	char name[sethome::NameBytes] {};
+	{
+		std::lock_guard lock(g_lock);
+		if (!g_ready) return store::ProgressMode::Unknown;
+		if (g_local.game) return g_local.mode;
+		std::memcpy(name, g_replicaName, sizeof(name));
+	}
+	return store::ReadSaveMode(name);
+}
+
 }  // namespace
 
 auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* threads, RunReads read) noexcept -> bool {
@@ -346,6 +376,7 @@ auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* thread
 				DrainFinalTime();
 				RepeatReplicaBinding(context);
 				VerifyReplicaBinding();
+				guest_progress::Tick();
 				LoadCosmetics(context);
 				pd2::cosmetics::PollTab();
 				read(context);
@@ -354,14 +385,20 @@ auto Start(const D2RL::PluginContext* context, const D2RL::ThreadService* thread
 				g_sampleQueued = threads->runOnGameThread(context, Sample, nullptr) == D2RL::Threads::Result::Success;
 			}
 		});
-		static constexpr portal::WakeService wake {WakeOpener};
+		static constexpr portal::WakeService wake {WakeOpener, chronicle::WakeShown};
 		const D2RL::PluginCommunicationService* comms = nullptr;
 		const D2RL::PluginCommunication::PublishServiceRequest request {
 		    .structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
-		    .name = portal::WakeServiceName, .serviceVersion = 1, .tableSize = sizeof(wake), .table = &wake};
+		    .name = portal::WakeServiceName, .serviceVersion = portal::WakeServiceVersion, .tableSize = sizeof(wake), .table = &wake};
+		static constexpr chat::LineService line {CharacterMode, chat::Badged};
+		const D2RL::PluginCommunication::PublishServiceRequest lineRequest {
+		    .structSize = D2RL::PluginCommunication::PublishServiceRequestSize,
+		    .name = chat::LineServiceName, .serviceVersion = 1, .tableSize = sizeof(line), .table = &line};
 		if (context->QueryService(&comms) == D2RL::ServiceQueryResult::Success &&
-		    D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize))
+		    D2RL::HasPluginCommunicationServiceField(comms, D2RL::PluginCommunicationServiceRequiredSize)) {
 			comms->publishService(context, &request);
+			comms->publishService(context, &lineRequest);
+		}
 		std::lock_guard lock(g_lock);
 		g_enabled = true;
 		return true;
@@ -439,11 +476,11 @@ void LocalReady(uint32_t unitId) noexcept {
 	using namespace d2r::rva;
 	if (d2r::sig::UnitPlayerData.state != sigscan::State::Ok || !d2r::BoundCoreStamp()) return;
 	// PlayerData starts with the character name (D2R 93847, Wrong count log at 0x4b3ee0).
-	auto* unit = d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(LocalPlayerSlot)());
+	auto* unit = d2r::Engine<d2r::Unit* (*)(uint32_t) noexcept>(d2r::sig::ClientPlayer)(d2r::Engine<uint32_t (*)() noexcept>(d2r::sig::LocalPlayerSlot)());
 	if (!unit || d2r::At<uint32_t>(unit, 0) != 0 || d2r::At<uint32_t>(unit, UnitIdField) != unitId) return;
 	const auto* data = d2r::Engine<const char* (*)(d2r::Unit*) noexcept>(d2r::sig::UnitPlayerData)(unit);
 	if (!data) return;
-	char name[16] {};
+	char name[sethome::NameBytes] {};
 	std::memcpy(name, data, sizeof(name) - 1);
 	uint64_t nonce = 0;
 	if (BCryptGenRandom(nullptr, reinterpret_cast<PUCHAR>(&nonce), sizeof(nonce), BCRYPT_USE_SYSTEM_PREFERRED_RNG) != 0) return;
@@ -480,6 +517,18 @@ void RefreshCosmetics() noexcept {
 auto IsReplicaSession() noexcept -> bool {
 	std::lock_guard lock(g_lock);
 	return g_ready && !g_local.game;
+}
+
+auto BindOwnCharacter(const store::HomeIdentity& identity, store::ProgressMode mode, int64_t created) noexcept -> bool {
+	std::lock_guard lock(g_lock);
+	if (!g_ready || g_local.game || !identity.key[0]) return false;
+	// Bound already: a late report of an earlier session can bind this character first
+	if (g_replica.key[0])
+		return std::strcmp(g_replica.key, identity.key) == 0 && std::strcmp(g_replica.account, identity.account) == 0;
+	g_replica = identity;
+	g_replicaMode = mode;
+	g_replicaCreated = created;
+	return true;
 }
 
 auto RequestReplicaBinding(const D2RL::PluginContext* context) noexcept -> bool {

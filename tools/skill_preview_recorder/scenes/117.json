@@ -1,0 +1,33 @@
+{
+ "template": "aura",
+ "skill": "Holy Shield",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6758,
+  0.6958
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat monfreeze 0",
+  "cheat stat armorclass,-20000",
+  "god 0"
+ ],
+ "cast": {
+  "at": [
+   3,
+   7
+  ],
+  "times": 1
+ },
+ "monster": 29,
+ "monsters": [
+  [
+   3,
+   7
+  ]
+ ],
+ "clip": {
+  "start": 0.0,
+  "frames": 40
+ }
+}

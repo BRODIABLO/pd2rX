@@ -1,0 +1,34 @@
+# BRODIABLO/Diablo#1733: console `core-ui stash <tab>` over the pause menu left a stash Esc could not close, and Save
+# and Exit asserted.
+
+[[change]]
+id = "1733-console-pause-refusal"
+kind = "file"
+file = "plugin/core-ui/stash_tabs.cpp"
+contains = ["stash_console::PauseRefuses("]
+why = "A stash the console opens over the pause menu stays drawn and Save and Exit asserts. (BRODIABLO/Diablo#1733)"
+verify = "In a game press Esc, run `core-ui stash maps`: it is refused and Save and Exit leaves cleanly."
+
+[[change]]
+id = "1733-console-pause-rule"
+kind = "file"
+file = "plugin/core-ui/stash_tabs/console_pause.h"
+contains = ["constexpr auto PauseRefuses(int32_t request, bool pauseUp)"]
+why = "The rule, testable without a game. (BRODIABLO/Diablo#1733)"
+verify = "plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "1733-console-pause-check"
+kind = "file"
+file = "plugin/tests/stash_console_check.cpp"
+contains = ["is refused over the pause menu"]
+why = "Every word that opens the stash is refused over the pause menu, `count` is not. (BRODIABLO/Diablo#1733)"
+verify = "plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "1733-stash-doc"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ["While the pause menu is up, `core-ui stash <tab>` is refused"]
+why = "Documents the refusal. (BRODIABLO/Diablo#1733)"
+verify = "Read the Maps tab section."

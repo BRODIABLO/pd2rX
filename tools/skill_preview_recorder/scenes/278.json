@@ -1,0 +1,40 @@
+{
+ "skill": "Venom",
+ "template": "buff",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.5709,
+  0.6347
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat damagepercent,200"
+ ],
+ "monsters": [
+  [
+   4,
+   1
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   2,
+   5
+  ]
+ ],
+ "then": [
+  {
+   "at": "each",
+   "times": 5,
+   "gap": 0.45,
+   "after": 0.8,
+   "button": "left"
+  }
+ ],
+ "kills": 1,
+ "clip": {
+  "frames": 26
+ }
+}

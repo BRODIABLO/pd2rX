@@ -1,0 +1,31 @@
+{
+ "template": "summon",
+ "skill": "Summon Fenris",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.6398,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "cast": {
+  "times": 3,
+  "gap": 0.6
+ },
+ "kills": 1,
+ "monsters": [
+  [
+   7,
+   -5
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   5,
+   -6
+  ]
+ ]
+}

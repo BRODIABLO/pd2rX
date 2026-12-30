@@ -7,6 +7,7 @@
 #include "stack_split_back.h"
 #include "stack_split_network.h"
 #include "stash_home.h"
+#include "stash_owners.h"
 #include "../../core-ui/stack_split.h"
 
 #include <D2RLPlugin/inventory.h>
@@ -220,18 +221,12 @@ bool Destination(Unit* player, void* bag, Unit* owner, uint8_t page, it::ItemDes
 	}
 	if (!owner || page != 4 || At<uint32_t>(bag, 0) != 0x1020304 ||
 	    !D2RL::HasItemServiceCapability(items, it::ItemServiceCapability::SharedStashWrite)) return false;
-	uint32_t tab = 0, visited = 0;
-	for (auto* node = At<const uint8_t*>(bag, 0x68); node && visited < 256; node = At<const uint8_t*>(node, 0x10), ++visited) {
-		if (At<uint8_t>(node, 0x0a)) continue;
-		if (At<uint32_t>(node, 0) == At<uint32_t>(owner, d2r::rva::UnitIdField)) {
-			if (At<uint8_t>(node, 8) || tab >= pd2::affinity::FirstReservedPage) return false;
-			cell.container = C::SharedStash;
-			cell.sharedStashPage = tab;
-			return true;
-		}
-		++tab;
-	}
-	return false;
+	uint32_t tab = 0;
+	const auto* node = pd2rx_shared::sharedPage(At<const uint8_t*>(bag, 0x68), At<uint32_t>(owner, d2r::rva::UnitIdField), tab);
+	if (!node || At<uint8_t>(node, 8) || tab >= pd2::affinity::FirstReservedPage) return false;
+	cell.container = C::SharedStash;
+	cell.sharedStashPage = tab;
+	return true;
 }
 
 bool TryPlace(void* grid, const int32_t* xy) noexcept {

@@ -80,8 +80,12 @@ void Apply(const D2RL::PluginContext* ctx, void* token) noexcept {
 	Bag current;
 	if (!inv || !Paid(click, Balance(game.game, inv, r, click), r.added) ||
 	    !Walk(game.game, inv, current) || !r.after.Same(current)) return;
-	Exchange(ctx, itemService, inventoryService, player, r.before, current, click.cls,
-	         g_guests.Contains(player), d2r::CharmFirstRow);
+	const bool joined = Exchange(ctx, itemService, inventoryService, player, r.before, current, click.cls,
+	                             g_guests.Contains(player), d2r::CharmFirstRow);
+	if (MayLogGuest()) {
+		plog::Info("inventory lock: guest unit %u: %u singles from a stash tab, %s", r.unit, r.added.count,
+		           joined ? "joined into carried stacks" : "left as they came");
+	}
 }
 
 void HostMessage(uint64_t peer, uint16_t message, const void* data, uint32_t size) noexcept {
@@ -128,6 +132,11 @@ auto Command(const D2RL::PluginContext* ctx, const net::ClientCommandRequest* re
 		req->callNext(req);
 		return net::ClientCommandOutcome::PassThrough;
 	};
+	RefreshGuestSession();
+	const auto game = d2r::FindHostGame();
+	void* sender = game.game ? Sender(game.game, req->clientId) : nullptr;
+	const uint32_t unit = sender ? d2r::At<uint32_t>(sender, d2r::rva::UnitIdField) : g_localId.load();
+	if (unit != g_localId.load()) CheckGuest(unit, req->player);
 	const auto peer = g_guests.PeerFor(req->player);
 	if (!peer) return pass();
 	Click click {};
@@ -145,14 +154,17 @@ auto Command(const D2RL::PluginContext* ctx, const net::ClientCommandRequest* re
 		}
 	}
 	const auto* bytes = req->bytes;
-	if (!key.ticket || !bytes || req->size != 25 || req->clientId == net::InvalidClientCommandClientId ||
-	    bytes[0] != 0x63 || ReadU32(bytes + 1) != 2 || ReadU32(bytes + 5) != click.slot ||
-	    ReadU32(bytes + 13) != 1 || ReadU32(bytes + 17) != click.wanted || ReadU32(bytes + 21)) return pass();
-	const auto game = d2r::FindHostGame();
-	void* sender = game.game ? Sender(game.game, req->clientId) : nullptr;
+	if (!key.ticket || !bytes || req->clientId == net::InvalidClientCommandClientId) return pass();
+	if (req->size != 25 || bytes[0] != 0x63 || ReadU32(bytes + 1) != 2 || ReadU32(bytes + 5) != click.slot ||
+	    ReadU32(bytes + 13) != 1 || ReadU32(bytes + 17) != click.wanted || ReadU32(bytes + 21)) {
+		if (MayLogGuest()) {
+			plog::Info("inventory lock: guest unit %u: the tab command is not the announced take (%u bytes, action %u, count %u of %u)",
+			           unit, req->size, req->size > 4 ? ReadU32(bytes + 1) : 0, req->size > 20 ? ReadU32(bytes + 17) : 0, click.wanted);
+		}
+		return pass();
+	}
 	if (!sender) return pass();
-	Receipt r {g_session.load(), game.key, peer, req->clientId,
-	           d2r::At<uint32_t>(sender, d2r::rva::UnitIdField), ReadU32(bytes + 9)};
+	Receipt r {g_session.load(), game.key, peer, req->clientId, unit, ReadU32(bytes + 9)};
 	auto* inv = Resolve(r, game, click.lock);
 	if (!inv || Balance(game.game, inv, r, click) != static_cast<int>(click.bank) || !Walk(game.game, inv, r.before))
 		return pass();

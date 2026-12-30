@@ -50,10 +50,10 @@ constexpr int32_t ItemTypeSword = 30, ItemTypeTwoHanded = 120;  // merged itemty
 // Holy Sword start: the weapon must be both a sword and two-handed.
 auto SrvStHolySword(Game* game, Unit* unit, int32_t, int32_t) noexcept -> int64_t {
 	Unit* weapon = game != nullptr && unit != nullptr
-	                   ? d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::rva::UnitWeapon)(unit)
+	                   ? d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit)
 	                   : nullptr;
 	const auto is = [weapon](int32_t type) {
-		return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::rva::ItemIsType)(weapon, type) != 0;
+		return d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType)(weapon, type) != 0;
 	};
 	const bool accepted = weapon != nullptr && is(ItemTypeTwoHanded) && is(ItemTypeSword);
 	++g_holySwordStarts;
@@ -89,10 +89,10 @@ auto InstallSmite(const D2RL::PluginContext* context, char* report, size_t repor
 	size_t used = std::strlen(report);
 	// The hit queue hook first (inert until the Smite or the charge-up wrapper runs), then Smite's do, D2R's (expected
 	// value), which the wrapper calls.
-	const uint64_t d2rSmite = d2r::imageBase + d2r::rva::SrvDoSmiteD2R;
-	const bool smite = context->InstallInlineHook(d2r::rva::QueueHit, d2r::rva::QueueHitEntry,
+	const uint64_t d2rSmite = d2r::sig::SrvDoSmiteD2R.address;
+	const bool smite = context->InstallInlineHook(d2r::sig::QueueHit.rva, d2r::rva::QueueHitEntry,
 	                                              sizeof(d2r::rva::QueueHitEntry), QueueHitHook, &g_queueHitOriginal) &&
-	                   sdk_functions::Replace(d2r::rva::SrvDoTable, d2r::rva::SrvDoSmite, d2rSmite,
+	                   sdk_functions::Replace(d2r::sig::SrvDoTable, d2r::rva::SrvDoSmite, d2rSmite,
 	                                          reinterpret_cast<const void*>(static_cast<SrvDoFn>(SrvDoSmite)));
 	if (used < reportSize) {
 		const int n = std::snprintf(report + used, reportSize - used, "; srvdofunc %d smite crushing blow%s",

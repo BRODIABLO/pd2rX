@@ -25,7 +25,7 @@ auto Resisted(int32_t value, int32_t resistance) noexcept -> int32_t {
 }
 
 auto StatOf(Unit* unit, int32_t stat, int32_t layer) noexcept -> int32_t {
-	return unit != nullptr ? d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::rva::UnitStat)(unit, stat, layer)
+	return unit != nullptr ? d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(unit, stat, layer)
 	                       : 0;
 }
 
@@ -35,8 +35,8 @@ auto StatOf(Unit* unit, int32_t stat, int32_t layer) noexcept -> int32_t {
 auto MakeRoom(uint32_t dataFlag, Unit* caster, Unit* target, int32_t state, uint8_t* (&hidden)[MaxCurseLists],
               int& hiddenCount) noexcept -> int32_t {
 	using namespace d2r::rva;
-	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
+	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat);
 	const int32_t own = StatOf(caster, StatMaxCurses) + 1;
 	const uint8_t* owner = At<const uint8_t*>(target, UnitListOwner);
 	if (owner == nullptr || At<int32_t>(owner, ListOwnerMark) >= 0) {
@@ -65,7 +65,7 @@ auto MakeRoom(uint32_t dataFlag, Unit* caster, Unit* target, int32_t state, uint
 	}
 	// The one curse list NewStateList may see: this state's own (it refreshes or replaces it), else none while a slot
 	// is free, else the oldest timed curse
-	uint8_t* same = d2r::Engine<uint8_t* (*)(Unit*, int32_t) noexcept>(UnitStateList)(target, state);
+	uint8_t* same = d2r::Engine<uint8_t* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList)(target, state);
 	uint8_t* seen = same != nullptr ? same : count < slots ? nullptr : oldest;
 	guard = 0;
 	for (uint8_t* list = At<uint8_t*>(owner, ListOwnerFirst); list != nullptr && guard < MaxCurseLists;
@@ -89,15 +89,14 @@ auto ResistCurse(uint32_t dataFlag, Unit* target, const d2r::CurseParams* params
 	if (resistance == 0) {
 		return;
 	}
-	const auto value = d2r::Engine<int32_t (*)(Game*, Unit*, int32_t, int32_t) noexcept>(CurseStatValue);
-	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
+	const auto setStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat);
 	const bool player = At<int32_t>(target, UnitType) == 0;
 	for (int i = fresh ? 0 : 1; i < 6; ++i) {
 		const int32_t stat = params->stats[i];
 		if (stat < 0) {
 			continue;
 		}
-		const int32_t base = value(params->game, target, stat, params->values[i]);
+		const int32_t base = pd2r::skills::TargetStatValue(params->game, target, stat, params->values[i]);
 		if (base == 0) {
 			continue;  // D2R set nothing for it
 		}
@@ -116,8 +115,7 @@ auto CurseGate(const d2r::CurseParams* params, Unit* target, int32_t& frames, in
 	const auto capped = [player](int32_t r) { return player && r > CurseResistanceCap ? CurseResistanceCap : r; };
 	const int32_t resistance = StatOf(target, StatCurseResistance);
 	if (resistance != 0 && params->stats[0] >= 0) {
-		const int32_t base = d2r::Engine<int32_t (*)(Game*, Unit*, int32_t, int32_t) noexcept>(d2r::rva::CurseStatValue)(
-			params->game, target, params->stats[0], params->values[0]);
+		const int32_t base = pd2r::skills::TargetStatValue(params->game, target, params->stats[0], params->values[0]);
 		if (base != 0 && Resisted(base, capped(resistance)) == 0) {
 			++g_curseGate;
 			return false;
@@ -139,15 +137,16 @@ ApplyCurseFn g_applyCurseOriginal = nullptr;
 // the duration by it uncapped, and refuses a curse on a unit with attract. PD2 does neither, so the call runs with
 // the target's stat 109 zeroed on its base layer (the gate already cut `frames`) and its attract bit off. Both come
 // back before this returns; nothing else runs in between (one game thread).
-auto ApplyUngated(Unit* target, d2r::CurseParams* params, uint32_t dataFlag, int32_t frames, int32_t duration) noexcept
-	-> int64_t {
+// `apply` puts the curse on: D2R's ApplyCurse unless the caller has its own.
+auto ApplyUngated(Unit* target, d2r::CurseParams* params, uint32_t dataFlag, int32_t frames, int32_t duration,
+                  ApplyCurseFn apply = nullptr) noexcept -> int64_t {
 	using namespace d2r::rva;
-	const auto setStat = d2r::Engine<void (*)(Unit*, uint32_t, int32_t, uint32_t) noexcept>(SetUnitStat);
+	const auto setStat = d2r::Engine<void (*)(Unit*, uint32_t, int32_t, uint32_t) noexcept>(d2r::sig::SetUnitStat);
 	void* owner = At<void*>(target, UnitListOwner);
 	int32_t base = 0;
 	bool zeroed = false;
 	if (duration != 0 && owner != nullptr) {
-		base = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue)(dataFlag, owner,
+		base = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue)(dataFlag, owner,
 		                                                                                          StatCurseDuration, 0);
 		setStat(target, StatCurseDuration, base - duration, 0);
 		zeroed = StatOf(target, StatCurseDuration) == 0;
@@ -157,7 +156,7 @@ auto ApplyUngated(Unit* target, d2r::CurseParams* params, uint32_t dataFlag, int
 		}
 	}
 	// The bit UnitHasState reads (SetStateGfxFlag writes another array)
-	const auto hasState = d2r::Engine<uint32_t (*)(Unit*, int32_t) noexcept>(UnitHasState);
+	const auto hasState = d2r::Engine<uint32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitHasState);
 	auto* word = owner != nullptr && At<int32_t>(owner, ListOwnerMark) < 0
 	                 ? reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(owner) + ListOwnerStates + (StateAttract >> 5) * 4)
 	                 : nullptr;
@@ -171,7 +170,7 @@ auto ApplyUngated(Unit* target, d2r::CurseParams* params, uint32_t dataFlag, int
 	}
 	const int32_t asked = params->frames;
 	params->frames = zeroed ? frames : asked;  // the srvdo's area walk reuses params for its next target
-	const int64_t applied = g_applyCurseOriginal(target, params);
+	const int64_t applied = (apply != nullptr ? apply : g_applyCurseOriginal)(target, params);
 	params->frames = asked;
 	if (zeroed) {
 		setStat(target, StatCurseDuration, base, 0);
@@ -180,7 +179,7 @@ auto ApplyUngated(Unit* target, d2r::CurseParams* params, uint32_t dataFlag, int
 		}
 	}
 	// A full target may have lost the attract curse itself to this one: then its bit stays off
-	if (attracted && d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(UnitStateList)(target, StateAttract) != nullptr) {
+	if (attracted && d2r::Engine<void* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList)(target, StateAttract) != nullptr) {
 		*word |= bit;
 	}
 	if (attracted) {
@@ -209,15 +208,14 @@ std::atomic<uint32_t> g_darkPacts {0};
 constexpr int MonStats2Index = 0x4c;                      // int16 monstats -> monstats2 row
 constexpr int TablesMonStats2 = 0xf98, TablesMonStats2Count = 0xfa0;
 constexpr int MonStats2Size = 0x128, MonStats2Flags1 = 0x5;  // byte: flags bits 8-15
-constexpr uint64_t BitMasks = 0x1d996d0;                   // uint32[32]: 1 << i (MeleeRollFlagMask is entry 0)
 
 auto StateRefused(uint32_t dataFlag, Unit* target) noexcept -> bool {
 	using namespace d2r::rva;
 	if (At<int32_t>(target, UnitType) != UnitMonster) {
 		return false;
 	}
-	const auto* masks = reinterpret_cast<const uint8_t*>(d2r::imageBase + BitMasks);
-	const uint8_t* mon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(MonStatsRecord)(
+	const auto* masks = reinterpret_cast<const uint8_t*>(d2r::sig::MeleeRollFlagMask.address);  // uint32[32]: 1 << i
+	const uint8_t* mon = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::MonStatsRecord)(
 		dataFlag, At<int32_t>(target, UnitClassId));
 	if (mon == nullptr || (At<uint8_t>(mon, MonFlags + 1) & masks[0]) != 0) {
 		return true;
@@ -246,7 +244,7 @@ auto DarkPactOne(d2r::AreaContext* area, Unit* victim) noexcept -> int32_t {
 	d2r::CopyRolled(*hit->rolled, damage);
 	damage.hitFlags = DarkPactHitFlags;
 	damage.resultFlags = DarkPactResultFlags;
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*) noexcept>(d2r::rva::AreaApply)(static_cast<Game*>(area->game),
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*) noexcept>(d2r::sig::AreaApply)(static_cast<Game*>(area->game),
 	                                                                               area->unit, victim, &damage);
 	++hit->victims;
 	d2r::ReleaseDamage(damage);
@@ -271,9 +269,9 @@ auto ApplyDarkPact(Unit* target, d2r::CurseParams* params, uint32_t dataFlag) no
 		++g_darkPacts;
 		return 0;
 	}
-	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(ListStatValue);
-	const auto setListStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat);
-	const auto stateList = d2r::Engine<uint8_t* (*)(Unit*, int32_t) noexcept>(UnitStateList);
+	const auto listStat = d2r::Engine<int32_t (*)(uint32_t, void*, int32_t, int32_t) noexcept>(d2r::sig::ListStatValue);
+	const auto setListStat = d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat);
+	const auto stateList = d2r::Engine<uint8_t* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList);
 	// PD2's walk: count the curses, keep the most slots any was cast with, find the oldest timed one
 	const int32_t own = StatOf(caster, StatMaxCurses) + 1;
 	int32_t slots = own;
@@ -303,9 +301,9 @@ auto ApplyDarkPact(Unit* target, d2r::CurseParams* params, uint32_t dataFlag) no
 	     list = At<uint8_t*>(list, ListNext), ++guard) {
 		if ((At<uint32_t>(list, ListFlags) & ListFlagCurse) != 0 && list != oldest) {
 			consumed = At<int32_t>(list, ListState);
-			d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(SetStateBit)(target, consumed, 0);
-			d2r::Engine<void (*)(Unit*, void*) noexcept>(DetachStatList)(target, list);
-			d2r::Engine<void (*)(uint32_t, void*) noexcept>(FreeStatList)(dataFlag, list);
+			d2r::Engine<void (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::SetStateBit)(target, consumed, 0);
+			d2r::Engine<void (*)(Unit*, void*) noexcept>(d2r::sig::DetachStatList)(target, list);
+			d2r::Engine<void (*)(uint32_t, void*) noexcept>(d2r::sig::FreeStatList)(dataFlag, list);
 			break;
 		}
 	}
@@ -319,13 +317,13 @@ auto ApplyDarkPact(Unit* target, d2r::CurseParams* params, uint32_t dataFlag) no
 	if (skill != nullptr && caster != nullptr && d2r::UnitXY(target, &x, &y)) {
 		const int32_t radius = d2r::EvalCalc(game, caster, skill, SkCalc1, params->skill, params->level) + count - 1;
 		d2r::LeapKnockback rolled;
-		d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(ElementalDamage)(caster, &rolled, params->skill,
+		d2r::Engine<void (*)(Unit*, void*, int32_t, int32_t) noexcept>(d2r::sig::ElementalDamage)(caster, &rolled, params->skill,
 		                                                                                params->level);
 		auto& magic = *reinterpret_cast<int32_t*>(reinterpret_cast<uint8_t*>(&rolled) + DmgMagic);
 		magic = DarkPactDamage(magic, count);
 		DarkPactHit hit {&rolled, 0};
-		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(UnitRoom)(target), x, y};
-		d2r::Engine<AreaFn>(AreaUnits)(game, caster, &center, radius, AreaUnitMask, DarkPactOne, &hit, 0);
+		d2r::AreaCenter center {d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::UnitRoom)(target), x, y};
+		d2r::Engine<AreaFn>(d2r::sig::AreaUnits)(game, caster, &center, radius, AreaUnitMask, DarkPactOne, &hit, 0);
 		d2r::ReleaseDamage(rolled);
 	}
 	// dark_pact itself, past the max-curses rule: NewStateList sees only an older dark_pact list, if any
@@ -359,7 +357,7 @@ auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t {
 	}
 	const uint32_t dataFlag = d2r::DataFlag(params->game);
 	const int32_t state = params->state;
-	if (state < 0 || d2r::Engine<uint32_t (*)(uint32_t, int32_t) noexcept>(StateIsCurse)(dataFlag, state) == 0) {
+	if (state < 0 || d2r::Engine<uint32_t (*)(uint32_t, int32_t) noexcept>(d2r::sig::StateIsCurse)(dataFlag, state) == 0) {
 		return g_applyCurseOriginal(target, params);
 	}
 	if (state == StateDarkPact) {
@@ -369,8 +367,13 @@ auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t {
 	if (!CurseGate(params, target, frames, duration)) {
 		return 0;
 	}
-	const auto stateList = d2r::Engine<uint8_t* (*)(Unit*, int32_t) noexcept>(UnitStateList);
+	const auto stateList = d2r::Engine<uint8_t* (*)(Unit*, int32_t) noexcept>(d2r::sig::UnitStateList);
+	// NewStateList keeps the target's own list only for the same skill and level (0x434010-0x43402f) and frees it for
+	// anything else. The new list can then get the freed one's address, so comparing pointers does not tell them apart.
 	uint8_t* before = stateList(target, state);
+	const auto listInt = [](const sigscan::Entry& fn, void* list) { return d2r::Engine<int32_t (*)(void*) noexcept>(fn)(list); };
+	const bool refresh = before != nullptr && listInt(d2r::sig::ListSkill, before) == params->skill &&
+	                     listInt(d2r::sig::ListLevel, before) == params->level;
 	uint8_t* hidden[MaxCurseLists];
 	int hiddenCount = 0;
 	const int32_t slots = MakeRoom(dataFlag, params->caster, target, state, hidden, hiddenCount);
@@ -382,13 +385,70 @@ auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t {
 	if (list == nullptr) {
 		return applied;
 	}
-	const bool fresh = list != before;
-	if (fresh && slots > StatOf(target, StatCurseSlots)) {
-		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(SetListStat)(dataFlag, list,
+	if (!refresh && slots > StatOf(target, StatCurseSlots)) {
+		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat)(dataFlag, list,
 		                                                                                      StatCurseSlots, slots, 0);
 	}
-	ResistCurse(dataFlag, target, params, list, fresh);
+	ResistCurse(dataFlag, target, params, list, !refresh);
 	return applied;
+}
+
+// --- Attract and Confuse (#3974) ---------------------------------------------------------------------------------------
+// ApplyCurse serves the curse srvdo (30) alone. Attract's srvdo (59, 93847 0x55ccb0) and Confuse's area callback
+// (0x55ac40, srvdo 61) hand their curse to NewStateList themselves, so the slots and the gate above missed them: with a
+// free slot they still took the target's other curse off, and Confuse was refused on a unit with attract. PD2 points two
+// more calls of its state creator in the Necromancer's code at 0x1036d7d0 (D2Game +0x50c47 and +0x51e44): inferred to be
+// these two, not read in 1.13c. Their request
+// names no stat, so curse_effectiveness has nothing to scale; Confuse sets its stats afterwards with a setter PD2 leaves.
+struct ListCurse {
+	d2r::CurseParams curse;          // the request as MakeRoom, CurseGate and ApplyUngated read it
+	d2r::StateListRequest* request;  // D2R's own
+	void* list;                      // what NewStateList answered
+};
+
+auto PutListCurse(Unit*, d2r::CurseParams* params) noexcept -> int64_t {
+	auto* put = reinterpret_cast<ListCurse*>(params);  // the first member of one, below
+	put->request->frames = params->frames;
+	put->list = d2r::Engine<void* (*)(d2r::StateListRequest*) noexcept>(d2r::sig::NewStateList)(put->request);
+	return put->list != nullptr ? 1 : 0;
+}
+
+// In place of their two calls of NewStateList (list_curses.cpp): the curse's list, or null when it was refused
+auto CurseList(d2r::StateListRequest* request) noexcept -> void* {
+	using namespace d2r::rva;
+	Unit* caster = request->owner;
+	Unit* target = request->unit;
+	ListCurse put {};
+	put.request = request;
+	d2r::CurseParams& curse = put.curse;
+	curse.game = At<Game*>(target, UnitGame);
+	curse.caster = caster;
+	curse.skill = request->skill;
+	curse.level = request->level;
+	curse.frames = request->frames;
+	std::fill(std::begin(curse.stats), std::end(curse.stats), -1);
+	curse.state = request->state;
+	const uint32_t dataFlag = d2r::DataFlag(curse.game);
+	if (d2r::Engine<uint32_t (*)(uint32_t, int32_t) noexcept>(d2r::sig::StateIsCurse)(dataFlag, curse.state) == 0) {
+		PutListCurse(target, &curse);
+		return put.list;
+	}
+	int32_t frames = 0, duration = 0;
+	if (!CurseGate(&curse, target, frames, duration)) {
+		return nullptr;
+	}
+	uint8_t* hidden[MaxCurseLists];
+	int hiddenCount = 0;
+	const int32_t slots = MakeRoom(dataFlag, caster, target, curse.state, hidden, hiddenCount);
+	ApplyUngated(target, &curse, dataFlag, frames, duration, PutListCurse);
+	for (int i = 0; i < hiddenCount; ++i) {
+		*reinterpret_cast<uint32_t*>(hidden[i] + ListFlags) |= ListFlagCurse;
+	}
+	if (put.list != nullptr && slots > StatOf(target, StatCurseSlots)) {
+		d2r::Engine<void (*)(uint32_t, void*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetListStat)(
+			dataFlag, put.list, StatCurseSlots, slots, 0);
+	}
+	return put.list;
 }
 
 // --- Boss curse (#1902): the curse umod's area callback, 93847 0x4a06b0 (1.13c D2Game 0x24030) ----------------------
@@ -400,7 +460,6 @@ auto CurseApply(Unit* target, d2r::CurseParams* params) noexcept -> int64_t {
 // PD2's callback casts MonAmplifyDamage (PD2 424, merged 494; test_boss_curse.py checks the row); the level stays the
 // handler's, from row 66
 constexpr int32_t SkillMonAmplifyDamage = 494;
-constexpr int SkAuraTargetState = 0xa2;     // int16 auratargetstate: the state the callback puts
 
 // ApplyCurse reads past CurseParams: 0x60 and 0x68 hold the skill's +0xa4 and +0xac, which its state send reads
 struct BossCurseParams {
@@ -410,6 +469,36 @@ struct BossCurseParams {
 };
 static_assert(offsetof(BossCurseParams, sendA) == 0x60 && offsetof(BossCurseParams, sendB) == 0x68);
 
+}  // namespace itemrules
+
+auto SkillCurse(d2r::Game* game, d2r::Unit* caster, d2r::Unit* target, int32_t skillId, int32_t level) noexcept -> void {
+	using namespace itemrules;
+	using namespace d2r::rva;
+	const uint8_t* skill = d2r::api.getSkillRecord(d2r::DataFlag(game), skillId);
+	if (skill == nullptr || At<int16_t>(skill, SkAuraTargetState) < 0) {
+		return;
+	}
+	BossCurseParams p {};
+	d2r::CurseParams& c = p.curse;
+	c.game = game;
+	c.caster = caster;
+	c.skill = skillId;
+	c.level = level;
+	c.key = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitStateKey)(caster);
+	c.frames = d2r::EvalCalc(game, caster, skill, SkAuraLenCalc, skillId, level);
+	for (int i = 0; i < 6; ++i) {
+		const int16_t stat = At<int16_t>(skill, SkAuraStat1 + 2 * i);
+		c.stats[i] = stat < 0 ? -1 : stat;
+		c.values[i] = stat < 0 ? 0 : d2r::EvalCalc(game, caster, skill, SkAuraStatCalc1 + 4 * i, skillId, level);
+	}
+	c.state = At<int16_t>(skill, SkAuraTargetState);
+	p.sendA = At<uint64_t>(skill, SkSendStateA);
+	p.sendB = At<uint64_t>(skill, SkSendStateB);
+	d2r::Engine<ApplyCurseFn>(d2r::sig::ApplyCurse)(target, &c);  // its entry, so CurseApply when the curse hook is on
+}
+
+namespace itemrules {
+
 BossCurseFn g_bossCurseOriginal = nullptr;  // never called: the replacement does the whole job
 int32_t (*g_bossCurseHostile)(Game*, Unit*, Unit*) noexcept = nullptr;
 
@@ -418,27 +507,7 @@ auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -
 	if (game == nullptr || caster == nullptr || target == nullptr || g_bossCurseHostile(game, caster, target) == 0) {
 		return;  // the callback's own first check, ahead of MakeRoom touching the target's curses
 	}
-	const uint8_t* skill = d2r::api.getSkillRecord(d2r::DataFlag(game), SkillMonAmplifyDamage);
-	if (skill == nullptr || At<int16_t>(skill, SkAuraTargetState) < 0) {
-		return;
-	}
-	BossCurseParams p {};
-	d2r::CurseParams& c = p.curse;
-	c.game = game;
-	c.caster = caster;
-	c.skill = SkillMonAmplifyDamage;
-	c.level = level;
-	c.key = d2r::Engine<int32_t (*)(Unit*) noexcept>(UnitStateKey)(caster);
-	c.frames = d2r::EvalCalc(game, caster, skill, SkAuraLenCalc, SkillMonAmplifyDamage, level);
-	for (int i = 0; i < 6; ++i) {
-		const int16_t stat = At<int16_t>(skill, SkAuraStat1 + 2 * i);
-		c.stats[i] = stat < 0 ? -1 : stat;
-		c.values[i] = stat < 0 ? 0 : d2r::EvalCalc(game, caster, skill, SkAuraStatCalc1 + 4 * i, SkillMonAmplifyDamage, level);
-	}
-	c.state = At<int16_t>(skill, SkAuraTargetState);
-	p.sendA = At<uint64_t>(skill, SkSendStateA);
-	p.sendB = At<uint64_t>(skill, SkSendStateB);
-	const int64_t applied = CurseApply(target, &c);
+	SkillCurse(game, caster, target, SkillMonAmplifyDamage, level);
 }
 
 }  // namespace itemrules
@@ -446,7 +515,7 @@ auto BossCurse(Game* game, Unit* caster, Unit* target, int32_t level) noexcept -
 // Item rules (item/registry.h): the order numbers keep InstallItemRules' earlier call order.
 static void InstallItemCurses(const D2RL::PluginContext* context, pd2r::ItemReport& rule) noexcept {
 	using namespace d2r::rva;
-	const bool curses = context->InstallInlineHook(ApplyCurse, ApplyCurseEntry, sizeof(ApplyCurseEntry), CurseApply,
+	const bool curses = context->InstallInlineHook(d2r::sig::ApplyCurse.rva, ApplyCurseEntry, sizeof(ApplyCurseEntry), CurseApply,
 	                                               &g_applyCurseOriginal);
 	rule(curses, "curses");
 	// Only with the curse hook: without it the boss curse would skip the rules all the same

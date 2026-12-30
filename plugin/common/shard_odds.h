@@ -46,7 +46,7 @@ struct Plan {
 };
 
 // `corrupted`: the item's corrupted or corruptor stat is set. `mirrored`: the Cube refuses it for every recipe (cube_refusals.h).
-inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored = false) noexcept -> Plan {
+inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored = false, bool unique = false) noexcept -> Plan {
 	if (mirrored) {
 		return {Refusal::Mirrored};
 	}
@@ -55,7 +55,7 @@ inline auto MakePlan(const std::vector<Row>& rows, bool corrupted, bool mirrored
 	}
 	for (const Row& row : rows) {
 		if (row.op == OpRefuse) {
-			return {Refusal::Normal};
+			return {unique ? Refusal::NoRecipe : Refusal::Normal};  // op 30: a white map, or a unique one
 		}
 		if (row.op == OpOutcome && row.value >= 0) {
 			return {Refusal::CubeOnly};  // the Cube would run an outcome with no roll: not a corruption we know
@@ -122,6 +122,7 @@ inline constexpr char White = '0', Red = '1', Gold = '4';
 struct Target {
 	bool map = false;
 	bool filled = false;  // items in its sockets: a replaced item takes them along
+	bool socketless = false;  // the game's socket limit for it is 0: a `sock` row lands nothing
 };
 
 inline auto RefusalText(Refusal refusal) -> std::string_view {
@@ -154,7 +155,7 @@ inline auto TargetText(const Plan& plan, const std::vector<Row>& rows, Target ta
 	line(Kind::Rare, Red, "Replaced by a random rare" + lost);
 	line(Kind::Set, Red, "Replaced by a set " + noun + lost);
 	line(Kind::Unique, target.map ? Gold : Red, "Replaced by a unique " + noun + lost);
-	line(Kind::Sockets, White, "Adds sockets");
+	line(Kind::Sockets, White, target.socketless ? "No change" : "Adds sockets");
 	line(Kind::Bonus, White, "Adds a corrupted bonus");
 	return out;
 }

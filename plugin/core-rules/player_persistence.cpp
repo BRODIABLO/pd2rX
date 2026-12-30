@@ -6,10 +6,12 @@
 #include "lan_identity.h"
 #include "mod_resources.h"
 #include "set_home.h"
+#include "guest_progress/guest_progress.h"
 
 #include <D2RLPlugin/api.h>
 
 #include <windows.h>
+#include <bcrypt.h>
 #include <knownfolders.h>
 #include <shlobj.h>
 #pragma comment(lib, "shell32.lib")
@@ -48,6 +50,9 @@ size_t g_groupSize[MaxProgress];
 size_t g_progressStart = 0;
 size_t g_progressCount = 0;
 bool g_progressOverflow = false;
+std::array<GuestTotals, 4> g_guestTotals {};  // by session; free without one
+std::chrono::steady_clock::time_point g_guestRetryAt {};  // the next write of totals, after a commit or a failure
+constexpr std::chrono::seconds GuestWriteEvery {5};
 bool g_stopping = false;
 bool g_checkpoint = false;
 // Alpha League session hint (#3472): latest state only. Empty path = off (Standard, no opt-in or bad opt-in).
@@ -154,7 +159,8 @@ auto ReadSmall(const std::filesystem::path& path) -> std::optional<std::string> 
 
 // Season Challenges (#3507): merge the earned facts into each mode's file while the confirmed track is open. The file
 // takes the larger of what this process holds and what the file says, so a restart, a crash or a deleted file never
-// lowers a count.
+// lowers a count. Facts earned while no season is open are dropped; facts a file we could not read kept out of the
+// totals go back for the next write.
 void WriteChallengeFacts() noexcept {
 	static bool warned = false;
 	alpha::Facts earned[2];
@@ -167,6 +173,9 @@ void WriteChallengeFacts() noexcept {
 		const auto track = ReadSmall(g_saveDir / alpha::TrackFile);
 		const auto season = track ? alpha::OpenSeason(*track) : std::string {};
 		ok = track.has_value();
+		if (ok && season.empty()) {
+			for (auto& facts : earned) facts.clear();
+		}
 		for (int hardcore = 0; hardcore < 2 && !season.empty(); ++hardcore) {
 			auto& held = g_held[hardcore];
 			if (earned[hardcore].empty() && held.season != season) continue;
@@ -175,8 +184,7 @@ void WriteChallengeFacts() noexcept {
 			alpha::FactsDoc file;
 			const auto read = ReadSmall(path);
 			if (!read) {
-				// Keep the earned facts for the next write rather than overwrite a file we could not read.
-				for (const auto& [key, value] : earned[hardcore]) alpha::Earn(held.facts, key, value);
+				// Not into `held`: Grow would later take the file's larger total instead of adding them to it.
 				ok = false;
 				continue;
 			}
@@ -195,12 +203,17 @@ void WriteChallengeFacts() noexcept {
 				bad += L".bad";
 				MoveFileExW(path.c_str(), bad.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
 			}
-			for (const auto& [key, value] : earned[hardcore]) alpha::Earn(held.facts, key, value);
+			alpha::MoveEarned(earned[hardcore], held.facts);
 			const auto out = alpha::WriteFacts(held);
 			ok = WriteAtomic(path, out.data(), out.size()) && ok;
 		}
 	} catch (...) {
 		ok = false;
+	}
+	try {
+		std::lock_guard lock(g_lock);
+		for (int hardcore = 0; hardcore < 2; ++hardcore) alpha::MoveEarned(earned[hardcore], g_earned[hardcore]);
+	} catch (...) {
 	}
 	if (!ok && !warned) {
 		plog::Warn("Season Challenges: could not write the facts file");
@@ -236,6 +249,47 @@ void StartHint(bool alphaProfile) noexcept {
 	}
 }
 
+// The caller holds g_lock.
+auto WaitingTotals() noexcept -> GuestTotals* {
+	for (auto& totals : g_guestTotals)
+		if (totals.session != ProgressSession{}) return &totals;
+	return nullptr;
+}
+
+// The caller holds g_lock. At unload they are tried once more, without the wait.
+auto DueTotals() noexcept -> GuestTotals* {
+	return g_stopping || std::chrono::steady_clock::now() >= g_guestRetryAt ? WaitingTotals() : nullptr;
+}
+
+// Puts totals that were not committed back, unless newer ones of their session wait. Without this the last totals of a
+// visit would be lost: no new count brings them again.
+void KeepTotals(const GuestTotals& totals) noexcept {
+	std::lock_guard lock(g_lock);
+	if (g_stopping) return;
+	g_guestRetryAt = std::chrono::steady_clock::now() + GuestWriteEvery;
+	GuestTotals* free = nullptr;
+	for (auto& waiting : g_guestTotals) {
+		if (waiting.session == totals.session) return;
+		if (!free && waiting.session == ProgressSession{}) free = &waiting;
+	}
+	if (free) *free = totals;
+}
+
+auto CommitGuestTotals(const GuestTotals& totals) noexcept -> bool {
+	auto result = LanWriteResult::Retry;
+	// A try can wait the writer's busy timeout (a second). The unload joins this thread, so it gets two tries.
+	for (int tries = 0; result == LanWriteResult::Retry && tries < 40; ++tries) {
+		if (tries) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+		result = g_writer->WriteSessionTotals(totals.identity.View(), totals.session, totals.counts,
+		                                       totals.playedSeconds, totals.mode);
+		if (result == LanWriteResult::Retry && tries >= 1) {
+			std::lock_guard lock(g_lock);
+			if (g_stopping) break;
+		}
+	}
+	return result == LanWriteResult::Committed;
+}
+
 void RunWriter() noexcept {
 	bool changed = false;
 	bool warned = false;
@@ -245,10 +299,14 @@ void RunWriter() noexcept {
 		bool overflow = false;
 		std::array<LanWrite, ProgressBatch> batch;
 		size_t batchCount = 0;
+		std::optional<GuestTotals> guestTotals;
 		bool stopping = false;
 		{
 			std::unique_lock lock(g_lock);
-			g_ready.wait(lock, [] { return g_count || g_progressCount || g_stopping || g_checkpoint || g_hint.pending; });
+			const auto work = [] { return g_count || g_progressCount || DueTotals() || g_stopping || g_checkpoint || g_hint.pending; };
+			// Totals that arrive before they are due must end the open wait, for the timed one.
+			if (!WaitingTotals()) g_ready.wait(lock, [&work] { return work() || WaitingTotals(); });
+			if (WaitingTotals()) g_ready.wait_until(lock, g_guestRetryAt, work);
 			overflow = g_progressOverflow;
 			g_progressOverflow = false;
 			haveWrite = g_count != 0;
@@ -265,6 +323,9 @@ void RunWriter() noexcept {
 					}
 					g_progressCount -= group;
 				}
+			} else if (auto* waiting = DueTotals()) {
+				guestTotals = *waiting;
+				*waiting = {};
 			} else {
 				stopping = g_stopping;
 				g_checkpoint = false;
@@ -273,7 +334,7 @@ void RunWriter() noexcept {
 		bool publish = false;
 		uint64_t hintGeneration = 0;
 		bool hintInGame = false;
-		if (!haveWrite && !batchCount) {
+		if (!haveWrite && !batchCount && !guestTotals) {
 			std::lock_guard lock(g_lock);
 			publish = g_hint.Take(&hintGeneration, &hintInGame);
 		}
@@ -313,6 +374,15 @@ void RunWriter() noexcept {
 			} else if (!warned) {
 				plog::Warn("LAN progress: SQLite could not commit a batch");
 				warned = true;
+			}
+		} else if (guestTotals) {
+			if (CommitGuestTotals(*guestTotals)) {
+				changed = true;
+				std::lock_guard lock(g_lock);
+				g_guestRetryAt = std::chrono::steady_clock::now() + GuestWriteEvery;
+			} else {
+				guest_progress::ProgressNotSaved();
+				KeepTotals(*guestTotals);
 			}
 		} else {
 			changed = changed && !Backup();
@@ -441,13 +511,71 @@ void StopPlayerPersistence() noexcept {
 	}
 }
 
+auto ReadSaveMode(const char* name) noexcept -> ProgressMode {
+	if (g_saveDir.empty() || !sethome::SafeName(name)) return ProgressMode::Unknown;
+	try {
+		const auto path = g_saveDir / sethome::NamePath(std::string(name) + ".d2s");
+		// Shared for deletion too, so the game can replace the file at any time.
+		const HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+		                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (file == INVALID_HANDLE_VALUE) return ProgressMode::Unknown;
+		uint8_t head[0x15];
+		DWORD size = 0;
+		const bool read = ReadFile(file, head, sizeof(head), &size, nullptr) != FALSE;
+		CloseHandle(file);
+		return read ? ModeFromSave({head, size}) : ProgressMode::Unknown;
+	} catch (...) {
+		return ProgressMode::Unknown;
+	}
+}
+
+auto ReadSaveDigest(const char* name, std::array<uint8_t, 32>& digest) noexcept -> bool {
+	constexpr DWORD MaxSave = 4 * 1024 * 1024;
+	if (g_saveDir.empty() || !sethome::SafeName(name)) return false;
+	try {
+		const auto path = g_saveDir / sethome::NamePath(std::string(name) + ".d2s");
+		const HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+		                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (file == INVALID_HANDLE_VALUE) return false;
+		const std::unique_ptr<void, decltype(&CloseHandle)> handle(file, CloseHandle);
+		const DWORD size = GetFileSize(file, nullptr);
+		if (size == 0 || size > MaxSave) return false;
+		std::string bytes(size, '\0');
+		DWORD read = 0;
+		return ReadFile(file, bytes.data(), size, &read, nullptr) != FALSE && read == size &&
+		       BCryptHash(BCRYPT_SHA256_ALG_HANDLE, nullptr, 0, reinterpret_cast<PUCHAR>(bytes.data()), size, digest.data(),
+		                  static_cast<ULONG>(digest.size())) == 0;
+	} catch (...) {
+		return false;
+	}
+}
+
+auto QueueGuestTotals(const GuestTotals& totals) noexcept -> bool {
+	{
+		std::lock_guard lock(g_lock);
+		if (g_stopping || !g_worker) return false;
+		GuestTotals* slot = nullptr;
+		for (auto& waiting : g_guestTotals) {
+			if (waiting.session == totals.session) {
+				slot = &waiting;
+				break;
+			}
+			if (!slot && waiting.session == ProgressSession{}) slot = &waiting;
+		}
+		if (!slot) return false;
+		*slot = totals;
+	}
+	g_ready.notify_one();
+	return true;
+}
+
 auto ResolveHomeIdentity(const char* name, const std::array<uint8_t, 32>* digest, HomeIdentity& identity,
                          int64_t* fileCreatedUnixSeconds, ProgressMode* mode) noexcept -> bool {
 	if (g_saveDir.empty() || !sethome::SafeName(name)) {
 		return false;
 	}
 	try {
-		const auto path = g_saveDir / (std::string(name) + ".d2s");
+		const auto path = g_saveDir / sethome::NamePath(std::string(name) + ".d2s");
 		const HANDLE file = CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES,
 		                                FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
 		                                FILE_FLAG_OPEN_REPARSE_POINT, nullptr);

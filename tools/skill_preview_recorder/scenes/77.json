@@ -1,0 +1,13 @@
+{
+ "template": "curse",
+ "skill": "Terror",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.7105,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat nominions 1"
+ ]
+}

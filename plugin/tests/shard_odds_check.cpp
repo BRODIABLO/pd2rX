@@ -151,17 +151,31 @@ int main(int, char** argv) {
 		std::printf("%s: %d replaced, %d sockets of %d\n", c.name, replaced, sockets, o.total);
 		Check(sum == o.total && (c.replaced < 0 || replaced == c.replaced) && (c.sockets < 0 || sockets == c.sockets), std::string(c.name) + ": odds");
 	}
+	// White boots, gloves and belts take the same white armor rows as a helm, but the game never gives them a socket
+	const auto white = [&](const char* type, const char* quality, bool socketless) {
+		const auto found = RowsFor(table, {{type, "armo"}, quality, false}, "wss", &known);
+		return TargetText(MakePlan(found, false), found, {.socketless = socketless});
+	};
+	const std::string half = Coloured(Gold, "Click to corrupt") + "\n" + Coloured(Red, "50% - Replaced by a random rare") + "\n";
+	for (const char* quality : {"low", "nor", "hiq"}) {
+		for (const char* type : {"boot", "glov", "belt"}) {
+			Check(white(type, quality, true) == half + Coloured(White, "50% - No change"), std::string(quality) + " " + type + ": no sockets to add");
+		}
+		for (const char* type : {"helm", "tors"}) {
+			Check(white(type, quality, false) == half + Coloured(White, "50% - Adds sockets"), std::string(quality) + " " + type + ": adds sockets");
+		}
+	}
 	for (const char* tier : {"t1me", "t2me", "t3me", "t4me"}) {
-		const auto found = RowsFor(table, {{tier, "cmap"}, "rar", false}, "wss", &known);
+		const auto found = RowsFor(table, {{tier, "map"}, "rar", false}, "wss", &known);
 		const Plan p = MakePlan(found, false);
 		const Odds o = p.roll != nullptr ? Count(found, *p.roll) : Odds {};
 		Check(p.refusal == Refusal::None && o.rolls[static_cast<int>(Kind::Unique)] == (std::string_view(tier) == "t4me" ? 0 : 30) &&
 		          o.rolls[static_cast<int>(Kind::Bonus)] + o.rolls[static_cast<int>(Kind::Unique)] == 3000, std::string("rare ") + tier + " map: odds");
-		Check(MakePlan(RowsFor(table, {{tier, "cmap"}, "nor", false}, "wss", &known), false).refusal == Refusal::Normal, std::string("white ") + tier + " map: refused");
+		Check(MakePlan(RowsFor(table, {{tier, "map"}, "nor", false}, "wss", &known), false).refusal == Refusal::Normal, std::string("white ") + tier + " map: refused");
 	}
 	Check(MakePlan(RowsFor(table, {{"cm1", "char"}, "mag", false}, "wss", &known), false).refusal == Refusal::NoRecipe, "a small charm is refused");
 	Check(MakePlan(RowsFor(table, {{"helm", "armo"}, "uni", true}, "cwss", &known), false).refusal == Refusal::NoRecipe, "the tainted shard takes no helm");
-	Check(MakePlan(RowsFor(table, {{"t5me", "cmap"}, "uni", false}, "wss", &known), false).refusal == Refusal::NoRecipe, "a unique map is refused");
+	Check(MakePlan(RowsFor(table, {{"t5me", "map"}, "uni", false}, "wss", &known), false, false, true).refusal == Refusal::NoRecipe, "a unique map is refused");
 	Check(known, "corruption rows use only qualifiers the plugin tests");
 	return g_fail == 0 ? 0 : 1;
 }

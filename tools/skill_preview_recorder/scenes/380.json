@@ -1,0 +1,67 @@
+{
+ "template": "summon",
+ "skill": "Blood Boil",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.8145,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_fire_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   6,
+   -4
+  ],
+  [
+   7,
+   -6
+  ],
+  [
+   4,
+   -6
+  ]
+ ],
+ "cast": {
+  "at": [
+   4,
+   -4
+  ]
+ },
+ "then": [
+  {
+   "at": [
+    18.98,
+    16.52
+   ],
+   "button": "left",
+   "after": 0.8
+  },
+  {
+   "at": [
+    15.72,
+    6.39
+   ],
+   "button": "left",
+   "after": 1.5
+  },
+  {
+   "at": [
+    4,
+    -4
+   ],
+   "button": "right",
+   "after": 2.1,
+   "times": 1,
+   "gap": 1.0
+  }
+ ],
+ "clip": {
+  "start": 2.0,
+  "frames": 36
+ },
+ "kills": 2
+}

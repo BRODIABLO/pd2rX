@@ -1,0 +1,33 @@
+{
+ "template": "melee",
+ "skill": "Smite",
+ "caster": "caster-paladin-all.json",
+ "skill_icon": [
+  0.6758,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   3,
+   0
+  ],
+  [
+   2,
+   -3
+  ],
+  [
+   3,
+   3
+  ]
+ ],
+ "cast": {
+  "at": "each",
+  "times": 3,
+  "gap": 0.9
+ },
+ "kills": 3
+}

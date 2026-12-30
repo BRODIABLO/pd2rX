@@ -1,0 +1,41 @@
+{
+ "template": "summon",
+ "skill": "IronGolem",
+ "caster": "caster-necromancer-all.json",
+ "skill_icon": [
+  0.6402,
+  0.5694
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1",
+  "cheat nominions 1",
+  "clearitems",
+  "cheat spawn lsd"
+ ],
+ "monster": 19,
+ "monsters": [
+  [
+   6,
+   -7
+  ],
+  [
+   8,
+   -5
+  ],
+  [
+   5,
+   -8
+  ]
+ ],
+ "cast": {
+  "at": [
+   3,
+   4.5
+  ]
+ },
+ "clip": {
+  "start": 0.45
+ },
+ "kills": 1
+}

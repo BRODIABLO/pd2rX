@@ -5,6 +5,7 @@ import io
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -187,6 +188,28 @@ class RunSteps(unittest.TestCase):
         self.assertIn("FAIL Two", self.output)
         self.assertIn("boom output", self.output)
 
+    def test_only_the_plugin_step_takes_the_build_turn(self):
+        inside = []
+
+        @contextlib.contextmanager
+        def turn():
+            inside.append(len(self.calls))  # the commands run before the turn was asked for
+            yield False
+            inside.append(len(self.calls))
+        with contextlib.redirect_stdout(io.StringIO()):
+            ci_local.run_steps(self.steps(), ROOT, {}, {}, True, self.runner(), build_turn=turn)
+        self.assertEqual(inside, [4, 5])
+
+    def test_the_plugin_step_is_skipped_when_the_turn_says_the_tree_passed(self):
+        @contextlib.contextmanager
+        def turn():
+            yield True
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ok, _ = ci_local.run_steps(self.steps(), ROOT, {}, {"python": "PY"}, True, self.runner(), build_turn=turn)
+        self.assertTrue(ok)
+        self.assertNotIn(["PY", "p"], self.calls)
+        self.assertIn("skip Plug: another run passed this tree", out.getvalue())
+
     def test_only_unittest_children_get_an_isolated_git_environment(self):
         caller = {
             "GIT_CONFIG_COUNT": "1",
@@ -216,7 +239,7 @@ class RunSteps(unittest.TestCase):
 
 
 class SingleGate(unittest.TestCase):
-    """One gate run per machine (BRODIABLO/Diablo#965): a second run is refused with the holder named, not left to compete."""
+    """One plugin build per machine (BRODIABLO/Diablo#965): a second run is refused with the holder named, not left to compete."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -257,19 +280,25 @@ class SingleGate(unittest.TestCase):
         self.assertIn("running without it", out.getvalue())
 
     def main_with(self, gate_result=0):
-        with mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(self.lock)}), \
-                mock.patch.object(ci_local, "gate", return_value=gate_result) as gate, \
+        def build(args, key):  # a gate whose range needs the plugin build
+            with ci_local.build_turn(key):
+                ran.append(True)
+            return gate_result
+        ran = []
+        with mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(self.lock), "PD2RX_CI_WAIT": "0"}), \
+                mock.patch.object(ci_local, "gate", side_effect=build), \
+                mock.patch.object(ci_local, "quick_checks", return_value=0), \
                 mock.patch.object(ci_local, "pass_key", return_value=None), \
                 contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
             code = ci_local.main(["--head", "HEAD"])
             out.flush()
-            return code, out.buffer.getvalue().decode("utf-8"), gate
+            return code, out.buffer.getvalue().decode("utf-8"), len(ran)
 
     def test_main_runs_the_gate_when_the_lock_is_free(self):
-        code, _, gate = self.main_with(0)
-        self.assertEqual((code, gate.call_count), (0, 1))
-        code, _, gate = self.main_with(1)  # a failing gate keeps its own exit code and frees the lock
-        self.assertEqual((code, gate.call_count), (1, 1))
+        code, _, builds = self.main_with(0)
+        self.assertEqual((code, builds), (0, 1))
+        code, _, builds = self.main_with(1)  # a failing gate keeps its own exit code and frees the lock
+        self.assertEqual((code, builds), (1, 1))
 
     def test_main_refuses_while_a_run_in_another_process_holds_the_lock(self):
         holder = subprocess.Popen(
@@ -281,8 +310,8 @@ class SingleGate(unittest.TestCase):
         try:
             held, pid = holder.stdout.readline().split()  # a venv launcher makes holder.pid the shim's
             self.assertEqual(held, "held")
-            code, output, gate = self.main_with()
-            self.assertEqual((code, gate.call_count), (ci_local.BUSY, 0))
+            code, output, builds = self.main_with()
+            self.assertEqual((code, builds), (ci_local.BUSY, 0))
             self.assertIn("FAIL Gate busy", output)
             self.assertIn(f"pid {pid}", output)
             self.assertIn("C:/lanes/856", output)
@@ -290,8 +319,178 @@ class SingleGate(unittest.TestCase):
             holder.stdin.close()
             holder.wait(timeout=30)
             holder.stdout.close()
-        code, _, gate = self.main_with()  # the holder ended: the OS freed the lock
-        self.assertEqual((code, gate.call_count), (0, 1))
+        code, _, builds = self.main_with()  # the holder ended: the OS freed the lock
+        self.assertEqual((code, builds), (0, 1))
+
+
+# A real process for the queue tests: argv is the tools folder, the lock, a name, the wait limit and the order log.
+CONTENDER = """
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import ci_local
+ci_local.POLL_SECONDS = 0.05
+try:
+    with ci_local.single_gate(Path(sys.argv[2]), "C:/lanes/" + sys.argv[3], float(sys.argv[4])):
+        with open(sys.argv[5], "a") as log:
+            log.write(sys.argv[3] + "\\n")
+        print("held", os.getpid(), flush=True)
+        sys.stdin.readline()
+except ci_local.GateBusy as busy:
+    print("busy", busy, flush=True)
+"""
+
+# The gate as older checkouts run it: it locks byte 0 of the same file, writes its owner line and takes no ticket.
+OLD_GATE = """
+import os, sys, time
+with os.fdopen(os.open(sys.argv[1], os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0)), "r+b") as f:
+    if os.name == "nt":
+        import msvcrt
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    f.seek(1)
+    f.write(f"{os.getpid()}\\t{int(time.time())}\\tC:/lanes/old".encode())
+    f.flush()
+    print("held", os.getpid(), flush=True)
+    sys.stdin.readline()
+"""
+
+
+class GateQueue(unittest.TestCase):
+    """A busy gate is waited for in arrival order (BRODIABLO/Diablo#1569), shown with real processes on a temporary lock."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.lock = Path(self.tmp.name) / "gate.lock"
+        self.log = Path(self.tmp.name) / "order.log"
+        self.processes = []
+        self.addCleanup(self.stop)
+
+    def stop(self):
+        for process, pid in self.processes:
+            if process.poll() is None:
+                self.kill((process, pid))
+            process.stdin.close()
+            process.stdout.close()
+
+    def start(self, code, *args):
+        process = subprocess.Popen([sys.executable, "-c", code, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   text=True)
+        entry = [process, None]
+        self.processes.append(entry)
+        return entry
+
+    def contender(self, name, wait=60):
+        return self.start(CONTENDER, str(ROOT / "pd2rx" / "tools"), str(self.lock), name, str(wait), str(self.log))
+
+    def line(self, entry, start):
+        """The next output line that starts with `start`."""
+        for text in entry[0].stdout:
+            if text.startswith(start):
+                if start == "held":
+                    entry[1] = int(text.split()[1])  # a venv launcher makes Popen.pid the shim's
+                return text.strip()
+        self.fail(f"the process ended without a {start!r} line")
+
+    def release(self, entry):
+        entry[0].stdin.write("\n")
+        entry[0].stdin.flush()
+        entry[0].wait(timeout=30)
+
+    def kill(self, entry):
+        """End the Python process itself, with no chance to clean up."""
+        if entry[1]:
+            with contextlib.suppress(OSError):
+                os.kill(entry[1], signal.SIGTERM)  # TerminateProcess on Windows
+        else:
+            entry[0].kill()
+        entry[0].wait(timeout=30)
+
+    def queued(self, name, wait=60):
+        """A contender that is in the queue: it has said so, and its real pid is its ticket's."""
+        entry = self.contender(name, wait)
+        said = self.line(entry, "wait")
+        newest = max((self.lock.parent / "gate.lock.queue").glob("*.ticket"))
+        with open(newest, "rb") as f:
+            f.seek(1)
+            entry[1] = int(f.read().split(b"\t")[0])
+        return entry, said
+
+    def holder(self):
+        entry = self.contender("first")
+        self.line(entry, "held")
+        return entry
+
+    def order(self):
+        return self.log.read_text().split()
+
+    def test_waiters_get_the_gate_in_arrival_order_and_are_told_the_holder_and_the_count(self):
+        first = self.holder()
+        waiters = [self.queued(name) for name in ("a", "b", "c")]
+        for ahead, (_, said) in enumerate(waiters):
+            self.assertIn(f"held by pid {first[1]}, C:/lanes/first, since ", said)
+            self.assertIn(f"; {ahead} queued ahead of this one", said)
+        self.release(first)
+        for entry, _ in waiters:
+            self.line(entry, "held")
+            self.release(entry)
+        self.assertEqual(self.order(), ["first", "a", "b", "c"])
+        self.assertEqual(list((self.lock.parent / "gate.lock.queue").glob("*.ticket")), [])
+
+    def test_a_holder_that_dies_does_not_block_the_next_run(self):
+        first = self.holder()
+        waiter, _ = self.queued("a")
+        self.kill(first)
+        self.line(waiter, "held")
+        self.release(waiter)
+
+    def test_a_waiter_that_dies_does_not_block_those_behind_it(self):
+        first = self.holder()
+        dead, _ = self.queued("a")
+        behind, _ = self.queued("b")
+        self.kill(dead)
+        self.assertIn("; 0 queued ahead", self.line(behind, "wait"))
+        self.release(first)
+        self.line(behind, "held")
+        self.release(behind)
+        self.assertEqual(self.order(), ["first", "b"])
+
+    def test_a_dead_waiter_at_the_head_of_a_free_gate_is_removed(self):
+        first = self.holder()
+        dead, _ = self.queued("a")
+        self.kill(dead)
+        self.release(first)
+        late = self.contender("late")
+        self.line(late, "held")
+        self.release(late)
+
+    def test_the_wait_has_a_limit(self):
+        first = self.holder()
+        self.queued("a")
+        limited = self.contender("b", wait=1)
+        busy = self.line(limited, "busy")
+        self.assertIn(f"held by pid {first[1]}, C:/lanes/first", busy)
+        self.assertIn("1 queued ahead", busy)
+        limited[0].wait(timeout=30)
+        self.assertEqual(len(list((self.lock.parent / "gate.lock.queue").glob("*.ticket"))), 1)
+
+    def test_an_older_gate_that_holds_the_lock_is_waited_for(self):
+        old = self.start(OLD_GATE, str(self.lock))
+        self.line(old, "held")
+        waiter, said = self.queued("a")
+        self.assertIn(f"held by pid {old[1]}, C:/lanes/old", said)
+        self.release(old)
+        self.line(waiter, "held")
+        self.release(waiter)
+
+    def test_the_limit_comes_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"PD2RX_CI_WAIT": "7"}):
+            self.assertEqual(ci_local.wait_limit(), 7.0)
+        with mock.patch.dict(os.environ, {"PD2RX_CI_WAIT": ""}):
+            self.assertEqual(ci_local.wait_limit(), ci_local.WAIT_SECONDS)
 
 
 class ChangedPaths(unittest.TestCase):
@@ -470,11 +669,23 @@ class PushedCommit(PushedCommitFixture):
         self.assertEqual(self.worktrees(), 1)
 
     def test_a_killed_run_s_leftover_is_removed_by_the_next_checkout(self):
-        leftover = self.parent / "pd2rx-gate-killed"
+        leftover = self.parent / "pd2rx-run-killed"
         (leftover / "files").mkdir(parents=True)
+        leftover.with_name(leftover.name + ci_local.LIVE_SUFFIX).write_text("", encoding="utf-8")  # nobody locks it
+        old = self.parent / "pd2rx-run-old"  # no lock file: its age decides
+        old.mkdir()
+        os.utime(old, (0, 0))
         self.mark("bad")
         self.assertEqual(self.gate(self.head), 0, self.output)
-        self.assertFalse(leftover.exists())
+        self.assertEqual(list(self.parent.iterdir()), [])
+
+    def test_a_running_checkout_survives_another_run_s_cleanup(self):
+        with ci_local.commit_checkout(self.repo, self.head, self.parent) as first:
+            os.utime(first, (0, 0))  # old enough that only its lock protects it
+            with ci_local.commit_checkout(self.repo, self.head, self.parent) as second:
+                self.assertTrue((first / "marker.txt").is_file())
+                self.assertNotEqual(first, second)
+        self.assertEqual((list(self.parent.iterdir()), self.worktrees()), ([], 1))
 
     def test_an_unknown_commit_fails_the_checkout(self):
         self.enterContext(mock.patch.object(ci_local, "changed_paths", return_value=[]))  # the range step fails it first
@@ -490,6 +701,7 @@ class PassRecord(PushedCommitFixture):
         super().setUp()
         self.enterContext(mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(Path(self.tmp.name) / "gate.lock")}))
         self.git("checkout", "-q", "-b", "work")
+        self.enterContext(mock.patch.object(ci_local, "quick_checks", return_value=0))
 
     def push(self, head, base=None, full=False):
         """main() as the hook calls it; how many times the steps ran."""
@@ -572,6 +784,94 @@ class PassRecord(PushedCommitFixture):
         for n in range(3):
             ci_local.record_pass(self.repo, (f"tree{n}", "0", "v"))
         self.assertEqual(ci_local.passed_keys(self.repo), {("tree1", "0", "v"), ("tree2", "0", "v")})
+
+
+class QuickChecks(PushedCommitFixture):
+    """The checks that take seconds run on the pushed commit before the run joins the queue (BRODIABLO/Diablo#1569)."""
+
+    def setUp(self):
+        super().setUp()
+        self.lock = Path(self.tmp.name) / "gate.lock"
+        self.enterContext(mock.patch.dict(os.environ, {"PD2RX_CI_LOCK": str(self.lock), "PD2RX_CI_WAIT": "0"}))
+        quick = ci_local.Step("Quick", (("python", "check.py"),), ())
+        self.enterContext(mock.patch.object(ci_local, "QUICK_STEPS", (quick,)))
+
+    def push(self, head):
+        with contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
+            code = ci_local.main(["--head", head])
+            out.flush()
+            self.output = out.buffer.getvalue().decode("utf-8")
+        return code
+
+    def test_a_failing_quick_check_refuses_before_the_lock_is_asked_for(self):
+        bad = self.commit("bad")
+        with ci_local.single_gate(self.lock, "another run"):
+            self.assertEqual(self.push(bad), 1)
+        self.assertIn("FAIL Quick", self.output)
+        self.assertNotIn("Gate busy", self.output)
+
+    def test_they_test_the_pushed_commit_not_the_working_tree(self):
+        bad = self.commit("bad")
+        self.mark("good")
+        self.assertEqual(self.push(bad), 1)
+        self.assertIn("FAIL Quick", self.output)
+        self.assertEqual(list(self.parent.glob("*")), [])
+
+    def test_passing_quick_checks_go_on_to_the_full_steps(self):
+        self.assertEqual(self.push(self.head), 0, self.output)
+        self.assertLess(self.output.index("ok   Quick"), self.output.index("ok   Marker"))
+
+    def test_their_checkout_leaves_the_gate_s_and_a_recent_one_alone(self):
+        for name in ("pd2rx-run-running", "pd2rx-quick-running"):
+            (self.parent / name).mkdir(parents=True)
+        with ci_local.commit_checkout(self.repo, self.head, self.parent, ci_local.QUICK_CHECKOUT):
+            pass
+        self.assertEqual(sorted(p.name for p in self.parent.iterdir()), ["pd2rx-quick-running", "pd2rx-run-running"])
+
+    def test_a_range_without_a_plugin_change_does_not_wait_for_a_build(self):
+        with ci_local.single_gate(self.lock, "another lane's plugin build"):
+            self.assertEqual(self.push(self.head), 0, self.output)
+        self.assertIn("ok   Marker", self.output)
+        self.assertNotIn("Gate busy", self.output)
+
+    def plugin_steps(self):
+        check = (("python", "check.py"),)
+        return (ci_local.Step("Marker", check, ()), ci_local.Step("Build", check, (), plugin=True))
+
+    def test_a_plugin_push_runs_its_other_steps_and_waits_for_the_build(self):
+        (self.repo / "toolkit.version").write_text("x", encoding="utf-8")
+        head = self.commit("good")
+        with mock.patch.object(ci_local, "STEPS", self.plugin_steps()), \
+                ci_local.single_gate(self.lock, "another lane's plugin build"):
+            self.assertEqual(self.push(head), ci_local.BUSY, self.output)
+        self.assertLess(self.output.index("ok   Marker"), self.output.index("FAIL Gate busy"))
+        self.assertNotIn("ok   Build", self.output)
+        self.assertEqual(ci_local.passed_keys(self.repo), set())
+
+    def test_a_tree_another_run_passed_during_the_wait_is_not_built_again(self):
+        (self.repo / "toolkit.version").write_text("x", encoding="utf-8")
+        head = self.commit("good")
+        key = ci_local.pass_key(self.repo, types.SimpleNamespace(head=head, base=None, full=False))
+
+        @contextlib.contextmanager
+        def waited(*args):
+            ci_local.record_pass(self.repo, key)
+            yield
+        with mock.patch.object(ci_local, "STEPS", self.plugin_steps()), mock.patch.object(ci_local, "single_gate", waited):
+            self.assertEqual(self.push(head), 0, self.output)
+        self.assertIn("skip Build: another run passed", self.output)
+
+
+class QuickStepList(unittest.TestCase):
+    def test_every_quick_check_exists_and_is_also_in_the_full_steps(self):
+        full = [argv for step in ci_local.STEPS for argv in step.commands]
+        for step in ci_local.QUICK_STEPS:
+            for argv in step.commands:
+                if argv[1:3] == ("-m", "unittest"):
+                    self.assertTrue((ROOT / argv[3]).is_file(), argv[3])
+                    self.assertTrue(argv[3].startswith("tools/tests/test_"), "the Tool tests step must discover it")
+                else:
+                    self.assertIn(argv, full)
 
 
 HOOK = ROOT / "pd2rx" / "hooks" / "pre-push"

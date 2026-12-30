@@ -1,0 +1,40 @@
+{
+ "warp": [
+  -8,
+  8
+ ],
+ "setup": [
+  "cheat nominions 1"
+ ],
+ "monsters": [
+  [
+   3,
+   -4
+  ],
+  [
+   5,
+   -3
+  ],
+  [
+   3,
+   -6
+  ],
+  [
+   6,
+   -5
+  ],
+  [
+   5,
+   -7
+  ]
+ ],
+ "cast": {
+  "at": "centre"
+ },
+ "clip": {
+  "start": 0.15,
+  "frames": 40
+ },
+ "kills": 0,
+ "monster": 19
+}

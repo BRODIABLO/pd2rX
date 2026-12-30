@@ -1,0 +1,12 @@
+{
+ "skill": "Blades of Ice",
+ "template": "charge-up",
+ "caster": "caster-assassin-all.json",
+ "skill_icon": [
+  0.6059,
+  0.5722
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ]
+}

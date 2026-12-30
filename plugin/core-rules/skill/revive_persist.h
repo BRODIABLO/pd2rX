@@ -281,9 +281,9 @@ inline auto RecordFileName(const char* name, char* out, size_t size) noexcept ->
 	return n > 0 && static_cast<size_t>(n) < size;
 }
 
-// Capture: the overhaul's minion step stamps each revive with the game frame it last stepped. At leave a revive still
-// counts as out when it stepped within StaleFrames of the newest step seen (a revive thinks every few frames; a paused
-// game steps none and moves no frame). One that stopped stepping earlier died or was removed without a death event.
+// Capture: the overhaul's minion step stamps each revive with the game frame it last stepped, and SeeAlive those still in the
+// game. At leave a revive still counts as out when it was seen within StaleFrames of the newest step (a paused game steps
+// none and moves no frame). One not seen that long was removed without a death event.
 inline constexpr int32_t StaleFrames = 250;  // 10 seconds at 25 frames a second
 
 constexpr auto StillOut(int32_t seenFrame, int32_t newestFrame) noexcept -> bool {
@@ -306,6 +306,17 @@ constexpr auto Expired(int32_t bornFrame, int32_t diedFrame, int32_t lifetime) n
 
 constexpr auto KeptAtLeave(int32_t seenFrame, int32_t diedFrame, int32_t newestFrame) noexcept -> bool;
 
+// A revive with no way through a crowd takes no step for longer than StaleFrames, and it is still out (BRODIABLO/Diablo#1687):
+// alive(entry) finds it in the game. The newest step stays as it is, so KeptAtLeave still tells the leave's teardown.
+template <typename Entry, typename AliveFn>
+constexpr void SeeAlive(Entry* entries, size_t count, int32_t newestFrame, AliveFn alive) noexcept {
+	for (size_t i = 0; i < count; ++i) {
+		if (entries[i].diedFrame == NotDead && entries[i].frame < newestFrame && alive(entries[i])) {
+			entries[i].frame = newestFrame;
+		}
+	}
+}
+
 // Drops the entries that can no longer be kept at leave (swap-remove), so dead or stale revives never fill the table.
 template <typename Entry>
 constexpr auto Prune(Entry* entries, size_t count, int32_t newestFrame) noexcept -> size_t {
@@ -326,6 +337,14 @@ constexpr auto KeptAtLeave(int32_t seenFrame, int32_t diedFrame, int32_t newestF
 	return StillOut(seenFrame, newestFrame);
 }
 
+// A TCP/IP guest's revives are asked for while it plays (BRODIABLO/Diablo#1336), so a killerless death is the leave's
+// teardown only while it is fresh: a player still in the game GoneAfter frames later did not leave, and the revive is gone.
+inline constexpr int32_t GoneAfter = 50;  // 2 seconds
+
+constexpr auto OutNow(int32_t seenFrame, int32_t diedFrame, int32_t newestFrame, int32_t gameFrame) noexcept -> bool {
+	return KeptAtLeave(seenFrame, diedFrame, newestFrame) && (diedFrame == NotDead || gameFrame - diedFrame <= GoneAfter);
+}
+
 // How many kept revives come back: Revive's pet cap less the revives the character already has, never below 0
 constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexcept -> size_t {
 	if (petMax <= 0 || current >= petMax) {
@@ -333,6 +352,40 @@ constexpr auto RestoreCount(size_t kept, int32_t current, int32_t petMax) noexce
 	}
 	const auto room = static_cast<size_t>(petMax - (current > 0 ? current : 0));
 	return kept < room ? kept : room;
+}
+
+// --- No free spot at the join (BRODIABLO/Diablo#1687; bind_and_summon.cpp uses the same retry) ---
+// A kept revive that finds no free spot is held: it stays in the record and is tried again while its owner plays.
+
+// The highest cap the owner had since the join. Gear on the other weapon can lower the cap for a moment, and that drops
+// nothing: the held ones are cut to this, and placed under the cap of now.
+constexpr auto HighestCap(int32_t seen, int32_t petMax) noexcept -> int32_t {
+	return petMax > seen ? petMax : seen;
+}
+
+// How many held revives still have a place under the highest cap; the revives out come first. A cap of 0 says nothing: the
+// skill can be on the other weapon.
+constexpr auto HeldStay(size_t held, int32_t out, int32_t highestCap) noexcept -> size_t {
+	return highestCap <= 0 ? held : RestoreCount(held, out, highestCap);
+}
+
+// One search every RetryFrames, MaxRetries failed ones in a game (3 minutes); after that the held ones wait for the next join
+inline constexpr int32_t RetryFrames = 50;
+inline constexpr int MaxRetries = 90;
+
+struct Retry {
+	int32_t last = 0;  // game frame of the last search
+	int failed = 0;
+};
+
+constexpr auto RetryDue(const Retry& retry, int32_t now) noexcept -> bool {
+	return retry.failed < MaxRetries && now - retry.last >= RetryFrames;
+}
+
+// After a search; true once, when it was the last one of this game
+constexpr auto RetryEnds(Retry& retry, int32_t now, bool found) noexcept -> bool {
+	retry.last = now;
+	return !found && ++retry.failed == MaxRetries;
 }
 
 }  // namespace pd2rx::revive::persist

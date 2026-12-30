@@ -104,6 +104,6 @@ verify = "Type ragdolllaunch in game: it prints the per-skill launch counts."
 id = "ragdoll-launch-console-doc-test"
 kind = "file"
 file = "tools/tests/test_console_commands_doc.py"
-contains = ['["core-events", "core-rules", "core-ui", "ragdoll-launch", "settings-host"]', '"ragdoll-launch": "ragdolllaunch"']
+contains = ['["core-events", "core-rules", "core-ui", "merc-belt", "ragdoll-launch", "settings-host"]', '"ragdoll-launch": "ragdolllaunch"']
 why = "The console-commands doc test knows Ragdoll Launch registers ragdolllaunch, named apart from its plugin folder."
 verify = "py -3 -m unittest tools.tests.test_console_commands_doc passes."

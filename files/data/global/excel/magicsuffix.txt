@@ -165,15 +165,15 @@ of Spikes	1	1	1	21	61	15				40	6	thorns		8	12									oran	tors	shld	belt	circ		
 of Razors	100	1	1	34	74	26				40	6	thorns		31	40									oran	tors	shld	circ											0
 of Swords	100	1	1	47		39				40	6	thorns		80	160									oran	tors	shld	circ											0
 of Malice	100	1	1	37		29				40	6	thorns		30	40										jewl													0
-of Readiness	1	1	1	5		3				60	7	swing1		10	10										weap	misl						wand	orb	staf				0
-of Alacrity	1	1	1	25		17				60	7	swing2		20	20										weap	misl						wand	orb	staf				0
-of Swiftness	1	1	1	34		26				60	7	swing2		30	30										mele	miss						wand	staf	orb				0
-of Quickness	104	1	1	46		38				50	7	swing3		40	40									dyel	mele	miss						wand	staf	orb				0
-of Alacrity	100	1	1	43		35				40	9	swing2		20	20									dyel	glov													0
-of Fervor	100	1		39		31				40	7	swing1		15	15										jewl													0
-of Blocking	1	1	1	1		1				110	8	block		10	10	block2		15	15						shld													0
-of Deflecting	102	1	1	11		8				90	8	block		20	20	block2		30	30						shld													0
-of the Apprentice	1	1	1	5		3				60	9	cast1		10	10										ring	amul												0
+of Readiness	1	1	1	5		3				30	7	swing1		10	10										weap	misl						wand	orb	staf				0
+of Alacrity	1	1	1	25		17				40	7	swing2		20	20										weap	misl						wand	orb	staf				0
+of Swiftness	1	1	1	34		26				50	7	swing2		30	30										mele	miss						wand	staf	orb				0
+of Quickness	104	1	1	46		38				60	7	swing3		40	40									dyel	mele	miss						wand	staf	orb				0
+of Alacrity	100	1	1	43		35				60	9	swing2		20	20									dyel	glov													0
+of Fervor	100	1		39		31				60	7	swing1		15	15										jewl													0
+of Blocking	1	1	1	1		1				90	8	block		10	10	block2		15	15						shld													0
+of Deflecting	102	1	1	11		8				140	8	block		20	20	block2		30	30						shld													0
+of the Apprentice	1	1	1	5		3				90	9	cast1		10	10										ring	amul												0
 of the Magus	1	1	1	29		21				60	9	cast3		20	20										rod	orb	circ	club										0
 of Frost	1	1	1	4	44	3				50	10	cold-min		1	1	cold-max		1	2	cold-len		50	50		weap	misl						wand	orb	staf				0
 of the Icicle	100	1	1	13	53	9				40	10	cold-min		3	4	cold-max		12	16	cold-len		75	75		weap	misl						wand	orb	staf				0
@@ -194,23 +194,23 @@ of Thunder	1	1	1	25		18				30	13	ltng-min		1	1	ltng-max		34	84					dyel	weap	mis
 of Storms	100	1	1	34		26				20	13	ltng-min		1	6	ltng-max		85	126					dyel	mele	misl						wand	orb	staf				0
 of Shock	100	1	1	45	85	37				20	13	ltng-min		1	1	ltng-max		11	23						boot	ring	amul											0
 of Ennui	100	1	1	15		11				20	13	ltng-min		1	1	ltng-max		10	20					dyel	jewl													0
-of Craftsmanship	1	1	1	1	41	1				80	14	dmg-max		1	1										weap	ring	amul					wand	staf	orb				0
-of Quality	1	1	1	4	44	3				80	14	dmg-max		2	2										weap							wand	staf	orb				0
-of Maiming	1	1	1	7	47	5				70	14	dmg-max		3	4										weap							wand	staf	orb				0
-of Slaying	1	1	1	11	51	8				70	14	dmg-max		5	7										weap							wand	staf	orb				0
+of Craftsmanship	1	1	1	1	41	1				10	14	dmg-max		1	1										weap	ring	amul					wand	staf	orb				0
+of Quality	1	1	1	4	44	3				30	14	dmg-max		2	2										weap							wand	staf	orb				0
+of Maiming	1	1	1	7	47	5				40	14	dmg-max		3	4										weap							wand	staf	orb				0
+of Slaying	1	1	1	11	51	8				50	14	dmg-max		5	7										weap							wand	staf	orb				0
 of Gore	1	1	1	14		10				60	14	dmg-max		8	10										weap							wand	staf	orb				0
 of Carnage	1	1	1	19		14				60	14	dmg-max		11	14									blac	weap							wand	staf	orb				0
-of Slaughter	1	1	1	25		18				50	14	dmg-max		15	20									blac	weap							wand	staf	orb				0
-of Butchery	102	1	1	35		27				50	14	dmg-max		21	40									blac	weap							wand	staf	orb				0
-of Evisceration	100	1		45		37				40	14	dmg-max		41	63									blac	weap							wand	staf	orb				0
+of Slaughter	1	1	1	25		18				70	14	dmg-max		15	20									blac	weap							wand	staf	orb				0
+of Butchery	102	1	1	35		27				70	14	dmg-max		21	40									blac	weap							wand	staf	orb				0
+of Evisceration	100	1		45		37				80	14	dmg-max		41	63									blac	weap							wand	staf	orb				0
 of Maiming	1	1	1	42		34				40	14	dmg-max		3	4										shld	ring	amul											0
-of Craftsmanship	100	1	1	1	7	1				40	14	dmg-max		1	2										circ	helm												0
-of Craftsmanship	100	1	1	8	14	6				40	14	dmg-max		2	3										circ	helm												0
-of Craftsmanship	100	1	1	15	55	11				40	14	dmg-max		4	5										circ	helm												0
-of Quality	100	1	1	23	29	17				40	14	dmg-max		6	7										circ	helm												0
-of Quality	100	1	1	30	70	22				40	14	dmg-max		7	8										circ	helm												0
-of Maiming	100	1	1	37	44	29				40	14	dmg-max		9	10										circ	helm												0
-of Maiming	100	1	1	45		37				40	14	dmg-max		11	12										circ	helm												0
+of Craftsmanship	100	1	1	1	7	1				10	14	dmg-max		1	2										circ	helm												0
+of Craftsmanship	100	1	1	8	14	6				10	14	dmg-max		2	3										circ	helm												0
+of Craftsmanship	100	1	1	15	55	11				10	14	dmg-max		4	5										circ	helm												0
+of Quality	100	1	1	23	29	17				20	14	dmg-max		6	7										circ	helm												0
+of Quality	100	1	1	30	70	22				20	14	dmg-max		7	8										circ	helm												0
+of Maiming	100	1	1	37	44	29				30	14	dmg-max		9	10										circ	helm												0
+of Maiming	100	1	1	45		37				30	14	dmg-max		11	12										circ	helm												0
 of Craftsmanship	100	0	1	8	17	6				40	14	dmg-max		1	1										mcha													0
 of Craftsmanship	100	0	1	18		13				40	14	dmg-max		2	2										mcha													0
 of Quality	100	0	1	28	37	21				40	14	dmg-max		3	4										mcha													0
@@ -318,37 +318,37 @@ of the Wolf	1	1	1	15	55	11				30	26	hp		11	20										tors	misl	phlm	circ						
 of the Tiger	1	1	1	20		15				30	26	hp		21	30										tors	belt	amul	phlm	circ	misl								0
 of the Mammoth	1	1	1	25		18				30	26	hp		31	40									cred	tors	belt	amul	phlm	circ	misl								0
 of the Colosuss	1	1	1	30		22				30	26	hp		41	60									cred	tors	belt	amul	phlm	circ									0
-of the Squid	100	1		40		30				30	26	hp		61	80									cred	amul													0
-of the Whale	100	1		50		37				30	26	hp		81	100									cred	amul													0
+of the Squid	100	1		40		30				40	26	hp		61	80									cred	amul													0
+of the Whale	100	1		50		37				45	26	hp		81	100									cred	amul													0
 of the Jackal	100	1	1	4	44	3				30	26	hp		1	5										shld	pelt												0
 of the Fox	100	1	1	11	51	8				30	26	hp		6	10										shld	pelt												0
 of the Wolf	100	1	1	27	67	20				30	26	hp		11	20										shld	pelt												0
 of the Tiger	100	1	1	43		35				30	26	hp		21	30										shld	pelt												0
 of the Mammoth	101	1	1	59		51				30	26	hp		31	40									cred	shld	pelt												0
-of the Colosuss	102	1	1	75		67				30	26	hp		41	60									cred	shld	pelt												0
+of the Colosuss	102	1	1	75		67				40	26	hp		41	60									cred	shld	pelt												0
 of the Jackal	1	1	1	8	48	6				30	26	hp		1	5										club	hamm	mace	ring	helm									0
 of the Fox	1	1	1	17	57	13				30	26	hp		6	10										club	hamm	mace	helm										0
 of the Wolf	1	1	1	34	74	26				30	26	hp		11	20										club	hamm	mace	helm										0
 of the Tiger	101	1	1	51		43				30	26	hp		21	30										club	hamm	mace	ring	helm									0
-of the Mammoth	102	1	1	68		60				30	26	hp		31	40									cred	club	hamm	mace	ring	helm									0
+of the Mammoth	102	1	1	68		60				45	26	hp		31	40									cred	club	hamm	mace	ring	helm									0
 of Life	100	1	1	1		1				40	26	hp		5	10										lcha													0
 of Life	100	1	1	9		6				40	26	hp		11	15										lcha													0
 of Life	100	1	1	19		14				40	26	hp		16	20										lcha													0
 of Substinence	100	1	1	31		23				40	26	hp		21	25										lcha													0
 of Substinence	101	1	1	45		37				40	26	hp		26	30										lcha													0
 of Substinence	102	1	1	61		53				40	26	hp		31	35										lcha													0
-of Vita	103	1		77		69				40	26	hp		36	40										lcha													0
-of Vita	104	1		91		83				40	26	hp		41	45										lcha													0
+of Vita	103	1		77		69				50	26	hp		36	40										lcha													0
+of Vita	104	1		91		83				60	26	hp		41	45										lcha													0
 of Vita	100			110		97				40	26	hp		46	50										lcha													0
 of Life	100	1	1	1		9				40	26	hp		6	10										mcha													0
 of Life	100	1	1	12		9				40	26	hp		11	15										mcha													0
 of Substinence	100	1	1	26		19				40	26	hp		16	20										mcha													0
 of Substinence	100	1	1	42		34				40	26	hp		21	25										mcha													0
 of Vita	101	1		58		50				40	26	hp		26	30										mcha													0
-of Vita	102	1		74		66				40	26	hp		31	35										mcha													0
+of Vita	102	1		74		66				60	26	hp		31	35										mcha													0
 of Life	100	1	1	1		14				40	26	hp		5	10										scha													0
 of Substinence	100	1	1	23		17				40	26	hp		11	15										scha													0
-of Vita	100	1		47		39				40	26	hp		16	20										scha													0
+of Vita	100	1		47		39				60	26	hp		16	20										scha													0
 of Spirit	100	1	1	1		1				40	26	hp		3	8										jewl													0
 of Hope	100	1		45		37				40	26	hp		9	20										jewl													0
 of the Leech	1	1	1	6		4				70	27	lifesteal		4	5										weap	misl						orb	wand	staf				0
@@ -393,16 +393,16 @@ of Strength	100	1	1	14		10				40	31	str		5	6										lcha													0
 of Strength	100	1	1	18		13				40	31	str		4	5										mcha													0
 of Strength	100	1	1	22		16				40	31	str		2	2										scha													0
 of Virility	100	1	1	18		13				40	31	str		1	4										jewl													0
-of Pacing	1	1	1	12		8				50	35	move1		10	10										boot													0
-of Haste	1	1	1	22		16				60	35	move2		20	20										boot													0
-of Speed	1	1	1	37		29				40	35	move3		30	30										boot													0
-of Traveling	102	1	1	65		57				40	35	move3		30	30	stamdrain		80	90						boot													0
-of Acceleration	100	1		51		43				40	35	move3		40	40										boot													0
-of Inertia	100	1	1	19		14				40	35	move3		7	7										lcha													0
-of Inertia	100	1	1	24		18				40	35	move2		5	5										mcha													0
-of Inertia	100	1		35		27				40	35	move1		3	3										scha													0
-of Self-Repair	100	1	1	3		1				30	37	rep-dur	3												weap	armo						thro	miss	orb	wand			0
-of Fast Repair	100	1	1	20		12				20	37	rep-dur	5												weap	armo						thro	miss	orb	wand			0
+of Pacing	1	1	1	12		8				20	35	move1		10	10										boot													0
+of Haste	1	1	1	22		16				30	35	move2		20	20										boot													0
+of Speed	1	1	1	37		29				60	35	move3		30	30										boot													0
+of Traveling	102	1	1	65		57				60	35	move3		30	30	stamdrain		80	90						boot													0
+of Acceleration	100	1		51		43				80	35	move3		40	40										boot													0
+of Inertia	100	1	1	19		14				60	35	move3		7	7										lcha													0
+of Inertia	100	1	1	24		18				60	35	move2		5	5										mcha													0
+of Inertia	100	1		35		27				50	35	move1		3	3										scha													0
+of Self-Repair	100	1	1	3		1				60	37	rep-dur	3												weap	armo						thro	miss	orb	wand			0
+of Fast Repair	100	1	1	20		12				30	37	rep-dur	5												weap	armo						thro	miss	orb	wand			0
 of Ages	100	1		50		42				10	39	indestruct													weap	armo						thro	miss	orb	wand			0
 of Replenishing	100	0		5		3				0	39	rep-quant	5												thro													0
 of Propogation	100	0		24		18				0	39	rep-quant	10												thro													0
@@ -661,7 +661,7 @@ of Armageddon	100			36		36		dru	30	10	44	charged	249	-30	-3										club							
 of Armageddon	100			72		72		dru	30	10	44	charged	249	-20	-1										staf													0
 of Hurricane	100			36		36		dru	30	10	44	charged	250	-30	-3										club													0
 of Hurricane	100			72		72		dru	30	10	44	charged	250	-20	-1										amul	circ												0
-of Damage Amplification	100	1	1	15	55	15				10	44	hit-skill	511	8	11										weap							orb	staf	wand				0
+of Damage Amplification	100	1	1	15	55	15				40	44	hit-skill	511	8	11										weap							orb	staf	wand				0
 of the Icicle	100	1	1	37		29				20	10	cold-min		2	3	cold-max		6	10	cold-len		50	50	dblu	jewl													0
 of the Glacier	100	1		58		50				20	10	cold-min		4	5	cold-max		11	15	cold-len		50	50	dblu	jewl													0
 of Fire	100	1	1	36		28				20	12	fire-min		4	10	fire-max		11	30					dred	jewl													0
@@ -691,8 +691,8 @@ of Pestilence	100	1	1	23		17				10	16	dmg-pois	50	135	135									dgrn	mcha					
 of Anthrax	100	1		33		25				10	16	dmg-pois	50	215	215									dgrn	mcha													0
 of Blight	100	1	1	1		1				20	16	dmg-pois	50	20	20										scha													0
 of Venom	100	1	1	6		4				10	16	dmg-pois	50	35	35										scha													0
-of Pestilence	100	1	1	14		10				10	16	dmg-pois	50	65	65										scha													0
-of Anthrax	100	1		21		15				10	16	dmg-pois	50	105	105										scha													0
+of Pestilence	100	1	1	14		10				20	16	dmg-pois	50	65	65										scha													0
+of Anthrax	100	1		21		15				20	16	dmg-pois	50	105	105										scha													0
 of Frost	100	1	1	14		10				20	10	cold-min		3	3	cold-max		4	5	cold-len		25	25		lcha													0
 of the Icicle	100	1	1	21		15				10	10	cold-min		5	5	cold-max		8	13	cold-len		25	25		lcha													0
 of the Glacier	100	1	1	33		25				10	10	cold-min		11	11	cold-max		16	22	cold-len		25	25	dblu	lcha													0
@@ -703,8 +703,8 @@ of the Glacier	100	1	1	25		18				10	10	cold-min		8	8	cold-max		12	16	cold-len		2
 of Winter	100	1		35		27				10	10	cold-min		12	14	cold-max		20	26	cold-len		25	25	dblu	mcha													0
 of Frost	100	1	1	5		3				20	10	cold-min		1	1	cold-max		2	2	cold-len		25	25		scha													0
 of the Icicle	100	1	1	8		6				10	10	cold-min		2	2	cold-max		3	5	cold-len		25	25		scha													0
-of the Glacier	100	1	1	15		11				10	10	cold-min		4	4	cold-max		6	8	cold-len		25	25		scha													0
-of Winter	100	1		23		17				10	10	cold-min		6	7	cold-max		10	13	cold-len		25	25		scha													0
+of the Glacier	100	1	1	15		11				20	10	cold-min		4	4	cold-max		6	8	cold-len		25	25		scha													0
+of Winter	100	1		23		17				20	10	cold-min		6	7	cold-max		10	13	cold-len		25	25		scha													0
 of Flame	100	1	1	11		8				20	12	fire-min		2	3	fire-max		5	6						lcha													0
 of Fire	100	1	1	20		15				10	12	fire-min		5	5	fire-max		8	13						lcha													0
 of Burning	100	1	1	32		24				10	12	fire-min		9	15	fire-max		19	24					dred	lcha													0
@@ -715,8 +715,8 @@ of Burning	100	1	1	24		18				10	12	fire-min		6	10	fire-max		14	18					dred	mcha	
 of Incineration	100	1		34		26				10	12	fire-min		12	16	fire-max		20	30					dred	mcha													0
 of Flame	100	1	1	3		2				20	12	fire-min		1	1	fire-max		2	2						scha													0
 of Fire	100	1	1	8		6				10	12	fire-min		2	2	fire-max		3	5						scha													0
-of Burning	100	1	1	14		10				10	12	fire-min		3	5	fire-max		7	9						scha													0
-of Incineration	100	1		22		16				10	12	fire-min		6	8	fire-max		10	15						scha													0
+of Burning	100	1	1	14		10				20	12	fire-min		3	5	fire-max		7	9						scha													0
+of Incineration	100	1		22		16				20	12	fire-min		6	8	fire-max		10	15						scha													0
 of Shock	100	1	1	12		9				20	13	ltng-min		1	1	ltng-max		8	14						lcha													0
 of Lightning	100	1	1	21		15				10	13	ltng-min		1	1	ltng-max		16	32						lcha													0
 of Thunder	100	1	1	33		25				10	13	ltng-min		1	1	ltng-max		27	43					dyel	lcha													0
@@ -727,8 +727,8 @@ of Thunder	100	1	1	24		18				10	13	ltng-min		1	1	ltng-max		20	32					dyel	mcha		
 of Storms	100	1		34		26				10	13	ltng-min		1	1	ltng-max		34	50					dyel	mcha													0
 of Shock	100	1	1	4		3				20	13	ltng-min		1	1	ltng-max		3	5						scha													0
 of Lightning	100	1	1	7		5				10	13	ltng-min		1	1	ltng-max		6	9						scha													0
-of Thunder	100	1	1	15		11				10	13	ltng-min		1	1	ltng-max		10	16						scha													0
-of Storms	100	1		22		16				10	13	ltng-min		1	1	ltng-max		17	25						scha													0
+of Thunder	100	1	1	15		11				20	13	ltng-min		1	1	ltng-max		10	16						scha													0
+of Storms	100	1		22		16				20	13	ltng-min		1	1	ltng-max		17	25						scha													0
 of Dexterity	1	1	1	1	12	1				40	17	dex		1	1										boot	glov												0
 of Dexterity	1	1	1	1	5	1				40	17	dex		1	1										ring													0
 of Strength	1	1	1	1	11	1				40	31	str		1	1										glov													0
@@ -777,14 +777,14 @@ of Force	100	0	1	92		75				1	307	pierce-dmg	1	1	2										ring	mcha
 of Force	100	0	1	92		75				1	307	pierce-dmg	1	1	3										amul	glov	boot	belt	helm	lcha								
 of Force	100	0	1	92		75				1	307	pierce-dmg	1	1	4										shld	weap												
 of Force	100	0	1	92		75				1	307	pierce-dmg	1	2	8										tors													
-of Miasma Bolt	100	1	1	7		7		war	1	1	44	charged	395	-60	-10										pole	knif	head	grim									0	0
-of Miasma Bolt	100	1	1	14		14		war	1	1	44	charged	395	-20	-6										swor												0	0
-of Lethargy	100	1	1	12		12		war	6	1	44	charged	393	-60	-8										pole	knif	head	grim									0	0
-of Lethargy	100	1	1	24		24		war	6	1	44	charged	393	-20	-5										ring	circ											0	0
-of Rancor	100	1	1	18		18		war	12	1	44	charged	396	-60	-7										pole	knif	head	grim									0	0
-of Rancor	100	1	1	36		36		war	12	1	44	charged	396	-20	-4										shld												0	0
-of Apocalypse	100	1	1	36		36		war	30	1	44	charged	401	-60	-3										staf	knif	head	grim									0	0
-of Apocalypse	100	1	1	72		72		war	30	1	44	charged	401	-20	-1										glov												0	0
+of Miasma Bolt	100	1	1	7		7		war	1	10	44	charged	395	-60	-10										pole	knif	head	grim									0	0
+of Miasma Bolt	100	1	1	14		14		war	1	10	44	charged	395	-20	-6										swor												0	0
+of Lethargy	100	1	1	12		12		war	6	10	44	charged	393	-60	-8										pole	knif	head	grim									0	0
+of Lethargy	100	1	1	24		24		war	6	10	44	charged	393	-20	-5										ring	circ											0	0
+of Rancor	100	1	1	18		18		war	12	10	44	charged	396	-60	-7										pole	knif	head	grim									0	0
+of Rancor	100	1	1	36		36		war	12	10	44	charged	396	-20	-4										shld												0	0
+of Apocalypse	100	1	1	36		36		war	30	10	44	charged	401	-60	-3										staf	knif	head	grim									0	0
+of Apocalypse	100	1	1	72		72		war	30	10	44	charged	401	-20	-1										glov												0	0
 										0																												0
 of Sturdiness	1	1	1	1		1				40	157	map-mon-ac%		50	100	map-play-addxp		3	4	map-play-mag-gold%		10	15		t1m	t2m												0
 of Stability	1	1	1	1		1				40	157	map-mon-ac%		100	150	map-play-addxp		4	5	map-play-mag-gold%		25	30		t2m	t3m												0
@@ -834,37 +834,37 @@ of Disintegration	1	1	1	1		1				40	165	map-play-ac%		-50	-40	map-glob-density		1
 of Fumbling	1	1	1	1		1				40	314	map-play-block		-20	-10	map-glob-density		13	18	map-play-mag-gold%		15	20		t1m	t2m												0
 of Bumbling	1	1	1	1		1				40	314	map-play-block		-30	-20	map-glob-density		18	23	map-play-mag-gold%		30	35		t2m	t3m												0
 of Blundering	1	1	1	1		1				40	314	map-play-block		-40	-30	map-glob-density		23	25	map-play-mag-gold%		40	50		t3m	t4m												0
-of Defending	100	1	1	45		20				30	251	red-dmg%		8	14										tors	shld												5000
+of Defending	100	1	1	50		20				20	251	red-dmg%		8	14										tors	shld												5000
 of Defending	101	1	1	65		40				20	251	red-dmg%		5	10										belt	helm												10000
-of Protecting	102	1	1	65		40				20	251	red-dmg%		14	20										tors	shld												15000
-of Guardianship	104	1	1	70		56				10	251	red-dmg%		20	25										tors	shld												20000
-of Savagery	100	1	1	18	58	15				20	252	deadly		5	10										weap	misl						staf	wand	orb				0
-of Devastation	100	1	1	28	68	25				20	252	deadly		10	15										weap	misl						staf	wand	orb				0
+of Protecting	102	1	1	70		40				30	251	red-dmg%		14	20										tors	shld												15000
+of Guardianship	104	1	1	70		56				20	251	red-dmg%		20	25										tors	shld												20000
+of Savagery	100	1	1	18	58	15				10	252	deadly		5	10										weap	misl						staf	wand	orb				0
+of Devastation	100	1	1	28	68	25				10	252	deadly		10	15										weap	misl						staf	wand	orb				0
 of Havoc	100	1	1	38		35				20	252	deadly		15	20										weap	misl						staf	wand	orb				0
-of Destruction	102	1	1	48		45				20	252	deadly		20	25										weap	misl						staf	wand	orb				0
-of Desolation	102	1	1	58		55				20	252	deadly		25	30										weap	misl						staf	wand	orb				0
+of Destruction	102	1	1	48		45				40	252	deadly		20	25										weap	misl						staf	wand	orb				0
+of Desolation	102	1	1	58		55				50	252	deadly		25	30										weap	misl						staf	wand	orb				0
 of Bleeding	100	1	1	18	58	15				20	252	openwounds		10	10	deep-wounds		8	12						weap	misl						staf	wand	orb				0
 of Siphoning	100	1	1	28	68	25				20	252	openwounds		10	10	deep-wounds		15	20						weap	misl						staf	wand	orb				0
 of Gory	100	1	1	38		35				20	252	openwounds		10	10	deep-wounds		33	46						weap	misl						staf	wand	orb				0
 of Sanguinary	101	1	1	48		45				20	252	openwounds		10	10	deep-wounds		122	172						weap	misl						staf	wand	orb				0
 of Hematic	102	1	1	58		55				20	252	openwounds		10	10	deep-wounds		235	325						weap	misl						staf	wand	orb				0
-of Chipping	100	1	1	18	58	15				20	252	crush		5	10										weap	misl						staf	wand	orb				0
-of Crumbling	100	1	1	28	68	25				20	252	crush		10	15										weap	misl						staf	wand	orb				0
+of Chipping	100	1	1	18	58	15				10	252	crush		5	10										weap	misl						staf	wand	orb				0
+of Crumbling	100	1	1	28	68	25				10	252	crush		10	15										weap	misl						staf	wand	orb				0
 of Breaking	100	1	1	38		35				20	252	crush		15	20										weap	misl						staf	wand	orb				0
 of Crushing	102	1	1	48		45				20	252	crush		20	25										weap	misl						staf	wand	orb				0
-of Pulverizing	102	1	1	58		55				20	252	crush		25	30										weap	misl						staf	wand	orb				0
-of the Apprentice	1	1	1	17		20				40	9	cast1		10	10										tors	shld	ashd	circ										5000
-of the Apprentice	1	1	1	25		29				40	9	cast1		10	10										glov	belt												10000
-of the Magus	1	1	1	25		29				20	9	cast3		20	20										tors	shld	ashd											20000
-of the Squid	100	1	1	40		30				30	26	hp		61	80									cred	tors	belt	phlm	circ	shld									0
-of the Whale	103	1	1	50		37				30	26	hp		81	100									cred	tors	belt	phlm	circ	shld									0
+of Pulverizing	102	1	1	58		55				30	252	crush		25	30										weap	misl						staf	wand	orb				0
+of the Apprentice	1	1	1	17		20				20	9	cast1		10	10										tors	shld	ashd	circ										5000
+of the Apprentice	1	1	1	25		29				60	9	cast1		10	10										glov	belt												10000
+of the Magus	1	1	1	25		29				50	9	cast3		20	20										tors	shld	ashd											20000
+of the Squid	100	1	1	40		30				40	26	hp		61	80									cred	tors	belt	phlm	circ	shld									0
+of the Whale	103	1	1	50		37				45	26	hp		81	100									cred	tors	belt	phlm	circ	shld									0
 of the Kraken	100	1	1	20		1				10	41	hp/lvl	6											cred	tors	pelt	phlm	shld										0
 of Clarity	1	1	1	25		21				10	25	light		4	4	att		60	120						rod	miss	amul	helm	tors	ring		wand	staf					0
 of Divinity	1	1	1	50		42				10	25	light		5	5	att		120	240						rod	miss	amul	tors				wand	staf					0
 of the Dawn	1	1	1	27		22				10	25	light		5	5	att%		10	10						rod	miss	glov	ring	amul	helm	tors	wand	staf					0
 of Pacing	1	1	1	12		8				40	35	move1		10	10										amaz	misl												0
-of Haste	1	1	1	22		16				40	35	move2		20	20										amaz	misl												0
-of Evisceration	103	1	1	45		37				30	14	dmg-max		41	63									blac	miss													0
+of Haste	1	1	1	22		16				60	35	move2		20	20										amaz	misl												0
+of Evisceration	103	1	1	45		37				50	14	dmg-max		41	63									blac	miss													0
 of Carnage	102	1	1	71		58				20	14	dmg-max		11	14										ring	amul	circ	helm										0
 of Darkness	1			1		1				0	317	map-play-lightradius		-100	-80	map-glob-density		5	8	map-play-mag-gold%		15	20		t1m	t2m												0
 of Darkness	1			1		1				0	317	map-play-lightradius		-140	-100	map-glob-density		8	10	map-play-mag-gold%		25	30		t2m	t3m												0
@@ -883,9 +883,9 @@ of the Smith	1	1	1	1		1				90	318	map-mon-dropweapons		5	6										t3m									
 of the Armorer	1	1	1	1		1				90	318	map-mon-droparmor		2	3										t1m	t2m												0
 of the Armorer	1	1	1	1		1				90	318	map-mon-droparmor		4	5										t2m	t3m												0
 of the Armorer	1	1	1	1		1				90	318	map-mon-droparmor		6	7										t3m													0
-of the Crafter	1	1	1	1		1				50	318	map-mon-dropcrafting		2	3										t1m	t2m												0
-of the Crafter	1	1	1	1		1				50	318	map-mon-dropcrafting		3	4										t2m	t3m												0
-of the Crafter	1	1	1	1		1				50	318	map-mon-dropcrafting		4	5										t3m													0
+of the Crafter	1	1	1	1		1				100	318	map-mon-dropcrafting		3	3										t1m	t2m												0
+of the Crafter	1	1	1	1		1				100	318	map-mon-dropcrafting		4	4										t2m	t3m												0
+of the Crafter	1	1	1	1		1				100	318	map-mon-dropcrafting		5	5										t3m													0
 of the Adventurer			1	1		1				0	320	map-glob-arealevel		1	1										t1m	t2m	t3m	t4m										0
 of Radiance	1	1	1	15	55	11				10	25	light		3	3	att		30	60						rod	miss	helm	tors	misl			wand	staf					0
 of the Fox	1	1	1	17		13				30	26	hp		6	10										ring													0
@@ -935,8 +935,8 @@ of Ice Barrage	100	1	1	76		57				10	44	cast-skill	441	10	30										staf							
 of Ice Barrage	100	1	1	36	56	27				10	44	hit-skill	441	12	18										weap							staf	wand	orb				0
 of Ice Barrage	100	1	1	56	76	42				10	44	hit-skill	441	12	24										weap							staf	wand	orb				0
 of Ice Barrage	100	1	1	76		57				10	44	hit-skill	441	12	30										weap							staf	wand	orb				0
-of Damage Amplification	100	1	1	36	76	27				10	44	hit-skill	511	10	19										weap							staf	wand	orb				0
-of Damage Amplification	101	1	1	76		57				10	44	hit-skill	511	12	27										weap							staf	wand	orb				0
+of Damage Amplification	100	1	1	36	76	27				20	44	hit-skill	511	10	19										weap							staf	wand	orb				0
+of Damage Amplification	101	1	1	76		57				30	44	hit-skill	511	12	27										weap							staf	wand	orb				0
 of Swords	100	1	1	67		50				40	6	thorns		200	400									oran	tors	shld	circ											0
 of Gory	100			38	58	35				20	252	openwounds		5	5	deep-wounds		15	20						jewl													0
 of Sanguinary	101			48		45				40	252	openwounds		5	5	deep-wounds		26	35						jewl													0
@@ -1015,10 +1015,10 @@ of the Armorer	1	1		1		1				180	318	map-mon-droparmor		8	10										t3m								
 of the Crafter	1	1		1		1				180	318	map-mon-dropcrafting		3	4										t1m	t2m												0
 of the Crafter	1	1		1		1				180	318	map-mon-dropcrafting		4	5										t2m	t3m												0
 of the Crafter	1	1		1		1				180	318	map-mon-dropcrafting		6	7										t3m													0
-of the Archmage	101	1	1	49		41				20	9	cast3		30	30										rod	orb	club					staf						0
+of the Archmage	101	1	1	49		41				40	9	cast3		30	30										rod	orb	club					staf						0
 of Life Everlasting	102	1	1	45		37				40	1	red-dmg		10	25										shld	tors												0
 of Fortification	100	1		61		53				30	2	red-mag		12	16										tors	shld												0
-of the Archmage	103	1	1	49		41				30	9	cast3		40	40										staf													0
+of the Archmage	103	1	1	49		41				90	9	cast3		40	40										staf													0
 of Atlus	102	1	1	71		63				30	31	str		21	30									dgld	tors													0
 of Energy	1	1	1	1	41	1				40	23	enr		1	3										shld													0
 of the Mind	1	1	1	7	47	3				40	23	enr		4	6										shld													0
@@ -1027,34 +1027,34 @@ of Sorcery	1	1	1	21		16				30	23	enr		11	15										tors	shld												0
 of Wizardry	1	1	1	31		23				30	23	enr		16	20									dgld	shld													0
 of Enlightenment	100	1	1	41		33				30	23	enr		21	30									dgld	shld													0
 of Balance	1	1	1	5		3				40	18	balance1		10	10										boot													0
-of Overcharge	100	1	1	14		14				40	319	extra-ltng		2	6										orb													0
-of Conductivity	100	1	1	30		28				40	319	extra-ltng		6	12										orb													0
-of the Maelstrom	103	1	1	52		47				20	319	extra-ltng		12	20										orb													0
-of Icewind	100	1	1	14		14				40	319	extra-cold		2	6										orb													0
-of Deepfreeze	100	1	1	30		28				40	319	extra-cold		6	12										orb													0
-of Hoarfrost	103	1	1	52		47				20	319	extra-cold		12	20										orb													0
-of Ashes	100	1	1	14		14				40	319	extra-fire		2	6										orb	wand												0
-of Searing	100	1	1	30		28				40	319	extra-fire		6	12										orb	wand												0
-of Hellfire	103	1	1	52		47				20	319	extra-fire		12	20										orb	wand												0
-of Overcharge	100	1	1	14		14				40	319	extra-ltng		6	12										staf													0
+of Overcharge	100	1	1	14		14				20	319	extra-ltng		2	6										orb													0
+of Conductivity	100	1	1	30		28				30	319	extra-ltng		6	12										orb													0
+of the Maelstrom	103	1	1	52		47				50	319	extra-ltng		12	20										orb													0
+of Icewind	100	1	1	14		14				20	319	extra-cold		2	6										orb													0
+of Deepfreeze	100	1	1	30		28				30	319	extra-cold		6	12										orb													0
+of Hoarfrost	103	1	1	52		47				50	319	extra-cold		12	20										orb													0
+of Ashes	100	1	1	14		14				20	319	extra-fire		2	6										orb	wand												0
+of Searing	100	1	1	30		28				30	319	extra-fire		6	12										orb	wand												0
+of Hellfire	103	1	1	52		47				50	319	extra-fire		12	20										orb	wand												0
+of Overcharge	100	1	1	14		14				20	319	extra-ltng		6	12										staf													0
 of Conductivity	100	1	1	30		28				40	319	extra-ltng		12	20										staf													0
-of the Maelstrom	103	1	1	52		47				20	319	extra-ltng		20	30										staf													0
-of Icewind	100	1	1	14		14				40	319	extra-cold		6	12										staf													0
+of the Maelstrom	103	1	1	52		47				60	319	extra-ltng		20	30										staf													0
+of Icewind	100	1	1	14		14				20	319	extra-cold		6	12										staf													0
 of Deepfreeze	100	1	1	30		28				40	319	extra-cold		12	20										staf													0
-of Hoarfrost	103	1	1	52		47				20	319	extra-cold		20	30										staf													0
-of Ashes	100	1	1	14		14				40	319	extra-fire		6	12										staf													0
+of Hoarfrost	103	1	1	52		47				60	319	extra-cold		20	30										staf													0
+of Ashes	100	1	1	14		14				20	319	extra-fire		6	12										staf													0
 of Searing	100	1	1	30		28				40	319	extra-fire		12	20										staf													0
-of Hellfire	103	1	1	52		47				20	319	extra-fire		20	30										staf													0
-of Disease	100	1	1	14		14				40	319	extra-pois		2	6										wand													0
+of Hellfire	103	1	1	52		47				60	319	extra-fire		20	30										staf													0
+of Disease	100	1	1	14		14				20	319	extra-pois		2	6										wand													0
 of Contagion	100	1	1	30		28				40	319	extra-pois		6	12										wand													0
-of Pox	103	1	1	52		47				20	319	extra-pois		12	20										wand													0
-of the Oracle	100	1	1	14		14				40	319	extra-magi		2	6										wand													0
+of Pox	103	1	1	52		47				50	319	extra-pois		12	20										wand													0
+of the Oracle	100	1	1	14		14				20	319	extra-magi		2	6										wand													0
 of the Warlock	100	1	1	30		28				40	319	extra-magi		6	12										wand													0
-of the Eldritch	103	1	1	52		47				20	319	extra-magi		12	20										wand													0
+of the Eldritch	103	1	1	52		47				50	319	extra-magi		12	20										wand													0
 of the Apprentice	1	1	1	5	36	3				60	9	cast1		10	10										rod	orb	club											0
-of Pacing	1	1	1	12		8				30	35	move1		10	10										circ													0
-of Haste	1	1	1	22		16				40	35	move2		20	20										circ													0
-of Speed	1	1	1	37		29				40	35	move3		30	30										circ													0
+of Pacing	1	1	1	12		8				10	35	move1		10	10										circ													0
+of Haste	1	1	1	22		16				30	35	move2		20	20										circ													0
+of Speed	1	1	1	37		29				50	35	move3		30	30										circ													0
 of the Jeweler				1		1				50	318	map-mon-dropjewelry		2	3										t1m	t2m												0
 of the Jeweler				1		1				50	318	map-mon-dropjewelry		4	5										t2m	t3m												0
 of the Jeweler				1		1				50	318	map-mon-dropjewelry		6	7										t3m													0
@@ -1074,12 +1074,12 @@ of Control	1	1	1	21		19				20	321	block		6	12										glov													0
 of Discipline	1	1	1	41		37				20	321	block		12	16										glov													0
 of Momentum	1	1	1	21		19				20	321	block2		10	10										glov													0
 of Evasion	102	1	1	41		37				20	321	block2		20	20										glov													0
-of Protecting	102	1	1	65		40				20	251	red-dmg%		10	15										helm							circ						15000
-of Evisceration	104	1	3	45		37				25	14	dmg-max		41	63									blac	weap							staf	wand	orb				0
-of the Squid	104	1	3	40		30				20	26	hp		61	80									cred	amul													0
-of Acceleration	104	1	3	51		43				10	35	move3		40	40										boot													0
-of the Archmage	104	1	3	49		41				10	9	cast3		30	30										tors	shld												0
+of Protecting	102	1	1	65		40				40	251	red-dmg%		10	15										helm							circ						15000
+of Evisceration	104	1	3	45		37				50	14	dmg-max		41	63									blac	weap							staf	wand	orb				0
+of the Squid	104	1	3	40		30				30	26	hp		61	80									cred	amul													0
+of Acceleration	104	1	3	51		43				20	35	move3		40	40										boot													0
+of the Archmage	104	1	3	49		41				25	9	cast3		30	30										tors	shld												0
 of Frostward	104	1	3	52		47				5	11	nofreeze		1	1										tors	shld												0
-of the Magus	104	1	3	49		41				25	9	cast3		20	20										belt	amul	glov											0
+of the Magus	104	1	3	49		41				38	9	cast3		20	20										belt	amul	glov											0
 of the Swarm	100	0	1	1		1				10	9204	map-density		10	40										cmap													
 of Embers	100	0	1	1		1				10	9205	mon-fire-res		10	40										cmap													

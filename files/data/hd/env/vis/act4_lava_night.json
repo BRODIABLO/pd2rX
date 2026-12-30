@@ -35,7 +35,7 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.15000000000000002,
+          "iblIntensity": 0.3,
           "screenspaceVfx": "data/hd/vfx/particles/env/vis/vfx_act4_lava_vis_ash.particles",
           "keyLightShadowPitchDeg": 45,
           "unitLightSpecOrientation": {
@@ -60,7 +60,7 @@
           },
           "playerUnitLightPower": 2125,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.7104890000000001,
+          "playerUnitLightDistanceScaler": 1.25302,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -71,9 +71,9 @@
             "y": 0,
             "z": 0
           },
-          "windScale": 1.5,
-          "bloomCutoff": 1,
-          "bloomIntensity": 1,
+          "windScale": 0.5,
+          "bloomCutoff": 1.65,
+          "bloomIntensity": 0.55,
           "bloomSoftness": 0,
           "bloomSoftnessMultiplier": 1,
           "fogScale": {
@@ -108,21 +108,21 @@
           "fogChurnRate": 0.25,
           "fogChurnGrain": 0.5,
           "depthFogColor": {
-            "x": 0.2,
-            "y": 0.12,
-            "z": 0.09
+            "x": 0.16,
+            "y": 0.19,
+            "z": 0.25
           },
-          "depthFogDensity": 10,
+          "depthFogDensity": 0.432,
           "depthFogPlane": 900,
           "heightFogColor": {
-            "x": 0.42,
-            "y": 0.2,
-            "z": 0.1
+            "x": 0.16,
+            "y": 0.19,
+            "z": 0.25
           },
-          "heightFogDensity": 1.4,
+          "heightFogDensity": 0.48,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -139,10 +139,10 @@
           "name": "component_directionallight1",
           "color": {
             "x": 1,
-            "y": 0.5,
-            "z": 0.25
+            "y": 1,
+            "z": 1
           },
-          "power": 0.8,
+          "power": 1.6,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -400,7 +400,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 90,
+          "power": 30,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -443,7 +443,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 12,
+          "power": 4,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

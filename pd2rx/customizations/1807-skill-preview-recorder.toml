@@ -1,0 +1,97 @@
+[[change]]
+id = "1807-skill-preview-recorder-1"
+kind = "file"
+file = "tools/skill_preview_recorder/README.md"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-2"
+kind = "file"
+file = "tools/skill_preview_recorder/__main__.py"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-3"
+kind = "file"
+file = "tools/skill_preview_recorder/caster-sorceress.json"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-4"
+kind = "file"
+file = "tools/skill_preview_recorder/preview_capture.py"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-5"
+kind = "file"
+file = "tools/skill_preview_recorder/preview_catalog.py"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-6"
+kind = "file"
+file = "tools/skill_preview_recorder/preview_live.py"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-7"
+kind = "file"
+file = "tools/skill_preview_recorder/preview_sprite.py"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-8"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/47.json"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-9"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/59.json"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-10"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/64.json"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-11"
+kind = "file"
+file = "tools/tests/test_skill_preview_recorder.py"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/tests/test_skill_preview_recorder.py passes."
+
+[[change]]
+id = "1807-skill-preview-recorder-12"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/47.fingerprint"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1807-skill-preview-recorder-13"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/59.fingerprint"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[change]]
+id = "1807-skill-preview-recorder-14"
+kind = "file"
+file = "tools/skill_preview_recorder/scenes/64.fingerprint"
+why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
+verify = "tools/skill_preview_recorder list calls no recorded clip stale."

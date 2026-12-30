@@ -86,7 +86,7 @@ auto __cdecl Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, con
 
 auto Same(const ObjectOperate* args) noexcept -> bool {
 	return args->object == reinterpret_cast<d2r::Unit*>(g_object) && args->player == reinterpret_cast<d2r::Unit*>(g_player) &&
-	       args->game == reinterpret_cast<d2r::Game*>(g_game);
+	       args->game == reinterpret_cast<d2r::Game*>(g_game) && args->playerHandle == Player;
 }
 auto Operate(ObjectOperate* args) noexcept -> int32_t {
 	g_order += Same(args) ? "ours " : "wrong-units ";

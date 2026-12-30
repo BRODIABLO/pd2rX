@@ -1,0 +1,69 @@
+# --- BRODIABLO/Diablo#1593: quest drops and seal sweep kills run from PluginSDK 0.6.0 drop listeners. PD2R redirects three
+# quest tests inside D2R's monster drop and hooks its mode command. The primes' patch (core-events/uber_tristram.cpp)
+# stays: no SDK event covers their own drop. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "drop-listeners-quest"
+kind = "file"
+file = "plugin/core-rules/skill/quest_drop_game.cpp"
+contains = ["world->registerTreasureRollListener(context, &listener, &handle)", "decision->picks = Read<int32_t>(row.row, TcPicks);"]
+excludes = ["RedirectCall(", "VirtualAlloc("]
+why = "Once the quest is done in the game, the listener puts the monster's normal treasure class back, with that class's own row for the level and its own Picks. A terrorized Hell boss has Picks -1, its quest class 7."
+verify = "plugin/tests/quest_drop_game_check.cpp. In game: with the game's record set and the player's clear, Andariel's roll logs 'quest-drop: monster 156, quest 6 done in this game' and drops from her normal class."
+
+[[change]]
+id = "drop-listeners-quest-check"
+kind = "file"
+file = "plugin/tests/quest_drop_game_check.cpp"
+contains = ["terrorized: the class of its group for level 80, Picks -1"]
+why = "As drop-listeners-quest."
+verify = "plugin/build.ps1 -Tests runs quest_drop_game_check."
+
+[[change]]
+id = "drop-listeners-seal"
+kind = "file"
+file = "plugin/core-rules/loot_rules.cpp"
+contains = ["lifecycle->registerMonsterDropListener(context, &listener, &handle)", "event->action = D2RL::Lifecycle::MonsterDropAction::Skip;"]
+excludes = ["ModeCmdInit", "SealSweepKillReturn"]
+why = "The drop event names no cause, so the seal quest's own data tells a sweep kill. The no-drop flag is still set, because D2R reads it after the drop too."
+verify = "In game: the seal sweep's monsters drop nothing and log 'the seal sweep's kills drop nothing' once; the same monsters killed by a player drop as usual."
+
+[[change]]
+id = "drop-listeners-seal-state"
+kind = "file"
+file = "plugin/core-rules/loot_rules.h"
+contains = ["constexpr auto SealSweepRuns(const uint8_t* quest) noexcept -> bool {"]
+why = "As drop-listeners-seal."
+verify = "plugin/tests/seal_sweep_check.cpp."
+
+[[change]]
+id = "drop-listeners-seal-check"
+kind = "file"
+file = "plugin/tests/seal_sweep_check.cpp"
+contains = ["static_assert(Runs(1, 0, 0));"]
+why = "As drop-listeners-seal."
+verify = "plugin/build.ps1 -Tests runs seal_sweep_check."
+
+[[change]]
+id = "drop-listeners-owners"
+kind = "file"
+file = "tools/tests/test_hook_owners.py"
+contains = ["def test_quest_and_seal_drops_run_from_the_sdk(self):"]
+why = "Neither rule hooks or redirects D2R code now."
+verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
+
+[[change]]
+id = "drop-listeners-doc-seal"
+kind = "file"
+file = "docs/features/core-rules/item-rules.md"
+contains = ["PluginSDK monster drop listener (BRODIABLO/Diablo#1593)"]
+why = "The row names the listener."
+verify = "Read the row."
+
+[[change]]
+id = "drop-listeners-doc-quest"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["PluginSDK treasure roll listener (BRODIABLO/Diablo#1593)"]
+why = "The row names the listener."
+verify = "Read the row."

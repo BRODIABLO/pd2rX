@@ -1,0 +1,27 @@
+{
+ "template": "summon",
+ "skill": "Summon Grizzly",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.5352,
+  0.7583
+ ],
+ "setup": [
+  "cheat stat item_allskills,17"
+ ],
+ "kills": 1,
+ "monsters": [
+  [
+   7,
+   -5
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   5,
+   -6
+  ]
+ ]
+}

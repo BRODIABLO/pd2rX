@@ -65,8 +65,31 @@ merged ids (`item_skillonequip` 375, Phasing SelfAura 674, Armageddon SelfAura 6
 ## In the port
 
 D2R's stat callback (`0x46fdd0`, `(game, unit, item, stat << 32 | layer, old, new)`, r9 64-bit) switches on stats
-7-209 only, so stat 375 does nothing. Its entry is D2RCore's (`jmp [rip+x]`), so core-rules hooks where units get it
-(`0x2f65d0`, the stat list setup) and hands each unit a wrapper:
+7-209 only, so stat 375 does nothing. Its entry is D2RCore's (`jmp [rip+x]`), so core-rules wraps it through PluginSDK 0.6.0's
+`stageFunctionWrap`, and the client's (`0xfd1c0`) the same way. A unit must keep the game's own callback address: until
+BRODIABLO/Diablo#1828 core-rules handed each unit a wrapper at `0x2f65d0` (the stat list setup), and D2RCore 1.4.2
+(`+0x67e1d0`, the plan of an automatic item pickup) accepts only `0x46fdd0` or its own two (`+0x54f320`, `+0xe7f5f0`), so
+`pickUpGroundItem` returned `Unavailable` for every item that needs a new place. No D2RCore code refers to the client's
+callback address.
+
+That plan does not run the callback either: it has its own copy of the cases. Its case 204 reads the item's charges
+(`+0x67ee97`) and at 0 takes the remove path (`+0x67f010`, `+0x67f1c8`, `+0x679f70`, `+0x67a0c0`), so an SDK pickup took a
+0-charge skill off the server's list until the next charge ran the callback's add. core-rules listens for the finished pickup
+(`registerItemChangeListener`, `PickedUp`, host) and lists the worn items' 0-charge skills again.
+
+The same path takes the skill off the server's hand, and the client keeps showing it selected. core-rules takes the
+item skill from the SDK's active-skill notice of that clear (`ItemRemoved`) and, at the next game update after the pickup, calls
+`setActiveSkill` when that hand is still empty. Nothing is remembered past that update, so a hand emptied at another time or by
+another plugin stays as it is. A choice by the player ends the memory too, and so do putting the item on, taking it off and
+leaving the game. Attack chosen on a hand that already holds it sends no notice, so the host also watches the client's select
+command (0x3C).
+
+Only two callers reach that plan in D2RCore 1.4.2: `+0x656e2d` (in `+0x656d10`) and `+0x6ac45d` (in `+0x6abfd0`). Both work on the
+planned copy of the player, whose constructor (`+0x69d270`) only `pickUpGroundItem` (`+0x612700`) and
+`executeExistingItemTransaction` (`+0x608120`) reach. `createItem` (`+0x604370`) and `withdrawAdvancedStashItem` (`+0x618310`) do
+not (read in the captured `D2RCore.dll`, BRODIABLO/Diablo#1942).
+
+The wrapper:
 
 - the wrapper passes stat 375 to D2R's callback as `item_aura` (151) with the same layer: D2R's `item_aura` case
   (`0x470470`) starts or stops the item aura (`0x581970` / `0x581ae0`), unit event 9;

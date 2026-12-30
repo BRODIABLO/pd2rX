@@ -112,4 +112,4 @@ auto InstallMonsterAura(const D2RL::PluginContext* context, char* report, size_t
 	return static_cast<int>(area) + static_cast<int>(cold) + static_cast<int>(hydra);
 }
 
-PD2R_RULE_N(InstallMonsterAura, 690, 3)
+PD2R_RULE_N(InstallMonsterAura, 10140, 3)

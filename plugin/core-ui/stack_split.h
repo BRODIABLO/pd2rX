@@ -4,6 +4,7 @@
 #pragma once
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/input.h>
 #include <D2RLPlugin/item.h>
 
 #include <cstddef>
@@ -19,8 +20,6 @@ inline constexpr uint32_t StoredGrids =
 
 // A held stack the pad legend and a split apply to: more than one item, and not a tome (PD2 never splits tomes, whose
 // quantity is their scrolls)
-// shortcut: the pad legend still shows for a throwable or ammo (the type test needs the game thread); upgrade if pad
-// players ask.
 constexpr auto Splittable(uint32_t code, int32_t held) noexcept -> bool {
 	return held > 1 && code != D2RL::Items::MakeItemCode("tbk") && code != D2RL::Items::MakeItemCode("ibk");
 }
@@ -44,6 +43,22 @@ constexpr auto SplitOff(uint32_t code, int32_t held, bool ctrl, int32_t before, 
 	const bool stored = (D2RL::Items::ContainerBit(where) & StoredGrids) != 0;
 	return ctrl && Splittable(code, held) && placed == before + held && stored ? static_cast<uint32_t>(held - 1) : 0;
 }
+
+// The pad's LB (BRODIABLO/Diablo#1598): D2R switches the menu tab on it, so a press made while a splittable stack is held is
+// kept from the game, up to its release, and stands for Ctrl. Any other LB press stays D2R's.
+struct LbClaim {
+	bool held = false;
+	// One LB event; true: the game does not get it
+	constexpr auto On(D2RL::Input::InputEventKind kind, bool splittable) noexcept -> bool {
+		using Kind = D2RL::Input::InputEventKind;
+		const bool was = held;
+		held = kind == Kind::Down ? splittable : kind == Kind::Repeat && held;
+		return held || was;
+	}
+};
+
+// UI thread: an LB press is kept from the game right now
+auto LbClaimed() noexcept -> bool;
 
 // Starts the cursor watch on the UI thread. Returns the report for the log.
 void Install(const D2RL::PluginContext* context, char* report, size_t size) noexcept;

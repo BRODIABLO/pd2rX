@@ -31,10 +31,11 @@ entering a game on 1.3.1. Keep your backup if you might go back.
   config turns both options on, unless you already set them yourself. Neither is yet game-checked on 1.4.
 - **Dropped:** Controller QOL Updates. pd2rX no longer ships it, so its controller features are gone. Delete `Controller QOL Updates.dll`
   from `d2rloader\plugins\` if an earlier release left it there.
-- **Dropped:** Progressive Affixes. core-rules sets PD2's magic and rare affix counts itself. A copy left in the mod's plugins folder
-  refuses to start. A copy in the game-wide `d2rloader\plugins\` loads before core-rules and still works: it keeps its own crafted
-  weights and any lower magic limits from its config. The launcher and a manual unpack do not touch that folder, so delete
-  `d2rl-ruffneckk-progressive-affixes.dll` from it yourself.
+- **Dropped:** Progressive Affixes. core-rules sets PD2's magic and rare affix counts itself. Delete a copy left in the mod's
+  plugins folder (the installer does): it would start and change crafted affix counts. A copy in the game-wide
+  `d2rloader\plugins\` loads before core-rules and still works: it keeps its own crafted weights and any lower magic limits from
+  its config. The launcher and a manual unpack do not touch that folder, so delete `d2rl-ruffneckk-progressive-affixes.dll` from it
+  yourself.
 - **Built into core-rules:** Bind and Summon. pd2rX no longer ships `bind-and-summon.dll`.
 - **New builds for 1.4:** Left Click Auras, the project loot filter and Pyre Stash Search.
 
@@ -65,7 +66,7 @@ checked is **not yet game-checked on 1.4**.
 | Cast Triggers | Project-Resurrected/d2r-tools, 1.2.0 (`companions/manifest.json`) | activated on loader 1.4 ([#2540][i2540]); the retired Hub build 1.1.12 loaded inert ([runtime audit][r]) | live skill-on-cast (Ormus' Robes, cast-skill items) and skill-on-block procs not yet game-checked on 1.4 |
 | Ethereal Item Rules | RuffDood/RuffnecKk-D2RLoader-Suite `v1.4.2`, 1.0.3 | loads, no problem line ([runtime audit][r]) | item results not yet game-checked on 1.4 |
 | [Death Recap](#death-recap) | [d2r-tools e56e0eeb](https://github.com/Project-Resurrected/d2r-tools/tree/e56e0eeb22c1ee953c36fa1439aaa0f6208781ac/plugins/death-recap), [pd2rX build](https://github.com/BRODIABLO/Diablo/tree/main/plugin-dev/death-recap) `0.1.0-alpha.2.pd2rx.1` | mod-scoped, after gameplay plugins (#3449) | partial observations, see below |
-| DPS Counter | Project-Resurrected/d2r-tools `release-2026.11.24.1`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4 |
+| DPS Counter | Project-Resurrected/d2r-tools `release-2026.12.14.1`, 1.1.0 | 1.0.1 loaded, counter on ([runtime audit][r]) | the audit did not run the pinned 1.1.0; the display is not yet game-checked on 1.4 |
 | Potion Counter | Project-Resurrected/d2r-tools `release-2026.11.18.2`, 1.0.1 | loads, counter on ([runtime audit][r]) | the display is not yet game-checked on 1.4; no counts under the controller HUD ([#1469][i1469]) |
 
 [r]: research/loader-1.4.0/lanes/r-runtime.md

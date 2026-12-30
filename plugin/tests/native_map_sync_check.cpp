@@ -22,6 +22,14 @@ int main() {
 	      stats[2].value == 31 && stats[3].value == 4 && stats[4].value == -10);
 	check("duplicate", !guest.Accept(first, 102));
 	check("unrelated level", Snapshot(map, {1, 197}).properties.count == 0);
+	const auto depths = Snapshot(map, {1, 220}).properties;  // the Void/Tomb portal's level (#3886)
+	check("Bitter Depths lists what applies there", depths.count == 3 && depths.identified == 1 && depths.stats[0].value == 31 &&
+	      depths.stats[1].value == 4 && depths.stats[2].value == -10);
+	map.properties.stats[map.properties.count++] = {490, 0, 690};  // Stygian Dolls join the map's own packs
+	map.properties.stats[map.properties.count++] = {551, 0, 1};    // a second boss on the map
+	check("the map's own packs and second boss", Snapshot(map, {1, 180}).properties.count == 7 &&
+	      Snapshot(map, {1, 220}).properties.count == 3);
+	map.properties.count -= 2;
 	map.Add(197);
 	check("Horazon and floors", map.Contains(180) && map.Contains(197) && map.Contains(200) && !map.Contains(201));
 	map.properties.identified = 0;
@@ -45,6 +53,12 @@ int main() {
 	next = Snapshot(map, guest.Issue(200, 6200));
 	check("lost refresh expires", !guest.Expire(6301) && guest.Expire(6302) && !guest.properties.count);
 	check("in-flight refresh restores", guest.Accept(next, 6303) && guest.properties.count == 4);
+	// the highest map stats a map item carries reach a guest (BRODIABLO/Diablo#1800)
+	Map wide {};
+	wide.Add(180);
+	wide.properties = {{{{673, 0, -45}, {674, 0, -45}, {675, 0, -75}, {652, 0, 5}}}, 4, 1};
+	const auto sent = Snapshot(wide, guest.Issue(180, 8500));
+	check("wide penalties on the wire", sent.properties.count == 4 && guest.Accept(sent, 8501));
 	check("empty clears", guest.Accept(Snapshot({}, guest.Issue(200, 8400)), 8401) && !guest.properties.count);
 	return failures;
 }

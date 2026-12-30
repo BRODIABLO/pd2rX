@@ -1,0 +1,21 @@
+{
+ "template": "splash",
+ "skill": "Twister",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.7094,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "cast": {
+  "at": "centre",
+  "times": 3,
+  "gap": 0.6
+ },
+ "clip": {
+  "frames": 28
+ }
+}

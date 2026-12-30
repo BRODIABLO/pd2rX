@@ -49,32 +49,27 @@ false_health = true
 # Breathing, moans, distant screams and ravens (three calls) at random moments outside town.
 enabled = true
 # Seconds between them (random between the two).
-min_interval = 70
-max_interval = 200
+min_interval = 90
+max_interval = 240
 # Loudness, 0-300 (100 = as recorded).
-volume = 60
+volume = 15
 
 [weather]
-# Drive the game's own rain (Acts 1 and 3) and snow (Act 5) so it always falls outdoors. Off (pd2rX):
-# it comes and goes as the game decides, and with the mod's Night storms it falls at night.
-enabled = false
-# How heavy, 5-100.
+# Drive the game's own rain (Acts 1 and 3) and snow (Act 5), as heavy as each zone's own storm
+# strength (the storm column of the mod's levels.tsv). Off: it comes and goes as the game decides.
+enabled = true
+# How heavy at full storm strength, 5-100.
 intensity = 100
-
-[cycle]
-# Day and night, with the mod's Night storms (Always night off): the plugin keeps the clock.
-# Minutes for a whole day and night (4-240), and the percent of it that is night (10-70).
-minutes = 40
-night_percent = 40
 
 [storm]
 # Lightning flashes and thunder in the rainy outdoor areas (Acts 1 and 3).
-# Off whenever [weather] is off, except at night with the mod's Night storms.
+# Off whenever [weather] is off, and in zones with a storm strength below 25; the stronger the
+# zone's storm, the nearer the strikes come to the seconds below.
 # With the mod's blizzards, Act 5 has falling ice instead (see [blizzard]).
 enabled = true
 # Seconds between lightning strikes (random between the two).
-min_interval = 15
-max_interval = 70
+min_interval = 12
+max_interval = 35
 # Drop a harmless lightning bolt near you on outdoor strikes; it lights up the area.
 lightning_bolts = true
 # Which missiles.txt row to use for the bolt. -1 = the mod's own bolt.
@@ -89,7 +84,7 @@ bolt_spread = 16
 # Nearest a normal bolt lands from you, in tiles.
 bolt_min_distance = 7
 # Lightning can strike you at all (false: bolts only land around you).
-direct_hits = true
+direct_hits = false
 # Percent of strikes that land right on you.
 direct_hit_chance = 6
 # A direct hit removes a random percent of your MAXIMUM life between these two.
@@ -103,15 +98,15 @@ sky_flash_strength = 100
 # Also flash the whole screen white (needs a working D2RLoader overlay; covers the UI too).
 screen_flash = false
 # Thunder loudness. 100 is full strength; up to 300 pushes it louder still.
-volume = 100
+volume = 95
 # Also storm in the snowy Act 5 outdoor areas (only without the mod's blizzards).
 snow_areas = true
 # Muffled thunder (no flash) while underground in Acts 1 and 3.
 indoor_thunder = true
 
 [rainstorm]
-# Wind-blown rain in Act 1 (and wherever else it rains and there is no storm of its own): mist and
-# fog drift past and leaves blow by in the rain. It has no lighting of its own, so it needs nothing
+# Wind-blown rain in Act 1 (and wherever else it rains and there is no storm of its own): mist
+# drifts past and leaves blow by in the rain. It has no lighting of its own, so it needs nothing
 # from the mod, and lightning and thunder are as they were. Never in a town.
 enabled = true
 # Seconds of calm between spells of it (random between the two); the rain itself always falls.
@@ -124,18 +119,19 @@ max_length = 120
 fade = 8
 # It never stops while you are out in the rain. Set to false for it to come and go: the calm and
 # length times above are only used then.
-always = false
+always = true
 # Blowing leaves and mist: 0 = none, 100 = on.
 dust = 100
-# Each of the effects below (layer1 to layer3 as shipped), switched on or off without changing
+# Each of the effects below (layer1 to layer4 as shipped), switched on or off without changing
 # which it is.
 effect1 = true
 effect2 = true
 effect3 = true
+effect4 = true
 # What blows past: up to six of the game's own effects, layered. They come in one after another
 # as it builds, the last at its height. 0 = none; the same number twice stacks that effect. 1, the
 # rain, is the game's own rain on you (it is never laid out around you; leave it out and no rain
-# falls while it blows). "horror stormfx" in the console lists the numbers; "horror stormfx 1 29 24"
+# falls while it blows). "horror stormfx" in the console lists the numbers; "horror stormfx 1 14 3 10"
 # sets the layers.
 #    1 rain (on you)            11 fog (the Monastery's)        21 wind, huge (Act 4's)
 #    2 fog                      12 fog (the Rogue camp's)       22 wind ribbons (Act 4's)
@@ -148,9 +144,9 @@ effect3 = true
 #    9 blowing leaves, small    19 smoulder (Tristram's)        29 tree-top fog (the jungle's)
 #   10 leaves (the Monastery's) 20 wind, small (Act 4's)
 layer1 = 1
-layer2 = 29
-layer3 = 24
-layer4 = 0
+layer2 = 14
+layer3 = 3
+layer4 = 10
 layer5 = 0
 layer6 = 0
 # The field: how many patches of each effect out from the one you stand in (5 = 11 by 11), the
@@ -163,9 +159,9 @@ field_lead = 50
 # A patch you leave behind is moved ahead and carries on (true), or fades out where it is
 # while a new one starts ahead (false). Fogs, hazes, glows and smoke that never die away by
 # themselves are always made anew.
-field_move = true
+field_move = false
 # Wind loudness, 0-300.
-wind_volume = 40
+wind_volume = 14
 # Only the wind's tones below this many Hz are heard. 0 is the whole wind, whistle and all.
 wind_low_pass = 0
 # Muffled wind underground in Act 1 while it blows.
@@ -173,7 +169,7 @@ indoor_wind = false
 
 [sandstorm]
 # Sandstorms in the Act 2 desert: the air fills with sand-coloured fog, dust blows past and
-# the wind rises. Needs the mod's "Sandstorms in Act 2" option (with Always night or Night storms on).
+# the wind rises. Needs the mod's "Sandstorms in Act 2" option.
 enabled = true
 # Seconds of calm between storms (random between the two).
 min_calm = 60
@@ -184,10 +180,10 @@ max_length = 120
 # Seconds a storm takes to roll in, and to die down.
 fade = 8
 # How far the storm look goes at its height, 10-100.
-strength = 100
+strength = 95
 # The storm never stops while you are in the desert. Set to false for storms that come and
 # go: the calm and storm times above are only used then.
-always = false
+always = true
 # Blowing sand: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -211,7 +207,7 @@ layer3 = 3
 # between patches in tiles (smaller is denser, larger reaches further).
 # "horror field 2 20" in the console sets both while you watch.
 field_radius = 3
-field_spacing = 17
+field_spacing = 22
 # Patches created per second while the field is being laid out (as a storm builds, and ahead
 # of you as you walk), 1-100. Low lets the sand creep in, high fills it in at once. A dense
 # field needs a high rate to keep up with you running: about 25 a second for every effect at
@@ -226,9 +222,9 @@ field_lead = 50
 # A patch you leave behind is moved ahead and carries on (true), or fades out where it is
 # while a new one starts ahead (false). Fogs, hazes, glows and smoke that never die away by
 # themselves are always made anew.
-field_move = true
+field_move = false
 # Wind loudness, 0-300.
-wind_volume = 70
+wind_volume = 25
 # Only the wind's tones below this many Hz are heard; 0 is the whole wind.
 wind_low_pass = 0
 # Muffled wind in Lut Gholein and underground while a storm blows.
@@ -236,7 +232,7 @@ indoor_wind = true
 # Dust devils: while a storm shows, a few whirlwinds stand up around you every so often (seconds,
 # random between the two) and wander off. How many together is random between devil_min and
 # devil_max.
-devils = true
+devils = false
 devil_min_interval = 20
 devil_max_interval = 50
 devil_min = 4
@@ -272,7 +268,7 @@ devil_missile = true
 # Monsoons in Act 3 (the jungles, Kurast and Travincal): the rain closes the jungle in behind a
 # dark green-grey wall, mist lies along the ground, leaves and debris blow past, and the downpour
 # and the jungle at night are heard under the wind. Rain, lightning and thunder carry on.
-# Needs the mod's "Monsoons in Act 3" option (with Always night or Night storms on).
+# Needs the mod's "Monsoons in Act 3" option.
 enabled = true
 # Seconds of calm between monsoons (random between the two). While it is calm the rain still
 # falls, as it always does in Act 3.
@@ -284,10 +280,10 @@ max_length = 120
 # Seconds a monsoon takes to roll in, and to die down.
 fade = 8
 # How far the monsoon look goes at its height, 10-100.
-strength = 100
+strength = 90
 # The monsoon never stops while you are out in Act 3. Set to false for monsoons that come and
 # go: the calm and monsoon times above are only used then.
-always = false
+always = true
 # Blowing mist: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -333,7 +329,7 @@ field_lead = 50
 # themselves are always made anew.
 field_move = true
 # Wind loudness, 0-300.
-wind_volume = 80
+wind_volume = 20
 # Only the wind's tones below this many Hz are heard. 0 is the whole wind, whistle and all.
 wind_low_pass = 0
 # Muffled wind in the Kurast Docks and underground in Act 3 while a monsoon blows.
@@ -342,17 +338,17 @@ indoor_wind = true
 # lightning is bolts and thunder only.
 sky_flash = true
 # The downpour and the jungle at night, under the wind: volume, 0-300 (0 = none).
-rain_volume = 90
+rain_volume = 22
 # Now and then, out in the monsoon: something calls out in the jungle. Volume 0-300 (0 = none)
 # and the seconds between calls (random between the two).
-jungle_volume = 70
+jungle_volume = 18
 jungle_min_interval = 8
 jungle_max_interval = 30
 
 [ashstorm]
 # Ash storms in Act 4 (the Outer Steppes to the Chaos Sanctuary): the air fills with ash and
 # ember-lit smoke, ash and embers blow past and the wind rises. Needs the mod's "Ash storms in
-# Act 4" option (with Always night or Night storms on); which areas, and the storm's colours, are chosen there.
+# Act 4" option; which areas, and the storm's colours, are chosen there.
 enabled = true
 # Seconds of calm between storms (random between the two).
 min_calm = 60
@@ -363,10 +359,10 @@ max_length = 120
 # Seconds a storm takes to roll in, and to die down.
 fade = 8
 # How far the storm look goes at its height, 10-100.
-strength = 100
+strength = 90
 # The storm never stops while you are out in Act 4. Set to false for storms that come and go:
 # the calm and storm times above are only used then.
-always = false
+always = true
 # Blowing ash: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -408,17 +404,17 @@ field_lead = 50
 # themselves are always made anew.
 field_move = true
 # Wind loudness, 0-300.
-wind_volume = 190
+wind_volume = 35
 # Only the wind's tones below this many Hz are heard: here the wind is all bass, a deep roar
 # without the whistling. 0 is the whole wind, as in the desert.
 wind_low_pass = 100
 # Muffled wind (and fire) in the Pandemonium Fortress while a storm blows.
 indoor_wind = true
 # The fire under the storm, a low roar and crackling embers: its volume, 0-300 (0 = none).
-fire_volume = 70
+fire_volume = 18
 # Now and then, out in the storm: a vent of steam, rock coming down. Volume 0-300 (0 = none)
 # and the seconds between them (random between the two).
-burst_volume = 70
+burst_volume = 18
 burst_min_interval = 10
 burst_max_interval = 40
 # Meteors: burning rocks fall from the sky while a storm shows. They are the game's own Meteor
@@ -440,7 +436,7 @@ meteor_max_distance = 22
 # where you stand, and you have about two seconds to step out of it before it lands. If you
 # are still in it, it burns a share of your MAXIMUM life (it never kills: at least 1 life is
 # left). Chance is the percent of volleys that have an aimed meteor. false = meteors never hurt.
-meteor_hits = true
+meteor_hits = false
 meteor_hit_chance = 6
 meteor_hit_damage_min = 5
 meteor_hit_damage_max = 10
@@ -449,7 +445,7 @@ meteor_hit_damage_max = 10
 # Blizzards in Act 5 (the Bloody Foothills to the Arreat Summit): snow closes in until the
 # distance is a pale grey wall, drifts blow along the ground, the light turns cold and the wind
 # howls off the mountain. In Act 5 they take the place of the lightning: ice falls instead.
-# Needs the mod's "Blizzards in Act 5" option (with Always night or Night storms on).
+# Needs the mod's "Blizzards in Act 5" option.
 enabled = true
 # Seconds of calm between blizzards (random between the two). While it is calm the snow still
 # falls, as it always does in Act 5.
@@ -461,10 +457,10 @@ max_length = 120
 # Seconds a blizzard takes to roll in, and to die down.
 fade = 8
 # How far the blizzard look goes at its height, 10-100.
-strength = 100
+strength = 90
 # The blizzard never stops while you are out in Act 5. Set to false for blizzards that come
 # and go: the calm and blizzard times above are only used then.
-always = false
+always = true
 # Blowing snow: 0 = none, 100 = on.
 dust = 100
 # Each of the effects below (layer1 and on), switched on or off without changing which it is.
@@ -507,16 +503,16 @@ field_lead = 50
 # themselves are always made anew.
 field_move = true
 # Wind loudness, 0-300.
-wind_volume = 120
+wind_volume = 22
 # Only the wind's tones below this many Hz are heard. 0 is the whole wind, whistle and all.
 wind_low_pass = 0
 # Muffled wind in Harrogath and underground in Act 5 while a blizzard blows.
 indoor_wind = true
 # The mountain wind howling under the gusts: its volume, 0-300 (0 = none).
-howl_volume = 70
+howl_volume = 18
 # Now and then, out in the blizzard: a hard gust off the mountain. Volume 0-300 (0 = none) and
 # the seconds between them (random between the two).
-gust_volume = 80
+gust_volume = 20
 gust_min_interval = 8
 gust_max_interval = 30
 # Ice: shards fall from the sky while a blizzard shows, in place of the lightning. They fall the
@@ -539,7 +535,7 @@ ice_max_distance = 20
 # you have about two seconds to step out of it before it lands. If you are still in it, it takes
 # a share of your MAXIMUM life (it never kills: at least 1 life is left). Chance is the percent of
 # volleys that have an aimed shard. false = the ice never hurts.
-ice_hits = true
+ice_hits = false
 ice_hit_chance = 8
 ice_hit_damage_min = 5
 ice_hit_damage_max = 10

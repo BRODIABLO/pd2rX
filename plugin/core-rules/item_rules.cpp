@@ -17,6 +17,7 @@
 //   HitEvents' event 5/6 calls, where PD2's open wounds and deep wounds (event 15) run too.
 // - dual wield attack rate (#1867): a player's two weapons attack at the faster one's rate, in D2R's unit rate setter.
 #include "item/shared.h"
+#include "entry_uses.h"
 #include "part_registry.h"
 
 static int g_itemTotal = 0;
@@ -42,7 +43,12 @@ auto InstallItemRules(const D2RL::PluginContext* context, char* report, size_t r
 		return x.order != y.order ? x.order < y.order : std::strcmp(x.name, y.name) < 0;
 	});
 	for (const pd2r::ItemRuleEntry& entry : rules) {
-		entry.install(context, rule);
+		char why[160] = " ";
+		if (pd2r::EntriesOk("item", entry.name, why + 1, sizeof(why) - 1)) {
+			entry.install(context, rule);
+		} else {
+			rule(false, entry.name, why);
+		}
 	}
 	// No gem list free (#2279) on loader 1.4: its InventoryRemove tail frees a gem or rune's magic lists itself (#2689).
 	g_itemTotal = rule.total;
@@ -58,11 +64,13 @@ auto ItemRuleCounters(char* out, size_t size) noexcept -> void {
 	              "ormus rolls %u, strike rolls %u, crits %u, "
 	              "deadly strikes %u, equipped_eth changes %u, life steal cap checks %u (blocked %u), crushing blow rolls %u, "
 	              "crushing blows %u, curses %u, resisted %u, gated %u, skill on equip changes %u, ticks %u, phasing %u, "
-	              "charges replenished %u, map stacks refused %u, magic maps refused %u",
+	              "charges replenished %u, map stacks refused %u, T1-T3 maps made normal/superior/magic/rare %u/%u/%u/%u, "
+	              "magic with one prefix and one suffix %u",
 	              g_rolls.load(), g_strikeRolls.load(), g_crits.load(), g_deadlyStrikes.load(), g_ethReads.load(),
 	              g_capChecks.load(), g_capBlocks.load(), g_blowRolls.load(), g_blows.load(),
 	              g_curses.load(), g_curseResisted.load(), g_curseGate.load(), g_equipCallbacks.load(), g_equipTicks.load(), g_phasing.load(),
-	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMagicRefused.load());
+	              g_chargesReplenished.load(), g_mapStackRefused.load(), g_mapMade[2].load(), g_mapMade[3].load(), g_mapMade[4].load(), g_mapMade[6].load(),
+	              g_mapAffixed.load());
 }
 
 namespace {

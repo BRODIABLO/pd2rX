@@ -27,7 +27,7 @@
           "type": "VisualDataComponent",
           "name": "component_visualdata",
           "exposureValue": 4,
-          "iblIntensity": 0.2,
+          "iblIntensity": 0.4,
           "screenspaceVfx": "",
           "keyLightShadowPitchDeg": 45,
           "unitLightSpecOrientation": {
@@ -52,7 +52,7 @@
           },
           "playerUnitLightPower": 2125,
           "playerUnitLightAttenuation": 5.5,
-          "playerUnitLightDistanceScaler": 0.86645,
+          "playerUnitLightDistanceScaler": 1.77289,
           "playerUnitLightContributions": {
             "x": 1,
             "y": 0.666
@@ -104,17 +104,17 @@
             "y": 0.19,
             "z": 0.25
           },
-          "depthFogDensity": 0.675,
+          "depthFogDensity": 0.225,
           "depthFogPlane": 900,
           "heightFogColor": {
             "x": 0.16,
             "y": 0.19,
             "z": 0.25
           },
-          "heightFogDensity": 0.75,
+          "heightFogDensity": 0.25,
           "heightFogPlane": 5,
           "gradingLutFile": "data/hd/env/lut/default.dds",
-          "unitLightPower": 1500,
+          "unitLightPower": 500,
           "unitLightAttenuation": 5,
           "unitLightDistanceOffsetRatio": 0.5,
           "unitLightDistanceScaler": 1.5
@@ -134,7 +134,7 @@
             "y": 1,
             "z": 1
           },
-          "power": 2,
+          "power": 20,
           "shadowCaster": true,
           "softShadowBlurFactor": 1.5,
           "lightMask": 9,
@@ -392,7 +392,7 @@
             "y": 0.9372549,
             "z": 0.8784314
           },
-          "power": 90,
+          "power": 30,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 74,
@@ -435,7 +435,7 @@
             "y": 0.9176471,
             "z": 1
           },
-          "power": 12,
+          "power": 4,
           "shadowCaster": false,
           "softShadowBlurFactor": 1.5,
           "lightMask": 10,

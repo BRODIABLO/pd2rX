@@ -1,69 +1,130 @@
-// A Darker Atmosphere - always night, darker world, light radius matters.
+// A Darker Atmosphere, with Castalia's "Heart of Darkness": each area has a fixed darkness, storm
+// strength and sound level that builds toward the end of its act (BRODIABLO/Diablo#1472).
 // The look is all in the HD lighting profiles (data/hd/env/vis). The rest is data for the
-// A Darker Atmosphere plugin: phantom monster rows, the lightning bolt, and a table of levels.
+// A Darker Atmosphere plugin: the lightning bolt, the falling ice and a table of levels.
+// The lighting looks and the zone values are ported from Castalia's tools/mod_builder/atmosphere.py
+// (github.com/grant0711/d2r-castalia, 696b86fd, MIT), with pd2rX's lighter night (options.json).
 const FAMILIES = ["act1_barracks", "act1_campfire", "act1_catacombs", "act1_cathedral", "act1_caves", "act1_court", "act1_crypt", "act1_outdoors", "act1_tristram", "act2_arcane", "act2_bigcliff", "act2_maggot", "act2_outdoors", "act2_palace", "act2_palace_cells", "act2_palace_clean", "act2_ruin", "act2_sewer", "act2_tomb", "act2_town", "act3_docktown", "act3_jungle", "act3_jungle_dungeon", "act3_kurast", "act3_kurast_stone_tile", "act3_sewer", "act3_spider", "act3_temple", "act3_travincal", "act4_diab", "act4_fort", "act4_lava", "act4_mesa", "expansion_baallair", "expansion_baallair_throneroom", "expansion_icecave", "expansion_mountaintop", "expansion_ruins", "expansion_ruins_snow", "expansion_siege", "expansion_siege_town", "expansion_town", "expansion_wildtemple", "expansion_wildtemple_tempenter", "uberarreatsummit"];
 const SINGLES = ["act1_barracks_desecrated", "act1_catacombs_desecrated", "act1_caves_desecrated", "act1_court_desecrated", "act1_crypt_desecrated", "act1_outdoors_desecrated", "act1_outdoors_interior01_vis", "act2_arcane_desecrated", "act2_maggot_desecrated", "act2_palace_cells_desecrated", "act2_palace_desecrated", "act2_sewer_desecrated", "act2_tainted_sun", "act2_tomb_desecrated", "act2_town_desecrated", "act2_town_interior_vis", "act3_docktown_desecrated", "act3_jungle_dungeon_desecrated", "act3_sewer_desecrated", "act3_spider_desecrated", "act3_temple_desecrated", "act3_travincal_desecrated", "act4_fort_interior_vis", "act4_lava_desecrated", "act4_mesa_desecrated", "denofevil_vis", "diabloappears_vis", "expansion_baallair_throneroom_desecrated", "expansion_icecave_desecrated", "expansion_mountaintop_desecrated", "expansion_siege_desecrated", "expansion_wildtemple_desecrated", "expansion_wildtemple_tempenter_desecrated", "uberarreatsummit_desecrated", "visbox_act1_cathedral_vis", "visbox_docktown_interior01_vis", "visbox_harrograth_vis", "visbox_kurast_hut_ambient_vis", "visbox_kurast_temple_ambient_vis", "visbox_monastry_vis", "visbox_tempenter_darkness_vis", "visbox_tempenter_roof_vis", "visbox_tower_vis"];
 const TOWNS = ["act2_town", "act3_docktown", "act4_fort", "expansion_town", "expansion_siege_town"];
 // outdoor lighting families that get permanent weather
+const INDOOR = ['act1_barracks', 'act1_catacombs', 'act1_cathedral', 'act1_caves', 'act1_crypt', 'act2_arcane', 'act2_maggot', 'act2_palace', 'act2_palace_cells', 'act2_palace_clean', 'act2_sewer', 'act2_tomb', 'act3_jungle_dungeon', 'act3_sewer', 'act3_spider', 'act3_temple', 'expansion_baallair', 'expansion_baallair_throneroom', 'expansion_icecave', 'expansion_wildtemple'];
+const ACT1_OUTDOOR = ['act1_outdoors', 'act1_court', 'act1_tristram'];
+// outdoor families whose lighting carries the rain or snow overlay
 const RAIN = ['act1_outdoors', 'act1_court', 'act1_tristram', 'act3_jungle', 'act3_kurast', 'act3_kurast_stone_tile', 'act3_docktown', 'act3_travincal'];
 const SNOW = ['expansion_siege', 'expansion_siege_town', 'expansion_town', 'expansion_mountaintop', 'expansion_ruins', 'expansion_ruins_snow', 'expansion_wildtemple_tempenter', 'uberarreatsummit'];
 const RAIN_VFX = 'data/hd/vfx/particles/env/common/weather/Rain.particles';
 const SNOW_VFX = 'data/hd/vfx/particles/env/common/weather/Snow.particles';
-// lighting families of the Act 2 desert: Lut Gholein's (the open desert uses it too) and the Lost City's
-const SAND = ['act2_town', 'act2_ruin'];
-// lighting families of Act 4's outdoor areas: the Outer Steppes to the City of the Damned, the
-// River of Flame, the Chaos Sanctuary (the Pandemonium Fortress, act4_fort, keeps its own)
+const DESERT = ['act2_town', 'act2_outdoors', 'act2_ruin', 'act2_bigcliff'];
 const ASH = ['act4_mesa', 'act4_lava', 'act4_diab'];
-// Act 5's blizzard takes the "day" lighting of the snowy families (the SNOW list above), which the
-// lightning flash would otherwise use: in Act 5 the falling ice replaces the lightning.
-// Act 3's monsoon: the outdoor families of Kurast (the docks, the jungles, the city, Travincal).
-// Here the lightning stays, so these families carry four looks side by side for the plugin to
-// blend between: dawn1 the lightning flash, dawn2 the night, day the monsoon, dusk1 the monsoon
-// lit by lightning (everywhere else the flash is the "day" look and nothing else is).
+const LAVA_GLOW = ['act4_lava', 'act4_diab', 'act4_fort'];
 const MONSOON = ['act3_jungle', 'act3_kurast', 'act3_kurast_stone_tile', 'act3_docktown', 'act3_travincal'];
+const ALPINE = ['expansion_town', 'expansion_siege_town', 'expansion_siege', 'expansion_ruins', 'expansion_ruins_snow'];
+// The plugin holds the renderer on a pair of these stages and blends between the two (UpdateSky in
+// plugin/horror-night/horror_night.cpp). What each stage holds:
+//   dawn2, dusk1, night  the dark look
+//   dusk2                bright daylight
+//   day                  Act 1: bright daylight, also the lightning flash; Acts 2, 4 and 5: the storm
+//   Act 3 (MONSOON)      dawn1 the flash, dawn2 dark, day the monsoon, dusk1 the monsoon lit by
+//                        lightning, dusk2 bright, night dark
+// Act 1 blends dawn2 and day, Act 3's open country dusk2 and night, every other area dusk1 and dusk2.
+// These, the plugin and the heartOfDarkness=1 flag in levels.tsv change together.
 const STAGES = ['dawn1', 'dawn2', 'day', 'dusk1', 'dusk2', 'night'];
 
-// Every feature sits in a config section with its own on/off checkbox.
-const darknessOn = config.darknessEnabled !== false;
-const keep = darknessOn ? 1 - Math.min(Math.max(config.darkness, 0), 95) / 100 : 1; // fraction of ambient light kept
-const keyCap = darknessOn ? config.keyLightCap : Infinity;
-const monsterKeep = darknessOn ? Math.min(Math.max(config.monsterVisibility, 0), 400) / 100 : 1; // above 100: brighter than vanilla, to stand out of the dark
-const radiusScale = config.lightRadiusEnabled !== false ? config.lightRadiusScale / 100 : 1;
-const alwaysNight = darknessOn && config.alwaysNight;
-const weatherOn = config.weatherEnabled !== false;
-const lightningOn = weatherOn && config.lightning;
-// Night storms: Always night off, the day and night cycle kept, and the storms still there at
-// night. The cycle moves into five of the six stages (dawn1 = night, dawn2 = dawn, day, dusk1 =
-// dusk, dusk2 = night) and the freed "night" stage takes the area's storm or flash look. The
-// plugin keeps the clock itself and blends from dusk2 (night) toward it, only at night.
-const cycleStorms = !alwaysNight && config.nightStorms !== false;
-// the profile that holds an area's storm or flash look
-const LOOK = cycleStorms ? 'night' : 'day';
-// which profile each stage is made from
-const CYCLE_SOURCE = { dawn1: 'night', dawn2: 'dawn2', day: 'day', dusk1: 'dusk1', dusk2: 'night', night: 'night' };
-// Act 3's monsoon areas need the lightning and the monsoon both next to a night, so dawn and dusk
-// share one twilight there: day, twilight, night, the lightning, night, the monsoon. The plugin
-// blends either way along it (day to twilight to night at dusk, and back at dawn).
-const MONSOON_CYCLE_SOURCE = { dawn1: 'day', dawn2: 'dusk1', day: 'night', dusk1: 'night', dusk2: 'night', night: 'night' };
-const stormLooks = alwaysNight || cycleStorms;
-// these turn an area's spare profile into something else, so they need Always night or Night storms
-const flashOn = lightningOn && config.skyFlash && stormLooks;
-const sandOn = config.sandstormEnabled !== false && stormLooks;
-const sandThick = Math.min(Math.max(Number.isFinite(config.sandThickness) ? config.sandThickness : 60, 10), 100) / 100;
-const ashOn = config.ashstormEnabled !== false && stormLooks;
-const ashThick = Math.min(Math.max(Number.isFinite(config.ashThickness) ? config.ashThickness : 60, 10), 100) / 100;
-const blizzardOn = config.blizzardEnabled !== false && stormLooks;
-const blizzardThick = Math.min(Math.max(Number.isFinite(config.blizzardThickness) ? config.blizzardThickness : 60, 10), 100) / 100;
+const lightKeep = 1 - Math.min(Math.max(config.lightCut, 0), 95) / 100; // of the vanilla night's light
+const monsterKeep = Math.min(Math.max(config.monsterVisibility, 0), 400) / 100;
+const lightningOn = config.lightning !== false;
+const flashOn = lightningOn && config.skyFlash !== false;
+const sandOn = config.sandstormEnabled !== false;
+const ashOn = config.ashstormEnabled !== false;
+const blizzardOn = config.blizzardEnabled !== false;
 const iceOn = blizzardOn && config.blizzardIce !== false;
-const monsoonOn = config.monsoonEnabled !== false && stormLooks;
-const monsoonThick = Math.min(Math.max(Number.isFinite(config.monsoonThickness) ? config.monsoonThickness : 60, 10), 100) / 100;
+const monsoonOn = config.monsoonEnabled !== false;
 
-function visPath(name) {
-  return 'hd\\env\\vis\\' + name + '.json';
-}
+// [darkness, storm] of each open zone, percent. Any level not listed is [100, 0]: dark and calm.
+const ZONES = new Map([
+  // Act 1
+  [1, [0, 0]], // Rogue Encampment
+  [2, [0, 0]], // Blood Moor
+  [3, [10, 0]], // Cold Plains
+  [4, [22, 15]], // Stony Field
+  [5, [45, 50]], // Dark Wood
+  [17, [50, 25]], // Burial Grounds
+  [6, [60, 65]], // Black Marsh
+  [7, [75, 75]], // Tamoe Highland
+  [26, [86, 85]], // Monastery Gate
+  [27, [94, 92]], // Outer Cloister
+  [32, [100, 100]], // Inner Cloister
+  [38, [100, 100]], // Tristram
+  [39, [0, 0]], // Moo Moo Farm
+  // Act 2
+  [40, [0, 0]], // Lut Gholein
+  [41, [0, 0]], // Rocky Waste
+  [42, [0, 0]], // Dry Hills
+  [43, [0, 0]], // Far Oasis
+  [44, [0, 60]], // Lost City (the game's own Tainted Sun darkens it)
+  [45, [0, 60]], // Valley of Snakes
+  [46, [100, 100]], // Canyon of the Magi
+  // Act 3
+  [75, [0, 0]], // Kurast Docks
+  [76, [15, 20]], // Spider Forest
+  [77, [35, 35]], // Great Marsh
+  [78, [75, 55]], // Flayer Jungle
+  [79, [82, 70]], // Lower Kurast
+  [80, [88, 80]], // Kurast Bazaar
+  [81, [92, 90]], // Upper Kurast
+  [82, [96, 95]], // Kurast Causeway
+  [83, [100, 100]], // Travincal
+  // Act 4
+  [103, [100, 0]], // Pandemonium Fortress
+  [104, [78, 44]], // Outer Steppes
+  [105, [85, 56]], // Plains of Despair
+  [106, [91, 68]], // City of the Damned
+  [107, [96, 76]], // River of Flame
+  [108, [100, 80]], // Chaos Sanctuary
+  // Act 5
+  [109, [0, 15]], // Harrogath
+  [110, [0, 15]], // Bloody Foothills
+  [111, [15, 25]], // Frigid Highlands
+  [112, [30, 35]], // Arreat Plateau
+  [117, [100, 90]], // Frozen Tundra
+  [120, [100, 100]], // Arreat Summit
+  [121, [100, 95]], // Nihlathak's Temple
+  [136, [100, 100]], // Uber Tristram
+  [137, [100, 100]], // Colossal Summit
+  // pd2rX's own maps built from an act's open country: the values of the darkest zone with that weather
+  [140, [96, 76]], // Lava, as the River of Flame
+  [142, [100, 100]], // Outdoor (jungle), as Travincal
+  [143, [100, 90]], // Snow, as the Frozen Tundra
+  [144, [100, 90]], // Siege, as the Frozen Tundra
+  [154, [100, 80]], // Mesa, as the Chaos Sanctuary
+  [155, [100, 100]], // Desert, as the Canyon of the Magi
+  [156, [100, 100]], // Wilderness, as the Inner Cloister
+  [157, [100, 100]], // Kurast, as Travincal
+]);
+// pd2rX's open levels that stay at [100, 0] on purpose: boss arenas, where the storm would hide
+// what the boss does, and the painted (2.5D) maps, whose light is in their pictures.
+const CALM = new Set([145, 146, 147, 148, 149, 150, 151, 180, 181, 186, 188, 189, 190, 192, 194, 195, 196, 177, 199, 201, 204, 205, 206, 225, 226, 229]);
+// How much of the storm outside is heard, by how deep an indoor level lies: 85 at ground level, 65
+// one level down, 25 two down, 0 deeper. Open zones 100; any other level 65.
+const SOUND = new Map();
+for (const id of [20, 28, 33, 50]) SOUND.set(id, 85);
+for (const id of [13, 14, 15, 16, 22, 30, 35, 48, 52, 57, 59, 61, 63, 87, 89, 93, 101, 114, 116, 119, 123, 129]) SOUND.set(id, 25);
+for (const id of [23, 24, 25, 31, 36, 37, 49, 53, 54, 60, 64, 73, 74, 90, 91, 102, 124, 125, 126, 127, 130, 131, 132, 133, 134, 135]) SOUND.set(id, 0);
+const soundOf = (id) => (ZONES.has(id) ? 100 : SOUND.has(id) ? SOUND.get(id) : 65);
+
+const visPath = (name) => 'hd\\env\\vis\\' + name + '.json';
+const copy = (value) => JSON.parse(JSON.stringify(value));
+const round = (value) => Math.round(value * 1e5) / 1e5;
+const isNumber = (value) => typeof value === 'number';
 
 function entity(def, name) {
   return (def.entities || []).find((e) => e.name === name);
+}
+
+function visData(def) {
+  const e = entity(def, 'vis_data');
+  return e && e.components[0];
 }
 
 function light(def, name) {
@@ -71,13 +132,57 @@ function light(def, name) {
   return e && e.components.find((c) => c.type === 'DirectionalLightDefinitionComponent');
 }
 
-// Permanent rain or snow: the lighting profile's own screen-space effect slot
-// (vanilla uses it for the Arcane Sanctuary stars). Only fills an empty slot.
+// Every look keeps the entity ids and the name of the file it replaces.
+function keepIds(out, original) {
+  (original.entities || []).forEach((e, i) => {
+    if (out.entities[i] && out.entities[i].name === e.name) out.entities[i].id = e.id;
+  });
+  if (original.name) out.name = original.name;
+}
+
+// The dark look: the vanilla night with less light. Castalia also caps the key and ambient light;
+// pd2rX does not, or the real cut would be far more than lightCut.
+function darken(def, radiusScale) {
+  const data = visData(def);
+  if (data) {
+    if (isNumber(data.iblIntensity)) data.iblIntensity = round(data.iblIntensity * lightKeep);
+    // the light every unit carries; its reach follows the unit's light radius
+    if (isNumber(data.playerUnitLightDistanceScaler)) data.playerUnitLightDistanceScaler = round(data.playerUnitLightDistanceScaler * radiusScale);
+  }
+  for (const name of ['global_key_light', 'global_fill_light', 'global_back_light']) {
+    const l = light(def, name);
+    if (l && isNumber(l.power)) l.power = round(l.power * lightKeep);
+  }
+  // these two light monsters no matter how dark the area is
+  for (const name of ['monster_fill_light', 'monster_back_light']) {
+    const l = light(def, name);
+    if (l && isNumber(l.power)) l.power = round(l.power * monsterKeep);
+  }
+}
+
+// Distance fog and a low ground fog, in a dark blue-grey so it swallows light instead of glowing.
+// Never thins fog an area already has.
+function addFog(def, amount) {
+  const data = visData(def);
+  if (!data) return;
+  const dark = { x: 0.16, y: 0.19, z: 0.25 };
+  if (isNumber(data.depthFogDensity)) {
+    if (data.depthFogDensity <= 0) data.depthFogColor = { ...dark };
+    data.depthFogDensity = round(Math.max(data.depthFogDensity, 0.9 * amount));
+  }
+  if (isNumber(data.heightFogDensity)) {
+    if (data.heightFogDensity <= 0) {
+      data.heightFogColor = { ...dark };
+      if (!(data.heightFogPlane > 0)) data.heightFogPlane = 5;
+    }
+    data.heightFogDensity = round(Math.max(data.heightFogDensity, amount));
+  }
+}
+
+// Rain or snow in the lighting profile's own screen-space effect slot, when it is empty.
 function addWeather(def, family) {
-  if (!weatherOn || !config.alwaysWeather) return;
   const vfx = RAIN.includes(family) ? RAIN_VFX : SNOW.includes(family) ? SNOW_VFX : null;
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
+  const data = visData(def);
   if (!vfx || !data || data.screenspaceVfx) return;
   data.screenspaceVfx = vfx;
   if (def.dependencies && Array.isArray(def.dependencies.particles) && !def.dependencies.particles.some((p) => p.path === vfx)) {
@@ -85,274 +190,153 @@ function addWeather(def, family) {
   }
 }
 
-// Thicker fog: distance fog and a low ground fog, in a dark blue-grey so it swallows
-// light instead of glowing. Never thins fog an area already has.
-function addFog(def) {
-  const amount = weatherOn && config.fogEnabled !== false ? Math.min(Math.max(config.fogAmount, 0), 100) / 100 : 0;
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
-  if (!data || amount <= 0) return;
-  const dark = { x: 0.16, y: 0.19, z: 0.25 };
-  if (typeof data.depthFogDensity === 'number') {
-    if (data.depthFogDensity <= 0) data.depthFogColor = { ...dark };
-    data.depthFogDensity = Math.max(data.depthFogDensity, 0.9 * amount);
-  }
-  if (typeof data.heightFogDensity === 'number') {
-    if (data.heightFogDensity <= 0) {
-      data.heightFogColor = { ...dark };
-      if (!(data.heightFogPlane > 0)) data.heightFogPlane = 5;
-    }
-    data.heightFogDensity = Math.max(data.heightFogDensity, 1.0 * amount);
-  }
-}
-
-function darken(def, amount) {
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
-  if (data) {
-    if (typeof data.iblIntensity === 'number') data.iblIntensity *= amount;
-    // the light every unit carries; its reach follows the unit's light radius
-    if (typeof data.playerUnitLightDistanceScaler === 'number') data.playerUnitLightDistanceScaler *= radiusScale;
-    // the light a glowing monster (a wisp, a fire golem) casts around itself
-    if (typeof data.unitLightPower === 'number') data.unitLightPower *= monsterKeep;
-  }
-  const key = light(def, 'global_key_light');
-  if (key) key.power = Math.min(key.power * amount, keyCap);
-  for (const name of ['global_fill_light', 'global_back_light']) {
-    const l = light(def, name);
-    if (l) l.power = Math.min(l.power * amount, keyCap);
-  }
-  // these two light monsters no matter how dark the area is
-  for (const name of ['monster_fill_light', 'monster_back_light']) {
-    const l = light(def, name);
-    if (l) l.power *= monsterKeep;
-  }
-}
-
-// Sky flash: A Darker Atmosphere's plugin holds the renderer on "night" and, for a lightning
-// strike, blends for a split second toward the "day" profile. So in stormy outdoor areas
-// the day profile becomes the lit-by-lightning look: cold, bright, and monsters fully lit.
-// Without the plugin the game's own clock would show this profile as daytime.
-function makeFlash(def, night) {
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
-  if (data) data.iblIntensity = config.flashAmbient / 100;
+// Lit by lightning: cold and bright, never dimmer than the dark look it flashes over.
+function makeFlash(def) {
+  const data = visData(def);
+  if (data) data.iblIntensity = Math.max(config.flashAmbient / 100, data.iblIntensity || 0);
   const key = light(def, 'global_key_light');
   if (key) {
-    key.power = config.flashBrightness;
+    key.power = Math.max(config.flashBrightness, key.power || 0);
     key.color = { x: 0.78, y: 0.86, z: 1.0 };
   }
-  for (const name of ['monster_fill_light', 'monster_back_light']) {
-    const l = light(def, name);
-    const original = light(night, name);
-    // never less than the darkened looks give them (pd2rX: Monster visibility above 100%)
-    if (l && original) l.power = original.power * Math.max(1, monsterKeep);
-  }
 }
 
-// Sandstorm: like the sky flash, this takes over the "day" profile, which nobody sees under
-// Always night. For the Act 2 desert it becomes the height of a storm: the air turns to
-// sand-coloured fog that closes in, the wind picks up and your light reaches less far. The
-// plugin fades it in and out. Without the plugin the game's own clock would show it at midday.
-function makeSandstorm(def) {
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
-  if (!data) return;
-  if (typeof data.depthFogDensity === 'number') {
-    data.depthFogColor = { x: 0.3, y: 0.22, z: 0.12 }; // the wall of dust further off
-    data.depthFogDensity = Math.max(data.depthFogDensity, 1 + 2.5 * sandThick);
-  }
-  if (typeof data.heightFogDensity === 'number') {
-    data.heightFogColor = { x: 0.36, y: 0.27, z: 0.15 }; // dust along the ground, caught by your light
-    data.heightFogDensity = Math.max(data.heightFogDensity, 0.5 + 1.5 * sandThick);
-    if (!(data.heightFogPlane > 0)) data.heightFogPlane = 5;
-  }
-  if (typeof data.windScale === 'number') data.windScale = 1.5; // the strongest any vanilla area uses
-  if (typeof data.playerUnitLightDistanceScaler === 'number') data.playerUnitLightDistanceScaler *= 1 - 0.3 * sandThick;
-  const key = light(def, 'global_key_light');
-  if (key) key.color = { x: 0.85, y: 0.62, z: 0.36 }; // moonlight through dust
-  // The renderer also has a volumetric fog that no vanilla area switches on. Off unless asked for.
-  if (config.sandVolumetric && typeof data.fogDensity === 'number') {
-    data.fogDensity = sandThick;
-    data.fogDiffuse = { x: 0.6, y: 0.45, z: 0.25 };
-    data.fogWind = 0.5;
-    data.fogChurnStrength = 0.5;
-    data.fogWispiness = 0.4;
-    data.fogPlayerRadius = 6;
-    data.fogPlayerFade = 0.5;
-  }
-}
-
-// Ash storm: the same for Act 4. Its "day" profile becomes the height of a storm of ash and
-// embers: the distance fills with ash, smoke lies along the ground, the wind picks up and your
-// light reaches less far. The plugin fades it in and out, and only in the areas the level table
-// below marks for it. Three looks:
-//   lit    grey ash closing in, lit red-orange from below as if by the lava
-//   ash    grey ash and grey light, like near a volcano
-//   ember  red smoke and red light, close to the red the game gives Act 4's terror zones
-const ASH_LOOKS = {
-  lit: { far: { x: 0.2, y: 0.12, z: 0.09 }, low: { x: 0.42, y: 0.2, z: 0.1 }, key: { x: 1.0, y: 0.5, z: 0.25 }, smoke: { x: 0.6, y: 0.32, z: 0.2 } },
-  ash: { far: { x: 0.17, y: 0.16, z: 0.16 }, low: { x: 0.3, y: 0.29, z: 0.28 }, key: { x: 0.75, y: 0.73, z: 0.7 }, smoke: { x: 0.5, y: 0.48, z: 0.46 } },
-  ember: { far: { x: 0.28, y: 0.06, z: 0.04 }, low: { x: 0.45, y: 0.1, z: 0.06 }, key: { x: 1.0, y: 0.2, z: 0.15 }, smoke: { x: 0.65, y: 0.18, z: 0.1 } },
+// The height of a storm: fog in the storm's colours closes in, the wind is at its hardest and your
+// light reaches less far.
+const STORMS = {
+  monsoon: { far: { x: 0.1, y: 0.15, z: 0.13 }, low: { x: 0.2, y: 0.28, z: 0.24 }, key: { x: 0.55, y: 0.75, z: 0.68 }, thick: 0.55 },
+  blizzard: { far: { x: 0.3, y: 0.33, z: 0.38 }, low: { x: 0.44, y: 0.48, z: 0.55 }, key: { x: 0.62, y: 0.74, z: 1.0 }, thick: 0.55 },
+  sand: { far: { x: 0.34, y: 0.1, z: 0.05 }, low: { x: 0.42, y: 0.14, z: 0.07 }, key: { x: 0.95, y: 0.42, z: 0.19 }, thick: 0.72 },
+  ash: { far: { x: 0.2, y: 0.12, z: 0.09 }, low: { x: 0.42, y: 0.2, z: 0.1 }, key: { x: 1.0, y: 0.5, z: 0.25 }, thick: 0.55 },
 };
-const ashLook = ASH_LOOKS[config.ashLook] || ASH_LOOKS.lit;
-function makeAshstorm(def) {
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
+function makeStorm(def, look) {
+  const data = visData(def);
   if (!data) return;
-  if (typeof data.depthFogDensity === 'number') {
-    data.depthFogColor = { ...ashLook.far }; // the ash further off
-    // As thick as the City of the Damned's at the default thickness (its own distance fog, 10,
-    // the mod only colours): the River of Flame and the Chaos Sanctuary have none of their own,
-    // so with less their storm looked lighter than the City's.
-    data.depthFogDensity = Math.max(data.depthFogDensity, 4 * (1 + 2.5 * ashThick));
+  if (isNumber(data.depthFogDensity)) {
+    data.depthFogColor = { ...look.far };
+    data.depthFogDensity = round(Math.max(data.depthFogDensity, 1 + 2.5 * look.thick));
   }
-  if (typeof data.heightFogDensity === 'number') {
-    data.heightFogColor = { ...ashLook.low }; // ash and smoke along the ground, caught by your light
-    data.heightFogDensity = Math.max(data.heightFogDensity, 0.5 + 1.5 * ashThick);
+  if (isNumber(data.heightFogDensity)) {
+    data.heightFogColor = { ...look.low };
+    data.heightFogDensity = round(Math.max(data.heightFogDensity, 0.5 + 1.5 * look.thick));
     if (!(data.heightFogPlane > 0)) data.heightFogPlane = 5;
   }
-  if (typeof data.windScale === 'number') data.windScale = 1.5; // the strongest any vanilla area uses
-  if (typeof data.playerUnitLightDistanceScaler === 'number') data.playerUnitLightDistanceScaler *= 1 - 0.3 * ashThick;
+  if (isNumber(data.windScale)) data.windScale = 1.5; // the strongest any vanilla area uses
+  if (isNumber(data.playerUnitLightDistanceScaler)) data.playerUnitLightDistanceScaler = round(data.playerUnitLightDistanceScaler * (1 - 0.25 * look.thick));
   const key = light(def, 'global_key_light');
-  if (key) key.color = { ...ashLook.key };
-  // The renderer's volumetric fog, which no vanilla area switches on. Off unless asked for.
-  if (config.ashVolumetric && typeof data.fogDensity === 'number') {
-    data.fogDensity = ashThick;
-    data.fogDiffuse = { ...ashLook.smoke };
-    data.fogWind = 0.5;
-    data.fogChurnStrength = 0.5;
-    data.fogWispiness = 0.4;
-    data.fogPlayerRadius = 6;
-    data.fogPlayerFade = 0.5;
+  if (key) key.color = { ...look.key };
+}
+
+// The deep red sandstorm has its own light on top of the storm's fog.
+function makeSandstorm(def) {
+  makeStorm(def, STORMS.sand);
+  const data = visData(def);
+  if (data && isNumber(data.iblIntensity)) data.iblIntensity = 0.24;
+  if (data && isNumber(data.playerUnitLightDistanceScaler)) data.playerUnitLightDistanceScaler = 0.9;
+  const key = light(def, 'global_key_light');
+  if (key && isNumber(key.power)) key.power = 14;
+  const fill = light(def, 'global_fill_light');
+  if (fill && isNumber(fill.power)) {
+    fill.power = 3;
+    fill.color = { x: 0.82, y: 0.28, z: 0.14 };
   }
 }
 
-// Blizzard: the same for Act 5. Its "day" lighting becomes the height of a blizzard: snow fills
-// the air until the distance is a pale grey wall, drifts lie along the ground and catch your light,
-// the light turns cold and blue, the wind is at its hardest and your light reaches less far. The
-// plugin fades it in and out where the level table below says it blows.
-function makeBlizzard(def) {
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
-  if (!data) return;
-  if (typeof data.depthFogDensity === 'number') {
-    data.depthFogColor = { x: 0.3, y: 0.33, z: 0.38 }; // the wall of snow further off
-    data.depthFogDensity = Math.max(data.depthFogDensity, 1 + 2.5 * blizzardThick);
+// Bright, open daylight for zones with little or no darkness: the vanilla day lifted, with its haze cleared.
+function brighten(def, family) {
+  const desert = DESERT.includes(family);
+  const alpine = ALPINE.includes(family);
+  const frontier = family === 'act1_outdoors';
+  const data = visData(def);
+  if (data) {
+    if (isNumber(data.iblIntensity)) data.iblIntensity = round(desert ? Math.max(0.75, data.iblIntensity * 2) : alpine ? Math.max(1.05, data.iblIntensity * 1.4) : data.iblIntensity * 1.4);
+    if (isNumber(data.depthFogDensity)) data.depthFogDensity = round(Math.min(data.depthFogDensity, desert ? 0.08 : alpine ? 0.1 : 0.16));
+    if (isNumber(data.heightFogDensity)) data.heightFogDensity = round(Math.min(data.heightFogDensity, desert ? 0.05 : 0.12));
+    if (isNumber(data.playerUnitLightDistanceScaler)) data.playerUnitLightDistanceScaler = round(Math.max(data.playerUnitLightDistanceScaler, 1.45));
+    if (desert) Object.assign(data, { bloomCutoff: 0.72, bloomIntensity: 1.55, bloomSoftness: 0.25 });
+    else if (alpine) Object.assign(data, { bloomCutoff: 0.78, bloomIntensity: 1.35, bloomSoftness: 0.18 });
+    else if (frontier) {
+      Object.assign(data, { depthFogColor: { x: 0.72, y: 0.78, z: 0.85 }, heightFogColor: { x: 0.62, y: 0.7, z: 0.78 }, heightFogDensity: 0.09, bloomCutoff: 1.15, bloomIntensity: 0.85 });
+      if (!(data.heightFogPlane > 0)) data.heightFogPlane = 12;
+    }
   }
-  if (typeof data.heightFogDensity === 'number') {
-    data.heightFogColor = { x: 0.44, y: 0.48, z: 0.55 }; // drifting snow along the ground, caught by your light
-    data.heightFogDensity = Math.max(data.heightFogDensity, 0.5 + 1.5 * blizzardThick);
-    if (!(data.heightFogPlane > 0)) data.heightFogPlane = 5;
-  }
-  if (typeof data.windScale === 'number') data.windScale = 1.5; // the strongest any vanilla area uses
-  if (typeof data.playerUnitLightDistanceScaler === 'number') data.playerUnitLightDistanceScaler *= 1 - 0.3 * blizzardThick;
   const key = light(def, 'global_key_light');
-  if (key) key.color = { x: 0.62, y: 0.74, z: 1.0 }; // cold moonlight through the snow
-  // The renderer's volumetric fog, which no vanilla area switches on. Off unless asked for.
-  if (config.blizzardVolumetric && typeof data.fogDensity === 'number') {
-    data.fogDensity = blizzardThick;
-    data.fogDiffuse = { x: 0.7, y: 0.75, z: 0.85 };
-    data.fogWind = 0.8;
-    data.fogChurnStrength = 0.6;
-    data.fogWispiness = 0.5;
-    data.fogPlayerRadius = 6;
-    data.fogPlayerFade = 0.5;
+  if (key && isNumber(key.power)) {
+    if (desert) Object.assign(key, { power: round(Math.max(120, key.power * 2)), color: { x: 1.0, y: 0.95, z: 0.76 }, specularContribution: 1.35 });
+    else if (alpine) Object.assign(key, { power: round(Math.max(55, key.power * 1.6)), color: { x: 1.0, y: 0.99, z: 0.97 }, specularContribution: 1.35 });
+    else if (frontier) Object.assign(key, { power: 22, color: { x: 0.96, y: 0.94, z: 0.88 } });
+    else key.power = round(key.power * 1.25);
+  }
+  const fill = light(def, 'global_fill_light');
+  if (fill && isNumber(fill.power)) {
+    if (desert) Object.assign(fill, { power: round(Math.max(6, fill.power)), color: { x: 0.95, y: 0.85, z: 0.65 } });
+    else if (alpine) Object.assign(fill, { power: round(Math.max(3, fill.power)), color: { x: 0.88, y: 0.92, z: 0.98 } });
+    else if (frontier) Object.assign(fill, { power: 3.5, color: { x: 0.68, y: 0.78, z: 0.92 } });
   }
 }
 
-// Monsoon: the same for Act 3. Its look is the height of a tropical storm: the rain closes the
-// jungle in behind a dark green-grey wall, mist lies along the ground and catches your light,
-// the wind is at its hardest and your light reaches less far. The plugin fades it in and out
-// where the level table below says it blows.
-function makeMonsoon(def) {
-  const vis = entity(def, 'vis_data');
-  const data = vis && vis.components[0];
-  if (!data) return;
-  if (typeof data.depthFogDensity === 'number') {
-    data.depthFogColor = { x: 0.1, y: 0.15, z: 0.13 }; // the wall of rain further off
-    data.depthFogDensity = Math.max(data.depthFogDensity, 1 + 2.5 * monsoonThick);
-  }
-  if (typeof data.heightFogDensity === 'number') {
-    data.heightFogColor = { x: 0.2, y: 0.28, z: 0.24 }; // mist and spray along the ground, caught by your light
-    data.heightFogDensity = Math.max(data.heightFogDensity, 0.5 + 1.5 * monsoonThick);
-    if (!(data.heightFogPlane > 0)) data.heightFogPlane = 5;
-  }
-  if (typeof data.windScale === 'number') data.windScale = 1.5; // the strongest any vanilla area uses
-  if (typeof data.playerUnitLightDistanceScaler === 'number') data.playerUnitLightDistanceScaler *= 1 - 0.3 * monsoonThick;
-  const key = light(def, 'global_key_light');
-  if (key) key.color = { x: 0.55, y: 0.75, z: 0.68 }; // what light there is comes through wet leaves
-  // The renderer's volumetric fog, which no vanilla area switches on. Off unless asked for.
-  if (config.monsoonVolumetric && typeof data.fogDensity === 'number') {
-    data.fogDensity = monsoonThick;
-    data.fogDiffuse = { x: 0.35, y: 0.45, z: 0.4 };
-    data.fogWind = 0.8;
-    data.fogChurnStrength = 0.6;
-    data.fogWispiness = 0.5;
-    data.fogPlayerRadius = 6;
-    data.fogPlayerFade = 0.5;
+function readVis(name) {
+  try {
+    return D2RMM.readJson(visPath(name));
+  } catch (e) {
+    return null; // a stage file this game does not have
   }
 }
 
+let cavesNight = null; // the Den of Evil takes the caves' finished look
 FAMILIES.forEach((family) => {
-  const isTown = TOWNS.includes(family);
-  const amount = isTown && darknessOn && config.gentleTowns ? Math.max(keep, 0.8) : keep;
-  const night = D2RMM.readJson(visPath(family + '_night'));
+  const night = readVis(family + '_night');
   if (!night || !night.entities) return;
+  const day = readVis(family + '_day');
+  const indoor = INDOOR.includes(family);
+  // Castalia's light radius (percent of vanilla) and fog
+  const [radius, fog] = indoor ? [1.1, 0.35] : TOWNS.includes(family) ? [1.38, 0.2] : family === 'act1_court' ? [0.92, 0.5] : [0.94, 0.48];
   STAGES.forEach((stage) => {
-    let out;
-    const monsoon = monsoonOn && MONSOON.includes(family);
-    const source = cycleStorms ? (monsoon ? MONSOON_CYCLE_SOURCE : CYCLE_SOURCE)[stage] : alwaysNight ? 'night' : stage;
-    if (source === 'night') {
-      out = JSON.parse(JSON.stringify(night));
+    const original = readVis(family + '_' + stage) || night;
+    const bright = !indoor && (stage === 'dusk2' || (stage === 'day' && ACT1_OUTDOOR.includes(family)));
+    const out = copy(!bright ? night : day && day.entities ? day : original);
+    keepIds(out, original);
+    if (bright) {
+      brighten(out, family);
     } else {
-      out = D2RMM.readJson(visPath(family + '_' + source));
-      if (!out || !out.entities) return; // a stage file this game (or another mod) does not have
-      out = JSON.parse(JSON.stringify(out));
+      darken(out, radius);
+      addFog(out, fog);
+      if (!indoor) addWeather(out, family);
+      if (MONSOON.includes(family)) {
+        if (stage === 'day' || stage === 'dusk1') makeStorm(out, STORMS.monsoon);
+        if (stage === 'dawn1' || stage === 'dusk1') makeFlash(out);
+      } else if (stage === 'day') {
+        if (SNOW.includes(family)) makeStorm(out, STORMS.blizzard);
+        else if (DESERT.includes(family)) makeSandstorm(out);
+        else if (ASH.includes(family)) makeStorm(out, STORMS.ash);
+      }
+      // the lava's own glow would bloom over everything in the dark
+      if (LAVA_GLOW.includes(family) && visData(out)) Object.assign(visData(out), { bloomCutoff: 1.65, bloomIntensity: 0.55 });
     }
-    if (source !== stage) {
-      // keep the original entity ids of the file being replaced
-      const original = D2RMM.readJson(visPath(family + '_' + stage)) || {};
-      (original.entities || []).forEach((e, i) => {
-        if (out.entities[i] && out.entities[i].name === e.name) out.entities[i].id = e.id;
-      });
-      if (original.name) out.name = original.name;
-    }
-    darken(out, amount);
-    addFog(out);
-    addWeather(out, family);
-    if (monsoon && cycleStorms) {
-      // day, twilight, night, the lightning, night, the monsoon (see MONSOON_CYCLE_SOURCE)
-      if (stage === 'dusk1' && flashOn) makeFlash(out, night);
-      if (stage === 'night') makeMonsoon(out);
-    } else if (monsoon) {
-      // four looks in a row (see MONSOON): flash, night, monsoon, monsoon lit by lightning
-      if (stage === 'day' || stage === 'dusk1') makeMonsoon(out);
-      if (flashOn && (stage === 'dawn1' || stage === 'dusk1')) makeFlash(out, night);
-    } else if (stage === LOOK && flashOn && (RAIN.includes(family) || (SNOW.includes(family) && !blizzardOn))) {
-      makeFlash(out, night);
-    }
-    if (stage === LOOK && blizzardOn && SNOW.includes(family)) {
-      makeBlizzard(out);
-    }
-    if (stage === LOOK && sandOn && SAND.includes(family)) {
-      makeSandstorm(out);
-    }
-    if (stage === LOOK && ashOn && ASH.includes(family)) {
-      makeAshstorm(out);
-    }
+    if (family === 'act1_caves' && stage === 'night') cavesNight = out;
     D2RMM.writeJson(visPath(family + '_' + stage), out);
   });
 });
 
-// terror zones, interiors and other one-off profiles: just darken in place
+// terror zones, interiors and other one-off profiles
 SINGLES.forEach((name) => {
-  const def = D2RMM.readJson(visPath(name));
+  const def = readVis(name);
   if (!def || !def.entities) return;
-  darken(def, keep);
-  addFog(def);
-  addWeather(def, name.replace(/_desecrated$/, ''));
-  D2RMM.writeJson(visPath(name), def);
+  let out = def;
+  if (name === 'visbox_harrograth_vis') {
+    const data = visData(out); // Harrogath stays as bright as the Bloody Foothills
+    if (data && isNumber(data.iblIntensity)) data.iblIntensity = round(Math.max(1.05, data.iblIntensity));
+  } else if (name === 'denofevil_vis' && cavesNight) {
+    out = copy(cavesNight);
+    keepIds(out, def);
+  } else if (name === 'visbox_monastry_vis') {
+    darken(out, 0.92); // as act1_court's night, so the cloisters are of one piece
+    addFog(out, 0.5);
+  } else {
+    darken(out, 1.33);
+    if (name !== 'act2_tainted_sun') addFog(out, 0.25);
+  }
+  D2RMM.writeJson(visPath(name), out);
 });
 
 // ---------------------------------------------------------------------------
@@ -801,6 +785,10 @@ if (snakes) {
 //     monsoon  the Act 3 monsoon, the same way: 1 it blows here (Act 3's open country), 2
 //              sheltered from it (the Kurast Docks, and everything underground in Act 3). Rain,
 //              lightning and thunder carry on in a monsoon.
+//     dark     how dark it is, 0 (bright daylight) to 100 (the dark look), from ZONES above
+//     storm    how strong its storm, rain or snow is, 0 (calm) to 100. A level at 0 has none of the
+//              weather above, except that a town keeps what it is sheltered from.
+//     audio    how much of the storm outside is heard there, 0-100, from SOUND above
 // Rain or snow is the game's own Rain column; which of the two, and what is "outside", follows
 // the act the level's map type belongs to (Uber Tristram is an Act 5 level built from Act 1's
 // Tristram: it rains there).
@@ -839,6 +827,8 @@ if (snakes) {
   const towns = new Set(((actinfo && actinfo.rows) || []).map((a) => a.town).filter(Boolean));
   if (!towns.size) ['Act 1 - Town', 'Act 2 - Town', 'Act 3 - Town', 'Act 4 - Town', 'Act 5 - Town'].forEach((t) => towns.add(t));
 
+  const LAST_VANILLA = 137;
+  const undecided = [];
   const lines = [];
   levels.rows.forEach((level) => {
     if (!/^\d+$/.test(level.Id || '') || level.Id === '0') return;
@@ -847,8 +837,9 @@ if (snakes) {
     const town = towns.has(level.Name);
     let weather = 0;
     let under = 0;
-    if (level.Rain === '1') weather = act === 5 ? 2 : 1;
-    else if (type === 'Act 2 - Desert' && !town) weather = 3;
+    // a desert has sandstorms, also pd2rX's desert map, which levels.txt gives rain
+    if (type === 'Act 2 - Desert' && !town) weather = 3;
+    else if (level.Rain === '1') weather = act === 5 ? 2 : 1;
     else if (act === 1 || act === 3) under = 1;
     else if (act === 5) under = 2;
     else if (act === 2 && type !== 'Act 2 - Arcane') under = 3;
@@ -873,12 +864,28 @@ if (snakes) {
       if (weather === 1 && !town) monsoon = 1;
       else if (town || under === 1) monsoon = 2;
     }
+    const id = Number(level.Id);
+    const [dark, storm] = ZONES.get(id) || [100, 0];
+    // a pd2rX level out in the weather needs its own decision, in ZONES or in CALM
+    if (id > LAST_VANILLA && (weather || ash === 1) && !ZONES.has(id) && !CALM.has(id)) undecided.push(level.Id + ' ' + level.Name);
+    if (storm === 0) {
+      if (!town || weather !== 3) weather = 0;
+      if (ash === 1) ash = 0;
+      if (blizzard === 1) blizzard = 0;
+      if (monsoon === 1) monsoon = 0;
+    } else if (act === 1 && weather === 0 && !town) {
+      // the Monastery Gate and the cloisters: open to the sky, though levels.txt has no rain there
+      weather = 1;
+      under = 0;
+    }
     const monsters = levelMonsters.get(level.Id) || [[], []];
-    lines.push([level.Id, monsters[0].join(','), monsters[1].join(','), weather, town ? 1 : 0, under, ash, blizzard, monsoon].join('\t'));
+    lines.push([level.Id, monsters[0].join(','), monsters[1].join(','), weather, town ? 1 : 0, under, ash, blizzard, monsoon, dark, storm, soundOf(id)].join('\t'));
   });
-  const options = ['#mod', 'alwaysNight=' + (alwaysNight ? 1 : 0), 'skyFlash=' + (flashOn ? 1 : 0), 'sandstorm=' + (sandOn ? 1 : 0), 'ashstorm=' + (ashOn ? 1 : 0), 'blizzard=' + (blizzardOn ? 1 : 0), 'monsoon=' + (monsoonOn ? 1 : 0), 'cycle=' + (cycleStorms ? 1 : 0)].join('\t');
+  if (undecided.length) D2RMM.error('open levels with no zone values (add each to ZONES or CALM): ' + undecided.join(', '));
+  const flag = (name, on) => name + '=' + (on ? 1 : 0);
+  const options = ['#mod', 'alwaysNight=1', flag('skyFlash', flashOn), flag('sandstorm', sandOn), flag('ashstorm', ashOn), flag('blizzard', blizzardOn), flag('monsoon', monsoonOn), 'heartOfDarkness=1'].join('\t');
   D2RMM.writeTxt(
     'global\\excel\\d2rloader\\horror-night\\levels.tsv',
-    options + '\r\nlevel\tnormal\tnightmare_hell\tweather\ttown\tunder\tash\tblizzard\tmonsoon\r\n' + lines.join('\r\n') + '\r\n'
+    options + '\r\nlevel\tnormal\tnightmare_hell\tweather\ttown\tunder\tash\tblizzard\tmonsoon\tdark\tstorm\taudio\r\n' + lines.join('\r\n') + '\r\n'
   );
 }

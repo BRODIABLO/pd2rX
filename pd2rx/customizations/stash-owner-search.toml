@@ -1,0 +1,44 @@
+# --- BRODIABLO/Diablo#1671: one search of the player's stash owners, past all 1000 Shared pages.
+
+[[change]]
+id = "stash-owner-search"
+kind = "file"
+file = "plugin/common/stash_owners.h"
+contains = ["inline constexpr unsigned maxStashOwners = maxNativePages + 8;", "const std::uint8_t* findOwner(const std::uint8_t* node, Match match) noexcept {"]
+why = "PD2R's searches of the player's list of stash owners stop after 256 nodes. pd2rX has 1000 Shared pages before the advanced stash, so the rest of a socketed stack never found its tab. All searches now share this one."
+verify = "plugin/build.ps1 -Tests runs stash_stack_check and it passes."
+
+[[change]]
+id = "stash-owner-search-rest"
+kind = "file"
+file = "plugin/core-rules/stash_stacks.cpp"
+contains = ["pd2rx_shared::advancedStash(d2r::At<const uint8_t*>(inventory, 0x68))"]
+excludes = ["nodes < 256"]
+why = "The server deposit of a socketed stack's rest finds the advanced stash through the shared search."
+verify = "With 1000 Shared pages and the stash closed, left-click a held El Rune stack of 10 onto an item with a free socket: core-rules.log logs 'the rest of 9 to its stash tab' and the El slot holds 9."
+
+[[change]]
+id = "stash-owner-search-split"
+kind = "file"
+file = "plugin/core-rules/item/stack_split.cpp"
+contains = ["pd2rx_shared::sharedPage(At<const uint8_t*>(bag, 0x68)"]
+excludes = ["visited < 256"]
+why = "The Ctrl+click split names its Shared page through the shared search. It only places on the first 15 pages, so its result is the same."
+verify = "Hold a stack and Ctrl+click an empty cell of Shared page 1: one item goes there."
+
+[[change]]
+id = "stash-owner-search-lock"
+kind = "file"
+file = "plugin/core-ui/inventory_lock.cpp"
+contains = ["pd2rx_shared::sharedPage(d2r::At<const uint8_t*>(inventory, 0x68), owner, page)"]
+excludes = ["nodes < 256"]
+why = "A Shared page past the 256th is now known as another page than Maps and Bossing. As 'not found', a move onto it was checked against the open tab."
+verify = "plugin/build.ps1 -Tests runs stash_stack_check and stock_peer_check and they pass."
+
+[[change]]
+id = "stash-owner-search-check"
+kind = "file"
+file = "plugin/tests/stash_stack_check.cpp"
+contains = ["the advanced stash is found after 1000 Shared pages", "a list that loops still ends"]
+why = "The searches on a list as read in game: 1000 Shared pages, then the advanced stash; and on a list that loops."
+verify = "stash_stack_check prints 'all passed'."

@@ -67,7 +67,8 @@ core-rules (`item/strikes.cpp`, `item/missile_strikes.cpp`):
   The volatile registers the block left are set again after `0x44c3d9`; R15D (0) is callee-saved.
 - Wraps `0x3ba820` with PD2's roll. A missile's hit doubles (D2R's), as PD2's live code does.
 - `HandStatSum` ports the per-hand sum (D2R's `UnitWeapon`, `ItemIsType` on each layer, bodylocs 4 and 5); the
-  multipliers add it. Not ported: the dual-wield 2han case of the 1han layer, which none of these stats has.
+  multipliers add it. The melee splash radius uses it too (`inc_splash_radius`), with the dual-wield 2han case of the
+  1han layer (`plugin/common/hand_layers.h`).
 
 ### D2RLoader 1.4.2
 
@@ -172,8 +173,8 @@ layer`), disassembled; constants from the Ghidra copy of the DLL (the DLL now on
    difficulty (game `+0x6d`; doubles `0x1044fbc0`, `fbb8`, `fba8`), `deep_wounds` to the same, halved again when the
    attacker is a Blood Golem (class 290), and the part held by the Barbarian's Deep Wounds passive list (state 225 on the
    attacker, D2Common #10871) a third of that (`0x1044fb90` = 3).
-4. Damage = level part + 5 x deep. Resist: `damageresist` (36) on the target less the attacker's `passive_phys_pierce`
-   (425); 100 or more ignores the pierce; a negative result counts half (to zero). A player takes `x50%` above 50 resist,
+4. Damage = level part + 5 x deep. Resist: `damageresist` (36) on the target less the attacker's pierce: PD2's
+   `passive_phys_pierce` (425), ours `passive_dmg_pierce` (366, #3610); 100 or more ignores the pierce; a negative result counts half (to zero). A player takes `x50%` above 50 resist,
    any other unit `x(100 - r)%`. All cuts are `0x1037c4c0` (`a * x / 100` in doubles, truncated).
 5. On a player in PD2's levels 157, 159, 166 inside a region (`0x1037c7b0`, `0x1037d470`): no damage. On a monster whose
    owner, or owner's owner, is a player (`0x103749f0 (unit, 1)`): a quarter.

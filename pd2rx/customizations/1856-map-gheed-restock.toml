@@ -1,0 +1,42 @@
+# --- BRODIABLO/Diablo#1856: map Gheed's one stock stays through D2R's restock, as PD2's one store does.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "map-gheed-restock"
+kind = "file"
+file = "plugin/core-events/maps/gheed_store.cpp"
+contains = ["pd2::gheed::KeepThroughRestock(record, [&]() noexcept { g_restock(game, player, act, last); });", "SetMapEventSpawns(game, pd2::gheed::StockReplaced);"]
+why = "D2R empties the Act I stores when players leave the Rogue Encampment, and map Gheed's stock is built once per game, so he sold plain stock afterwards. PD2 keeps its one store all game."
+verify = "In game, open map Gheed, go to the Rogue Encampment, leave it, open him again: the same uniques, less what was bought."
+
+[[change]]
+id = "map-gheed-restock-rule"
+kind = "file"
+file = "plugin/common/gheed_restock.h"
+contains = ["auto KeepThroughRestock(uint8_t* record, Check&& check) noexcept -> void {"]
+why = "The store record's fields and the rule, without engine types (BRODIABLO/Diablo#1856)."
+verify = "plugin/tests/gheed_restock_check.cpp."
+
+[[change]]
+id = "map-gheed-restock-check"
+kind = "file"
+file = "plugin/tests/gheed_restock_check.cpp"
+contains = ["his stock stays when the last player leaves", "town Gheed is still restocked with no map stock"]
+why = "Host check of both ways D2R's restock check empties a store (BRODIABLO/Diablo#1856)."
+verify = "plugin/build.ps1 -Tests runs gheed_restock_check."
+
+[[change]]
+id = "map-gheed-restock-doc"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["- **Kept all game.** D2R's restock check"]
+why = "Describes the restock rule."
+verify = "Read the map event's Gheed section."
+
+[[change]]
+id = "map-gheed-restock-deviation-row"
+kind = "file"
+file = "docs/deviations/04-features-approximated-2.md"
+contains = ["Once built, his stock stays all game less what players bought"]
+why = "The row said D2R restocks his store."
+verify = "Read the row."

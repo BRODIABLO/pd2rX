@@ -1,0 +1,37 @@
+{
+ "template": "splash",
+ "skill": "Miasma Chains",
+ "caster": "caster-warlock-all.json",
+ "skill_icon": [
+  0.6399,
+  0.6333
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat stat passive_mag_mastery,300",
+  "cheat easykill 1"
+ ],
+ "monsters": [
+  [
+   6,
+   -6
+  ],
+  [
+   8,
+   -7
+  ],
+  [
+   6,
+   -9
+  ]
+ ],
+ "cast": {
+  "at": "each",
+  "times": 3,
+  "gap": 0.8
+ },
+ "clip": {
+  "frames": 40
+ },
+ "kills": 2
+}

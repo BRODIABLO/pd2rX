@@ -1,0 +1,32 @@
+{
+ "template": "splash",
+ "skill": "Gust",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.5352,
+  0.5708
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "clip": {
+  "start": 0.0,
+  "frames": 24
+ },
+ "kills": 2,
+ "monsters": [
+  [
+   -3,
+   -3
+  ],
+  [
+   -5,
+   -2
+  ],
+  [
+   -2,
+   -5
+  ]
+ ]
+}

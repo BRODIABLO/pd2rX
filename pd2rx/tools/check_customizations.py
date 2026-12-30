@@ -69,10 +69,13 @@ def git_show(repo: Path, ref: str, path: str) -> bytes | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def find_rows(raw: bytes, key: dict[str, str]) -> list[dict[str, str]]:
+def named_rows(raw: bytes) -> list[dict[str, str]]:
     header, rows = parse_table(raw)
-    named = [dict(zip(header, row)) for row in rows]
-    return [row for row in named if all(row.get(col) == val for col, val in key.items())]
+    return [dict(zip(header, row)) for row in rows]
+
+
+def find_rows(raw: bytes, key: dict[str, str]) -> list[dict[str, str]]:
+    return [row for row in named_rows(raw) if matches(row, key)]
 
 
 def parse_strings(raw: bytes) -> list[dict]:
@@ -116,24 +119,28 @@ def vanilla_string_ids(repo: Path, ref: str) -> set[int]:
     return ids
 
 
-def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: str | None) -> None:
+def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: str | None,
+                parsed: dict | None = None) -> None:
+    """`parsed` keeps each table and strings file parsed for the entries that follow (BRODIABLO/Diablo#1862)."""
     name, path = entry["id"], entry["file"]
-    current = (repo / path).read_bytes() if (repo / path).is_file() else None
+    # no read here: opening a file costs milliseconds on Windows, and most entries only need it to exist
+    present = (repo / path).is_file()
+    parsed = {} if parsed is None else parsed
     if entry.get("deleted"):  # a PD2R file pd2rX deliberately removes: only a kind = "file" entry may say so
         if entry["kind"] != "file":
             report.fails.append(f"{name}: `deleted` belongs to a kind = \"file\" entry")
-        elif current is not None:
+        elif present:
             report.fails.append(f"{name}: {path} exists, but the register says pd2rX deletes it")
         return
-    if current is None:
+    if not present:
         report.fails.append(f"{name}: {path} is missing")
         return
 
     if entry["kind"] in ("row", "string"):
-        if entry["kind"] == "row":
-            rows = find_rows(current, entry["key"])
-        else:
-            rows = [e for e in parse_strings(current) if matches(e, entry["key"])]
+        which = (entry["kind"], path)
+        if which not in parsed:
+            parsed[which] = (named_rows if entry["kind"] == "row" else parse_strings)((repo / path).read_bytes())
+        rows = [e for e in parsed[which] if matches(e, entry["key"])]
         if len(rows) != 1:
             report.fails.append(f"{name}: {len(rows)} rows match {entry['key']} in {path} (expected 1)")
         else:
@@ -142,7 +149,7 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
                     report.fails.append(f"{name}: {path} {entry['key']} {col} = {rows[0].get(col)!r}, register says {want!r}")
     elif entry["kind"] == "file":
         needles = entry.get("contains") or entry.get("excludes")  # most entries have neither: skip decoding sprites
-        text = current.decode("utf-8", errors="replace") if needles else ""
+        text = (repo / path).read_bytes().decode("utf-8", errors="replace") if needles else ""
         for needle in entry.get("contains", []):
             if needle not in text:
                 report.fails.append(f"{name}: {path} no longer contains {needle!r}")
@@ -369,12 +376,15 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
     """Fail every change to a PD2R file, against the PD2R tag `base`, that no [[change]] entry covers (#847)."""
     manifest = manifest or identities.Manifest()
     changed = changed_paths(repo, base)
+    by_file: dict[str, list[dict]] = {}
+    for entry in entries:
+        by_file.setdefault(entry["file"], []).append(entry)
     for done, (status, path) in enumerate(changed, 1):
         if done % 1000 == 0 or done == len(changed):
             progress(f"changed files {done}/{len(changed)}")
         # PD2R's copy costs one Git process: only the table and strings checks below read it
         current = repo / path
-        file_entries = [e for e in entries if e["file"] == path]
+        file_entries = by_file.get(path, [])
         if path == identities.CUSTOM_STRINGS:  # owned by identities.toml, validated by check_custom_strings
             continue
         if path.endswith("/"):  # an untracked repository or directory git does not descend into
@@ -428,8 +438,9 @@ def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | N
         report.fails.append(str(error))
         manifest = identities.Manifest()
     upstream, entries = load_register(register, report)
+    parsed: dict = {}
     for done, entry in enumerate(entries, 1):
-        check_entry(repo, entry, report, upstream if sync_to else None, sync_to)
+        check_entry(repo, entry, report, upstream if sync_to else None, sync_to, parsed)
         if done % 1000 == 0 or done == len(entries):
             progress(f"register entries {done}/{len(entries)}")
     progress("new rows and string ids")

@@ -1,0 +1,62 @@
+{
+ "description": "Skill preview caster with every active Sorceress skill: plain gear, no procs, no mercenary",
+ "class": "Sorceress",
+ "name": "Previewsor",
+ "level": 90,
+ "progress": "all",
+ "stats": {
+  "strength": 156,
+  "dexterity": 25,
+  "vitality": 134,
+  "energy": 200
+ },
+ "skills": {
+  "Ice Bolt": 3,
+  "Frozen Armor": 3,
+  "Frost Nova": 3,
+  "Ice Blast": 3,
+  "Shiver Armor": 3,
+  "Glacial Spike": 3,
+  "Blizzard": 3,
+  "Ice Barrage": 3,
+  "Chilling Armor": 3,
+  "Frozen Orb": 3,
+  "Static Field": 3,
+  "Charged Bolt": 3,
+  "Telekinesis": 3,
+  "Nova": 3,
+  "Lightning": 3,
+  "Teleport": 3,
+  "Thunder Storm": 3,
+  "Chain Lightning": 3,
+  "Energy Shield": 3,
+  "Inferno": 3,
+  "Fire Bolt": 3,
+  "Blaze": 3,
+  "Fire Wall": 3,
+  "Fire Ball": 3,
+  "Lesser Hydra": 3,
+  "Enchant": 3,
+  "Meteor": 3,
+  "Combustion": 3,
+  "Hydra": 3,
+  "Warmth": 3,
+  "Fire Mastery": 3,
+  "Cold Mastery": 3,
+  "Lightning Mastery": 3
+ },
+ "items": [
+  {
+   "normal": "War Staff",
+   "slot": "right_hand"
+  },
+  {
+   "normal": "Dusk Shroud",
+   "slot": "torso"
+  },
+  {
+   "normal": "War Hat",
+   "slot": "head"
+  }
+ ]
+}

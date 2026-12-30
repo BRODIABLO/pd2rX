@@ -51,6 +51,37 @@ int main() {
 	check("the elite route keeps PD2R's srvdo 58", EliteRoute.srvDo == 58 && SameRoute(Route {2, 0, 58, 39, 36}, EliteRoute));
 	check("another route is neither", !SameRoute(Route {3, 21, 57, 24, 0}, NativeRoute) && !SameRoute(Route {3, 21, 57, 24, 0}, EliteRoute));
 
+	// A guest's record line (BRODIABLO/Diablo#1336)
+	{
+		using persist::Kept;
+		const RaiseFacts zombie {.known = true, .monFlags = MonSwitchAi | 0x800, .stats2Flags4 = CorpseSelBit, .stats2Flags5 = ReviveBit,
+		                         .modes = ModeWalkBit, .superUniqueClass = 58, .umodRows = 45, .levelRows = 111};
+		const auto with = [&](auto change) {
+			RaiseFacts facts = zombie;
+			change(facts);
+			return facts;
+		};
+		const auto refused = [](const Kept& kept, const RaiseFacts& facts) { return WhyNotRaisable(kept, facts) != nullptr; };
+		const Kept plain {5, 85};
+		check("a plain revive is raised", !refused(plain, zombie));
+		check("no such class", refused(plain, with([](RaiseFacts& f) { f.known = false; })));
+		check("no corpse to select", refused(plain, with([](RaiseFacts& f) { f.stats2Flags4 = 0; })));
+		check("Revive refuses the class", refused(plain, with([](RaiseFacts& f) { f.stats2Flags5 = 0; })));
+		check("a class that cannot walk", refused(plain, with([](RaiseFacts& f) { f.modes = 0xfb; })));
+		check("a boss", refused(plain, with([](RaiseFacts& f) { f.monFlags |= MonBoss; })));
+		check("a prime evil", refused(plain, with([](RaiseFacts& f) { f.monFlags |= MonPrimeEvil; })));
+		const RaiseFacts seis = with([](RaiseFacts& f) { f.monFlags = 0; });
+		check("a class without switchai", refused(plain, seis));
+		check("but as its superunique it is raised", !refused({58, 85, {0x000a, 1, 37, {5}}}, seis));
+		check("another class under that name is not", refused({59, 85, {0x000a, 1, 37, {5}}}, seis));
+		check("nor as a plain unique", refused({58, 85, {0x0008, 1, 37, {5}}}, seis));
+		check("the highest monlvl row and one more", !refused({5, 110}, zombie) && refused({5, 111}, zombie) && refused({5, 0}, zombie));
+		check("umods end with monumod", !refused({5, 85, {8, 1, 0, {44, 21}}}, zombie) && refused({5, 85, {8, 1, 0, {5, 45}}}, zombie));
+		check("a boss aura", !refused({5, 85, {8, 1, 0, {30}, 542, 12}}, zombie) && !refused({5, 85, {8, 1, 0, {30}, 123, 20}}, zombie));
+		check("a skill no elite runs as its aura", refused({5, 85, {8, 1, 0, {30}, 95, 12}}, zombie));
+		check("an aura level no elite has", refused({5, 85, {8, 1, 0, {30}, 542, 99}}, zombie));
+	}
+
 	const uint8_t aura[] = {5, 30, 0, 0, 0, 0, 0, 0, 0};
 	const uint8_t noAura[] = {5, 7, 0, 30, 0, 0, 0, 0, 0};  // 30 after the terminator does not count
 	const uint8_t full[] = {1, 2, 3, 4, 5, 6, 7, 8, 9};

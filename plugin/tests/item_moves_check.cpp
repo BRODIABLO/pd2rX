@@ -16,16 +16,33 @@ unsigned g_sounds {}, g_cancels {}, g_arrived {};
 std::vector<items::ItemInfo> g_bag;
 bool g_failDebit = false;
 uint32_t g_view {};
+bool g_chord = false;
+uint32_t g_cubed {};
+int g_mapAction {};
+uint32_t g_mapItem {};
+int g_putAway {};
 }  // namespace
 
-bool controller_split::ModifierAndRbHeld() noexcept { return false; }
+bool controller_split::ModifierAndRbHeld() noexcept { return g_chord; }
+bool pad_binds::SlotToCube(D2RL::PlayerHandle, const D2RL::Items::ItemInfo& item) noexcept {
+	if (item.quantity < 2) return false;
+	g_cubed = item.runtimeId;
+	return true;
+}
 bool controller_split::RbAloneHeld() noexcept { return false; }
 void inventory_lock::CancelStock() noexcept { ++g_cancels; }
 bool inventory_lock::GuestStock(D2RL::PlayerHandle, uint32_t, uint32_t, uint32_t) noexcept { return true; }
 bool hotkeys::StashBindIsShiftRight() noexcept { return true; }
 bool hotkeys::RightClick(const items::ItemInfo*, uint32_t) noexcept { return false; }
+void hotkeys::shard::PutAway() noexcept { ++g_putAway; }
 void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
 auto stash_affinity::ViewPage() noexcept -> uint32_t { return g_view; }
+auto hotkeys::IsStashRight(uint32_t mods) noexcept -> bool { return mods == D2RL::ItemInteractions::ModifierBit(D2RL::ItemInteractions::Modifier::Shift); }
+bool stash_affinity::QueueMapClick(int action, uint32_t, bool, bool modified, uint32_t item) noexcept {
+	g_mapAction = modified ? 0 : action;
+	g_mapItem = item;
+	return true;
+}
 
 namespace {
 static_assert(TabTake(255, 50) == 50 && TabTake(255, 200) == 50 && TabTake(7, 50) == 7 && TabTake(80, 5) == 5 && TabTake(0, 50) == 0);
@@ -84,6 +101,16 @@ int Moves() {
 			stash();
 			Answer(outcome, at);
 			if (Busy() || g_asked.size() != 1 || g_arrived) return 7;
+		}
+	}
+	// pd2rX #114: one named move to or from the cursor. Whatever the answer and wherever the item is, no second move follows
+	for (const auto at : {Container::Inventory, Container::Cursor, Container::SharedStash}) {
+		for (const auto outcome : {Outcome::Applied, Outcome::Refused, Outcome::TimedOut, Outcome::Cancelled}) {
+			Begin(Cap());
+			if (!Place(Cap(), {.structSize = items::ItemPlaceSize, .container = Container::Cursor}, [](const items::ItemInfo&) noexcept { ++g_arrived; }) ||
+			    Place(Cap(), {}, nullptr)) return 9;
+			Answer(outcome, at);
+			if (Busy() || g_asked.size() != 1 || g_sounds || g_arrived != (outcome == Outcome::Applied ? 1U : 0U)) return 10;
 		}
 	}
 	Begin(Cap());
@@ -164,7 +191,131 @@ int MapSlots(D2RL::InventoryService& inventory) {
 	std::snprintf(entry.widgetName, sizeof entry.widgetName, "RXMapSlot%d", map_slots::index(code) + 1);
 	if (MapSlotItem(entry, &info)) return 82;
 	std::strcpy(entry.widgetName, "basicstash_container/grid");
-	return MapSlotItem(entry, &info) ? 83 : 0;
+	if (MapSlotItem(entry, &info)) return 83;
+	// #1620: LB + RB + A on the slot's button goes to the Cube and never reaches the button; A alone does
+	static D2RL::WidgetService widgets {};
+	static char focused[64];
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(code));
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::memcpy(focus->focused.widgetName, focused, sizeof focused);
+		return D2RL::Widgets::Result::Success;
+	};
+	inventory.getLocalPlayer = [](const PluginContext*, D2RL::PlayerHandle* player) noexcept {
+		*player = 1;
+		return inv::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_inventory = &inventory;
+	D2RL::Input::InputEvent press {};
+	press.device = D2RL::Input::InputDevice::Controller;
+	press.kind = D2RL::Input::InputEventKind::Down;
+	press.code = static_cast<uint32_t>(D2RL::Input::ControllerButton::A);
+	g_chord = false;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 84;
+	// a map stack is on its tier's storage page while the Maps page shows its button; a single map stays the button's
+	const uint32_t map = pd2::affinity::Code("m12");
+	const auto orbs = g_bag;
+	const auto store = pd2::affinity::HomeOf(map);
+	g_bag = {{.code = map, .runtimeId = 7, .container = Container::SharedStash, .sharedStashPage = store.page, .x = 2, .y = store.row, .quantity = 8}};
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(map));
+	g_chord = true;
+	if (store.page == g_view || OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 7) return 86;
+	g_cubed = 0;
+	g_bag[0].quantity = 1;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 87;
+	g_view = pd2::affinity::BossingPage;
+	g_bag[0].quantity = 8;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Native || g_cubed != 0) return 88;
+	g_view = home.page;
+	g_bag = orbs;
+	std::snprintf(focused, sizeof focused, "RXMapSlot%d", map_slots::index(code));
+	g_chord = false;
+	g_chord = true;
+	if (OnInput(nullptr, &press, nullptr) != D2RL::Input::InputEventResult::Consume || g_cubed != 4) return 85;
+	g_chord = false;
+	return 0;
+}
+
+// #1709: the stash bind on a cell of the Maps grid takes one map, as Ctrl + click there does, whatever the map is: the bind's own
+// path moves no map out of the stash for a guest. Each puts an armed Worldstone Shard away, or the next left click on the map
+// corrupts it. Uses MapSlots' services.
+int GridStashBind() {
+	const uint32_t map = pd2::affinity::Code("m13");
+	const auto home = pd2::affinity::HomeOf(map);
+	static D2RL::WidgetService widgets {};
+	static const char* hovered;
+	hovered = "RXGridCell1";
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::snprintf(focus->hovered.widgetName, sizeof focus->hovered.widgetName, "%s", hovered);
+		return D2RL::Widgets::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_bag = {{.code = map, .runtimeId = 7, .container = Container::SharedStash, .sharedStashPage = home.page, .x = 2, .y = home.row, .quantity = 1}};
+	map_grid::view.open = true;
+	map_grid::view.list.count = 0;
+	map_grid::view.list.add({.item = 7, .units = 10});
+	D2RL::Input::InputEvent click {};
+	click.device = D2RL::Input::InputDevice::Mouse;
+	click.kind = D2RL::Input::InputEventKind::Down;
+	click.code = static_cast<uint32_t>(D2RL::Input::MouseButton::Right);
+	click.modifiers = 0x01;  // Shift
+	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -13 || g_mapItem != 7) return 90;
+	int failed = g_putAway == 1 ? 0 : 93, at = 100;
+	g_mapAction = 0;
+	click.modifiers = 0x04;  // Ctrl: the drop bind keeps its own path
+	OnInput(nullptr, &click, nullptr);
+	if (g_mapAction != 0) return 91;
+	click.modifiers = 0x01;
+	// a single map of any kind, on the host and on a guest (no game thread); m33 is a tier 5 map
+	static D2RL::ThreadService threads {};
+	g_threads = &threads;
+	struct Single {
+		const char* code;
+		int slot;
+		items::Quality quality;
+		map_grid::Kind kind;
+	};
+	for (const bool guest : {false, true}) {
+		if (guest) threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Unavailable; };
+		else threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback, void*) noexcept { return D2RL::Threads::Result::Success; };
+		for (const Single& one : {Single {"m13", 13, items::Quality::Normal, map_grid::Kind::White}, Single {"m13", 13, items::Quality::Rare, map_grid::Kind::Rare},
+		                          Single {"m13", 13, items::Quality::Magic, map_grid::Kind::Magic}, Single {"m33", 33, items::Quality::Unique, map_grid::Kind::Unique}}) {
+			const uint32_t code = pd2::affinity::Code(one.code);
+			const auto row = pd2::affinity::HomeOf(code);
+			g_bag = {{.code = code, .runtimeId = 9, .container = Container::SharedStash, .sharedStashPage = row.page, .x = 2, .y = row.row,
+			          .quality = one.quality, .quantity = 1}};
+			map_grid::view.list.count = 0;
+			map_grid::view.list.add({.item = 9, .units = 1, .kind = one.kind});
+			g_mapAction = 0;
+			g_mapItem = 0;
+			g_putAway = 0;
+			if (Guest() != guest || OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Consume || g_mapAction != -one.slot || g_mapItem != 9 || g_putAway != 1) {
+				std::printf("item_moves_check: single map case %d failed (shard put away %d times)\n", at, g_putAway);
+				failed = failed ? failed : at;
+			}
+			++at;
+		}
+	}
+	g_threads = nullptr;
+	if (failed) return failed;
+	map_grid::view.list.count = 0;  // an empty cell takes nothing
+	g_mapAction = 0;
+	if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0) return 92;
+	// a right click that takes nothing: the empty cell above, and the map row, which only selects
+	for (const char* name : {"RXGridCell1", "RXMapSlot13"}) {
+		for (const uint32_t held : {0x00u, 0x01u}) {
+			hovered = name;
+			click.modifiers = held;
+			g_putAway = 0;
+			if (OnInput(nullptr, &click, nullptr) != D2RL::Input::InputEventResult::Native || g_mapAction != 0 || g_putAway != 1) {
+				std::printf("item_moves_check: right click on %s with modifiers %u: shard put away %d times\n", name, held, g_putAway);
+				failed = 94;
+			}
+		}
+	}
+	if (failed) return failed;
+	map_grid::view.close();
+	return 0;
 }
 
 // A joined client's take finds the tab's stack among all the items of its class. The places are as the SDK gave them on 1.4.2: a
@@ -289,7 +440,7 @@ int Deposits(D2RL::InventoryService& inventory, D2RL::ItemService& service) {
 }
 
 // The loader refuses unknown mask bits, and a missing one drops the mouse or the pad without a word.
-in::InputListenerRegistration g_registered {};
+std::vector<in::InputListenerRegistration> g_registered;
 template <class Service>
 const void* Full() {
 	static Service service {.serviceSize = sizeof(Service), .serviceVersion = Service::AbiVersion};
@@ -298,7 +449,7 @@ const void* Full() {
 int Installs() {
 	static D2RL::InputService input {.serviceSize = sizeof(D2RL::InputService), .serviceVersion = D2RL::InputService::AbiVersion};
 	input.registerInputListener = [](const PluginContext*, const in::InputListenerRegistration* registration, in::ListenerHandle*) noexcept {
-		g_registered = *registration;
+		g_registered.push_back(*registration);
 		return in::Result::Success;
 	};
 	static D2RL::PluginApi api {.apiSize = sizeof(D2RL::PluginApi)};
@@ -317,7 +468,17 @@ int Installs() {
 	};
 	static PluginContext context {.contextSize = sizeof(PluginContext), .api = &api};
 	if (!Install(&context)) return 60;
-	return g_registered.devices == (2u | 4u) && g_registered.events == (0x02u | 0x10u) && g_registered.stage == in::InputStage::First ? 0 : 61;
+	// BRODIABLO/Diablo#1951: the stash page grid's pointer listener (INT_MIN + 1) owns a press on what it draws over the stash,
+	// so the mouse listener runs after it: a higher priority runs first and a consumed press goes no further. The pad stays at 50.
+	constexpr int32_t GridPriority = INT32_MIN + 1;
+	uint32_t devices = 0;
+	for (const auto& listener : g_registered) {
+		if (listener.stage != in::InputStage::First) return 61;
+		if ((listener.devices & 2u) != 0 && (listener.priority >= GridPriority || listener.events != 0x02u)) return 62;
+		if ((listener.devices & 4u) != 0 && (listener.priority != 50 || listener.events != 0x10u)) return 63;
+		devices |= listener.devices;
+	}
+	return g_registered.size() == 2 && devices == (2u | 4u) ? 0 : 64;
 }
 }  // namespace
 
@@ -359,6 +520,7 @@ int main() {
 	if (failed == 0) failed = Singles(itemService);
 	if (failed == 0) failed = Deposits(inventory, itemService);
 	if (failed == 0) failed = MapSlots(inventory);
+	if (failed == 0) failed = GridStashBind();
 	if (failed == 0) failed = TabStacks(unitService, inventory);
 	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);

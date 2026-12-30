@@ -1,0 +1,44 @@
+# Meshif sails without Jerhyn (BRODIABLO/Diablo#1379): the core-rules rule, its host check and the quest log.
+# Tyrael's line (vo 302) and its recording keep their stock form: he says "You must cross the sea" and never names Jerhyn.
+
+[[change]]
+id = "meshif-sails-without-jerhyn"
+kind = "file"
+file = "plugin/core-rules/skill/meshif_sail.cpp"
+contains = ["PD2R_RULE(InstallMeshifSail, 10150)", "ActivatePattern", "MessagePattern", "ActiveFilterPattern", "ms::TakesJerhynsStep("]
+why = "Meshif sails without Jerhyn: core-rules hooks The Seven Tombs' NPC-activate callback. When the player's next step is Jerhyn, a click on Meshif runs Jerhyn's native line for that player, so the stock chooser offers Meshif's trip in the same click. A second hook on the quest's active filter gives Meshif the \"!\" in that state. Jerhyn keeps his line for a player who goes to him first. If a signature does not match, the rule stays off and logs it. Rule order 10150: the next free pd2rX order (pd2rx/README.md, Rule orders)."
+verify = "Kill Duriel, take Tyrael's portal and click Meshif: he offers the trip and sails, and The Seven Tombs is complete. At load the log says `meshif-sail: sail without Jerhyn on`."
+
+[[change]]
+id = "meshif-sails-without-jerhyn-rules"
+kind = "file"
+file = "plugin/core-rules/skill/meshif_sail.h"
+contains = ["TakesJerhynsStep", "JerhynLine = 0x1ba"]
+why = "The decision rule of Meshif sails without Jerhyn, kept free of engine code so a host check runs it (BRODIABLO/Diablo#1379)."
+verify = "Run the meshif_sail_check target; every line passes."
+
+[[change]]
+id = "meshif-sails-without-jerhyn-check"
+kind = "file"
+file = "plugin/tests/meshif_sail_check.cpp"
+contains = ["TakesJerhynsStep"]
+why = "Host self-check of the Meshif sails without Jerhyn decision rule (BRODIABLO/Diablo#1379)."
+verify = "Run the meshif_sail_check target; every line passes."
+
+[[change]]
+id = "meshif-sail-quest-log-portal"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 964 }
+cells = { enUS = "Talk to Meshif.", zhTW = "與傑恩交談。", deDE = "Sprecht mit Jerhyn.", esES = "Habla con Jerhyn.", frFR = "Parlez à Jerhyn.", itIT = "Parla con Jerhyn.", koKR = "제르힌과 대화하십시오.", plPL = "Porozmawiaj z Jerhynem.", esMX = "Habla con Jerhyn.", jaJP = "ジェランと話す。", ptBR = "Fale com Jerrin.", ruRU = "Поговорите с Джерхином.", zhCN = "与耶尔辛交谈。" }
+why = "Meshif sails without Jerhyn: the quest log no longer sends the player to Jerhyn after Tyrael. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1379)."
+verify = "Check the string in the file: a player with Jerhyn's step pending reads string 965, which has the same text."
+
+[[change]]
+id = "meshif-sail-quest-log"
+kind = "string"
+file = "files/data/local/lng/strings/quests.json"
+key = { id = 965 }
+cells = { enUS = "Talk to Meshif.", zhTW = "與傑恩交談。", deDE = "Sprecht mit Jerhyn.", esES = "Habla con Jerhyn.", frFR = "Parlez à Jerhyn.", itIT = "Parla con Jerhyn.", koKR = "제르힌과 대화하십시오.", plPL = "Porozmawiaj z Jerhynem.", esMX = "Habla con Jerhyn.", jaJP = "ジェランと話す。", ptBR = "Fale com Jerrin.", ruRU = "Поговорите с Джерхином.", zhCN = "与耶尔辛交谈。" }
+why = "Meshif sails without Jerhyn: the quest log sends the player straight to Meshif. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1379)."
+verify = "Take Tyrael's portal home: The Seven Tombs quest log reads \"Talk to Meshif.\""

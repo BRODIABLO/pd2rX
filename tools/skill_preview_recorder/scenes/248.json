@@ -1,0 +1,57 @@
+{
+ "template": "shapeshift",
+ "skill": "Fury",
+ "caster": "caster-druid-all.json",
+ "skill_icon": [
+  0.8141,
+  0.6944
+ ],
+ "setup": [
+  "cheat stat item_allskills,17",
+  "cheat easykill 1"
+ ],
+ "then": [
+  {
+   "after": 0.9,
+   "at": [
+    18.978,
+    16.512
+   ],
+   "button": "left"
+  },
+  {
+   "after": 1.4,
+   "at": [
+    10.141,
+    7.794
+   ],
+   "button": "left"
+  },
+  {
+   "after": 2.0,
+   "button": "right",
+   "at": "each",
+   "times": 2,
+   "gap": 0.9
+  }
+ ],
+ "clip": {
+  "start": 2.1,
+  "frames": 28
+ },
+ "kills": 2,
+ "monsters": [
+  [
+   3,
+   -2
+  ],
+  [
+   2,
+   -3
+  ],
+  [
+   4,
+   -3
+  ]
+ ]
+}

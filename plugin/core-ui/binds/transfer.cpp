@@ -1,4 +1,5 @@
 #include "transfer.h"
+#include "peer_left.h"
 #include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/network.h>
 
@@ -11,8 +12,8 @@ namespace hotkeys::binds {
 namespace {
 namespace net = D2RL::Network;
 namespace life = D2RL::Lifecycle;
-constexpr uint16_t Welcome = 1, Transfer = 2;
-constexpr uint64_t Version = 0x5044325242494e01ULL;
+constexpr uint16_t Welcome = 1, Transfer = 2, Identify = 3;
+constexpr uint64_t Version = 0x5044325242494e02ULL;
 const D2RL::NetworkService* network;
 const D2RL::ThreadService* threads;
 const D2RL::PluginContext* context;
@@ -31,6 +32,7 @@ struct Peer {
 	uint64_t epoch, last;
 	uintptr_t ticket;
 	Request pending;
+	bool identify;
 };
 std::array<Peer, 8> peers {};
 std::mutex guard;
@@ -64,7 +66,24 @@ void Dispatch(const D2RL::PluginContext* ctx, void* token) noexcept {
 		}
 		if (!live) return;
 	}
-	Execute(player, job.pending);
+	if (job.identify) ExecuteIdentify(player, job.pending);
+	else Execute(player, job.pending);
+}
+
+// A new guest: free the slots of the guests that left.
+void ForgetLeft(const D2RL::PluginContext* ctx, net::PeerHandle peer) noexcept {
+	std::array<net::PeerHandle, peers.size()> listed {};
+	{
+		std::lock_guard lock(guard);
+		for (size_t i = 0; i < peers.size(); ++i) {
+			if (peers[i].handle == peer) return;
+			listed[i] = peers[i].handle;
+		}
+	}
+	pd2::peers::ForgetLeft(*network, ctx, channel, listed, [](net::PeerHandle left) noexcept {
+		std::lock_guard lock(guard);
+		for (auto& p : peers) if (p.handle == left) p = {};
+	});
 }
 
 void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle peer, uint16_t id,
@@ -74,6 +93,7 @@ void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHan
 	// gets the same epoch and cannot reset the replay counter.
 	if (id == Welcome && size == sizeof(Version) && !std::memcmp(data, &Version, size)) {
 		uint64_t epoch = 0;
+		ForgetLeft(ctx, peer);
 		{
 			std::lock_guard lock(guard);
 			Peer* freeSlot = nullptr;
@@ -89,10 +109,10 @@ void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHan
 		if (epoch) network->sendToClient(ctx, channel, peer, Welcome, &epoch, sizeof(epoch));
 		return;
 	}
-	if (id != Transfer || size != sizeof(Request)) return;
+	if ((id != Transfer && id != Identify) || size != sizeof(Request)) return;
 	Request r;
 	std::memcpy(&r, data, size);
-	if (!Valid(r)) return;
+	if (!(id == Identify ? ValidIdentify(r) : Valid(r))) return;
 	uintptr_t ticket = 0;
 	{
 		std::lock_guard lock(guard);
@@ -101,6 +121,7 @@ void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHan
 			p.last = r.serial;
 			if (p.ticket) return;
 			p.pending = r;
+			p.identify = id == Identify;
 			p.ticket = ticket = ++nextTicket;
 			break;
 		}
@@ -172,6 +193,13 @@ bool Send(const items::ItemInfo& item, ConnectionId expected) noexcept {
 	if (!expected.epoch || expected != CurrentGuest()) return false;
 	const Request r {expected.epoch, ++serial, item.runtimeId, item.code, item.container, item.x, item.y, item.quantity};
 	return Valid(r) && network->sendToHost(context, channel, Transfer, &r, sizeof(r)) == net::Result::Success;
+}
+
+bool SendIdentify(const items::ItemInfo& item) noexcept {
+	const auto connection = CurrentGuest();
+	if (!connection.epoch) return false;
+	const Request r {connection.epoch, ++serial, item.runtimeId, item.code, item.container, item.x, item.y, item.quantity};
+	return ValidIdentify(r) && network->sendToHost(context, channel, Identify, &r, sizeof(r)) == net::Result::Success;
 }
 
 bool Install(const D2RL::PluginContext* ctx, const D2RL::ThreadService* service) noexcept {
