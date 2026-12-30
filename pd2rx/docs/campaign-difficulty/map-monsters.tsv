@@ -1,0 +1,345 @@
+Id	hcIdx	BaseId	AI	Role	RoleSource	LaterPools	LaterLinks	MonStatsEx	mWL	mRN	Velocity	Run	aidel(H)	aidist(H)
+cr_lancermap	773	cr_lancer1	CorruptLancer	Aggressive melee	family	175		cr_lancer4	1	1	6	10	13	-
+goatmanmap	774	goatman1	Goatman	Aggressive melee	family	175		goatman1	1		5	5	13	-
+cr_archermap	775	cr_archer1	CorruptArcher	Physical ranged	family	175		cr_archer1	1	1	4	4	13	-
+bigheadmap	776	bighead1	Bighead	Arcane caster	family	175		bighead4	1		5	5	13	-
+unravelermap	778	unraveler1	GreaterMummy	Support	family	175		unraveler1	1		2	2	13	-
+arachmap	779	arach1	Arach	Basic infantry	family	175		arach5	1		8	11	13	-
+thornhulkmap	780	thornhulk1	ThornHulk	Heavy brute	family	175		thornhulk1	1		3	3	13	-
+sandleapermap	781	sandleaper1	SandLeaper	Swarmer	family	175		sandleaper4	1		8	8	13	-
+mosquitomap	782	mosquito1	Mosquito	Swarmer	family	175		mosquito1	1		6	12	13	-
+fetishshamanmap	783	fetishshaman1	FetishShaman	Support	family	175		fetishshaman2	1		7	7	13	-
+cantormap	784	cantor1	ZakarumPriest	Support	family	175		cantor3	1		6	6	13	-
+minionmap	785	minion1	Minion	Swarmer	family	177		minion5	1	1	7	10	13	-
+pantherwomanmap	786	pantherwoman1	PantherWoman	Basic infantry	family	177		pantherwoman4	1		8	13	13	-
+fallenmap	787	fallen1	Fallen	Swarmer	family	177		fallen1	1		10	10	11	-
+slingermap	788	slinger1	PantherJavelin	Physical ranged	family	177		slinger4	1		5	10	13	-
+siegebeastmap	789	siegebeast1	SiegeBeast	Heavy brute	family	177		siegebeast1	1		3	7	13	-
+bloodlordmap	790	bloodlord1	BloodLord	Aggressive melee	family	177		bloodlord1	1		7	7	13	-
+councilmembermap	791	councilmember1	HighPriest	Support	family	177		councilmember1	1		6	12	12	-
+reanimatedhordemap	792	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	177		reanimatedhorde4	1	1	2	5	13	-
+fallenshamanmap	793	fallenshaman1	FallenShaman	Support	family	177		fallenshaman1	1		4	4	13	-
+doomknightmap	794	doomknight1	DoomKnight	Aggressive melee	family	176		doomknight1	1		6	7	13	-
+vilemothermap	795	vilemother1	VileMother	Support	family	176		vilemother1	1		7	7	13	-
+zealotmap	796	zealot1	ZakarumZealot	Basic infantry	family	176		zealot3	1	1	6	11	13	-
+oblivionknightmap	797	doomknight3	OblivionKnight	Arcane caster	family	176		doomknight3	1		8	7	13	-
+deathmaulermap	798	deathmauler1	DeathMauler	Heavy brute	family	176		deathmauler1	1		4	4	15	-
+sk_archermap	799	sk_archer1	SkeletonBow	Physical ranged	family	176		sk_archer1	1		4	4	13	-
+baalminionmap	800	baalminion1	BaalMinion	Aggressive melee	family	176		baalminion1	1		8	8	13	-
+regurgitatormap	801	regurgitator1	Regurgitator	Heavy brute	family	176		regurgitator1	1		6	12	13	-
+fetishmap	802	fetish1	Fetish	Swarmer	family	177		fetish2	1		7	7	13	-
+flyingscimitarArcane	818	flyingscimitar	FlyingScimitar	Swarmer	assigned	174|217		flyingscimitar	1		4	4	10	-
+zealotArcane	819	zealot1	ZakarumZealot	Basic infantry	family	174		zealot1	1	1	6	8	13	-
+painwormArcane	820	painworm1	VileDog	Swarmer	family	174		painworm4	1		8	10	13	-
+cantorArcane	821	cantor1	ZakarumPriest	Support	family	174		cantor2	1		6	6	13	-
+doomknightArcane	822	doomknight3	OblivionKnight	Arcane caster	family	174		doomknight3	1		8	7	13	-
+snowyetiArcane	823	snowyeti1	Brute	Heavy brute	family	174		snowyeti4	1		7	7	13	-
+frozenhorrorArcane	824	frozenhorror1	FrozenHorror	Heavy brute	family	174		frozenhorror5	1		3	3	13	-
+wraithArcane	825	wraith1	Wraith	Basic infantry	family	174		wraith1	1		5	5	13	-
+fallenBastion	827	fallen1	Fallen	Swarmer	family	181		fallen3	1		6	6	13	-
+goatmanBastion	828	goatman1	Goatman	Aggressive melee	family	181		goatman1	1		5	5	13	-
+sandmaggotBastion	829	sandmaggot1	SandMaggot	Support	family	181		sandmaggot4	1		4	4	13	-
+fallenshamanBastion	830	fallenshaman1	FallenShaman	Support	family	181		fallenshaman3	1		5	5	13	-
+siegebeastBastion	831	siegebeast1	SiegeBeast	Heavy brute	family	181		siegebeast5	1		6	11	13	-
+sandraiderBastion	832	sandraider1	SandRaider	Aggressive melee	family	181		sandraider1	1		5	5	13	-
+batdemonBastion	833	batdemon1	BatDemon	Swarmer	family	181		batdemon1	1		7	7	13	60
+succubusBastion	834	succubus1	Succubus	Arcane caster	family	181		succubus4	1		13	13	13	-
+corruptrogueThrone	835	corruptrogue1	CorruptRogue	Basic infantry	family	182		corruptrogue5	1	1	8	12	13	-
+cr_archerThrone	836	cr_archer1	CorruptArcher	Physical ranged	family	182		cr_archer5	1	1	7	10	13	-
+cr_lancerThrone	837	cr_lancer1	CorruptLancer	Aggressive melee	family	182		cr_lancer5	1	1	7	12	13	-
+impThrone	838	imp1	Imp	Arcane caster	family	182		imp2	1		7	7	13	-
+overseerThrone	839	overseer1	Overseer	Support	family	182		overseer5	1		6	6	13	-
+megademonThrone	840	megademon1	Megademon	Heavy brute	family	182		megademon1	1		10	16	11	-
+frogdemonThrone	841	frogdemon1	FrogDemon	Arcane caster	family	182		frogdemon1	1		9	9	13	-
+fingermageThrone	842	fingermage1	FingerMage	Arcane caster	family	182		fingermage1	1		10	16	13	-
+hellbovineMap	844	hellbovine	Skeleton	Basic infantry	AI	184		hellbovine	1		5	5	13	-
+foulcrowJungle	846	foulcrow1	BloodHawk	Swarmer	family	180		foulcrow1	1		4	4	13	-
+sandleaperJungle	847	sandleaper1	SandLeaper	Swarmer	family	180		sandleaper4	1		8	8	13	-
+quillratJungle	848	quillrat1	QuillRat	Physical ranged	family	180		quillrat1	1		3	3	13	-
+deathmaulerJungle	849	deathmauler1	DeathMauler	Heavy brute	family	180		deathmauler2	1		4	4	15	-
+bruteJungle	850	brute2	Brute	Heavy brute	family	180		brute4	1		5	5	13	-
+baboonJungle	851	baboon1	Baboon	Aggressive melee	family	180		baboon1	1		7	12	13	-
+scarabJungle	852	scarab1	Scarab	Basic infantry	family	180		scarab2	1		5	5	13	-
+councilmemberJungle	853	councilmember1	HighPriest	Support	family	180		councilmember2	1		8	12	12	-
+zombieSiege	854	zombie1	Zombie	Basic infantry	family	172		zombie1	1	1	1	3	13	-
+goatmanSiege	855	goatman1	Goatman	Aggressive melee	family	172		goatman2	1		6	6	13	-
+quillratSiege	856	quillrat1	QuillRat	Physical ranged	family	172		quillrat2	1		3	3	13	-
+bigheadSiege	857	bighead1	Bighead	Arcane caster	family	172		bighead1	1		6	6	13	-
+reanimatedSiege	858	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	172		reanimatedhorde4	1	1	2	5	13	-
+thornhulkSiege	859	thornhulk1	ThornHulk	Heavy brute	family	172		thornhulk2	1		3	3	13	-
+vultureSiege	860	vulture1	Vulture	Basic infantry	family	172		vulture1	1		4	4	13	-
+mosquitoSiege	861	mosquito1	Mosquito	Swarmer	family	172		mosquito4	1		6	12	13	-
+reanimatedMaus	862	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	189|190|194|195|206|207|231		reanimatedhorde4Maus	1	1	2	5	13	-
+pantherwomanMaus	863	pantherwoman1	PantherWoman	Basic infantry	family	189|190|194|195|206|207|231		pantherwoman1Maus	1		5	10	13	-
+slingerMaus	864	slinger1	PantherJavelin	Physical ranged	family	189|190|194|195|206|207		slinger2Maus	1		5	10	13	-
+bloodlordMaus	866	bloodlord1	BloodLord	Aggressive melee	family	189|190|194|195|206|207|231		bloodlord5Maus	1		9	9	13	-
+succubusMaus	868	succubus1	Succubus	Arcane caster	family	189|190|194|195|206|207|231		succubus1Maus	1		10	10	13	-
+bigheadMaus	869	bighead1	Bighead	Arcane caster	family	189|190|194|195|206|207|231		bighead3Maus	1		5	5	13	-
+fetish2Sewer	870	fetish1	Fetish	Swarmer	family	173		fetish2	1		7	7	13	-
+minionSewer	871	minion1	Minion	Swarmer	family	173		minion1	1	1	7	10	13	-
+vilechildSewer	872	vilechild1	VileDog	Swarmer	family	173		vilechild3	1		10	12	13	-
+fetishblowSewer	873	fetishblow1	FetishBlowgun	Physical ranged	family	173		fetishblow3	1		8	8	13	-
+vampireSewer	874	vampire1	Vampire	Arcane caster	family	173		vampire1	1		6	6	13	-
+sandmaggotSewer	875	sandmaggot1	SandMaggot	Support	family	173		sandmaggot1	1		4	4	13	-
+sandraiderSewer	876	sandraider1	SandRaider	Aggressive melee	family	173		sandraider2	1		5	5	13	-
+mosquitoSewer	877	mosquito1	Mosquito	Swarmer	family	173		mosquito4	1		6	12	13	-
+mummyIce	879	mummy1	Mummy	Basic infantry	family	178		mummy4	1		3	3	13	-
+skeletonIce	880	skeleton1	Skeleton	Basic infantry	family	178		skeleton3	1		8	8	13	-
+skmage_coldIce	881	skmage_cold1	SkeletonMage	Arcane caster	family	178		skmage_cold2	1		8	8	15	-
+arach5Ice	882	arach1	Arach	Basic infantry	family	178		arach5	1		8	11	13	-
+megademon2Ice	883	megademon1	Megademon	Heavy brute	family	178		megademon2	1		10	16	11	-
+baalminion3Ice	884	baalminion1	BaalMinion	Aggressive melee	family	178		baalminion3	1		8	8	13	-
+wraith3Ice	885	wraith1	Wraith	Basic infantry	family	178		wraith3	1		6	10	13	-
+scarabTomb	888	scarab1	Scarab	Basic infantry	family	183		scarab3	1		5	5	13	-
+painworm1Tomb	889	painworm1	VileDog	Swarmer	family	183		painworm1	1		8	10	13	-
+quillrat4Tomb	890	quillrat1	QuillRat	Physical ranged	family	183		quillrat4	1		4	4	13	-
+skmage_ltng5Tomb	891	skmage_ltng1	SkeletonMage	Arcane caster	family	183		skmage_ltng1	1		6	6	12	-
+baboon1Tomb	892	baboon1	Baboon	Aggressive melee	family	183		baboon1	1		7	12	13	-
+batdemon5Tomb	893	batdemon1	BatDemon	Swarmer	family	183		batdemon5	1		12	12	13	60
+arach1Tomb	894	arach1	Arach	Basic infantry	family	183		arach1	1		6	6	13	-
+baalminionTomb	895	baalminion1	BaalMinion	Aggressive melee	family	183		baalminion1	1		8	8	13	-
+zombieCaldeum	912	zombie1	Zombie	Basic infantry	family	185		zombie1	1	1	4	6	13	-
+pantherwoman1Caldeum	913	pantherwoman1	PantherWoman	Basic infantry	family	185		pantherwoman1	1		5	10	13	-
+flyingscimitarCaldeum	914	flyingscimitar	FlyingScimitar	Swarmer	assigned	185		flyingscimitar	1		8	8	10	-
+slinger1Caldeum	915	slinger1	PantherJavelin	Physical ranged	family	185		slinger1	1		5	12	13	-
+swarm4Caldeum	916	swarm1	Swarm	Swarmer	family	185		swarm4	1		4	8	13	-
+cantor3Caldeum	917	cantor1	ZakarumPriest	Support	family	185		cantor3	1		6	6	13	-
+vampire3Pandemonium	918	vampire1	Vampire	Arcane caster	family	186		vampire3	1		7	7	13	-
+reanimatedhorde3Pandemonium	919	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	186		reanimatedhorde3	1	1	2	5	13	-
+fetish3Pandemonium	920	fetish1	Fetish	Swarmer	family	186		fetish3	1		8	8	13	-
+bighead5Pandemonium	921	bighead1	Bighead	Arcane caster	family	186		bighead5	1		7	7	13	-
+succubuswitch3Pandemonium	922	succubuswitch1	SuccubusWitch	Arcane caster	family	186		succubuswitch3	1		9	9	13	-
+baboon5Pandemonium	923	baboon1	Baboon	Aggressive melee	family	186		baboon5	1		7	14	13	-
+siegebeast3Pandemonium	924	siegebeast1	SiegeBeast	Heavy brute	family	186		siegebeast3	1		4	9	13	-
+minionSpider	925	minion1	Minion	Swarmer	family	187		minion1	1	1	7	10	13	-
+mosquito4Spider	926	mosquito1	Mosquito	Swarmer	family	187		mosquito4	1		6	12	13	-
+batdemon6Spider	927	batdemon1	BatDemon	Swarmer	family	187		batdemon1	1		12	12	13	60
+unraveler3Spider	928	unraveler1	GreaterMummy	Support	family	187		unraveler3	1		3	3	13	-
+blunderbore2Spider	930	blunderbore1	PinHead	Heavy brute	family	187		blunderbore2	1		4	4	13	-
+arach3Spider	931	arach1	Arach	Basic infantry	family	187		arach3	1		8	8	13	-
+siegebeast3Maus	933	siegebeast1	SiegeBeast	Heavy brute	family	189|190|194|195|206|207|231		siegebeast3Maus	1		2	2	20	-
+vampire2Maus	934	vampire1	Vampire	Arcane caster	family	189|190|194|195|206|207|231		vampire2Maus	1		7	7	13	-
+snowyeti4Frozen	964	snowyeti1	Brute	Heavy brute	family	188		snowyeti4	1		7	7	13	-
+sandleaper5Frozen	965	sandleaper1	SandLeaper	Swarmer	family	188		sandleaper5	1		8	8	13	-
+doomknight1Frozen	966	doomknight1	DoomKnight	Aggressive melee	family	188		doomknight1	1		6	7	13	-
+doomknight3Frozen	967	doomknight3	OblivionKnight	Arcane caster	family	188		doomknight3	1		8	7	13	-
+clawviper5Frozen	968	clawviper1	ClawViper	Aggressive melee	family	188		clawviper5	1		6	14	13	-
+overseer3Frozen	969	overseer1	Overseer	Support	family	188		overseer3	1		5	5	13	-
+fetish4Frozen	970	fetish1	Fetish	Swarmer	family	188		fetish4	1		9	9	13	-
+fetishblow4Frozen	971	fetishblow1	FetishBlowgun	Physical ranged	family	188		fetishblow4	1		9	9	13	-
+sandraider3Market	972	sandraider1	SandRaider	Aggressive melee	family	179		sandraider3	1		6	6	13	-
+flyingscimitarMarket	973	flyingscimitar	FlyingScimitar	Swarmer	assigned	179		flyingscimitar	1		4	4	10	-
+corruptrogue2Market	974	corruptrogue1	CorruptRogue	Basic infantry	family	179		corruptrogue2	1	1	6	8	13	-
+mosquito2Market	975	mosquito1	Mosquito	Swarmer	family	179		mosquito2	1		6	12	13	-
+firetowerMarket	976	firetower	DesertTurret	Stationary	hold	179		firetowerMap			0	0	15	-
+vampire1Market	977	vampire1	Vampire	Arcane caster	family	179		vampire1	1		6	6	13	-
+cr_archer2Market	978	cr_archer1	CorruptArcher	Physical ranged	family	179		cr_archer2	1	1	5	6	13	-
+unraveler3Market	979	unraveler1	GreaterMummy	Support	family	179		unraveler3	1		3	3	13	-
+doomknight1Arcane	1004	doomknight1	DoomKnight	Aggressive melee	family		doomknightArcane:minion1	doomknight1	1		6	7	13	-
+corruptrogue2Library	1019	corruptrogue1	CorruptRogue	Basic infantry	family	191		corruptrogue2	1	1	6	8	13	-
+cr_archer2Library	1020	cr_archer1	CorruptArcher	Physical ranged	family	191		cr_archer2	1	1	5	6	13	-
+cr_lancer2Library	1021	cr_lancer1	CorruptLancer	Aggressive melee	family	191		cr_lancer2	1	1	5	6	13	-
+deathmauler3Library	1022	deathmauler1	DeathMauler	Heavy brute	family	191		deathmauler3	1		5	5	15	-
+willowisp1Library	1023	willowisp1	WillOWisp	Arcane caster	family	191		willowisp1	1		15	15	13	-
+vampire1Library	1024	vampire1	Vampire	Arcane caster	family	191		vampire1	1		6	6	13	-
+bloodlord5Library	1025	bloodlord1	BloodLord	Aggressive melee	family	191		bloodlord5	1		9	9	13	-
+skeleton3Crypt	1026	skeleton1	Skeleton	Basic infantry	family	193		skeleton3	1		6	8	13	-
+scarab3Crypt	1027	scarab1	Scarab	Basic infantry	family	193		scarab3	1		5	8	13	-
+batdemon3Crypt	1028	batdemon1	BatDemon	Swarmer	family	193		batdemon3	1		9	14	13	60
+sk_archer3Crypt	1029	sk_archer1	SkeletonBow	Physical ranged	family	193		sk_archer3	1		6	6	13	-
+bighead1Crypt	1030	bighead1	Bighead	Arcane caster	family	193		bighead1	1		6	6	13	-
+baboon1Crypt	1031	baboon1	Baboon	Aggressive melee	family	193		baboon1	1		7	12	13	-
+clawviper2Crypt	1032	clawviper1	ClawViper	Aggressive melee	family	193		clawviper2	1		4	10	13	-
+flyingscimitarCrypt	1034	flyingscimitar	FlyingScimitar	Swarmer	assigned	193		flyingscimitar	1		4	6	10	-
+minion4Westmarch	1035	minion1	Minion	Swarmer	family	192		minion4	1	1	7	10	13	-
+goatmanBastionWestmarch	1036	goatman1	Goatman	Aggressive melee	family	192		goatman1	1		5	5	13	-
+zombie1Westmarch	1037	zombie1	Zombie	Basic infantry	family	192		zombie1	1	1	1	3	13	-
+slinger1Westmarch	1038	slinger1	PantherJavelin	Physical ranged	family	192		slinger1	1		5	10	13	-
+siegebeast1Westmarch	1039	siegebeast1	SiegeBeast	Heavy brute	family	192		siegebeast1	1		3	7	13	-
+overseer1Westmarch	1040	overseer1	Overseer	Support	family	192		overseer1	1		4	4	13	-
+succubus1Westmarch	1041	succubus1	Succubus	Arcane caster	family	192		succubus1	1		10	10	13	-
+blunderbore2Cistern	1045	blunderbore1	PinHead	Heavy brute	family	171		blunderbore2	1		4	4	13	-
+clawviper3Cistern	1046	clawviper1	ClawViper	Aggressive melee	family	171		clawviper3	1		5	12	13	-
+corruptrogue2Cistern	1047	corruptrogue1	CorruptRogue	Basic infantry	family	171		corruptrogue2	1	1	6	8	13	-
+mummy1Cistern	1048	mummy1	Mummy	Basic infantry	family	171		mummy1	1		3	3	13	-
+skmage_ltng1Cistern	1049	skmage_ltng1	SkeletonMage	Arcane caster	family	171		skmage_ltng1	1		4	4	15	-
+frogdemon2Cistern	1050	frogdemon1	FrogDemon	Arcane caster	family	171		voidFrog	1		10	10	13	-
+cr_archer2Cistern	1051	cr_archer1	CorruptArcher	Physical ranged	family	171		cr_archer2	1	1	5	6	13	-
+fingermage2Cistern	1052	fingermage1	FingerMage	Arcane caster	family	171		fingermage2	1		10	16	13	-
+baboon4Ash	1053	baboon1	Baboon	Aggressive melee	family	196|197		baboon4	1		7	13	13	-
+thornhulk3Ash	1054	thornhulk1	ThornHulk	Heavy brute	family	196|197		thornhulk3	1		3	3	13	-
+pantherwoman6Ash	1055	pantherwoman1	PantherWoman	Basic infantry	family	196|197		pantherwoman1	1		9	12	12	-
+foulcrow3Ash	1056	foulcrow1	BloodHawk	Swarmer	family	196|197		foulcrow3	1		5	5	13	-
+fetish3Ash	1057	fetish1	Fetish	Swarmer	family	196|197		fetish3	1		8	8	13	-
+slinger2Ash	1058	slinger1	PantherJavelin	Physical ranged	family	196|197		slinger2	1		5	10	13	-
+deathmauler4Ash	1059	deathmauler1	DeathMauler	Heavy brute	family	196|197		deathmauler4	1		5	5	15	-
+willowisp8Ash	1060	willowisp1	WillOWisp	Arcane caster	family	196|197		willowisp1	1		15	15	13	-
+maggotbaby1sewer	1062	maggotbaby1	MaggotLarva	Swarmer	family		maggotegg1sewer:spawn	maggotbaby1	1		4	4	13	-
+maggotegg1sewer	1063	maggotegg1	MaggotEgg	Stationary	hold		sandmaggotSewer:spawn	maggotegg1			1	1	15	-
+blunderbore1dungeon	1065	blunderbore1	PinHead	Heavy brute	family	189|190|194|195|206|207|231		blunderbore1dungeon	1		7	7	13	-
+batdemon3dungeon	1066	batdemon1	BatDemon	Swarmer	family	189|190|194|195|206|207|231		batdemon3dungeon	1		9	9	13	60
+bonefetish7dungeon	1067	bonefetish1	Fetish	Swarmer	family	189|190|194|195|206|207|231		bonefetish7dungeon	1		10	10	13	-
+putriddefiler1dungeon	1068	putriddefiler1	OblivionKnight	Arcane caster	AI	189|190|194|195|206|207|231		putriddefiler1dungeon	1		8	7	18	-
+maggotbaby4bastion	1069	maggotbaby1	MaggotLarva	Swarmer	family		maggotegg4bastion:spawn	maggotbaby4	1		5	5	13	-
+maggotegg4bastion	1070	maggotegg1	MaggotEgg	Stationary	hold		sandmaggotBastion:spawn	maggotegg4			1	1	15	-
+imp5bastion	1071	imp1	Imp	Arcane caster	family		siegebeastBastion:minion1	imp5	1		7	7	13	-
+minion5throne	1072	minion1	Minion	Swarmer	family		overseerThrone:minion1	minion5	1	1	7	10	13	-
+pantherwoman1Zhar1	1083	pantherwoman1	PantherWoman	Basic infantry	family	198		pantherwoman1	1		5	10	13	-
+swarm4Zhar1	1084	swarm1	Swarm	Swarmer	family	198		swarm4	1		8	8	13	-
+cantor4Zhar1	1085	cantor1	ZakarumPriest	Support	family	198		cantor3	1		6	6	13	-
+slinger2Zhar1	1086	slinger1	PantherJavelin	Physical ranged	family	198		slinger2	1		5	10	13	-
+blunderbore4Zhar1	1087	blunderbore1	PinHead	Heavy brute	family	198		blunderbore4	1		8	8	13	-
+baboon3Zhar2	1088	baboon1	Baboon	Aggressive melee	family	200		baboon3	1		7	13	13	-
+skeleton2Zhar2	1089	skeleton1	Skeleton	Basic infantry	family	200		skeleton2	1		4	4	13	-
+unraveler2Zhar2	1090	unraveler1	GreaterMummy	Support	family	200		unraveler2	1		2	2	13	-
+frogdemon2Zhar2	1091	frogdemon1	FrogDemon	Arcane caster	family	200		voidFrog	1		10	10	13	-
+succubus4Zhar2	1092	succubus1	Succubus	Arcane caster	family	200		succubus4	1		13	13	13	-
+fallenshaman2Zhar3	1093	fallenshaman1	FallenShaman	Support	family	199		fallenshaman2	1		4	4	13	-
+vampire2Zhar3	1094	vampire1	Vampire	Arcane caster	family	199		vampire2	1		7	7	13	-
+fallen2Zhar3	1095	fallen1	Fallen	Swarmer	family	199		fallen2	1		5	5	13	-
+reanimatedhorde2Zhar3	1096	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	199		reanimatedhorde2	1	1	1	5	13	-
+siegebeast2Zhar3	1097	siegebeast1	SiegeBeast	Heavy brute	family	199		siegebeast2	1		3	8	13	-
+vilemother3Warlord	1098	vilemother1	VileMother	Support	family	202		vilemother3	1		7	7	13	-
+vilechild3Warlord	1099	vilechild1	VileDog	Swarmer	family		vilemother3Warlord:spawn	vilechild3	1		10	12	13	-
+suicideminion3Warlord	1100	suicideminion1	SuicideMinion	Swarmer	family	202		suicideminion3	1		10	10	13	-
+imp5Warlord	1101	imp1	Imp	Arcane caster	family	202		imp5	1		7	7	13	-
+deathmauler1Warlord	1102	deathmauler1	DeathMauler	Heavy brute	family	202		deathmauler1	1		4	4	15	-
+skeleton5Warlord	1103	skeleton1	Skeleton	Basic infantry	family	202|203		skeleton5	1		5	5	13	-
+doomknight1Warlord2	1104	doomknight1	DoomKnight	Aggressive melee	family	203		doomknight1	1		6	7	13	-
+regurgitator2Warlord2	1105	regurgitator1	Regurgitator	Heavy brute	family	203		regurgitator2	1		7	12	13	-
+reanimatedhorde1Warlord2	1106	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	203		reanimatedhorde1	1	1	1	5	13	-
+doomknight3Warlord2	1107	doomknight3	OblivionKnight	Arcane caster	family	203		doomknight3	1		8	7	13	-
+bloodlord1Warlord2	1108	bloodlord1	BloodLord	Aggressive melee	family	203		bloodlord1	1		9	9	13	-
+thornhulk4FallenGardens	1114	thornhulk1	ThornHulk	Heavy brute	family	204		thornhulk3	1		3	3	13	-
+mosquito4FallenGardens	1115	mosquito1	Mosquito	Swarmer	family	204		mosquito5	1		6	12	13	-
+councilmemberFallenGardens	1116	councilmember1	HighPriest	Support	family	204		councilmember2	1		8	12	12	-
+imp5FallenGardens	1117	imp1	Imp	Arcane caster	family	204		imp5	1		7	7	13	-
+reanimatedhorde3FallenGardens	1118	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	204		reanimatedhorde3	1	1	2	5	13	-
+fingermage2FallenGardens	1119	fingermage1	FingerMage	Arcane caster	family	204		fingermage2	1		10	16	13	-
+skeleton2ruins	1126	skeleton1	Skeleton	Basic infantry	family		unravelermap:minion1	skeleton2	1		4	4	13	-
+fetishblowSpider	1127	fetishblow3	FetishBlowgun	Physical ranged	AI	187		fetishblow3	1		8	8	13	-
+wraith3DemonRoad	1140	wraith1	Wraith	Basic infantry	family	209		wraith3	1		6	6	13	-
+succubus4DemonRoad	1141	succubus1	Succubus	Arcane caster	family	209		succubus4	1		13	13	13	-
+blunderbore2DemonRoad	1142	blunderbore1	PinHead	Heavy brute	family	209		blunderbore2	1		4	4	13	-
+clawviper1DemonRoad	1143	clawviper1	ClawViper	Aggressive melee	family	209		clawviper1	1		4	4	13	-
+unraveler1DemonRoad	1144	unraveler1	GreaterMummy	Support	family	209		unraveler1	1		2	2	13	-
+skmage_fire1DemonRoad	1145	skmage_fire1	SkeletonMage	Arcane caster	family	209		skmage_fire1	1		4	4	15	-
+skeleton2DemonRoad	1146	skeleton1	Skeleton	Basic infantry	family	209		skeleton2	1		4	4	13	-
+goatman3DemonRoad	1147	goatman1	Goatman	Aggressive melee	family	209		goatman2	1		6	6	13	-
+mummy1Skovos	1148	mummy1	Mummy	Basic infantry	family	208		mummy1	1		3	3	13	-
+corruptrogue2Skovos	1149	corruptrogue1	CorruptRogue	Basic infantry	family	208		corruptrogue2	1	1	6	8	13	-
+cr_archer2Skovos	1150	cr_archer1	CorruptArcher	Physical ranged	family	208		cr_archer2	1	1	5	6	13	-
+cr_lancer2Skovos	1151	cr_lancer1	CorruptLancer	Aggressive melee	family	208		cr_lancer2	1	1	5	6	13	-
+deathmauler3Skovos	1152	deathmauler1	DeathMauler	Heavy brute	family	208		deathmauler5	1		5	5	15	-
+thornhulk2Skovos	1153	thornhulk1	ThornHulk	Heavy brute	family	208		thornhulk2	1		3	3	13	-
+bighead6Skovos	1154	bighead1	Bighead	Arcane caster	family	208		bighead6	1		9	9	13	-
+voidWatcherUniqueMap	1159	tentacle1	TentacleHead	Stationary	hold	201		voidTentacleHead			0	0	15	-
+voidWatcherLimbUniqueMap	1160	tentaclehead1	Tentacle	Stationary	hold		voidWatcherUniqueMap:minion1	voidTentacle			0	0	15	-
+voidBeastUniqueMap	1161	councilmember1	HighPriest	Support	family	201		voidBeast	1		7	9	12	-
+voidlingUniqueMap	1162	batdemon1	Brute	Heavy brute	AI	201		voidling	1		12	14	13	-
+voidFrogUniqueMap	1163	frogdemon1	FrogDemon	Arcane caster	family	201		voidFrog	1		11	11	13	-
+voidKnightCorridorUniqueMap	1164	doomknight3	OblivionKnight	Arcane caster	family	201		voidknight	1		8	7	13	-
+baalminion3Imperial	1167	baalminion1	BaalMinion	Aggressive melee	family	210|212		baalminion3	1		8	8	13	-
+fetish3Imperial	1168	fetish1	Fetish	Swarmer	family	210|212		fetish3	1		8	8	13	-
+fetishblow3Imperial	1169	fetishblow1	FetishBlowgun	Physical ranged	family	210|212		fetishblow3	1		8	8	13	-
+succubus1Imperial	1170	succubus1	Succubus	Arcane caster	family	210|212		succubus1	1		10	10	13	-
+mummy2Imperial	1171	mummy1	Mummy	Basic infantry	family	210|212		mummy2	1		3	3	13	-
+fingermage2Imperial	1172	fingermage1	FingerMage	Arcane caster	family	210		fingermage2	1		10	16	13	-
+sandleaper3TortureHalls	1173	sandleaper1	SandLeaper	Swarmer	family	211		sandleaper3	1		8	8	13	-
+zealot1TortureHalls	1174	zealot1	ZakarumZealot	Basic infantry	family	211		zealot1	1	1	6	8	13	-
+sk_archer2TortureHalls	1175	sk_archer1	SkeletonBow	Physical ranged	family	211		sk_archer2	1		4	4	13	-
+blunderbore1TortureHalls	1176	blunderbore1	PinHead	Heavy brute	family	211		blunderbore1	1		3	3	13	-
+vampire3TortureHalls	1177	vampire1	Vampire	Arcane caster	family	211		vampire3	1		7	7	13	-
+councilmember3TortureHalls	1178	councilmember1	HighPriest	Support	family	211		councilmember3	1		10	12	12	-
+regurgitator1TortureHalls	1179	regurgitator1	Regurgitator	Heavy brute	family	211		regurgitator1	1		6	12	13	-
+voidlingUniqueMapSummon	1180	batdemon1	Brute	Heavy brute	AI		voidBeastUniqueMap:Skill1	voidling	1		12	14	13	-
+zealot5Ureh	1193	zealot1	ZakarumZealot	Basic infantry	family	213|214		zealot1	1	1	6	11	13	-
+cantor2Ureh	1194	cantor1	ZakarumPriest	Support	family	213|214		cantor2	1		6	6	13	-
+skeleton2Ureh	1195	skeleton1	Skeleton	Basic infantry	family	213		skeleton2	1		4	4	13	-
+unraveler2Ureh	1196	unraveler1	GreaterMummy	Support	family	213		unraveler2	1		2	2	13	-
+sk_archer2Ureh	1197	sk_archer1	SkeletonBow	Physical ranged	family	213		sk_archer2	1		4	4	13	-
+thornhulk2Ureh	1198	thornhulk1	ThornHulk	Heavy brute	family	213		thornhulk2	1		3	3	13	-
+fallen1Nakrul	1215	fallen1	Fallen	Swarmer	family	218		fallen1	1		5	5	13	-
+goatman4Nakrul	1216	goatman1	Goatman	Aggressive melee	family	218		goatman4	1		9	9	13	-
+batdemon4Nakrul	1217	batdemon1	BatDemon	Swarmer	family	218		batdemon4	1		10	10	13	60
+megademon1Nakrul	1218	megademon1	Megademon	Heavy brute	family	218		megademon1	1		10	16	11	-
+brute3Nakrul	1219	brute2	Brute	Heavy brute	family	218		brute3	1		4	4	13	-
+regurgitator3Nakrul	1220	regurgitator1	Regurgitator	Heavy brute	family	218		regurgitator3	1		8	12	13	-
+vampire2Nakrul	1221	vampire1	Vampire	Arcane caster	family	218		vampire2	1		7	7	13	-
+succubus3Nakrul	1222	succubus1	Succubus	Arcane caster	family	218		succubus3	1		12	12	13	-
+wraith4Kyovoshad	1223	wraith1	Wraith	Basic infantry	family	219		wraith4	1		7	7	13	-
+reanimatedhorde5Kyovoshad	1224	reanimatedhorde1	ReanimatedHorde	Aggressive melee	family	219		reanimatedhorde5	1	1	3	5	13	-
+zealot1Kyovoshad	1225	zealot1	ZakarumZealot	Basic infantry	family	219		zealot1	1	1	6	8	13	-
+bloodlord2Kyovoshad	1226	bloodlord1	BloodLord	Aggressive melee	family	219		bloodlord2	1		9	9	13	-
+vilemother3Kyovoshad	1227	vilemother1	VileMother	Support	family	219		vilemother3	1		7	7	13	-
+vilechild3Kyovoshad	1228	vilechild1	VileDog	Swarmer	family	219		vilechild3	1		10	12	13	-
+deathmauler4Kyovoshad	1229	deathmauler1	DeathMauler	Heavy brute	family	219		deathmauler4	1		5	5	15	-
+skmage_ltng1Kyovoshad	1230	skmage_ltng1	SkeletonMage	Arcane caster	family	219		skmage_ltng1	1		4	4	15	-
+corruptrogue1DjinnLight	1231	corruptrogue1	CorruptRogue	Basic infantry	family	215		corruptrogue1	1	1	5	5	13	-
+cr_lancer1DjinnLight	1232	cr_lancer1	CorruptLancer	Aggressive melee	family	215		cr_lancer1	1	1	4	4	13	-
+imp1DjinnLight	1233	imp1	Imp	Arcane caster	family	215		imp1	1		7	7	13	-
+sandraider3DjinnLight	1234	sandraider1	SandRaider	Aggressive melee	family	215		sandraider3	1		6	6	13	-
+fingermage2DjinnLight	1235	fingermage1	FingerMage	Arcane caster	family	215		fingermage2	1		10	16	13	-
+succubuswitch3DjinnLight	1236	succubuswitch1	SuccubusWitch	Arcane caster	family	215		succubuswitch3	1		9	9	13	-
+clawviper7DjinnLight	1237	clawviper1	ClawViperEx	Arcane caster	family	215		clawviper7	1		6	10	13	-
+scarab1DjinnLight	1238	scarab1	Scarab	Basic infantry	family	215		scarab1	1		4	4	13	-
+flyingscimitarDjinnLight	1239	flyingscimitar	FlyingScimitar	Swarmer	assigned	215		flyingscimitar	1		4	4	10	-
+wraith3DjinnLight	1240	wraith1	Wraith	Basic infantry	family	215|216		wraith3	1		6	6	13	-
+clawviper3DjinnDark	1241	clawviper1	ClawViper	Aggressive melee	family	216		clawviper3	1		5	12	13	-
+councilmember3DjinnDark	1242	councilmember1	HighPriest	Support	family	216		councilmember3	1		10	12	12	-
+arach4DjinnDark	1243	arach1	Arach	Basic infantry	family	216		arach4	1		8	9	13	-
+imp2DjinnDark	1244	imp1	Imp	Arcane caster	family	216		imp2	1		7	7	13	-
+vampire3DjinnDark	1245	vampire1	Vampire	Arcane caster	family	216		vampire3	1		7	7	13	-
+bloodlord3DjinnDark	1246	bloodlord1	BloodLord	Aggressive melee	family	216		bloodlord3	1		9	9	13	-
+corruptrogue5DjinnDark	1247	corruptrogue1	CorruptRogue	Basic infantry	family	216		corruptrogue5	1	1	8	12	13	-
+cr_archer5DjinnDark	1248	cr_archer1	CorruptArcher	Physical ranged	family	216		cr_archer5	1	1	7	10	13	-
+cr_lancer5DjinnDark	1249	cr_lancer1	CorruptLancer	Aggressive melee	family	216		cr_lancer5	1	1	7	12	13	-
+councilmemberBlood	1250	councilmember1	HighPriest	Support	family	176		councilmember1	1		6	12	12	-
+fetish2ruins	1251	fetish1	Fetish	Swarmer	family		fetishshamanmap:minion1	fetish2	1		7	7	13	-
+fetishblow2ruins	1252	fetishblow1	FetishBlowgun	Physical ranged	family		fetishshamanmap:minion2	fetishblow2	1		7	7	13	-
+imp1phlegethon	1253	imp1	Imp	Arcane caster	family		siegebeastmap:minion1	imp1	1		7	7	13	-
+frogdemon2Ureh	1254	frogdemon1	FrogDemon	Arcane caster	family	213		voidFrog	1		10	10	13	-
+succubus4Ureh	1255	succubus1	Succubus	Arcane caster	family	213		succubus4	1		13	13	13	-
+vilechild1Riverofblood	1256	vilechild1	VileDog	Swarmer	family		vilemothermap:spawn	vilechild1	1		8	10	13	-
+vilechild3Descent	1262	vilechild1	VileDog	Swarmer	family		vilemother3Descent:minion1	vilechild3	1		10	12	13	-
+foulcrowNoRewardPoisonedWell	1263	foulcrow1	BloodHawk	Swarmer	family		crownest1PoisonedWell:spawn	foulcrow1	1		4	4	13	-
+mummy1BitterDepths	1264	mummy1	Mummy	Basic infantry	family	151|220		mummy1	1		5	6	13	-
+corruptrogue2BitterDepths	1265	corruptrogue1	CorruptRogue	Basic infantry	family	151|220		corruptrogue2	1	1	6	6	13	-
+cr_lancer2BitterDepths	1266	cr_lancer1	CorruptLancer	Aggressive melee	family	151|220		cr_lancer2	1	1	5	4	13	-
+flyingscimitarBitterDepths	1267	flyingscimitar	FlyingScimitar	Swarmer	assigned	151|220		flyingscimitar	1		4	3	10	-
+cr_archer2BitterDepths	1268	cr_archer1	CorruptArcher	Physical ranged	family	151|220		cr_archer2	1	1	5	6	13	-
+overseer2BitterDepths	1269	overseer1	Overseer	Support	family	151|220		overseer2	1		4	4	13	-
+vampire1BitterDepths	1270	vampire1	Vampire	Arcane caster	family	151|220		vampire1	1		6	8	13	-
+sarcophagusBitterDepths	1271	sarcophagus	Sarcophagus	Stationary	hold	151|220		sarcophagusBittderDepths			0	10	18	-
+mummy1BitterDepthsSummon	1272	mummy1	Mummy	Basic infantry	family		sarcophagusBitterDepths:spawn	mummy1	1		5	6	13	-
+zealot1DarkTemple	1274	zealot1	ZakarumZealot	Basic infantry	family	222		zealot1	1	1	6	8	13	-
+batdemon1DarkTemple	1275	batdemon1	BatDemon	Swarmer	family	222		batdemon1	1		7	7	13	60
+siegebeast2DarkTemple	1276	siegebeast1	SiegeBeast	Heavy brute	family	222		siegebeast2	1		3	8	13	-
+fingermage2DarkTemple	1277	fingermage1	FingerMage	Arcane caster	family	222		fingermage2	1		10	16	13	-
+imp2DarkTemple	1278	imp1	Imp	Arcane caster	family	222		imp2	1		7	7	13	-
+councilmember1DarkTemple	1279	councilmember1	HighPriest	Support	family	222		councilmember1	1		6	12	12	-
+doomknight3DarkTemple	1280	doomknight3	OblivionKnight	Arcane caster	family	222		doomknight3	1		8	7	13	-
+skeleton4Descent	1281	skeleton1	Skeleton	Basic infantry	family	223		skeleton4	1		5	5	13	-
+minion5Descent	1282	minion1	Minion	Swarmer	family	223		minion5	1	1	7	10	13	-
+vilemother3Descent	1283	vilemother1	VileMother	Support	family	223		vilemother3	1		7	7	13	-
+megademon1Descent	1284	megademon1	Megademon	Heavy brute	family	223		megademon1	1		10	16	11	-
+skmage_pois3Descent	1285	skmage_pois1	SkeletonMage	Arcane caster	family	223		skmage_pois3	1		5	5	15	-
+skmage_cold3Descent	1286	skmage_cold1	SkeletonMage	Arcane caster	family	223		skmage_cold3	1		5	5	15	-
+skmage_fire3Descent	1287	skmage_fire1	SkeletonMage	Arcane caster	family	223		skmage_fire3	1		5	5	15	-
+skmage_ltng3Descent	1288	skmage_ltng1	SkeletonMage	Arcane caster	family	223		skmage_ltng3	1		5	5	15	-
+cantor1Descent	1289	cantor1	ZakarumPriest	Support	family	223		cantor1	1		6	6	13	-
+succubus3Descent	1290	succubus1	Succubus	Arcane caster	family	223		succubus3	1		12	12	13	-
+goatman1PoisonedWell	1291	goatman1	Goatman	Aggressive melee	family	221		goatman1	1		5	5	13	-
+fallen3PoisonedWell	1292	fallen1	Fallen	Swarmer	family	221		fallen3	1		6	6	13	-
+maggotbaby1PoisonedWell	1293	maggotbaby1	MaggotLarva	Swarmer	family	221		maggotbaby1	1		4	4	13	-
+crownest1PoisonedWell	1294	crownest1	FoulCrowNest	Stationary	hold	221		crownest1			0	0	15	-
+foulcrow1PoisonedWell	1295	foulcrow1	BloodHawk	Swarmer	family	221		foulcrow1	1		4	4	13	-
+baboon1PoisonedWell	1296	baboon1	Baboon	Aggressive melee	family	221		baboon1	1		7	12	13	-
+fallenshaman3PoisonedWell	1297	fallenshaman1	FallenShaman	Support	family	221		fallenshaman3	1		5	5	13	-
+frogdemon3PoisonedWell	1298	frogdemon1	FrogDemon	Arcane caster	family	221		voidFrog	1		11	11	13	-
+quillrat4PoisonedWell	1299	quillrat1	QuillRat	Physical ranged	family	221		quillrat4	1		4	4	13	-
+succubusMod	902	succubus1	Succubus	Arcane caster	family		affix:Lustful	succubus4	1		13	13	13	-
+vampire8MapMod	1187	vampire1	Vampire	Arcane caster	family		affix:Vampiric	vampire1	1		8	8	13	-
+wraithMapMod	1128	wraith1	Wraith	Basic infantry	family		affix:Ghastly	wraith1	1		5	5	13	-
+willowisp1MapMod	935	willowisp1	WillOWisp	Arcane caster	family		affix:Souless	willowisp3	1		15	15	13	-
+baalminion3MapMod	1186	baalminion1	BaalMinion	Aggressive melee	family		affix:Rampant	baalminion3	1		8	8	13	-
