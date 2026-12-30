@@ -33,6 +33,7 @@ constexpr uint32_t ItemId = 77;
 D2RL::Items::ItemInfo item {};
 alignas(8) uint8_t game[0x400] {}, unit[0x40] {};
 bool charm = false, found = true;
+bool cubeOwned = true;  // #1792
 int moves = 0, failures = 0;
 
 void Check(bool ok, const char* name) {
