@@ -16,6 +16,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Monsters
 
+- The Shadow of Mendeln now wears spectral turquoise robes and a bone crown in maps.
 - Mendeln now wears a bone crown, ivory armor and crimson robes in the Rathma encounter.
 
 ## 0.11.0-alpha.pd2rx (2026-12-31)
