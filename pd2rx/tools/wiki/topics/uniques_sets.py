@@ -6,13 +6,14 @@ import re
 import item_database as db
 
 from .. import markup, source
+from ..properties import roll
 from . import runewords
 
 ORDER = 300
 # page id -> item type codes; an item goes to the first page whose codes its type inherits.
 WEAPONS = {
-    "Class Weapons": ("h2h", "h2h2", "orb", "abow", "aspe", "ajav"), "Throwing": ("taxe", "tkni"), "Axes": ("axe",), "Maces": ("mace", "club", "hamm"),
-    "Swords": ("swor",), "Daggers": ("knif",), "Spears": ("spea", "jave"),
+    "Class Weapons": ("h2h", "h2h2", "orb", "abow", "aspe", "ajav"), "Throwing": ("taxe", "tkni", "jave"), "Axes": ("axe",), "Maces": ("mace", "club", "hamm"),
+    "Swords": ("swor",), "Daggers": ("knif",), "Spears": ("spea",),
     "Polearms": ("pole",), "Bows": ("bow",), "Crossbows": ("xbow",), "Staves": ("staf",), "Wands": ("wand",),
     "Scepters": ("scep",),
 }
@@ -44,9 +45,13 @@ HEIRLOOM_SETS = (
 # Order on the pages is the PD2 wiki's; a class weapon is tested before the plain type it also is.
 SHOWN = ("Axes", "Maces", "Swords", "Daggers", "Throwing", "Spears", "Polearms", "Bows", "Crossbows", "Staves",
          "Wands", "Scepters", "Class Weapons")
-PD2RX_ONLY = {"Entropy Locket", "Gheed's Wager", "Wraithstep", "Bloodpact Shard", "Unique Warlock Helm", "Sling",
-              "Opalvein", "Dreadfang", "Infernal Spire", "Bane's Oathmaker", "Bane's Wraithskin", "Bane's Authority",
-              "Beacon of Hope", "Horazon's Countenance", "Horazon's Dominion", "Horazon's Hold", "Horazon's Legacy", "Horazon's Secrets"}
+# What PD2R's `next` tables lack. The wiki lacks more of them, but those are PD2R's too.
+PD2RX_ONLY = {"Beacon of Hope"}
+# The items with a rare alternate inventory skin are the rows of this file's table.
+ALT_SKINS = "plugin/core-rules/item/alt_skins.cpp"
+ALT_SKIN_LINE = "May drop with an Alternate skin"
+# The highest item level a monster drops (the Uber bosses in Hell, CODE-113c): it caps a skill level left to the item.
+TOP_ITEM_LEVEL = 110
 FACETS = {"dmg-fire": "Fire", "dmg-cold": "Cold", "dmg-ltng": "Lightning", "dmg-pois": "Poison"}
 # Items with no stat cell: what they do is pd2rX's own (pd2rx/docs/souls.md).
 NOTES = {"Beacon of Hope": ["Upgraded with class tokens in the Horadric Cube to grant a class Soul companion"]}
@@ -57,7 +62,7 @@ NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficie
 PROPS = range(1, 13)
 # What of a wiki section is no prose: comments, the item's box and picture, and the Before and After table.
 NOT_PROSE = re.compile(r"<!--.*?-->|<div class=\"item-(?:info-box|image-text)\"[^>]*>.*?</div>|^\{\|.*?^\|\}", re.S | re.M)
-POINTER = re.compile(r"\s*For more information,? see:?.*$")  # to a wiki page we do not have
+POINTER = re.compile(r"\s*For more information,? see:?.*$", re.I)  # to a wiki page we do not have
 # The group headings, besides a page's lead, whose prose belongs to the page: (heading, level).
 GROUPS = {"Class Weapons": (("Bows", 4),), "Charms": (("Sunder Charms", 3),)}
 
@@ -84,7 +89,7 @@ MAGDAM_RAND = (("extra-mag", "", "3", "5"), ("dmg%", "", "20", "40"), ("extra-fi
 ELEMENTS = {"coldskill": "Cold", "ltngskill": "Lightning", "poisskill": "Poison", "magskill": "Magic"}
 
 
-def special(context, key, value, low, high):
+def special(context, key, value, low, high, ilvl=0):
     """The lines the shared builder cannot say yet (PROGRESS.md, "Needs from the builder"), else None."""
     gen = context.gen
     definition = gen.props.get(key, {})
@@ -95,6 +100,23 @@ def special(context, key, value, low, high):
     if key == "magdam-rand":
         return ["One of these, at random:"] + [line for code, param, lo, hi in MAGDAM_RAND
                                                for line in context.properties.lines(code, param, lo, hi)]
+    if definition.get("func1") == "36":  # val1 levels of the class min to max picks
+        return [f"+{definition['val1']} to a random class's Skill Levels"]
+    if definition.get("func1") == "11" and high == "0":  # no skill level of its own: the item level sets it
+        skill = next(r for r in gen.tables.table("skills") if value in (r["*Id"], r["skill"]))
+        need = int(db.number(skill["reqlevel"]))
+        lo, hi = ((level - need) // 4 + 1 for level in (ilvl, TOP_ITEM_LEVEL))
+        hi = min(hi, int(db.number(skill["maxlvl"])))
+        return context.properties.lines(key, value, low, str(hi))[0].replace(f"level {hi} ", f"level [{lo}-{hi}] ").split("\n")
+    if stat == "item_howl":  # descfunc 5 shows value * 100 / 128
+        lo, hi = (int(db.number(v)) * 100 // 128 for v in (low, high))
+        return context.properties.lines(key, value, str(lo), str(hi))
+    if stat == "item_mindamage_energy":  # op base energy, not the character level
+        per = db.number(value or low) / 2 ** int(db.number(gen.item_stats[stat]["op param"]))
+        return [f"+{per:g} to Minimum Damage per point of Energy"]
+    if key == "dmg-elem":  # one stat pair per element, so one tooltip line each
+        return [line for code in ("dmg-fire", "dmg-ltng", "dmg-cold")
+                for line in context.properties.lines(code, "", low, high)]
     if key == "fade":  # the game shows no text for it: only the faded look, as the PD2 wiki says
         return ["Visual Fade Effect"]
     if key == "skill-rand":  # the param is the level, min and max the ids of the skills to pick from
@@ -126,16 +148,40 @@ def special(context, key, value, low, high):
     return None
 
 
-def lines(context, row, groups):
+def joined(context, cells):
+    """The lines of `cells` ({code: (param, min, max)}) that the tooltip says as one, {code: line or None}."""
+    out = {}
+    if {"pois-min", "pois-max", "pois-len"} <= cells.keys():  # per frame in 256ths, over the length
+        length, low, high = (cells[k][1] for k in ("pois-len", "pois-min", "pois-max"))
+        out["pois-min"], out["pois-max"] = context.properties.lines("dmg-pois", length, low, high)[0], None
+    for element, word in (("dmg", ""), ("fire", "Fire "), ("ltng", "Lightning "), ("cold", "Cold "), ("mag", "Magic ")):
+        low, high = cells.get(f"{element}-min"), cells.get(f"{element}-max")
+        if low and high and all(low[1:]) and all(high[1:]) and db.number(low[2]) < db.number(high[1]):
+            first, second = (roll(db.number(a), db.number(b)) for _, a, b in (low, high))
+            out[f"{element}-min"], out[f"{element}-max"] = f"Adds {first}-{second} {word}Damage", None
+    return out
+
+
+def lines(context, row, groups, ilvl=0):
     """Our readable lines of the (code, param, min, max) column groups of `row`."""
-    out = []
+    cells = []
     for code, param, low, high in groups:
         key = row.get(code, "").lower()
-        if not key or key.startswith("*") or key in NO_LINE:
+        if not key or key.startswith("*"):
             continue
         value, low, high = row.get(param, ""), row.get(low, ""), row.get(high, "")
-        found = special(context, key, value, low, high) or context.properties.lines(
-            key, "" if value == "0" and key != "skilltab" else value, low, high)
+        if low or high or value not in ("", "0"):  # a property with every cell blank does nothing
+            cells.append((key, value, low, high))
+    merged = joined(context, {key: (value, low, high) for key, value, low, high in cells})
+    out = []
+    for key, value, low, high in cells:
+        if key in merged:
+            found = [merged[key]] if merged[key] else []
+        elif key in NO_LINE:
+            continue
+        else:
+            found = special(context, key, value, low, high, ilvl) or context.properties.lines(
+                key, "" if value == "0" and key != "skilltab" else value, low, high)
         out += [clean(line) for line in found]
     return out
 
@@ -159,9 +205,13 @@ def as_item(gen, base, row):
     return out
 
 
+def is_blunt(gen, base):
+    return "blun" in gen.ancestors(db.values(base["type"], base["type2"]))
+
+
 def blunt(gen, base, row):
     """`row` as a blunt weapon's tooltip says it: its damage to undead includes the weapon type's own 50%."""
-    if not base or "blun" not in gen.ancestors(db.values(base["type"], base["type2"])):
+    if not base or not is_blunt(gen, base):
         return row
     out = dict(row)
     for i in PROPS:
@@ -178,7 +228,7 @@ def block(context, row, code):
     numbers, details = gen.base_details(as_item(gen, base, row) if base else base)
     level = int(max(numbers.get("required_level", 0), db.number(row["lvl req"])))
     meta = [clean(gen.base_name(base))] if base else []
-    meta += [f"Required Level: {level}"]
+    meta += [f"Required Level: {level}"] if level else []  # quest items have none
     meta += [clean(d) for d in details if d.split(":")[0] not in
              ("Required Level", "Base weapon speed", "Base socket caps (through ilvl 25, through 40, above)")
              and not d.startswith("Base socket")]
@@ -189,8 +239,39 @@ def block(context, row, code):
     if name == "Rainbow Facet":  # eight rows of one name, told apart as the PD2 wiki does, and by their trigger
         trigger = "Death" if row["prop4"] == "death-skill" else "Level Up"
         name = f"{name} ({FACETS[row['prop1']]}, {trigger})"
-    return {"title": name, "level": level, "meta": meta, "bonuses": [],
-            "lines": NOTES.get(name, []) + lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in PROPS])}
+    ilvl = int(max(db.number(row.get("lvl", "")), db.number(base["level"]) if base else 0))
+    said = lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in PROPS], ilvl)
+    # A blunt weapon without the stat still shows its type's own 50% (D2R 1.4.2 tooltip, image rva 0x2dc6e6).
+    if base and is_blunt(gen, base) and all(row.get(f"prop{i}") != "dmg-undead" for i in PROPS):
+        said.append("+50% Damage to Undead")
+    return {"title": name, "row": row["index"], "level": level, "meta": meta, "bonuses": [],
+            "lines": NOTES.get(name, []) + said}
+
+
+def alt_skins(context):
+    """The unique and set rows of the alternate skin table."""
+    path = context.gen.tables.root / ALT_SKINS
+    return set(re.findall(r'\{(?:true|false), "([^"]+)",', path.read_text(encoding="utf-8"))) if path.is_file() else set()
+
+
+def mark_alt_skins(context, entry, skinned):
+    """Says it on the items the entry's own wiki notes do not."""
+    said = any("lternate skin" in note["text"] for note in entry.get("imported", {}).get("notes", []))
+    for item in entry["blocks"]:
+        if item.pop("row", None) in skinned and not said:
+            item["meta"].append(ALT_SKIN_LINE)
+
+
+def tell_apart(entries):
+    """Entries of one name say the lines the others of that name lack."""
+    named = {}
+    for entry in entries:
+        named.setdefault(entry["name"], []).append(entry["blocks"][0])
+    for blocks in named.values():
+        if len(blocks) > 1:
+            shared = set.intersection(*(set(b["lines"]) for b in blocks))
+            for item in blocks:
+                item["meta"].append("This version: " + ", ".join(x for x in item["lines"] if x not in shared))
 
 
 def heirloom(context):
@@ -267,6 +348,7 @@ def unique_topic(context, ident, title, wiki_page, wanted):
     if "Rings" in found:
         item = heirloom(context)
         found["Rings"].append({"name": item["title"], "corrections": [], "blocks": [item]})
+    skinned = alt_skins(context)
     for page, entries in found.items():
         bodies = {}  # jewelry items are level 3, class weapons level 5
         for level in (3, 4, 5):
@@ -278,6 +360,8 @@ def unique_topic(context, ident, title, wiki_page, wanted):
                 notes = proven(context, page, entry["name"], item_notes(body))
                 if notes:
                     entry["imported"] = {"notes": notes, "changelog": []}
+            mark_alt_skins(context, entry, skinned)
+        tell_apart(entries)
     out = topic(ident, title, wiki_page, [(page, page.replace("_", " "), sorted(
         entries, key=lambda e: (e["blocks"][0]["level"], e["name"]))) for page, entries in found.items()])
     for page in out["pages"]:

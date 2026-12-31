@@ -89,6 +89,75 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertIn("Visual Fade Effect (full set)", every)
         self.assertEqual([x for x in every if x.startswith("(")], [])
 
+    def test_the_values_the_game_computes_are_said_as_it_shows_them(self):
+        lines = {b["title"]: b["lines"] + b["bonuses"] for b in self.blocks}
+        for title, line in (
+                ("Hellfire Torch", "+2 to a random class's Skill Levels"),
+                ("Spirit Ward", "+2 to a random class's Skill Levels"),
+                ("Steelgoad", "Hit Causes Monster to Flee +10%"),
+                ("Ume's Lament", "Hit Causes Monster to Flee +50%"),
+                ("Snowclash", "5% Chance to cast level [7-20] Blizzard when struck"),
+                ("Rakescar", "+76 Poison Damage over 2 Seconds"),
+                ("Hellplague", "Adds 28-56 Poison Damage over 6 Seconds"),
+                ("Basilisk's Quill", "Adds 540-640 Poison Damage over 2 Seconds"),
+                ("Cleglaw's Pincers", "+15 Poison Damage over 3 Seconds"),
+                ("Uldyssian's Awakening", "+1 to Minimum Damage per point of Energy"),
+                ("Hellrack", "Adds 63-324 Fire Damage"), ("Hellrack", "Adds 63-324 Cold Damage"),
+                ("Gravenspine", "Adds 4-8 Cold Damage")):
+            self.assertIn(line, lines[title], title)
+        every = [x for b in self.blocks for x in b["lines"] + b["bonuses"]]
+        self.assertIn("Adds 13-17 Poison Damage over 3 Seconds (full set)", every)
+        self.assertEqual([x for x in every if re.match(r"\+0 |.*to (Minimum|Maximum) Poison Damage", x)], [])
+        for title in ("Heart Carver", "Fleshripper", "The Iron Jang Bong", "Gravenspine"):
+            joined = [x for x in lines[title] if re.search(r"to (Minimum|Maximum) (Cold )?Damage", x)]
+            self.assertEqual(joined, [], title)
+
+    def test_a_blunt_weapon_without_the_stat_says_the_types_own_damage_to_undead(self):
+        lines = {b["title"]: b["lines"] for b in self.blocks}
+        gen = self.context.gen
+        for row in (*gen.tables.table("uniqueitems"), *gen.tables.table("setitems")):
+            base = gen.bases.get(row.get("code", row.get("item")))
+            title = uniques_sets.name_of(gen, row) if row["index"] else ""
+            if title in lines and base and "blun" in gen.ancestors([base["type"], base["type2"]]):
+                said = [x for x in lines[title] if x.endswith("% Damage to Undead")]
+                self.assertEqual(len(said), 1, title)
+
+    def test_a_set_items_own_bonus_says_what_turns_it_on(self):
+        blocks = {b["title"]: b for b in self.blocks}
+        self.assertIn("+[10-14] Life after each Kill",
+                      blocks["Sazabi's Cobalt Redeemer"]["lines"])
+        self.assertEqual(blocks["Sazabi's Cobalt Redeemer"]["bonuses"], [])
+        self.assertEqual(blocks["Sazabi's Mental Sheath"]["bonuses"], [])
+        ward = blocks["Civerb's Ward"]["bonuses"]
+        self.assertTrue(ward[0].endswith("(with Civerb's Icon)"), ward)
+        self.assertTrue(ward[1].endswith("(with Civerb's Cudgel)"), ward)
+
+    def test_only_beacon_of_hope_is_marked_as_pd2rx_only(self):
+        self.assertEqual([b["title"] for b in self.blocks if "pd2rX" in b["meta"]], ["Beacon of Hope"])
+
+    def test_javelins_are_with_the_throwing_weapons(self):
+        pages = {p["id"]: [e["name"] for e in p["entries"]] for t in self.topics[:2] for p in t["pages"]}
+        for name in ("Demon's Arch", "Wraith Flight", "Gargoyle's Bite"):
+            self.assertIn(name, pages["Throwing"])
+            self.assertNotIn(name, pages["Spears"])
+
+    def test_the_small_notes(self):
+        blocks = {b["title"]: b for b in self.blocks}
+        self.assertEqual([b["title"] for b in self.blocks if "Required Level: 0" in b["meta"]], [])
+        entries = {e["name"]: e for t in self.topics for p in t["pages"] for e in p["entries"]}
+        for name, title in (("The Spirit Shroud", "The Spirit Shroud"), ("Blood Raven's Charge", "Blood Raven's Charge"),
+                            ("Natalya's Odium", "Natalya's Shadow")):
+            self.assertTrue(entries[name] and uniques_sets.ALT_SKIN_LINE in blocks[title]["meta"], title)
+        for t in self.topics[:2]:
+            for page in t["pages"]:
+                seen = {}
+                for e in page["entries"]:
+                    seen.setdefault(e["name"], []).append(tuple(e["blocks"][0]["meta"]))
+                for name, metas in seen.items():
+                    self.assertEqual(len(set(metas)), len(metas), name)
+        body = "Vampire Form turns you into a Vampire. For more information See: [[X|Vampire Form]].\n"
+        self.assertEqual(uniques_sets_sets.set_notes(body), ["Vampire Form turns you into a Vampire."])
+
     def test_the_entries_are_told_apart(self):
         entries = [e for t in self.topics[:2] for p in t["pages"] for e in p["entries"]]
         facets = [e["name"] for e in entries if e["name"].startswith("Rainbow Facet")]

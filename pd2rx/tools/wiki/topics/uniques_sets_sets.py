@@ -4,7 +4,8 @@ import re
 
 from .. import markup
 from .runewords import intro
-from .uniques_sets import absent, block, clean, enabled, has_items, lines, topic, wiki_bodies
+from .uniques_sets import (POINTER, absent, alt_skins, block, clean, enabled, has_items, lines, mark_alt_skins,
+                           name_of, topic, wiki_bodies)
 
 ORDER = 302
 COMMON = ("Arctic Gear|Hsarus' Defense|Berserker's Arsenal|Cleglaw's Brace|Infernal Tools|Death's Disguise|"
@@ -28,17 +29,24 @@ def set_notes(body):
     found = []
     for line in re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S).split("\n"):
         if not line.lstrip().startswith(("*", "=", "<", "[[", "{", "|", "!")):
-            text = re.sub(r"^Notes?:\s*", "", markup.plain(line))
+            text = POINTER.sub("", re.sub(r"^Notes?:\s*", "", markup.plain(line)))
             if len(text) > 12:
                 found.append(text)
     return found
 
 
-def item(context, row, pieces):
+def item(context, row, members):
+    """One piece; "add func" says what turns its own bonuses on: blank nothing, 1 a named other piece, 2 a count."""
     out = block(context, row, row["item"])
-    for i in range(1, pieces):  # a column for more pieces than the set has never applies
-        out["bonuses"] += bonuses(context, row, [(f"aprop{i}{k}", f"apar{i}{k}", f"amin{i}{k}", f"amax{i}{k}")
-                                                 for k in "ab"], f"{i + 1} items")
+    others = [name_of(context.gen, other) for other in members if other is not row]
+    for i in range(1, len(members)):  # a column for more pieces than the set has never applies
+        columns = [(f"aprop{i}{k}", f"apar{i}{k}", f"amin{i}{k}", f"amax{i}{k}") for k in "ab"]
+        if row["add func"] == "2":
+            out["bonuses"] += bonuses(context, row, columns, f"{i + 1} items")
+        elif row["add func"] == "1":
+            out["bonuses"] += bonuses(context, row, columns, f"with {others[i - 1]}")
+        else:
+            out["lines"] += lines(context, row, columns)
     return out
 
 
@@ -52,6 +60,7 @@ def build(context):
             members.setdefault(row["set"], []).append(row)
     found = {page: [] for page, _ in PAGES}
     bodies = {}
+    skinned = alt_skins(context)
     for row in table("sets"):
         if row["index"] not in members:
             continue
@@ -63,7 +72,7 @@ def build(context):
         total += bonuses(context, row, [(f"FCode{i}", f"FParam{i}", f"FMin{i}", f"FMax{i}")
                                         for i in range(1, 9)], "full set")
         pieces = members[row["index"]]
-        blocks = [item(context, piece, len(pieces)) for piece in pieces]
+        blocks = [item(context, piece, pieces) for piece in pieces]
         blocks.append({"title": "Set bonuses", "level": 0, "meta": [], "lines": [], "bonuses": total})
         page = page_of(name)
         if page not in bodies:
@@ -72,6 +81,7 @@ def build(context):
         if name in bodies[page]:
             body = context.corrected(page, name, bodies[page][name])
             entry["imported"] = {"notes": context.notes(page, name, set_notes(body)), "changelog": []}
+        mark_alt_skins(context, entry, skinned)
         found[page].append(entry)
     out = topic("sets", "Set Items", "All Set Items", [(page, label, found[page]) for page, label in PAGES])
     for page in out["pages"]:
