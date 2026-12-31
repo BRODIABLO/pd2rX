@@ -50,6 +50,23 @@ class Pages(unittest.TestCase):
             ROOT, "Energy Shield"))
         self.assertEqual((row[0], row[20]), ("212.5", "87.5"))
 
+    def test_curse_numbers_come_from_the_tables(self):
+        for skill, label, level, value in (
+                ("Amplify Damage", "Enemy Physical Resistance %", 1, "-15"),
+                ("Lower Resist", "Enemy Fire/Cold/Lightning/Poison Resistance %", 20, "-39"),
+                ("Decrepify", "Enemy Movement Speed %", 47, "-60"), ("Life Tap", "Duration (seconds)", 60, "20"),
+                ("Attract", "Enemy Defense", 1, "-120")):
+            with self.subTest(skill=skill, label=label, level=level):
+                self.assertEqual(values("Curses", skill, label)[level - 1], value)
+
+    def test_curse_hard_level_rows(self):
+        for skill, label, ends in (("Curse Mastery", "Maximum Curses", ("1", "3")),
+                                   ("Decrepify", "Leap/Leap Attack Speed %", ("-19", "-39")),
+                                   ("Attract", "Radius (yards)", ("2.6", "6.6"))):
+            row = _caster_skills.hard_row(skill, label, _caster_skills.context_row(ROOT, skill))
+            with self.subTest(skill=skill, label=label):
+                self.assertEqual((row[0], row[20]), ends)
+
     def test_the_page_is_on_the_website_and_in_game(self):
         topic = next(t for t in CONTENT["topics"] if t["id"] == "sorceress-fire")
         self.assertEqual(topic["all_page"]["id"], "All Sorceress Skills")

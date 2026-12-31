@@ -83,8 +83,63 @@ SORCERESS = {"charclass": "sor", "class": "Sorceress", "frames": 68,
              "icons": "files/data/hd/global/ui/spells/sorceress/soskillicon.sprite",
              "trees": ["Cold Spells", "Lightning Spells", "Fire Spells"]}  # the order of "All Sorceress Skills"
 
+NECROMANCER = {"charclass": "nec", "class": "Necromancer", "frames": 70,
+               "icons": "files/data/hd/global/ui/spells/necromancer/neskillicon.sprite",
+               "trees": ["Summoning Spells", "Poison and Bone Spells", "Curses"]}
+
+
+def radius(base, per=3):
+    """A hard-level radius row: Param`base` subtiles, one more per `per` levels."""
+    return ("Radius (yards)", "cut", lambda s, n: yards(s.value(f"Param{base}") + n // per))
+
+
+def per_level(skill, n):
+    """Param5 and Param6 per level, the first level counted too."""
+    return skill.value("Param5") + skill.value("Param6") * n
+
+
+def duration(rounding="dec", cap=None, label="Duration (seconds)"):
+    """Param3 frames at level 1 and Param4 per further level, at most `cap` frames."""
+    return (label, rounding, lambda s, n: min(s.ln(3, n), cap or s.ln(3, n)) / 25)
+
+
 # "anchor" is a skill on the tab of the class's tree that the page lists.
 PAGES = {
+    "Curses": {
+        "topic": "necromancer-curses", "owner": NECROMANCER, "anchor": "Amplify Damage",
+        "rows": {
+            "Amplify Damage": [("Enemy Physical Resistance %", "floor", lambda s, n: -per_level(s, n)), duration(), MANA],
+            "Curse Mastery": [],
+            "Dim Vision": [("Enemy Attack Rating", "floor", lambda s, n: -s.ln(5, n)), duration(), MANA],
+            "Dark Pact": [*damage("Magic"), MANA],
+            "Iron Maiden": [("Damage Returned %", "floor", lambda s, n: s.ln(5, n)), duration(), MANA],
+            "Life Tap": [duration(cap=500), MANA],
+            "Terror": [MANA],
+            "Weaken": [("Enemy Defense %", "floor", lambda s, n: -s.ln(7, n)),
+                       ("Enemy Damage %", "floor", lambda s, n: -s.ln(5, n)), duration(), MANA],
+            "Confuse": [("Enemy Attack Speed +%", "floor", lambda s, n: s.value("Param5") + s.value("Param6") * n), MANA],
+            "Attract": [("Enemy Defense", "floor", lambda s, n: -s.ln(5, n)), duration(cap=375, label="Duration")],
+            "Decrepify": [("Enemy Physical Resistance %", "floor", lambda s, n: -(10 + n // 2)),
+                          ("Enemy Movement Speed %", "floor", lambda s, n: -min(s.value("Param5") + n, 60)),
+                          ("Enemy Attack & Cast Speed %", "floor", lambda s, n: -min(s.value("Param6") + n, 60)),
+                          duration(), MANA],
+            "Lower Resist": [("Enemy Fire/Cold/Lightning/Poison Resistance %", "floor", lambda s, n: -per_level(s, n)),
+                             duration(), MANA],
+        },
+        "hard": {
+            "Amplify Damage": [radius(1)],
+            "Curse Mastery": [("Maximum Curses", "floor", lambda s, n: s.value("Param3") + n // 10)],
+            "Dim Vision": [radius(1)],
+            "Iron Maiden": [radius(1)],
+            "Life Tap": [radius(1), ("Life Steal +%", "floor", lambda s, n: s.value("Param5") + s.value("Param6") * n)],
+            "Terror": [("Enemy Movement Speed %", "floor", lambda s, n: -(s.value("Param3") + s.value("Param4") * n))],
+            "Weaken": [radius(1)],
+            "Attract": [radius(1)],
+            "Decrepify": [radius(1), ("Leap/Leap Attack Speed %", "floor",
+                                      lambda s, n: -min(s.value("Param5") + n, 60))],
+            "Lower Resist": [radius(1)],
+        },
+    },
     "Cold Spells": {
         "topic": "sorceress-cold", "owner": SORCERESS, "anchor": "Ice Bolt",
         "rows": {
@@ -246,8 +301,9 @@ def imported(context, page, entry, body):
     result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": markup.changelog(body)}
     for start, label, values in wiki_tables(body):
         label = " ".join(label.split())  # the wiki writes some labels with &nbsp;
+        values = [v.lstrip("| ") for v in values]  # some first cells keep a stray pipe
         hard = entry["hard"].get(label) if start == 0 else None
-        row = ours.get(label) if start == 1 else None
+        row = ours.get(label) if start == 1 and len(values) > 1 else None  # one value: cast by an item
         table = hard or (row and row["values"])
         if table is None:
             result["rows"].append({"label": label, "start": start, "values": values,
@@ -268,7 +324,7 @@ def imported(context, page, entry, body):
     bonus = {s["skill"]: s["value"] for s in entry["synergies"]}
     for line in main.split("\n"):
         raw, text = line.strip(), markup.plain(line).lstrip("*: ")
-        if not text or raw.startswith(("{", "|", "!")):
+        if not text or raw.startswith(("{", "|", "!", "}")):
             continue
         fact = re.match(r"(Description|Required Level|Required Skills):\s*(.*)", text) \
             or (raw.startswith("*") and re.match(r"\*\s*'''.*?'''\s*:|\*\s*'''[^']*:'''", raw)
