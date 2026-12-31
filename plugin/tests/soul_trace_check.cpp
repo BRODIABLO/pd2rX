@@ -1,4 +1,5 @@
-// Host self-check of core-events/ubers/soul_trace.h (BRODIABLO/Diablo#917): the gate, one line per Soul, and its text.
+// Host self-check of core-events/ubers/soul_trace.h (BRODIABLO/Diablo#917): the gate, one line per Soul, the Inner Sight
+// marks, and the text of both.
 //   cmake -S plugin -B plugin/build -A x64 && cmake --build plugin/build --config Release --target soul_trace_check
 #include "ubers/soul_trace.h"
 
@@ -15,9 +16,10 @@ void check(const char* name, bool ok) {
 	fail += ok ? 0 : 1;
 }
 
-auto Is(const trace::Reading& reading, const char* want) -> bool {
+template <typename Line>
+auto Is(const Line& facts, const char* want) -> bool {
 	char line[320];
-	trace::Format(reading, line, sizeof(line));
+	trace::Format(facts, line, sizeof(line));
 	const bool same = std::strcmp(line, want) == 0;
 	if (!same) {
 		std::printf("     got  %s\n     want %s\n", line, want);
@@ -67,6 +69,21 @@ int main() {
 	const bool first = reported.Due(4, true), second = reported.Due(5, true);
 	reported.EndScan();
 	check("two players' Souls both get a line", first && second);
+
+	check("a Soul's Inner Sight on a monster is a mark", trace::IsMark(17, true, 1340, true) && trace::IsMark(17, true, 1349, true));
+	check("another state of hers is not", !trace::IsMark(87, true, 1340, true));
+	check("another monster's Inner Sight is not", !trace::IsMark(17, true, 1339, true) && !trace::IsMark(17, true, 1350, true));
+	check("a player whose class has a Soul's number is not", !trace::IsMark(17, false, 1340, true));
+	check("a target that is no monster is not", !trace::IsMark(17, true, 1340, false));
+	trace::Mark mark {.soulClass = 1342, .soul = 57, .owner = "Vince", .skill = 8, .level = 6, .targetClass = 19, .target = 83,
+	                  .stat = 31, .value = -165, .frames = 700};
+	check("the Inner Sight line names the skill and the marked unit",
+	      Is(mark, "soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of Vince: Inner Sight (skill 8, level 6) marks monster 19 "
+	               "(unit 83), stat 31 -165 for 700 frames"));
+	mark.owner = nullptr;
+	check("a mark whose owner was not read says so",
+	      Is(mark, "soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of an unread owner: Inner Sight (skill 8, level 6) marks monster "
+	               "19 (unit 83), stat 31 -165 for 700 frames"));
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

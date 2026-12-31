@@ -1450,24 +1450,24 @@ verify = "cmake --build plugin/build --config Release --target soul_gate_check e
 id = "amazon-soul-trace-h"
 kind = "file"
 file = "plugin/core-events/ubers/soul_trace.h"
-contains = ["FirstClass = 1340", "class Reported"]
-why = "The gate, the one line per Soul and the text of the Penetrate trace (Vincent, 2026-12-19: a log line is the proof, as friendly units show no stats)."
+contains = ["FirstClass = 1340", "class Reported", "InnerSightState = 17"]
+why = "The gate, the one line per Soul and the text of the Penetrate trace (Vincent, 2026-12-19: a log line is the proof, as friendly units show no stats), and the filter and text of the Inner Sight line."
 verify = "plugin/tests/soul_trace_check.cpp passes."
 
 [[change]]
 id = "amazon-soul-trace-part"
 kind = "file"
 file = "plugin/core-events/ubers/soul_trace_part.cpp"
-contains = ["PD2RX_SOUL_TRACE", "\"soultrace\""]
-why = "Reads each new Amazon Soul's Penetrate level and attack rating bonus from the live unit through the PluginSDK; off without PD2RX_SOUL_TRACE=1."
-verify = "With PD2RX_SOUL_TRACE=1, summoning the Tier 1 Soul writes a 'soul-trace:' line with Penetrate level 2 to core-maps.log; without it, none."
+contains = ["PD2RX_SOUL_TRACE", "\"soultrace\"", "OnInnerSight"]
+why = "Reads each new Amazon Soul's Penetrate level and attack rating bonus from the live unit, and each monster her Inner Sight marks from a timed state listener, through the PluginSDK; off without PD2RX_SOUL_TRACE=1."
+verify = "With PD2RX_SOUL_TRACE=1, summoning the Tier 1 Soul writes a 'soul-trace:' line with Penetrate level 2 to core-maps.log, and her Inner Sight writes one per monster it marks; without it, none."
 
 [[change]]
 id = "amazon-soul-trace-check-cpp"
 kind = "file"
 file = "plugin/tests/soul_trace_check.cpp"
-contains = ["a value that was not read is not a zero"]
-why = "Host check of the Penetrate trace's gate, count and text (#917)."
+contains = ["a value that was not read is not a zero", "the Inner Sight line names the skill and the marked unit"]
+why = "Host check of the trace's gate, count, Inner Sight filter and text (#917)."
 verify = "cmake --build plugin/build --config Release --target soul_trace_check exits 0."
 
 # Vincent's second exception to the no-PD2R-file-edits rule, for all seven Souls (BRODIABLO/Diablo#917, 2026-12-17).

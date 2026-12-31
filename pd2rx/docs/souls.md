@@ -36,13 +36,14 @@ Run on the PR head (`live_slot.py open --ref <head>`), with a character of anoth
 4. **Summon**: move the Beacon to the inventory's lower four rows (`cheat spawn ft1,inv=3` puts tokens straight into
    the cube), then cast the Beacon skill outside town: the Soul appears in the class's art and gear, follows, and casts every skill of its
    loadout (one screenshot or log line per skill). The game shows no stats
-   for a friendly unit, so a passive (`NU` mode) needs a log line; for the Amazon Soul's Penetrate it is the trace below.
+   for a friendly unit, so a passive (`NU` mode) needs a log line; for the Amazon Soul's Penetrate it is the trace below,
+   which also shows her Inner Sight (a skill with no damage).
 5. **Cap and coexistence**: cast again: one Soul remains. A Valkyrie, Decoy or Shadow Master (or the class's own summon)
    coexists and behaves as before.
 6. **Persistence**: Save and Exit, re-enter: the Beacon keeps its tier, the Soul can be summoned again.
 7. **Multiplayer**, where a pair slot is available: a second player sees the Soul and its casts.
 
-## The Penetrate trace
+## The Amazon Soul trace
 
 Start the game with `PD2RX_SOUL_TRACE=1` in its environment (a slot inherits it from the shell that runs `live_slot.py open`).
 The host's core-events (`plugin/core-events/ubers/soul_trace_part.cpp`) then writes one line to `core-maps.log` for each
@@ -55,4 +56,15 @@ soul-trace: Amazon Soul tier 1 (class 1340, unit 57) of <character>: Penetrate l
 - It is off by default; the core-events status line `soultrace` says whether it is on.
 - `unread` is a value the unit did not give after five tries (about a second), not a zero.
 - By the tables, tier n has Penetrate level 2n, and level L adds 35 + 10 x (L - 1) % attack rating: +45% at Tier 1, +225% at Tier 10.
+- Her Inner Sight does no damage, so no hit line shows it. The trace writes one line for each monster she marks, as the
+  state is applied (stat 31 is defense):
+
+```
+soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of <character>: Inner Sight (skill 8, level 6) marks monster 19 (unit 83), stat 31 -165 for 700 frames
+```
+
+  A cast that reaches no monster writes none. She picks Inner Sight only for a target that does not have it yet, and it
+  loses 10 points in her choice while an enemy is within 5 subtiles. The random part of the choice is 20 points at Tiers 1
+  and 2 and 80 from Tier 3 (`aip2`), so a Tier 1 Soul in a melee crowd hardly ever casts it: check it at Tier 3 or higher,
+  with few monsters more than 5 subtiles from her.
 - A joined TCP/IP client writes no line; the host writes it for every player's Soul.
