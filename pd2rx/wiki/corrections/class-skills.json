@@ -1,0 +1,293 @@
+[
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Cold Arrow",
+    "wiki_sha": "8ef056112ca88f0e",
+    "checked": [
+      "Range",
+      "Cold Length",
+      "50% Weapon Damage",
+      "Number of Arrows can be increased"
+    ],
+    "why": "missiles.txt; skills.txt ELen 100, SrcDam 64; uniqueitems.txt Frozen Sorrow."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Exploding Arrow",
+    "wiki_sha": "c018dd158ac9930b",
+    "find": "Exploding Arrow's primary explosion creates a number of 2-Yard secondary explosions up to 6.66 Yards from the impact location 0.08 seconds (2 frames) after the previous explosion.",
+    "text": "Exploding Arrow's primary explosion creates secondary explosions up to 6.6 Yards from the impact location, 2 frames after one another.",
+    "why": "skills.txt Param3 10 subtiles, Param5 2; the secondary radius is not proven."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
+    "find": "Fire Arrow's Burning Damage is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "Burning Damage rows are per second. This is \"Burning\" damage, which works like a damage-over-time effect.",
+    "why": "The per-second rows already count every frame; the per-frame tables are not shown."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
+    "checked": [
+      "Range",
+      "Burning Duration",
+      "50% Weapon Damage"
+    ],
+    "why": "missiles.txt Vel and Range, firewall Range 50; skills.txt SrcDam 64."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Freezing Arrow",
+    "wiki_sha": "93613161b228126a",
+    "checked": [
+      "Freeze Length"
+    ],
+    "why": "skills.txt ELen 12."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Guided Arrow",
+    "wiki_sha": "02e139d75e6347b2",
+    "checked": [
+      "Range",
+      "Deals 50% of Weapon Damage",
+      "Magic Arrow: +1% Magic Damage Conversion per Two Levels"
+    ],
+    "why": "missiles.txt Vel 24 Range 40; skills.txt SrcDam 64; tooltip blvl/2."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Ice Arrow",
+    "wiki_sha": "75eff19e6385f1e1",
+    "checked": [
+      "Range",
+      "Freeze Length",
+      "Mana Cost",
+      "Cold Arrow: +5% Freeze Length per Level (0.05 seconds / 1.25 frames per level rounded down)",
+      "Freezing Arrow: +5% Freeze Length per Level (0.05 seconds / 1.25 frames per level rounded down)"
+    ],
+    "why": "missiles.txt; skills.txt ELen 25, par5, par7, mana 3."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Immolation Arrow",
+    "wiki_sha": "5fd85d4ddb7d8f56",
+    "find": "Immolation Arrow's Burning Damage is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "Burning Damage rows are per second. This is \"Burning\" damage, which works like a damage-over-time effect.",
+    "why": "The per-second rows already count every frame; the per-frame tables are not shown."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Immolation Arrow",
+    "wiki_sha": "5fd85d4ddb7d8f56",
+    "find": "* '''Explosion Radius''': 2.66 Yards",
+    "text": "* '''Explosion Radius''': 2.6 Yards",
+    "why": "4 subtiles; the game cuts the second decimal."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Immolation Arrow",
+    "wiki_sha": "5fd85d4ddb7d8f56",
+    "checked": [
+      "Burning Ground Radius"
+    ],
+    "why": "skills.txt calc1: 3 subtiles."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Magic Arrow",
+    "wiki_sha": "dd9e3de152695a5b",
+    "checked": [
+      "75% Weapon Damage",
+      "Magic Arrow always Pierces."
+    ],
+    "why": "skills.txt SrcDam 96, tooltip; missiles.txt magicarrow CollideKill empty."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Multiple Shot",
+    "wiki_sha": "d0c587a16f9982bb",
+    "find": "Multiple Shot projectiles deal 20% reduced Damage every time they Pierce an enemy (Minimum Damage: 20%).",
+    "text": "Multiple Shot projectiles deal 20% reduced Damage every time they Pierce an enemy.",
+    "why": "The tooltip line; the wiki's minimum of 20% is not proven and is left off."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Multiple Shot",
+    "wiki_sha": "d0c587a16f9982bb",
+    "checked": [
+      "Range"
+    ],
+    "why": "missiles.txt Vel 24, Range 27."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Strafe",
+    "wiki_sha": "2968f54ff5ee1b79",
+    "checked": [
+      "Range",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Strafe Param5, mana 11."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Charged Strike",
+    "wiki_sha": "cb0dd75e00b184f6",
+    "checked": [
+      "Charged Bolts Pierce enemies."
+    ],
+    "why": "missiles.txt chargedstrikebolt CollideKill empty."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Fend",
+    "wiki_sha": "49c68c7b10bde4e4",
+    "checked": [
+      "Mana Cost",
+      "Attacks"
+    ],
+    "why": "skills.txt Fend mana, calc1 3."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Bolt",
+    "wiki_sha": "54d83e26fdab383a",
+    "checked": [
+      "100% Weapon Damage added"
+    ],
+    "why": "skills.txt SrcDam 128; tooltip converts 100%."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Fury",
+    "wiki_sha": "cb514ae2524a0a15",
+    "find": "Lightning Fury's primary projectile releases its Bolts upon ''every'' impact with an enemy (and has no Next Hit Delay), making Pierce Chance particularly valuable for this skill. Secondary Bolts always Pierce.",
+    "text": "Secondary Bolts always Pierce.",
+    "why": "missiles.txt furylightning CollideKill empty; the rest of the line is not proven."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Fury",
+    "wiki_sha": "cb514ae2524a0a15",
+    "checked": [
+      "100% Weapon Damage added to primary Bolt"
+    ],
+    "why": "skills.txt SrcDam 128; missiles.txt furylightning SrcDamage -1."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Strike",
+    "wiki_sha": "245215904a79a920",
+    "find": "* '''Chain Distance''': 10.66 Yards",
+    "text": "* '''Chain Distance''': 10.6 Yards",
+    "why": "16 subtiles; the game cuts the second decimal."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Plague Javelin",
+    "wiki_sha": "4099ef6fc33fac89",
+    "checked": [
+      "Poison Length",
+      "Cooldown"
+    ],
+    "why": "skills.txt ELen 75, localdelay 25."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Poison Javelin",
+    "wiki_sha": "3755982a49c98855",
+    "checked": [
+      "Poison Length"
+    ],
+    "why": "skills.txt Poison Javelin ELen 25 frames."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Power Strike",
+    "wiki_sha": "6b54c8d7d07320bc",
+    "checked": [
+      "Lightning Strike: +25% Nova Lightning Damage per Level",
+      "Lightning Bolt: +25% Nova Lightning Damage per Level"
+    ],
+    "why": "missiles.txt powerstrikenova2 EDmgSymPerCalc: 25 per level of both."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Decoy",
+    "wiki_sha": "39d0b705f2d7a21a",
+    "checked": [
+      "Duration",
+      "Critical Strike",
+      "Pierce",
+      "Penetrate",
+      "Note: Decoys are given"
+    ],
+    "why": "skills.txt Dopplezon auralencalc 750, sumskill2 to 4."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Dodge",
+    "wiki_sha": "cb9ebf3f09f0ebec",
+    "checked": [
+      "Dodge combines"
+    ],
+    "why": "skills.txt Dodge passivestat1 and 2."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Inner Sight",
+    "wiki_sha": "5003751bb340e607",
+    "checked": [
+      "Mana Cost",
+      "On Casting Sources"
+    ],
+    "why": "skills.txt mana; uniqueitems.txt cast-skill."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Penetrate",
+    "wiki_sha": "9ff59a4c8934ff96",
+    "find": "Penetrate does not break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+    "text": "Penetrate does not break Physical Immunity.",
+    "why": "Pierce does nothing to a resistance of 100 or more (#2071, core 0x476a49)."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Slow Movement",
+    "wiki_sha": "6a5ab9048dc56210",
+    "checked": [
+      "Mana Cost",
+      "Slow Movement slows",
+      "When Struck Sources",
+      "On Casting Sources"
+    ],
+    "why": "skills.txt aurastats; runes.txt Peace; uniqueitems.txt Chromatic Ire."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Valkyrie",
+    "wiki_sha": "a97e1bd7e3c519f8",
+    "find": "*Decoy: +20 Strength per Level ''(results in 15% Enhanced Damage per Level from Spear Strength scaling)''",
+    "text": "*Decoy: +20 Strength per Level",
+    "why": "skills.txt Valkyrie aurastatcalc1; the damage figure in parentheses is not proven."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Valkyrie",
+    "wiki_sha": "a97e1bd7e3c519f8",
+    "checked": [
+      "Base Life",
+      "Cooldown",
+      "Number of Valkyries can be increased",
+      "Pierce: +2% Lightning Resistance Pierce per Level",
+      "Power Strike: +20% Lightning (& Nova) Damage per Level",
+      "Critical Strike",
+      "Note: Valkyries are given"
+    ],
+    "why": "monstats.txt valkyrie; skills.txt Valkyrie localdelay, calcs and sumskills; runes.txt Peace; missiles.txt powerstrikenova2valk."
+  }
+]

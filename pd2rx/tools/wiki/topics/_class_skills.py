@@ -1,0 +1,306 @@
+"""The class skill pages of BRODIABLO/Diablo#2070: per-level rows from the tables, the wiki's proven statements beside.
+
+A page is one entry of `PAGES` plus a module of five lines that calls `topic`, because a topic has one title. Only
+statements that are proven ship: ours from the tables, the wiki's when `pd2rx/wiki/corrections/class-skills.json`
+corrects them or names them in a "checked" entry. The others are reported as left off. The wiki's changelogs are not
+shipped: their lines describe old PD2 seasons and cannot be checked.
+"""
+
+import re
+
+import item_database as db
+
+from .. import markup, source
+from ..properties import num
+from .druid_elemental import BOUNDS, PER_FRAME, described, differing_level, scaled, synergies, wiki_tables
+
+SPRITE = "files/data/hd/global/ui/spells/{0}/{1}skillicon.sprite"
+CLASSES = {
+    "Amazon": {"code": "ama", "icons": {"sprite": SPRITE.format("amazon", "am"), "frames": 60},
+               "sections": ["Javelin and Spear Skills", "Passive and Magic Skills", "Bow and Crossbow Skills"]},
+}
+FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)")
+
+
+def arrows(number_of_arrows=True):
+    rows = {"Attack Rating +%": "desc:desccalca4", "Number of Arrows": "calc1"} if number_of_arrows else {}
+    return rows | {"Mana Cost": "mana"}
+
+
+def damage(element, scale=""):
+    return {f"{element} Damage (min)": f"edmn{scale}", f"{element} Damage (max)": f"edmx{scale}"}
+
+
+def burning(missile):
+    return {f"Burning Damage ({end})": f"miss:{missile}:{column}*75" for end, column in (("min", "EMin"), ("max", "EMax"))}
+
+
+RADIUS = {"Radius (yards)": "aurarangecalc*2/3"}
+TIMED = RADIUS | {"Duration (seconds)": "auralencalc/25"}
+CHARGED = damage("Lightning") | {"Mana Cost": "mana"}
+
+# page title: class, the skill that names its tree, and {skill: {the wiki's row label: formula}}. A formula is a column
+# of the skill's skills.txt row, `desc:` a skilldesc.txt column, `miss:` a missile's damage and `of:` another skill's.
+PAGES = {
+    "Javelin and Spear Skills": {"class": "Amazon", "tab_of": "Jab", "rows": {
+        "Jab": {"Damage +%": "calc1", "Attack Rating +%": "desc:desccalca3", "Mana Cost": "mana"},
+        "Poison Javelin": damage("Poison", "*25") | {"Mana Cost": "mana"},
+        "Javelin and Spear Mastery": {"Damage +%": "passivecalc1", "Critical Strike Multiplier +%": "passivecalc2"},
+        "Power Strike": damage("Lightning") | {
+            "Nova Damage (min)": "edmn", "Nova Damage (max)": "miss:powerstrikenova2:EMax",
+            "Attack Rating +%": "desc:desccalca5", "Mana Cost": "mana"},
+        "Lightning Bolt": CHARGED,
+        "Fend": {"Damage +%": "calc2", "Attack Rating +%": "desc:desccalca3"},
+        "Charged Strike": damage("Lightning") | {"Number of Bolts": "calc1", "Mana Cost": "mana"},
+        "Plague Javelin": damage("Poison", "*75") | {"Attack Rating +%": "desc:desccalca4", "Mana Cost": "mana"},
+        "Lightning Strike": damage("Lightning") | {"Number of Chains per Bolt": "calc2", "Mana Cost": "mana"},
+        "Lightning Fury": damage("Lightning") | {"Maximum Number of Bolts": "calc1", "Mana Cost": "mana"},
+    }},
+    "Passive and Magic Skills": {"class": "Amazon", "tab_of": "Inner Sight", "rows": {
+        "Inner Sight": {"Enemy Defense": "aurastatcalc1", "Enemy Attack Rating %": "aurastatcalc2"} | TIMED,
+        "Critical Strike": {"Critical Strike +%": "passivecalc1"},
+        "Evade": {"Movement Speed +%": "passivecalc2", "Evade Chance +%": "passivecalc1"},
+        "Slow Movement": {"Enemy Movement Speed %": "aurastatcalc2",
+                          "Enemy Missile Speed %": "aurastatcalc1-100"} | TIMED,
+        "Pierce": {"Pierce Chance +%": "passivecalc1"},
+        "Dodge": {"Dodge Chance +%": "passivecalc1", "Faster Hit Recovery +%": "passivecalc3"},
+        "Decoy": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx",
+                  "All Resistances %": "aurastatcalc1", "Mana Cost": "mana", "Number of Decoys": "petmax"},
+        "Penetrate": {"Attack Rating +%": "passivecalc1", "Physical Resistance Pierce %": "0-passivecalc2"},
+        "Valkyrie": {
+            "Valk Power Strike Level": "sumsk1calc", "Strength": "aurastatcalc1", "Dexterity": "aurastatcalc2",
+            "Attack Rating +": "ToHitCalc", "Life +%": "calc1", "Defense +%": "passivecalc1",
+            "All Resistances %": "aurastatcalc3", "Number of Valkyries": "petmax", "Mana Cost": "mana",
+            "Lightning Damage (min)": "of:Valk Power Strike:edmn", "Lightning Damage (max)": "of:Valk Power Strike:edmx",
+            "Nova Damage (min)": "miss:powerstrikenova2valk:EMin", "Nova Damage (max)": "miss:powerstrikenova2valk:EMax",
+            "Attack Rating +%": "of:Valk Power Strike:toht", "Equipment Item Level": "calc2"},
+    }},
+    "Bow and Crossbow Skills": {"class": "Amazon", "tab_of": "Magic Arrow", "rows": {
+        "Magic Arrow": damage("Magic", "*3/4") | {"Attack Rating +%": "desc:desccalca4"} | arrows(False)
+        | {"Number of Arrows": "calc1"},
+        "Multiple Shot": {"Damage +%": "calc4"} | arrows(),
+        "Fire Arrow": damage("Fire", "/2") | burning("firearrow firewall") | arrows(),
+        "Cold Arrow": damage("Cold", "/2") | arrows(),
+        "Ice Arrow": damage("Cold") | {"Attack Rating +%": "desc:desccalca5"},
+        "Guided Arrow": {"Damage +%": "calc1", "Mana Cost": "mana"},
+        "Exploding Arrow": damage("Fire") | {"Attack Rating +%": "desc:desccalca5", "Secondary Explosions": "calc2",
+                                             "Mana Cost": "mana"},
+        "Strafe": {"Damage +%": "calc2", "Attack Rating +%": "desc:desccalca4", "Number of Targets": "calc1"},
+        "Immolation Arrow": damage("Fire") | burning("immolationarrow fire") | {
+            "Attack Rating +%": "desc:desccalca5", "Mana Cost": "mana"},
+        "Freezing Arrow": damage("Cold") | {"Attack Rating +%": "desc:desccalca4", "Mana Cost": "mana"} | RADIUS,
+    }},
+}
+
+
+class Formulas:
+    """A skill's formulas at one level, hard and total alike, with no synergy and no other bonus."""
+
+    def __init__(self, tables, row, desc, level):
+        self.tables, self.row, self.desc, self.level = tables, row, desc, level
+
+    def value(self, formula):
+        if formula.startswith("of:"):
+            _, name, inner = formula.split(":")
+            return Formulas(self.tables, self.tables["skills"][name], {}, self.level).value(inner)
+        if formula.startswith("miss:"):
+            _, name, rest = formula.split(":")
+            column, _, times = rest.partition("*")
+            row, step = self.tables["missiles"][name], "MinELev" if column == "EMin" else "MaxELev"
+            return scaled({**row, "HitShift": row["HitShift"] or "8"}, column, step, self.level) * int(times or 1)
+        if formula.startswith("desc:"):
+            formula = self.desc[formula[5:]]
+        text = re.sub(r"(skill|stat)\('[^']*'(\.\w+)?\)", "0", formula.strip().strip('"'))
+        text = re.sub(r"\((\([^()]*\)|[^?:()]+)\?(\w+):(\w+)\)", r"(\2 if \1 else \3)", text)
+        return eval(text.replace("/", "//"), {"__builtins__": {}, "min": min, "max": max}, self)
+
+    def __getitem__(self, name):
+        row, level = self.row, self.level
+        if name in ("lvl", "blvl"):
+            return level
+        if found := re.fullmatch(r"par(\d+)", name):
+            return db.number(row[f"Param{found[1]}"])
+        if found := re.fullmatch(r"(ln|dm)(\d)(\d)", name):
+            first, second = self[f"par{found[2]}"], self[f"par{found[3]}"]
+            if found[1] == "ln":
+                return first + (level - 1) * second
+            return min(second, first + int((second - first) * int(110 * level / (level + 6)) / 100))
+        columns = {"edmn": ("EMin", "EMinLev"), "edmx": ("EMax", "EMaxLev"),
+                   "pdmn": ("MinDam", "MinLevDam"), "pdmx": ("MaxDam", "MaxLevDam")}
+        if name in columns:
+            return scaled(row, *columns[name], level)
+        if name == "edln":
+            steps = zip((*BOUNDS[:2], (17, 999)), (1, 2, 3))
+            return db.number(row["ELen"]) + sum(
+                db.number(row[f"ELevLen{i}"]) * max(0, min(level, last) - first + 1) for (first, last), i in steps)
+        if name == "toht":
+            return db.number(row["ToHit"]) + db.number(row["LevToHit"]) * (level - 1)
+        if name == "mana":
+            cost = (db.number(row["mana"]) + db.number(row["lvlmana"]) * (level - 1))
+            return max(db.number(row["minmana"]), cost * 2 ** (db.number(row["manashift"]) - 8))
+        if name in ("min", "max"):
+            raise KeyError(name)  # the builtins of the formula's globals
+        if name in row and row[name]:
+            return self.value(row[name])
+        raise SystemExit(f"class skills: {row['skill']} has no formula {name!r}")
+
+
+def formula_values(tables, row, desc, label, formula, levels):
+    """The row's values at `levels`, as the wiki writes them."""
+    times = 1
+    if formula.startswith("aurarangecalc*"):
+        formula, times = "aurarangecalc", 2 / 3
+    elif formula.startswith("auralencalc/"):
+        formula, times = "auralencalc", 1 / 25
+    out = []
+    for level in levels:
+        value = Formulas(tables, row, desc, level).value(formula) * times
+        if label == "Radius (yards)":
+            value = int(value * 10 + 1e-9) / 10  # the tooltips cut the second decimal
+        out.append(num(round(value, 3)) if label in FRACTIONAL else num(int(round(value, 6))))
+    return out
+
+
+def required_skills(context, tables, row):
+    """Every skill the tree asks for on the way to this one, each with its required level, as the wiki writes them."""
+    found, todo = {}, [row]
+    while todo:
+        current = todo.pop()
+        for i in (1, 2, 3):
+            name = current.get(f"reqskill{i}")
+            if name and name not in found:
+                found[name] = tables["skills"][name]
+                todo.append(found[name])
+    ordered = sorted(found.values(), key=lambda r: (db.number(r["reqlevel"]), int(r["*Id"])))
+    return ", ".join(f"{context.gen.skills[r['*Id']][0]} [{db.number(r['reqlevel'])}]" for r in ordered) or "None"
+
+
+def read_tables(context):
+    keys = {"skills": "skill", "skilldesc": "skilldesc", "missiles": "Missile"}
+    return {name: {r[key]: r for r in context.gen.tables.table(name) if r[key]} for name, key in keys.items()}
+
+
+def records(context, tables, page):
+    """[(entry, table row, skilldesc row)] of the page's tree, in the order of the levels that unlock them."""
+    code = CLASSES[page["class"]]["code"]
+    found = [(context.gen.skills[r["*Id"]][0], r, tables["skilldesc"][r["skilldesc"]])
+             for r in tables["skills"].values()
+             if r["charclass"] == code and r["*Id"] and r["skilldesc"] in tables["skilldesc"]]
+    tab = next((desc["SkillPage"] for name, _, desc in found if name == page["tab_of"]), None)
+    out = []
+    for name, row, desc in sorted((s for s in found if s[2]["SkillPage"] == tab),
+                                  key=lambda s: (db.number(s[1]["reqlevel"]), int(s[1]["*Id"]))):
+        rows = page["rows"].get(name)
+        if rows is None:
+            raise SystemExit(f"class skills: no rows for {name}")
+        out.append(({
+            "name": name, "skill_id": int(row["*Id"]), "icon_frame": db.number(desc["IconCel"]),
+            "description": described(context.gen.tr(desc["str long"], "")),
+            "required_level": db.number(row["reqlevel"]), "source": "pd2rx",
+            "rows": [{"label": label, "source": "pd2rx",
+                      "values": formula_values(tables, row, desc, label, formula, range(1, 61))}
+                     for label, formula in rows.items()],
+            "synergies": synergies(context, row, desc)}, row, desc))
+    return out
+
+
+def imported(context, tables, title, entry, row, desc, body):
+    """The wiki's statements that are proven, and the rows that count hard levels, computed from the tables."""
+    name, spec = entry["name"], PAGES[title]["rows"][entry["name"]]
+    body = context.corrected(title, name, body)
+    ours = {r["label"]: r for r in entry["rows"]}
+    result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": []}
+
+    def keep(kind, item, what):
+        if item["checked"] or item["corrected"]:
+            result[kind].append(item)
+        else:
+            context.report["differences"].append(f"{title} / {name}: left off, not proven: {what}")
+
+    def differs(label, values, right, start):
+        level = differing_level(label, values, right)
+        if level:
+            context.report["differences"].append(f"{title} / {name}: {label} at level {level - 1 + start}: "
+                                                 f"wiki {values[level - 1]}, pd2rX {right[level - 1]}")
+        return bool(level)
+
+    for start, label, values in wiki_tables(body):
+        if start == 1 and label in ours:
+            if differs(label, values, ours[label]["values"], 1):
+                result["rows"].append({"label": label, "start": 1, "values": values, "replaced_by_pd2rx": True})
+        elif label in spec:  # a table by hard level: our numbers, under the wiki's levels
+            right = formula_values(tables, row, desc, label, spec[label], range(start, start + len(values)))
+            result["rows"].append({"label": label, "start": start, "values": right, "checked": True,
+                                   "corrected": differs(label, values, right, start)})
+        else:
+            keep("rows", {"label": label, "start": start, "values": values,
+                          **context.value_marks(title, name, label, f"{label} {' '.join(values)}")}, label)
+    required = required_skills(context, tables, row)
+    in_synergies = False
+    values = {(s["skill"], s["value"]) for s in entry["synergies"]}
+    for line in re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S).split("\n"):
+        raw, text = line.strip(), markup.plain(line).lstrip("*: ")
+        if not text or raw.startswith(("{", "|", "!", "}")):
+            continue
+        fact = re.match(r"(Description|Required Level|Required Skills):\s*(.*)", text) \
+            or (raw.startswith("*") and re.match(r"\*\s*'''.*?'''\s*:", raw) and re.match(r"([^:]+):\s*(.*)", text))
+        if re.search(r"(receives|benefits from|gets) bonuses from", text, re.I):
+            in_synergies = True
+        elif fact:
+            in_synergies = False
+            label, value = fact[1].strip(), fact[2].strip()
+            known = {"Required Level": str(entry["required_level"]),
+                     "Mana Cost": str(ours.get("Mana Cost", {}).get("values", [None])[0])}.get(label)
+            if label == "Required Skills":
+                result["facts"].append({"label": label, "value": required, "checked": True,
+                                        "corrected": value != required})
+            elif label == "Description" or known == value:
+                continue
+            elif known not in (None, "None"):
+                context.report["differences"].append(f"{title} / {name}: {label} wiki {value}, pd2rX {known}")
+            else:
+                keep("facts", {"label": label, "value": value,
+                               **context.value_marks(title, name, label, f"{label}: {value}")}, f"{label}: {value}")
+        elif in_synergies and raw.startswith("*"):
+            skill, _, rest = text.partition(":")
+            said = re.search(r"\+(\d+)", rest)
+            same = said and (skill, said[1]) in values and "Nova" not in rest and "Freeze" not in rest
+            if not same:
+                keep("synergies", {"text": text, **context.value_marks(title, name, text, text)}, text)
+        else:
+            in_synergies = False
+            for note in context.notes(title, name, [PER_FRAME.sub("", text)]):
+                keep("notes", note, note["text"])
+    return result
+
+
+def topic(context, title):
+    """The topic of one page of `PAGES`."""
+    page = PAGES[title]
+    group = CLASSES[page["class"]]
+    try:
+        tables = read_tables(context)
+    except FileNotFoundError:  # a cut-down tree, such as the test fixture's
+        tables = None
+    found = records(context, tables, page) if tables else []
+    text = context.page(title) if found else None
+    bodies = {} if text is None else {markup.plain(k): v for k, v in source.sections(text, 2).items()}
+    order = list(bodies)
+    for entry, row, desc in found:
+        name = entry["name"]
+        entry["corrections"] = context.corrections(title, name)
+        if name in bodies:
+            entry["imported"] = {"order": order.index(name),
+                                 **imported(context, tables, title, entry, row, desc, bodies[name])}
+    if text is not None:
+        names = {entry["name"] for entry, _, _ in found}
+        context.report["differences"] += [f"{title} / {n}: on the wiki, not in pd2rX's tables"
+                                          for n in order if n not in names]
+    every = f"All {page['class']} Skills"
+    pages = [{"id": title, "title": title, "label": title, "wiki_page": title,
+              "entries": [entry for entry, _, _ in found]}] if found else []
+    name = f"{page['class']} - {title}"
+    return {"id": re.sub(r"[^a-z]+", "-", name.lower()).removesuffix("-skills"), "title": name, "kind": "skills",
+            "icons": group["icons"],
+            "all_page": {"id": every, "title": every, "wiki_page": every, "sections": group["sections"]},
+            "pages": pages}
