@@ -44,6 +44,19 @@ class NoConverterTests(unittest.TestCase):
             (data / "global/tiles/ui").mkdir(parents=True)
             self.assertEqual(pd2_merge.legacy_output(data), ["global/tiles", "hd/env/preset"])
 
+    def test_the_bone_spikes_model_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            room = data / "hd/env/preset/test/vfxperformanceroom"
+            room.mkdir(parents=True)
+            (room / "terrain_lod0.model").touch()
+            self.assertEqual(pd2_merge.legacy_output(data), [])
+            (room / "stale.json").touch()
+            self.assertEqual(pd2_merge.legacy_output(data), ["hd/env/preset"])
+
+    def test_the_shipped_source_passes_the_release_precheck(self):
+        self.assertEqual(pd2_merge.legacy_output(ROOT / "files" / "data"), [])
+
     def test_legacy_output_is_named(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = Path(tmp)

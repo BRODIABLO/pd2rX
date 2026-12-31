@@ -105,12 +105,16 @@ jobs:
               $cmake | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           }
       - name: Python packages
+        # the versions pd2rx-ci.yml pins, for the build's Python and for the tests' own
         run: |
-          py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML scipy; if ($LASTEXITCODE) { throw "pip install failed" }
+          $packages = 'numpy==2.5.4', 'Pillow==13.0.0', 'PyYAML==6.0.3', 'scipy==1.18.1'
+          py -3 -m pip install --quiet --disable-pip-version-check @packages; if ($LASTEXITCODE) { throw "pip install failed" }
           $venv = Join-Path $env:RUNNER_TOOL_CACHE "pd2rx-release\venv"
-          if (-not (Test-Path "$venv\Scripts\python.exe")) { py -3 -m venv $venv; if ($LASTEXITCODE) { throw "venv failed" } }
-          & "$venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML scipy; if ($LASTEXITCODE) { throw "venv pip install failed" }
-          "TEST_PYTHON=$venv\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $python = "$venv\Scripts\python.exe"
+          # a cancelled run can leave a venv without pip: make it again
+          if (-not (Test-Path $python) -or -not (Test-Path "$venv\Lib\site-packages\pip")) { py -3 -m venv --clear $venv; if ($LASTEXITCODE) { throw "venv failed" } }
+          & $python -m pip install --quiet --disable-pip-version-check @packages; if ($LASTEXITCODE) { throw "venv pip install failed" }
+          "TEST_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Tool tests
         run: '& "$env:TEST_PYTHON" -m unittest discover -s tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }'
       - name: Plugins
