@@ -3,6 +3,14 @@
     "page": "Bow and Crossbow Skills",
     "section": "Cold Arrow",
     "wiki_sha": "8ef056112ca88f0e",
+    "find": "* '''Range''': 13.33 Yards",
+    "text": "Range: 15.81 Yards",
+    "why": "missiles.txt coldarrow Vel 22, Range 23 (original PD2 the same row): 22 x 23 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 13.33."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Cold Arrow",
+    "wiki_sha": "8ef056112ca88f0e",
     "checked": [
       "Cold Length",
       "50% Weapon Damage",
@@ -30,6 +38,14 @@
     "page": "Bow and Crossbow Skills",
     "section": "Fire Arrow",
     "wiki_sha": "e0346c3118529783",
+    "find": "* '''Range''': 12 Yards",
+    "text": "Range: 14.06 Yards",
+    "why": "missiles.txt firearrow Vel 30, Range 15 (original PD2 the same row): 30 x 15 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 12."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
     "checked": [
       "Burning Duration",
       "50% Weapon Damage"
@@ -49,11 +65,27 @@
     "page": "Bow and Crossbow Skills",
     "section": "Guided Arrow",
     "wiki_sha": "02e139d75e6347b2",
+    "find": "* '''Range''': 25.33 Yards",
+    "text": "Range: 30 Yards",
+    "why": "missiles.txt guidedarrow Vel 24, Range 40 (original PD2 the same row): 24 x 40 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 25.33."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Guided Arrow",
+    "wiki_sha": "02e139d75e6347b2",
     "checked": [
       "Deals 50% of Weapon Damage",
       "Magic Arrow: +1% Magic Damage Conversion per Two Levels"
     ],
     "why": "missiles.txt Vel 24 Range 40; skills.txt SrcDam 64; tooltip blvl/2."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Ice Arrow",
+    "wiki_sha": "75eff19e6385f1e1",
+    "find": "* '''Range''': 12.66 Yards",
+    "text": "Range: 15 Yards",
+    "why": "missiles.txt icearrow Vel 40, Range 12 (original PD2 the same row): 40 x 12 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 12.66."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -101,6 +133,14 @@
       "Magic Arrow always Pierces."
     ],
     "why": "skills.txt SrcDam 96, tooltip; missiles.txt magicarrow CollideKill empty."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Multiple Shot",
+    "wiki_sha": "d0c587a16f9982bb",
+    "find": "* '''Range''': 17.33 Yards",
+    "text": "Range: 20.25 Yards",
+    "why": "missiles.txt multipleshotarrow Vel 24, Range 27 (original PD2 the same row): 24 x 27 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 17.33."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -403,9 +443,10 @@
       "Charge 2",
       "Charge 3",
       "All components of Cobra Strike, including the Bolts and Cloud, add your weapon's Poison Damage, including Venom.",
-      "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:"
+      "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+      "Range: 12.25 Yards"
     ],
-    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). missiles.txt cobra bolt Vel 14 x Range 28 / 32."
   },
   {
     "page": "Martial Arts",
@@ -771,9 +812,10 @@
     "wiki_sha": "8907c8d1f45ead90",
     "checked": [
       "Burning Duration",
-      "While Fire Claws' Fire Tendril damage"
+      "While Fire Claws' Fire Tendril damage",
+      "Tendril Range"
     ],
-    "why": "missiles clawfirestorm Range 12, NextDelay 5."
+    "why": "missiles clawfirestorm Range 12, NextDelay 5. missiles.txt clawfirestormmaker Vel 30 x Range 25 / 32."
   },
   {
     "page": "Shape Shifting Skills",
@@ -821,6 +863,14 @@
       "Spread Distance"
     ],
     "why": "skills.txt Rabies ELen 125; missiles rabiesplague Param2 7."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Shock Wave",
+    "wiki_sha": "4844c21af8b5be8c",
+    "find": "* '''Range''': 12 Yards",
+    "text": "Range: 14 Yards",
+    "why": "missiles.txt shockwave Vel 28, Range 16 (original PD2 the same row): 28 x 16 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 12."
   },
   {
     "page": "Shape Shifting Skills",
@@ -1016,9 +1066,10 @@
     "wiki_sha": "0b61baae8bdd13d3",
     "checked": [
       "75% Weapon Damage",
-      "Blade Fury uses your Main Hand"
+      "Blade Fury uses your Main Hand",
+      "Range"
     ],
-    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070). missiles.txt bladefragment1 Vel 34 x Range 28 / 32."
   },
   {
     "page": "Traps",
