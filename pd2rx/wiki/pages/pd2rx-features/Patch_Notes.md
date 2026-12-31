@@ -63,7 +63,7 @@
 
 ### Look and sound
 - New Dark Cathedral interface art. <!-- register dark-cathedral-ui (files/data/hd/global/ui) -->
-- Character creation has a new Moonlit Cathedral scene in HD. <!-- register moonlit-cathedral (charactercreatepanelhd.json, companions/cathedral-flight.dll) -->
+- Character creation has a new Moonlit Cathedral scene in HD. <!-- register moonlit-cathedral (charactercreatepanelhd.json, pd2rx/companions/cathedral-flight.dll) -->
 - Amazon, Assassin, Druid, Paladin and Necromancer have new faces and better helmet fit. <!-- register mr-character-assets (head models of amazon, assassin, druid, paladin); necromancer-head-run, commit 3c2270826 -->
 - 53 uniques have new HD inventory icons. <!-- register unique-hd-icons; merge/art/unique-icons (54 files) -->
 - Each zone has its own darkness, storm and sound level, in place of day and night. Storms do not hurt by default. <!-- horror-night -->
