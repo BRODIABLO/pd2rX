@@ -134,7 +134,7 @@ so and nothing is marked.
 
 Page groups are written side by side (BRODIABLO/Diablo#2173). A group creates its own files and deletes its own
 `not_covered` file, so two group branches merge without a conflict. `<group>` is its name below; `<module>` is that name
-with `_` for `-`. `ORDER` places its topics among the others: the in-game menu lists pages in this order.
+with `_` for `-`. `ORDER` places its topics among the others in the content file. The menus have their own order.
 
 | Ticket | `<group>` | `ORDER` |
 |---|---|---|
@@ -158,7 +158,8 @@ In order:
 2. Create `pd2rx/wiki/corrections/<group>.json`, a list of entries ([Add a correction](#add-a-correction)). Every `*.json`
    file there is read. One page's section belongs to one file: the build stops and names both.
 3. Only for a menu entry the PD2 wiki's menu lacks, create `pd2rx/wiki/menu/<group>.json`, or add to it when it exists
-   ([Website](#website)). A page whose id is already a menu `target` needs nothing.
+   ([Website](#website)), and add the same entry to `MENU` in `game/groups.py` ([In-game pages](#in-game-pages)). A page
+   whose id is already a menu `target` needs nothing.
 4. Delete `pd2rx/tools/wiki/not_covered/<group>.toml`.
 5. Put the group's tests in its own `pd2rx/tests/test_wiki_<module>.py`, its register entries in
    `pd2rx/customizations/wiki-<group>.toml` and its changelog line in `pd2rx/changelog.d/<ticket>-<group>.md`.
