@@ -23,7 +23,7 @@ CLASSES = {
 }
 # the Decoy's attack rating by level is not proven, and monstats holds only its level-1 value
 UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
-FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)")
+FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)", "Damage Frequency (seconds)")
 
 
 def arrows(number_of_arrows=True):
@@ -32,7 +32,8 @@ def arrows(number_of_arrows=True):
 
 
 def damage(element, scale=""):
-    return {f"{element} Damage (min)": f"edmn{scale}", f"{element} Damage (max)": f"edmx{scale}"}
+    kind = "pdm" if element == "Physical" else "edm"
+    return {f"{element} Damage (min)": f"{kind}n{scale}", f"{element} Damage (max)": f"{kind}x{scale}"}
 
 
 def burning(missile):
@@ -129,6 +130,22 @@ PAGES = {
         "Phoenix Strike": missile("royalstrikemeteor", "Fire Damage") | burning("royalstrikemeteorfire")
         | missile("royalstrikechainlightning", "Lightning Damage") | missile("royalstrikechaosice", "Cold Damage")
         | {"Phoenix Strike Attack Rating +%": "toht"},
+    }},
+    "Traps": {"class": "Assassin", "tab_of": "Fire Blast", "rows": {
+        "Fire Blast": damage("Fire") | {"Number of Bombs": "desc:desccalca3", "Mana Cost": "mana"},
+        "Shock Web": damage("Lightning", "*25") | {"Number of Spikes": "desc:desccalca4"},
+        "Blade Sentinel": damage("Physical", "") | {"Attack Rating +": "passivecalc1", "Attack Rating +%": "toht"},
+        "Charged Bolt Sentry": damage("Lightning") | {"Number of Bolts": "calc3", "Mana Cost": "mana"},
+        "Wake of Fire": damage("Fire") | {"Mana Cost": "mana"},
+        "Blade Fury": damage("Physical") | {"Attack Rating +%": "toht", "Mana Cost": "mana"},
+        "Blade Shield": damage("Physical") | {
+            "Attack Rating +%": "toht", "Duration (seconds)": "auralencalc/25", "Mana Cost": "mana",
+            # perdelay; hard levels stop at 20
+            "Damage Frequency (seconds)": "(par3-min(blvl,20)/2)/25"},
+        "Lightning Sentry": damage("Lightning") | {"Mana Cost": "mana"},
+        "Wake of Inferno": damage("Fire", "*25") | {"Mana Cost": "mana"},
+        "Chain Lightning Sentry": damage("Lightning") | {"Mana Cost": "mana"},
+        "Death Sentry": damage("Physical") | damage("Fire") | {"Mana Cost": "mana"},
     }},
 }
 

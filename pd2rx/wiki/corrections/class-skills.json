@@ -515,5 +515,213 @@
       "Note: Valkyries are given"
     ],
     "why": "monstats.txt valkyrie; skills.txt Valkyrie localdelay, calcs and sumskills; runes.txt Peace; missiles.txt powerstrikenova2valk."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "find": "Blades last 1.12 seconds (28 frames). Each Blade splits into 3 Blades when it hits a wall or other terrain (100% chance to split), or an enemy (50% chance), 3 splits maximum. Every time a blade splits it loses 0.08 seconds (2 frames) from its remaining duration.",
+    "text": "Blades last 1.12 seconds (28 frames). A Blade splits into 3 when it hits a wall or other terrain, and has a 50% chance to split into 2 when it hits an enemy, 3 splits maximum. Every time a Blade splits it loses 0.08 seconds (2 frames) from its remaining duration.",
+    "why": "A unit hit makes 2 in PD2's and pd2rX's code (W32), not 3."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "find": "Life and Mana Leech work at 75% effectiveness on all Blades; Chance to Cast effects are reduced by 80% on split Blades.",
+    "text": "Life and Mana Leech work at 75% effectiveness on all Blades. On split Blades, Chance to Cast effects and Leech are each lost 80% of the time (one roll).",
+    "why": "PD2's and pd2rX's srvdmg 19 also drop a split Blade's leech (W32)."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "checked": [
+      "75% Weapon Damage",
+      "Blade Fury uses your Main Hand"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Sentinel",
+    "wiki_sha": "eb5cb6076af86d39",
+    "find": "Blade Sentinel is classified as a summoned creature. It travels back and forth between the point it was cast from and the target location. It travels 24 Yards per second and deals damage for 2 seconds, although startup and death animations make it appear to last longer. Its collision radius is 2 Yards. ",
+    "text": "Blade Sentinel is classified as a summoned creature. It travels back and forth between the point it was cast from and the target location. It deals damage for 2 seconds, although startup and death animations make it appear to last longer.",
+    "why": "Speed and collision radius are not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Sentinel",
+    "wiki_sha": "eb5cb6076af86d39",
+    "find": "When Blade Sentinel changes direction, it explodes, doing 75% weapon damage in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. There is no animation for this explosion. Blade Sentinel's explosion  benefits fully from all forms of Resistance Pierce -% at full effect, but does not deal Blade Sentinel's skill damage or receive the flat Attack Rating (it will receive the Attack Rating +%).",
+    "text": "When Blade Sentinel changes direction, it explodes, doing 75% weapon damage in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. There is no animation for this explosion.",
+    "why": "What else the explosion's damage takes is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Sentinel",
+    "wiki_sha": "eb5cb6076af86d39",
+    "checked": [
+      "100% Weapon Damage added",
+      "Hits Once Every",
+      "Explosion Radius",
+      "Mana Cost",
+      "50% of your Physical Resistance Pierce"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Shield",
+    "wiki_sha": "786bb08ac68b3b64",
+    "checked": [
+      "25% Weapon Damage",
+      "Radius",
+      "Other Sources"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Chain Lightning Sentry",
+    "wiki_sha": "b3a292682100d407",
+    "find": "* '''Lightning Chain Distance''': 13.33 Yards",
+    "text": "* '''Lightning Chain Distance''': 13.3 Yards",
+    "why": "20 subtiles; the game cuts the second decimal."
+  },
+  {
+    "page": "Traps",
+    "section": "Chain Lightning Sentry",
+    "wiki_sha": "b3a292682100d407",
+    "find": "||9||10||11||12||13||14||15||16||18||20||22||24||26||28||30||32||35||38||41||44||47||50||54||58||62||66||70||74||79||84||89||94||99||104||109||114||119||124||129||134||139||144||149||154||159||164||169||174||179||184||189||194||199||204||209||214||219||224||229||234",
+    "text": "|9||10||11||12||13||14||15||16||18||20||22||24||26||28||30||32||35||38||41||44||47||50||54||58||62||66||70||74||79||84||89||94||99||104||109||114||119||124||129||134||139||144||149||154||159||164||169||174||179||184||189||194||199||204||209||214||219||224||229||234",
+    "why": "A stray character in the wiki row."
+  },
+  {
+    "page": "Traps",
+    "section": "Chain Lightning Sentry",
+    "wiki_sha": "b3a292682100d407",
+    "checked": [
+      "Fires 7 Shots",
+      "Firing (AI) Delay",
+      "Lightning Chains",
+      "+% Lightning Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Charged Bolt Sentry",
+    "wiki_sha": "1b875d860769dd7d",
+    "checked": [
+      "Charged Bolts Pierce",
+      "+% Lightning Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Death Sentry",
+    "wiki_sha": "fd83408f197e63f8",
+    "find": "Additional Damage: 3-5% of Corpse's Max Life (50% Physical, 50% Fire Damage) ",
+    "text": "Additional Damage: 3-5% of Corpse's Max Life",
+    "why": "The physical and fire split is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Death Sentry",
+    "wiki_sha": "fd83408f197e63f8",
+    "checked": [
+      "Fires 500 Shots",
+      "+% Fire Skill Damage/Mastery (Fire Damage Only)"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Fire Blast",
+    "wiki_sha": "55718dafb65a6010",
+    "find": "Fire Blast's Bombs scatter randomly near the selected target, landing up to ~3.33 Yards away. They have no Next Hit Delay.",
+    "text": "Fire Blast's Bombs have no Next Hit Delay.",
+    "why": "bomb on ground NextHit blank; the scatter distance is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Fire Blast",
+    "wiki_sha": "55718dafb65a6010",
+    "checked": [
+      "Bomb Radius",
+      "Fire Blast is not considered"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Lightning Sentry",
+    "wiki_sha": "8827e4b44462fc27",
+    "checked": [
+      "Fires 7 Shots",
+      "Firing (AI) Delay",
+      "+% Lightning Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Shock Web",
+    "wiki_sha": "81731ea4047b1a33",
+    "find": "Shock Web's Spikes scatter randomly near the selected target, landing up to ~3.33 Yards away. Enemies can take damage from multiple Spikes at one time. ",
+    "text": "Enemies can take damage from multiple Shock Web Spikes at one time.",
+    "why": "shock field on ground NextHit blank; the scatter distance is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Shock Web",
+    "wiki_sha": "81731ea4047b1a33",
+    "find": "Shock Web's damage is applied every frame to enemies in its Radius. Values above are per second (25x the game file data) and rounded. See below for unrounded per-frame data: ",
+    "text": "Shock Web's damage is applied every frame to enemies in its Radius. Values above are per second.",
+    "why": "The per-frame tables are not shown."
+  },
+  {
+    "page": "Traps",
+    "section": "Shock Web",
+    "wiki_sha": "81731ea4047b1a33",
+    "checked": [
+      "Duration",
+      "Cooldown",
+      "Mana Cost",
+      "Shock Web is not considered"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Fire",
+    "wiki_sha": "e1ffb23bf8cb6125",
+    "checked": [
+      "Fires 5 Shots",
+      "+% Fire Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Inferno",
+    "wiki_sha": "4d88ca6bb24f34d2",
+    "find": "Wake of Inferno's damage is applied every frame. Values above are per second (25x the game file data), rounded, and assuming every frame of damage hits an enemy. See below for unrounded per-frame data:",
+    "text": "Wake of Inferno's damage is applied every frame. Values above are per second, assuming every frame of damage hits an enemy.",
+    "why": "The per-frame tables are not shown."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Inferno",
+    "wiki_sha": "4d88ca6bb24f34d2",
+    "checked": [
+      "Fires 5 Shots",
+      "Shot Length",
+      "+% Fire Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
   }
 ]
