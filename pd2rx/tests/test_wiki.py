@@ -577,6 +577,12 @@ class PageGroups(unittest.TestCase):
         for said in ("first.json", "second.json", "Sample Skills / Hurricane"):
             self.assertIn(said, str(refused.exception))
 
+    def test_the_old_single_file_is_refused_so_its_entries_are_not_left_out(self):
+        self.put("corrections/one.json", "[]")
+        self.put("corrections.json", "[]")
+        with self.assertRaisesRegex(SystemExit, "corrections.json is no longer read"):
+            content.load_corrections(self.repo / "corrections")
+
     def test_the_menu_keeps_the_wiki_order_and_places_each_addition(self):
         def entry(group, target, **where):
             return {"group": group, "target": target, "label": target, **where}

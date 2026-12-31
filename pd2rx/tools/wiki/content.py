@@ -124,6 +124,9 @@ def build(root, entries, checkout=None, pin=None):
 
 def load_corrections(folder):
     """The entries of every `*.json` file in `folder`, in name order. A page's section belongs to one file only."""
+    single = Path(f"{folder}.json")
+    if single.exists():
+        raise SystemExit(f"wiki: {single.name} is no longer read; move its entries into {Path(folder).name}/<group>.json")
     files = sorted(Path(folder).glob("*.json"), key=lambda path: path.name)
     if not files:
         raise SystemExit(f"wiki: no corrections file in {folder}")

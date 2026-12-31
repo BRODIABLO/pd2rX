@@ -51,8 +51,13 @@ Lines are paired by meaning: add a wording the wiki and the game use for the sam
 topic's `kind` picks the module that draws its entries (`RENDERERS` in `pd2rx/tools/wiki/site/__init__.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
-`pd2rx/tools/wiki/menu.py` holds the menu: the wiki's own menu page, minus `LEFT_OUT` and ladder pages, plus Warlock and
-the pd2rX group. An entry links as soon as a page with its `target` as id exists, and is dimmed until then.
+The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
+group, third, and our entries from `pd2rx/wiki/menu/*.json`. An entry links as soon as a page with its `target` as id
+exists, and is dimmed until then.
+
+Each `menu/` file is a list of `{group, target, label, before?}`: `group` is a menu group's title, and `before` the target
+of the entry it goes in front of (without it, the end of the group). The files are read in name order, so the menu does
+not depend on which branch merged first. A `target` added twice stops the build.
 
 ## In-game pages
 
@@ -88,9 +93,9 @@ when:
 
 - the head's wiki does not build, an in-game page is over 1,000 widgets, or a link, anchor, picture or panel button
   leads nowhere;
-- a new skill, runeword, unique, set item, base item, recipe or zone has no page. While its page group is in
-  `pd2rx/tools/wiki/not_covered.toml` it is listed as "not covered yet" instead. The pull request that adds a group's
-  pages removes its line;
+- a new skill, runeword, unique, set item, base item, recipe or zone has no page. While its page group has a file in
+  `pd2rx/tools/wiki/not_covered/` that names its kind, it is listed as "not covered yet" instead. The pull request that
+  adds a group's pages deletes that file;
 - numbers change in a section with explanations (or such a section goes), or plugin source or a shipped plugin DLL (or
   `.patch`) under `plugin/` or `pd2rx/companions/` changes, and the pull request neither changes a file under
   `pd2rx/wiki/` nor has a commit with a line `Wiki: none - <reason>`. A change to `pd2rx/wiki/updates.json` alone is no wiki text.
@@ -108,15 +113,49 @@ GitHub; `--release TAG` and `--release none` do not). A value that differs is ma
 released value. Every page names the commit and the release it was built from. While there is no release, pages say
 so and nothing is marked.
 
-## Add a topic
+## A page group's lane
 
-Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns a topic as above, and list it
-in `TOPICS` in `pd2rx/tools/wiki/content.py`. Reuse a `kind`, or add its module to `RENDERERS`.
+Page groups are written side by side (BRODIABLO/Diablo#2173). A group creates its own files and deletes its own
+`not_covered` file, so two group branches merge without a conflict. `<group>` is its name below; `<module>` is that name
+with `_` for `-`. `ORDER` places its topics among the others: the in-game menu lists pages in this order.
+
+| Ticket | `<group>` | `ORDER` |
+|---|---|---|
+| done | `runewords` | 100 |
+| done | `druid-elemental` | 200 |
+| #2070 | `class-skills` | 210 |
+| #2071 | `caster-skills` | 220 |
+| #2072 | `warlock-skills` (its menu file exists) | 230 |
+| #2073 | `uniques-sets` | 300 |
+| #2074 | `bases-affixes` | 400 |
+| #2075 | `recipes` | 500 |
+| #2076 | `zones-monsters` | 600 |
+| #2077 | `mechanics` | 700 |
+| #2078 | `pd2rx-features` (its menu file exists) | 800 |
+
+In order:
+
+1. Create `pd2rx/tools/wiki/topics/<module>.py` with `ORDER` and `build(context)`, which returns a topic as above. Every
+   module there is read; there is no list to edit. A group with several topics makes `<module>_<part>.py` files with
+   `ORDER` values counting up from its own. A shared helper's name starts with `_`.
+2. Create `pd2rx/wiki/corrections/<group>.json`, a list of entries ([Add a correction](#add-a-correction)). Every `*.json`
+   file there is read. One page's section belongs to one file: the build stops and names both.
+3. Only for a menu entry the PD2 wiki's menu lacks, create `pd2rx/wiki/menu/<group>.json`, or add to it when it exists
+   ([Website](#website)). A page whose id is already a menu `target` needs nothing.
+4. Delete `pd2rx/tools/wiki/not_covered/<group>.toml`.
+5. Put the group's tests in its own `pd2rx/tests/test_wiki_<module>.py`, its register entries in
+   `pd2rx/customizations/wiki-<group>.toml` and its changelog line in `pd2rx/changelog.d/<ticket>-<group>.md`.
+6. Build the site and the in-game pages, then run the [pull request check](#pull-request-check).
+
+A topic's `kind` picks how its entries are drawn. Reuse `skills` or `runewords` where it fits. A new `kind` is the one
+edit that groups share: a module in `pd2rx/tools/wiki/site/` with its line in `RENDERERS`
+(`pd2rx/tools/wiki/site/__init__.py`), and a branch in `pages()` of `pd2rx/tools/wiki/game/pages.py`. When another group
+merged one first, merge `origin/main` and keep both.
 
 ## Add a correction
 
-Add an entry to `pd2rx/wiki/corrections.json` with `page`, `section` (the entry's name, or the heading of an
-introduction), `wiki_sha`, `find`, `text` and `why`. An empty `text` leaves the statement out. To correct a fact or a
+Add an entry to the group's file in `pd2rx/wiki/corrections/` with `page`, `section` (the entry's name, or the heading of
+an introduction), `wiki_sha`, `find`, `text` and `why`. An empty `text` leaves the statement out. To correct a fact or a
 table row, put its whole line in `find` and `text`: the page then marks it as corrected. `wiki_sha` is `corrections.fingerprint(body)` of the section at the pinned commit:
 
 ```
