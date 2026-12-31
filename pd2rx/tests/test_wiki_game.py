@@ -116,6 +116,63 @@ class Pages(unittest.TestCase):
         self.assertIn("A whole tooltip line", lines)
         self.assertEqual([line for line in lines if "{|" in line], [])
 
+    def test_neighbouring_numbers_keep_a_gap(self):
+        game.write(long_text(), ROOT, self.data)
+        measure = font.load(ROOT)
+        rows = {}
+        for panel in self.panels():
+            page = next(node for node in walk(panel) if node["name"] == "ScrollView")
+            for node in walk(page):
+                fields = node["fields"]
+                if node["type"] == "TextBoxWidget" and fields["style"]["alignment"]["h"] == "center":
+                    width = measure.width(fields["text"], fields["style"]["pointSize"])
+                    middle = fields["rect"]["x"] + fields["rect"]["width"] / 2
+                    rows.setdefault((panel["name"], fields["rect"]["y"]), []).append(
+                        (middle - width / 2, middle + width / 2, fields["text"]))
+        gaps = [(right[0] - left[1], left[2], right[2])
+                for row in rows.values() for left, right in zip(sorted(row), sorted(row)[1:])]
+        self.assertGreater(len(gaps), 100)
+        # 18 layout units are 6 pixels at 720p
+        self.assertEqual([gap for gap in gaps if gap[0] < 18][:3], [])
+
+    def test_a_tilde_is_written_as_a_word(self):
+        changed = long_text()
+        runeword = changed["topics"][0]["pages"][0]["entries"][0]
+        runeword["name"] = "Reach ~16 Yards"
+        runeword["imported"]["notes"] = [{"text": "Lasts ~ 3 seconds", "corrected": False}]
+        game.write(changed, ROOT, self.data)
+        texts = " ".join(node["fields"].get("text", "") for panel in self.panels() for node in walk(panel))
+        self.assertNotIn("~", texts)
+        self.assertIn("Reach about 16 Yards", texts)
+        self.assertIn("about 3 seconds", texts)
+
+    def test_the_footer_is_large_light_and_complete(self):
+        changed = copy.deepcopy(CONTENT)
+        changed["imported_text"] = True
+        game.write(changed, ROOT, self.data)
+        for panel in self.panels():
+            menu = next(node for node in walk(panel) if node["name"] == "Menu")
+            footer = [node["fields"] for node in walk(menu)
+                      if node["type"] == "TextBoxWidget" and node["fields"]["rect"]["y"] > pages.HEIGHT - 450]
+            self.assertEqual(" ".join(f["text"] for f in footer),
+                             "Based on Skorbis Ingame Wiki (MIT), with work by Finkster and jeffjks "
+                             "Text: PD2 Wiki, CC BY-SA 4.0", panel["name"])
+            for fields in footer:
+                self.assertGreaterEqual(fields["style"]["pointSize"], 28, fields["text"])
+                self.assertEqual(fields["style"]["fontColor"], "$FontColorLightGold", fields["text"])
+            tabs = [node["fields"]["rect"]["y"] for node in walk(menu) if node["type"] == "ButtonWidget"]
+            self.assertLess(max(tabs) + 70, min(f["rect"]["y"] for f in footer))
+
+    def test_contents_are_listed_together_from_the_top(self):
+        game.write(CONTENT, ROOT, self.data)
+        for panel in self.panels():
+            side = next(node for node in walk(panel) if node["name"] == "ContentsArea")
+            tops = [node["fields"]["rect"]["y"] for node in walk(side) if node["type"] == "TextBoxWidget"][1:]
+            self.assertTrue(tops, panel["name"])
+            self.assertLessEqual(tops[0], 160, panel["name"])
+            self.assertLessEqual(max((b - a for a, b in zip(tops, tops[1:])), default=0), 60, panel["name"])
+            self.assertLess(tops[-1], pages.HEIGHT - 60, panel["name"])
+
     def test_frames_are_cut_from_the_shipped_stone_background(self):
         game.write(CONTENT, ROOT, self.data)
         width, height, stone = art.read((ROOT / art.BACKGROUND).read_bytes())

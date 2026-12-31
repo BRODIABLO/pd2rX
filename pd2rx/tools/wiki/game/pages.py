@@ -1,5 +1,7 @@
 """The content file as layout panels in the Dark Cathedral look: menu, page and contents columns."""
 
+import re
+
 from ..site.runewords import kinds, order
 
 NS = "pd2rx-wiki"
@@ -18,8 +20,11 @@ PITCH = 1.5  # line height / point size, measured in game
 LEVELS = (1, 5, 10, 15, 20, 25, 30, 40, 50, 60)
 HARD_LEVELS = (0, 1, 5, 10, 15, 20)
 LABEL_WIDTH, VALUE_WIDTH = 500, 125
-CREDITS = ("Based on Skorbis", "Ingame Wiki (MIT),", "with work by", "Finkster and jeffjks")
-TEXT_CREDIT = "Text: PD2 Wiki, CC BY-SA 4.0"
+MIN_GAP = 18  # between two numbers of neighbouring columns: 6 pixels at 720p
+CREDITS = ("Based on Skorbis", "Ingame Wiki", "(MIT), with work", "by Finkster", "and jeffjks")
+TEXT_CREDIT = ("Text: PD2 Wiki,", "CC BY-SA 4.0")
+FOOTER_SIZE, FOOTER_PITCH = 28, 42
+CONTENTS_TOP, CONTENTS_PITCH = 150, 56
 
 
 def slug(name):
@@ -27,7 +32,8 @@ def slug(name):
 
 
 def plain(text):
-    return str(text).replace("\u2014", "-").replace("\u2013", "-")
+    """Game text: plain hyphens, and no "~", which reads as a minus sign in the game font."""
+    return re.sub(r"~\s*", "about ", str(text).replace("\u2014", "-").replace("\u2013", "-"))
 
 
 def widget(kind, name, fields, children=None):
@@ -156,7 +162,8 @@ def skill_tables(column, entry):
             column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
             for i, level in enumerate(levels):
                 value = str(row["values"][level - start])
-                column.line(530 + i * VALUE_WIDTH, column.y + 2, VALUE_WIDTH - 6, value, color, 28, "center")
+                column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
+                            28, "center")
             column.y += 48
         column.y += 14
 
@@ -251,21 +258,22 @@ def menu(font, every, current, imported):
                                "options": {"lineWrap": False}},
                 "onClickMessage": f"PanelManager:OpenPanel:{NS}/{panel}", "sound": "select"}))
         y += 78
-    footer = [*CREDITS, *([TEXT_CREDIT] if imported else [])]
+    footer = [*CREDITS, *(TEXT_CREDIT if imported else ())]
     for i, line in enumerate(footer):
-        column.line(20, HEIGHT - 50 - 34 * (len(footer) - i), MENU_WIDTH - 40, line, GREY, 20, "center")
+        top = HEIGHT - 50 - FOOTER_PITCH * (len(footer) - i)
+        column.line(20, top, MENU_WIDTH - 40, line, LIGHT, FOOTER_SIZE, "center")
     return column.children
 
 
-def contents(font, column, total):
+def contents(font, column):
+    """The page's sections as one list from the top."""
     out = Column(font)
     out.text(0, 60, CONTENTS_WIDTH, 60, "Contents", GOLD, 36, "center")
-    last = 0
-    for label, top in column.marks:
-        at = BAR_TOP - 8 + BAR * min(1, top / max(total - VIEW, 1))
-        last = max(at, last + 44, 150)
-        out.box(34, last + 20, 22, 4, CRIMSON)
-        out.line(72, last, CONTENTS_WIDTH - 100, label, LIGHT, 28)
+    pitch = min(CONTENTS_PITCH, (HEIGHT - CONTENTS_TOP - 60) / max(len(column.marks), 1))
+    for i, (label, _top) in enumerate(column.marks):
+        top = CONTENTS_TOP + i * pitch
+        out.box(34, top + 20, 22, 4, CRIMSON)
+        out.line(72, top, CONTENTS_WIDTH - 100, label, LIGHT, 28)
     return out.children
 
 
@@ -291,7 +299,7 @@ def panel(font, every, index, imported):
         "rect": rect(CONTENTS_WIDTH - 82, 8), "filename": "panel/pd2rx/lightning/settings/close", "hoveredFrame": 3,
         "onClickMessage": f"PanelManager:ClosePanel:{NS}/{name}", "tooltipString": "@strClose",
         "sound": "cursor_close_window_hd", "acceptsEscKeyEverywhere": True})
-    side = contents(font, column, total)
+    side = contents(font, column)
     frame = lambda kind: image(f"{kind.title()}Frame", 0, 0, f"panel/pd2rx/wiki/{kind}")  # noqa: E731
     columns = [widget("Widget", "Menu", {"rect": rect(0, 0)}, [frame("menu"), *menu(font, every, name, imported)]),
                widget("Widget", "PageArea", {"rect": rect(MENU_WIDTH, 0)}, middle.children),
