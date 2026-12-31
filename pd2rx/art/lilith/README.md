@@ -33,6 +33,18 @@ if lod.records(table, path) is None:
 assert json.loads(json.dumps(lod.records(table, path))) == record
 ```
 
+## V5 stance and robe
+
+All four meshes retain the V4 arm and shoulder fit. V5 brings the visible
+feet closer together and distributes leg movement across the rear panel
+so the hem stays together during strides and lunges. The export also
+adjusts the front panel for the corpse pose. The skeleton, animations,
+textures and model index are unchanged.
+
+The captures below predate these revisions. To check V5, watch from behind
+as Lilith approaches and attacks. Check the gold hem for gaps and the red
+lining for clipping. From the front, check the elbows during the poison cast.
+
 ## Live checks
 
 In an isolated Hell game, compare [Andariel on the left and Lilith on the right](comparison.png).
