@@ -1,0 +1,150 @@
+"""The prose pages of pd2rX's own features, on the website and in game (BRODIABLO/Diablo#2078)."""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+from wiki import content, game  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
+from wiki.site.page import Page  # noqa: E402
+
+PAGE = """# The Title
+<!-- evidence before -->
+Read [[Other Page|the other one]], [[Runewords Nobody Built]] and [https://example.org/x the site]. <!-- evidence -->
+
+## A table
+
+| Name | Value |
+|---|---|
+| **One** | 1 < 2 | <!-- evidence in a row -->
+<!-- evidence on its own
+over two lines -->
+- first
+- second
+
+### Smaller
+1. step
+"""
+
+
+def walk(node):
+    yield node
+    for child in node.get("children", ()):
+        yield from walk(child)
+
+
+def setUpModule():
+    global prose_topic, site_prose, game_prose, CONTENT, TOPIC
+    from wiki.game.renderers import prose as game_prose
+    from wiki.site import prose as site_prose
+    from wiki.topics import pd2rx_features as prose_topic
+    entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections")
+    CONTENT = content.build(ROOT, entries)[0]
+    TOPIC = next(topic for topic in CONTENT["topics"] if topic["id"] == "pd2rx-features")
+
+
+def sample():
+    title, entries = prose_topic.parse(PAGE)
+    links = {"Other Page": ["Other Page", "Other Page"]}
+    for entry in entries:
+        entry["links"] = prose_topic.linked(entry, links)
+    return title, entries
+
+
+def html(entries):
+    page = Page("x", [])
+    for entry in entries:
+        site_prose.render(page, entry, None)
+    return "".join(page.parts)
+
+
+class Parse(unittest.TestCase):
+    def test_sections_and_blocks_without_the_evidence_comments(self):
+        title, entries = sample()
+        self.assertEqual(title, "The Title")
+        self.assertEqual([(e["name"], e["level"]) for e in entries], [("The Title", 0), ("A table", 2)])
+        self.assertEqual([block["type"] for block in entries[1]["blocks"]], ["table", "ul", "h3", "ol"])
+        self.assertEqual(entries[1]["blocks"][0]["rows"], [["Name", "Value"], ["**One**", "1 < 2"]])
+        self.assertNotIn("evidence", json.dumps(entries))
+
+
+class Topic(unittest.TestCase):
+    def test_every_file_is_a_page_and_no_comment_reaches_the_content(self):
+        files = {path.stem.replace("_", " ") for path in prose_topic.FOLDER.glob("*.md")}
+        self.assertEqual({page["label"] for page in TOPIC["pages"]}, files)
+        self.assertEqual(TOPIC["pages"][0]["id"], "mainpage")
+        self.assertNotIn("<!--", json.dumps(TOPIC))
+
+    def test_a_link_finds_the_pages_of_this_and_other_groups(self):
+        found = {}
+        for page in TOPIC["pages"]:
+            for entry in page["entries"]:
+                found.update(entry["links"])
+        self.assertEqual(found["FAQ"], ["FAQ", "FAQ"])
+        self.assertEqual(found["All Runewords"], ["All Runewords", "RWHelms"])
+        self.assertEqual(found["RWHelms"], ["RWHelms", "RWHelms"])
+        self.assertIsNone(found["All Topics"])
+
+
+class Site(unittest.TestCase):
+    def test_links_tables_and_an_unbuilt_page(self):
+        out = html(sample()[1])
+        self.assertIn('<a href="Other_Page.html">the other one</a>', out)
+        self.assertIn('<span class="no" title="Not built yet">Runewords Nobody Built</span>', out)
+        self.assertNotIn("Nobody_Built.html", out)
+        self.assertIn('<a href="https://example.org/x">the site</a>', out)
+        self.assertIn("<th>Name</th>", out)
+        self.assertIn("<td><b>One</b></td><td>1 &lt; 2</td>", out)
+        self.assertIn('<h2 id="A_table">', out)
+        self.assertIn("<ol><li>step</li></ol>", out)
+
+
+    def test_only_the_main_page_hides_its_contents_box(self):
+        front, other = TOPIC["pages"][0]["entries"], TOPIC["pages"][1]["entries"]
+        self.assertIn(".toc{display:none}", site_prose.key(front))
+        self.assertNotIn(".toc{display:none}", site_prose.key(other))
+        self.assertNotIn(".toc{display:none}", site_prose.key(front + other))
+
+
+class Game(unittest.TestCase):
+    def test_buttons_only_to_built_pages_and_text_without_markup(self):
+        title, entries = sample()
+        entries[0]["blocks"].append({"type": "p", "text": "[[Other Page]] - [[Runewords Nobody Built]]"})
+        entries[0]["links"] = prose_topic.linked(entries[0], {"Other Page": ["Other Page", "Other Page"]})
+        column = game_prose.page(font.load(ROOT), TOPIC, {"title": title, "label": "x", "entries": entries})[3]
+        nodes = [node for child in column.children for node in walk(child)]
+        self.assertEqual([n["fields"]["onClickMessage"] for n in nodes if n["type"] == "ButtonWidget"],
+                         ["PanelManager:OpenPanel:pd2rx-wiki/OtherPage"])
+        text = " ".join(n["fields"].get("text", "") for n in nodes)
+        for wanted in ("the other one", "Runewords Nobody Built", "https://example.org/x", "1. step", "- first"):
+            self.assertIn(wanted, text)
+        for markup in ("[[", "**", "<!--"):
+            self.assertNotIn(markup, text)
+        self.assertEqual([label for label, _ in column.marks], ["A table"])
+
+    def test_a_page_without_sections_still_has_contents(self):
+        entry = {"name": "Short", "level": 0, "links": {}, "blocks": [{"type": "p", "text": "One line."}]}
+        column = game_prose.page(font.load(ROOT), TOPIC, {"title": "Short", "label": "Short", "entries": [entry]})[3]
+        self.assertEqual([label for label, _ in column.marks], ["Short"])
+
+    def test_table_cells_stay_in_the_page(self):
+        long = "a cell with a good many words in it " * 6
+        entry = {"name": "t", "level": 2, "links": {},
+                 "blocks": [{"type": "table", "rows": [["A", "B", "C"], ["x", long, long]]}]}
+        column = game_prose.page(font.load(ROOT), TOPIC, {"title": "t", "label": "t", "entries": [entry]})[3]
+        rects = [c["fields"]["rect"] for c in column.children]
+        self.assertTrue(all(r["x"] >= 0 and r["x"] + r["width"] <= pages.TEXT_WIDTH + 10 for r in rects))
+
+    def test_every_page_fits_the_widget_budget(self):
+        measure = font.load(ROOT)
+        every = pages.pages(CONTENT, measure)
+        for i, page in enumerate(every):
+            count = game.widgets(pages.panel(measure, every, i, None))
+            self.assertLessEqual(count, game.LIMIT, page.panel)
+
+
+if __name__ == "__main__":
+    unittest.main()
