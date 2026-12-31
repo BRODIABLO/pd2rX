@@ -65,6 +65,18 @@ in game: it can hold wiki table markup.
 Readability at 720p (BRODIABLO/Diablo#2132): numbers of neighbouring columns keep `MIN_GAP`, `~` is written
 "about", the footer credits are 28 point light gold and Contents is one list from the top.
 
+The menu (`game/groups.py`, BRODIABLO/Diablo#2067) is written out, because a release has no wiki text to read it from.
+`MENU` holds every group and entry of `menu.py` plus our own; only written pages show. The current page's group is open,
+and every other group is a button to its first page. An entry in `CLASS_PAGES` stands for a class: it opens the first
+page whose topic has that `all_page`, and lists its trees while one of them is open. A new page whose id is not in
+`MENU` stops the build: add its entry.
+
+Contents entries come from a page's `Column.marks`, so a new page kind only adds its marks. Each entry sends
+`PanelManager:OpenPanel:pd2rx-wiki/<Page>/<n>`, and the page holds an invisible widget `S<n>` as tall as the view at
+section n. Any button may send that message, for another page too. Menu and Contents have their own scroll views.
+A page grows by one widget for each written menu entry of its group and two for each group; with every planned page the
+Druid Elemental page comes to 966 of 1,000 widgets (wiki text of 2026-12-31).
+
 Two builds run it on `out/data`, after `tools/map_objects.py`:
 
 - `tools/install.ps1 -Data`, the local install. It reads the wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki
@@ -78,6 +90,10 @@ The pages are never committed.
 `plugin/core-ui/wiki/wiki.cpp` keeps one page open: choosing a page closes the open one, and Esc or the red X closes the
 wiki. It works on the `PanelManager:OpenPanel` and `ClosePanel` messages of panels named `pd2rx-wiki/...`, so a page needs
 no entry there. The console command `core-ui` prints its counters.
+
+For `/<n>` it gives `S<n>` the focus, which makes D2R scroll it into view (PluginSDK has no scroll call), and takes the
+focus off again. On a page that is just opening this waits for the next UI update, together with the menu's scroll to its
+current entry. Choosing another page or closing the wiki drops the wait.
 
 ## Pull request check
 
