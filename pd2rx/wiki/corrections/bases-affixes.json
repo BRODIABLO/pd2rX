@@ -1,1 +1,236 @@
-[]
+[
+  {
+    "page": "Item Bases",
+    "section": "General",
+    "wiki_sha": "65b447552917fa50",
+    "find": "eth stats remain the same",
+    "text": "eth stats stay about the same",
+    "why": "+25% of a base raised by 25% is x1.5625, not the old x1.5 (weapons.txt against original 1.13c weapons.txt)"
+  },
+  {
+    "page": "Item Bases",
+    "section": "General",
+    "wiki_sha": "65b447552917fa50",
+    "find": "(Poison Strike and most martial arts skills)",
+    "text": "(Poison Strike, Blade Sentinel, Blade Fury, Blade Shield and most martial arts skills)",
+    "why": "the knife pointmod list holds 13 skills, the three blade skills among them (plugin/core-rules loot_rules.cpp ListKnives)"
+  },
+  {
+    "page": "Item Bases",
+    "section": "Automods",
+    "wiki_sha": "3fa71af5e33a37eb",
+    "find": "Modifiers that automatically appear on all regular/magic/rare/crafted versions of items, and often unique/set versions too",
+    "text": "Modifiers that a base item gets by itself, without an affix",
+    "why": "which item qualities carry them is not proven, so it is left off"
+  },
+  {
+    "page": "Item Bases",
+    "section": "Automods",
+    "wiki_sha": "3fa71af5e33a37eb",
+    "find": "(except wands)",
+    "text": "(except wands, orbs, Cinquedeas and Fanged Knife)",
+    "why": "weapons.txt: orbs, Cinquedeas and Fanged Knife get no splash automod"
+  },
+  {
+    "page": "Item Bases",
+    "section": "Automods",
+    "wiki_sha": "3fa71af5e33a37eb",
+    "find": "Daggers now have 20% Deadly Strike",
+    "text": "Daggers now have 20% Deadly Strike (except Cinquedeas and Fanged Knife, which roll a poison damage automod)",
+    "why": "weapons.txt `auto prefix`: group 309 on ten daggers, group 305 on those two (automagic.txt)"
+  },
+  {
+    "page": "Item Bases",
+    "section": "Automods",
+    "wiki_sha": "3fa71af5e33a37eb",
+    "find": "+[36-45]",
+    "text": "+[35-45]",
+    "why": "original 1.13c (LoD) automagic.txt: Chromatic was 35-45"
+  },
+  {
+    "page": "Item Bases",
+    "section": "Automods",
+    "wiki_sha": "3fa71af5e33a37eb",
+    "find": "take [2-4]",
+    "text": "take [3-4]",
+    "why": "automagic.txt groups 315-317: Spiked Shield takes 3-4"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Rules",
+    "wiki_sha": "cda6fc222d03ee6a",
+    "find": "Item types are colored <span class=\"d2-blue\">blue</span> if the affix can only appear on <span class=\"d2-blue\">magic</span> versions, and <span class=\"d2-yellow\">yellow</span> if they can appear on <span class=\"d2-blue\">magic</span> ''and'' <span class=\"d2-yellow\">rare</span>/<span class=\"d2-orange\">crafted</span> versions. In tables that include a rarity column, the possible rarities on which an affix can spawn are indicated as follows: <span class=\"d2-blue\">M</span> (magic), <span class=\"d2-yellow\">R</span> (rare), and <span class=\"d2-orange\">C</span> (crafted).",
+    "text": "Our tables show this in the On column.",
+    "why": "the sentences describe the PD2 wiki's table colours, not our tables"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Rules",
+    "wiki_sha": "cda6fc222d03ee6a",
+    "find": "It is shown alongside alvl, frequency (freq) and group in the tables on this page.",
+    "text": "Our tables show it in the Req Level column.",
+    "why": "the sentence describes the columns of the PD2 wiki's tables"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Rare Items",
+    "wiki_sha": "eb70d5c4ff1ba1ed",
+    "find": "{| class=\"wikitable\" style=\"text-align: center;\"\n! Item Level (ilvl) !! 3 Affixes !! 4 Affixes !! 5 Affixes !! 6 Affixes\n|-\n! 1–44\n| 12.5% || 37.5% || 37.5% || 12.5%\n|-\n! 45-64\n| — || 25% || 50% || 25%\n|-\n! 65-84\n| — || — || 50% || 50%\n|-\n! 85+\n| — || — || — || 100%\n|}",
+    "text": "Item level 1-44: 3, 4, 5 or 6 affixes, 25% each. 45-64: 4, 5 or 6, a third each. 65-84: 5 or 6, half each. 85 and higher: always 6.",
+    "why": "count = minimum + random(7 - minimum) (plugin/core-rules/item/affix_counts.cpp RareCount)"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Crafted Items",
+    "wiki_sha": "291d1bb95ce65c80",
+    "find": "Max 3 Prefixes or 3 Suffixes",
+    "text": "At most 3 prefixes and at most 3 suffixes",
+    "why": "a side that holds 3 is skipped (D2R crafted item maker, the same in 1.13c)"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "find": "Firstly, if the qlvl is higher than the ilvl, it gets used instead. Items won't naturally drop at ilvls below their qlvl, so this is only relevant if an item's ilvl gets modified afterward somehow, such as via [[Recipes#Imbue|imbuing]] or cube recipes.",
+    "text": "If the qlvl is higher than the ilvl, the qlvl is used instead.",
+    "why": "D2R and PD2 affix pickers; where such an item level comes from is not proven, so it is left off"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "find": "non-elite wands (1), staves (1), orbs (1)",
+    "text": "non-elite wands (1), all staves and orbs including elite (1)",
+    "why": "weapons.txt `magic lvl`, the same in original 1.13c"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "find": "<math>\\color{Tan}\n\\begin{aligned}\n& \\text{if } (maglvl > 0) \\\\\n& \\quad \\text{then } alvl = ilvl + maglvl\n\\end{aligned}\n</math>",
+    "text": "With a magic level: alvl = ilvl + maglvl, at most 99.",
+    "why": "D2R and PD2 affix pickers; the formula in plain text"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "find": "a qlvl of 1 (e.g.",
+    "text": "a qlvl of 0 or 1 (e.g.",
+    "why": "misc.txt: quivers have level 0"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "find": "<math>\\color{Tan}\n\\begin{aligned}\n& \\text{if } ilvl < (99 - \\lfloor qlvl/2 \\rfloor) \\\\\n& \\quad \\text{then } alvl = \\{ilvl - \\lfloor qlvl/2 \\rfloor\\} \\\\\n& \\text{else } alvl = \\{2 \\cdot ilvl - 99\\}\n\\end{aligned}\n</math>",
+    "text": "Below ilvl 99 - qlvl/2: alvl = ilvl - qlvl/2. Otherwise: alvl = 2 x ilvl - 99. qlvl/2 is cut to a whole number and alvl stays between 1 and 99.",
+    "why": "D2R and PD2 affix pickers; the formula in plain text"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "find": "For a visual, see the [https://docs.google.com/spreadsheets/d/1-vKTxRlgTxat3_INgrwa3YVMC3A3yJSMZw3uvD8YBoo/edit#gid=78975438 alvl chart]. A portion of the chart is included below, showing the relevant info for alvls 71 and higher. Follow the diagonal line of alvl values and you'll notice:",
+    "text": "In short:",
+    "why": "the chart and its picture are not on our page"
+  },
+  {
+    "page": "Item Bases",
+    "section": "General",
+    "wiki_sha": "65b447552917fa50",
+    "checked": [
+      "Ethereal items no longer have half durability",
+      "Strength and Dexterity requirements of ethereal items are reduced by 10 each",
+      "Throwing weapons (including potions) and arrows/bolts have unlimited quantity",
+      "All claws can now have pointmods (staffmods) - previously, claws couldn't if they had a qlvl below 40: all normal claws, Quhab, Wrist Spike, Fascia",
+      "Clubs can now have Druid pointmods",
+      "Quivers can now be Magic, Rare, and Unique",
+      "Quivers can now roll 1-2 sockets",
+      "Quivers now have Normal, Exceptional, and Elite versions",
+      "Quivers now have automods"
+    ],
+    "why": "item-rules.md (ethereal), ammo_wear.cpp (quantity), itemtypes.txt StaffMods and Rare, misc.txt gemsockets, automagic.txt"
+  },
+  {
+    "page": "Item Bases",
+    "section": "Automods",
+    "wiki_sha": "3fa71af5e33a37eb",
+    "checked": [
+      "Weapons",
+      "Staves now have 10%/30%/50% Faster Cast Rate (normal/exceptional/elite)",
+      "Throwing Knives have 15% Critical Strike Multiplier",
+      "Quivers",
+      "Arrows now have +2/+10/+18 to Maximum Damage (normal/exceptional/elite)",
+      "Bolts now have -2%/-4%/-6% to Enemy Physical Resistance (normal/exceptional/elite)",
+      "Armor",
+      "Removed hidden -5%/-10% movespeed penalty from medium/heavy chests and shields",
+      "Paladin shields have reduced ranges for \"All Resistances\" automod",
+      "Rainbow reduced from +[8-15] to +[5-10]",
+      "Scintillating reduced from +[16-30] to +[10-15]",
+      "Prismatic reduced from +[25-35] to +[15-20]",
+      "Bone Shield, Grim Shield, and Troll Nest have Magic Damage Reduced by [2-4]/[4-6]/[6-8]"
+    ],
+    "why": "automagic.txt groups 304-327 and armor.txt speed, against original 1.13c automagic.txt and armor.txt"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Rules",
+    "wiki_sha": "cda6fc222d03ee6a",
+    "checked": [
+      "Affixes are item modifiers which each add one or more item attributes. They are randomly selected for magic/rare/crafted items when those items are initially generated and each affix has its own weighted frequency, making some affixes rarer than others. Affixes are grouped and items cannot have more than one affix from each group - similar attributes are usually grouped together, but not always (notably prefixes/suffixes) so items can have multiple affixes which add the same attributes in some cases.",
+      "Item rarity and item level (ilvl) determine how many affixes the item can have."
+    ],
+    "why": "magicprefix.txt and magicsuffix.txt group, frequency, rare, level and levelreq; item-rules.md"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Magic Items",
+    "wiki_sha": "e01793f3a5115643",
+    "checked": [
+      "1–2 total affixes",
+      "1 Prefix and/or 1 Suffix",
+      "Guaranteed 2-Affix Threshold:",
+      "Item Level (ilvl) 65+: Weapons and Armor",
+      "Item Level (ilvl) 85+: Jewels and Jewelry",
+      "Item Level (ilvl) 90+: Charms"
+    ],
+    "why": "plugin/core-rules/item/affix_counts.cpp MagicForceLevel"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Rare Items",
+    "wiki_sha": "eb70d5c4ff1ba1ed",
+    "checked": [
+      "3–6 total affixes",
+      "Max 3 Prefixes and/or 3 Suffixes",
+      "Note: Rare Jewels will always have exactly 4 affixes regardless of ilvl."
+    ],
+    "why": "plugin/core-rules/item/affix_counts.cpp RareMinimum and RareCount"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Crafted Items",
+    "wiki_sha": "291d1bb95ce65c80",
+    "checked": [
+      "1–4 affixes in addition to fixed attributes (See Crafting for more information).",
+      "Item Level (ilvl) 1–30: 1 Affix 40%, 2 Affixes 20%, 3 Affixes 20%, 4 Affixes 20%",
+      "Item Level (ilvl) 31–50: 2 Affixes 60%, 3 Affixes 20%, 4 Affixes 20%",
+      "Item Level (ilvl) 51–70: 3 Affixes 80%, 4 Affixes 20%",
+      "Item Level (ilvl) 71+: 4 Affixes 100%"
+    ],
+    "why": "item-rules.md, Crafted affix count"
+  },
+  {
+    "page": "Item Affixes",
+    "section": "Affix Level",
+    "wiki_sha": "55d371f9c75144e5",
+    "checked": [
+      "An item's affix level (alvl) determines which affixes can spawn on it. The alvl is determined by 3 item properties: item level (ilvl), quality level (qlvl), and magic level (maglvl). Specific item bases always have the same qlvl & maglvl, whereas the ilvl varies depending on where the item is found.",
+      "For items with a magic level, this has the effect of reducing the minimum ilvl needed for an affix to spawn. For example, a tiara can get +2 to class skills at ilvl 77 rather than needing to be ilvl 90+. Diadems are an interesting case here - they have such a high qlvl and maglvl that their ilvl is irrelevant and their alvl is always 99.",
+      "any ilvl 85+ item will be alvl 71 or higher, and items with qlvl 1-27 can reach that alvl at lower ilvls",
+      "any ilvl 92+ item will be alvl 85 or higher, and items with qlvl 1-13 can reach that alvl at lower ilvls"
+    ],
+    "why": "D2R and PD2 affix pickers; weapons.txt and armor.txt level and magic lvl"
+  }
+]

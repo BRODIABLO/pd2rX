@@ -1,14 +1,26 @@
 """Affix pages from magicprefix.txt and magicsuffix.txt, in the game's groups."""
 
+import re
+
 import item_database as db
 
-from ._bases_affixes import empty, missing, unlisted
+from .. import source
+from ._bases_affixes import empty, intro, missing, unlisted
 
 ORDER = 401
 HEAD = [["Affix", 2], ["Attributes", 4], ["Item Types", 3], ["On", 1], ["Affix Level", 1], ["Req Level", 1],
         ["Frequency", 1]]
 JEWEL = "jewl"
 SIZE = 40  # groups of the game in one table
+EXPLAINED = ("Magic Items", "Rare Items", "Crafted Items", "Affix Level")
+
+
+def explanations(text):
+    """[(heading, wikitext)] of the wiki's general text; its lists of item types and quality levels are not taken."""
+    general = source.sections(text, 1).get("General Affix Info", "")
+    lead = re.split(r"^==(?!=)", general, maxsplit=1, flags=re.M)[0]
+    found = source.sections(general, 2)
+    return [("Affix Rules", lead)] + [(h, found[h]) for h in EXPLAINED if h in found]
 
 
 def records(context, table):
@@ -56,6 +68,9 @@ def build(context):
         found += entries(title, part)
     pages = [{"id": "Item Affixes", "title": "Item Affixes", "label": "Item Affixes", "wiki_page": "Item Affixes",
               "entries": found}]
+    text = context.page("Item Affixes")
+    if text is not None:
+        pages[0]["imported_intro"] = intro(context, "Item Affixes", explanations(text), "Affix Tables")
     return {"id": "item-affixes", "title": "Item Affixes", "kind": "tables", "pages": pages,
             "all_page": {"id": "All Item Affixes", "title": "All Item Affixes", "wiki_page": "Item Affixes",
                          "sections": ["Item Affixes"]}}

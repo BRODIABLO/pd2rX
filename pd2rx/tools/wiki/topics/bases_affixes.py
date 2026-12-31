@@ -2,7 +2,8 @@
 
 import item_database as db
 
-from ._bases_affixes import empty, missing, unlisted
+from .. import source
+from ._bases_affixes import empty, intro, missing, unlisted
 
 ORDER = 400
 POTIONS = "tpot"
@@ -68,6 +69,11 @@ def build(context):
     found = entries(context, "weapons.txt", WEAPON_HEAD) + entries(context, "armor.txt", ARMOR_HEAD)
     pages = [{"id": "Item Bases", "title": "Item Bases", "label": "Item Bases", "wiki_page": "Item Bases",
               "entries": found}]
+    text = context.page("Item Bases")
+    if text is not None:
+        parts = source.sections(text, 2)
+        pages[0]["imported_intro"] = intro(context, "Item Bases", [(h, parts[h]) for h in ("General", "Automods")
+                                                                   if h in parts], "Item Base Tables")
     return {"id": "item-bases", "title": "Item Bases", "kind": "tables", "pages": pages,
             "all_page": {"id": "All Item Bases", "title": "All Item Bases", "wiki_page": "Item Bases",
                          "sections": ["Item Bases"]}}
