@@ -2,6 +2,7 @@
 
 import json
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -14,7 +15,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
-from wiki import content, corrections, markup, site, source  # noqa: E402
+from wiki import content, corrections, markup, menu, site, source  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
@@ -488,6 +489,111 @@ class Site(Samples):
         self.assertTrue(build_wiki.ignored_or_outside(ROOT / "out/wiki"))
         self.assertTrue(build_wiki.ignored_or_outside(self.folder))
         self.assertFalse(build_wiki.ignored_or_outside(ROOT / "pd2rx/wiki/site"))
+
+
+# A page group's files as pd2rx/docs/wiki.md describes them, for two groups that do not exist.
+TOPIC = """\
+ORDER = 900
+
+
+def build(context):
+    entries = [{"name": "Thing", "corrections": context.corrections("@ Page", "Thing")}]
+    return {"id": "@", "title": "@", "kind": "skills", "all_page": {},
+            "pages": [{"id": "@ Page", "entries": entries}]}
+"""
+BUILD = """\
+import json, sys
+sys.path.insert(0, "pd2rx/tools")
+from pathlib import Path
+from wiki import content, menu
+built, report = content.build(Path(sys.argv[1]), content.load_corrections(Path("pd2rx/wiki/corrections")))
+groups = menu.build(Path(sys.argv[2]).read_text(encoding="utf-8"), menu.additions())
+print(json.dumps([built["topics"], groups, report["flagged"]]))
+"""
+
+
+class PageGroups(unittest.TestCase):
+    """Page groups are written side by side (BRODIABLO/Diablo#2173)."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+
+    def put(self, path, text):
+        (self.repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.repo / path).write_text(text, encoding="utf-8", newline="\n")
+
+    def git(self, *args):
+        command = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *args]
+        return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
+
+    def add_group(self, name):
+        """A branch from the base that adds a group's page, corrections and menu entry and drops its own line."""
+        self.git("switch", "-q", "-c", name, "base")
+        self.put(f"pd2rx/tools/wiki/topics/{name}.py", TOPIC.replace("@", name))
+        self.put(f"pd2rx/wiki/corrections/{name}.json",
+                 json.dumps([{"page": f"{name} Page", "section": "Thing", "text": f"{name} is right.", "why": "x"}]))
+        self.put(f"pd2rx/wiki/menu/{name}.json",
+                 json.dumps([{"group": "pd2rX", "target": f"{name} Page", "label": name}]))
+        (self.repo / f"pd2rx/tools/wiki/not_covered/{name}.toml").unlink()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", name)
+
+    def test_two_groups_on_separate_branches_merge_without_a_conflict_and_build(self):
+        for folder in ("pd2rx/tools", "pd2rx/wiki"):
+            shutil.copytree(ROOT / folder, self.repo / folder, ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("zz_one", "zz_two"):
+            self.put(f"pd2rx/tools/wiki/not_covered/{name}.toml", f'ticket = 1\ntitle = "{name}"\ncovers = []\n')
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "base")
+        self.git("branch", "base")
+        self.add_group("zz_one")
+        self.add_group("zz_two")
+        trees = []
+        for first, second in (("zz_one", "zz_two"), ("zz_two", "zz_one")):
+            self.git("switch", "-q", "-C", f"{first}-first", "base")
+            self.git("merge", "-q", "--no-edit", first)
+            self.git("merge", "-q", "--no-edit", second)  # raises on a conflict
+            trees.append(self.git("rev-parse", "HEAD^{tree}"))
+        self.assertEqual(trees[0], trees[1])
+        sidebar = ROOT / "pd2rx/tests/fixtures/wiki/MediaWiki__Sidebar.wiki"
+        said = subprocess.run([sys.executable, "-B", "-c", BUILD, str(ROOT / "pd2rx/tests/fixtures/wiki/root"),
+                               str(sidebar)], cwd=self.repo, check=True, capture_output=True, text=True).stdout
+        topics, groups, flagged = json.loads(said)
+        added = {topic["id"]: topic["pages"][0]["entries"][0]["corrections"][0]["text"] for topic in topics[-2:]}
+        self.assertEqual(added, {"zz_one": "zz_one is right.", "zz_two": "zz_two is right."})
+        ours = next(group for group in groups if group["title"] == "pd2rX")
+        self.assertEqual([entry["label"] for entry in ours["entries"]][-2:], ["zz_one", "zz_two"])
+        self.assertFalse([line for line in flagged if "zz_" in line])
+
+    def test_a_section_corrected_in_two_files_is_refused_and_both_are_named(self):
+        self.put("first.json", json.dumps([correction("a"), correction("b")]))
+        self.assertEqual(len(content.load_corrections(self.repo)), 2)
+        self.put("second.json", json.dumps([{**correction("c"), "find": "another statement"}]))
+        with self.assertRaises(SystemExit) as refused:
+            content.load_corrections(self.repo)
+        for said in ("first.json", "second.json", "Sample Skills / Hurricane"):
+            self.assertIn(said, str(refused.exception))
+
+    def test_the_menu_keeps_the_wiki_order_and_places_each_addition(self):
+        def entry(group, target, **where):
+            return {"group": group, "target": target, "label": target, **where}
+
+        text = "* Skills\n** All Druid Skills|Druid\n** Mercenary Skills|Mercenary Skills\n* Info\n** FAQ|FAQ"
+        self.put("b.json", json.dumps([entry("Skills", "Later", before="Mercenary Skills")]))
+        self.put("a.json", json.dumps([entry("Skills", "Earlier", before="Mercenary Skills"),
+                                       entry("pd2rX", "Ours")]))
+        built = menu.build(text, menu.additions(self.repo))
+        self.assertEqual({group["title"]: [e["target"] for e in group["entries"]] for group in built},
+                         {"Skills": ["All Druid Skills", "Earlier", "Later", "Mercenary Skills"],
+                          "Info": ["FAQ"], "pd2rX": ["Ours"]})
+        with self.assertRaisesRegex(SystemExit, "no group named 'Nowhere'"):
+            menu.build(text, [entry("Nowhere", "Lost")])
+        self.put("c.json", json.dumps([entry("Info", "Ours")]))
+        with self.assertRaisesRegex(SystemExit, "a.json and c.json"):
+            menu.additions(self.repo)
 
 
 class InGame(unittest.TestCase):

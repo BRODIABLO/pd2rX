@@ -53,7 +53,7 @@ def main(argv=None):
         raise SystemExit("the website needs the imported wiki text: pass --wiki with a pd2rX-wiki checkout")
     checkout = args.wiki if args.wiki and args.wiki.is_dir() else None
     pin = (WIKI / "pin.txt").read_text(encoding="utf-8").strip()
-    built, report = content.build(args.root, content.load_corrections(WIKI / "corrections.json"), checkout, pin)
+    built, report = content.build(args.root, content.load_corrections(WIKI / "corrections"), checkout, pin)
     if args.command == "site":
         tag = release.latest() if args.release == "auto" else None if args.release == "none" else args.release
         release.add(built, args.root, tag)

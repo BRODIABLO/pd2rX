@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2173: page groups are written side by side.
+
+[[change]]
+id = "wiki-page-groups"
+kind = "file"
+file = "pd2rx/tools/wiki/content.py"
+contains = ["def topic_list():", "def load_corrections(folder):"]
+why = "Each wiki page group owns its topic modules, corrections file and menu file, so two group branches merge without a conflict; a page section corrected in two files stops the build."
+verify = "pd2rx/tests/test_wiki.py PageGroups passes."

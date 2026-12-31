@@ -66,7 +66,7 @@ class Replay(unittest.TestCase):
         cls.entry = {"page": "Elemental Skills", "section": "Hurricane", "find": "lasts a while",
                      "wiki_sha": corrections.fingerprint(source.sections(text, 2)["Hurricane"]),
                      "text": "lasts 60 seconds", "why": "The skill table says so."}
-        put(cls.repo / "pd2rx/wiki/corrections.json", json.dumps([cls.entry]))
+        put(cls.repo / "pd2rx/wiki/corrections/druid-elemental.json", json.dumps([cls.entry]))
         put(cls.repo / "pd2rx/wiki/pin.txt", git(cls.wiki, "rev-parse", "HEAD") + "\n")
         put(cls.repo / "pd2rx/customizations.toml", 'upstream = "a"\n')
         put(cls.repo / RULE, "// rule\n")
@@ -107,10 +107,10 @@ class Replay(unittest.TestCase):
 
     def test_the_wiki_text_in_the_same_pull_request_passes(self):
         self.longer_hurricane()
-        self.edit("pd2rx/wiki/corrections.json", "lasts 60 seconds", "lasts 70 seconds")
+        self.edit("pd2rx/wiki/corrections/druid-elemental.json", "lasts 60 seconds", "lasts 70 seconds")
         code, said = self.check()
         self.assertEqual(code, 0, said)
-        self.assertIn("wiki text: changed (pd2rx/wiki/corrections.json)", said)
+        self.assertIn("wiki text: changed (pd2rx/wiki/corrections/druid-elemental.json)", said)
 
     def test_a_number_without_explanations_updates_by_itself_and_no_wiki_text_is_said(self):
         self.edit(RUNES, "\tstr\t5\t9", "\tstr\t6\t9")
@@ -138,7 +138,7 @@ class Replay(unittest.TestCase):
         self.assertIn("not covered yet (BRODIABLO/Diablo#2070): new skill:ama 'Volley'", said)
 
     def test_a_new_skill_with_no_page_and_no_missing_group_fails(self):
-        self.edit("pd2rx/tools/wiki/not_covered.toml", '"skill:ama", ', "")
+        self.edit("pd2rx/tools/wiki/not_covered/class-skills.toml", '"skill:ama", ', "")
         self.amazon_skill()
         code, said = self.check("add Volley\n\nWiki: none - no reason excuses a missing page")
         self.assertEqual(code, 1, said)
@@ -232,6 +232,22 @@ class BrokenLinks(unittest.TestCase):
             put(Path(folder) / "onehd.json", '"PanelManager:OpenPanel:pd2rx-wiki/One"\n'
                                              '"PanelManager:OpenPanel:pd2rx-wiki/Two"')
             self.assertEqual(check_wiki.broken_panel_links(Path(folder)), ["onehd.json: Two"])
+
+    def panels(self, target):
+        """The broken links of a page whose button opens `target`; page Two holds the widget S1."""
+        with tempfile.TemporaryDirectory() as folder:
+            put(Path(folder) / "onehd.json", json.dumps({"message": f"PanelManager:OpenPanel:pd2rx-wiki/{target}"}))
+            put(Path(folder) / "twohd.json", json.dumps({"children": [{"name": "Body", "children": [{"name": "S1"}]}]}))
+            return check_wiki.broken_panel_links(Path(folder))
+
+    def test_a_button_to_a_section_the_page_holds_is_good(self):
+        self.assertEqual(self.panels("Two/1"), [])
+
+    def test_a_button_to_a_section_of_a_missing_page_is_named(self):
+        self.assertEqual(self.panels("Three/1"), ["onehd.json: Three/1"])
+
+    def test_a_button_to_a_missing_section_is_named(self):
+        self.assertEqual(self.panels("Two/2"), ["onehd.json: Two/2"])
 
 
 if __name__ == "__main__":

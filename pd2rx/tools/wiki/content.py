@@ -1,21 +1,34 @@
 """Build the one content file from the tables, our corrections and, optionally, the pinned wiki text.
 
-A page group is one module in `wiki/topics/` with `build(context)`; TOPICS lists them.
+A page group owns its files and no line of a shared list: its modules in `wiki/topics/` (each with `build(context)` and
+`ORDER`), its `pd2rx/wiki/corrections/<group>.json` and, for a menu entry the PD2 wiki lacks, its `pd2rx/wiki/menu/`
+file.
 """
 
+import importlib
 import json
+import pkgutil
 import re
 from pathlib import Path
 
 import item_database as db
 
 from . import corrections, markup, menu, source
+from . import topics as topic_modules
 from .properties import Properties
-from .topics import druid_elemental, runewords
 
 SCHEMA_VERSION = 1
 MENU_PAGE, MAIN_PAGE = "MediaWiki:Sidebar", "Main Page"
-TOPICS = (runewords, druid_elemental)
+
+
+def topic_list():
+    """Every module in `wiki/topics/`, by its ORDER and then its name; a leading `_` marks a shared helper."""
+    found = [importlib.import_module(f"{topic_modules.__name__}.{module.name}")
+             for module in pkgutil.iter_modules(topic_modules.__path__) if not module.name.startswith("_")]
+    return tuple(sorted(found, key=lambda topic: (topic.ORDER, topic.__name__)))
+
+
+TOPICS = topic_list()
 
 
 def words(text):
@@ -84,7 +97,7 @@ def imported_text(context, topics):
         raise SystemExit(f"wiki text: index.json at {context.pin} does not list {', '.join(missing)}")
     return {"pin": context.pin, "license": "CC BY-SA 4.0",
             "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-            "menu": menu.build(context.page(MENU_PAGE)), "sources": {title: known[title] for title in sorted(used)}}
+            "menu": menu.build(context.page(MENU_PAGE), menu.additions()), "sources": {title: known[title] for title in sorted(used)}}
 
 
 def build(root, entries, checkout=None, pin=None):
@@ -109,5 +122,18 @@ def build(root, entries, checkout=None, pin=None):
     return content, context.report
 
 
-def load_corrections(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load_corrections(folder):
+    """The entries of every `*.json` file in `folder`, in name order. A page's section belongs to one file only."""
+    files = sorted(Path(folder).glob("*.json"), key=lambda path: path.name)
+    if not files:
+        raise SystemExit(f"wiki: no corrections file in {folder}")
+    entries, owner = [], {}
+    for path in files:
+        for entry in json.loads(path.read_text(encoding="utf-8")):
+            page, section = entry.get("page"), entry.get("section")
+            first = owner.setdefault((page, section), path)
+            if first != path:
+                raise SystemExit(f"wiki: {first.name} and {path.name} both correct {page} / {section}; keep that "
+                                 "section's entries in one of the two files")
+            entries.append(entry)
+    return entries

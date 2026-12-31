@@ -65,7 +65,7 @@ class Website(unittest.TestCase):
         git(wiki, "commit", "-q", "-m", "import")
         ours = Path(temp.name) / "ours"
         put(ours / "pin.txt", git(wiki, "rev-parse", "HEAD"))
-        put(ours / "corrections.json", "[]")
+        put(ours / "corrections" / "none.json", "[]")
         cls.sites = {}
         with mock.patch.object(build_wiki, "WIKI", ours):
             for tag in ("v1", "none"):
