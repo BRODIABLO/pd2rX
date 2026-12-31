@@ -29,8 +29,8 @@ def rows(column, found, color):
         x += width + GAP
     for height in heights:
         column.y += height * SIZE * pages.PITCH
-        column.box(LEFT, column.y - 1, WIDTH, 2, pages.CARD)
-    column.y += 4
+        column.box(LEFT, column.y - 1, WIDTH, 3, pages.CRIMSON)
+    column.y += 8
 
 
 def page(font, topic, page):

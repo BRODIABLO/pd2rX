@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 from wiki import content  # noqa: E402
+from wiki.game import pages  # noqa: E402
+from wiki.game.renderers import recipes as renderer  # noqa: E402
 from wiki.topics import recipes  # noqa: E402
 
 # Items whose drop rates are not published: BRODIABLO/Diablo#837 changes them.
@@ -63,6 +65,19 @@ class CubePages(unittest.TestCase):
 
     def test_no_drop_rate_that_is_about_to_change_is_shown(self):
         self.assertEqual([text for text in texts(self.entries) if RATE.search(text) and NO_RATE.search(text)], [])
+
+
+class InGameRows(unittest.TestCase):
+    def test_every_row_ends_with_a_rule_that_shows_on_the_page(self):
+        class Font:
+            def wrap(self, text, width, size):
+                return [text]
+
+        column = pages.Column(Font())
+        renderer.rows(column, [[["Key", "3 x Gem"], "Gem"], ["3 x Ring", "Amulet"]], pages.WHITE)
+        rules = [child["fields"] for child in column.children if child["type"] == "RectangleWidget"]
+        self.assertEqual([rule["color"] for rule in rules], [pages.CRIMSON] * 2)
+        self.assertGreaterEqual(min(rule["rect"]["height"] for rule in rules), 3)
 
 
 if __name__ == "__main__":
