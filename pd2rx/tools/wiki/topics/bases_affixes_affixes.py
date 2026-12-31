@@ -8,8 +8,9 @@ from .. import source
 from ._bases_affixes import empty, intro, missing, stats, unlisted
 
 ORDER = 401
-HEAD = [["Affix", 2], ["Attributes", 4], ["Item Types", 3], ["On", 1], ["Affix Level", 1], ["Req Level", 1],
-        ["Frequency", 1]]
+# Weights in hundredths: each column holds its longest word of the tables at the in-game text size.
+HEAD = [["Affix", 20], ["Attributes", 29], ["Item Types", 21], ["On", 9], ["Affix Level", 9], ["Req Level", 6],
+        ["Frequency", 6]]
 JEWEL = "jewl"
 SIZE = 40  # groups of the game in one table
 EXPLAINED = ("Magic Items", "Rare Items", "Crafted Items", "Affix Level")

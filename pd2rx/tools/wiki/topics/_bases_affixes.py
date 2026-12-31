@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import markup, source
-from ..properties import num
+from ..properties import num, roll
 
 
 def missing(context, *tables):
@@ -23,6 +23,40 @@ def empty(ident, title):
 def unlisted(context, page):
     """True when the imported text's checkout lacks this group's wiki page, as the wiki tests' small one does."""
     return context.checkout is not None and page not in source.origins(context.checkout, context.pin)
+
+
+# By namestr, the throwing potions whose name no table holds; the names are the PD2 wiki's (Item Codes, Throwing).
+NEW_POTIONS = {"cps": "Chilling Potion", "cpm": "Frost Potion", "cpl": "Freezing Potion",
+               "lps": "Charged Potion", "lpm": "Static Potion", "lpl": "Shock Potion"}
+
+
+def item_name(gen, row):
+    """A base item's name. The game shows a potion as its icon and at most a number, which reads as no name here."""
+    name = gen.base_name(row)
+    if re.search(r"[A-Za-z]", name):
+        return name
+    named = NEW_POTIONS.get(row["namestr"])
+    return named or gen.bases.get(row["namestr"], row)["name"]
+
+
+def map_line(context, code, low, high):
+    """The line of a map property, or None. The game writes these as "Monsters have", the value, then the stat."""
+    prop, gen = context.gen.props.get(code, {}), context.gen
+    if not code.startswith("map-"):
+        return None
+    lo, hi = db.number(low), db.number(high if high != "" else low)
+    negative = lo < 0 and hi < 0
+    value = ("-" + roll(-hi, -lo)) if negative else roll(lo, hi)
+    found = []
+    for name in filter(None, (prop.get(f"stat{n}") for n in range(1, 8))):
+        stat = gen.item_stats.get(name, {})
+        who, noun = gen.tr(stat.get("descstrpos", ""), ""), gen.tr(stat.get("descstr2", ""), "")
+        if not noun:
+            return None
+        plus = "+" if stat["descfunc"] in ("6", "8") and not negative else ""
+        unit = "%" if stat["descfunc"] in ("7", "8") else ""
+        found.append(f"{who} {noun}" if stat["descval"] == "0" else f"{who} {plus}{value}{unit} {noun}")
+    return found
 
 
 def charged(context, name, low, high, level):
@@ -77,7 +111,7 @@ def stats(context, cells, level=1):
         elif code == "sock":
             out.append(f"Socketed ({param or db.span(low, high)})")
         else:
-            out += context.properties.lines(code, param, low, high)
+            out += map_line(context, code, low, high) or context.properties.lines(code, param, low, high)
     if chill:
         last = max((i for i, line in enumerate(out) if "Cold" in line), default=None)
         if last is None:

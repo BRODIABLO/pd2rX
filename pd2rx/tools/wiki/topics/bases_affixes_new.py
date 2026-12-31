@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import markup
-from ._bases_affixes import empty, missing, unlisted
+from ._bases_affixes import empty, item_name, missing, unlisted
 
 ORDER = 403
 HEAD = [["Item", 3], ["Kind", 2], ["Base", 2], ["Req Level", 1]]
@@ -18,13 +18,13 @@ def known(gen):
     """{name in lower case: cells} of every item our tables name."""
     out = {}
     for code, row in gen.bases.items():
-        out[gen.base_name(row).casefold()] = [gen.base_name(row), "Item", "-", str(db.number(row["levelreq"]))]
+        out[item_name(gen, row).casefold()] = [item_name(gen, row), "Item", "-", str(db.number(row["levelreq"]))]
     for table, code, kind in (("uniqueitems", "code", "Unique"), ("setitems", "item", "Set")):
         for row in gen.tables.table(table):
             base = gen.bases.get(row[code])
             if base and row["disabled"] != "1" and row["spawnable"] != "0":
                 name = gen.tr(row["index"], row["index"])
-                out[name.casefold()] = [name, kind, gen.base_name(base), str(db.number(row["lvl req"]))]
+                out[name.casefold()] = [name, kind, item_name(gen, base), str(db.number(row["lvl req"]))]
     for row in gen.tables.table("runes"):
         if row["complete"] == "1":
             name = gen.tr(row["Name"], row["*Rune Name"] or row["Name"])
@@ -77,7 +77,7 @@ def build(context):
         entries += table(title, found)
     only = [gen.bases[c] for c in ONLY_PD2RX if c in gen.bases]
     only += [r for r in gen.bases.values() if r["type"] == ONLY_TYPE]
-    entries += table("Only in pd2rX", [[gen.base_name(r), "Item (pd2rX)", gen.type_name(r["type"]),
+    entries += table("Only in pd2rX", [[item_name(gen, r), "Item (pd2rX)", gen.type_name(r["type"]),
                                         str(db.number(r["levelreq"]))] for r in only])
     page = {"id": "New Items", "title": "New Items", "label": "New Items", "wiki_page": "New Items", "entries": entries}
     return {"id": "new-items", "title": "New Items", "kind": "tables", "pages": [page],

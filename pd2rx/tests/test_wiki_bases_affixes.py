@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 from wiki import content  # noqa: E402
 from wiki.game import font, pages as game  # noqa: E402
 from wiki.game.renderers import tables  # noqa: E402
-from wiki.topics import _bases_affixes  # noqa: E402
+from wiki.topics import _bases_affixes, bases_affixes_new  # noqa: E402
 
 
 class Pages(unittest.TestCase):
@@ -56,6 +56,69 @@ class Pages(unittest.TestCase):
             for entry in self.pages[page]["entries"]:
                 text = " ".join([*entry["row"], *entry.get("notes", [])])
                 self.assertNotRegex(text, r"%[+ds]|length:|item_num|map_|-\d+ Charges|\[parameter|\[roll")
+
+    def test_no_cell_breaks_inside_a_word_or_a_number_range(self):
+        measure = font.load(ROOT)
+        head, checked = None, []
+        for page in ("Item Bases", "Item Affixes", "Runes", "New Items"):
+            for entry in self.pages[page]["entries"]:
+                head = entry.get("head", head)
+                checked.append((page, head, entry["row"]))
+        gen = content.Context(ROOT, [], None, None).gen
+        # the built New Items lists only our own items without the wiki's text; any item we name can stand there
+        checked += [("New Items", bases_affixes_new.HEAD, row) for row in bases_affixes_new.known(gen).values()]
+        broken = set()
+        for page, head, row in checked:
+            total = sum(weight for _, weight in head)
+            for (title, weight), cell in zip(head, row):
+                width = int(game.TEXT_WIDTH * weight / total) - game.MIN_GAP
+                lines = measure.wrap(game.plain(cell), width, tables.SIZE)
+                if " ".join(lines) != " ".join(game.plain(cell).split()):
+                    broken.add((page, title, lines[0]))
+        self.assertEqual(sorted(broken)[:12], [])
+
+    def test_every_item_has_a_name(self):
+        names = [name for page in ("Item Bases", "Item Affixes", "Runes", "New Items") for name in self.names(page)]
+        gen = content.Context(ROOT, [], None, None).gen
+        names += [cells[i] for cells in bases_affixes_new.known(gen).values() for i in (0, 2)]
+        self.assertEqual(sorted({name for name in names if not name.strip() or name.strip().isdigit()}), [])
+        self.assertTrue({"Fulminating Potion", "Rancid Gas Potion", "Chilling Potion", "Shock Potion"}
+                        <= self.names("Item Bases"))
+
+    def test_map_affix_lines_name_their_stat(self):
+        context = content.Context(ROOT, [], None, None)
+        stats = lambda *cell: _bases_affixes.stats(context, [cell])  # noqa: E731
+        self.assertEqual(stats("map-mon-abs-cold%", "", "4", "6"), ["Monsters have [4-6]% Cold Absorb"])
+        self.assertEqual(stats("map-mon-ac%", "", "50", "100"), ["Monsters have +[50-100]% Enhanced Defense"])
+        self.assertEqual(stats("map-play-regen", "", "-40", "-30"), ["Players have -[30-40] Drain Life"])
+        self.assertEqual(stats("map-play-block", "", "-20", "-10"), ["Players have -[10-20]% Chance to Block"])
+        self.assertEqual(stats("map-mon-red-dmg", "", "100", "200"),
+                         ["Monsters take [100-200] Reduced Physical Damage"])
+        self.assertEqual(stats("map-mon-splash", "430", "100", "1"), ["Monster's Melee Attacks Deal Splash Damage"])
+        self.assertEqual(stats("map-mon-att-cast-speed", "", "40", "60"),
+                         ["Monsters have +[40-60]% Increased Attack Speed", "Monsters have +[40-60]% Faster Cast Rate"])
+        # every map line of the page ends in the stat noun the game's strings give it
+        gen, printed = context.gen, "; ".join(e["row"][1] for e in self.pages["Item Affixes"]["entries"])
+        for table in ("magicprefix", "magicsuffix"):
+            for row in gen.tables.table(table):
+                for i in (1, 2, 3):
+                    prop = gen.props.get(row[f"mod{i}code"].lower(), {})
+                    if row["spawnable"] != "1" or not row[f"mod{i}code"].startswith("map-"):
+                        continue
+                    for n in range(1, 8):
+                        noun = gen.tr(gen.item_stats.get(prop.get(f"stat{n}"), {}).get("descstr2", ""), "")
+                        self.assertIn(noun, printed)
+
+    def test_a_short_page_has_a_rule_under_each_row(self):
+        def rules(count):
+            rows = [{"name": "x", "group": "Axes", "row": ["x"]} for _ in range(count)]
+            rows[0].update(first=True, head=[["Name", 1]], notes=[])
+            rows[-1]["last"] = True
+            column = tables.page(font.load(ROOT), {}, {"label": "x", "title": "x", "entries": rows})[3]
+            return [c["fields"] for c in column.children if c["fields"].get("color") == game.CRIMSON]
+
+        self.assertEqual(len(rules(3)), 3)
+        self.assertEqual(rules(tables.RULED + 1), [])
 
     def test_the_explanations_stand_above_the_tables_in_game(self):
         note = {"depth": 0, "checked": True, "corrected": False}

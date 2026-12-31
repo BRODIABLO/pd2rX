@@ -3,7 +3,7 @@
 import item_database as db
 
 from .. import source
-from ._bases_affixes import empty, intro, missing, stats, unlisted
+from ._bases_affixes import empty, intro, item_name, missing, stats, unlisted
 
 ORDER = 400
 POTIONS = "tpot"
@@ -23,7 +23,7 @@ def damage(row):
 def cells(gen, row):
     fields = gen.base_fields(row)
     numbers, _ = gen.base_details(row)
-    head = [gen.base_name(row), fields["tier"][0], str(numbers["required_level"])]
+    head = [item_name(gen, row), fields["tier"][0], str(numbers["required_level"])]
     sockets = str(numbers.get("max_sockets", "-"))
     if row["file"] == "weapons.txt":
         return head + [str(numbers["strength"] or "-"), str(numbers["dexterity"] or "-"), row["level"],
@@ -74,8 +74,9 @@ def entries(context, file, head):
         rolls = db.distinct(roll for r in members for roll in extra.get(r["code"], []) if roll)
         if rolls:
             notes.append(automod_note(rolls))
-        found = [{"name": gen.base_name(r), "group": group, "row": cells(gen, r),
-                  "corrections": []} for r in members]
+        # PD2's throwing potions repeat the original ones, which drop nowhere: one row for both
+        listed = db.distinct(tuple(cells(gen, r)) for r in members)
+        found = [{"name": row[0], "group": group, "row": list(row), "corrections": []} for row in listed]
         found[0].update(first=True, head=head, notes=notes)
         found[-1]["last"] = True
         out += found

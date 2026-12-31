@@ -5,12 +5,17 @@ from itertools import groupby
 from .. import pages
 
 SIZE, INDENT = 26, 30
+RULED = 300  # rows a page can hold with a rule under each and stay under the game's 1,000 widgets
 
 
-def table(column, rows):
+def widths(head):
+    total = sum(weight for _, weight in head)
+    return [int(pages.TEXT_WIDTH * weight / total) for _, weight in head]
+
+
+def table(column, rows, ruled):
     first = rows[0]
-    total = sum(weight for _, weight in first["head"])
-    widths = [int(pages.TEXT_WIDTH * weight / total) for _, weight in first["head"]]
+    columns = widths(first["head"])
     column.marks.append((first["group"], column.y))
     column.line(10, column.y, pages.TEXT_WIDTH, first["group"], pages.GOLD, 34)
     column.y += 56
@@ -18,20 +23,24 @@ def table(column, rows):
         column.y += column.block(10, column.y, pages.TEXT_WIDTH, [note], pages.LIGHT, SIZE) + 6
     column.box(10, column.y, pages.TEXT_WIDTH, 44, pages.HEAD)
     x = 10
-    for (title, _), width in zip(first["head"], widths):
+    for (title, _), width in zip(first["head"], columns):
         column.line(x + 8, column.y + 2, width - pages.MIN_GAP, title, pages.GOLD, SIZE)
         x += width
     column.y += 50
     wrapped = [[column.font.wrap(pages.plain(cell), width - pages.MIN_GAP, SIZE)
-                for cell, width in zip(entry["row"], widths)] for entry in rows]
+                for cell, width in zip(entry["row"], columns)] for entry in rows]
     heights = [max(map(len, cells)) for cells in wrapped]
     x = 10
-    for i, width in enumerate(widths):
+    for i, width in enumerate(columns):
         text = [line for cells, height in zip(wrapped, heights) for line in cells[i] + [""] * (height - len(cells[i]))]
         column.text(x + 8, column.y, width - pages.MIN_GAP, sum(heights) * SIZE * pages.PITCH, "\n".join(text),
                     pages.WHITE, SIZE, top=True)
         x += width
-    column.y += sum(heights) * SIZE * pages.PITCH + 30
+    for height in heights:
+        column.y += height * SIZE * pages.PITCH
+        if ruled:
+            column.box(10, column.y - 1, pages.TEXT_WIDTH, 3, pages.CRIMSON)
+    column.y += 30
 
 
 def explanations(column, sections):
@@ -55,6 +64,6 @@ def page(font, topic, page):
     for entry in page["entries"]:
         rows.append(entry)
         if entry.get("last"):
-            table(column, rows)
+            table(column, rows, len(page["entries"]) <= RULED)
             rows = []
     return "Items", page["label"], page["title"], column
