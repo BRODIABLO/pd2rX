@@ -196,3 +196,11 @@ introduction line. The entry is flagged when the section changes or holds no sta
 ## Move the pin
 
 Put the new full commit SHA of pd2rX-wiki in `pd2rx/wiki/pin.txt`, build, and review every `flagged` correction.
+
+## Explanation being checked
+
+A PD2R sync marks each section whose numbers it changed, and each new one, in `pd2rx/wiki/checking.json`
+(BRODIABLO/Diablo#2069). The website and the in-game pages show "explanation being checked" there. A change to the section's corrections removes
+the mark; when the text is right as it stands, delete its line. A sync resolved by hand runs
+`python pd2rx/tools/mark_wiki.py --base origin/main` and commits the file. Each sync run keeps one `wiki-checking` ticket
+in pd2rX listing the marks on main.
