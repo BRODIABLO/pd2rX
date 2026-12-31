@@ -6,18 +6,6 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 ## Unreleased
 
-#### Items
-
-- Holy Grail: Softcore characters share finds, as do Hardcore ones; new finds show in yellow.
-
-#### Changes
-
-- Map orb tooltips now say who sells them, which maps they take and how to infuse them.
-- The Cube shortcuts leave a stack where it is when you have no Horadric Cube.
-- A fortified map opened from an old stack keeps its fortification.
-- A map opened on the Harrogath waypoint now puts its portal beside it, so a click enters the map.
-- Corruption no longer rolls the weakest common bonuses; the other common ones roll more often.
-
 ## 0.11.0-alpha.pd2rx (2026-12-30)
 
 #### Bug Fixes
@@ -125,6 +113,11 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Corruption no longer rolls the weakest common bonuses; the other common ones roll more often.
+- A map opened on the Harrogath waypoint now puts its portal beside it, so a click enters the map.
+- A fortified map opened from an old stack keeps its fortification.
+- The Cube shortcuts leave a stack where it is when you have no Horadric Cube.
+- Map orb tooltips now say who sells them, which maps they take and how to infuse them.
 - With a controller, a Materials tab slot keeps focus after a take or put: A works again at once.
 - pd2rX has its own loot filter, with the same profiles. The volume sliders now affect drop sounds once.
 - Character selection has a Play button under your character.
@@ -248,6 +241,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Items
 
+- Holy Grail: Softcore characters share finds, as do Hardcore ones; new finds show in yellow.
 - The `$` sell tag now also shows in the tooltip of items you own, not only on the ground.
 - Throwing potions have their own icon, so they no longer look like drinkable potions.
 - Ctrl + right click identifies an item with your scroll or tome; it no longer drops items.
