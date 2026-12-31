@@ -72,11 +72,18 @@ class CubePages(unittest.TestCase):
         self.assertIn("Portal to Uber Tristram", rows)
         self.assertEqual([line for line in texts(self.entries) if line.startswith("1 x ")], [])
 
+    def test_a_ranged_socket_roll_says_the_base_caps_it(self):
+        corruptions = next(page for page in self.topic["pages"] if page["title"] == "Corruptions")
+        tables = [t for e in corruptions["entries"] for t in e["tables"]]
+        self.assertEqual([line for line in texts(tables) if "1-6 sockets" in line], [])
+        self.assertIn("Gains sockets: random, up to the base's maximum", set(texts(tables)))
+
     def test_the_vial_says_what_becomes_ethereal_and_what_is_refused(self):
         makes = [makes for _, makes in self.table("Vial of Lightsong")["rows"]]
         self.assertEqual({m[0] for m in makes}, {"Your Weapon, now Ethereal", "Your Armor, now Ethereal"})
-        for lines in makes:
-            self.assertIn(recipes.NOT_ETHEREAL, lines)
+        refused = {lines[0]: lines[1:] for lines in makes}
+        self.assertEqual(refused["Your Weapon, now Ethereal"], [recipes.NOT_ETHEREAL])
+        self.assertEqual(refused["Your Armor, now Ethereal"], [recipes.NOT_ETHEREAL_ARMOR])
 
     def test_rows_the_plugin_switches_on_are_shown(self):
         rerolled = self.table("Demonic Cube reroll")["rows"]

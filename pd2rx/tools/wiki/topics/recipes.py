@@ -16,6 +16,7 @@ SHADOWED = "An earlier row takes the same ingredients, so this one never matches
 NO_SET_QUIVER = "It asks for a set quiver and no set quiver exists."
 # What cube refuses (plugin/common/cube_refusals.h).
 NOT_ETHEREAL = "Not bows, crossbows, throwing potions, Phase Blades or indestructible items"
+NOT_ETHEREAL_ARMOR = "Not indestructible items"
 NO_CIRCLETS = "Circlets, coronets, tiaras and diadems are refused"
 ALL_PAGE = {"id": "All Recipes", "title": "All Recipes", "wiki_page": "Recipes",
             "sections": ["Recipes"]}
@@ -331,7 +332,7 @@ def result(context, row, suffix="", drop=()):
     elif row.data["min diff"] not in ("", "0"):
         gen.warnings[f"cube row {row.line} min diff"] = row.data["min diff"]
     if ethereal_now:
-        lines.append(NOT_ETHEREAL)
+        lines.append(NOT_ETHEREAL if "weap" in row.codes else NOT_ETHEREAL_ARMOR)
     plain = code in gen.bases and (rune(code) or code in GEM_CODES) and row.data[f"{prefix}ilvl"] == "100"
     return lines + (item_level(row, prefix) if code != "useitem" and not plain else [])
 
@@ -578,7 +579,10 @@ def outcome(context, r):
     if r.o == "usetype" and "rar" in r.out:
         return "rare", "Becomes a rare item of the same type"
     if sockets(r, ""):
-        return "sockets", "Gains sockets: " + sockets(r, "")[5:]
+        count = sockets(r, "")[5:]
+        if "-" in count.split()[0]:  # a ranged roll is cut to what the base takes
+            count = "random, up to the base's maximum"
+        return "sockets", "Gains sockets: " + count
     text = "\n".join(modifiers(context, r))  # one line per property: a cell lists them
     if r.o not in ("useitem", "usetype"):
         name = " ".join([*(QUALITIES[t] for t in r.out if t in QUALITIES), word(context.gen, r.o)])
