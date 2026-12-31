@@ -57,8 +57,8 @@ def main(argv=None):
     if args.command == "site":
         tag = release.latest() if args.release == "auto" else None if args.release == "none" else args.release
         release.add(built, args.root, tag)
-    if args.command != "content":
-        pd2r.apply(built, args.root)  # off until pd2r.MARKS; check_wiki.py diffs `content` builds
+    if args.command == "site":  # the in-game pages do not draw the marks yet; check_wiki.py diffs `content` builds
+        pd2r.apply(built, args.root)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in (("content.json", built), ("report.json", report)):
         (args.out / name).write_text(db.dump(value, 1), encoding="utf-8", newline="\n")

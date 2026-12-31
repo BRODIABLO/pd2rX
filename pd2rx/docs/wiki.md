@@ -52,6 +52,12 @@ pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never 
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
+PD2R marks (BRODIABLO/Diablo#2221): `site` runs the builder on the tables of the merged PD2R commit too
+(`upstream` in `pd2rx/customizations.toml`; a tree without that file gets no marks) and marks what differs as new or
+changed, with PD2R's value (`pd2r.py`). A renderer prints `{{pd2r..}}` tokens as they are (`new_mark` and `fact_mark`
+in `site/page.py`), and the page shell turns them into words and explains them once. A topic's names must not depend on
+strings pd2rX renames, or the two builds do not pair. The in-game pages have no marks yet.
+
 Pages of our own (BRODIABLO/Diablo#2214):
 
 - `wiki_page: null` (on a page or an `all_page`): the PD2 wiki lacks it, so no "PD2 Wiki Page" tab and no credit of

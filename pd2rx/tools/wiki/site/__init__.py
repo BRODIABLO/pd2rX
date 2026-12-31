@@ -9,9 +9,9 @@ from html import escape
 from importlib import import_module
 from pathlib import Path
 
-from .. import marks
+from .. import marks, pd2r
 from . import icons
-from .page import Page, file_name, menu_items, next_note, shell, text_blocks
+from .page import Page, file_name, menu_items, new_mark, next_note, shell, text_blocks
 
 ASSETS = ("style.css", "site.js")
 
@@ -36,6 +36,9 @@ def entries(page, renderer, found, pictures):
         renderer.render(page, entry, pictures.get(entry["name"]))
         if entry.get("checking"):  # the first part is the entry's heading
             page.parts.insert(start + 1, f'<p class="chk">{marks.LABEL}</p>')
+        page.parts[start] = page.parts[start].replace("</h", new_mark(entry) + "</h", 1)
+        if entry.get("pd2r_removed"):
+            page.add(f'<p>{pd2r.was("")} PD2R also has: {escape("; ".join(entry["pd2r_removed"]))}</p>')
 
 
 def removed_note(page, found, built_from):

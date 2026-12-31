@@ -8,6 +8,7 @@ a skill row with another value has "pd2r_changed", and an entry lists what only 
 """
 
 import json
+import re
 import shutil
 import tempfile
 import tomllib
@@ -15,10 +16,12 @@ from pathlib import Path
 
 from . import content, markup, snapshot
 
-# The one switch: off until the website and the in-game pages draw the tokens, so no `{{` reaches a built file.
-MARKS = False
+# The website's switch. The in-game pages do not draw the tokens yet, so `build_wiki.py` calls `apply` for `site` only.
+MARKS = True
 REGISTER = "pd2rx/customizations.toml"
 NEW = "{{pd2rx:new}}"
+# Group 1 is PD2R's text: "" for "changed" with no text to show, None for "new".
+TOKEN = re.compile(r"\{\{(?:pd2rx:new|pd2r:(.*?))\}\}", re.DOTALL)
 # fields that say which thing this is, that no table gives (see `marks.numbers`) or that no page shows
 SAME = {"name", "title", "label", "heading", "skill", "key", "head", "source", "covers", "value", "depth",
         "compared", "imported", "corrections", "icon_frame", "skill_id", "checking"}
@@ -27,6 +30,11 @@ FACTS = {"runes"}  # lists of words that are no lines of text
 
 def was(text):
     return f"{{{{pd2r:{text}}}}}"
+
+
+def plain(text):
+    """`text` without its tokens."""
+    return TOKEN.sub("", text)
 
 
 def ref(root):
@@ -221,6 +229,6 @@ def compare(built, theirs):
 
 
 def apply(built, root):
-    if MARKS:
+    if MARKS and (Path(root) / REGISTER).is_file():  # a tree without the register names no PD2R commit
         compare(built, reference(root))
     return built

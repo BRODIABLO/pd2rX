@@ -180,13 +180,14 @@ def word(gen, code):
     if re.fullmatch(r"r\d\dg", code):
         code = code[:-1]
     if code in gen.bases:
-        name = gen.base_name(gen.bases[code])
-        # A throwing potion's game name is a colored glyph and its tier digit: read the table's name instead.
-        if not name.isdigit():
-            return name
         table = gen.bases[code]["name"]
+        # pd2rX names a throwing potion with a colored glyph and its tier digit, PD2R with words: read the table's
+        # name instead, so that the recipes of both pair (the PD2R marks compare them).
         thrown = re.fullmatch(r"TPot (\w+) (\w+)", table)
-        return f"{thrown[2]} {thrown[1].replace('Light', 'Lightning')} Throwing Potion" if thrown else table
+        if thrown:
+            return f"{thrown[2]} {thrown[1].replace('Light', 'Lightning')} Throwing Potion"
+        name = gen.base_name(gen.bases[code])
+        return table if name.isdigit() else name
     return gen.tr(code, gen.type_name(code))
 
 

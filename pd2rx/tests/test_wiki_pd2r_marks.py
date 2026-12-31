@@ -11,8 +11,10 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+import build_wiki  # noqa: E402
 import item_database as db  # noqa: E402
-from wiki import content, pd2r  # noqa: E402
+from wiki import content, pd2r, site  # noqa: E402
+from wiki.topics import recipes  # noqa: E402
 
 FIXTURE = ROOT / "pd2rx/tests/fixtures/wiki/root"
 TABLES = "files/data/global/excel"
@@ -85,6 +87,59 @@ class Tables(unittest.TestCase):
             found = db.dump(self.build(self.runes.replace(b"str\t5\t9", b"str\t6\t9")))
         self.assertNotIn("{{", found)
         self.assertNotIn("pd2r_", found)
+
+
+    def test_a_tree_without_the_register_builds_with_no_marks(self):
+        (self.root / pd2r.REGISTER).unlink()
+        self.assertNotIn("pd2r_", db.dump(self.build(self.runes)))
+
+
+def website(**entries):
+    """{file name: text} of a site of one recipe page per keyword, each with those entries."""
+    topic = {"id": "t", "kind": "recipes", "title": "T",
+             "pages": [{"id": name, "title": name, "label": name, "entries": found} for name, found in entries.items()]}
+    front = {"url": "u", "revision": 1, "changed": "d"}  # what the site's own front page names as its source
+    imported = {"menu": [], "sources": {"Main Page": front, "MediaWiki:Sidebar": front}, "license": "L",
+                "license_url": "u"}
+    files = site.render({"imported_text": imported, "topics": [topic]}, ROOT)
+    return {name: data.decode("utf-8") for name, data in files.items()}
+
+
+def recipe(name, *rows, **fields):
+    return {"name": name, "covers": [], "lines": [], "corrections": [],
+            "tables": [{"title": "Sockets", "head": ["Item", "Result"], "rows": list(rows)}], **fields}
+
+
+class Website(unittest.TestCase):
+    def test_tokens_become_words_and_none_is_left_in_any_file(self):
+        rows = [["Gem" + pd2r.NEW, "3 Sockets" + pd2r.was("2 &amp; 1")]]
+        found = website(Marked=[recipe("R", *rows, pd2r_new=True, pd2r_removed=["Cube"])])
+        page = found["Marked.html"]
+        self.assertIn('Gem <span class="pd2rx">[New in pd2rX]</span>', page)
+        self.assertIn('3 Sockets <span class="pd2rx">[Changed in pd2rX - PD2R: 2 &amp;amp; 1]</span>', page)
+        self.assertIn('R <span class="pd2rx">[New in pd2rX]</span></h2>', page)
+        self.assertIn('<span class="pd2rx">[Changed in pd2rX]</span> PD2R also has: Cube', page)
+        for name, text in found.items():
+            self.assertNotIn("{{", text, name)
+
+    def test_a_page_with_a_mark_explains_it_once_and_another_not_at_all(self):
+        rows = [["Gem" + pd2r.NEW, "a" + pd2r.was("b")], ["Orb" + pd2r.NEW, "c"]]
+        found = website(Marked=[recipe("R", *rows), recipe("S", *rows)], Plain=[recipe("P", ["Gem", "a"])])
+        self.assertEqual(found["Marked.html"].count("compare this page with PD2R"), 1)
+        self.assertNotIn("compare this page with PD2R", found["Plain.html"])
+
+    def test_the_in_game_pages_get_no_marks_yet(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(pd2r, "apply") as apply, \
+                mock.patch.object(build_wiki.game, "write", return_value={"p": 1}):
+            build_wiki.main(["game", f"{folder}/out", "--root", str(FIXTURE), "--into", f"{folder}/data"])
+        apply.assert_not_called()
+
+
+class PotionNames(unittest.TestCase):
+    def test_a_throwing_potion_reads_the_same_however_its_item_is_named(self):
+        for name in ("3", "Fulminating Potion"):
+            gen = mock.Mock(bases={"tpfs": {"name": "TPot Fire Small"}}, base_name=mock.Mock(return_value=name))
+            self.assertEqual(recipes.word(gen, "tpfs"), "Small Fire Throwing Potion")
 
 
 class Entries(unittest.TestCase):
