@@ -35,7 +35,7 @@ class CubePages(unittest.TestCase):
         corrections = content.load_corrections(ROOT / "pd2rx/wiki/corrections")
         context = content.Context(ROOT, corrections, None, None)
         cls.rows = recipes.cube_rows(context)
-        cls.left_out = recipes.left_out(cls.rows)
+        cls.left_out = recipes.left_out(context.gen, cls.rows)
         cls.topic = recipes.build(context)
         cls.entries = [entry for page in cls.topic["pages"] for entry in page["entries"]]
 
@@ -50,6 +50,73 @@ class CubePages(unittest.TestCase):
         # The +5/+7 required level upgrades take the ingredients of an earlier row, which wins.
         never = {row.line for row in self.rows if row.mod == "levelreq"}
         self.assertEqual(never - {*self.left_out}, set())
+
+    def table(self, title):
+        return next(t for e in self.entries for t in e["tables"] if t["title"].removesuffix(" (pd2rX)") == title)
+
+    def entry(self, name):
+        return next(e for e in self.entries if e["name"] == name)
+
+    def test_a_row_that_an_earlier_row_always_matches_is_left_out(self):
+        # 2123: D2R's crafts, behind PD2R's ethereal and non-ethereal rows together. 2182: a Puzzle of fewer sockets.
+        shadowed = {86, 2004, 2108, *range(2123, 2159), 2182, 2184, 2185, 2196, 2197}
+        self.assertEqual(shadowed - {*self.left_out}, set())
+        # Rows behind a row with a condition stay: it does not always match.
+        conditional = {row.line for row in self.rows if row.op in ("16", "18")}
+        self.assertEqual({line for line, why in self.left_out.items() if why == recipes.SHADOWED} & conditional, set())
+
+    def test_portals_say_where_they_go_and_when(self):
+        rows = {makes[0]: makes for _, makes in self.table("Open a portal")["rows"]}
+        self.assertIn("Hell only", rows["Portal to Colossal Summit"])
+        self.assertIn("Hell only", rows["Portal to Matron's Den, Forgotten Sands or Furnace of Pain"])
+        self.assertIn("Portal to Uber Tristram", rows)
+        self.assertEqual([line for line in texts(self.entries) if line.startswith("1 x ")], [])
+
+    def test_the_vial_says_what_becomes_ethereal_and_what_is_refused(self):
+        makes = [makes for _, makes in self.table("Vial of Lightsong")["rows"]]
+        self.assertEqual({m[0] for m in makes}, {"Your Weapon, now Ethereal", "Your Armor, now Ethereal"})
+        for lines in makes:
+            self.assertIn(recipes.NOT_ETHEREAL, lines)
+
+    def test_rows_the_plugin_switches_on_are_shown(self):
+        rerolled = self.table("Demonic Cube reroll")["rows"]
+        self.assertEqual([needs[0].split()[0] for needs, _ in rerolled], ["Unique", "Set"])
+        self.assertEqual(len(self.table("Raise the splash tier")["rows"]), 8)
+        source = (ROOT / "plugin/core-rules/cube_rules.cpp").read_text(encoding="utf-8")
+        for op in recipes.SWITCHED_ON:
+            self.assertEqual(sum(row.op == op for row in self.rows), {"31": 16, "32": 8}[op])
+        self.assertEqual(source.count("pd2rx::rowswitch::SwitchOn(context, g_tables,"), len(recipes.SWITCHED_ON))
+
+    def test_crafted_helms_say_which_helms_are_refused(self):
+        cells = [needs for e in self.entries for t in e["tables"] if t["head"][0] == "Item" for needs, *_ in t["rows"]]
+        helms = [cell for cell in cells if "Helm" in str(cell)]
+        self.assertTrue(helms)
+        for cell in helms:
+            self.assertEqual(cell, ["Magic or Rare Helm (not circlets)", recipes.NO_CIRCLETS])
+        self.assertEqual([c for c in texts(cells) if "Rare or Magic" in c], [])
+
+    def test_boots_gloves_and_belts_never_gain_sockets(self):
+        for name in ("Boots", "Gloves", "Belts"):
+            table = next(t for t in self.entry("Equipment Corruptions")["tables"] if t["title"] == name)
+            self.assertNotIn("Gains sockets", [row[0] for row in table["rows"]], name)
+
+    def test_no_set_quiver_is_offered(self):
+        heads = [h for t in self.entry("Equipment Corruptions")["tables"] if t["title"] == "Quivers" for h in t["head"]]
+        self.assertNotIn("Set, with sockets", heads)
+        self.assertIn(626, self.left_out)
+
+    def test_socket_counts_have_their_odds(self):
+        tables = self.entry("Equipment Corruption Modifiers")["tables"]
+        rows = next(t for t in tables if t["title"] == "Quivers")["rows"]
+        self.assertTrue({"Gains sockets: 1 socket", "Gains sockets: 2 sockets"} <= {row[0] for row in rows})
+
+    def test_no_noise_about_item_level_or_difficulty_numbers(self):
+        self.assertNotIn("Item level: 100% of the item level",
+                         [line for _, makes in self.table("Promote gems")["rows"] for line in makes])
+        numbered = re.compile(r"difficulty (levels? )?[0-2]\b|\blevel 0\b", re.IGNORECASE)
+        shipped = texts([[entry["tables"], entry.get("imported"), [c.get("text") for c in entry["corrections"]]]
+                         for entry in self.entries])
+        self.assertEqual([line for line in shipped if numbered.search(line)], [])
 
     def test_item_types_that_share_a_recipe_share_a_row(self):
         for entry in self.entries:

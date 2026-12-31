@@ -1,10 +1,22 @@
 """The Horadric Cube pages: every enabled cubemain row in one player-facing group, or left out with a reason."""
 
+import itertools
 import re
 
 from .. import markup, source
 
 ORDER = 500  # place among the topics
+# Cube ops whose rows ship switched off and core-rules switches on as the tables load (plugin/core-rules/cube_rules.cpp,
+# EnableCubeRows): the Demonic Cube reroll and the splash ladder upgrades.
+REROLL, SPLASH = "31", "32"
+SWITCHED_ON = (REROLL, SPLASH)
+# A row with one of these ops matches only while an item's stat or the difficulty says so.
+ON_A_VALUE = {"16", "18"}
+SHADOWED = "An earlier row takes the same ingredients, so this one never matches."
+NO_SET_QUIVER = "It asks for a set quiver and no set quiver exists."
+# What cube refuses (plugin/common/cube_refusals.h).
+NOT_ETHEREAL = "Not bows, crossbows, throwing potions, Phase Blades or indestructible items"
+NO_CIRCLETS = "Circlets, coronets, tiaras and diadems are refused"
 ALL_PAGE = {"id": "All Recipes", "title": "All Recipes", "wiki_page": "Recipes",
             "sections": ["Recipes"]}
 GEM_CODES = {p + c for p in ("gc", "gf", "gs", "gl", "gp", "sk") for c in "vrbygwc"} | \
@@ -26,9 +38,10 @@ NAMES = {"weap": "Weapon", "tors": "Body Armor", "helm": "Helm", "armo": "Armor"
          "gg4d": "Perfect Diamond", "gg4e": "Perfect Emerald", "gg4s": "Perfect Sapphire",
          "gg4t": "Perfect Topaz", "gg4z": "Perfect Skull", "ggm3": "Flawless Gem", "ggm4": "Perfect Gem",
          "ggmd": "Diamond", "ggmr": "Ruby", "ggmz": "Skull",
-         "Cow Portal": "Portal to the Cow Level", "Pandemonium Portal": "Pandemonium Portal",
+         "Cow Portal": "Portal to the Cow Level",
+         "Pandemonium Portal": "Portal to Matron's Den, Forgotten Sands or Furnace of Pain",
          "gpl": "Strangling Gas Potion", "opm": "Exploding Potion", "wms": "Thawing Potion",
-         "yps": "Antidote Potion", "Red Portal": "Portal to Tristram", "Pandemonium Finale Portal": "Pandemonium Finale Portal"}
+         "yps": "Antidote Potion", "Red Portal": "Portal to Tristram", "Pandemonium Finale Portal": "Portal to Uber Tristram"}
 QUALITIES = {"low": "Low Quality", "nor": "Normal", "hiq": "Superior", "mag": "Magic", "rar": "Rare",
              "set": "Set", "uni": "Unique", "crf": "Crafted"}
 TIERS = {"bas": "Basic", "exc": "Exceptional", "eli": "Elite"}
@@ -103,15 +116,15 @@ def map_quality(r):
     return r.o == "usetype" and r.quantity(r.codes[0]) == 1 and not r.has("scrb") or r.has("irma", "imma")
 
 
-LEFT_OUT = (
-    ("A refusal: when its items are in the Cube nothing is made, so it is not a recipe.", lambda r: r.op == "30"),
-    ("An earlier row takes the same ingredients, so this one never matches.",
-     lambda r: r.mod == "levelreq" and ("exc" in r.out or "eli" in r.out)),
-    ("A map recipe: it is on the map pages (BRODIABLO/Diablo#2076).",
-     lambda r: r.o in ORBS or plain_map(r) and (map_quality(r) or r.quantity(r.codes[0]) == 3
-                                                or r.has("scrb", "std", "fort", "iwss")
-                                                or any(c.startswith("ive") for c in r.set))),
-)
+REFUSAL = "A refusal: when its items are in the Cube nothing is made, so it is not a recipe."
+MAP_PAGE = "A map recipe: it is on the map pages (BRODIABLO/Diablo#2076)."
+
+
+def map_recipe(r):
+    return r.o in ORBS or plain_map(r) and (map_quality(r) or r.quantity(r.codes[0]) == 3
+                                            or r.has("scrb", "std", "fort", "iwss")
+                                            or any(c.startswith("ive") for c in r.set))
+
 
 FAMILIES = {"Blood": ("gg4r", "gpr", "crfb"), "Caster": ("gg4a", "gpv", "crfc"), "Hitpower": ("gg4s", "gpb", "crfh"),
             "Safety": ("gg4e", "gpg", "crfs"), "Vampiric": ("gg4z", "skz", "crfv"),
@@ -125,6 +138,7 @@ GROUPS = {"Recipes": [
     ("Upgrading Recipes", [
         ("Upgrade an item to exceptional or elite", lambda r: "exc" in r.out or "eli" in r.out, False)]),
     ("Other Modification Recipes", [
+        ("Demonic Cube reroll", lambda r: r.op == REROLL, False),
         ("Repair and recharge", lambda r: "rep" in r.out or "rch" in r.out, False),
         ("Vial of Lightsong", lambda r: r.has("lsvl"), False),
         ("Lilith's Mirror", lambda r: r.has("llmr"), False)]),
@@ -153,6 +167,7 @@ GROUPS = {"Recipes": [
         ("Change boss difficulty", lambda r: r.mod == "uber-difficulty", False)]),
     ("Sunder charms", [("Upgrade a sunder charm", lambda r: r.codes[0].startswith("PreCrafted"), True)]),
     ("Soul Beacon", [("Soul Beacon and class tokens", beacon, True)]),
+    ("Splash Upgrades", [("Raise the splash tier", lambda r: r.op == SPLASH, True)]),
 ]}
 # Single rows only pd2rX has, inside a group both have: the Colossal Summit portal.
 PD2RX_ONLY = {2284}
@@ -288,7 +303,13 @@ def result(context, row, suffix="", drop=()):
     elif sockets(row, prefix) or "sock" in flags:
         changes.append(sockets(row, prefix) or "with sockets")
     same = code in ("useitem", "usetype")
-    if code == "useitem":
+    ethereal_now = row.has("lsvl") and "ethereal" in row.mods
+    if ethereal_now:
+        quality.insert(0, "Ethereal")
+    if "lvl" in values:  # a portal to a level of levels.txt
+        level = next(r for r in gen.tables.table("levels") if r["Id"] == values["lvl"])
+        name = f"Portal to {gen.tr(level['LevelName'])}"
+    elif code == "useitem":
         kept = word(gen, row.codes[0])
         name = "A copy of it" if suffix and row.has("llmr") else f"Your {kept}" + (
             f", now {' '.join(quality)}" if quality else "")
@@ -296,7 +317,7 @@ def result(context, row, suffix="", drop=()):
         name = " ".join(["A new", *quality, "item of the same type"])
     else:
         name = " ".join([*quality, word(gen, code)])
-    if values.get("qty") and not same:
+    if values.get("qty", "1") != "1" and not same:
         name = f"{values['qty']} x {name}"
     for key, table in (("pre", "magicprefix"), ("suf", "magicsuffix")):
         if key in values:
@@ -305,7 +326,14 @@ def result(context, row, suffix="", drop=()):
     lines = [", ".join([name, *changes]), *modifiers(context, row, prefix)]
     if row.mod == "uber-difficulty":
         lines.append(DIFFICULTIES)
-    return lines + (item_level(row, prefix) if code != "useitem" else [])
+    if "Portal" in code and (row.data["min diff"] == "2" or code == "Pandemonium Portal"):
+        lines.append("Hell only")
+    elif row.data["min diff"] not in ("", "0"):
+        gen.warnings[f"cube row {row.line} min diff"] = row.data["min diff"]
+    if ethereal_now:
+        lines.append(NOT_ETHEREAL)
+    plain = code in gen.bases and (rune(code) or code in GEM_CODES) and row.data[f"{prefix}ilvl"] == "100"
+    return lines + (item_level(row, prefix) if code != "useitem" and not plain else [])
 
 
 def outputs(context, row, drop=()):
@@ -450,6 +478,29 @@ def deposits(context, rows):
              [f"Your {word(context.gen, 'boh')}", f"{low:g} to {high:g} Soul Points for each shard"])]
 
 
+def rerolls(context, rows):
+    """The Demonic Cube rows as one recipe for unique items and one for set items."""
+    out = []
+    for quality in ("uni", "set"):
+        codes = [r.codes[0] for r in rows if quality in r.inputs[0][1:]]
+        # Spiked and bone shields have rows of their own and are not armor in itemtypes.
+        kinds = [word(context.gen, code) for code in codes]
+        out.append(([f"{QUALITIES[quality]} {listed(kinds)}", word(context.gen, "imrn")],
+                    ["Your item, with its variable bonuses rolled again",
+                     "Sockets, socketed items and defense are kept", "Not corrupted or mirrored items"]))
+    return out
+
+
+def splash_upgrades(context, rows):
+    out = []
+    for r in rows:
+        tier = int(r.data["param"])
+        level = re.search(r"\(level (\d+)\)", r.description)[1]
+        out.append((ingredients(context.gen, r), [f"Splash tier {tier - 1} becomes {tier}", f"Needs level {level}"]))
+    return out
+
+
+OWN_RECIPES = {"Demonic Cube reroll": rerolls, "Raise the splash tier": splash_upgrades}
 BY_ITEM_TYPE = {"Add sockets", "Upgrade an item to exceptional or elite"}
 
 
@@ -458,9 +509,13 @@ def recipe_entries(context, rows):
     for heading, groups in GROUPS["Recipes"]:
         tables, used = [], []
         for title, rule, ours in groups:
-            picked = [r for r in rows if rule(r)]
+            own = OWN_RECIPES.get(title)
+            picked = [r for r in rows if rule(r) and (own is not None or r.op not in SWITCHED_ON)]
             used += picked
-            found = deposits(context, picked) + stripped(context, [r for r in picked if not r.has("sfg")])
+            if own:
+                found = own(context, picked)
+            else:
+                found = deposits(context, picked) + stripped(context, [r for r in picked if not r.has("sfg")])
             for needs, makes in stripped(context, [r for r in picked if r.line in PD2RX_ONLY]):
                 found[found.index((needs, makes))] = (needs, [*makes, "pd2rX"])
             if title in BY_ITEM_TYPE:
@@ -480,7 +535,7 @@ def crafts(context, rows, family):
         mods = tuple(modifiers(context, r))
         needs = [ingredient(gen, flags)[0] for flags in r.inputs[1:]]
         same = found.setdefault((item, mods), {"qualities": [], "recipes": {}})
-        same["qualities"] += [QUALITIES[t] for t in r.inputs[0] if t in ("mag", "rar")]
+        same["qualities"] += [t for t in r.inputs[0] if t in ("mag", "rar")]
         same["recipes"][tuple(needs)] = r.has(infusion)
         level.update(item_level(r))
     out = []
@@ -490,7 +545,11 @@ def crafts(context, rows, family):
                for line in needs]
         short = [f"or {line}" if add else line for needs, is_short in same["recipes"].items() if is_short
                  for line in needs]
-        out.append([f"{' or '.join(dict.fromkeys(same['qualities']))} {name}", add + short, list(mods)])
+        qualities = " or ".join(QUALITIES[t] for t in ("mag", "rar") if t in same["qualities"])
+        label = f"{qualities} {name}"
+        if item[0] == "helm":
+            label = [f"{label} (not circlets)", NO_CIRCLETS]
+        out.append([label, add + short, list(mods)])
     if len(level) != 1:
         raise ValueError(f"{family} crafts differ in item level: {level}")
     return {"title": "", "head": ["Item", "Add", f"Modifiers ({level.pop()})"], "rows": out}
@@ -533,7 +592,7 @@ ALWAYS_MAGIC = {"amul", "ring", "Annihilus"}  # no normal, superior or low quali
 
 def states_of(types):
     """The states an item of this class can be in."""
-    plain = {"nor", "hiq", "low"} if types & ALWAYS_MAGIC else {"hiq", "low"} if "misl" in types else set()
+    plain = {"nor", "hiq", "low"} if types & ALWAYS_MAGIC else {"hiq", "low", "set"} if "misl" in types else set()
     return tuple((q, s) for q, s in STATES if q not in plain and (s == "nos" or not types & NO_SOCKETS))
 
 
@@ -577,6 +636,8 @@ def chances(context, rows, types, states):
         summed = {}
         for chance, r in rolled:
             key = outcome(context, r)
+            if key[0] == "sockets" and types & NO_SOCKETS:  # their socket limit is 0 (right-click-corruption.md)
+                key = ("nothing", "No new modifier")
             summed[key] = summed.get(key, 0) + chance
         found.setdefault(tuple(summed.items()), []).append(state)
     total = max(int(r.data["value"]) for r in rows if r.codes[0] in types)
@@ -605,7 +666,7 @@ def chance_table(title, head, columns, total, kinds=None):
                 for kind, label in kinds if any(k[0] == kind for k in keys)]
     else:
         rows = [[cell(key[1]), *(percent(column[key], total) if key in column else "-" for column in columns.values())]
-                for key in keys if key[0] == "modifier"]
+                for key in keys if key[0] in ("modifier", "sockets")]
     return {"title": title, "head": [head, *columns], "rows": rows}
 
 
@@ -623,8 +684,8 @@ def corruption_entries(context, rows):
         if not columns:
             continue
         summary.append(chance_table(title, "Result", columns, total, KINDS))
-        with_one = {name: c for name, c in columns.items() if any(k[0] == "modifier" for k in c)}
-        table = chance_table(title, "Modifier", with_one, total)
+        with_one = {name: c for name, c in columns.items() if any(k[0] in ("modifier", "sockets") for k in c)}
+        table = chance_table(title, "Modifier or sockets", with_one, total)
         if table["rows"]:
             added.append(table)
         used |= {r.line for state in states_of(types) for _, r in odds(gear_rows, types, state)}
@@ -656,13 +717,88 @@ def corruption_entries(context, rows):
 
 
 def cube_rows(context):
-    return [Row(r) for r in context.gen.tables.table("cubemain") if r["enabled"] == "1"]
+    return [Row(r) for r in context.gen.tables.table("cubemain")
+            if r["enabled"] == "1" or r["op"] in SWITCHED_ON]
 
 
-def left_out(rows):
+def matcher(gen):
+    """covers(earlier input, later input): whether every item the later takes, the earlier takes too."""
+    types = {r["Code"]: r for r in gen.tables.table("itemtypes")}
+    uniques = {r["index"]: r["code"] for r in gen.tables.table("uniqueitems")}
+
+    def ancestors(code):
+        found, todo = set(), [code]
+        while todo:
+            kind = todo.pop()
+            if kind and kind not in found:
+                found.add(kind)
+                todo += [types.get(kind, {}).get("Equiv1"), types.get(kind, {}).get("Equiv2")]
+        return found
+
+    def is_a(kind, code):
+        base = uniques.get(code, code)
+        if kind in (code, base, "any"):
+            return True
+        if base in gen.bases:
+            item = gen.bases[base]
+            return kind in ancestors(item.get("type")) | ancestors(item.get("type2"))
+        return base in types and kind in ancestors(base)
+
+    def covers(earlier, later):
+        (code, count, flags), (other, needed, asked) = earlier, later
+        if count != needed or not is_a(code, other) or not flags - {"upg"} <= asked:
+            return False
+        # "upg" also takes the upgrades of a base: only a type or another "upg" reaches those.
+        return "upg" not in asked or "upg" in flags or code in types or code == "any"
+
+    return covers
+
+
+def specs(row):
+    return [(i[0], next((int(t[4:]) for t in i[1:] if t.startswith("qty=")), 1),
+             frozenset(t for t in i[1:] if not t.startswith("qty="))) for i in row.inputs]
+
+
+def never_matches(gen, rows):
+    """The lines of the rows that an earlier row always matches first. A row with an op, a ladder season, or a
+    higher difficulty or another class than the later one does not always match. Rows with op 16 or 18 stay."""
+    covers = matcher(gen)
+    by_shape, found = {}, set()
+    for row in sorted(rows, key=lambda r: r.line):
+        inputs = specs(row)
+        shape = tuple(sorted(i[1] for i in inputs))
+        data = row.data
+
+        def behind(wanted):
+            return any((first["class"] in ("", data["class"]))
+                       and int(first["min diff"] or 0) <= int(data["min diff"] or 0)
+                       and any(all(map(covers, order, wanted)) for order in itertools.permutations(before))
+                       for first, before in by_shape.get(shape, []))
+
+        if row.op not in ON_A_VALUE and inputs:
+            code, count, flags = inputs[0]
+            # Every item is ethereal or not: an earlier row for each may stand in front together.
+            split = [flags] if flags & {"eth", "noe"} else [flags | {"eth"}, flags | {"noe"}]
+            if all(behind([(code, count, asked), *inputs[1:]]) for asked in split):
+                found.add(row.line)
+        if not row.op and not data["firstLadderSeason"] and not data["lastLadderSeason"]:
+            by_shape.setdefault(shape, []).append((data, inputs))
+    return found
+
+
+def missing_set_quiver(gen):
+    quivers = {code for code, base in gen.bases.items() if base.get("type") in ("bowq", "xboq")}
+    exists = any(r["item"] in quivers for r in gen.tables.table("setitems"))
+    return lambda r: not exists and r.codes[0] == "misl" and "set" in r.inputs[0][1:]
+
+
+def left_out(gen, rows):
     """{line: reason}."""
-    return {r.line: next(reason for reason, rule in LEFT_OUT if rule(r))
-            for r in rows if any(rule(r) for _, rule in LEFT_OUT)}
+    shadowed, no_quiver = never_matches(gen, rows), missing_set_quiver(gen)
+    rules = ((REFUSAL, lambda r: r.op == "30"), (SHADOWED, lambda r: r.line in shadowed),
+             (NO_SET_QUIVER, no_quiver), (MAP_PAGE, map_recipe))
+    return {r.line: next(reason for reason, rule in rules if rule(r))
+            for r in rows if any(rule(r) for _, rule in rules)}
 
 
 def imported(context, page, name, body):
@@ -681,7 +817,7 @@ def build(context):
     except FileNotFoundError:  # a tree without the Cube table, as the builder's test fixtures are: no pages
         return {"id": "recipes", "title": "Recipes and Crafting", "kind": "recipes", "pages": [],
                 "all_page": {**ALL_PAGE, "wiki_page": "Main Page", "sections": []}}
-    skipped = left_out(rows)
+    skipped = left_out(context.gen, rows)
     rows = [r for r in rows if r.line not in skipped]
     pages = []
     for page, make in (("Recipes", recipe_entries), ("Crafting", crafting_entries),

@@ -108,7 +108,7 @@
     "section": "Consumables",
     "wiki_sha": "021d9c11948cc9b1",
     "find": "Difficulty levels 1 and 2 provide a chance of getting [[New_Equipment#Exclusive_Uniques|exclusive unique items]] from Diablo-Clone or Rathma when defeating them, with difficulty level 2 providing a greater chance. Difficulty level 1 is roughly the same difficulty as earlier seasons when there weren't multiple difficulty levels.",
-    "text": "Difficulty levels 1 and 2 give Diablo Clone and Rathma the same chance to drop an exclusive unique item; level 0 gives none.",
+    "text": "Diablo Clone and Rathma on Nightmare and Hell difficulty have the same chance to drop an exclusive unique item; on Normal they give none.",
     "why": "pd2rX uber_drops.cpp: one roll for difficulty 1 and above."
   },
   {

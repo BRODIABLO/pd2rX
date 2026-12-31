@@ -4,6 +4,6 @@
 id = "wiki-recipes"
 kind = "file"
 file = "pd2rx/tools/wiki/topics/recipes.py"
-contains = ["def left_out(rows):", "def build(context):"]
+contains = ["def left_out(gen, rows):", "def build(context):"]
 why = "The Cube pages are built from cubemain.txt: every enabled recipe is in one group or left out with a reason."
 verify = "pd2rx/tests/test_wiki_recipes.py passes."
