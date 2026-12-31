@@ -34,6 +34,13 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertEqual(sorted(self.context.properties.unknown), [])
 
+    def test_property_groups_are_said(self):  # vanilla's propertygroups.txt, which pd2rX does not ship
+        lines = {b["title"]: b["lines"] for b in self.blocks}
+        self.assertIn("+1 to a random Warlock Skill Tree (Warlock Only)", lines["Wraithstep"])
+        start = lines["Opalvein"].index("One of these, at random:")
+        self.assertEqual(lines["Opalvein"][start + 1], "+[3-5]% To Magic Skill Damage")
+        self.assertIn("+[20-40]% Enhanced Damage", lines["Opalvein"][start:])
+
     def test_the_pages(self):
         ids = [p["id"] for t in self.topics for p in t["pages"]]
         self.assertEqual(len(ids), 26)

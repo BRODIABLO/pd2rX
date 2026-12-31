@@ -7,7 +7,7 @@ from . import runewords
 ORDER = 300
 # page id -> item type codes; an item goes to the first page whose codes its type inherits.
 WEAPONS = {
-    "Class_Weapons": ("h2h", "h2h2", "orb", "abow", "aspe", "ajav"), "Throwing": ("taxe", "tkni"), "Axes": ("axe",), "Maces": ("mace", "club", "hamm"),
+    "Class Weapons": ("h2h", "h2h2", "orb", "abow", "aspe", "ajav"), "Throwing": ("taxe", "tkni"), "Axes": ("axe",), "Maces": ("mace", "club", "hamm"),
     "Swords": ("swor",), "Daggers": ("knif",), "Spears": ("spea", "jave"),
     "Polearms": ("pole",), "Bows": ("bow",), "Crossbows": ("xbow",), "Staves": ("staf",), "Wands": ("wand",),
     "Scepters": ("scep",),
@@ -19,12 +19,12 @@ ARMOR = {
 }
 # Order on the pages is the PD2 wiki's; a class weapon is tested before the plain type it also is.
 SHOWN = ("Axes", "Maces", "Swords", "Daggers", "Throwing", "Spears", "Polearms", "Bows", "Crossbows", "Staves",
-         "Wands", "Scepters", "Class_Weapons")
+         "Wands", "Scepters", "Class Weapons")
 PD2RX_ONLY = {"Entropy Locket", "Gheed's Wager", "Wraithstep", "Bloodpact Shard", "Unique Warlock Helm", "Sling",
               "Opalvein", "Dreadfang", "Infernal Spire", "Bane's Oathmaker", "Bane's Wraithskin", "Bane's Authority",
               "Horazon's Countenance", "Horazon's Dominion", "Horazon's Hold", "Horazon's Legacy", "Horazon's Secrets"}
 # Codes whose game tooltip has no line: durations inside a damage line, looks, and cells with no property behind them.
-NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficiency", "skilltab-war", "magdam-rand", "socketed-text"}
+NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficiency", "socketed-text"}
 
 
 def enabled(row):
@@ -40,12 +40,23 @@ def name_of(gen, row):
     return clean(text.splitlines()[0]) if text else row["index"]
 
 
+# Vanilla's propertygroups.txt, which pd2rX does not ship, so the game reads the original's: (code, param, min, max).
+# "magdam-rand" gives one of its six entries at equal weight.
+MAGDAM_RAND = (("extra-mag", "", "3", "5"), ("dmg%", "", "20", "40"), ("extra-fire", "", "3", "5"),
+               ("extra-cold", "", "3", "5"), ("extra-ltng", "", "3", "5"), ("extra-pois", "", "3", "5"))
+
+
 def special(context, key, value, low, high):
     """The lines the shared builder cannot say yet (PROGRESS.md, "Needs from the builder"), else None."""
     gen = context.gen
     definition = gen.props.get(key, {})
     stat = definition.get("stat1", "")
     amount = low if low == high else f"[{low}-{high}]"
+    if key == "skilltab-war":  # one random Warlock tab (skilltab 21 to 23)
+        return ["+1 to a random Warlock Skill Tree (Warlock Only)"]
+    if key == "magdam-rand":
+        return ["One of these, at random:"] + [line for code, param, lo, hi in MAGDAM_RAND
+                                               for line in context.properties.lines(code, param, lo, hi)]
     if key == "ethereal":
         return ["Ethereal (Cannot be Repaired)"]
     if key == "sorc-skill-rand-ctc":  # docs/research/items/p12-ormus-robes.md
@@ -121,7 +132,7 @@ def unique_topic(context, ident, title, wiki_page, wanted):
 
 def topic(ident, title, wiki_page, pages):
     return {"id": ident, "title": title, "kind": "items",
-            "all_page": {"id": wiki_page.replace(" ", "_"), "title": title, "wiki_page": wiki_page,
+            "all_page": {"id": wiki_page, "title": title, "wiki_page": wiki_page,
                          "sections": [label for _, label, _ in pages]},
             "pages": [{"id": page, "title": label, "label": label, "wiki_page": page.replace("_", " "),
                        "entries": entries} for page, label, entries in pages]}
