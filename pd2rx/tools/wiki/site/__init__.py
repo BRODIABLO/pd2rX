@@ -127,7 +127,8 @@ def render(content, root):
     for topic in content["topics"]:
         groups.setdefault(topic.get("all_page", {}).get("id"), []).append(topic)
     # every page's file name, known before any page is drawn so that a renderer can link to it
-    ids = [page["id"] for topic in content["topics"] for page in topic["pages"]] + [key for key in groups if key]
+    ids = [page["id"] for topic in content["topics"] for page in topic["pages"]]
+    ids += [key for key, topics in groups.items() if key and any(topic["pages"] for topic in topics)]
     files = {key: file_name(key) for key in ids}
     own_front = "mainpage" in files
     files["mainpage"] = "index.html"

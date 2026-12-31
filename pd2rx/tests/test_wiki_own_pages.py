@@ -110,6 +110,17 @@ class OwnPages(unittest.TestCase):
 
 
 class Prose(unittest.TestCase):
+    def test_an_all_page_without_pages_is_left_out(self):
+        empty = built(page("FAQ"))
+        empty["topics"].append({"title": "Info", "kind": KIND, "pages": [],
+                                "all_page": {"id": "All Topics", "title": "All Topics", "sections": []}})
+        empty["imported_text"]["menu"] = [{"title": "Info", "entries": [{"target": "All Topics", "label": "Every one"}]}]
+        files = {name: data.decode("utf-8") for name, data in site.render(empty, ROOT).items()}
+        self.assertNotIn("All_Topics.html", files)
+        for name in ("index.html", "FAQ.html"):
+            self.assertIn('<span class="no" title="Not built yet">Every one</span>', files[name])
+        self.assertEqual([name for name, text in files.items() if "All_Topics.html" in text], [])
+
     def test_a_topic_without_an_all_page_lists_no_siblings(self):
         files = website(page("FAQ"), page("Credits"))
         self.assertEqual({name for name in files if name.endswith(".html")},
@@ -186,12 +197,6 @@ class SkillPages(unittest.TestCase):
             value_marks=lambda name, *more: seen.append(name) or {})
         druid_elemental.imported(context, skill(), "Required Skills: Spark\nA note.", page="Fire Spells")
         self.assertEqual(set(seen), {"Fire Spells"})
-
-    def test_an_all_page_without_pages_is_left_out(self):
-        empty = built(page("FAQ"))
-        empty["topics"].append({"title": "Info", "kind": KIND, "pages": [],
-                                "all_page": {"id": "All Topics", "title": "All Topics", "sections": []}})
-        self.assertNotIn("All_Topics.html", site.render(empty, ROOT))
 
 
 if __name__ == "__main__":
