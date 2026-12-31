@@ -259,6 +259,8 @@ release.
   py -3 <toolkit>/release/github_release.py <version> --feed dist
   ```
 
+  Add `--init-feed` for the first release only, while the `catalog` release has no `feed.json` yet.
+
   A run that died inside the feed step (a killed process, a power cut) leaves `feed.lock` on the `catalog` release,
   and every later publish stops with the command that removes it. Delete it only when no other publish is running,
   then run `--feed dist` again:

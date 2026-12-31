@@ -1,0 +1,49 @@
+# What the release workflow needs on the pd2rX runner and in its precheck (BRODIABLO/Diablo#844).
+
+[[change]]
+id = "release-runner-environment"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ['"TEMP=$env:RUNNER_TEMP" | Out-File', '"TEST_PYTHON=$python', '$cmake | Out-File']
+why = "The pd2rX runner's account has an accented profile path, which breaks the tool tests, and no CMake on PATH (BRODIABLO/Diablo#844)."
+verify = "Dispatch release with dry_run on: Tool tests and Plugins pass."
+
+[[change]]
+id = "release-precheck-bone-spikes"
+kind = "file"
+file = "tools/pd2_merge.py"
+contains = ["test/vfxperformanceroom/terrain_lod0.model"]
+why = "The Remodded bone spikes effect ships a model under hd/env/preset, which the release precheck took for retired converter output (BRODIABLO/Diablo#844)."
+verify = "Run tools/tests/test_no_converter.py."
+
+[[change]]
+id = "release-precheck-bone-spikes-test"
+kind = "file"
+file = "tools/tests/test_no_converter.py"
+contains = ["test_the_shipped_source_passes_the_release_precheck"]
+why = "CI finds a shipped preset file that the release precheck would refuse."
+verify = "Run tools/tests/test_no_converter.py."
+
+[[change]]
+id = "release-first-catalog-feed"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["$first += '--init-feed'"]
+why = "The toolkit refuses a catalog without feed.json after the release is already public; PD2R's catalog had one, pd2rX's first release must start it (BRODIABLO/Diablo#844)."
+verify = "Run tools/tests/test_release_workflows.py; the first release writes feed.json to the catalog release."
+
+[[change]]
+id = "release-first-catalog-feed-test"
+kind = "file"
+file = "tools/tests/test_release_workflows.py"
+contains = ["publish.count(\"--init-feed\")"]
+why = "Only a bootstrap release may start an empty catalog."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-first-catalog-feed-doc"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ["Add `--init-feed` for the first release only"]
+why = "The manual catalog recovery needs the same flag for the first release."
+verify = "Read Retry and partial publication."
