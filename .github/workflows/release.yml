@@ -93,10 +93,30 @@ jobs:
         uses: ./.github/actions/pin-toolkit
         with:
           main: ${{ vars.D2R_TOOLKIT }}
+      - name: Build environment
+        # As pd2rx-ci.yml: TEMP and the tests' Python outside the account's accented profile path, which breaks the
+        # install tests' py.cmd stub and git output decoding, and CMake for the plugin build (BRODIABLO/Diablo#844).
+        run: |
+          "TEMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $cmake = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin"
+          if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
+              if (-not (Test-Path "$cmake\cmake.exe")) { throw "no cmake on PATH and none at $cmake" }
+              $cmake | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
       - name: Python packages
-        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML scipy
+        # the versions pd2rx-ci.yml pins, for the build's Python and for the tests' own
+        run: |
+          $packages = 'numpy==2.5.4', 'Pillow==13.0.0', 'PyYAML==6.0.3', 'scipy==1.18.1'
+          py -3 -m pip install --quiet --disable-pip-version-check @packages; if ($LASTEXITCODE) { throw "pip install failed" }
+          $venv = Join-Path $env:RUNNER_TOOL_CACHE "pd2rx-release\venv"
+          $python = "$venv\Scripts\python.exe"
+          # a cancelled run can leave a venv without pip: make it again
+          if (-not (Test-Path $python) -or -not (Test-Path "$venv\Lib\site-packages\pip")) { py -3 -m venv --clear $venv; if ($LASTEXITCODE) { throw "venv failed" } }
+          & $python -m pip install --quiet --disable-pip-version-check @packages; if ($LASTEXITCODE) { throw "venv pip install failed" }
+          "TEST_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Tool tests
-        run: py -3 -m unittest discover -s tools/tests
+        run: '& "$env:TEST_PYTHON" -m unittest discover -s tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }'
       - name: Plugins
         run: powershell -ExecutionPolicy Bypass -File plugin\build.ps1
       - name: Companions and build
@@ -207,6 +227,7 @@ jobs:
           if (Test-Path feed-keep\previous\feed.json) { Move-Item feed-keep\previous\feed.json feed-keep\previous-feed.json } else { "no feed.json on the catalog release yet" | Set-Content feed-keep\previous-feed.none }
       - name: GitHub release
         env:
+          BOOTSTRAP: ${{ inputs.bootstrap }}
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           $v = $env:VERSION
@@ -233,7 +254,9 @@ jobs:
           # whole set (new packs, --reused for the rest) before the upload and again on what it downloads back; the build
           # job checked the same set before the artifact upload. The release is made from this commit.
           if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE (docs/process/maintainer-release.md, Release)" }
-          py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
+          # the catalog has no feed.json before the first release; at any other time a missing one is a lost feed
+          $first = @(); if ($env:BOOTSTRAP -eq 'true') { $first += '--init-feed' }
+          py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA @first
           if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run before public leaves a draft: rerun failed jobs)" }
       - name: Published catalog feed
         # the feed as published, kept beside the previous one; runs even when the release step failed, to record how far it got

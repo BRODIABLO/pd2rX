@@ -80,6 +80,9 @@ MIN_TABLES = 70
 # the NATIVE_MAP_DIRS folders under the same parents, which are not legacy.
 LEGACY_OUTPUT = ("global/tiles", "hd/env/preset")
 NATIVE_MAP_DIRS = ("pd2r25d", "pd2assets")
+# pd2rX's own files under hd/env/preset, never converted maps: the Moonrise and Moonlit Cathedral frontend scenes, and
+# the model bonespikes.particles draws.
+SHIPPED_PRESETS = {"ui/frontendact2.json", "ui/charactercreate.json", "test/vfxperformanceroom/terrain_lod0.model"}
 
 
 MergeError = mg.MergeError
@@ -90,11 +93,10 @@ def legacy_output(data: Path) -> list[str]:
     def allowed(parent: str, entry: Path) -> bool:
         if entry.name.lower() in NATIVE_MAP_DIRS:
             return True
-        if parent != "hd/env/preset" or entry.name.lower() != "ui" or not entry.is_dir():
+        if parent != "hd/env/preset" or not entry.is_dir():
             return False
-        # Moonrise and Moonlit Cathedral are frontend scenes, never converted maps.
-        presets = {"frontendact2.json", "charactercreate.json"}
-        return all(f.is_file() and f.name.lower() in presets for f in entry.iterdir())
+        return all(f.relative_to(data / parent).as_posix().lower() in SHIPPED_PRESETS
+                   for f in entry.rglob("*") if not f.is_dir())
 
     return [d for d in LEGACY_OUTPUT if (data / d).is_dir()
             and any(not allowed(d, e) for e in (data / d).iterdir())]

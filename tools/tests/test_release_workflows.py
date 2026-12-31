@@ -100,7 +100,9 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertIn('"--previous-manifest", $env:PREVIOUS_MANIFEST', build)
         self.assertIn("if ($env:PREVIOUS_MANIFEST)", build)
         self.assertEqual(build.count("--previous-manifest"), 1)
-        self.assertNotIn("bootstrap", job(self.release, "publish").replace("bootstrap gate", ""))
+        # publish reads it once, to start the empty catalog (the gate has already refused a false first release)
+        publish = job(self.release, "publish").replace("BOOTSTRAP: ${{ inputs.bootstrap }}", "", 1)
+        self.assertNotIn("bootstrap", publish.replace("bootstrap gate", ""))
 
     def test_no_step_derives_the_previous_manifest_from_a_repositorys_latest(self):
         # BRODIABLO/Diablo#1301: the manifest comes from the gate's pinned feed pointer, never from a Latest lookup
@@ -119,7 +121,11 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertNotIn("one 7z", self.release)
         publish = job(self.release, "publish")
         self.assertIn("RESURRECTED_VALIDATE_RELEASE", publish)   # the launcher's validator checks the pack set before the upload
-        self.assertRegex(publish, r'github_release\.py" \$v --assets \$d --commit \$env:GITHUB_SHA\n')
+        self.assertRegex(publish, r'github_release\.py" \$v --assets \$d --commit \$env:GITHUB_SHA @first\n')
+        # only the first release may start an empty catalog: later, a missing feed.json is a lost one
+        self.assertIn("BOOTSTRAP: ${{ inputs.bootstrap }}", publish)
+        self.assertIn("""$first = @(); if ($env:BOOTSTRAP -eq 'true') { $first += '--init-feed' }""", publish)
+        self.assertEqual(publish.count("--init-feed"), 1)
 
     def test_publish_refuses_an_existing_tag_and_a_failed_lookup(self):
         publish = job(self.release, "publish")
