@@ -1,0 +1,63 @@
+"""The caster skill pages: numbers from the tables, on the website and in game (BRODIABLO/Diablo#2071)."""
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+from wiki import content, site  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
+from wiki.topics import _caster_skills  # noqa: E402
+
+FIRE = ("Fire Bolt", "Warmth", "Inferno", "Blaze", "Fire Wall", "Fire Ball", "Lesser Hydra", "Enchant Fire",
+        "Meteor", "Combustion", "Hydra", "Fire Mastery")
+
+
+def setUpModule():
+    global CONTENT
+    CONTENT = content.build(ROOT, content.load_corrections(ROOT / "pd2rx/wiki/corrections"))[0]
+
+
+def page(title):
+    return next(p for t in CONTENT["topics"] for p in t["pages"] if p["id"] == title)
+
+
+def values(title, skill, label):
+    entry = next(e for e in page(title)["entries"] if e["name"] == skill)
+    return next(r["values"] for r in entry["rows"] if r["label"] == label)
+
+
+class Pages(unittest.TestCase):
+    def test_every_skill_of_the_tree_has_an_entry(self):
+        self.assertEqual(sorted(e["name"] for e in page("Fire Spells")["entries"]), sorted(FIRE))
+
+    def test_numbers_come_from_the_tables(self):
+        for skill, label, level, value in (
+                ("Fire Bolt", "Fire Damage (min)", 20, "141"), ("Fire Bolt", "Mana Cost", 1, "2.25"),
+                ("Inferno", "Fire Damage (min)", 2, "13"), ("Inferno", "Enemy Fire Resistance %", 23, "-26"),
+                ("Blaze", "Explosion Damage (min)", 1, "4"), ("Blaze", "Trail Damage (min)", 20, "42"),
+                ("Fire Wall", "Burning Damage (min)", 1, "14"), ("Meteor", "Burning Damage (min)", 1, "17"),
+                ("Fire Mastery", "Fire Resistance Pierce %", 60, "-30")):
+            with self.subTest(skill=skill, label=label, level=level):
+                self.assertEqual(values("Fire Spells", skill, label)[level - 1], value)
+
+    def test_a_radius_is_two_thirds_of_the_subtiles_cut_to_one_decimal(self):
+        self.assertEqual(values("Lightning Spells", "Static Field", "Radius (yards)")[0], "2.6")
+
+    def test_a_hard_level_row_is_computed_and_compared_with_the_wiki(self):
+        row = _caster_skills.hard_row("Energy Shield", "Mana Loss Multiplier %", _caster_skills.context_row(
+            ROOT, "Energy Shield"))
+        self.assertEqual((row[0], row[20]), ("212.5", "87.5"))
+
+    def test_the_page_is_on_the_website_and_in_game(self):
+        topic = next(t for t in CONTENT["topics"] if t["id"] == "sorceress-fire")
+        self.assertEqual(topic["all_page"]["id"], "All Sorceress Skills")
+        html = "".join(site.topic_pages(topic, topic["pages"], {}, None)[0][1].parts)
+        self.assertIn("Fire Wall", html)
+        laid = next(p for p in pages.pages(CONTENT, font.load(ROOT)) if p.title == "Sorceress - Fire Spells")
+        self.assertEqual(laid.all_page, "All Sorceress Skills")
+
+
+if __name__ == "__main__":
+    unittest.main()

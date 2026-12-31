@@ -1,0 +1,326 @@
+"""Caster skill pages: per-level numbers from skills.txt and missiles.txt (BRODIABLO/Diablo#2071).
+
+A page is one entry of `PAGES` and a module `caster_skills[_<part>].py` with `ORDER` and `build`. A row is
+(label, rounding, value at level n); a `hard` row is read at hard levels 0 to 20.
+"""
+
+import re
+
+import item_database as db
+
+from .. import markup, source
+from ..properties import num
+from .druid_elemental import PER_FRAME, described, differing_level, scaled, synergies, wiki_tables
+
+ROUNDING = {
+    "floor": lambda v: int(v + 1e-9 if v >= 0 else v - 1e-9),
+    "halfup": lambda v: int(v + 0.5),
+    "dec": lambda v: round(v, 3),
+    "cut": lambda v: int(v * 10 + 1e-9) / 10,  # as the game's tooltips do
+}
+
+
+def yards(subtiles):
+    return subtiles * 2 / 3
+
+
+class Skill:
+    """A skill's table rows and the formulas its values use."""
+
+    def __init__(self, row, missiles):
+        self.row, self.missiles = row, missiles
+
+    def value(self, column):
+        return db.number(self.row[column])
+
+    def ln(self, first, n):
+        """Param<first> at level 1, plus Param<first + 1> per further level."""
+        return self.value(f"Param{first}") + self.value(f"Param{first + 1}") * (n - 1)
+
+    def damage(self, column, n, times=1):
+        stem = {"EMin": "EMinLev", "EMax": "EMaxLev", "MinDam": "MinLevDam", "MaxDam": "MaxLevDam"}[column]
+        return scaled(self.row, column, stem, n) * times
+
+    def missile_damage(self, name, column, n, times):
+        row = self.missiles[name]
+        stem = {"EMin": "MinELev", "EMax": "MaxELev"}[column]
+        return scaled(row, column, stem, n) * times
+
+    def length(self, n):
+        """Cold or freeze length in seconds: ELen, and ELevLen per level of 2-8, 9-16 and 17 and up."""
+        frames = self.value("ELen")
+        for i, (first, last) in enumerate(((2, 8), (9, 16), (17, 999)), 1):
+            frames += self.value(f"ELevLen{i}") * max(0, min(n, last) - first + 1)
+        return frames / 25
+
+    def mana(self, n, frames=1):
+        cost = (self.value("mana") + self.value("lvlmana") * (n - 1)) * 2 ** (self.value("manashift") - 8)
+        return max(self.value("minmana"), cost) * frames
+
+    def resist_cut(self, n):
+        return -min(self.value("Param5") + (n if n < 22 else 22 + (n - 22) // 2), 100)
+
+
+def damage(element, times=1, rounding="floor", columns=("EMin", "EMax"), name=None):
+    """The pair of damage rows, such as "Fire Damage (min)" and "(max)"."""
+    name = name or f"{element} Damage"
+    return [(f"{name} ({end})", rounding, lambda s, n, c=column: s.damage(c, n, times))
+            for end, column in zip(("min", "max"), columns)]
+
+
+MANA = ("Mana Cost", "dec", lambda s, n: s.mana(n))
+FIRE, COLD, LIGHTNING = damage("Fire"), damage("Cold"), damage("Lightning")
+
+
+def length(label="Cold Length (seconds)"):
+    return (label, "dec", lambda s, n: s.length(n))
+
+
+DEFENSE = ("Defense +%", "floor", lambda s, n: s.ln(1, n))
+ARMOR_TIME = ("Duration (seconds)", "dec", lambda s, n: s.ln(3, n) / 25)
+
+SORCERESS = {"charclass": "sor", "class": "Sorceress", "frames": 68,
+             "icons": "files/data/hd/global/ui/spells/sorceress/soskillicon.sprite",
+             "trees": ["Cold Spells", "Lightning Spells", "Fire Spells"]}  # the order of "All Sorceress Skills"
+
+# "anchor" is a skill on the tab of the class's tree that the page lists.
+PAGES = {
+    "Cold Spells": {
+        "topic": "sorceress-cold", "owner": SORCERESS, "anchor": "Ice Bolt",
+        "rows": {
+            "Ice Bolt": [*COLD, length(), MANA],
+            "Cold Enchant": [*damage("Cold", name="Cold Attack Damage"),
+                             ("Attack Rating +%", "floor", lambda s, n: s.value("ToHit") + s.value("LevToHit") * (n - 1)),
+                             MANA],
+            "Frost Nova": [*COLD, length(), MANA],
+            "Ice Blast": [*COLD, length("Freeze Length (seconds)"), MANA],
+            "Shiver Armor": [*COLD, length("Freeze Length (seconds)"), DEFENSE, ARMOR_TIME, MANA],
+            "Glacial Spike": [*COLD, MANA],
+            "Chilling Armor": [*COLD, length(), DEFENSE, ARMOR_TIME, MANA],
+            "Ice Barrage": [*COLD, ("Cold Length (seconds)", "dec", lambda s, n: s.ln(3, n) / 25), MANA],
+            "Blizzard": [*COLD, MANA],
+            "Frozen Orb": [*COLD, length(), MANA],
+            "Cold Mastery": [("Cold Damage +%", "floor", lambda s, n: s.ln(3, n)),
+                             ("Cold Resistance Pierce %", "floor", lambda s, n: -min(s.ln(1, n), 45))],
+        },
+        "hard": {
+            "Shiver Armor": [("Faster Block Rate +%", "floor", lambda s, n: 10 + n * 2)],
+            "Chilling Armor": [("Chance to Block +%", "floor", lambda s, n: 5 + n)],
+            "Ice Barrage": [("Number of Lances", "floor",
+                             lambda s, n: s.value("Param5") + min(n // 3, s.value("Param6")))],
+        },
+    },
+    "Lightning Spells": {
+        "topic": "sorceress-lightning", "owner": SORCERESS, "anchor": "Charged Bolt",
+        "rows": {
+            "Charged Bolt": [*LIGHTNING, ("Number of Bolts", "floor", lambda s, n: min(28, s.ln(1, n))), MANA],
+            "Telekinesis": [*LIGHTNING, MANA],
+            "Static Field": [("Enemy Lightning Resistance %", "floor", lambda s, n: s.resist_cut(n)),
+                             ("Radius (yards)", "cut", lambda s, n: yards(min(s.ln(1, n) // 2, 14))), MANA],
+            "Nova": [*LIGHTNING, MANA],
+            "Lightning": [*LIGHTNING, MANA],
+            "Teleport": [("Spell Damage %", "floor", lambda s, n: min(s.damage("EMin", n), 50) - 50), MANA],
+            "Chain Lightning": [*LIGHTNING, ("Number of Chains per Bolt", "floor",
+                                             lambda s, n: min(s.ln(3, n) // 4, 14)), MANA],
+            "Thunder Storm": [*LIGHTNING, ("Duration (seconds)", "dec", lambda s, n: s.ln(1, n) / 25), MANA],
+            "Energy Shield": [("Absorbs % Damage", "floor", lambda s, n: min(s.damage("EMin", n), 90)),
+                              ("Duration (seconds)", "dec", lambda s, n: s.ln(1, n) / 25), MANA],
+            "Lightning Mastery": [("Lightning Damage +%", "floor", lambda s, n: s.ln(1, n))],
+        },
+        "hard": {
+            "Thunder Storm": [("Delay between Strikes (seconds)", "dec",
+                               lambda s, n: (s.value("Param3") - n * 25 // 20) / 25)],
+            # the tooltip's own formula, (max(par5 - blvl - Telekinesis, 14) * 100) / 16, without Telekinesis
+            "Energy Shield": [("Mana Loss Multiplier %", "dec",
+                               lambda s, n: max(s.value("Param5") - n, 14) * 100 / 16)],
+        },
+    },
+    "Fire Spells": {
+        "topic": "sorceress-fire", "owner": SORCERESS, "anchor": "Fire Bolt",
+        "rows": {
+            "Fire Bolt": [*FIRE, MANA],
+            "Warmth": [("Mana Recovery +%", "floor", lambda s, n: s.ln(1, n)),
+                       ("Attack Rating +", "floor", lambda s, n: s.value("ToHit") + s.value("LevToHit") * (n - 1))],
+            "Inferno": [*damage("Fire", 25, "halfup"),
+                        ("Enemy Fire Resistance %", "floor", lambda s, n: s.resist_cut(n)),
+                        ("Number of Flames", "floor", lambda s, n: min(2 + n // 4, 5)),
+                        ("Mana Cost", "dec", lambda s, n: s.mana(n, 25))],
+            # the explosion does four times the trail's damage of one frame, 75 frames a second
+            "Blaze": [*damage("Fire", 300, name="Explosion Damage"), *damage("Fire", 75, name="Trail Damage"),
+                      ("Movement Speed +%", "floor", lambda s, n: min(s.ln(3, n), s.value("Param5"))),
+                      ("Duration (seconds)", "dec", lambda s, n: min(s.ln(1, n), 250) / 25), MANA],
+            "Fire Wall": [*damage("Fire", 75, name="Burning Damage"), MANA],
+            "Fire Ball": [*FIRE, MANA],
+            "Lesser Hydra": [*FIRE, MANA],
+            "Enchant Fire": [*damage("Fire", name="Fire Attack Damage"),
+                             ("Attack Rating +%", "floor", lambda s, n: s.value("ToHit") + s.value("LevToHit") * (n - 1)),
+                             MANA],
+            "Meteor": [*damage("Physical", columns=("MinDam", "MaxDam")), *FIRE,
+                       *[(f"Burning Damage ({end})", "floor",
+                          lambda s, n, c=column: s.missile_damage("meteorfire", c, n, 75))
+                         for end, column in (("min", "EMin"), ("max", "EMax"))], MANA],
+            "Combustion": [*FIRE, MANA],
+            "Hydra": [*FIRE, MANA],
+            "Fire Mastery": [("Fire Damage +%", "floor", lambda s, n: s.ln(1, n)),
+                             ("Fire Resistance Pierce %", "floor", lambda s, n: -min(n, 30))],
+        },
+    },
+}
+
+
+def spec_of(skill):
+    return next(p for p in PAGES.values() if skill in p["rows"])
+
+
+def computed(skill, rounding, function, levels):
+    return [num(ROUNDING[rounding](function(skill, n))) for n in levels]
+
+
+def hard_row(name, label, skill):
+    """A hard-level row's values for levels 0 to 20."""
+    rounding, function = next((r, f) for text, r, f in spec_of(name)["hard"][name] if text == label)
+    return computed(skill, rounding, function, range(21))
+
+
+def tables_of(gen, charclass):
+    """The skills table, the missiles by name and {shown name: row} of one class's skills."""
+    missiles = {r["Missile"]: r for r in gen.tables.table("missiles") if r["Missile"]}
+    skills = gen.tables.table("skills")
+    return skills, missiles, {gen.skills[r["*Id"]][0]: r for r in skills
+                              if r["charclass"] == charclass and r["*Id"] and r["*Id"] in gen.skills}
+
+
+def context_row(root, name):
+    """The `Skill` of a skill by its shown name, for a test."""
+    _skills, missiles, named = tables_of(db.Generator(db.Tables(root)), spec_of(name)["owner"]["charclass"])
+    return Skill(named[name], missiles)
+
+
+def chain(row, by_table_name):
+    """Every skill that has to be learned first."""
+    found = set()
+    for i in (1, 2, 3):
+        needed = row.get(f"reqskill{i}")
+        if needed:
+            found |= {needed} | chain(by_table_name[needed], by_table_name)
+    return found
+
+
+def records(context, page):
+    gen = context.gen
+    spec = PAGES[page]
+    skills, missiles, named = tables_of(gen, spec["owner"]["charclass"])
+    descs = {r["skilldesc"]: r for r in gen.tables.table("skilldesc") if r["skilldesc"]}
+    own = [(name, row, descs[row["skilldesc"]]) for name, row in named.items() if row["skilldesc"] in descs]
+    tab = next(desc["SkillPage"] for name, _, desc in own if name == spec["anchor"])
+    by_table_name = {r["skill"]: r for r in skills}
+    shown = {r["skill"]: name for name, r in named.items()}
+    entries = []
+    for name, row, desc in sorted((s for s in own if s[2]["SkillPage"] == tab),
+                                  key=lambda s: (db.number(s[1]["reqlevel"]), int(s[1]["*Id"]))):
+        if name not in spec["rows"]:
+            raise SystemExit(f"wiki: {page} has no rows for {name} (topics/_caster_skills.py)")
+        skill = Skill(row, missiles)
+        entries.append({
+            "name": name, "skill_id": int(row["*Id"]), "icon_frame": db.number(desc["IconCel"]),
+            "description": described(gen.tr(desc["str long"], "")),
+            "required_level": db.number(row["reqlevel"]), "source": "pd2rx",
+            "required_skills": sorted(shown[s] for s in chain(row, by_table_name)),
+            "rows": [{"label": label, "values": computed(skill, rounding, function, range(1, 61)), "source": "pd2rx"}
+                     for label, rounding, function in spec["rows"][name]],
+            "hard": {label: hard_row(name, label, skill) for label, _r, _f in spec.get("hard", {}).get(name, [])},
+            "synergies": synergies(context, row, desc)})
+    return entries
+
+
+def imported(context, page, entry, body):
+    """The wiki's facts, notes and changelog; a value the tables hold is ours, the others say if they are checked."""
+    name = entry["name"]
+    body = context.corrected(page, name, body)
+    ours = {r["label"]: r for r in entry["rows"]}
+    result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": markup.changelog(body)}
+    for start, label, values in wiki_tables(body):
+        label = " ".join(label.split())  # the wiki writes some labels with &nbsp;
+        hard = entry["hard"].get(label) if start == 0 else None
+        row = ours.get(label) if start == 1 else None
+        table = hard or (row and row["values"])
+        if table is None:
+            result["rows"].append({"label": label, "start": start, "values": values,
+                                   **context.value_marks(page, name, label, f"{label} {' '.join(values)}")})
+            continue
+        level = differing_level(label, values, table)
+        if level:
+            context.report["differences"].append(
+                f"{page} / {name}: {label} at level {level - 1 + start}: wiki {values[level - 1]}, "
+                f"pd2rX {table[level - 1]}")
+        if hard:
+            result["rows"].append({"label": label, "start": 0, "values": hard, "checked": True,
+                                   "corrected": bool(level)})
+        elif level:
+            result["rows"].append({"label": label, "start": start, "values": values, "replaced_by_pd2rx": True})
+    in_synergies = False
+    main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
+    bonus = {s["skill"]: s["value"] for s in entry["synergies"]}
+    for line in main.split("\n"):
+        raw, text = line.strip(), markup.plain(line).lstrip("*: ")
+        if not text or raw.startswith(("{", "|", "!")):
+            continue
+        fact = re.match(r"(Description|Required Level|Required Skills):\s*(.*)", text) \
+            or (raw.startswith("*") and re.match(r"\*\s*'''.*?'''\s*:|\*\s*'''[^']*:'''", raw)
+                and re.match(r"([^:]+):\s*(.*)", text))
+        if re.search(r"(receives|benefits from|gets) bonuses from", text, re.I):
+            in_synergies = True
+        elif fact:
+            in_synergies = False
+            label, value = fact[1].strip(), fact[2].strip()
+            known = {"Required Level": str(entry["required_level"]),
+                     "Mana Cost": ours.get("Mana Cost", {}).get("values", [None])[0]}.get(label)
+            if label == "Description" or known == value:
+                continue
+            if label == "Required Skills":
+                wanted = sorted(x.strip() for x in value.split(",") if x.strip() not in ("", "None"))
+                if wanted == entry["required_skills"]:
+                    result["facts"].append({"label": label, "value": value, "checked": True, "corrected": False})
+                    continue
+            if known is not None:
+                context.report["differences"].append(f"{page} / {name}: {label} wiki {value}, pd2rX {known}")
+            else:
+                result["facts"].append({"label": label, "value": value,
+                                        **context.value_marks(page, name, label, f"{label}: {value}")})
+        elif in_synergies and raw.startswith("*"):
+            skill, _, rest = text.partition(":")
+            said = re.search(r"\+(\d+)", rest)
+            if skill not in bonus:
+                result["synergies"].append({"text": text, **context.value_marks(page, name, text, text)})
+            if not said or bonus.get(skill) != said[1]:
+                context.report["differences"].append(
+                    f"{page} / {name}: wiki synergy {text}, pd2rX {bonus.get(skill, 'none')}")
+        else:
+            in_synergies = False
+            result["notes"] += context.notes(page, name, [PER_FRAME.sub("", text)])
+    return result
+
+
+def build(context, page):
+    spec = PAGES[page]
+    owner = spec["owner"]
+    entries = records(context, page)
+    text = context.page(page)
+    bodies = {} if text is None else {markup.plain(k): v for k, v in source.sections(text, 2).items()}
+    order = list(bodies)
+    for entry in entries:
+        entry["corrections"] = context.corrections(page, entry["name"])
+        if entry["name"] in bodies:
+            entry["imported"] = {"order": order.index(entry["name"]),
+                                 **imported(context, page, entry, bodies[entry["name"]])}
+        del entry["hard"], entry["required_skills"]
+    if text is not None:
+        names = {e["name"] for e in entries}
+        context.report["differences"] += [f"{page} / {n}: on the wiki, not in pd2rX's tables"
+                                          for n in order if n not in names]
+    name = f"All {owner['class']} Skills"
+    return {"id": spec["topic"], "title": f"{owner['class']} - {page}", "kind": "skills",
+            "icons": {"sprite": owner["icons"], "frames": owner["frames"]},
+            "all_page": {"id": name, "title": name, "wiki_page": name, "sections": owner["trees"]},
+            "pages": [{"id": page, "title": page, "label": page, "wiki_page": page,
+                       "entries": entries}]}
