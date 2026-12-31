@@ -1,6 +1,7 @@
 """The prose pages of pd2rX's own features, on the website and in game (BRODIABLO/Diablo#2078)."""
 
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -96,6 +97,25 @@ class Topic(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(prose_topic, "FOLDER", Path(folder)):
             topic = prose_topic.build(content.Context(ROOT, entries, None, None))
         self.assertEqual(topic["pages"], [])
+
+
+class AddedItems(unittest.TestCase):
+    def test_every_item_pd2rx_adds_is_on_the_page_or_left_out_with_a_reason(self):
+        listed = json.loads((ROOT / "pd2rx/tests/test_wiki_pd2rx_features_added_items.json").read_text(encoding="utf-8"))
+        _title, entries = prose_topic.parse((prose_topic.FOLDER / "New_pd2rX_Items.md").read_text(encoding="utf-8"))
+        shown = set()
+        for entry in entries:
+            for block in entry["blocks"]:
+                if block["type"] == "h3":
+                    shown.add(block["text"])
+                shown.update(row[0] for row in block.get("rows", ()))
+                shown.update(name for item in block.get("items", ()) for name in re.findall(r"^\*\*([^*]+)\*\*", item))
+        excluded = listed["excluded"]
+        missing = [f"{table}:{key} ({name})" for table, key, name in listed["items"]
+                   if name not in shown and f"{table}:{key}" not in excluded]
+        self.assertEqual(missing, [])
+        keys = {f"{table}:{key}" for table, key, _name in listed["items"]}
+        self.assertEqual([key for key, reason in excluded.items() if key not in keys or not reason], [])
 
 
 class Site(unittest.TestCase):
