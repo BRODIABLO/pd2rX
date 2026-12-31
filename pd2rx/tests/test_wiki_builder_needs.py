@@ -11,11 +11,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import check_wiki  # noqa: E402
 import item_database as db  # noqa: E402
-from wiki import site  # noqa: E402
+from wiki import release, site  # noqa: E402
 from wiki.game.renderers import recipes as game_recipes  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.properties import Properties  # noqa: E402
 from wiki.site import recipes as site_recipes  # noqa: E402
+from wiki.site import skills as site_skills  # noqa: E402
 from wiki.topics import recipes  # noqa: E402
 
 
@@ -207,3 +208,40 @@ class IconSheets(unittest.TestCase):
         drawn = [(child["fields"]["filename"], child["fields"]["frame"]) for child in column.children
                  if child["type"] == "ImageWidget" and "frame" in child["fields"]]
         self.assertEqual([("Skills\\icons", 1), ("items\\ring", 0)], drawn)
+
+
+class FixedValues(unittest.TestCase):
+    """A value that is the same at every level is a row of our own, shown without the wiki text."""
+
+    def entry(self, **more):
+        return {"name": "Golem", "icon_frame": 0, "description": "clay", "required_level": 6, "rows": [],
+                "synergies": [], "fixed": [{"label": "Crushing Blow", "value": "25%"}], **more}
+
+    def shown(self, entry):
+        added = []
+        page = mock.Mock(add=lambda *parts: added.extend(parts))
+        site_skills.render(page, entry, "img/x.png")
+        column = pages.skill_page(font.load(ROOT), {"entries": [entry]}, "icons")
+        return "".join(added), "\n".join(c["fields"]["text"] for c in column.children if "text" in c["fields"])
+
+    def test_both_wikis_show_it_without_imported_text(self):
+        web, game = self.shown(self.entry())
+        self.assertIn("<li><b>Crushing Blow:</b> 25%</li>", web)
+        self.assertIn("Crushing Blow: 25%", game)
+
+    def test_it_stands_in_for_the_wikis_line_of_the_same_label(self):
+        web, game = self.shown(self.entry(imported={"facts": [{"label": "Crushing Blow", "value": "old"}]}))
+        self.assertNotIn("old", web + game)
+
+    def test_a_value_the_latest_release_lacks_is_marked(self):
+        entry = self.entry(fixed=[{"label": "Crushing Blow", "value": "25%"}, {"label": "Radius", "value": "4"}])
+        old = self.entry(fixed=[{"label": "Crushing Blow", "value": "20%"}, {"label": "Gone", "value": "1"}])
+
+        def built(found):
+            return {"topics": [{"id": "t", "pages": [{"id": "P", "entries": [found]}]}]}
+
+        removed = release.mark(built(entry), built(old))
+        web, _game = self.shown(entry)
+        self.assertIn("next release, released: 20%", web)
+        self.assertIn("next release, not in it", web)
+        self.assertEqual(({}, ["Gone (row)"]), (removed, entry["released_only"]))

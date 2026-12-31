@@ -207,13 +207,15 @@ def skill_page(font, page, icons, color_key=True):
         column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
         if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
             column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
-        facts = extra.get("facts", [])
+        fixed = entry.get("fixed", [])  # ours; the wiki's line of the same label gives way
+        ours = {f["label"] for f in fixed}
+        facts = [f for f in extra.get("facts", []) if f["label"] not in ours]
         about = [entry["description"][:1].upper() + entry["description"][1:],
                  f"Required Level: {entry['required_level']}",
                  *(f"{f['label']}: {f['value']}" for f in facts if f["label"] == "Required Skills")]
         height = column.block(150, column.y + 60, TEXT_WIDTH - 150, about, LIGHT)
         column.y += max(130, 60 + height) + 8
-        rest = [f"{f['label']}: {f['value']}" for f in facts if f["label"] != "Required Skills"]
+        rest = [f"{f['label']}: {f['value']}" for f in [*fixed, *facts] if f["label"] != "Required Skills"]
         if rest:
             column.y += column.block(10, column.y, TEXT_WIDTH, rest, ORANGE) + 8
         skill_tables(column, entry)
