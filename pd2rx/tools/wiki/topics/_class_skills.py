@@ -12,7 +12,7 @@ import item_database as db
 
 from .. import markup, source
 from ..properties import num
-from .druid_elemental import BOUNDS, PER_FRAME, described, differing_level, scaled, synergies, wiki_tables
+from .druid_elemental import BOUNDS, PER_FRAME, described, scaled, synergies, wiki_tables
 
 SPRITE = "files/data/hd/global/ui/spells/{0}/{1}skillicon.sprite"
 CLASSES = {
@@ -27,6 +27,13 @@ CLASSES = {
 UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
 FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)", "Damage Frequency (seconds)",
               "Stun Length (seconds)")
+
+
+def differing_level(label, wiki, ours):
+    """The first level at which the wiki's value is not ours, past rounding; None when there is none."""
+    limit = 0.11 if label in FRACTIONAL or label.endswith("(yards)") else 1
+    return next((level for level, (a, b) in enumerate(zip(wiki, ours), 1)
+                 if abs(db.number(a) - db.number(b)) > limit), None)
 
 
 def arrows(number_of_arrows=True):

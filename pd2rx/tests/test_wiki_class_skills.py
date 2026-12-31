@@ -130,6 +130,12 @@ class BarbarianCombatPage(unittest.TestCase):
                          ["-5", "-45"])
 
 
+class WikiTables(unittest.TestCase):
+    def test_a_radius_difference_under_one_yard_is_reported(self):
+        self.assertEqual(_class_skills.differing_level("Radius (yards)", ["10"], ["10.6"]), 1)
+        self.assertIsNone(_class_skills.differing_level("Stun Radius (yards)", ["10.7"], ["10.6"]))
+
+
 class WikiSection(unittest.TestCase):
     def test_the_changelog_of_the_original_wiki_ships(self):
         body = '{| class="non-table"\n|+ Changelog\n|-\n|\nSeason 1:\n*Damage increased.\n|}\n'
