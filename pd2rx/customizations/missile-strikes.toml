@@ -6,7 +6,15 @@ kind = "file"
 file = "plugin/core-rules/item/missile_strikes.cpp"
 contains = ["mutations->stageFunctionWrap(context, transaction, &request, &operation)", ".expectedRevision = MissileRollRevision", "PD2R_ITEM_RULE(InstallItemMissileStrike, 30)", "std::atomic<bool> g_strikeTrace {false};"]
 why = "D2RLoader 1.4.2 replaced D2R's missile critical roll (0x3ba820), so PD2R's inline hook there is refused and arrows, bolts and thrown weapons lost PD2's rule. The rule now wraps the loader's function through the SDK's stageFunctionWrap, at the reviewed revision. The SDK's HitRollEvent was checked first and cannot carry PD2's rule. When the wrap is refused, this rule alone turns off and logs the reason. `strike-trace on` (off at start) logs rolls and hits for a game check."
-verify = "core-rules.log's items line has 'missile strike' without FAILED. With `strike-trace on`, an arrow logs one 'missile roll' line, and its hit is 'in range' at x1 or x2."
+verify = "core-rules.log's items line has 'missile strike' without FAILED. With `strike-trace on`, an arrow logs one 'missile roll' line, and its hit is 'in range'."
+
+[[change]]
+id = "missile-strikes-hit"
+kind = "file"
+file = "plugin/core-rules/item/missile_strikes.cpp"
+contains = ["auto MissileHitRule(bool owned, bool stamped, bool learned, int32_t skill, uint8_t srcDam) noexcept -> HitRule {", "return PatchBytesTogether(context, &patch, 1);"]
+why = "BRODIABLO/Diablo#2165: PD2 rolls a missile's critical and deadly strike at each hit (0x103045b0), with the multiplier stats, for skills with SrcDam and for Twister, Shock Wave and Tornado. D2R only doubles on the roll made at creation, which those three never get. The SDK's DamageBuildEvent runs after D2R's doubling and cannot set the critical flag."
+verify = "core-rules.log's items line has 'missile hit strike' without FAILED. With `strike-trace on`, a Twister hit logs a 'missile hit roll' line."
 
 [[change]]
 id = "missile-strikes-melee"

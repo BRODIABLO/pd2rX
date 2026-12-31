@@ -1,6 +1,6 @@
 // PD2's critical and deadly strike (BRODIABLO/Diablo#1408): one roll, crit first, both caps; the missile roll goes through
 // the SDK's function wrap and turns off alone with a reason; the melee block's patch leaves the loader's bytes alone; the
-// trace tells a hit doubled once from one doubled twice.
+// trace tells a hit doubled once from one doubled twice; the roll at a missile's hit (BRODIABLO/Diablo#2165).
 #include "../core-rules/item/strikes.cpp"
 #include "../core-rules/item/missile_strikes.cpp"
 
@@ -101,10 +101,40 @@ void MeleePatch() {
 }
 
 void Trace() {
-	Check(InRange(1000, 1000, 1000, 0, 1) && InRange(2000, 1000, 1000, 0, 2), "a plain hit and a hit doubled once are in range");
-	Check(!InRange(4000, 1000, 1000, 0, 2), "a hit doubled twice is out of range");
-	Check(!InRange(2000, 1000, 1000, 0, 1) && !InRange(1000, 1000, 1000, 0, 2), "a strike without its double, or the reverse, is out of range");
-	Check(InRange(3000, 1000, 2000, 50, 2) && !InRange(2999, 1000, 2000, 50, 2), "the missile's damage percent counts");
+	Check(InRange(1000, 1000, 1000, 0, 100) && InRange(2000, 1000, 1000, 0, 200) && InRange(1500, 1000, 1000, 0, 150),
+	      "a plain hit, a critical and a deadly strike are in range");
+	Check(!InRange(4000, 1000, 1000, 0, 200) && !InRange(3000, 1000, 1000, 0, 150), "a hit doubled twice is out of range");
+	Check(!InRange(2000, 1000, 1000, 0, 100) && !InRange(1000, 1000, 1000, 0, 200), "a strike without its double, or the reverse, is out of range");
+	Check(InRange(3000, 1000, 2000, 50, 200) && !InRange(2999, 1000, 2000, 50, 200), "the missile's damage percent counts");
+}
+
+void MissileHit() {
+	for (const int32_t skill : {240, 243, 245}) {
+		Check(MissileHitRule(true, false, true, skill, 0) == HitRule::Roll, "Twister, Shock Wave and Tornado roll without SrcDam");
+	}
+	bool others = true;
+	for (int32_t skill = 0; skill < 600; ++skill) {
+		others = others && (skill == 240 || skill == 243 || skill == 245 || MissileHitRule(true, true, true, skill, 0) == HitRule::None);
+	}
+	Check(others, "no other skill without SrcDam rolls, whatever its creation roll");
+	Check(MissileHitRule(true, true, true, 6, 128) == HitRule::Roll, "a skill with SrcDam rolls at the hit, and its creation roll is not read");
+	Check(MissileHitRule(true, true, false, 240, 128) == HitRule::None, "an owner without the skill gives no strike");
+	Check(MissileHitRule(false, true, false, 6, 128) == HitRule::Stamped && MissileHitRule(false, false, true, 240, 128) == HitRule::None,
+	      "without an owner only the creation roll counts");
+	const Strike none;
+	uint8_t damage[0x20] = {};
+	*reinterpret_cast<uint32_t*>(damage + 0x18) = 1001;
+	ApplyStrike(damage, 150);
+	Check(At<uint32_t>(damage, 0x18) == 1501 && At<uint16_t>(damage, 4) == 0x2000, "a strike scales physical and sets the critical flag");
+	*reinterpret_cast<uint32_t*>(damage + 0x18) = 0x7ffffff0;
+	ApplyStrike(damage, 200);
+	Check(At<uint32_t>(damage, 0x18) == 0x7fffffff, "a strike stops at the 32-bit limit");
+	Check(StrikePercent(nullptr, none) == 100, "no strike leaves the damage alone");
+	uint8_t code[21];
+	MissileHitPatch(code, 0x1122334455667788);
+	const uint8_t want[21] = {0x48, 0x8b, 0xce, 0x48, 0x8b, 0xd7, 0x48, 0xb8, 0x88, 0x77, 0x66,
+	                          0x55, 0x44, 0x33, 0x22, 0x11, 0xff, 0xd0, 0x90, 0x90, 0x90};
+	Check(std::memcmp(code, want, sizeof(code)) == 0 && sizeof(code) == sizeof(MissileHitStock), "the hit patch calls the roll and covers D2R's doubling");
 }
 
 }  // namespace
@@ -114,6 +144,7 @@ int main() {
 	Wrap();
 	MeleePatch();
 	Trace();
+	MissileHit();
 	std::printf("%d failure(s)\n", g_failures);
 	return g_failures == 0 ? 0 : 1;
 }
