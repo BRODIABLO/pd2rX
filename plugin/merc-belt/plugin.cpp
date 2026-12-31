@@ -972,6 +972,22 @@ void OpenChannel() noexcept {
 	}
 }
 
+void ListenForClick() noexcept {
+	// BRODIABLO/Diablo#2024: the stash page grid draws its search list over the stash, and its pointer listener (INT_MIN + 1)
+	// consumes a press there. This listener runs after it, so it never takes a potion from behind the list. core-ui's
+	// hotkeys share this priority and leave Ctrl + Shift + left click alone.
+	const D2RL::InputService* inputs = nullptr;
+	const input::InputListenerRegistration click {.structSize = input::InputListenerRegistrationSize, .priority = INT32_MIN,
+	                                              .stage = input::InputStage::First,
+	                                              .devices = static_cast<uint32_t>(input::InputDeviceMask::Mouse),
+	                                              .events = static_cast<uint32_t>(input::InputEventMask::MouseButton), .callback = OnInput};
+	input::ListenerHandle listener {};
+	if (!Query(inputs, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) ||
+	    inputs->registerInputListener(g_context, &click, &listener) != input::Result::Success) {
+		plog::Warn("Ctrl + Shift + left click is off: no input listener");
+	}
+}
+
 auto Install() noexcept -> const char* {
 	if (!sigscan::HookBySignature(g_context, "ClientGridPlace", ClientPlacePattern, 0, ClientPlaceEntry, sizeof(ClientPlaceEntry),
 	                              OnClientPlace, &g_clientPlace)) {
@@ -1029,17 +1045,7 @@ auto Install() noexcept -> const char* {
 	    g_threads->registerClientUpdateCallback(g_context, &client, &handle) != D2RL::Threads::Result::Success) {
 		return "a frame callback was refused";
 	}
-	// ahead of core-ui's hotkeys (priority 50): on these potions the belt wins
-	const D2RL::InputService* inputs = nullptr;
-	const input::InputListenerRegistration click {.structSize = input::InputListenerRegistrationSize, .priority = 60,
-	                                              .stage = input::InputStage::First,
-	                                              .devices = static_cast<uint32_t>(input::InputDeviceMask::Mouse),
-	                                              .events = static_cast<uint32_t>(input::InputEventMask::MouseButton), .callback = OnInput};
-	input::ListenerHandle listener {};
-	if (!Query(inputs, D2RL::HasInputServiceField, D2RL::InputServiceRegisterInputListenerFieldEnd) ||
-	    inputs->registerInputListener(g_context, &click, &listener) != input::Result::Success) {
-		plog::Warn("Ctrl + Shift + left click is off: no input listener");
-	}
+	ListenForClick();
 	if (Query(g_comms, D2RL::HasPluginCommunicationServiceField, D2RL::PluginCommunicationServiceRequiredSize)) {
 		const comm::EventSubscription ready {.structSize = comm::EventSubscriptionSize, .publisherPluginId = "aa-settings-host",
 		                                     .name = "ready", .minimumVersion = 1, .callback = OnHostReady};
@@ -1057,7 +1063,7 @@ constexpr D2RL::PluginInfo Info {
 	.abiVersion = D2RL_PLUGIN_ABI_VERSION,
 	.id = PluginId,
 	.name = "Merc Belt",
-	.version = "0.1.0",
+	.version = "0.1.1",
 	.author = "RuffnecKk",
 	.description = "A potion belt for the mercenary, who drinks from it when hurt.",
 	.flags = D2RL::PluginFlags::Client | D2RL::PluginFlags::Server | D2RL::PluginFlags::NativeHooks,

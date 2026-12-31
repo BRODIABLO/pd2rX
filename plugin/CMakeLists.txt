@@ -241,7 +241,7 @@ target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common
 # pd2rX: Merc Belt (plugin id ruffneckk-merc-belt): the mercenary's potion belt. PluginSDK services only. Its own version,
 # inline, like Ragdoll Launch's. MERC_BELT_TEST builds let `mercbelt <n>` set the mercenary's life to n percent.
 option(MERC_BELT_TEST "Merc Belt with its test command" OFF)
-modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.0" SOURCES
+modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.1" SOURCES
 	merc-belt/plugin.cpp
 	merc-belt/plugin.rc
 )
@@ -343,6 +343,7 @@ endforeach()
 target_compile_definitions(loot_exit_check PRIVATE LOOT_FILTER_DLL="$<TARGET_FILE:plugin_loot_filter>")
 add_dependencies(loot_exit_check plugin_loot_filter)
 target_compile_definitions(merc_belt_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}" _CRT_SECURE_NO_WARNINGS)
+target_compile_definitions(merc_belt_click_check PRIVATE _CRT_SECURE_NO_WARNINGS)
 # Under build.ps1 -Tests, each native check source must have a matching CTest target.
 if(MODKIT_BUILD_TESTS)
 	enable_testing()
