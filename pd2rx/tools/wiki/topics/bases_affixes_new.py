@@ -29,7 +29,13 @@ def known(gen):
         if row["complete"] == "1":
             name = gen.tr(row["Name"], row["*Rune Name"] or row["Name"])
             levels = [db.number(gen.bases[row[f"Rune{i}"]]["levelreq"]) for i in range(1, 7) if row[f"Rune{i}"]]
-            out[name.casefold()] = [name, "Runeword", "-", str(max(levels))]
+            types = db.values(*[row[f"itype{i}"] for i in range(1, 7)])
+            previous = out.get(name.casefold())
+            if previous and previous[1] == "Runeword":  # one runeword over several rows
+                types = db.distinct([*previous[2].split(", "), *map(gen.type_name, types)])
+            else:
+                types = [gen.type_name(t) for t in types]
+            out[name.casefold()] = [name, "Runeword", ", ".join(types), str(max(levels))]
     return out
 
 

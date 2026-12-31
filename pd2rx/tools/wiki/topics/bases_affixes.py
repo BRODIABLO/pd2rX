@@ -3,7 +3,7 @@
 import item_database as db
 
 from .. import source
-from ._bases_affixes import empty, intro, missing, unlisted
+from ._bases_affixes import empty, intro, missing, stats, unlisted
 
 ORDER = 400
 POTIONS = "tpot"
@@ -33,9 +33,28 @@ def cells(gen, row):
                    db.span(row["minac"], row["maxac"]) if db.number(row["maxac"]) else "-", other or "-", sockets]
 
 
-def automods(gen):
-    """{base code: its automod lines}, from the same records the item database uses."""
-    return {r["source_ref"]["code"]: [p["text"] for p in r["properties"]] for r in gen.base_records()}
+def automods(context):
+    """{base code: [the lines of each automagic row its group can give it]}."""
+    gen, out = context.gen, {}
+    for row in gen.gear:
+        types = gen.ancestors(db.values(row["type"], row["type2"]))
+        out[row["code"]] = [
+            tuple(stats(context, [[a.get(f"mod{i}{k}", "") for k in ("code", "param", "min", "max")]
+                                  for i in (1, 2, 3)]))
+            for a in gen.auto.get(row["auto prefix"], [])
+            if any(a[f"itype{i}"] in types for i in range(1, 8))
+            and not any(a[f"etype{i}"] in types for i in range(1, 6))]
+    return out
+
+
+def automod_note(rolls):
+    """What every roll gives, then the rest of each roll: the game gives a base one of them."""
+    always = [line for line in rolls[0] if all(line in roll for roll in rolls)]
+    others = db.distinct(", ".join(line for line in roll if line not in always) for roll in rolls)
+    parts = ["; ".join(always)] if always else []
+    if any(others):
+        parts.append("by base, one of: " + " / ".join(filter(None, others)))
+    return "Automods: " + "; ".join(parts)
 
 
 def rows(gen, file):
@@ -45,16 +64,16 @@ def rows(gen, file):
 
 
 def entries(context, file, head):
-    gen, extra = context.gen, automods(context.gen)
+    gen, extra = context.gen, automods(context)
     groups = db.group_by(rows(gen, file), lambda r: gen.type_name(r["type"]))
     out = []
     for group, members in groups.items():
         notes = []
         if members[0]["type"] == POTIONS:
             notes.append("A throwing potion's fire damage is part physical damage and part fire damage.")
-        possible = db.distinct(line for r in members for line in extra.get(r["code"], []))
-        if possible:
-            notes.append("Automods: " + "; ".join(p.split(" (possible")[0] for p in possible))
+        rolls = db.distinct(roll for r in members for roll in extra.get(r["code"], []) if roll)
+        if rolls:
+            notes.append(automod_note(rolls))
         found = [{"name": gen.base_name(r), "group": group, "row": cells(gen, r),
                   "corrections": []} for r in members]
         found[0].update(first=True, head=head, notes=notes)

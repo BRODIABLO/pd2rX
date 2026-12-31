@@ -5,6 +5,7 @@ import re
 import item_database as db
 
 from .. import markup, source
+from ..properties import num
 
 
 def missing(context, *tables):
@@ -22,6 +23,68 @@ def empty(ident, title):
 def unlisted(context, page):
     """True when the imported text's checkout lacks this group's wiki page, as the wiki tests' small one does."""
     return context.checkout is not None and page not in source.origins(context.checkout, context.pin)
+
+
+def charged(context, name, low, high, level):
+    """"Level X Skill (Y Charges)" as the game's charged property computes them. `low` below 0 gives -low plus
+    level x -low / 8 charges; `high` below 0 raises the skill level with the item level, from `level` to 99."""
+    rows = context.gen.tables.table("skills")
+    row = next(r for r in rows if name and (r["*Id"] == name or r["skill"].lower() == name.lower()))
+    need, low, high = max(1, db.number(row["reqlevel"])), db.number(low), db.number(high)
+
+    def at(item):
+        if high > 0:
+            return high
+        if high < 0:
+            return max(1, (item - need) // (max(1, 99 - need) // -high))
+        return max(1, min((item - need) // 4 + 1, db.number(row["maxlvl"]) or 20))
+
+    def charges(skill):
+        return 5 if not low else low if low > 0 else max(1, min(255, skill * -low // 8 - low))
+
+    def span(a, b):
+        return str(a) if a == b else f"[{a}-{b}]"
+
+    levels = at(max(need, level)), at(99)
+    shown = context.gen.skills.get(row["*Id"], (name,))[0]
+    return f"Level {span(*levels)} {shown} ({span(*map(charges, levels))} Charges)"
+
+
+def stats(context, cells, level=1):
+    """The player lines of one affix, automod, rune or gem: [(code, param, min, max)]. Parts of one damage are one
+    line, which context.properties.lines cannot do as it reads one property at a time."""
+    cells = [list(cell) for cell in cells if cell[0]]
+    found = {cell[0].lower(): cell for cell in cells}
+    merged = {}
+    if {"pois-min", "pois-max", "pois-len"} <= set(found):
+        merged["pois"] = context.properties.lines("dmg-pois", found["pois-len"][3], found["pois-min"][2],
+                                                  found["pois-max"][3])
+    if {"cold-min", "cold-max"} <= set(found):
+        low, high = db.number(found["cold-min"][2]), db.number(found["cold-max"][3])
+        merged["cold"] = [f"Adds {low}-{high} Cold Damage"]
+    out, chill, poison = [], None, None
+    for code, param, low, high in cells:
+        code = code.lower()
+        kind = code.split("-")[0]
+        if code == "cold-len":
+            chill = f" ({num(db.number(high) / 25)} second chill)"
+        elif code == "pois-len":
+            poison = None if "pois" in merged else f"Poison lasts {num(db.number(high) / 25)} Seconds"
+        elif kind in merged and code in (f"{kind}-min", f"{kind}-max"):
+            out += merged[kind] if code.endswith("min") else []
+        elif code == "charged":
+            out.append(charged(context, param, low, high, level))
+        elif code == "sock":
+            out.append(f"Socketed ({param or db.span(low, high)})")
+        else:
+            out += context.properties.lines(code, param, low, high)
+    if chill:
+        last = max((i for i, line in enumerate(out) if "Cold" in line), default=None)
+        if last is None:
+            out.append(chill.strip(" ()"))
+        else:
+            out[last] += chill
+    return out + ([poison] if poison else [])
 
 
 def table_lines(match):

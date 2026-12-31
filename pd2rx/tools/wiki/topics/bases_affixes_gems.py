@@ -4,16 +4,14 @@ import re
 
 import item_database as db
 
-from ._bases_affixes import empty, missing, unlisted
+from ._bases_affixes import empty, missing, stats, unlisted
 
 ORDER = 402
 PARTS = ("weapon", "helm", "shield")
 
 
 def lines(context, row, part):
-    found = [line for i in (1, 2, 3) if row[f"{part}Mod{i}Code"]
-             for line in context.properties.lines(
-                 *[row[f"{part}Mod{i}{p}"] for p in ("Code", "Param", "Min", "Max")])]
+    found = stats(context, [[row[f"{part}Mod{i}{p}"] for p in ("Code", "Param", "Min", "Max")] for i in (1, 2, 3)])
     return "; ".join(found) or "-"
 
 
@@ -28,7 +26,7 @@ def build(context):
             continue
         rune = re.fullmatch(r"r\d\d", row["code"])
         name = re.sub(r"\s+Rune(?:\s*\(#\d+\))?$", "", gen.base_name(base), flags=re.I) if rune else gen.base_name(base)
-        cells = [name, str(db.number(base["levelreq"])), *(lines(context, row, part) for part in PARTS)]
+        cells = [name, str(db.number(base["levelreq"]) or "-"), *(lines(context, row, part) for part in PARTS)]
         if rune:
             cells.insert(0, str(int(row["code"][1:])))
         groups["Runes" if rune else "Gems"].append((name, cells))

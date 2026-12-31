@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import source
-from ._bases_affixes import empty, intro, missing, unlisted
+from ._bases_affixes import empty, intro, missing, stats, unlisted
 
 ORDER = 401
 HEAD = [["Affix", 2], ["Attributes", 4], ["Item Types", 3], ["On", 1], ["Affix Level", 1], ["Req Level", 1],
@@ -30,8 +30,8 @@ def records(context, table):
     for r in gen.tables.table(table):
         if r["spawnable"] != "1" or not db.number(r["frequency"]):
             continue
-        lines = [line for i in (1, 2, 3) if r[f"mod{i}code"]
-                 for line in context.properties.lines(*[r[f"mod{i}{p}"] for p in ("code", "param", "min", "max")])]
+        lines = stats(context, [[r[f"mod{i}{p}"] for p in ("code", "param", "min", "max")] for i in (1, 2, 3)],
+                      db.number(r["level"]))
         types = db.values(*[r[f"itype{i}"] for i in range(1, 8)])
         without = db.values(*[r[f"etype{i}"] for i in range(1, 6)])
         words = ", ".join(map(gen.type_name, types))
@@ -48,7 +48,7 @@ def entries(title, found):
     out = []
     for start in range(0, len(found), SIZE):
         part = found[start:start + SIZE]
-        group = f"{title} Groups {part[0][1]} to {part[-1][1]} ({start + 1}-{start + len(part)})"
+        group = f"{title} {start + 1}-{start + len(part)}"
         rows = [{"name": cells[0], "group": group, "row": cells, "corrections": []} for _, _, cells in part]
         rows[0].update(first=True, head=HEAD, notes=[])
         rows[-1]["last"] = True
@@ -60,12 +60,13 @@ def build(context):
     if missing(context, "magicprefix", "magicsuffix") or unlisted(context, "Item Affixes"):
         return empty("item-affixes", "Item Affixes")
     tables = {table: records(context, table) for table in ("magicprefix", "magicsuffix")}
-    jewel = [x for found in tables.values() for x in found if x[0] == [JEWEL]]
-    rest = {table: [x for x in found if x[0] != [JEWEL]] for table, found in tables.items()}
+    charms = lambda x: all("Charm" in context.gen.type_name(t) for t in x[0])  # noqa: E731
     found = []
-    for title, part in (("Prefix", rest["magicprefix"]), ("Suffix", rest["magicsuffix"]),
-                        ("Jewel Affix", sorted(jewel, key=lambda x: x[1]))):
-        found += entries(title, part)
+    for title, keep in (("Equipment", lambda x: x[0] != [JEWEL] and not charms(x)), ("Charm", charms)):
+        for kind, table in (("Prefixes", "magicprefix"), ("Suffixes", "magicsuffix")):
+            found += entries(f"{title} {kind}", [x for x in tables[table] if keep(x)])
+    jewel = [x for table in tables.values() for x in table if x[0] == [JEWEL]]
+    found += entries("Jewel Affixes", sorted(jewel, key=lambda x: x[1]))
     pages = [{"id": "Item Affixes", "title": "Item Affixes", "label": "Item Affixes", "wiki_page": "Item Affixes",
               "entries": found}]
     text = context.page("Item Affixes")
