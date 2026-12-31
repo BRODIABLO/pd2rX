@@ -1,0 +1,259 @@
+# --- BRODIABLO/Diablo#2181: an ethereal weapon or armor that corrupts into a rare stays ethereal, as in PD2.
+
+[[change]]
+id = "2181-ethereal-row-01"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,nos,nor,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "500", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-02"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,nos,nor,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "500", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-03"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,nos,hiq,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "500", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-04"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,nos,hiq,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "500", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-05"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,nos,low,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "500", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-06"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,nos,low,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "500", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-07"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,nos,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-08"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "boot,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-09"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "glov,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-10"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "belt,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-11"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "tors,nos,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-12"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "helm,nos,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-13"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "shld,nos,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-14"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,sock,mag,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-15"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,sock,rar,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-16"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,sock,set,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-17"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,sock,uni,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-18"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "weapon -> destroyed (ethereal rare) (25%)", "input 1" = "weap,sock,crf,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-19"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,sock,mag,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-20"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,sock,rar,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-21"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,sock,set,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-22"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,sock,uni,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-row-23"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "armour -> destroyed (ethereal rare) (25%)", "input 1" = "armo,sock,crf,eth" }
+cells = { "enabled" = "1", "version" = "100", "op" = "16", "param" = "414", "value" = "250", "numinputs" = "2", "input 2" = "wss,qty=1", "output" = "usetype,rar,eth", "ilvl" = "100", "mod 1" = "corrupt", "mod 1 chance" = "100", "mod 1 min" = "100", "mod 1 max" = "100", "mod 2" = "corruptnum", "mod 2 chance" = "100", "mod 2 min" = "3001", "mod 2 max" = "3001", "*eol" = "0" }
+why = "PD2's Cube makes the rare ethereal when the corrupted item was (ProjectDiablo.dll 0x3671a9, 0x367275). This copy stands right before the plain row, has its value, and takes ethereal items only."
+verify = "tools/tests/test_ethereal_corruption.py passes."
+
+[[change]]
+id = "2181-ethereal-flag"
+kind = "file"
+file = "plugin/common/ethereal_corruption.h"
+why = "Reads the `eth` output flag of a compiled cubemain row, so the right click makes the item the Cube would."
+verify = "ethereal_corruption_check passes."
+
+[[change]]
+id = "2181-ethereal-check"
+kind = "file"
+file = "plugin/tests/ethereal_corruption_check.cpp"
+why = "Host check of the flag and of the row a right click picks."
+verify = "plugin/build.ps1 -Tests runs ethereal_corruption_check and it passes."
+
+[[change]]
+id = "2181-ethereal-right-click"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+why = "A replaced item asks the SDK for the ethereal state when the row's output says `eth`."
+verify = "In game, an ethereal weapon or armor that a right-click corruption turns into a rare is ethereal; a plain one is not."
+
+[[change]]
+id = "2181-shard-odds-check"
+kind = "file"
+file = "plugin/tests/shard_odds_check.cpp"
+why = "The check reads the `eth` input and output on the committed cubemain.txt."
+verify = "plugin/build.ps1 -Tests runs shard_odds_check and it passes."
+
+[[change]]
+id = "2181-ethereal-table-test"
+kind = "file"
+file = "tools/tests/test_ethereal_corruption.py"
+why = "Holds the 23 row pairs together: same value and mods, and no other corruption makes an ethereal item."
+verify = "The test passes."
+
+[[change]]
+id = "2181-ir6-doc"
+kind = "file"
+file = "docs/research/items/ir6-cube-rules.md"
+contains = ["is ethereal** (BRODIABLO/Diablo#2181)"]
+why = "Names the flag the PD2 cube walk keeps."
+verify = "Read the page."
+
+[[change]]
+id = "2181-feature-doc"
+kind = "file"
+file = "docs/features/right-click-corruption.md"
+contains = ["stays ethereal, as in PD2"]
+why = "The corruption page says what happens to an ethereal item."
+verify = "Read the page."
