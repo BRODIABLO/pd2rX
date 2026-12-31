@@ -67,6 +67,6 @@ verify = "python tools/upstream_reference.py verify passes."
 id = "assassin-quiet-select-fidgets-manifest"
 kind = "file"
 file = "tools/reference/manifest.json"
-contains = ['"ce9b45f7ee1342007dfad16693fbd24568875a99fea4d27c664cc003cff0e2eb"']
+contains = ['"bb1a4685f16f51f11b784cd3e9c15b2058debb41c004faa35098022ec8176b78"']
 why = "Pin the updated checks fixture."
 verify = "python tools/upstream_reference.py verify passes."
