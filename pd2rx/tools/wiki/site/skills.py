@@ -40,7 +40,7 @@ def tables(entry):
     groups = {}
     for row in entry["rows"]:
         look = CORRECTED if row["label"] in replaced else ""
-        groups.setdefault((1, len(row["values"])), []).append((row, look))
+        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, look))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
             groups.setdefault((row["start"], len(row["values"])), []).append((row, mark(row)))
