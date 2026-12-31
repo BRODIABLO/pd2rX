@@ -110,5 +110,21 @@
     "find": "Difficulty levels 1 and 2 provide a chance of getting [[New_Equipment#Exclusive_Uniques|exclusive unique items]] from Diablo-Clone or Rathma when defeating them, with difficulty level 2 providing a greater chance. Difficulty level 1 is roughly the same difficulty as earlier seasons when there weren't multiple difficulty levels.",
     "text": "Difficulty levels 1 and 2 give Diablo Clone and Rathma the same chance to drop an exclusive unique item; level 0 gives none.",
     "why": "pd2rX uber_drops.cpp: one roll for difficulty 1 and above."
+  },
+  {
+    "page": "Corruptions",
+    "section": "Equipment Corruptions",
+    "wiki_sha": "60ffa5382a3286fb",
+    "find": "If the corrupted item becomes a random <span class=\"d2-yellow\">rare</span>, it will be corrupted with either sockets or a corruption modifier in addition to its normal attributes. If the original item was ethereal, the item it becomes will also be ethereal. Corrupted items cannot be corrupted again, but they can be modified by nearly all other [[recipes]].",
+    "text": "A corrupted item that becomes a random rare gets no sockets or corruption modifier on top. An ethereal item that becomes a rare is no longer ethereal. Corrupted items cannot be corrupted again, but nearly all other recipes still modify them.",
+    "why": "Seen in game with a right-click and with the Cube; cubemain rows 214 and 267-293."
+  },
+  {
+    "page": "Corruptions",
+    "section": "Equipment Corruption Modifiers",
+    "wiki_sha": "f0238ae35e5041e5",
+    "find": "Boots have a 38% chance to get a \"Resist\"-Modifier.",
+    "text": "Boots get a resist modifier on 34.5% of all corruption rolls.",
+    "why": "cubemain rows 400-424."
   }
 ]
