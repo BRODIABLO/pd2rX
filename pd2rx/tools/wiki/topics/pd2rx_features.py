@@ -82,13 +82,15 @@ def other_pages(context):
 
 def build(context):
     files = {path.stem: parse(path.read_text(encoding="utf-8")) for path in sorted(FOLDER.glob("*.md"))}
-    order = [target.strip() for target, _label in LINK.findall((FOLDER / f"{FRONT}.md").read_text(encoding="utf-8"))]
+    # a tree without the prose files (the builder's own test repositories copy only the tools) has no pages
+    front = (FOLDER / f"{FRONT}.md")
+    order = [target.strip() for target, _label in LINK.findall(front.read_text(encoding="utf-8"))] if files else []
     names = sorted(files, key=lambda stem: (stem != FRONT, order.index(stem.replace("_", " "))
                                             if stem.replace("_", " ") in order else len(order), stem))
     labels = {stem: stem.replace("_", " ") for stem in names}
     ids = {stem: MAIN if stem == FRONT else labels[stem] for stem in names}
     own = {labels[stem]: [ids[stem], ids[stem]] for stem in names}
-    own[ALL_ID] = [ALL_ID, ids[names[0]]]
+    own.update({ALL_ID: [ALL_ID, ids[name]] for name in names[:1]})
     built = other_pages(context) | own
     known = {} if context.checkout is None else source.origins(context.checkout, context.pin)
     pages = []

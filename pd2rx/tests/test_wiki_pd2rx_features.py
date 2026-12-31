@@ -2,8 +2,10 @@
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
@@ -87,6 +89,13 @@ class Topic(unittest.TestCase):
         self.assertEqual(found["All Runewords"], ["All Runewords", "RWHelms"])
         self.assertEqual(found["RWHelms"], ["RWHelms", "RWHelms"])
         self.assertIsNone(found["All Topics"])
+
+
+    def test_a_tree_without_the_prose_files_builds_with_no_pages(self):
+        entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections")
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(prose_topic, "FOLDER", Path(folder)):
+            topic = prose_topic.build(content.Context(ROOT, entries, None, None))
+        self.assertEqual(topic["pages"], [])
 
 
 class Site(unittest.TestCase):
