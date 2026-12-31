@@ -39,7 +39,12 @@ def cells(gen, row):
         return head + [str(numbers["strength"] or "-"), str(numbers["dexterity"] or "-"), row["level"],
                        potion_damage(gen, row) if row["type"] == POTIONS else damage(row),
                        str(db.number(row["speed"])), sockets]
-    other = f"{row['block']}%" if db.number(row["block"]) else damage(row)
+    # an armor's damage is a shield's Smite or a boot's kick
+    types, other = gen.ancestors(db.values(row["type"], row["type2"])), damage(row)
+    if "shld" in types:
+        other = ", ".join(filter(None, (f"{db.number(row['block'])}%", other and f"{other} smite")))
+    elif "boot" in types and other:
+        other += " kick"
     return head + [str(numbers["strength"] or "-"), row["level"],
                    db.span(row["minac"], row["maxac"]) if db.number(row["maxac"]) else "-", other or "-", sockets]
 

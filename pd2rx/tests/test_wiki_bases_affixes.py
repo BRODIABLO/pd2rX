@@ -137,6 +137,23 @@ class Pages(unittest.TestCase):
         self.assertIn("Affixes marked Magic, Rare can also be on crafted items; those marked Rare cannot.",
                       " ".join(ours))
 
+    def test_shields_show_block_and_smite_and_boots_their_kick(self):
+        rows = {e["name"]: e["row"] for e in self.pages["Item Bases"]["entries"]}
+        self.assertRegex(rows["Aegis"][6], r"^\d+%, 37\u201357 smite$")
+        self.assertRegex(rows["Buckler"][6], r"^0%, 1\u20133 smite$")
+        self.assertRegex(rows["Boots"][6], r"^\S+ kick$")
+
+    def test_items_cut_from_pd2rx_are_not_listed(self):
+        gen = content.Context(ROOT, [], None, None).gen
+        known = bases_affixes_new.known(gen)
+        for code in ("uba", "ubaa", "ubab", "ubac", "ubtm", "pvpp"):
+            self.assertNotIn(_bases_affixes.item_name(gen, gen.bases[code]).casefold(), known)
+
+    def test_only_an_item_pd2r_lacks_carries_the_pd2rx_mark(self):
+        entries = self.pages["New Items"]["entries"]
+        self.assertEqual([e["name"] for e in entries if "(pd2rX)" in e["row"][1]], ["Soul Shard"])
+        self.assertNotIn("Only in pd2rX", {e["group"] for e in entries})
+
     def test_map_affix_lines_name_their_stat(self):
         context = content.Context(ROOT, [], None, None)
         stats = lambda *cell: _bases_affixes.stats(context, [cell])  # noqa: E731

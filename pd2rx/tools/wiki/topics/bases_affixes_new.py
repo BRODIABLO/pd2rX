@@ -1,4 +1,4 @@
-"""New items: what the wiki names as new to PD2, as far as our tables hold it, and what only pd2rX has."""
+"""New items: what the wiki names as new to PD2, as far as our tables hold it, and more it cannot name."""
 
 import re
 
@@ -9,15 +9,22 @@ from ._bases_affixes import empty, item_name, missing, type_name, unlisted
 
 ORDER = 403
 HEAD = [["Item", 3], ["Kind", 2], ["Base", 2], ["Req Level", 1]]
-# misc.txt codes and armor.txt type of the items only pd2rX has.
-ONLY_PD2RX = ("sfg", "ua1", "ua2", "ua3", "ua4", "ua5")
-ONLY_TYPE = "grim"
+# misc.txt codes of the items cut from pd2rX, which its tables still hold: PD2's Uber Ancients and Uber Tristram
+# items and the PvP potion. `spawnable` cannot tell them apart, as live items have 0 too.
+CUT = ("uba", "ubaa", "ubab", "ubac", "ubtm", "pvpp")
+# Items PD2 lacks that the wiki cannot name, by misc.txt code and armor.txt type; only those of ONLY_PD2RX are absent
+# from PD2R too.
+ALSO_NEW = ("sfg", "ua1", "ua2", "ua3", "ua4", "ua5")
+ALSO_NEW_TYPE = "grim"
+ONLY_PD2RX = ("sfg",)
 
 
 def known(gen):
     """{name in lower case: cells} of every item our tables name."""
     out = {}
     for code, row in gen.bases.items():
+        if code in CUT:
+            continue
         out[item_name(gen, row).casefold()] = [item_name(gen, row), "Item", "-", str(db.number(row["levelreq"]))]
     for table, code, kind in (("uniqueitems", "code", "Unique"), ("setitems", "item", "Set")):
         for row in gen.tables.table(table):
@@ -76,10 +83,10 @@ def build(context):
                 used.add(name.casefold())
                 found.append(cells)
         entries += table(title, found)
-    only = [gen.bases[c] for c in ONLY_PD2RX if c in gen.bases]
-    only += [r for r in gen.bases.values() if r["type"] == ONLY_TYPE]
-    entries += table("Only in pd2rX", [[item_name(gen, r), "Item (pd2rX)", gen.type_name(r["type"]),
-                                        str(db.number(r["levelreq"]))] for r in only])
+    also = [gen.bases[c] for c in ALSO_NEW if c in gen.bases]
+    also += [r for r in gen.bases.values() if r["type"] == ALSO_NEW_TYPE]
+    entries += table("Also new", [[item_name(gen, r), "Item (pd2rX)" if r["code"] in ONLY_PD2RX else "Item",
+                                   gen.type_name(r["type"]), str(db.number(r["levelreq"]))] for r in also])
     page = {"id": "New Items", "title": "New Items", "label": "New Items", "wiki_page": "New Items", "entries": entries}
     return {"id": "new-items", "title": "New Items", "kind": "tables", "pages": [page],
             "all_page": {"id": "All New Items", "title": "All New Items", "wiki_page": "New Items",
