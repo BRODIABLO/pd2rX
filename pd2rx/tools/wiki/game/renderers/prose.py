@@ -1,0 +1,104 @@
+"""The in-game pages of the `prose` kind: text in one column, link lists as buttons, tables as columns."""
+
+import math
+import re
+
+from .. import pages
+from ...site.prose import MARKUP
+
+SIZE, CELL_SIZE, WIDE = 30, 28, pages.TEXT_WIDTH
+LINK_PITCH, LINK_HEIGHT, PER_ROW = WIDE // 5, 56, 5
+LINKS_ONLY = re.compile(r"\[\[[^\]]*\]\](?: - \[\[[^\]]*\]\])*")
+
+
+def words(text):
+    """The text without markup: a link is its label, an outside link also shows its address."""
+    out = []
+    for part in MARKUP.split(text):
+        if part.startswith("[["):
+            out.append(part[2:-2].split("|")[-1])
+        elif part.startswith("[http"):
+            address, _, label = part[1:-1].partition(" ")
+            out.append(f"{label} ({address})" if label else address)
+        elif part == "{pd2rX}":
+            out.append(" [pd2rX]")
+        else:
+            out.append(part[2:-2] if part.startswith("**") and len(part) > 4 else part)
+    return "".join(out)
+
+
+def link_grid(column, text, links):
+    """A paragraph of links only: a button to each page there is, grey text for the others."""
+    parts = re.findall(r"\[\[([^\]]*)\]\]", text)
+    for i, part in enumerate(parts):
+        target, _, label = part.partition("|")
+        label = pages.plain(label or target)
+        x, y = 10 + i % PER_ROW * LINK_PITCH, column.y + i // PER_ROW * LINK_HEIGHT
+        size = column.font.fit(label, pages.TAB_WIDTH - 20, SIZE)
+        found = links.get(target.strip())
+        if found:
+            column.children.append(pages.button(column.name("B"), x, y, label, "$LightButtonTextColor", size,
+                                                pages.slug(found[1]), pages.TAB_WIDTH, LINK_HEIGHT - 8))
+        else:
+            column.text(x, y, pages.TAB_WIDTH, LINK_HEIGHT - 8, label, pages.GREY, size, "center")
+    column.y += -(-len(parts) // PER_ROW) * LINK_HEIGHT
+
+
+def widths(font, rows):
+    """Each column as wide as its longest cell; the columns wider than an equal share split what the others leave."""
+    wanted = [1 + math.ceil(max(font.width(pages.plain(words(row[i])), CELL_SIZE) for row in rows)) + 2 * pages.MIN_GAP
+              for i in range(len(rows[0]))]
+    out, left, open_columns = [0] * len(wanted), WIDE, sorted(range(len(wanted)), key=lambda i: wanted[i])
+    while open_columns:
+        i = open_columns.pop(0)
+        out[i] = min(wanted[i], left / (len(open_columns) + 1))
+        left -= out[i]
+    return out
+
+
+def table(column, rows):
+    spans = widths(column.font, rows)
+    for number, row in enumerate(rows):
+        at, x, height = len(column.children), 10, 0
+        if number % 2 == 0:
+            column.box(10, column.y, sum(spans), 1, pages.STRIPE if number else pages.HEAD)
+        for cell, span in zip(row, spans):
+            height = max(height, column.block(x + pages.MIN_GAP, column.y + 4, span - 2 * pages.MIN_GAP, [words(cell)],
+                                              pages.WHITE if number else pages.GOLD, CELL_SIZE))
+            x += span
+        if number % 2 == 0:
+            column.children[at]["fields"]["rect"]["height"] = round(height + 8)
+        column.y += height + 8
+
+
+def draw(column, block, links):
+    kind = block["type"]
+    if kind == "h3":
+        column.y += column.line(10, column.y, WIDE, block["text"], pages.GOLD, 34)
+    elif kind == "table":
+        table(column, block["rows"])
+    elif kind == "p" and LINKS_ONLY.fullmatch(block["text"]):
+        link_grid(column, block["text"], links)
+    elif kind == "p":
+        column.y += column.block(10, column.y, WIDE, [words(block["text"])], pages.WHITE, SIZE)
+    else:
+        for number, item in enumerate(block["items"], 1):
+            mark = "-" if kind == "ul" else f"{number}."
+            column.y += column.block(40, column.y, WIDE - 30, [f"{mark} {words(item)}"], pages.WHITE, SIZE) + 4
+    column.y += 14
+
+
+def page(font, topic, page):
+    column = pages.Column(font)
+    for entry in page["entries"]:
+        if entry["level"]:
+            column.y += 16
+            column.marks.append((entry["name"], column.y))
+            column.box(10, column.y, WIDE, 3, pages.CRIMSON)
+            column.y += 12
+            column.y += column.line(10, column.y, WIDE, entry["name"], pages.GOLD, 40) + 10
+        for block in entry["blocks"]:
+            draw(column, block, entry["links"])
+    if not column.marks:  # a page without sections still has its Contents
+        column.marks.append((page["title"], 20))
+    return topic["title"], page["label"], page["title"], column
