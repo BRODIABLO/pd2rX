@@ -861,5 +861,109 @@
       "+% Fire Skill Damage/Mastery"
     ],
     "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Command",
+    "wiki_sha": "4488666848c0785a",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "OSkill Sources"
+    ],
+    "why": "skills.txt BattleCommand; runes.txt."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Cry",
+    "wiki_sha": "caaa210b47967408",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "OSkill Sources",
+      "On Striking Sources",
+      "On Casting Sources",
+      "Other Sources"
+    ],
+    "why": "skills.txt Battle Cry; runes.txt, uniqueitems, hireling.txt."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Orders",
+    "wiki_sha": "01a51ef6e75f5c56",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "OSkill Sources"
+    ],
+    "why": "skills.txt BattleOrders; runes.txt Call to Arms."
+  },
+  {
+    "page": "Warcries",
+    "section": "Find Item",
+    "wiki_sha": "f2afc8a20e39b42b",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Find Item mana."
+  },
+  {
+    "page": "Warcries",
+    "section": "Find Potion",
+    "wiki_sha": "b12cf0154b01e463",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Find Potion mana."
+  },
+  {
+    "page": "Warcries",
+    "section": "Grim Ward",
+    "wiki_sha": "70ef3ef9a042a5bd",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "Charges sources"
+    ],
+    "why": "skills.txt Grim Ward; uniqueitems Blackhand Key."
+  },
+  {
+    "page": "Warcries",
+    "section": "Howl",
+    "wiki_sha": "4c53df79ea2ee971",
+    "checked": [
+      "Enemy Flee Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Howl calc3 75 frames, mana 4."
+  },
+  {
+    "page": "Warcries",
+    "section": "Shout",
+    "wiki_sha": "f348619b1d0a317b",
+    "checked": [
+      "Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Shout auralencalc 7500, mana."
+  },
+  {
+    "page": "Warcries",
+    "section": "Taunt",
+    "wiki_sha": "a006708bff337c64",
+    "checked": [
+      "Radius",
+      "Mana Cost",
+      "On Striking Sources"
+    ],
+    "why": "skills.txt aurarangecalc 16, mana; runes.txt hit-skill."
+  },
+  {
+    "page": "Warcries",
+    "section": "War Cry",
+    "wiki_sha": "fcbf2aee7bbfc7ca",
+    "find": "* Range caps max radius at level 28",
+    "text": "* Range caps max radius at level 32",
+    "why": "pd2rX skills.txt War Cry calc1 min(lvl/4,8); PD2 skilldesc 'war cry' desccalca2 min(8+(lvl/4),16)."
   }
 ]

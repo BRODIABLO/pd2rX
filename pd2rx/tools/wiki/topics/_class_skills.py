@@ -193,6 +193,17 @@ PAGES = {
         "Increased Speed": {"Movement Speed +%": "dm12", "Increased Attack Speed +%": "passivecalc2"},
         "Natural Resistance": {"All Resistances +%": "dm12"},
         "Deep Wounds": {"Open Wounds +%": "passivecalc2", "Open Wounds Damage": "passivecalc1"}}},
+    "Warcries": {"class": "Barbarian", "tab_of": "Howl", "rows": {
+        "Howl": {"Max Flee Distance (yards)": "yards:calc2"},
+        "Find Potion": {"Potion Chance %": "calc1"},
+        "Shout": {"Defense +%": "ln12"},
+        "War Cry": damage("Physical") | {"Radius (yards)": "yards:8+calc1", "Mana Cost": "mana"},
+        "Find Item": {"Item Chance %": "calc1"},
+        "Taunt": {"Enemy Damage %": "ln34", "Enemy Attack Rating %": "ln12", "Duration (seconds)": "auralencalc/25"},
+        "Battle Orders": {"Life +": "ln34", "Mana +": "desc:desccalca2"},
+        "Grim Ward": {"Damage +%": "ln56", "Attack Rating +": "toht", "Radius (yards)": "yards:ln12"},
+        "Battle Command": {"Damage +%": "ln34", "All Skills +": "aurastatcalc1"},
+        "Battle Cry": {"Enemy Defense %": "aurastatcalc1"}}},
 }
 
 
@@ -267,7 +278,7 @@ def formula_values(tables, row, desc, label, formula, levels):
     out = []
     for level in levels:
         value = Formulas(tables, row, desc, level).value(formula) * times
-        radius = label.endswith("Radius (yards)")
+        radius = label.endswith("(yards)")
         if radius:
             value = int(value * 10 + 1e-9) / 10  # the tooltips cut the second decimal
         out.append(num(round(value, 3)) if radius or label in FRACTIONAL else num(int(round(value, 6))))

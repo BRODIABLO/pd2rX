@@ -16,6 +16,7 @@ from wiki.topics import (  # noqa: E402
     class_skills_ass_martial,
     class_skills_ass_shadow,
     class_skills_bar_masteries,
+    class_skills_bar_warcries,
 )
 
 AMAZON = (class_skills, class_skills_ama_passive, class_skills_ama_bow)
@@ -111,6 +112,13 @@ class CombatMasteriesPage(unittest.TestCase):
         entries = {e["name"]: [r["label"] for r in e["rows"]] for e in page["entries"]}
         self.assertEqual(len(entries), 8)
         self.assertIn("Crushing Blow Efficiency +%", entries["Two Handed Weapon Mastery"])
+
+
+class WarcriesPage(unittest.TestCase):
+    def test_war_cry_radius_stops_growing_at_level_32(self):
+        page = class_skills_bar_warcries.build(content.Context(ROOT, [], None, None))["pages"][0]
+        rows = {r["label"]: r["values"] for r in next(e for e in page["entries"] if e["name"] == "War Cry")["rows"]}
+        self.assertEqual(rows["Radius (yards)"][30:33], ["10", "10.6", "10.6"])
 
 
 class WikiSection(unittest.TestCase):
