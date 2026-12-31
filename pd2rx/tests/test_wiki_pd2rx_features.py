@@ -49,6 +49,11 @@ def setUpModule():
     TOPIC = next(topic for topic in CONTENT["topics"] if topic["id"] == "pd2rx-features")
 
 
+def sizes(widget):
+    fields = widget["fields"]
+    return fields.get("text/style", fields.get("style"))["pointSize"]
+
+
 def sample():
     title, entries = prose_topic.parse(PAGE)
     links = {"Other Page": ["Other Page", "Other Page"]}
@@ -136,6 +141,44 @@ class Customization(unittest.TestCase):
             for entry in page["entries"]:
                 links.update(entry["links"])
             self.assertEqual(links.get("Customization"), ["Customization", "Customization"], page["label"])
+
+
+class LinkLists(unittest.TestCase):
+    def draw(self, text, links):
+        column = pages.Column(font.load(ROOT))
+        game_prose.link_grid(column, text, links)
+        return column.font, column.children
+
+    def test_every_label_fits_at_one_size_in_three_or_four_columns_over_the_page(self):
+        for name in ("Main Page", "New pd2rX Items"):
+            page = next(page for page in TOPIC["pages"] if page["label"] == name)
+            lists = [(block["text"], entry["links"]) for entry in page["entries"] for block in entry["blocks"]
+                     if block["type"] == "p" and game_prose.LINKS_ONLY.fullmatch(block["text"])]
+            self.assertTrue(lists, name)
+            for text, links in lists:
+                face, children = self.draw(text, links)
+                size = min(face.fit(target.rpartition("|")[2], pages.TEXT_WIDTH // 3 - 40, game_prose.SIZE)
+                           for target in re.findall(r"\[\[([^\]]*)\]\]", text))
+                self.assertEqual({sizes(child) for child in children}, {size}, text)  # full unless a label cannot be
+                self.assertGreaterEqual(size, 27, text)
+                rects = [child["fields"]["rect"] for child in children]
+                columns = sorted({rect["x"] for rect in rects})
+                self.assertLessEqual(len(columns), 4, text)
+                for child, rect in zip(children, rects):
+                    self.assertIn(rect["width"], (pages.TEXT_WIDTH // 3 - 20, pages.TEXT_WIDTH // 4 - 20))
+                    self.assertLessEqual(rect["x"] + rect["width"], pages.TEXT_WIDTH + 10)
+                    label = child["fields"].get("textString", child["fields"].get("text"))
+                    self.assertLessEqual(face.width(label, size), rect["width"] - 20, label)
+
+    def test_a_label_too_long_sets_one_size_for_its_list_down_to_a_floor(self):
+        long = "All Unique Non-Weapons Here"
+        face, children = self.draw(f"[[Short]] - [[{long}]]", {})
+        used = {sizes(child) for child in children}
+        self.assertEqual(len(used), 1)
+        self.assertEqual(used.pop(), face.fit(long, pages.TEXT_WIDTH // 3 - 40, game_prose.SIZE))
+        self.assertLess(face.fit(long, pages.TEXT_WIDTH // 3 - 40, game_prose.SIZE), game_prose.SIZE)
+        _face, children = self.draw(f"[[Short]] - [[{long * 3}]]", {})
+        self.assertEqual({sizes(child) for child in children}, {game_prose.LINK_FLOOR})
 
 
 class Mark(unittest.TestCase):

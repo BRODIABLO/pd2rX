@@ -7,7 +7,7 @@ from .. import pages
 from ...site.prose import MARKUP
 
 SIZE, CELL_SIZE, WIDE = 30, 28, pages.TEXT_WIDTH
-LINK_PITCH, LINK_HEIGHT, PER_ROW = WIDE // 5, 56, 5
+LINK_HEIGHT, LINK_FLOOR = 56, 22  # a list of links: its row, and the smallest size its labels may take
 LINKS_ONLY = re.compile(r"\[\[[^\]]*\]\](?: - \[\[[^\]]*\]\])*")
 
 
@@ -28,20 +28,23 @@ def words(text):
 
 
 def link_grid(column, text, links):
-    """A paragraph of links only: a button to each page there is, grey text for the others."""
-    parts = re.findall(r"\[\[([^\]]*)\]\]", text)
-    for i, part in enumerate(parts):
-        target, _, label = part.partition("|")
-        label = pages.plain(label or target)
-        x, y = 10 + i % PER_ROW * LINK_PITCH, column.y + i // PER_ROW * LINK_HEIGHT
-        size = column.font.fit(label, pages.TAB_WIDTH - 20, SIZE)
+    """A paragraph of links only: a button to each page there is, grey text for the others. Four per row, or three
+    when a label needs the room; one size for the whole list."""
+    parts = [part.partition("|") for part in re.findall(r"\[\[([^\]]*)\]\]", text)]
+    labels = [pages.plain(label or target) for target, _, label in parts]
+    per_row = 4 if all(column.font.width(label, SIZE) <= WIDE // 4 - 40 for label in labels) else 3
+    pitch = WIDE // per_row
+    width = pitch - 20
+    size = max(LINK_FLOOR, min(column.font.fit(label, width - 20, SIZE) for label in labels))
+    for i, ((target, _, _), label) in enumerate(zip(parts, labels)):
+        x, y = 10 + i % per_row * pitch, column.y + i // per_row * LINK_HEIGHT
         found = links.get(target.strip())
         if found:
             column.children.append(pages.button(column.name("B"), x, y, label, "$LightButtonTextColor", size,
-                                                pages.slug(found[1]), pages.TAB_WIDTH, LINK_HEIGHT - 8))
+                                                pages.slug(found[1]), width, LINK_HEIGHT - 8))
         else:
-            column.text(x, y, pages.TAB_WIDTH, LINK_HEIGHT - 8, label, pages.GREY, size, "center")
-    column.y += -(-len(parts) // PER_ROW) * LINK_HEIGHT
+            column.text(x, y, width, LINK_HEIGHT - 8, label, pages.GREY, size, "center")
+    column.y += -(-len(parts) // per_row) * LINK_HEIGHT
 
 
 def widths(font, rows):
