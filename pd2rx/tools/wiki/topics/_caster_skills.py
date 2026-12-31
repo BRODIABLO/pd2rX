@@ -283,7 +283,7 @@ def imported(context, page, entry, body):
             if label == "Description" or known == value:
                 continue
             if label == "Required Skills":
-                wanted = sorted(x.strip() for x in value.split(",") if x.strip() not in ("", "None"))
+                wanted = sorted(x for x in (re.sub(r"\[\d+\]", "", v).strip() for v in value.split(",")) if x not in ("", "None"))  # "Ice Bolt [1]"
                 if wanted == entry["required_skills"]:
                     result["facts"].append({"label": label, "value": value, "checked": True, "corrected": False})
                     continue

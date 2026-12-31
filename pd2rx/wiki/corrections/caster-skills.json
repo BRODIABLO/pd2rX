@@ -1,0 +1,161 @@
+[
+ {
+  "page": "Cold Spells",
+  "section": "Ice Bolt",
+  "wiki_sha": "75e1851b292ced6c",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: icebolt Vel 18, Range 30"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Bolt",
+  "wiki_sha": "75e1851b292ced6c",
+  "find": "* '''Damage Radius''': 2 yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Cold Enchant",
+  "wiki_sha": "346a6ff3456a7954",
+  "checked": [
+   "Duration"
+  ],
+  "why": "skills.txt and missiles.txt: Frozen Armor auralencalc min(ln12,7500), Param1 7500"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Cold Enchant",
+  "wiki_sha": "346a6ff3456a7954",
+  "checked": [
+   "To prevent"
+  ],
+  "why": "skills.txt and missiles.txt: aurastatcalc1/2 are edmn/edmx without mastery; skilldesc applies passive_cold_mastery"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frost Nova",
+  "wiki_sha": "13e52e72d29ccf54",
+  "find": "* '''Radius''': 6.13 Yards",
+  "text": "",
+  "why": "left off: the distance of a slowing missile is not proven"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Blast",
+  "wiki_sha": "e9b0eff21d884ad1",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: iceblast Vel 18, Range 35"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Blast",
+  "wiki_sha": "e9b0eff21d884ad1",
+  "checked": [
+   "Ice Blast pierces"
+  ],
+  "why": "skills.txt and missiles.txt: iceblast has no CollideKill"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Glacial Spike",
+  "wiki_sha": "20bbd085cdc53d38",
+  "checked": [
+   "Range",
+   "Damage Radius",
+   "Freeze Length"
+  ],
+  "why": "skills.txt and missiles.txt: glacialspike 16 x 30; Param1 6 subtiles = 4 yd; auralencalc with Blizzard par7"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Chilling Armor",
+  "wiki_sha": "b83593ea966b8a4a",
+  "find": "* '''Damage Radius''': 2.66 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Chilling Armor",
+  "wiki_sha": "b83593ea966b8a4a",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "uniqueitems.txt: Blackoak Shield, Chilling Armor 11"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Barrage",
+  "wiki_sha": "954b5aa371b15163",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: icebarrage 22 x 24"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "find": "* '''Blizzard Radius''': 5.33 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "find": "* '''Shard Damage Radius''': 2.66 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "checked": [
+   "Blizzard Duration",
+   "Cold Length",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt: blizzardcenter Range 50; ELen 100; localdelay 23"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "checked": [
+   "Blizzard drops"
+  ],
+  "why": "skills.txt and missiles.txt: Param3 2 frames between shards"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "find": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do. When the Orb hits a wall or other impassable terrain, or at the end of its duration, the Orb explodes releasing 16 Ice Bolts in all directions. The explosion's Ice Bolts will not do damage if the Orb hit terrain, but they will if the Orb reached the end of its duration.",
+  "text": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do.",
+  "why": "skills.txt and missiles.txt: frozenorb Vel 10, Range 45, Param1 1; frozenorbbolt 18 x 25; frozenorb has no damage. The burst at a wall is not proven and is left off"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "find": "Frozen Orb has no Cooldown in Project Diablo 2, but it was changed to the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] Cast Rate.",
+  "text": "Frozen Orb has no Cooldown.",
+  "why": "skills.txt: no localdelay. Its cast rate is not proven and is left off"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Cold Mastery",
+  "wiki_sha": "510dd7c7a7b19211",
+  "checked": [
+   "Cold Mastery does not break"
+  ],
+  "why": "Pierce code read: at resistance 100 or more passive and item pierce do nothing"
+ }
+]
