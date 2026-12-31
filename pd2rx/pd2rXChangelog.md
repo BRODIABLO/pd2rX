@@ -12,6 +12,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Changes
 
+- Shared stash page names and colors are now kept above page 512, up to page 993.
 - Map orb tooltips now say who sells them, which maps they take and how to infuse them.
 - The Cube shortcuts leave a stack where it is when you have no Horadric Cube.
 - A fortified map opened from an old stack keeps its fortification.

@@ -1,1 +1,0 @@
-- Shared stash page names and colors are now kept above page 512, up to page 993.
