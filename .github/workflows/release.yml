@@ -93,10 +93,26 @@ jobs:
         uses: ./.github/actions/pin-toolkit
         with:
           main: ${{ vars.D2R_TOOLKIT }}
+      - name: Build environment
+        # As pd2rx-ci.yml: TEMP and the tests' Python outside the account's accented profile path, which breaks the
+        # install tests' py.cmd stub and git output decoding, and CMake for the plugin build (BRODIABLO/Diablo#844).
+        run: |
+          "TEMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $cmake = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin"
+          if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
+              if (-not (Test-Path "$cmake\cmake.exe")) { throw "no cmake on PATH and none at $cmake" }
+              $cmake | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
       - name: Python packages
-        run: py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML scipy
+        run: |
+          py -3 -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML scipy; if ($LASTEXITCODE) { throw "pip install failed" }
+          $venv = Join-Path $env:RUNNER_TOOL_CACHE "pd2rx-release\venv"
+          if (-not (Test-Path "$venv\Scripts\python.exe")) { py -3 -m venv $venv; if ($LASTEXITCODE) { throw "venv failed" } }
+          & "$venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check numpy Pillow PyYAML scipy; if ($LASTEXITCODE) { throw "venv pip install failed" }
+          "TEST_PYTHON=$venv\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Tool tests
-        run: py -3 -m unittest discover -s tools/tests
+        run: '& "$env:TEST_PYTHON" -m unittest discover -s tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }'
       - name: Plugins
         run: powershell -ExecutionPolicy Bypass -File plugin\build.ps1
       - name: Companions and build

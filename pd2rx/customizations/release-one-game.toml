@@ -10,6 +10,14 @@ why = "PD2R's release needs a second D2R.exe because it accepts D2R 3.3 and 3.4.
 verify = "Run tools/tests/test_release_workflows.py; the Release setup step stops on another D2R.exe."
 
 [[change]]
+id = "release-runner-environment"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ['"TEMP=$env:RUNNER_TEMP" | Out-File', '"TEST_PYTHON=$venv', '$cmake | Out-File']
+why = "The pd2rX runner's account has an accented profile path, which breaks the tool tests, and no CMake on PATH (BRODIABLO/Diablo#844)."
+verify = "Dispatch release with dry_run on: Tool tests and Plugins pass."
+
+[[change]]
 id = "release-one-game-config"
 kind = "file"
 file = "release.toml"
