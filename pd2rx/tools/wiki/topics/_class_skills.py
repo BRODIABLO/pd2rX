@@ -301,6 +301,8 @@ def topic(context, title):
               "entries": [entry for entry, _, _ in found]}] if found else []
     name = f"{page['class']} - {title}"
     return {"id": re.sub(r"[^a-z]+", "-", name.lower()).removesuffix("-skills"), "title": name, "kind": "skills",
-            "icons": group["icons"],
-            "all_page": {"id": every, "title": every, "wiki_page": every, "sections": group["sections"]},
+            **({"icons": group["icons"]} if pages else {}),  # the website reads the sprite of every topic that has one
+            # a tree with no page asks the wiki text for nothing it would not read anyway
+            "all_page": {"id": every, "title": every, "wiki_page": every if pages else "Main Page",
+                         "sections": group["sections"]},
             "pages": pages}
