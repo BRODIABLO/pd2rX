@@ -81,6 +81,14 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual(lines["Opalvein"][start + 1], "+[3-5]% To Magic Skill Damage")
         self.assertIn("+[20-40]% Enhanced Damage", lines["Opalvein"][start:])
 
+    def test_the_lines_the_game_words_with_no_text_of_their_own(self):
+        lines = {b["title"]: b["lines"] + b["bonuses"] for b in self.blocks}
+        self.assertIn("+2 to a random Druid Skill (Druid Only)", lines["Spirit Keeper"])
+        self.assertIn("+60% Enhanced Damage per Equipped Ethereal Item", lines["Purgatory"])
+        every = [x for b in self.blocks for x in b["lines"] + b["bonuses"]]
+        self.assertIn("Visual Fade Effect (full set)", every)
+        self.assertEqual([x for x in every if x.startswith("(")], [])
+
     def test_the_entries_are_told_apart(self):
         entries = [e for t in self.topics[:2] for p in t["pages"] for e in p["entries"]]
         facets = [e["name"] for e in entries if e["name"].startswith("Rainbow Facet")]

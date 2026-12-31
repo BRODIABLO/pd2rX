@@ -95,6 +95,16 @@ def special(context, key, value, low, high):
     if key == "magdam-rand":
         return ["One of these, at random:"] + [line for code, param, lo, hi in MAGDAM_RAND
                                                for line in context.properties.lines(code, param, lo, hi)]
+    if key == "fade":  # the game shows no text for it: only the faded look, as the PD2 wiki says
+        return ["Visual Fade Effect"]
+    if key == "skill-rand":  # the param is the level, min and max the ids of the skills to pick from
+        ids = range(int(low), int(high) + 1)
+        owners = {r["charclass"] for r in gen.tables.table("skills") if r["*Id"] and int(r["*Id"]) in ids}
+        if len(owners) == 1:
+            owner = db.CLASS_NAMES[owners.pop()]
+            return [f"+{value} to a random {owner} Skill ({owner} Only)"]
+    if stat == "item_dmgpercent_pereth":
+        return [f"+{amount}% Enhanced Damage per Equipped Ethereal Item"]
     if key == "ethereal":
         return ["Ethereal (Cannot be Repaired)"]
     if key == "sorc-skill-rand-ctc":  # docs/research/items/p12-ormus-robes.md
