@@ -49,15 +49,34 @@ class AmazonPages(unittest.TestCase):
         self.assertEqual(skill["required_level"], 12)
 
 
+def imported(title, name, body):
+    context = content.Context(ROOT, [], None, None)
+    tables = _class_skills.read_tables(context)
+    entry, row, desc = next(found for found in _class_skills.records(context, tables, _class_skills.PAGES[title])
+                            if found[0]["name"] == name)
+    return context, _class_skills.imported(context, tables, title, entry, row, desc, body)
+
+
+class WikiSection(unittest.TestCase):
+    def test_the_changelog_of_the_original_wiki_ships(self):
+        body = '{| class="non-table"\n|+ Changelog\n|-\n|\nSeason 1:\n*Damage increased.\n|}\n'
+        _, got = imported("Javelin and Spear Skills", "Jab", body)
+        self.assertEqual(got["changelog"], [{"title": "Season 1", "lines": ["Damage increased."]}])
+
+    def test_the_valkyrie_attributes_come_from_the_monster_table(self):
+        _, got = imported("Passive and Magic Skills", "Valkyrie", "")
+        facts = {f["label"]: f["value"] for f in got["facts"]}
+        self.assertEqual(facts, {
+            "Base Attack Rating": "250 / 300 / 350 (Normal / Nightmare / Hell)",
+            "Base Defense": "141 / 152 / 164 (Normal / Nightmare / Hell)",
+            "Physical Resist": "0 / 0 / 0 (Normal / Nightmare / Hell)",
+            "Magic Resist": "0 / 0 / 0 (Normal / Nightmare / Hell)",
+            "Life Regen": "1.2% per second", "AI Delay": "0.24 seconds (6 frames)"})
+
+
 class OnlyProvenStatements(unittest.TestCase):
     def test_an_unproven_statement_is_left_off_and_reported(self):
-        context = content.Context(ROOT, [], None, None)
-        tables = _class_skills.read_tables(context)
-        title = "Javelin and Spear Skills"
-        entry, row, desc = next(found for found in _class_skills.records(context, tables, _class_skills.PAGES[title])
-                                if found[0]["name"] == "Jab")
-        got = _class_skills.imported(context, tables, title, entry, row, desc,
-                                     "* '''Attacks One Target 3 Times'''\n")
+        context, got = imported("Javelin and Spear Skills", "Jab", "* '''Attacks One Target 3 Times'''\n")
         self.assertEqual(got["notes"], [])
         self.assertIn("left off", context.report["differences"][0])
 

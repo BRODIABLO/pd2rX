@@ -2,8 +2,8 @@
 
 A page is one entry of `PAGES` plus a module of five lines that calls `topic`, because a topic has one title. Only
 statements that are proven ship: ours from the tables, the wiki's when `pd2rx/wiki/corrections/class-skills.json`
-corrects them or names them in a "checked" entry. The others are reported as left off. The wiki's changelogs are not
-shipped: their lines describe old PD2 seasons and cannot be checked.
+corrects them or names them in a "checked" entry. The others are reported as left off. The wiki's changelogs are PD2's
+history and ship as written; a correction replaces a line that states a wrong present value.
 """
 
 import re
@@ -56,7 +56,9 @@ PAGES = {
         "Lightning Strike": damage("Lightning") | {"Number of Chains per Bolt": "calc2", "Mana Cost": "mana"},
         "Lightning Fury": damage("Lightning") | {"Maximum Number of Bolts": "calc1", "Mana Cost": "mana"},
     }},
-    "Passive and Magic Skills": {"class": "Amazon", "tab_of": "Inner Sight", "rows": {
+    # "monsters": the summon's monstats row, for the attributes the wiki shows beside its levels
+    "Passive and Magic Skills": {"class": "Amazon", "tab_of": "Inner Sight", "monsters": {"Valkyrie": "valkyrie"},
+                                 "rows": {
         "Inner Sight": {"Enemy Defense": "aurastatcalc1", "Enemy Attack Rating %": "aurastatcalc2"} | TIMED,
         "Critical Strike": {"Critical Strike +%": "passivecalc1"},
         "Evade": {"Movement Speed +%": "passivecalc2", "Evade Chance +%": "passivecalc1"},
@@ -161,6 +163,24 @@ def formula_values(tables, row, desc, label, formula, levels):
     return out
 
 
+def attributes(context, monster):
+    """The summon's facts from its monstats row, which holds one value per difficulty."""
+    row = next(r for r in context.gen.tables.table("monstats") if r["Id"] == monster)
+
+    def per_difficulty(column):
+        values = [num(db.number(row[c])) for c in (column, f"{column}(N)", f"{column}(H)")]
+        return " / ".join(values) + " (Normal / Nightmare / Hell)"
+
+    delay = db.number(row["aidel"])
+    facts = {"Base Attack Rating": per_difficulty("A1TH"), "Base Defense": per_difficulty("AC"),
+             "Physical Resist": per_difficulty("ResDm"), "Magic Resist": per_difficulty("ResMa"),
+             # DamageRegen is in 4096ths of the maximum life per frame
+             "Life Regen": f"{num(round(db.number(row['DamageRegen']) * 25 * 100 / 4096, 1))}% per second",
+             "AI Delay": f"{num(round(delay / 25, 2))} seconds ({delay} frames)"}
+    return [{"label": label, "value": value, "source": "pd2rx", "checked": True, "corrected": False}
+            for label, value in facts.items()]
+
+
 def required_skills(context, tables, row):
     """Every skill the tree asks for on the way to this one, each with its required level, as the wiki writes them."""
     found, todo = {}, [row]
@@ -209,7 +229,9 @@ def imported(context, tables, title, entry, row, desc, body):
     name, spec = entry["name"], PAGES[title]["rows"][entry["name"]]
     body = context.corrected(title, name, body)
     ours = {r["label"]: r for r in entry["rows"]}
-    result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": []}
+    result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": markup.changelog(body)}
+    if monster := PAGES[title].get("monsters", {}).get(name):
+        result["facts"] += attributes(context, monster)
 
     def keep(kind, item, what):
         if item["checked"] or item["corrected"]:
