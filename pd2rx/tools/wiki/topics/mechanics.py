@@ -30,4 +30,6 @@ def build(context):
     if (context.gen.tables.root / "files/data/global/excel/levels.txt").is_file():
         title = "General Changes"
         pages.append(page(context, title, [entry(context, title, "Monster Density", [density(context)])]))
-    return {"id": "mechanics", "title": "Mechanics", "kind": "mechanics", "all_page": ALL_PAGE, "pages": pages}
+    # without pages, name a wiki page every checkout has: the builder lists all_page's source either way
+    all_page = ALL_PAGE if pages else {**ALL_PAGE, "wiki_page": "MediaWiki:Sidebar"}
+    return {"id": "mechanics", "title": "Mechanics", "kind": "mechanics", "all_page": all_page, "pages": pages}
