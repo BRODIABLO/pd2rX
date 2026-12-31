@@ -9,8 +9,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import check_wiki  # noqa: E402
+import item_database as db  # noqa: E402
 from wiki import site  # noqa: E402
 from wiki.game import pages  # noqa: E402
+from wiki.properties import Properties  # noqa: E402
 
 
 class Covers(unittest.TestCase):
@@ -33,6 +35,62 @@ class FixtureRoot(unittest.TestCase):
             self.assertFalse((excel / f"{table}.txt").exists(), table)
             self.assertIn(f"`{table}`", text)
         self.assertIn("a topic returns no pages there", text)
+
+
+class PropertyText(unittest.TestCase):
+    """The properties BRODIABLO/Diablo#2222 names, read from pd2rX's own tables."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.properties = Properties(db.Generator(db.Tables(ROOT)))
+
+    def says(self, expected, code, param="", low="", high=""):
+        self.assertEqual(expected, self.properties.lines(code, param, low, high))
+
+    def test_cold_and_poison_length_are_seconds(self):
+        self.says(["Chill lasts 3 Seconds"], "cold-len", "", "75", "75")
+        self.says(["Poison lasts [1-2] Seconds"], "pois-len", "", "25", "50")
+
+    def test_sockets_with_and_without_values(self):
+        self.says(["Socketed ([2-3])"], "sock", "", "2", "3")
+        self.says(["Socketed (4)"], "sock", "4")
+        self.says(["Socketed"], "sock")
+
+    def test_charged_skill_with_negative_charges(self):
+        self.says(["Level 1 Blink (60 Charges)"], "charged", "429", "60", "1")
+        line, = self.properties.lines("charged", "Fire Ball", "-20", "-3")
+        self.assertRegex(line, r"^Level \[\d+-\d+\] Fire Ball \(\[\d+-\d+\] Charges\)$")
+
+    def test_durability_and_ethereal(self):
+        self.says(["+20 to Maximum Durability"], "dur", "", "20", "20")
+        self.says(["Ethereal (Cannot be Repaired)"], "ethereal", "", "1", "1")
+        self.says(["Repairs 1 Durability in 4 Seconds"], "rep-dur", "25")
+        self.says(["Repairs 1 Durability in 20 Seconds"], "rep-dur", "", "5", "5")
+
+    def test_skill_properties(self):
+        self.says(["+2 to a Random Sorceress Skill",
+                   "12% Chance to Cast that Skill on Casting (8% when it has a Casting Delay)"],
+                  "sorc-skill-rand-ctc", "2", "12", "26")
+        self.says(["Your Ravens Deal +1250 Cold Damage"], "eaglehorn-raven", "", "1250", "1250")
+        self.says(["Cold Arrow fires [3-4] additional arrows"], "extra-cold-arrows", "", "3", "4")
+        self.says(["+[1-2] to Cold Skills"], "coldskill", "", "1", "2")
+
+    def test_map_stats_name_what_they_change(self):
+        self.says(["Monsters have [20-30]% Increased Maximum Life"], "map-mon-hp%", "", "20", "30")
+        self.says(["Players have -[40-50]% Enhanced Defense"], "map-play-ac%", "", "-40", "-50")
+        self.says(["Monster's Melee Attacks Deal Splash Damage"], "map-mon-splash", "430", "100", "1")
+
+    def test_reanimate_above_monstats_id_410_names_the_right_monster(self):
+        line, = self.properties.lines("reanimate", "411", "5", "5")
+        self.assertEqual("5% Reanimate as: Charged Bolt Sentry", line)
+
+    def test_property_groups_print_their_properties(self):
+        line, = self.properties.lines("Virulent-Affix2", "", "1", "1")
+        self.assertRegex(line, r"^One of: .*Magic.* or .*Gold.*$")
+        line, = self.properties.lines("skilltab-war", "", "1", "1")
+        self.assertEqual(3, line.count("(Warlock Only)"), line)
+        self.assertEqual(3, len(self.properties.lines("eternity-update", "", "1", "1")))
+        self.assertEqual(set(), self.properties.unknown)
 
 
 class ItemFiltering(unittest.TestCase):
