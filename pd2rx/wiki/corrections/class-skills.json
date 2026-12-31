@@ -15,8 +15,8 @@
     "section": "Exploding Arrow",
     "wiki_sha": "c018dd158ac9930b",
     "find": "Exploding Arrow's primary explosion creates a number of 2-Yard secondary explosions up to 6.66 Yards from the impact location 0.08 seconds (2 frames) after the previous explosion.",
-    "text": "Exploding Arrow's primary explosion creates secondary explosions up to 6.6 Yards from the impact location, 2 frames after one another.",
-    "why": "skills.txt Param3 10 subtiles, Param5 2; the secondary radius is not proven."
+    "text": "Exploding Arrow's primary explosion creates a number of 2-Yard secondary explosions up to 6.6 Yards from the impact location 0.08 seconds (2 frames) after the previous explosion.",
+    "why": "skills.txt Param3 10 subtiles, Param5 2; the game cuts the second decimal."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -106,9 +106,10 @@
     "page": "Bow and Crossbow Skills",
     "section": "Multiple Shot",
     "wiki_sha": "d0c587a16f9982bb",
-    "find": "Multiple Shot projectiles deal 20% reduced Damage every time they Pierce an enemy (Minimum Damage: 20%).",
-    "text": "Multiple Shot projectiles deal 20% reduced Damage every time they Pierce an enemy.",
-    "why": "The tooltip line; the wiki's minimum of 20% is not proven and is left off."
+    "checked": [
+      "Multiple Shot projectiles deal"
+    ],
+    "why": "missiles.txt Vel 24, Range 27; amazon.cpp PierceDamagePercent, floor 20."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -135,9 +136,19 @@
     "wiki_sha": "49c68c7b10bde4e4",
     "checked": [
       "Mana Cost",
-      "Attacks"
+      "Attacks",
+      "Melee Splash Radius for Attacks 1/2/3"
     ],
-    "why": "skills.txt Fend mana, calc1 3."
+    "why": "skills.txt Fend mana, calc1 3; fend_splash.cpp adds 20 inc_splash_radius per hit."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Jab",
+    "wiki_sha": "a587655176d31675",
+    "checked": [
+      "Attacks One Target 3 Times"
+    ],
+    "why": "The Jab sequence hits on 3 event frames; srvdo 7 hits one target."
   },
   {
     "page": "Javelin and Spear Skills",
@@ -152,18 +163,12 @@
     "page": "Javelin and Spear Skills",
     "section": "Lightning Fury",
     "wiki_sha": "cb514ae2524a0a15",
-    "find": "Lightning Fury's primary projectile releases its Bolts upon ''every'' impact with an enemy (and has no Next Hit Delay), making Pierce Chance particularly valuable for this skill. Secondary Bolts always Pierce.",
-    "text": "Secondary Bolts always Pierce.",
-    "why": "missiles.txt furylightning CollideKill empty; the rest of the line is not proven."
-  },
-  {
-    "page": "Javelin and Spear Skills",
-    "section": "Lightning Fury",
-    "wiki_sha": "cb514ae2524a0a15",
     "checked": [
-      "100% Weapon Damage added to primary Bolt"
+      "100% Weapon Damage added to primary Bolt",
+      "Lightning Fury releases one secondary Bolt",
+      "Lightning Fury's primary projectile"
     ],
-    "why": "skills.txt SrcDam 128; missiles.txt furylightning SrcDamage -1."
+    "why": "skills.txt SrcDam 128; missiles.txt furylightning SrcDamage -1; hit function 20 (0x45ec20)."
   },
   {
     "page": "Javelin and Spear Skills",
@@ -444,9 +449,19 @@
     "section": "Dodge",
     "wiki_sha": "cb9ebf3f09f0ebec",
     "checked": [
-      "Dodge combines"
+      "Dodge combines",
+      "Internal Cooldown"
     ],
-    "why": "skills.txt Dodge passivestat1 and 2."
+    "why": "skills.txt Dodge passivestat1 and 2; holy_sword_parry.cpp 4-frame cooldown."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Evade",
+    "wiki_sha": "24fb655f5f62aa42",
+    "checked": [
+      "Internal Cooldown"
+    ],
+    "why": "holy_sword_parry.cpp: 4 frames shared by every avoid roll."
   },
   {
     "page": "Passive and Magic Skills",

@@ -21,6 +21,8 @@ CLASSES = {
     "Assassin": {"code": "ass", "icons": {"sprite": SPRITE.format("assassin", "as"), "frames": 64},
                  "sections": ["Martial Arts", "Traps", "Shadow Disciplines"]},
 }
+# the Decoy's attack rating by level is not proven, and monstats holds only its level-1 value
+UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
 FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)")
 
 
@@ -69,7 +71,7 @@ PAGES = {
         "Lightning Fury": damage("Lightning") | {"Maximum Number of Bolts": "calc1", "Mana Cost": "mana"},
     }},
     # "monsters": the summon's monstats row, for the attributes the wiki shows beside its levels
-    "Passive and Magic Skills": {"class": "Amazon", "tab_of": "Inner Sight", "monsters": {"Valkyrie": "valkyrie"},
+    "Passive and Magic Skills": {"class": "Amazon", "tab_of": "Inner Sight", "monsters": {"Decoy": "dopplezonnew", "Valkyrie": "valkyrie"},
                                  "rows": {
         "Inner Sight": {"Enemy Defense": "aurastatcalc1", "Enemy Attack Rating %": "aurastatcalc2"} | TIMED,
         "Critical Strike": {"Critical Strike +%": "passivecalc1"},
@@ -78,7 +80,7 @@ PAGES = {
                           "Enemy Missile Speed %": "aurastatcalc1-100"} | TIMED,
         "Pierce": {"Pierce Chance +%": "passivecalc1"},
         "Dodge": {"Dodge Chance +%": "passivecalc1", "Faster Hit Recovery +%": "passivecalc3"},
-        "Decoy": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx",
+        "Decoy": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx", "Life": "life:dopplezonnew",
                   "All Resistances %": "aurastatcalc1", "Mana Cost": "mana", "Number of Decoys": "petmax"},
         "Penetrate": {"Attack Rating +%": "passivecalc1", "Physical Resistance Pierce %": "0-passivecalc2"},
         "Valkyrie": {
@@ -98,7 +100,8 @@ PAGES = {
         "Ice Arrow": damage("Cold") | {"Attack Rating +%": "desc:desccalca5"},
         "Guided Arrow": {"Damage +%": "calc1", "Mana Cost": "mana"},
         "Exploding Arrow": damage("Fire") | {"Attack Rating +%": "desc:desccalca5", "Secondary Explosions": "calc2",
-                                             "Mana Cost": "mana"},
+                                             "Mana Cost": "mana",
+                            "Primary Explosion Radius (yards)": "radius:explodingarrowexp2"},
         "Strafe": {"Damage +%": "calc2", "Attack Rating +%": "desc:desccalca4", "Number of Targets": "calc1"},
         "Immolation Arrow": damage("Fire") | burning("immolationarrow fire") | {
             "Attack Rating +%": "desc:desccalca5", "Mana Cost": "mana"},
@@ -140,6 +143,11 @@ class Formulas:
         if formula.startswith("of:"):
             _, name, inner = formula.split(":")
             return Formulas(self.tables, self.tables["skills"][name], {}, self.level).value(inner)
+        if formula.startswith("life:"):  # a summon that gains par1 percent of its monstats life per level
+            monster = self.tables["monstats"][formula[5:]]
+            return db.number(monster["minHP"]) * (100 + (self.level - 1) * self["par1"]) // 100
+        if formula.startswith("radius:"):  # an explosion's sHitPar1, subtiles to yards
+            return db.number(self.tables["missiles"][formula[7:]]["sHitPar1"]) * 2 / 3
         if formula.startswith("miss:"):
             _, name, rest = formula.split(":")
             column, _, times = rest.partition("*")
@@ -193,9 +201,10 @@ def formula_values(tables, row, desc, label, formula, levels):
     out = []
     for level in levels:
         value = Formulas(tables, row, desc, level).value(formula) * times
-        if label == "Radius (yards)":
+        radius = label.endswith("Radius (yards)")
+        if radius:
             value = int(value * 10 + 1e-9) / 10  # the tooltips cut the second decimal
-        out.append(num(round(value, 3)) if label in FRACTIONAL else num(int(round(value, 6))))
+        out.append(num(round(value, 3)) if radius or label in FRACTIONAL else num(int(round(value, 6))))
     return out
 
 
@@ -214,7 +223,7 @@ def attributes(context, monster):
              "Life Regen": f"{num(round(db.number(row['DamageRegen']) * 25 * 100 / 4096, 1))}% per second",
              "AI Delay": f"{num(round(delay / 25, 2))} seconds ({delay} frames)"}
     return [{"label": label, "value": value, "source": "pd2rx", "checked": True, "corrected": False}
-            for label, value in facts.items()]
+            for label, value in facts.items() if (monster, label) not in UNPROVEN]
 
 
 def required_skills(context, tables, row):
@@ -232,7 +241,7 @@ def required_skills(context, tables, row):
 
 
 def read_tables(context):
-    keys = {"skills": "skill", "skilldesc": "skilldesc", "missiles": "Missile"}
+    keys = {"skills": "skill", "skilldesc": "skilldesc", "missiles": "Missile", "monstats": "Id"}
     return {name: {r[key]: r for r in context.gen.tables.table(name) if r[key]} for name, key in keys.items()}
 
 
