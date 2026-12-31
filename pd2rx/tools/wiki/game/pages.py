@@ -3,13 +3,14 @@
 import re
 from typing import NamedTuple
 
+from .. import marks
 from ..site import renderer_of
 from ..site.runewords import kinds, order
 from .groups import CLASS_PAGES, MENU
 
 NS = "pd2rx-wiki"
-GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT = (
-    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold"))
+GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT, RED = (
+    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold", "Red"))
 CRIMSON = [0.62, 0.06, 0.09, 0.75]
 CARD = [0.0, 0.0, 0.0, 0.42]
 STRIPE = [1.0, 1.0, 1.0, 0.045]
@@ -126,6 +127,8 @@ def runeword_page(font, page):
         column.box(x, top, card, 3, CRIMSON)
         y = top + 14
         y += column.line(x + 22, y, inner, entry["name"], GOLD, 38)
+        if entry.get("checking"):
+            y += column.line(x + 22, y, inner, marks.LABEL, RED, 26)
         y += column.block(x + 22, y, inner, [" + ".join(entry["runes"])], ORANGE)
         y += column.block(x + 22, y, inner, [f"Required Level: {entry['required_level']}"], LIGHT)
         for variant in entry["variants"]:
@@ -199,6 +202,8 @@ def skill_page(font, page, icons):
         column.children.append(widget("ImageWidget", column.name("I"), {
             "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icons, "frame": entry["icon_frame"]}))
         column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
+        if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
+            column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
         facts = extra.get("facts", [])
         about = [entry["description"][:1].upper() + entry["description"][1:],
                  f"Required Level: {entry['required_level']}",

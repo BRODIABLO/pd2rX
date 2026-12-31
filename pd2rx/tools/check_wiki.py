@@ -14,7 +14,8 @@ The wiki is built for the base and for the head, and the sections that differ ar
   3. numbers change in a section that has explanations, or player-facing plugin source or a shipped plugin DLL
      changes, and the pull request neither changes the wiki text under pd2rx/wiki/ nor has a commit with a `Wiki: none - <reason>` line.
 A pull request of only tests, docs, `*.md`, .github/ or changelog fragments passes without a build. A PD2R sync (the
-register's `upstream` moves) fails on rule 1 only; 2 and 3 are listed (BRODIABLO/Diablo#2069 owns the sync rule).
+register's `upstream` moves) fails on rule 1 and when a changed section lacks its "explanation being checked" mark
+(pd2rx/tools/mark_wiki.py, BRODIABLO/Diablo#2069); 2 and 3 are listed and never block it.
 
 Exit codes: 0 = pass, 1 = FAIL.
 """
@@ -35,12 +36,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_changelog  # noqa: E402
 import item_database as db  # noqa: E402
-from wiki import content, game, site, snapshot  # noqa: E402
+import mark_wiki  # noqa: E402
+from wiki import content, game, marks, site, snapshot  # noqa: E402
+from wiki.marks import numbers, sections  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 NOT_COVERED = "pd2rx/tools/wiki/not_covered"  # one file per page group that has no page yet
 WIKI_TEXT = "pd2rx/wiki/"
-NOT_TEXT = ("pd2rx/wiki/updates.json",)  # the daily job's settings, no wiki text
+NOT_TEXT = ("pd2rx/wiki/updates.json", marks.FILE)  # the daily job's settings and a sync's marks, no wiki text
 PLUGINS = ("plugin/", "pd2rx/companions/")
 SOURCE = (".c", ".cpp", ".h", ".hpp", ".inc", ".inl", ".def", ".rc", ".json", ".toml", ".js", ".lua", ".dll", ".patch")
 NO_WIKI = re.compile(r"^Wiki:[ \t]*none[ \t]*-[ \t]*\S.*$", re.IGNORECASE | re.MULTILINE)
@@ -97,28 +100,6 @@ def inventory(root):
         if row["Name"] and row["LevelName"]:
             found["zone", row["Name"]] = gen.tr(row["LevelName"], row["Name"])
     return found
-
-
-def sections(built):
-    """{(topic title, page id, entry name or introduction heading): entry}"""
-    found = {}
-    for topic in built["topics"]:
-        for page in topic["pages"]:
-            for entry in page["entries"]:
-                found[topic["title"], page["id"], entry["name"]] = entry
-            for intro in page.get("imported_intro", []):
-                found[topic["title"], page["id"], intro["heading"]] = {"imported": intro}
-    return found
-
-
-def numbers(entry):
-    """What the tables give an entry: everything but the imported text, our corrections and the wiki comparison."""
-    if entry is None:
-        return None
-    ours = {k: v for k, v in entry.items() if k not in ("imported", "corrections", "icon_frame", "skill_id")}
-    if "variants" in ours:
-        ours["variants"] = [{k: v for k, v in variant.items() if k != "compared"} for variant in ours["variants"]]
-    return ours
 
 
 def explained(entry):
@@ -272,7 +253,7 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
             return 1, out + [f"the wiki does not build: {type(error).__name__}: {error}. Fix the table, the wiki "
                              "text or the builder, then run: python pd2rx/tools/check_wiki.py --base origin/main"]
         failures += [f"broken wiki link {link}" for link in broken]
-        differences = []
+        differences, unmarked = [], []
         if builder is None:
             out.append("the base has no wiki builder: no sections to compare")
         else:
@@ -282,6 +263,11 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
             else:
                 differences = compared(json.loads((work / "base-out/content.json").read_text(encoding="utf-8")),
                                        json.loads(db.dump(built)))
+        if sync and builder is not None:
+            shown = marks.active(marks.load(repo), content.load_corrections(repo / mark_wiki.CORRECTIONS))
+            marked = {(m["page"], m["section"]) for m in shown}
+            unmarked = [f"{w['page']} / {w['section']}" for w in mark_wiki.due(repo, merge_base, work / "marks")
+                        if (w["page"], w["section"]) not in marked]
         new = inventory(repo)
         for known in inventory(old):
             new.pop(known, None)
@@ -303,6 +289,9 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
         missing.append(f"{' and '.join(reasons)}. Fix: {FIX}")
     elif stale or code:
         out.append("wiki text: " + (f"changed ({', '.join(text)})" if text else none[0].strip()))
+    if sync and unmarked:  # a clean sync writes them itself; this is for one resolved by hand
+        failures.append(f"sections this sync changed lack the \"{marks.LABEL}\" mark: {'; '.join(unmarked)}. Fix: run "
+                        f"python pd2rx/tools/mark_wiki.py --base {base} and commit {marks.FILE}")
     if sync:
         out += [f"PD2R sync, not blocking (BRODIABLO/Diablo#2069): {line}" for line in missing]
     else:
