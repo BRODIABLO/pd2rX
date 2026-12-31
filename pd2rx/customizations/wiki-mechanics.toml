@@ -1,0 +1,7 @@
+[[change]]
+id = "wiki-mechanics-pages"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/mechanics.py"
+contains = ["ORDER = 700", "General Changes"]
+why = "The wiki's mechanics pages are built from pd2rX's tables."
+verify = "build_wiki.py site writes General Changes."
