@@ -1,12 +1,19 @@
 [
  {
   "page": "Cold Spells",
+  "section": "Glacial Spike",
+  "wiki_sha": "20bbd085cdc53d38",
+  "find": "* '''Range''': 15 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+ },
+ {
+  "page": "Cold Spells",
   "section": "Ice Bolt",
   "wiki_sha": "75e1851b292ced6c",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: icebolt Vel 18, Range 30"
+  "find": "* '''Range''': 16.88 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Cold Spells",
@@ -46,10 +53,9 @@
   "page": "Cold Spells",
   "section": "Ice Blast",
   "wiki_sha": "e9b0eff21d884ad1",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: iceblast Vel 18, Range 35"
+  "find": "* '''Range''': 19.69 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Cold Spells",
@@ -65,11 +71,10 @@
   "section": "Glacial Spike",
   "wiki_sha": "20bbd085cdc53d38",
   "checked": [
-   "Range",
    "Damage Radius",
    "Freeze Length"
   ],
-  "why": "skills.txt and missiles.txt: glacialspike 16 x 30; Param1 6 subtiles = 4 yd; auralencalc with Blizzard par7"
+  "why": "skills.txt and missiles.txt: Param1 6 subtiles = 4 yd; auralencalc with Blizzard par7"
  },
  {
   "page": "Cold Spells",
@@ -92,26 +97,26 @@
   "page": "Cold Spells",
   "section": "Ice Barrage",
   "wiki_sha": "954b5aa371b15163",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: icebarrage 22 x 24"
+  "find": "* '''Range''': 16.5 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Cold Spells",
   "section": "Blizzard",
   "wiki_sha": "0af340ccbb9140c6",
   "find": "* '''Blizzard Radius''': 5.33 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "text": "* '''Blizzard Radius''': 5.33 Yards (along each axis: the area is a square)",
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Cold Spells",
   "section": "Blizzard",
   "wiki_sha": "0af340ccbb9140c6",
-  "find": "* '''Shard Damage Radius''': 2.66 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Shard Damage Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Cold Spells",
@@ -138,7 +143,7 @@
   "section": "Frozen Orb",
   "wiki_sha": "edd97c74c8072e82",
   "find": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do. When the Orb hits a wall or other impassable terrain, or at the end of its duration, the Orb explodes releasing 16 Ice Bolts in all directions. The explosion's Ice Bolts will not do damage if the Orb hit terrain, but they will if the Orb reached the end of its duration.",
-  "text": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do.",
+  "text": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames). While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). The primary Orb does not deal damage, only the Ice Bolts do.",
   "why": "skills.txt and missiles.txt: frozenorb Vel 10, Range 45, Param1 1; frozenorbbolt 18 x 25; frozenorb has no damage. The burst at a wall is not proven and is left off"
  },
  {
@@ -261,10 +266,9 @@
   "page": "Lightning Spells",
   "section": "Lightning",
   "wiki_sha": "0af1abfb791710f1",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: lightningbolt Vel 30, Range 25"
+  "find": "* '''Range''': 23.44 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Lightning Spells",
@@ -288,10 +292,9 @@
   "page": "Lightning Spells",
   "section": "Chain Lightning",
   "wiki_sha": "995a7194447540df",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: chainlightning Vel 30, Range 25"
+  "find": "* '''Range''': 23.44 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Lightning Spells",
@@ -369,18 +372,18 @@
   "page": "Fire Spells",
   "section": "Fire Bolt",
   "wiki_sha": "5cd957bd66484188",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: firebolt 20 x 30"
+  "find": "* '''Range''': 18.75 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Fire Spells",
   "section": "Fire Bolt",
   "wiki_sha": "5cd957bd66484188",
-  "find": "* '''Damage Radius''': 2 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Fire Spells",
@@ -418,9 +421,10 @@
   "page": "Fire Spells",
   "section": "Blaze",
   "wiki_sha": "ca4da36cb1f9aa11",
-  "find": "* '''Explosion Radius''': 3.33 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Explosion Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Fire Spells",
@@ -461,26 +465,26 @@
   "page": "Fire Spells",
   "section": "Fire Ball",
   "wiki_sha": "73549b00cba3a513",
-  "find": "* '''Radius''': 3.33 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Fire Spells",
   "section": "Fire Ball",
   "wiki_sha": "73549b00cba3a513",
-  "checked": [
-   "Range"
-  ],
-  "why": "skills.txt and missiles.txt: fireball 20 x 50"
+  "find": "* '''Range''': 31.25 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Fire Spells",
   "section": "Lesser Hydra",
   "wiki_sha": "85f235095f71ca8e",
   "find": "* '''Fire Bolt Range''': 15 Yards",
-  "text": "* '''Fire Bolt Range''': 15.6 Yards",
-  "why": "skills.txt and missiles.txt: hydra Vel 20, Range 25"
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
  },
  {
   "page": "Fire Spells",
@@ -531,11 +535,18 @@
   "page": "Fire Spells",
   "section": "Combustion",
   "wiki_sha": "b38dc77a050244c1",
+  "find": "* '''Range''': 23.75 Yards",
+  "text": "",
+  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Combustion",
+  "wiki_sha": "b38dc77a050244c1",
   "checked": [
-   "Range",
    "Cooldown"
   ],
-  "why": "skills.txt and missiles.txt: 20 x 38, localdelay 63"
+  "why": "skills.txt and missiles.txt: localdelay 63"
  },
  {
   "page": "Fire Spells",
