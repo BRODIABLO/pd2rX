@@ -40,3 +40,10 @@ file = "docs/deviations/04-features-approximated-2.md"
 contains = ["is refused in the map Gheed's window"]
 why = "The row said the button still replaced his stock."
 verify = "Read the row."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "Map Gheed has no Refresh Stock button."
+pd2r = "Refresh Stock replaces his uniques with plain stock for gold"

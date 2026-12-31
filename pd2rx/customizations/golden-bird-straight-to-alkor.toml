@@ -61,3 +61,10 @@ key = { Sound = "cain_act3_q4_success_hd" }
 cells = { FileName = "none.flac" }
 why = "The HD redirect row of golden-bird-cain-success-voice."
 verify = "As golden-bird-cain-success-voice, with HD audio."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "Alkor takes the Jade Figurine directly."
+pd2r = "the figurine goes to Meshif for the Golden Bird first"

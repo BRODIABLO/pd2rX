@@ -21,3 +21,10 @@ file = "plugin/tests/golden_bird_check.cpp"
 contains = ["ShouldClaim", "ShouldSwapAtAlkor"]
 why = "Host self-check of the Quick Golden Bird Reward decision rules (BRODIABLO/Diablo#855)."
 verify = "Run the golden_bird_check target; every line passes."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "Alkor pays the quest reward in the same talk."
+pd2r = "you return to Alkor later for the reward"

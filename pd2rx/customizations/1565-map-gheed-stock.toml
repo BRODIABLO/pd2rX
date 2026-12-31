@@ -16,3 +16,6 @@ file = "docs/features/map-system.md"
 contains = ["marks a filled record as empty (`+0x34` 0) and left over from town"]
 why = "Describes the shared store record rule."
 verify = "Read the map event's Gheed section."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

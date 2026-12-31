@@ -1286,3 +1286,10 @@ key = { Id = "mummy6" }
 cells = { "MinGrp" = "6", "MaxGrp" = "8" }
 why = "Increase regular mummy6 groups by about half."
 verify = "Check mummy6 groups against the configured range in campaign areas."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "Many campaign areas hold more monsters."
+pd2r = "those areas hold fewer monsters"

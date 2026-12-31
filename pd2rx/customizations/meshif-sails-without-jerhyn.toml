@@ -42,3 +42,10 @@ key = { id = 965 }
 cells = { enUS = "Talk to Meshif.", zhTW = "與傑恩交談。", deDE = "Sprecht mit Jerhyn.", esES = "Habla con Jerhyn.", frFR = "Parlez à Jerhyn.", itIT = "Parla con Jerhyn.", koKR = "제르힌과 대화하십시오.", plPL = "Porozmawiaj z Jerhynem.", esMX = "Habla con Jerhyn.", jaJP = "ジェランと話す。", ptBR = "Fale com Jerrin.", ruRU = "Поговорите с Джерхином.", zhCN = "与耶尔辛交谈。" }
 why = "Meshif sails without Jerhyn: the quest log sends the player straight to Meshif. English only (Vincent, 2026-12-22): the other languages keep their stock text. Vanilla 3.4 quests.json shipped whole; pristine copy in pd2rx/vanilla/strings/ (BRODIABLO/Diablo#1379)."
 verify = "Take Tyrael's portal home: The Seven Tombs quest log reads \"Talk to Meshif.\""
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "Meshif offers the trip east without a talk with Jerhyn first."
+pd2r = "you talk to Jerhyn before Meshif sails"

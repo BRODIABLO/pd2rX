@@ -277,3 +277,10 @@ contains = ["`misc.txt` gives m01-m29 PD2's `level` 60"]
 excludes = ["so most drops are magic"]
 why = "The page said most map drops are magic (BRODIABLO/Diablo#1745)."
 verify = "Read the Maps roll normal, magic or rare bullet."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "Tier 1 to 3 maps roll their quality at item level 60, as in PD2."
+pd2r = "these maps have item level 1"

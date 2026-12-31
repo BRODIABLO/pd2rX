@@ -81,3 +81,10 @@ file = "docs/deviations/07-engine-approximated-1.md"
 contains = ["| Whirlwind follows the cursor while held | approximated |"]
 why = "A steered Whirlwind is unlike PD2's fixed line."
 verify = "py -3 -m unittest discover -s tools/tests -p test_deviation_tables.py"
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "changed"
+text = "A held Whirlwind follows the cursor or the left stick and ends when you let go."
+pd2r = "Whirlwind spins along a fixed line"
