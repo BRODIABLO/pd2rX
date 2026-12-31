@@ -14,6 +14,7 @@ ORDER = 800
 FOLDER = Path(__file__).resolve().parents[3] / "wiki" / "pages" / "pd2rx-features"
 MAIN = "mainpage"  # the menu's "Main Page" entry, in game and on the site
 FRONT = "Main_Page"
+NEW_ITEMS = "New_pd2rX_Items"  # every item on it is pd2rX's own, so each has the mark
 ALL_ID = "All pd2rX Pages"
 LINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]")
 ITEM = re.compile(r"(-|\d+\.) +(.*)")
@@ -51,6 +52,15 @@ def parse(text):
             else:
                 last["text"] = f"{last['text']} {line}".strip()
     return title, [entry for entry in entries if entry["blocks"] or entry["level"]]
+
+
+def marked(entry):
+    """The entry with the "pd2rX" mark after each item's name: a list item's bold lead, a table row's first cell."""
+    for block in entry["blocks"]:
+        if block["type"] == "ul":
+            block["items"] = [re.sub(r"^(\*\*[^*]+\*\*)", r"\1{pd2rX}", item) for item in block["items"]]
+        for row in block.get("rows", ())[1:]:
+            row[0] += "{pd2rX}"
 
 
 def texts(entry):
@@ -98,6 +108,8 @@ def build(context):
         title, entries = files[stem]
         for entry in entries:
             entry["links"], entry["corrections"] = linked(entry, built), []
+            if stem == NEW_ITEMS:
+                marked(entry)
         # the builder wants a wiki page for every page: the one of the same name, which this page replaces
         for entry in entries:
             entry["front"] = stem == FRONT

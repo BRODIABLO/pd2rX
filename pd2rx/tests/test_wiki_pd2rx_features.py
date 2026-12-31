@@ -118,6 +118,21 @@ class AddedItems(unittest.TestCase):
         self.assertEqual([key for key, reason in excluded.items() if key not in keys or not reason], [])
 
 
+class Mark(unittest.TestCase):
+    def test_every_item_of_the_new_items_page_has_the_pd2rx_mark_and_no_other_page_does(self):
+        new = next(page for page in TOPIC["pages"] if page["label"] == "New pd2rX Items")
+        out = html(new["entries"])
+        self.assertIn('<b>Beacon of Hope</b> <small class="rx">pd2rX</small>', out)
+        self.assertIn('<td>Old Book <small class="rx">pd2rX</small></td>', out)
+        self.assertNotIn("<th>Grimoire <small", out)
+        column = game_prose.page(font.load(ROOT), TOPIC, new)[3]
+        text = " ".join(n["fields"].get("text", "") for child in column.children for n in walk(child))
+        self.assertIn("Beacon of Hope [pd2rX] - ", text)
+        self.assertNotIn("{pd2rX}", text)
+        others = [page["entries"] for page in TOPIC["pages"] if page is not new]
+        self.assertNotIn("{pd2rX}", json.dumps(others))
+
+
 class Site(unittest.TestCase):
     def test_links_tables_and_an_unbuilt_page(self):
         out = html(sample()[1])
