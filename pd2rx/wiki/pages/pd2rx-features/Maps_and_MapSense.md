@@ -15,7 +15,7 @@ All of this is on by default: <!-- ruffneckk-mapsense.toml [general] reveal_map,
 
 Change settings in the MapSense panel. Open it with the Open button of the MapSense box at the top right of the screen. You can move it. <!-- attempt 5a: companions/config/ruffneckk-mapsense.toml [menu] show_launcher=true; Suite imgui_settings_panel.cpp Open sets expanded; place and button: LIVE-1 A4 -->
 
-MapSense has no hotkeys until you set them. In Options > Controls, under RuffnecKk Suite, you can bind Toggle Reveal Map, Toggle MapSense Settings and Toggle Hide/Show Menu. <!-- Suite a20e31d6 plugins/mapsense/src/plugin.cpp RegisterInputActions: all Key::None -->
+Toggle Reveal Map is on F11, which is also the game's Party on Automap key, so give one of them another key in Options > Controls. Toggle MapSense Settings and MapSense Toggle Hide/Show Menu have no key until you set one. All three are under RuffnecKk Suite. <!-- F11 seen in game, cause in BRODIABLO/Diablo#2234; the other two: Suite mapsense RegisterInputActions, Key::None -->
 
 ## Waypoints
 

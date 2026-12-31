@@ -123,10 +123,10 @@ class AddedItems(unittest.TestCase):
         self.assertEqual([key for key, reason in excluded.items() if key not in keys or not reason], [])
 
 
-# Every action pd2rX lists in Options > Controls. The last five are registered by prebuilt DLLs, so no source
+# Every action pd2rX lists in Options > Controls. The last six are registered by prebuilt DLLs, so no source
 # here names them: Stash Page Grid, Floating Damage, Auto Pickup and MapSense (three).
 CONTROLS = ("A Darker Atmosphere: on / off", "Inspect pet", "Deposit Materials", "Toggle Floating Damage",
-            "Auto Pickup Settings", "Toggle Reveal Map", "Toggle MapSense Settings", "Toggle Hide/Show Menu")
+            "Auto Pickup Settings", "Toggle Reveal Map", "Toggle MapSense Settings", "MapSense Toggle Hide/Show Menu")
 
 
 class Customization(unittest.TestCase):
@@ -135,11 +135,22 @@ class Customization(unittest.TestCase):
                       flags=re.DOTALL)
         section = text.split("## Options > Controls")[1].split("\n## ")[0]
         self.assertEqual([name for name in CONTROLS if name not in section], [])
-        sources = [path.read_text(encoding="utf-8", errors="ignore") for path in (ROOT / "plugin").rglob("*.cpp")]
+        sources = [path.read_text(encoding="utf-8", errors="ignore") for path in (ROOT / "plugin").rglob("*.cpp") if "_deps" not in path.parts]
         registered = {name for source in sources if "ActionRegistration" in source
                       for name in re.findall(r'\.displayName\s*=\s*"([^"]+)"', source)}
         self.assertTrue(registered)
         self.assertEqual(sorted(registered - set(CONTROLS)), [])
+
+    def test_the_mapsense_keys_are_the_ones_the_game_shows(self):
+        def read(name):
+            return (prose_topic.FOLDER / name).read_text(encoding="utf-8")
+
+        cells = [re.sub(r"<!--.*?-->", "", line).split("|") for line in read("Customization.md").splitlines()
+                 if line.startswith("|")]
+        keys = {name: [row[3].strip() for row in cells if name in row[1]] for name in CONTROLS[-3:]}
+        self.assertEqual(keys, {"Toggle Reveal Map": ["F11"], "Toggle MapSense Settings": ["None"],
+                                "MapSense Toggle Hide/Show Menu": ["None"]})
+        self.assertIn("Toggle Reveal Map is on F11", read("Maps_and_MapSense.md"))
 
     def test_the_page_names_every_settings_row_pd2rx_adds_and_is_linked(self):
         path = prose_topic.FOLDER / "Customization.md"

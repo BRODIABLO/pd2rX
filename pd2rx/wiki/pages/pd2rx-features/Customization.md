@@ -19,7 +19,8 @@ The three mercenary rows are under Mercenary Potions. A click on a row applies a
 |---|---|---|
 | A Darker Atmosphere: on / off | Turns the weather and darkness on or off. See [[Appearance and Sound]]. | Ctrl+H | <!-- plugin/horror-night/horror_night.cpp RegisterToggleKey -->
 | Inspect pet | Shows the gear of the nearest Shadow Warrior or Shadow Master. See [[Companions]]. | 9 | <!-- plugin/core-ui/shadow_inspect_parts/shadow_inspect.cpp RegisterAction -->
-| MapSense: Toggle Reveal Map, Toggle MapSense Settings, Toggle Hide/Show Menu | See [[Maps and MapSense]]. | None | <!-- as on Maps and MapSense: Suite mapsense RegisterInputActions -->
+| MapSense: Toggle Reveal Map | See [[Maps and MapSense]]. | F11 | <!-- seen in game, cause in BRODIABLO/Diablo#2234 -->
+| MapSense: Toggle MapSense Settings, MapSense Toggle Hide/Show Menu | See [[Maps and MapSense]]. | None | <!-- as on Maps and MapSense: Suite mapsense RegisterInputActions -->
 | Deposit Materials | With the stash open, moves gems, runes, materials, maps, boss items and gold to the stash. See [[Stash and Inventory]]. | Shift+D | <!-- plugin/stash-page-grid/README.md "Deposit Materials" -->
 | Toggle Floating Damage | Turns the damage numbers on or off. See [[Quality of Life]]. | Shift+Z | <!-- Suite b30cbad9 plugins/floating-damage/src/plugin.cpp RegisterInputAction -->
 | Auto Pickup Settings | Opens the window where you choose what is picked up for you. See [[Quality of Life]]. | Ctrl+P | <!-- plugin/auto-pickup/README.md "Ctrl+P"; picker_ui.hpp ActionRegistration "item-picker", the name is in the shipped DLL -->
