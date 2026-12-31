@@ -101,3 +101,6 @@ file = "docs/deviations/07-engine-approximated-1.md"
 contains = ["Sacrifice's corpse explosion tells such a kill by the hit's skill instead"]
 why = "The bolt splash still leaves the missile out of its damage block, but Sacrifice's explosion no longer needs it (BRODIABLO/Diablo#1422)."
 verify = "The Fire Bolt splash row has the clause."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

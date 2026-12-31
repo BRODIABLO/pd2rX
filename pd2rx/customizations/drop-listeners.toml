@@ -67,3 +67,6 @@ file = "docs/features/core-rules/server-rules-2.md"
 contains = ["PluginSDK treasure roll listener (BRODIABLO/Diablo#1593)"]
 why = "The row names the listener."
 verify = "Read the row."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

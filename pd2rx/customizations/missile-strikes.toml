@@ -49,3 +49,6 @@ file = "docs/features/core-rules/item-rules.md"
 contains = ["missile roll wrapped through the SDK"]
 why = "The critical strike row names the new mechanism."
 verify = "The critical strike row says the missile roll is wrapped."
+
+[[wiki]]
+skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"
