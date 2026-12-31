@@ -65,7 +65,8 @@ Pages of our own (BRODIABLO/Diablo#2214):
 
 The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
 group, third, and our entries from `pd2rx/wiki/menu/*.json`. An entry links as soon as a page with its `target` as id
-exists, and is dimmed until then.
+exists, and is dimmed until then. An entry in `ALIASES` of `menu.py` opens another page while it has none of its own:
+"Item Filtering" opens "Loot Filter" (BRODIABLO/Diablo#2222).
 
 Each `menu/` file is a list of `{group, target, label, before?}`: `group` is a menu group's title, and `before` the target
 of the entry it goes in front of (without it, the end of the group). The files are read in name order, so the menu does

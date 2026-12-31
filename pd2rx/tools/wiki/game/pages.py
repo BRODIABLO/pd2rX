@@ -3,7 +3,7 @@
 import re
 from typing import NamedTuple
 
-from .. import marks
+from .. import marks, menu as site_menu
 from ..site import renderer_of
 from ..site.runewords import kinds, order
 from .groups import CLASS_PAGES, MENU
@@ -258,17 +258,24 @@ def icon_file(topic):
     return path.split("hd/global/ui/")[1].removesuffix(".sprite").replace("/", "\\")
 
 
+def place(page):
+    """The menu target of a page: itself, or for a tree of a class the class."""
+    return page.all_page if page.all_page in CLASS_PAGES else page.target
+
+
 def groups(every):
     """[(title, [(target, label, pages)])] of the written pages in the menu's order: one page, or a class's trees."""
     listed = {target for _title, entries in MENU for target, _label in entries}
-    places = [page.all_page if page.all_page in CLASS_PAGES else page.target for page in every]
+    places = [place(page) for page in every]
     lost = [place for place in places if place not in listed]
     if lost:
         raise SystemExit(f"in-game wiki: no place in the menu (game/groups.py) for {', '.join(lost)}")
     out = []
     for title, entries in MENU:
-        found = [(target, label, [page for page, place in zip(every, places) if place == target])
-                 for target, label in entries]
+        found = []
+        for target, label in entries:
+            wanted = target if target in places else site_menu.ALIASES.get(target, target)
+            found.append((target, label, [page for page, at in zip(every, places) if at == wanted]))
         found = [entry for entry in found if entry[2]]
         if found:
             out.append((title, found))
@@ -303,7 +310,9 @@ def menu_list(font, every, current):
     """The groups of the menu, with the entries of the current page's group and the trees of its class."""
     x, y, column = 12, 0, Column(font)
     for title, entries in groups(every):
-        is_open = any(page.panel == current for _target, _label, members in entries for page in members)
+        # an alias entry does not open its group: the page it shows belongs to another one
+        is_open = any(page.panel == current and place(page) == target
+                      for target, _label, members in entries for page in members)
         text, first = title.upper(), entries[0][2][0].panel
         size = font.fit(text, TAB_WIDTH - 20, 34)
         if is_open:

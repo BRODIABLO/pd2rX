@@ -9,7 +9,7 @@ from html import escape
 from importlib import import_module
 from pathlib import Path
 
-from .. import marks
+from .. import marks, menu
 from . import icons
 from .page import Page, file_name, menu_items, next_note, shell, text_blocks
 
@@ -132,6 +132,9 @@ def render(content, root):
     files = {key: file_name(key) for key in ids}
     own_front = "mainpage" in files
     files["mainpage"] = "index.html"
+    for entry, target in menu.ALIASES.items():
+        if target in files:
+            files.setdefault(entry, files[target])
     for topics in groups.values():
         spec, every = topics[0].get("all_page"), {}
         others = [page for topic in topics for page in topic["pages"]]
