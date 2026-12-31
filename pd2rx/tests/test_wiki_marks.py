@@ -6,15 +6,42 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+import item_database as db  # noqa: E402
 import upstream_sync  # noqa: E402
 from wiki import content, marks, site, snapshot  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
+from wiki.topics import druid_elemental as skill_rows  # noqa: E402
 
 SYNC = "a3651e94b6b5520b5d9e891b4fb23c4aa68af1c9"  # merged PD2R 5641c016: changed skills.txt, added two runewords
 NEW = {("RWChests", "Authority"), ("RWWeapons", "Void")}
+# the sync changed these skills' synergy numbers; Penetrate is the unchanged control
+CHANGED = {("Test Skills", name) for name in ("Summon Goatman", "Summon Tainted", "Valkyrie")}
+SKILLS = sorted([name for _page, name in CHANGED] + ["Penetrate"])
+
+
+def test_topic(context):
+    """A topic only this test has, over skills no page covers yet, built with the skill pages' own row functions."""
+    gen = context.gen
+    descs = {r["skilldesc"]: r for r in gen.tables.table("skilldesc") if r["skilldesc"]}
+    rows = {gen.skills[r["*Id"]][0]: r for r in gen.tables.table("skills") if r["*Id"]}
+    entries = []
+    for name in SKILLS:
+        row, desc = rows[name], descs[rows[name]["skilldesc"]]
+        entries.append({
+            "name": name, "skill_id": int(row["*Id"]), "icon_frame": 0, "source": "pd2rx",
+            "description": skill_rows.described(gen.tr(desc["str long"], "")),
+            "required_level": db.number(row["reqlevel"]), "corrections": [],
+            "rows": [{"label": k, "values": v, "source": "pd2rx"}
+                     for k, v in skill_rows.level_rows(name, row).items()],
+            "synergies": skill_rows.synergies(context, row, desc)})
+    return {"id": "test-skills", "title": "Test - Skills", "kind": "skills",
+            "icons": {"sprite": skill_rows.ICONS, "frames": 62},
+            "pages": [{"id": "Test Skills", "title": "Test Skills", "label": "Test Skills", "entries": entries}]}
 
 
 def corrections():
@@ -26,28 +53,51 @@ def pairs(found):
 
 
 class Replay(unittest.TestCase):
-    """The tables before and after a real sync, plus one Druid number, since no past sync changed a covered one."""
+    """The tables before and after a real sync, with a topic over skills whose numbers it changed."""
 
     @classmethod
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
+        topic = mock.patch.object(content, "TOPICS", (*content.TOPICS, SimpleNamespace(build=test_topic)))
+        topic.start()
+        cls.addClassCleanup(topic.stop)
         cls.before = snapshot.unpack(ROOT, f"{SYNC}^1", Path(temp.name) / "before")
         cls.after = snapshot.unpack(ROOT, SYNC, Path(temp.name) / "after")
-        table = cls.after / "files/data/global/excel/skills.txt"
-        lines = table.read_bytes().split(b"\n")
-        head = lines[0].split(b"\t")
-        for i, line in enumerate(lines):
-            cells = line.split(b"\t")
-            if cells[0] == b"Hurricane":
-                cells[head.index(b"EMin")] = b"99"
-                lines[i] = b"\t".join(cells)
-        table.write_bytes(b"\n".join(lines))
         cls.entries = corrections()
         cls.found = marks.update([], marks.due(cls.before, cls.after, cls.entries, cls.entries), cls.entries, "5641c016")
 
     def test_changed_and_new_sections_are_marked(self):
-        self.assertEqual(pairs(self.found), NEW | {("Elemental Skills", "Hurricane")})
+        self.assertEqual(pairs(self.found), NEW | CHANGED)
+
+    def test_both_wikis_show_the_mark_under_each_marked_section(self):
+        built, _ = self.built(self.found, self.entries)
+        in_game, website = set(), set()
+        for page in pages.pages(built, font.load(ROOT)):
+            names = {e["name"] for t in built["topics"] for p in t["pages"] if p["id"] == page.target
+                     for e in p["entries"]}
+            name = None
+            for node in page.column.children:
+                text = node["fields"].get("text")
+                name = text if text in names else name
+                if text == marks.LABEL:
+                    in_game.add((page.target, name))
+        for topic in built["topics"]:
+            for found in topic["pages"]:
+                html = site.Page(found["id"], [])
+                site.entries(html, site.renderer_of(topic["kind"]), found, {})
+                website |= {(found["id"], entry["name"]) for entry in found["entries"]
+                            if entry.get("checking") and marks.LABEL in "".join(html.parts)}
+                self.assertEqual("".join(html.parts).count(marks.LABEL),
+                                 sum(bool(e.get("checking")) for e in found["entries"]))
+        self.assertEqual(in_game, NEW | CHANGED)
+        self.assertEqual(website, NEW | CHANGED)
+
+    def test_the_one_ticket_lists_every_section_the_replay_marked(self):
+        [call] = ticket_calls(self.found, [])
+        body = call[call.index("--body") + 1]
+        for page, section in NEW | CHANGED:
+            self.assertIn(f"{page} / {section}", body)
 
     def built(self, found, entries):
         path = self.after / marks.FILE
@@ -60,8 +110,8 @@ class Replay(unittest.TestCase):
     def test_the_content_file_carries_the_mark_until_the_text_is_edited_or_confirmed(self):
         _, shown = self.built(self.found, self.entries)
         self.assertEqual(shown, pairs(self.found))
-        edited = [dict(e, text=e["text"] + " Now 99.") if e["section"] == "Hurricane" and e.get("text") else e
-                  for e in self.entries]
+        edited = self.entries + [{"page": page, "section": section, "text": "Reread.", "why": "test"}
+                                 for page, section in CHANGED]
         self.assertEqual(self.built(self.found, edited)[1], NEW)
         confirmed = [m for m in self.found if m["section"] != "Void"]
         self.assertEqual(self.built(confirmed, self.entries)[1], pairs(confirmed))
@@ -152,21 +202,23 @@ class Sync(unittest.TestCase):
         merged.assert_called_once_with("o/r")
 
 
+def ticket_calls(found, issues):
+    """The `gh issue` calls of the sync's ticket step, with gh faked: nothing is posted."""
+    calls = []
+
+    def fake(*args, **kwargs):
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    with mock.patch.object(upstream_sync, "open_marks", return_value=found), \
+         mock.patch.object(upstream_sync, "gh_json", return_value=issues), \
+         mock.patch.object(upstream_sync, "run", fake):
+        upstream_sync.ticket_marks("o/r")
+    return [c for c in calls if c[:2] == ("gh", "issue")]
+
+
 class Ticket(unittest.TestCase):
     """The sync's ticket step with a fake gh: nothing is posted."""
-
-    def run_step(self, found, issues):
-        calls = []
-
-        def fake(*args, **kwargs):
-            calls.append(args)
-            return subprocess.CompletedProcess(args, 0, "", "")
-
-        with mock.patch.object(upstream_sync, "open_marks", return_value=found), \
-             mock.patch.object(upstream_sync, "gh_json", return_value=issues), \
-             mock.patch.object(upstream_sync, "run", fake):
-            upstream_sync.ticket_marks("o/r")
-        return [c for c in calls if c[:2] == ("gh", "issue")]
 
     FOUND = [{"page": "RWWeapons", "section": "Void", "text": "x", "upstream": "5641c016"},
              {"page": "Elemental Skills", "section": "Hurricane", "text": "y", "upstream": "5641c016"}]
@@ -175,23 +227,23 @@ class Ticket(unittest.TestCase):
         return call[call.index("--body") + 1]
 
     def test_one_ticket_lists_every_marked_section(self):
-        [call] = self.run_step(self.FOUND, [])
+        [call] = ticket_calls(self.FOUND, [])
         self.assertEqual(call[2], "create")
         self.assertIn("RWWeapons / Void", self.body(call))
         self.assertIn("Elemental Skills / Hurricane", self.body(call))
 
     def test_the_open_ticket_is_updated_and_left_alone_when_nothing_changed(self):
-        [first] = self.run_step(self.FOUND, [])
+        [first] = ticket_calls(self.FOUND, [])
         issue = {"number": 7, "title": upstream_sync.MARKS_TITLE, "body": "older"}
-        [call] = self.run_step(self.FOUND, [issue])
+        [call] = ticket_calls(self.FOUND, [issue])
         self.assertEqual(call[2:4], ("edit", "7"))
-        self.assertEqual(self.run_step(self.FOUND, [dict(issue, body=self.body(first) + "\r\n")]), [])
+        self.assertEqual(ticket_calls(self.FOUND, [dict(issue, body=self.body(first) + "\r\n")]), [])
 
     def test_the_ticket_closes_when_no_mark_is_left(self):
         issue = {"number": 7, "title": upstream_sync.MARKS_TITLE, "body": "older"}
-        [call] = self.run_step([], [issue])
+        [call] = ticket_calls([], [issue])
         self.assertEqual(call[2:4], ("close", "7"))
-        self.assertEqual(self.run_step([], []), [])
+        self.assertEqual(ticket_calls([], []), [])
 
 
 if __name__ == "__main__":
