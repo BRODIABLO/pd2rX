@@ -628,7 +628,6 @@
     "section": "Valkyrie",
     "wiki_sha": "a97e1bd7e3c519f8",
     "checked": [
-      "Base Life",
       "Cooldown",
       "Number of Valkyries can be increased",
       "Pierce: +2% Lightning Resistance Pierce per Level",
@@ -864,6 +863,136 @@
       "Lycanthropy (Soft Level Bonuses)"
     ],
     "why": "skills.txt Wearwolf mana 15, localdelay 18, aurastatcalc ln of Shape Shifting."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Carrion Vine",
+    "wiki_sha": "8b9bf762badbec4a",
+    "checked": [
+      "Mana Cost",
+      "Cooldown",
+      "Oak Sage: +2-4 Life Healed per Level",
+      "Solar Creeper: +2-4 Life Healed per Level"
+    ],
+    "why": "skills.txt CorpseCycler mana 10, localdelay 25, par8 4."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Heart of Wolverine",
+    "wiki_sha": "048f97dddc9b2913",
+    "checked": [
+      "Maximum Number of Spirits",
+      "Number of Spirits can be increased",
+      "Charges sources"
+    ],
+    "why": "skills.txt pettype totem, petmax; uniqueitems Spirit Keeper, Wisp Projector; runes Oath, Passion."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Oak Sage",
+    "wiki_sha": "5391935fa6be778b",
+    "checked": [
+      "Maximum Number of Spirits",
+      "Number of Spirits can be increased",
+      "Carrion Vine: +12 Life Replenish per Level",
+      "Solar Creeper: +12 Life Replenish per Level",
+      "Charges sources"
+    ],
+    "why": "skills.txt Oak Sage aurastatcalc2 *12, petmax; runes Heart of the Oak; uniqueitems Spirit Keeper, Nature's Peace."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "find": "Listed Poison Damage is the rounded total over the 4 second duration. See Below for \"per-frame\" unrounded damage numbers:",
+    "text": "Listed Poison Damage is the total over the 4 second duration, rounded down.",
+    "why": "skills.txt Plague Poppy EMin, ELen 100: the listed totals are cut, not rounded."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "checked": [
+      "Poison Duration",
+      "Enemy Poison Resistance is reduced for",
+      "Mana Cost",
+      "Charges sources"
+    ],
+    "why": "skills.txt Plague Poppy ELen 100, mana 8; uniqueitems Carrion Wind 11."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Solar Creeper",
+    "wiki_sha": "bf9bf05f5b47153a",
+    "checked": [
+      "Cooldown",
+      "Oak Sage: +1-3 Mana Recovered per Level",
+      "Carrion Vine: +1-3 Mana Recovered per Level"
+    ],
+    "why": "skills.txt VineCycler localdelay 25, par8 3."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Spirit of Barbs",
+    "wiki_sha": "7bf4ed801221359a",
+    "checked": [
+      "Maximum Number of Spirits",
+      "Number of Spirits can be increased",
+      "Charges sources"
+    ],
+    "why": "skills.txt pettype totem, petmax; uniqueitems Spirit Keeper, Wisp Projector; runes Bramble."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Dire Wolf",
+    "wiki_sha": "0b09df3f7b5b0c10",
+    "checked": [
+      "Mana Cost",
+      "Dire Wolves will eat corpses",
+      "Summon Grizzly: +25% Damage at Level 1, +10% Enhanced Damage per Level after"
+    ],
+    "why": "skills.txt Dire Wolf mana 20, passivecalc3; fenris rage Param1 500, Param2 100."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Grizzly",
+    "wiki_sha": "3abae4aba062b7ee",
+    "find": "Grizzlies choose between normal Attacks (85%) and a [[Bash]]-like Skill (15%) that has Knockback and a 0.6 second (15 frame) Stun. ",
+    "text": "Grizzlies also use a Bash-like Skill that has Knockback and a 0.6 second stun.",
+    "why": "skills.txt BearSmite Param1 15, ResultFlags 8; the split between the two attacks is not proven."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Grizzly",
+    "wiki_sha": "3abae4aba062b7ee",
+    "checked": [
+      "Mana Cost",
+      "Cooldown",
+      "Number of Bears can be increased"
+    ],
+    "why": "skills.txt Summon Grizzly mana 40, localdelay 50; uniqueitems extra-grizzly."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Ravens",
+    "wiki_sha": "b0034cd6653b86fe",
+    "checked": [
+      "Each Raven hits 5 times",
+      "Cold Length",
+      "+% Cold Skill Damage/Mastery"
+    ],
+    "why": "skills.txt Raven ln56 5, ELen 100, aurastatcalc passive_cold_mastery."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Spirit Wolf",
+    "wiki_sha": "dc523b40e435ea99",
+    "checked": [
+      "Mana Cost",
+      "Number of Wolves can be increased",
+      "Summon Grizzly: +25% Damage at Level 1, +10% Enhanced Damage per Level after"
+    ],
+    "why": "skills.txt Spirit Wolf mana 15, passivecalc3; uniqueitems extra-spiritwolf."
   },
   {
     "page": "Traps",

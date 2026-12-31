@@ -234,6 +234,28 @@ PAGES = {
         "Berserk": {"Damage +%": "calc1", "Physical Resistance Pierce %": "0-min(ln56,45)", "Attack Rating +%": "toht",
                     "Physical Resistance Penalty %": "aurastatcalc1"},
         "Split Throw": strike("calc4") | {"Number of Projectiles": "calc1"}}},
+    "Summoning Skills": {"class": "Druid", "tab_of": "Summon Ravens", "wiki_page": "Summoning Skills (Druid)", "rows": {
+        "Summon Ravens": {"Cold Damage (min)": "edmn", "Cold Damage (max)": "edmx",
+                          "Number of Ravens": "min(lvl/2+2,par2)", "Mana Cost": "mana", "Ravens per Cast": "1+blvl/10"},
+        "Poison Creeper": {"Poison Damage (min)": "edmn*100", "Poison Damage (max)": "edmx*100", "Life +%": "calc1",
+                           "Enemy Poison Resistance %": "aurastatcalc1", "Total Creepers": "1+blvl/10"},
+        "Heart of Wolverine": {"Damage +%": "ln34", "Attack Rating +%": "ln56"} | {"Radius (yards)": "yards:of:Wolverine Aura:ln12"} | {"Mana Cost": "mana"},
+        "Summon Spirit Wolf": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx",
+                               "Attack Rating": "passivecalc2", "Life +%": "calc1", "Defense +%": "passivecalc1",
+                               "Resistances +%": "aurastatcalc1", "Number of Wolves": "min(lvl,6)"},
+        "Carrion Vine": {"Heals (min)": "calc3", "Heals (max)": "calc4", "Life +%": "calc1"},
+        "Spirit of Barbs": {"Damage Returned": "desc:desccalca3", "Deadly Strike +%": "7+lvl",
+                            "Maximum Deadly Strike +%": "desc:dsc2calca1"} | {"Radius (yards)": "yards:of:Barbs Aura:ln12"} | {"Mana Cost": "mana"},
+        "Summon Dire Wolf": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx",
+                             "Physical Resistance Pierce %": "0-passivecalc4", "Attack Rating +": "passivecalc2",
+                             "Life +%": "calc1", "Defense +%": "passivecalc1", "All Resistances +%": "aurastatcalc1",
+                             "Number of Wolves": "min(lvl,3)"},
+        "Solar Creeper": {"Mana Recovered (min)": "calc3", "Mana Recovered (max)": "calc4", "Life +%": "calc1",
+                          "Mana Cost": "mana"},
+        "Oak Sage": {"Life Regeneration": "edmn", "Max Life": "desc:desccalca3"} | {"Radius (yards)": "yards:of:Oak Sage Aura:ln12"} | {"Mana Cost": "mana"},
+        "Summon Grizzly": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx", "Damage +%": "ln12",
+                           "Attack Rating +": "passivecalc2", "Life +%": "calc1", "Defense +%": "passivecalc3",
+                           "Resistances +%": "aurastatcalc1"}}},
     "Shape Shifting Skills": {"class": "Druid", "tab_of": "Werewolf", "rows": {
         "Werewolf": {"Damage +%": "desc:desccalca2", "Attack Speed +%": "dm34",
                      "Magic Damage Reduction": "desc:desccalca3", "Physical Damage Reduction": "desc:desccalca3"},
@@ -356,6 +378,14 @@ def attributes(context, monster):
             for label, value in facts.items() if (monster, label) not in UNPROVEN]
 
 
+def base_life(context, monster, wiki):
+    """The summon's monstats life at each difficulty, beside what the wiki says when it differs."""
+    row = next(r for r in context.gen.tables.table("monstats") if r["Id"] == monster)
+    ours = [f"{num(db.number(row[f'minHP{d}']))}-{num(db.number(row[f'maxHP{d}']))}" for d in ("", "(N)", "(H)")]
+    return {"label": "Base Life", "value": " / ".join(ours) + " (Normal / Nightmare / Hell)", "source": "pd2rx",
+            "checked": True, "corrected": wiki != ours}
+
+
 def required_skills(context, tables, row):
     """Every skill the tree asks for on the way to this one, each with its required level, as the wiki writes them."""
     found, todo = {}, [row]
@@ -431,7 +461,9 @@ def imported(context, tables, title, entry, row, desc, body):
 
     for start, label, values in wiki_tables(body):
         label = plain_label(label)
-        if start == 1 and label in ours:
+        if label == "Base Life":  # by difficulty, not by level
+            result["facts"].append(base_life(context, row["summon"], values))
+        elif start == 1 and label in ours:
             if differs(label, values, ours[label]["values"], 1):
                 result["rows"].append({"label": label, "start": 1, "values": values, "replaced_by_pd2rx": True})
         elif label in spec:  # a table by hard level: our numbers, under the wiki's levels
@@ -489,7 +521,7 @@ def topic(context, title):
     except FileNotFoundError:  # a cut-down tree, such as the test fixture's
         tables = None
     found = records(context, tables, page) if tables else []
-    text = context.page(title) if found else None
+    text = context.page(page.get("wiki_page", title)) if found else None
     bodies = {} if text is None else {markup.plain(k): v for k, v in source.sections(text, 2).items()}
     order = list(bodies)
     for entry, row, desc in found:
@@ -503,10 +535,9 @@ def topic(context, title):
         context.report["differences"] += [f"{title} / {n}: on the wiki, not in pd2rX's tables"
                                           for n in order if n not in names]
     every = f"All {page['class']} Skills"
-    label = page.get("label", title)  # ours, where the wiki's page name is longer
-    pages = [{"id": label, "title": label, "label": label, "wiki_page": title,
+    pages = [{"id": title, "title": title, "label": title, "wiki_page": page.get("wiki_page", title),
               "entries": [entry for entry, _, _ in found]}] if found else []
-    name = f"{page['class']} - {label}"
+    name = f"{page['class']} - {title}"
     return {"id": re.sub(r"[^a-z]+", "-", name.lower()).removesuffix("-skills"), "title": name, "kind": "skills",
             **({"icons": group["icons"]} if pages else {}),  # the website reads the sprite of every topic that has one
             # a tree with no page asks the wiki text for nothing it would not read anyway
