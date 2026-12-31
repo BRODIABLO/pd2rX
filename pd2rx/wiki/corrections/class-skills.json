@@ -122,6 +122,33 @@
     "why": "skills.txt Strafe Param5, mana 11."
   },
   {
+    "page": "Combat Masteries",
+    "section": "Increased Speed",
+    "wiki_sha": "137e950d4dcffcf4",
+    "checked": [
+      "Increased Speed's passive Increased Attack Speed"
+    ],
+    "why": "skills.txt Increased Speed passivestat2=item_fasterattackrate."
+  },
+  {
+    "page": "Combat Masteries",
+    "section": "One Handed Weapon Mastery",
+    "wiki_sha": "4cbfd7d7abeaa7b2",
+    "checked": [
+      "Melee Splash Radius has no effect"
+    ],
+    "why": "PD2 ProjectDiablo.dll 0x10381720 divides the summed radius by 20; docs/deviations/07 \"Melee splash\"."
+  },
+  {
+    "page": "Combat Masteries",
+    "section": "Two Handed Weapon Mastery",
+    "wiki_sha": "307617534a4832a0",
+    "checked": [
+      "Melee Splash Radius has no effect"
+    ],
+    "why": "PD2 ProjectDiablo.dll 0x10381720 divides the summed radius by 20; docs/deviations/07 \"Melee splash\"."
+  },
+  {
     "page": "Javelin and Spear Skills",
     "section": "Charged Strike",
     "wiki_sha": "cb0dd75e00b184f6",

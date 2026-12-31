@@ -20,6 +20,8 @@ CLASSES = {
                "sections": ["Javelin and Spear Skills", "Passive and Magic Skills", "Bow and Crossbow Skills"]},
     "Assassin": {"code": "ass", "icons": {"sprite": SPRITE.format("assassin", "as"), "frames": 64},
                  "sections": ["Martial Arts", "Traps", "Shadow Disciplines"]},
+    "Barbarian": {"code": "bar", "icons": {"sprite": SPRITE.format("barbarian", "ba"), "frames": 64},
+                  "sections": ["Warcries", "Combat Masteries", "Combat Skills (Barbarian)"]},
 }
 # the Decoy's attack rating by level is not proven, and monstats holds only its level-1 value
 UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
@@ -34,6 +36,10 @@ def arrows(number_of_arrows=True):
 def damage(element, scale=""):
     kind = "pdm" if element == "Physical" else "edm"
     return {f"{element} Damage (min)": f"{kind}n{scale}", f"{element} Damage (max)": f"{kind}x{scale}"}
+
+
+def mastery(rows):
+    return {"Damage +%": "ln34", "Attack Rating +%": "ln12"} | rows
 
 
 def burning(missile):
@@ -174,6 +180,19 @@ PAGES = {
         "Venom": damage("Poison", "*25") | {"Duration (seconds)": "auralencalc/25"},
         "Shadow Master": shadow("shadowmaster", "aurastatcalc2", "dm34"),
     }},
+    "Combat Masteries": {"class": "Barbarian", "tab_of": "Iron Skin",
+                         "headings": {"One Handed Weapon Mastery": "One Handed Mastery",
+                                      "Two Handed Weapon Mastery": "Two Handed Mastery"}, "rows": {
+        "One Handed Weapon Mastery": mastery({"Critical Strike +%": "dm56",
+                                              "Melee Splash Radius +%": "desc:desccalca1"}),
+        "Throwing Mastery": mastery({"Critical Strike +%": "dm56", "Pierce Chance +%": "desc:desccalca4"}),
+        "Two Handed Weapon Mastery": mastery({"Crushing Blow +%": "dm56", "Crushing Blow Efficiency +%": "desc:desccalca2",
+                                              "Melee Splash Radius +%": "desc:desccalca1"}),
+        "Combat Reflexes": {"Life +": "desc:desccalca2", "Stamina +%": "ln12", "Faster Hit Recovery +%": "passivecalc2"},
+        "Iron Skin": {"Defense +%": "ln12", "Physical Damage Reduction %": "passivecalc2"},
+        "Increased Speed": {"Movement Speed +%": "dm12", "Increased Attack Speed +%": "passivecalc2"},
+        "Natural Resistance": {"All Resistances +%": "dm12"},
+        "Deep Wounds": {"Open Wounds +%": "passivecalc2", "Open Wounds Damage": "passivecalc1"}}},
 }
 
 
@@ -410,13 +429,13 @@ def topic(context, title):
     bodies = {} if text is None else {markup.plain(k): v for k, v in source.sections(text, 2).items()}
     order = list(bodies)
     for entry, row, desc in found:
-        name = entry["name"]
-        entry["corrections"] = context.corrections(title, name)
-        if name in bodies:
-            entry["imported"] = {"order": order.index(name),
-                                 **imported(context, tables, title, entry, row, desc, bodies[name])}
+        heading = page.get("headings", {}).get(entry["name"], entry["name"])  # the wiki's; ours go by skill
+        entry["corrections"] = context.corrections(title, entry["name"])
+        if heading in bodies:
+            entry["imported"] = {"order": order.index(heading),
+                                 **imported(context, tables, title, entry, row, desc, bodies[heading])}
     if text is not None:
-        names = {entry["name"] for entry, _, _ in found}
+        names = {page.get("headings", {}).get(entry["name"], entry["name"]) for entry, _, _ in found}
         context.report["differences"] += [f"{title} / {n}: on the wiki, not in pd2rX's tables"
                                           for n in order if n not in names]
     every = f"All {page['class']} Skills"
