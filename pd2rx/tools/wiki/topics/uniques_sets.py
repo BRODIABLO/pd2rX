@@ -364,8 +364,7 @@ def unique_topic(context, ident, title, wiki_page, wanted):
             if entry["name"] in bodies:
                 body = context.corrected(page, entry["name"], bodies[entry["name"]])
                 notes = proven(context, page, entry["name"], item_notes(body))
-                if notes:
-                    entry["imported"] = {"notes": notes, "changelog": []}
+                entry["imported"] = {"notes": notes, "changelog": []}
             mark_alt_skins(context, entry, skinned)
         tell_apart(entries)
     out = topic(ident, title, wiki_page, [(page, page.replace("_", " "), sorted(

@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 
 from wiki import content, corrections  # noqa: E402
+from wiki.site import page as site_page  # noqa: E402
 from wiki.topics import uniques_sets, uniques_sets_armor, uniques_sets_sets  # noqa: E402
 
 RAW = re.compile(r"[a-z0-9]_[a-z]|^[a-z][a-z0-9_-]*: |%[+dis]|\u2014|^$|[a-z]+/[a-z]+:")
@@ -219,6 +220,19 @@ class UniquesSetsTest(unittest.TestCase):
                          [("Unique Axes", ["Proven page sentence."])])
         entry = next(e for e in page["entries"] if e["name"] == "The Gnasher")
         self.assertEqual([n["text"] for n in entry["imported"]["notes"]], ["Proven item sentence."])
+
+    def test_a_correction_in_a_table_row_prints_no_wiki_markup(self):
+        text = "== Unique Axes ==\n=== Normal Axes ===\n==== The Gnasher ====\n{|\n| +1 Damage || +2 Damage\n|}\n"
+        entries = [{"page": "Axes", "section": "The Gnasher", "text": "| +9 Damage || +2 Damage", "why": "test",
+                    "wiki_sha": corrections.fingerprint("{|\n| +1 Damage || +2 Damage\n|}\n"),
+                    "find": "| +1 Damage || +2 Damage"}]
+        context = content.Context(ROOT, entries, None, None)
+        context.page = lambda title: text if title == "Axes" else None
+        page = next(p for p in uniques_sets.build(context)["pages"] if p["id"] == "Axes")
+        entry = next(e for e in page["entries"] if e["name"] == "The Gnasher")
+        self.assertTrue(entry["corrections"])
+        self.assertIn("imported", entry)
+        self.assertEqual(site_page.notes(entry), "")
 
 if __name__ == "__main__":
     unittest.main()
