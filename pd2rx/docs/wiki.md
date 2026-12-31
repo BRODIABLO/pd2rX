@@ -75,6 +75,10 @@ The Wiki button is off by default in both. `tools/install.ps1 -WikiButton` or `P
 local install. The release workflow passes no `--button` and empties the variable in its build step.
 The pages are never committed.
 
+`plugin/core-ui/wiki/wiki.cpp` keeps one page open: choosing a page closes the open one, and Esc or the red X closes the
+wiki. It works on the `PanelManager:OpenPanel` and `ClosePanel` messages of panels named `pd2rx-wiki/...`, so a page needs
+no entry there. The console command `core-ui` prints its counters.
+
 ## Add a topic
 
 Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns a topic as above, and list it
