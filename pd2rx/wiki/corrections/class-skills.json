@@ -4,7 +4,6 @@
     "section": "Cold Arrow",
     "wiki_sha": "8ef056112ca88f0e",
     "checked": [
-      "Range",
       "Cold Length",
       "50% Weapon Damage",
       "Number of Arrows can be increased"
@@ -32,7 +31,6 @@
     "section": "Fire Arrow",
     "wiki_sha": "e0346c3118529783",
     "checked": [
-      "Range",
       "Burning Duration",
       "50% Weapon Damage"
     ],
@@ -52,7 +50,6 @@
     "section": "Guided Arrow",
     "wiki_sha": "02e139d75e6347b2",
     "checked": [
-      "Range",
       "Deals 50% of Weapon Damage",
       "Magic Arrow: +1% Magic Damage Conversion per Two Levels"
     ],
@@ -63,7 +60,6 @@
     "section": "Ice Arrow",
     "wiki_sha": "75eff19e6385f1e1",
     "checked": [
-      "Range",
       "Freeze Length",
       "Mana Cost",
       "Cold Arrow: +5% Freeze Length per Level (0.05 seconds / 1.25 frames per level rounded down)",
@@ -113,15 +109,6 @@
     "find": "Multiple Shot projectiles deal 20% reduced Damage every time they Pierce an enemy (Minimum Damage: 20%).",
     "text": "Multiple Shot projectiles deal 20% reduced Damage every time they Pierce an enemy.",
     "why": "The tooltip line; the wiki's minimum of 20% is not proven and is left off."
-  },
-  {
-    "page": "Bow and Crossbow Skills",
-    "section": "Multiple Shot",
-    "wiki_sha": "d0c587a16f9982bb",
-    "checked": [
-      "Range"
-    ],
-    "why": "missiles.txt Vel 24, Range 27."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -214,6 +201,230 @@
       "Lightning Bolt: +25% Nova Lightning Damage per Level"
     ],
     "why": "missiles.txt powerstrikenova2 EDmgSymPerCalc: 25 per level of both."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Blades of Ice",
+    "wiki_sha": "48def50a6349062c",
+    "find": "* '''Charge 3:''' Shoots 10 Ice Bolts outward around the target in a spiral pattern",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Blades of Ice",
+    "wiki_sha": "48def50a6349062c",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Cold/Freeze Length",
+      "Mana Cost",
+      "Charge 1",
+      "Charge 2",
+      "Knockback Chance",
+      "Charge 3"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "find": "* ?",
+    "text": "",
+    "why": "An empty placeholder line."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "find": "* '''Charge 3''': Target is struck by Lightning, releasing 16 Charged Bolts around the target. Any enemy hit by a Bolt is also struck by Lightning",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Mana Cost",
+      "Charge 1",
+      "Charge 2",
+      "Charge 3"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "find": "* '''Charge 1''': Shoots 7 Poison Bolts in a ~120 degree frontal arc",
+    "text": "* '''Charge 1''': Shoots 7 Poison Bolts",
+    "why": "The arc is not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Poison Length",
+      "Mana Cost",
+      "Charge 2",
+      "Charge 3",
+      "All components of Cobra Strike, including the Bolts and Cloud, add your weapon's Poison Damage, including Venom.",
+      "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Claw",
+    "wiki_sha": "3d333b110769ca71",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Flight",
+    "wiki_sha": "2f426618b0c9e262",
+    "find": "* Now has it’s cooldown reduced with soft points going from 2 seconds (base) to 1 second (at level 24)",
+    "text": "* Now has its cooldown reduced with soft points going from 2 seconds (base) to 1 second (at level 26)",
+    "why": "skills.txt: max(51 - lvl, 25) frames."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Flight",
+    "wiki_sha": "2f426618b0c9e262",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Tail",
+    "wiki_sha": "42ab54f53555a44d",
+    "checked": [
+      "Radius",
+      "Attack Speed Penalty",
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Talon",
+    "wiki_sha": "b6c508230729fa6a",
+    "find": "* ?",
+    "text": "",
+    "why": "An empty placeholder line."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Talon",
+    "wiki_sha": "b6c508230729fa6a",
+    "find": "* Enhanced damage per level increased to 25% to 30%",
+    "text": "* Enhanced damage per level increased from 25% to 30%",
+    "why": "skills.txt Dragon Talon Param2 30."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "** '''Meteor Radii''': 2.33 Yards",
+    "text": "** '''Meteor Radii''': 4.66 Yards",
+    "why": "missiles.txt fofmeteor sHitPar1 7 subtiles."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "** '''Burning Duration''': 1 Second",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "Charge 3: The first Meteor drops at the feet of the Assassin (not the target), and the next two drop 0.2/0.4 Seconds (5/10 frames) later approx. 2/4 yards farther away.",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "checked": [
+      "Physical Damage Converted to Fire %",
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Charge 1",
+      "Explosion Radius",
+      "Burning Duration",
+      "Charge 2",
+      "Charge 3",
+      "Meteor Radii: 4.66 Yards"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "find": "Charge 1: Meteor's Ground Damage is \"Burning\" Damage, which is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "find": "* '''Charge 3''': 24 Ice Bolts circle outward around target, and then back inward",
+    "text": "* '''Charge 3''': 24 Ice Bolts",
+    "why": "The path is not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Mana Cost",
+      "Charge 1",
+      "Radius",
+      "Burning Duration",
+      "Cold Length",
+      "Charge 2 + 3"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Tiger Strike",
+    "wiki_sha": "dbb36f5a2609167a",
+    "find": "* ?",
+    "text": "",
+    "why": "An empty placeholder line."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Tiger Strike",
+    "wiki_sha": "dbb36f5a2609167a",
+    "checked": [
+      "Tiger Strike Melee Splash Radius +%",
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
   },
   {
     "page": "Passive and Magic Skills",

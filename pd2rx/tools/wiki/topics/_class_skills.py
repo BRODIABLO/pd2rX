@@ -18,8 +18,10 @@ SPRITE = "files/data/hd/global/ui/spells/{0}/{1}skillicon.sprite"
 CLASSES = {
     "Amazon": {"code": "ama", "icons": {"sprite": SPRITE.format("amazon", "am"), "frames": 60},
                "sections": ["Javelin and Spear Skills", "Passive and Magic Skills", "Bow and Crossbow Skills"]},
+    "Assassin": {"code": "ass", "icons": {"sprite": SPRITE.format("assassin", "as"), "frames": 64},
+                 "sections": ["Martial Arts", "Traps", "Shadow Disciplines"]},
 }
-FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)")
+FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)")
 
 
 def arrows(number_of_arrows=True):
@@ -38,6 +40,16 @@ def burning(missile):
 RADIUS = {"Radius (yards)": "aurarangecalc*2/3"}
 TIMED = RADIUS | {"Duration (seconds)": "auralencalc/25"}
 CHARGED = damage("Lightning") | {"Mana Cost": "mana"}
+
+def missile(name, label, column="E"):
+    """The min and max rows of one missile's damage; `column` "E" is its elemental damage, "" its physical."""
+    columns = ("EMin", "EMax") if column == "E" else ("MinDamage", "MaxDamage")
+    return {f"{label} ({end})": f"miss:{name}:{c}" for end, c in zip(("min", "max"), columns)}
+
+
+def per_second(name, label):
+    return {f"{label} ({end})": f"miss:{name}:{c}*25" for end, c in (("min", "EMin"), ("max", "EMax"))}
+
 
 # page title: class, the skill that names its tree, and {skill: {the wiki's row label: formula}}. A formula is a column
 # of the skill's skills.txt row, `desc:` a skilldesc.txt column, `miss:` a missile's damage and `of:` another skill's.
@@ -92,6 +104,29 @@ PAGES = {
             "Attack Rating +%": "desc:desccalca5", "Mana Cost": "mana"},
         "Freezing Arrow": damage("Cold") | {"Attack Rating +%": "desc:desccalca4", "Mana Cost": "mana"} | RADIUS,
     }},
+    "Martial Arts": {"class": "Assassin", "tab_of": "Tiger Strike", "rows": {
+        "Tiger Strike": {"Charge 1 Damage +%": "ln12", "Charge 2 Damage +%": "ln12*2", "Charge 3 Damage +%": "ln12*3",
+                         "Tiger Strike Attack Rating +%": "toht"},
+        "Dragon Talon": {"Kick Damage +%": "calc2", "Number of Kicks": "calc1", "Attack Rating +%": "toht",
+                         "Mana Cost": "mana"},
+        "Dragon Claw": {"Damage +%": "calc1", "Attack Rating +%": "toht"},
+        "Fists of Fire": damage("Fire") | burning("fistsoffirefirewall") | missile("fistsoffirenova", "Fire Nova Damage")
+        | missile("fofmeteor", "Meteor Physical Damage", "") | missile("fofmeteor", "Meteor Fire Damage")
+        | {"Fists of Fire Attack Rating +%": "toht", "Mana Cost": "mana"},
+        "Cobra Strike": per_second("cobrastrikepoisonbolt", "Poison Bolt Damage")
+        | {"Charge 2 Damage +%": "calc2", "Life & Mana Steal +%": "ln12"}
+        | per_second("cobrastrikepoisoncloud", "Poison Cloud Damage") | {"Cobra Strike Attack Rating +%": "toht"},
+        "Claws of Thunder": damage("Lightning") | missile("clawsofthundernova", "Nova Damage")
+        | missile("clawsofthunderbolt", "Lightning & Bolt Damage") | {"Claws of Thunder Attack Rating +%": "toht"},
+        "Dragon Tail": {"Kick Fire Damage +%": "calc1", "Attack Rating +%": "toht"},
+        "Blades of Ice": damage("Cold") | missile("boiwavetrail", "Cold Wave damage")
+        | missile("boichaosice", "Ice Bolt Damage") | {"Blades of Ice Attack Rating +%": "toht"},
+        "Dragon Flight": {"Kick Damage +%": "calc2", "Attack Rating +%": "toht",
+                          "Cooldown (seconds)": "desc:desccalca4/25"},
+        "Phoenix Strike": missile("royalstrikemeteor", "Fire Damage") | burning("royalstrikemeteorfire")
+        | missile("royalstrikechainlightning", "Lightning Damage") | missile("royalstrikechaosice", "Cold Damage")
+        | {"Phoenix Strike Attack Rating +%": "toht"},
+    }},
 }
 
 
@@ -108,7 +143,8 @@ class Formulas:
         if formula.startswith("miss:"):
             _, name, rest = formula.split(":")
             column, _, times = rest.partition("*")
-            row, step = self.tables["missiles"][name], "MinELev" if column == "EMin" else "MaxELev"
+            row = self.tables["missiles"][name]
+            step = {"EMin": "MinELev", "EMax": "MaxELev", "MinDamage": "MinLevDam", "MaxDamage": "MaxLevDam"}[column]
             return scaled({**row, "HitShift": row["HitShift"] or "8"}, column, step, self.level) * int(times or 1)
         if formula.startswith("desc:"):
             formula = self.desc[formula[5:]]
@@ -152,8 +188,8 @@ def formula_values(tables, row, desc, label, formula, levels):
     times = 1
     if formula.startswith("aurarangecalc*"):
         formula, times = "aurarangecalc", 2 / 3
-    elif formula.startswith("auralencalc/"):
-        formula, times = "auralencalc", 1 / 25
+    elif formula.endswith("/25"):  # frames to seconds
+        formula, times = formula.removesuffix("/25"), 1 / 25
     out = []
     for level in levels:
         value = Formulas(tables, row, desc, level).value(formula) * times
@@ -224,6 +260,14 @@ def records(context, tables, page):
     return out
 
 
+def plain_label(label):
+    """The wiki's label without its charge column; "Damage +%" alone says which charge."""
+    found = re.match(r"(All|None\*|[\d +]+?) *(?:!!|\|\|) *(.*)", label)
+    if not found:
+        return label
+    return f"Charge {found[1]} {found[2]}" if found[2] == "Damage +%" else found[2]
+
+
 def imported(context, tables, title, entry, row, desc, body):
     """The wiki's statements that are proven, and the rows that count hard levels, computed from the tables."""
     name, spec = entry["name"], PAGES[title]["rows"][entry["name"]]
@@ -247,6 +291,7 @@ def imported(context, tables, title, entry, row, desc, body):
         return bool(level)
 
     for start, label, values in wiki_tables(body):
+        label = plain_label(label)
         if start == 1 and label in ours:
             if differs(label, values, ours[label]["values"], 1):
                 result["rows"].append({"label": label, "start": 1, "values": values, "replaced_by_pd2rx": True})
