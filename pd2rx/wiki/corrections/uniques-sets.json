@@ -338,5 +338,826 @@
       "In addition to the changes listed here"
     ],
     "why": "Each bonus is its own sets.txt cell, and every enabled melee unique and set row has the splash cell."
+  },
+  {
+    "page": "Helms",
+    "section": "Wolfhowl",
+    "wiki_sha": "6569a780ae1d1280",
+    "find": "Warcries can now be cast while shapeshifted.",
+    "text": "Warcries except War Cry can be cast while shapeshifted.",
+    "why": "FACTS-Helms: War Cry is not cast while shapeshifted."
+  },
+  {
+    "page": "Chests",
+    "section": "Ormus' Robes",
+    "wiki_sha": "378ef314924aea53",
+    "find": "<sup>2</sup> After (PD2): Any direct damage Sorceress skill (excludes Masteries, Armor/Shield Skills, Warmth, Teleport, Thunder Storm, and Enchant skills) except Inferno. The same skill will be chosen for both random affixes.",
+    "text": "The random Sorceress skill is any direct damage skill except Inferno. Masteries, armor and shield skills, Warmth, Teleport, Thunder Storm, Enchant and Static Field are excluded too. Both random lines name the same skill.",
+    "why": "FACTS-Chests: Static Field is excluded too."
+  },
+  {
+    "page": "Chests",
+    "section": "Ormus' Robes",
+    "wiki_sha": "378ef314924aea53",
+    "find": "<sup>3</sup> This is not a normal affix range roll. The chance is 8% for skills with a cooldown, and 12% for skills without a cooldown.",
+    "text": "The chance is not a normal affix roll: it is 8% for skills with a cooldown and 12% for skills without one.",
+    "why": "FACTS-Chests Ormus note 3; the wiki's footnote marker has nothing to point at."
+  },
+  {
+    "page": "Chests",
+    "section": "Ormus' Robes",
+    "wiki_sha": "378ef314924aea53",
+    "find": "<sup>4</sup> This is not a normal affix range roll. The skill level of the proc is based on the level requirement of the rolled skill: Level 1 and 6 skills cast Level 26, declining 1 per \"row\" to 22 for Level 30 skills.",
+    "text": "The skill level is not a normal affix roll: it follows the rolled skill's required level, from 26 (level 1 and 6 skills) down to 22 (level 30 skills).",
+    "why": "FACTS-Chests Ormus note 4; the wiki's footnote marker has nothing to point at."
+  },
+  {
+    "page": "Chests",
+    "section": "Purgatory",
+    "wiki_sha": "8e3c55f2d959317c",
+    "find": "Purgatory's Enhanced Damage per Equipped Ethereal Item is calculated when Purgatory is equipped, and will not recalculate until Purgatory is re-equipped or you make a new game. This allows temporary ethereal item \"snapshotting\" to maximize Enhanced Damage.",
+    "text": "Purgatory's Enhanced Damage per equipped ethereal item updates as soon as an ethereal item is put on or taken off.",
+    "why": "FACTS-Chests: pd2rX updates it at once."
+  },
+  {
+    "page": "Charms",
+    "section": "Sunder Charms",
+    "wiki_sha": "1de88ba5302f7b5a",
+    "find": "Sunder mechanics from Diablo II: Resurrected, as well as unique Grand Charms with this affix, are not implemented in Project Diablo 2.",
+    "text": "Sunder mechanics from Diablo II: Resurrected, as well as unique Grand Charms with this affix, are not implemented in pd2rX.",
+    "why": "FACTS-Charms: true of pd2rX."
+  },
+  {
+    "page": "Swords",
+    "section": "Crainte Vomir",
+    "wiki_sha": "02cb5de16980ca35",
+    "find": "</div>",
+    "text": "</div>\nThis item has a very small chance to drop with a special Alternate skin.",
+    "why": "The wiki page lacks the note; plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Swords",
+    "section": "Hexfire",
+    "wiki_sha": "eed5787e2c0d13a0",
+    "find": "</div>",
+    "text": "</div>\nThis item has a very small chance to drop with a special Alternate skin.",
+    "why": "The wiki page lacks the note; plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Helms",
+    "section": "Ravenlore",
+    "wiki_sha": "9784ae9ee8339e30",
+    "find": "</div>",
+    "text": "</div>\nThis item has a very small chance to drop with a special Alternate skin.",
+    "why": "The wiki page lacks the note; plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Boots",
+    "section": "Shadow Dancer",
+    "wiki_sha": "f8116291277ee08c",
+    "find": "</div>",
+    "text": "</div>\nThis item has a very small chance to drop with a special Alternate skin.",
+    "why": "The wiki page lacks the note; plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Belts",
+    "section": "Arachnid Mesh",
+    "wiki_sha": "9650faa6c4c1a7ac",
+    "find": "</div>",
+    "text": "</div>\nThis item has a very small chance to drop with a special Alternate skin.",
+    "why": "The wiki page lacks the note; plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Axes",
+    "section": "Unique Axes",
+    "wiki_sha": "f4ffe89edf70c19d",
+    "checked": [
+      "All two-handed axes now gain bonus damage equal to 110% strength instead of 100% strength.",
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Axes",
+    "section": "Butcher's Pupil",
+    "wiki_sha": "30e134a1532c7930",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible attribute being removed."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Axes",
+    "section": "Boneslayer Blade",
+    "wiki_sha": "73e15ae611ca0f31",
+    "checked": [
+      "Zeal is limited to +3 on Paladins due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Axes",
+    "section": "Hellslayer",
+    "wiki_sha": "60d783ae55e105aa",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Maces",
+    "section": "Unique Maces",
+    "wiki_sha": "64d2e2b0da596c3e",
+    "checked": [
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Maces",
+    "section": "Hell Forge Hammer",
+    "wiki_sha": "8086712776b136e6",
+    "checked": [
+      "This is a unique quest item."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Maces",
+    "section": "Khalim's Flail",
+    "wiki_sha": "ce25bd47adb9a687",
+    "checked": [
+      "This is a unique quest item."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Maces",
+    "section": "Khalim's Will",
+    "wiki_sha": "ace37d1a44214777",
+    "checked": [
+      "This is a unique quest item."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Maces",
+    "section": "The Gavel of Pain",
+    "wiki_sha": "8caf614ff2ed238b",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible attribute being removed."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Maces",
+    "section": "Earth Shifter",
+    "wiki_sha": "1cde49ce8699b542",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Maces",
+    "section": "Schaefer's Hammer",
+    "wiki_sha": "d8a012505e6285b6",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible attribute being removed."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Maces",
+    "section": "The Cranium Basher",
+    "wiki_sha": "45136eb6a1763203",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible attribute being removed."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Swords",
+    "section": "Unique Swords",
+    "wiki_sha": "69700cc1b37bfedc",
+    "checked": [
+      "All one-handed swords now gain bonus damage equal to 75% strength & 75% dexterity instead of 100% strength.",
+      "All two-handed swords now gain bonus damage equal to 110% strength instead of 100% strength.",
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Swords",
+    "section": "Bloodmoon",
+    "wiki_sha": "49c450a2b176f9df",
+    "checked": [
+      "Blood Golem is limited to +3 on Necromancers due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Swords",
+    "section": "Doombringer",
+    "wiki_sha": "3366fd727fa2174e",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible attribute being removed."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Swords",
+    "section": "The Grandfather",
+    "wiki_sha": "9f502394f2ef8e55",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible affix being removed.",
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073). plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Swords",
+    "section": "Hadriel's Hand",
+    "wiki_sha": "c3765f9457d0b3ad",
+    "checked": [
+      "This item drops exclusively from Diablo Clone."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Daggers",
+    "section": "Unique Daggers",
+    "wiki_sha": "0fa309480a700de8",
+    "checked": [
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Daggers",
+    "section": "Fleshripper",
+    "wiki_sha": "7dae571b52ef8811",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Throwing",
+    "section": "Unique Throwing Weapons",
+    "wiki_sha": "7bf8f48d2f2ee057",
+    "checked": [
+      "Throwing weapons now have unlimited quantity.",
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Spears",
+    "section": "Unique Spears",
+    "wiki_sha": "5e4dcf82021cf7c1",
+    "checked": [
+      "All non-class spears now gain bonus damage equal to 75% strength & 75% dexterity instead of 100% strength.",
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Spears",
+    "section": "The Impaler",
+    "wiki_sha": "17e2847315eaddcd",
+    "checked": [
+      "Fend, Jab, and Javelin and Spear Mastery are limited to +3 on Amazons due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Spears",
+    "section": "Steel Pillar",
+    "wiki_sha": "f3f7d80c32e2182d",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible attribute being removed."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Polearms",
+    "section": "Unique Polearms",
+    "wiki_sha": "a446bcd47d4ef6c5",
+    "checked": [
+      "All polearms now gain bonus damage equal to 75% strength & 75% dexterity instead of 100% strength.",
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Polearms",
+    "section": "Stormspire",
+    "wiki_sha": "7b1c1a158e018796",
+    "checked": [
+      "This item can now be ethereal due to the Indestructible affix being removed.",
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073). plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Bows",
+    "section": "Unique Bows",
+    "wiki_sha": "82baa1e019c3aa3e",
+    "checked": [
+      "All bows now gain bonus damage equal to 50% dexterity instead of 100% dexterity."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Bows",
+    "section": "Endlesshail",
+    "wiki_sha": "e67fc4c4a63b7cb6",
+    "checked": [
+      "Strafe is limited to +3 on Amazons due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Bows",
+    "section": "Widowmaker",
+    "wiki_sha": "0a9de54cfbb28638",
+    "checked": [
+      "Guided Arrow and Multiple Shot are limited to +3 on Amazons due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Bows",
+    "section": "Eaglehorn",
+    "wiki_sha": "7feea12e01d0bea3",
+    "checked": [
+      "Raven is limited to +3 on Druids due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Crossbows",
+    "section": "Unique Crossbows",
+    "wiki_sha": "78b30442e6475c7d",
+    "checked": [
+      "All crossbows now gain bonus damage equal to 50% dexterity instead of 100% dexterity."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Crossbows",
+    "section": "Buriza-Do Kyanon",
+    "wiki_sha": "9a0db113b9f21e3a",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Staves",
+    "section": "Unique Staves",
+    "wiki_sha": "1eadf0312ea7269d",
+    "checked": [
+      "All staves now gain bonus damage equal to 110% strength instead of 100% strength.",
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Staves",
+    "section": "Horadric Staff",
+    "wiki_sha": "7f3b0def4a4edec3",
+    "checked": [
+      "This is a unique quest item."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Staves",
+    "section": "Staff of Kings",
+    "wiki_sha": "2cbc594146422ca4",
+    "checked": [
+      "This is a unique quest item."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Staves",
+    "section": "Ribcracker",
+    "wiki_sha": "53a98175d63b50d8",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Staves",
+    "section": "Mang Song's Lesson",
+    "wiki_sha": "12f5e4e2d5e4003d",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Scepters",
+    "section": "Unique Scepters",
+    "wiki_sha": "64d2e2b0da596c3e",
+    "checked": [
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Class Weapons",
+    "section": "Unique Class Weapons",
+    "wiki_sha": "64d2e2b0da596c3e",
+    "checked": [
+      "In addition to the changes listed here, all melee weapons also gain Melee Attacks Deal Splash Damage.",
+      "Ethereal weapons gain a x1.25 damage bonus instead of a x1.5 damage bonus."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Class Weapons",
+    "section": "Bows",
+    "wiki_sha": "8f214cd4e45c9868",
+    "checked": [
+      "All bows now gain bonus damage equal to 50% dexterity instead of 100% dexterity."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Class Weapons",
+    "section": "Blood Raven's Charge",
+    "wiki_sha": "4f695e67a9b60c2b",
+    "checked": [
+      "The inventory graphic uses new, correctly-sized art, rather than the same art as Hellclap and Magewrath."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Class Weapons",
+    "section": "Aidan's Scar",
+    "wiki_sha": "834b87a965aa4289",
+    "checked": [
+      "This item drops exclusively from Diablo Clone."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Helms",
+    "section": "Quetzalcoatl",
+    "wiki_sha": "01a0a1d414325ba0",
+    "checked": [
+      "Gust has a minimum cooldown of 0.5 seconds."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Helms",
+    "section": "Undead Crown",
+    "wiki_sha": "2a334f580223d2a2",
+    "checked": [
+      "Skeleton Mastery and Raise Skeleton Warrior are limited to +3 on Necromancers due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Helms",
+    "section": "Fenris",
+    "wiki_sha": "a3af4ed9e8453736",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Helms",
+    "section": "Harlequin Crest",
+    "wiki_sha": "5f3d60ff95a1e1b0",
+    "checked": [
+      "This item will now display as green on the character model to match the inventory artwork.",
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073). plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Helms",
+    "section": "Giant Skull",
+    "wiki_sha": "c71609ee0c7b3b67",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Helms",
+    "section": "Spirit Keeper",
+    "wiki_sha": "c0984efff42c6203",
+    "checked": [
+      "+2 to [Random Druid Skill] excludes Druid skills with new skill IDs (Gust)"
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Helms",
+    "section": "Halaberd's Reign",
+    "wiki_sha": "ccb25b699b5aa1ee",
+    "checked": [
+      "This item will now display as black on the character model to match the inventory artwork."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Helms",
+    "section": "Overlord's Helm",
+    "wiki_sha": "5928559746af5bd5",
+    "checked": [
+      "This item drops exclusively from Diablo Clone."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Chests",
+    "section": "Shaftstop",
+    "wiki_sha": "ed3abf4706ff72d9",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Chests",
+    "section": "Guardian Angel",
+    "wiki_sha": "86692415d1cba5fe",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Chests",
+    "section": "Corpsemourn",
+    "wiki_sha": "897bb37a4192679c",
+    "checked": [
+      "Corpse Explosion is limited to +3 on Necromancers due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Chests",
+    "section": "Spectral Plate",
+    "wiki_sha": "a96d34fd49237953",
+    "checked": [
+      "\"Phasing When Equipped\" allows you to move through other player & monster hitboxes."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Chests",
+    "section": "Ormus' Robes",
+    "wiki_sha": "378ef314924aea53",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Chests",
+    "section": "Dark Abyss",
+    "wiki_sha": "ab3278c54c58172c",
+    "checked": [
+      "This item drops exclusively from Diablo Clone."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Chests",
+    "section": "Cage of the Unsullied",
+    "wiki_sha": "f6ba49439c6bec36",
+    "checked": [
+      "This item drops exclusively from Rathma."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Shields",
+    "section": "Herald of Zakarum",
+    "wiki_sha": "333ddf8ca44fbb5e",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Shields",
+    "section": "Warriv's Warder",
+    "wiki_sha": "e6d8bbdd7e66750a",
+    "checked": [
+      "Dodge is limited to +3 on Amazons due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Shields",
+    "section": "Stormshield",
+    "wiki_sha": "a802a03f23344ce7",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Shields",
+    "section": "Head Hunter's Glory",
+    "wiki_sha": "a865c164efd4a5b1",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Shields",
+    "section": "Medusa's Gaze",
+    "wiki_sha": "6779220bbaf990d7",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Gloves",
+    "section": "Chance Guards",
+    "wiki_sha": "3edb4ad0dfd5ebbb",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Gloves",
+    "section": "Venom Grip",
+    "wiki_sha": "25540122e5a106bd",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Boots",
+    "section": "War Traveler",
+    "wiki_sha": "b504301bfe95b264",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Boots",
+    "section": "Itherael's Path",
+    "wiki_sha": "4cfdc5e129004a25",
+    "checked": [
+      "This item drops exclusively from Diablo Clone."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Belts",
+    "section": "String of Ears",
+    "wiki_sha": "e0cfca52d85ee975",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Belts",
+    "section": "Siggard's Staunch",
+    "wiki_sha": "5f8297f673e9b98a",
+    "checked": [
+      "Iron Skin is limited to +3 on Barbarians due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Belts",
+    "section": "Band of Skulls",
+    "wiki_sha": "3a1c6468a3cd56c0",
+    "checked": [
+      "Belts can't normally have sockets. Runes & Gems add the same stats as they would in chests or helms.",
+      "This item drops exclusively from Rathma."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Quivers",
+    "section": "Tombsong",
+    "wiki_sha": "65528ebab09d91cf",
+    "checked": [
+      "Raise Skeleton Archer is limited to +3 on Necromancers due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Amulets",
+    "section": "Amulet of the Viper",
+    "wiki_sha": "aa6bb0fec8d2499b",
+    "checked": [
+      "This is a unique quest item."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Amulets",
+    "section": "Metalgrid",
+    "wiki_sha": "2c1322d1fe536245",
+    "checked": [
+      "Iron Golem and Golem Mastery are limited to +3 on Necromancers due to OSkill mechanics."
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap = 3."
+  },
+  {
+    "page": "Amulets",
+    "section": "The Third Eye",
+    "wiki_sha": "e3f688f25be9762b",
+    "checked": [
+      "Amulets can't normally have sockets. Runes & Gems add the same stats as they would in chests or helms.",
+      "This item drops exclusively from Rathma."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Charms",
+    "section": "Annihilus",
+    "wiki_sha": "81bccc5ffd398a06",
+    "checked": [
+      "This item drops from Diablo Clone and can be corrupted with Tainted Worldstone Shard."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Charms",
+    "section": "Hellfire Torch",
+    "wiki_sha": "4f91b0c93e129c20",
+    "checked": [
+      "This item drops from Uber Tristram."
+    ],
+    "why": "Proven in the FACTS sheet of the page (BRODIABLO/Diablo#2073)."
+  },
+  {
+    "page": "Swords",
+    "section": "Crainte Vomir",
+    "wiki_sha": "02cb5de16980ca35",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Swords",
+    "section": "Hexfire",
+    "wiki_sha": "eed5787e2c0d13a0",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Helms",
+    "section": "Ravenlore",
+    "wiki_sha": "9784ae9ee8339e30",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Boots",
+    "section": "Shadow Dancer",
+    "wiki_sha": "f8116291277ee08c",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Belts",
+    "section": "Arachnid Mesh",
+    "wiki_sha": "9650faa6c4c1a7ac",
+    "checked": [
+      "This item has a very small chance to drop with a special Alternate skin."
+    ],
+    "why": "plugin/core-rules/item/alt_skins.cpp table."
   }
 ]

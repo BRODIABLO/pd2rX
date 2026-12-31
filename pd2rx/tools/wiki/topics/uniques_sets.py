@@ -1,5 +1,7 @@
 """Unique and set item pages (BRODIABLO/Diablo#2073). This module also holds what the other item topics share."""
 
+import re
+
 import item_database as db
 
 from .. import markup, source
@@ -29,6 +31,11 @@ FACETS = {"dmg-fire": "Fire", "dmg-cold": "Cold", "dmg-ltng": "Lightning", "dmg-
 NOTES = {"Beacon of Hope": ["Upgraded with class tokens in the Horadric Cube to grant a class Soul companion"]}
 # Codes whose game tooltip has no line: durations inside a damage line, looks, and cells with no property behind them.
 NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficiency", "socketed-text"}
+# What of a wiki section is no prose: comments, the item's box and picture, and the Before and After table.
+NOT_PROSE = re.compile(r"<!--.*?-->|<div class=\"item-(?:info-box|image-text)\"[^>]*>.*?</div>|^\{\|.*?^\|\}", re.S | re.M)
+POINTER = re.compile(r"\s*For more information,? see:?.*$")  # to a wiki page we do not have
+# The group headings, besides a page's lead, whose prose belongs to the page: (heading, level).
+GROUPS = {"Class Weapons": (("Bows", 4),), "Charms": (("Sunder Charms", 3),)}
 
 
 def enabled(row):
@@ -131,6 +138,36 @@ def wiki_bodies(context, page, level):
     return {} if text is None else {markup.plain(k): v for k, v in source.sections(text, level).items()}
 
 
+def item_notes(body):
+    """The wiki's notes on one item or group: its prose and bullets, outside boxes and tables."""
+    found = []
+    for line in NOT_PROSE.sub("", body).split("\n"):
+        if not line.lstrip().startswith(("=", "{", "|", "!", "[[Category")):
+            text = POINTER.sub("", re.sub(r"^Notes?:\s*", "", markup.plain(line).lstrip("*: ")))
+            if len(text) > 12:
+                found.append(text)
+    return found
+
+
+def proven(context, page, section, texts):
+    """The statements our corrections or a "checked" entry stand behind; the others are left off."""
+    return [note for note in context.notes(page, section, texts) if note["checked"]]
+
+
+def page_intro(context, ident, text):
+    """The page's proven sentences: the wiki's lead and the prose of its group headings."""
+    found = runewords.intro(context, ident, text)
+    for section in found:
+        section["blocks"] = [block for block in section["blocks"] if block["checked"]]
+    for heading, level in GROUPS.get(ident, ()):
+        bodies = {markup.plain(k): v for k, v in source.sections(text, level).items()}
+        if heading in bodies:  # the group's own prose stops at its first item
+            body = context.corrected(ident, heading, re.split(r"^=", bodies[heading], maxsplit=1, flags=re.M)[0])
+            found.append({"heading": heading, "blocks": [
+                {"depth": 0, **note} for note in proven(context, ident, heading, item_notes(body))]})
+    return [section for section in found if section["blocks"]]
+
+
 def unique_topic(context, ident, title, wiki_page, wanted):
     found = {page: [] for page in wanted}
     for row in context.gen.tables.table("uniqueitems"):
@@ -140,13 +177,23 @@ def unique_topic(context, ident, title, wiki_page, wanted):
                 item = block(context, row, row["code"])
                 found[page].append({"name": item["title"], "corrections": [], "blocks": [item]})
     for page, entries in found.items():
-        bodies = wiki_bodies(context, page, 4)
+        bodies = {}  # jewelry items are level 3, class weapons level 5
+        for level in (3, 4, 5):
+            bodies.update(wiki_bodies(context, page, level))
         for entry in entries:
             entry["corrections"] = context.corrections(page, entry["name"])
-            if entry["corrections"] and entry["name"] in bodies:  # the wiki's text is not shown, only checked
-                context.corrected(page, entry["name"], bodies[entry["name"]])
-    return topic(ident, title, wiki_page, [(page, page.replace("_", " "), sorted(
+            if entry["name"] in bodies:
+                body = context.corrected(page, entry["name"], bodies[entry["name"]])
+                notes = proven(context, page, entry["name"], item_notes(body))
+                if notes:
+                    entry["imported"] = {"notes": notes, "changelog": []}
+    out = topic(ident, title, wiki_page, [(page, page.replace("_", " "), sorted(
         entries, key=lambda e: (e["blocks"][0]["level"], e["name"]))) for page, entries in found.items()])
+    for page in out["pages"]:
+        text = context.page(page["wiki_page"])
+        if text is not None:
+            page["imported_intro"] = page_intro(context, page["id"], text)
+    return out
 
 
 def topic(ident, title, wiki_page, pages):

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 
-from wiki import content  # noqa: E402
+from wiki import content, corrections  # noqa: E402
 from wiki.topics import uniques_sets, uniques_sets_armor, uniques_sets_sets  # noqa: E402
 
 RAW = re.compile(r"[a-z0-9]_[a-z]|^[a-z][a-z0-9_-]*: |%[+dis]|\u2014|^$|[a-z]+/[a-z]+:")
@@ -71,6 +71,29 @@ class UniquesSetsTest(unittest.TestCase):
         common = [e["name"] for e in self.topics[2]["pages"][0]["entries"]]
         self.assertEqual(len(common), len(uniques_sets_sets.COMMON))
 
+
+    def test_an_items_notes_are_its_prose_and_bullets_without_the_wikis_pointer(self):
+        body = ("<div class=\"item-info-box\">\n* <p><b>Base Durability:</b> 20</p>\n</div>\n"
+                "{| class=\"wikitable\"\n|-\n| +1 to All Skills\n|}\n'''Notes:''' \n"
+                "*This item drops exclusively from Rathma.\n"
+                "* It may drop with an Alternate skin. For more information, see: [[Cosmetics|Alternate Skins]].\n")
+        self.assertEqual(uniques_sets.item_notes(body),
+                         ["This item drops exclusively from Rathma.", "It may drop with an Alternate skin."])
+
+    def test_a_unique_page_shows_only_the_proven_statements(self):
+        lead = "Proven page sentence.\nUnproven page sentence.\n"
+        item = "Note: Proven item sentence.\nNote: Unproven item sentence.\n"
+        text = f"== Unique Axes ==\n{lead}=== Normal Axes ===\n==== The Gnasher ====\n{item}"
+        entries = [{"page": "Axes", "section": section, "wiki_sha": corrections.fingerprint(body), "checked": [name],
+                    "why": "test"} for section, body, name in
+                   (("Unique Axes", lead, "Proven page"), ("The Gnasher", item, "Proven item"))]
+        context = content.Context(ROOT, entries, None, None)
+        context.page = lambda title: text if title == "Axes" else None
+        page = next(p for p in uniques_sets.build(context)["pages"] if p["id"] == "Axes")
+        self.assertEqual([(s["heading"], [b["text"] for b in s["blocks"]]) for s in page["imported_intro"]],
+                         [("Unique Axes", ["Proven page sentence."])])
+        entry = next(e for e in page["entries"] if e["name"] == "The Gnasher")
+        self.assertEqual([n["text"] for n in entry["imported"]["notes"]], ["Proven item sentence."])
 
 if __name__ == "__main__":
     unittest.main()
