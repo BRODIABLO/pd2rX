@@ -19,6 +19,7 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
   their Maps and Bossing cells. Maps in the Cube stay, the four boss entry items included. The carried gold goes to the personal stash, then to the shared tabs. `deposit_enabled = false` turns the button and the key off.
 - Shared pages: the grid, jumps, paging and search use only public Shared pages, skipping the reserved Maps and
   Bossing pages ([plugin/common/shared_pages.h](../common/shared_pages.h), copied into the source).
+- Names and colors: they are kept for every public Shared page, 1 to 993 (BRODIABLO/Diablo#2035).
 - Scroll bar: the page grid's bar is crimson at every resolution, brighter on hover and while dragging
   (BRODIABLO/Diablo#1926).
 - Page numbers: above 1440p they follow the cell height, 36 px at 3840x2160 instead of 24; up to 1440p their
@@ -30,8 +31,8 @@ PyreFly's permission ([licenses/PyreFly-LICENSE.txt](licenses/PyreFly-LICENSE.tx
 - Source: jaycachou-svg/stash-page-grid `6b0178c105acec67114e466ccf38336acd1e2e14` (0.5.39), with the changes listed
   in BRODIABLO/Diablo `plugin-dev/stash-page-grid/CHANGES.md`. Build: `py -3 plugin-dev/stash-page-grid/build.py
   <session>` (Visual Studio 2022 x64, PluginSDK 0.6.0 `9345b95`, Dear ImGui 1.91.5), 3,666,432 bytes,
-  from BRODIABLO/Diablo commit `462168ebb6ec5cc7852d5608d0772a74d10ba8f1`.
-  SHA-256 `3fe984a120457bb1ad33d2e146661abf88f050b269801c5b9c2ac21962c114ae`.
+  from BRODIABLO/Diablo commit `d44eaf961e40fee1083006a1dabf074d9a270af4`.
+  SHA-256 `7db20327c131e1093a1ee3e52845d6af60fb03c67ad831ad51f18d15141e4a14`.
 
 Replace the DLL only with a rebuild from that source, and update the hash above and in `tools/tests/test_no_game_files.py`
 in the same PR.
