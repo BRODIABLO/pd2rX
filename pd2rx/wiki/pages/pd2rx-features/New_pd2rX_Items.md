@@ -5,6 +5,8 @@ Every item here is in pd2rX and not in Project Diablo 2. A range like 10-20 is a
 <!-- Test rule and pairs: FACTS-New_pd2rX_Items.md "Rule for a test". Left off: items with no source. Mark per section: "added by: pd2rX" or "added by: PD2R" (D2R rows PD2R keeps). -->
 ## Souls
 
+[[Soul Shards and Beacon]]
+
 <!-- added by: pd2rX -->
 - **Beacon of Hope** - a charm that stores Soul Points and summons Souls. Hell Baal drops one per kill, when a player in the game has none. <!-- uniqueitems "Beacon of Hope" code boh; plugin/common/beacon.h ShouldDrop; plugin/core-events/ubers/beacon_drop.cpp -->
 - **Soul Shard** - cube 1 to 20 with the Beacon for Soul Points. Monsters in Hell and in maps can drop it, and so can pinnacle bosses. Terror Zones in Hell count too. <!-- misc sfg; cubemain "pd2rX Beacon - Deposit N Soul Shards"; treasureclassex "Soul Gate"/"Soul Pay"; plugin/common/soul_shard_drop.h Category (Hell only) -->
@@ -18,6 +20,8 @@ Every item here is in pd2rX and not in Project Diablo 2. A range like 10-20 is a
 
 ## Map items
 
+[[pd2rX Maps]]
+
 <!-- added by: pd2rX -->
 - **Corrupted Warlock's Ear** - cube it with a magic or rare map of Tier 1 to 4. The map gets +10 monster rarity and a 50% higher chance of extra item drops. Its monsters deal 8% of their physical damage again as magic damage. Players get -10% attack and cast speed. A map takes one ear. A dying Invader has a 1 in 8 chance to drop this ear instead of its own class ear. <!-- misc ivew; cubemain "map + ear warlock" mod 1-5; strings MapGlobDropBonus, MapPhysExtraMag; docs/features/map-recipes.md "Class ear + map"; plugin/common/invader_ear.h WarlockOdds 8 -->
 
@@ -25,6 +29,8 @@ Every item here is in pd2rX and not in Project Diablo 2. A range like 10-20 is a
 
 <!-- added by: PD2R. armor.txt wa1-waf (code, levelreq, gemsockets, spawnable 1, vendor Min cells empty); itemtypes grim: Class war, MaxSockets1-3; gamble.txt has none; armor auto treasure classes -->
 Off-hand items only the Warlock can use. They drop like other armor. No vendor sells them.
+
+[[Item Bases]]
 
 | Grimoire | Required level | Most sockets |
 |---|---|---|
@@ -49,6 +55,8 @@ Off-hand items only the Warlock can use. They drop like other armor. No vendor s
 <!-- added by: PD2R. uniqueitems.txt rows by index: code, lvl req, prop/par/min/max; spawnable 1. skilltab-war and magdam-rand are vanilla 3.4 propertygroups.txt rows, not properties.txt rows: PickMode 1; skilltab-war one entry skilltab ParMin 21 ParMax 23 ModMin 1 ModMax 1; magdam-rand entries extra-mag 3-5, dmg% 20-40, extra-fire/cold/ltng/pois 3-5, each Chance 1. PickMode 1 = as many entries as the item min-max, by weight, without repeats: Iblis-Engine PR 338 (third-party engine), Blizzard forum thread 173481 (weighted picks) -->
 Each one drops as a unique version of its base item. The level shown is the level you need.
 
+[[All Unique Weapons]] - [[All Unique Non-Weapons]]
+
 - **Ars Al'Diabolos** (Blasphemous Grimoire, level 80) - +2 to Chaos skills; 15% chance to cast level 1 Terror when struck; +25% Faster Cast Rate; +170-200% Enhanced Defense; +15-25% Fire skill damage; +5-10 Light Radius; +5-10 Mana per kill; +20-30% Fire Resistance; +1-3 to Apocalypse. <!-- uniqueitems "Ars Al'Diablolos" -->
 - **Ars Tor'Baalos** (Blasphemous Compendium, level 73) - +2 to Demon skills; 15% chance to cast level 1 Decrepify when struck; +2-3 to Demonic Mastery; +2-4 to Blood Boil; +2-3 to Engorge; +2-3 to Consume; +120-150% Enhanced Defense; +1.5 Life per character level; Physical damage taken reduced by 5-10%. <!-- uniqueitems "Ars Tor'Baalos" -->
 - **Ars Dul'Mephistos** (Occult Tome, level 78) - +2 to Warlock skills; 15% chance to cast level 28 Blizzard when struck; +20-30% Faster Cast Rate; +30% Faster Hit Recovery; +70-115% Enhanced Damage; +50-70% Attack Rating; +140-170% Enhanced Defense; Lowers enemy Magic resistance by 10-20%; 10-25% Magic Find. <!-- uniqueitems "Ars Dul'Mephistos" -->
@@ -66,6 +74,8 @@ Each one drops as a unique version of its base item. The level shown is the leve
 
 <!-- added by: PD2R. setitems.txt and sets.txt; spawnable 1; add func 2: aprop1 counts from 2 pieces worn, aprop2 from 3, aprop3 from 4, aprop4 from 5 -->
 Each one drops as a set version of its base item. The level shown is the level you need.
+
+[[All Set Items]]
 
 ### Bane's Garments
 
@@ -92,6 +102,8 @@ Each one drops as a set version of its base item. The level shown is the level y
 <!-- added by: PD2R. runes.txt complete 1, Rune1-6, itype1-6, T1Code/Param/Min/Max. PD2 has Authority and Void only as empty rows -->
 Put the runes in the order shown. <!-- runes.txt Rune1-6 order -->
 
+[[All Runewords]]
+
 - **Authority** (Hel + Shael + Ral, in body armor) - 2% chance to cast level 10 Psychic Ward when struck; 10% chance to cast level 15 Miasma Chain on striking; +2 to Warlock skills; +40-60% Enhanced Damage. <!-- runes row "Runeword3" -->
 - **Void** (Thul + Zod + Ist, in daggers) - +2 to all skills; +40% Faster Cast Rate; +10-15% Magic skill damage; +1-3 to Abyss, for any class; +8-12 to all attributes; Level 4 Decrepify (35 charges). <!-- runes row "Runeword157" -->
 - **Mania** (Shael + Ko + Eld, in weapons) - 5% chance to cast level 1 Burst of Speed on striking; +10% Attack Speed; +180-200% Enhanced Damage; Level 1 Fanaticism aura when equipped. <!-- runes row "Runeword172" -->
@@ -111,6 +123,8 @@ Put the runes in the order shown. <!-- runes.txt Rune1-6 order -->
 <!-- added by: PD2R. uniqueitems rows on cjw (lvl req 75); TCs "Uber Talic/Madawc/Korlic" = monstats colossal1-3 TreasureClass(H); those TCs: Picks 1, NoDrop 0 -->
 Unique jewels, required level 75. The three Ancients of the Colossal Summit drop them in Hell. Each Ancient drops one of its two jewels. Talic drops the two Defender jewels of fire and poison, Madawc the two Guardian jewels, Korlic the two Protector jewels.
 
+[[Charms|Charms & Jewels]]
+
 - **Defender's Bile** - 1% chance to cast level 25 Spike Armor when struck; +5-10% Poison skill damage; Adds 95 poison damage over 1 second; Lowers enemy Poison resistance by 5-10%; +3-5% experience; 15-35% Magic Find; 25-50% extra gold. <!-- uniqueitems "Defender's Bile" -->
 - **Guardian's Thunder** - 1% chance to cast level 25 Cyclone Armor when struck; +5-10% Lightning skill damage; Adds 1-75 lightning damage; Lowers enemy Lightning resistance by 5-10%; +3-5% experience; 15-35% Magic Find; 25-50% extra gold. <!-- uniqueitems "Guardian's Thunder" -->
 - **Protector's Frost** - 1% chance to cast level 25 Cold Enchant when struck; +5-10% Cold skill damage; Adds 10-30 cold damage; Lowers enemy Cold resistance by 5-10%; +3-5% experience; 15-35% Magic Find; 25-50% extra gold. <!-- uniqueitems "Protector's Frost" -->
@@ -122,6 +136,8 @@ Unique jewels, required level 75. The three Ancients of the Colossal Summit drop
 
 <!-- added by: PD2R. misc ua1-ua5; TCs "Ancient Statue 1-5" under the Hell Desecrated treasure classes of andariel, duriel, mephisto, diablo, baalcrab; monstats TreasureClassDesecrated*(H) of the five act bosses; cubemain "1 Uber Ancient Summon Material from Act 1 ... -> Portal to Colossal Summit" (min diff 2, lvl=137) -->
 Act bosses in a Terror Zone in Hell drop these. Each boss drops one of them far more often than the others. Cube all five in Hell to open a portal to the Colossal Summit.
+
+[[Recipes]]
 
 - **Talic's Anguish** - mostly from Andariel. <!-- TC "Ancient Statue 1" ua1 weight 18 of 20 -->
 - **Korlic's Pain** - mostly from Duriel. <!-- TC "Ancient Statue 2" ua2 weight 18 of 20 -->
