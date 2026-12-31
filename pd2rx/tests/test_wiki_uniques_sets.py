@@ -34,6 +34,19 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertEqual(sorted(self.context.properties.unknown), [])
 
+    def test_the_box_shows_the_item_not_its_plain_base(self):
+        blocks = {b["title"]: b for b in self.blocks}
+        meta = {title: b["meta"] for title, b in blocks.items()}
+        self.assertIn("Required Strength: 32", meta["Pus Spitter"])  # Requirements -60%
+        self.assertIn("Required Strength: 167", meta["Dark Abyss"])
+        self.assertIn("Required Strength: 55", meta["Ghostflame"])  # ethereal: 10 less
+        self.assertIn("Required Dexterity: 57", meta["Ghostflame"])
+        self.assertIn("Defense: 463-525", meta["Spectral Plate"])  # ethereal: a quarter more
+        self.assertEqual([m for m in meta["Spectral Plate"] if m.startswith("Durability")], [])
+        self.assertIn("+[150-250]% Damage to Undead", blocks["Immortal King's Stone Crusher"]["lines"])  # blunt: 50 more
+        self.assertEqual([x for x in blocks["Ursa's Nightmare"]["lines"] if "Splash" in x], [])  # the game applies none
+        self.assertEqual([m for b in self.blocks for m in b["meta"] if "\u2013" in m or "\u2014" in m], [])
+
     def test_property_groups_are_said(self):  # vanilla's propertygroups.txt, which pd2rX does not ship
         lines = {b["title"]: b["lines"] for b in self.blocks}
         self.assertIn("+1 to a random Warlock Skill Tree (Warlock Only)", lines["Wraithstep"])

@@ -1,5 +1,6 @@
 """Unique and set item pages (BRODIABLO/Diablo#2073). This module also holds what the other item topics share."""
 
+import copy
 import re
 
 import item_database as db
@@ -30,7 +31,10 @@ FACETS = {"dmg-fire": "Fire", "dmg-cold": "Cold", "dmg-ltng": "Lightning", "dmg-
 # Items with no stat cell: what they do is pd2rX's own (pd2rx/docs/souls.md).
 NOTES = {"Beacon of Hope": ["Upgraded with class tokens in the Horadric Cube to grant a class Soul companion"]}
 # Codes whose game tooltip has no line: durations inside a damage line, looks, and cells with no property behind them.
-NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficiency", "socketed-text"}
+NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficiency", "socketed-text",
+           # Nightmare's Feast: the game never applies the splash radius per missing life (ir3-combat-stats.md).
+           "splash%/missinghp%"}
+PROPS = range(1, 13)
 # What of a wiki section is no prose: comments, the item's box and picture, and the Before and After table.
 NOT_PROSE = re.compile(r"<!--.*?-->|<div class=\"item-(?:info-box|image-text)\"[^>]*>.*?</div>|^\{\|.*?^\|\}", re.S | re.M)
 POINTER = re.compile(r"\s*For more information,? see:?.*$")  # to a wiki page we do not have
@@ -101,25 +105,57 @@ def lines(context, row, groups):
     return out
 
 
+def as_item(gen, base, row):
+    """`base` with the numbers the item's own cells change: a quarter more damage and defense when ethereal
+    (pd2rX's bonus; its durability has no proven number), 10 less to wear, and the "Requirements" percent."""
+    codes = {row.get(f"prop{i}", ""): i for i in PROPS}
+    out = copy.copy(base)
+    ethereal = "ethereal" in codes
+    if ethereal:
+        out["durability"] = "0"
+        for key in ("minac", "maxac", "mindam", "maxdam", "2handmindam", "2handmaxdam", "minmisdam", "maxmisdam"):
+            if db.number(out.get(key, "")):
+                out[key] = str(int(db.number(out[key]) * 1.25))
+    percent = db.number(row[f"min{codes['ease']}"]) if "ease" in codes else 0
+    for key in ("reqstr", "reqdex"):
+        need = int(db.number(out[key]))
+        if need:
+            out[key] = str(max(0, need + int(need * percent / 100) - (10 if ethereal else 0)))
+    return out
+
+
+def blunt(gen, base, row):
+    """`row` as a blunt weapon's tooltip says it: its damage to undead includes the weapon type's own 50%."""
+    if not base or "blun" not in gen.ancestors(db.values(base["type"], base["type2"])):
+        return row
+    out = dict(row)
+    for i in PROPS:
+        if out.get(f"prop{i}") == "dmg-undead":
+            for key in (f"min{i}", f"max{i}"):
+                out[key] = str(int(db.number(out[key])) + 50)
+    return out
+
+
 def block(context, row, code):
     """One item: its name, its base and requirements, and its stat lines."""
     gen = context.gen
     base = gen.bases.get(code)
-    numbers, details = gen.base_details(base)
+    numbers, details = gen.base_details(as_item(gen, base, row) if base else base)
     level = int(max(numbers.get("required_level", 0), db.number(row["lvl req"])))
     meta = [clean(gen.base_name(base))] if base else []
     meta += [f"Required Level: {level}"]
-    meta += [d for d in details if d.split(":")[0] not in
+    meta += [clean(d) for d in details if d.split(":")[0] not in
              ("Required Level", "Base weapon speed", "Base socket caps (through ilvl 25, through 40, above)")
              and not d.startswith("Base socket")]
     name = name_of(gen, row)
+    row = blunt(gen, base, row)
     if name in PD2RX_ONLY:
         meta.append("pd2rX")
     if name == "Rainbow Facet":  # eight rows of one name, told apart as the PD2 wiki does, and by their trigger
         trigger = "Death" if row["prop4"] == "death-skill" else "Level Up"
         name = f"{name} ({FACETS[row['prop1']]}, {trigger})"
     return {"title": name, "level": level, "meta": meta, "bonuses": [],
-            "lines": NOTES.get(name, []) + lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in range(1, 13)])}
+            "lines": NOTES.get(name, []) + lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in PROPS])}
 
 
 def page_of(gen, code):
