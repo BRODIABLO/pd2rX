@@ -364,5 +364,231 @@
   "find": "{| class=\"wikitable\"\n|+Auto-Cast Static Field Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>10.66</center><!--range formula on StaticFieldProc is (6 + 2*lvl) tiles, max 16 - so it maxes at level 5, no procs are lower than level 5-->\n|-\n! scope=\"row\" | Duration\n|<center>13 Seconds</center>\n|}",
   "text": "",
   "why": "the values are in the sentence about the items' fixed version"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Bolt",
+  "wiki_sha": "5cd957bd66484188",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: firebolt 20 x 30"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Bolt",
+  "wiki_sha": "5cd957bd66484188",
+  "find": "* '''Damage Radius''': 2 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "checked": [
+   "Mana Required to Begin Casting",
+   "Enemy Fire Resistance is reduced",
+   "Inferno can break",
+   "Inferno is a channeled"
+  ],
+  "why": "skills.txt and missiles.txt: startmana 4, auralencalc 10, values per frame x 25; ImmuneHalved for immunity"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "find": "* '''Startup Time''': 0.12 Seconds (3 frames)",
+  "text": "",
+  "why": "left off: the animation's frames are not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "checked": [
+   "Cooldown",
+   "Caster has Cannot be Frozen",
+   "Phasing allows",
+   "Blaze's damage is"
+  ],
+  "why": "skills.txt and missiles.txt: localdelay 50, passivecalc2, blaze phasing code; 75 frames a second"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "* '''Explosion Radius''': 3.33 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "* '''Burning Duration (Explosion)''': 1.4 Seconds (35 frames)",
+  "text": "",
+  "why": "left off: the burning's duration is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "* '''Burning Duration (Trail)''': 2.4 Seconds (60 frames)",
+  "text": "",
+  "why": "left off: the burning's duration is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "Despite the in-game skill description, both components of Blaze are per-second Burning damage.",
+  "text": "",
+  "why": "left off: the explosion's damage path is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Wall",
+  "wiki_sha": "b1b0fade0acda3c3",
+  "checked": [
+   "Fire Duration",
+   "Cooldown",
+   "Fire Wall's damage"
+  ],
+  "why": "skills.txt and missiles.txt: firewall Range 75, localdelay 38; 75 frames a second as in our table"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Ball",
+  "wiki_sha": "73549b00cba3a513",
+  "find": "* '''Radius''': 3.33 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Ball",
+  "wiki_sha": "73549b00cba3a513",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: fireball 20 x 50"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Lesser Hydra",
+  "wiki_sha": "85f235095f71ca8e",
+  "find": "* '''Fire Bolt Range''': 15 Yards",
+  "text": "* '''Fire Bolt Range''': 15.6 Yards",
+  "why": "skills.txt and missiles.txt: hydra Vel 20, Range 25"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Lesser Hydra",
+  "wiki_sha": "85f235095f71ca8e",
+  "checked": [
+   "Duration",
+   "Maximum Number of Hydras",
+   "Lesser Hydra is classified"
+  ],
+  "why": "skills.txt and missiles.txt: ln12 = 125, petmax 9 heads; no pierce passivestat"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Enchant Fire",
+  "wiki_sha": "89f7d99a816a9b6d",
+  "checked": [
+   "Duration",
+   "To prevent",
+   "Charges sources",
+   "On Striking Sources",
+   "On Kill Sources",
+   "When Struck Sources"
+  ],
+  "why": "skills.txt Param1 7500 and aurastatcalc; uniqueitems.txt, setitems.txt and runes.txt for the sources"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Meteor",
+  "wiki_sha": "be0cdcd7b47770d7",
+  "checked": [
+   "Cooldown",
+   "Burning Duration",
+   "+% Fire Skill Damage",
+   "Meteor's Ground Damage"
+  ],
+  "why": "skills.txt and missiles.txt: localdelay 13, Param3 40, str long of Meteor"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Meteor",
+  "wiki_sha": "be0cdcd7b47770d7",
+  "find": "* '''Radius''': 6.66 yards",
+  "text": "* '''Radius''': 6.6 yards",
+  "why": "skills.txt and missiles.txt: aurarangecalc = 10 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Combustion",
+  "wiki_sha": "b38dc77a050244c1",
+  "checked": [
+   "Range",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt: 20 x 38, localdelay 63"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Combustion",
+  "wiki_sha": "b38dc77a050244c1",
+  "find": "* '''Damage Radius''': 2.66 Yards",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Hydra",
+  "wiki_sha": "4998c43c96afb4d8",
+  "checked": [
+   "Duration",
+   "Maximum Number of Hydras",
+   "Hydra is classified",
+   "Number of Hydras can be increased",
+   "Hydra's Fireballs pierce"
+  ],
+  "why": "skills.txt and missiles.txt: skills Hydra, hydra_fireball code, runes Dragon extra-hydra"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Hydra",
+  "wiki_sha": "4998c43c96afb4d8",
+  "find": "*'''Fireball Damage Radius''': 2 Yards ",
+  "text": "",
+  "why": "left off: the unit of the missile's hit radius is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Mastery",
+  "wiki_sha": "239589a5bd03495f",
+  "checked": [
+   "Fire Mastery does not break"
+  ],
+  "why": "Pierce code read: at resistance 100 or more passive and item pierce do nothing"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "find": "|-\n! scope=\"row\" | Range (yards)\n|8||8.67||9.33||10||10.67||11.33||12||12.67||13.33||14||14.67||15.33||16||16.67||17.33||18||18.67||19.33||20||20.67||21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33\n",
+  "text": "",
+  "why": "left off: the table gives a tooltip range that differs, and the real reach is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Wall",
+  "wiki_sha": "b1b0fade0acda3c3",
+  "find": "|-\n! scope=\"row\" | Wall Length (yards)\n|4||6||7||8||10||11||12||14||15||16||18||19||20||22||23||24||26||27||28||30||31||32||34||35||36||38||39||40||42||43||44||46||47||48||50||51||52||54||55||56||58||59||60||62||63||64||66||67||68||70||71||72||74||75||76||78||79||80||82||83\n",
+  "text": "",
+  "why": "left off: the wiki's row is one level low and the length in game is not proven"
  }
 ]
