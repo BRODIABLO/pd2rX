@@ -262,5 +262,81 @@
     "find": "| || <span class=\"nmod\">+20% Splash Radius (Complete Set)</span> ",
     "text": "",
     "why": "No sets.txt or setitems.txt cell and no ProjectDiablo.dll read of the radius stat gives Immortal King splash radius."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Cow King's Leathers",
+    "wiki_sha": "120fed9879f3fe00",
+    "find": "This set can only be collected in the Secret Cow Level. Despite the name, it drops from any monster in the Secret Cow Level, not just the Cow King.",
+    "text": "This set drops only from Hell Bovines and the Cow King.",
+    "why": "Set 29 drops only with the Hell Bovine drop flag, set for the Hell Bovine and the Cow King (D2Game.dll 0x13cb0, static read)."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Cow King's Leathers",
+    "wiki_sha": "120fed9879f3fe00",
+    "find": "Hell Bovine monsters found elsewhere, such as the [[Maps#Blood_Moon|Blood Moon]] map, will not drop items from this set.",
+    "text": "Blood Moon's cows are another monster and drop none of it. A map with the Bovine modifier adds the real Hell Bovine, which can drop it.",
+    "why": "Set 29 drops only with the Hell Bovine drop flag, set for the Hell Bovine and the Cow King (D2Game.dll 0x13cb0, static read)."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Cow King's Leathers",
+    "wiki_sha": "120fed9879f3fe00",
+    "checked": [
+      "Cow Form transforms"
+    ],
+    "why": "sets.txt Cow King's Leathers FCode oskill Cow Form."
+  },
+  {
+    "page": "Elite",
+    "section": "Trang-Oul's Avatar",
+    "wiki_sha": "b60711d43f754d77",
+    "checked": [
+      "Vampire Form transforms"
+    ],
+    "why": "sets.txt full set oskill Vampire Form."
+  },
+  {
+    "page": "Elite",
+    "section": "Trang-Oul's Avatar",
+    "wiki_sha": "b60711d43f754d77",
+    "checked": [
+      "Fire Ball, Fire Wall, and Meteor"
+    ],
+    "why": "plugin/common/item_notes/skill_totals.h OwnGrantCap is 3."
+  },
+  {
+    "page": "Normal",
+    "section": "Common Sets",
+    "wiki_sha": "8802ec307b646f72",
+    "checked": [
+      "Set bonuses are listed separately",
+      "Set items may be ethereal",
+      "In addition to the changes listed here"
+    ],
+    "why": "Each bonus is its own sets.txt cell, and every enabled melee unique and set row has the splash cell."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Uncommon Sets",
+    "wiki_sha": "890e2ab8ac8a1a65",
+    "checked": [
+      "Set bonuses are listed separately",
+      "Set items may be ethereal",
+      "In addition to the changes listed here"
+    ],
+    "why": "Each bonus is its own sets.txt cell, and every enabled melee unique and set row has the splash cell."
+  },
+  {
+    "page": "Elite",
+    "section": "Class-Focused Sets",
+    "wiki_sha": "890e2ab8ac8a1a65",
+    "checked": [
+      "Set bonuses are listed separately",
+      "Set items may be ethereal",
+      "In addition to the changes listed here"
+    ],
+    "why": "Each bonus is its own sets.txt cell, and every enabled melee unique and set row has the splash cell."
   }
 ]

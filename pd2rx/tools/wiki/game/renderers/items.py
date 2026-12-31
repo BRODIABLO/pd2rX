@@ -7,7 +7,12 @@ CARD = 890
 
 def page(font, topic, page):
     column = pages.Column(font)
-    ends, inner = [20, 20], CARD - 44
+    top, inner = 20, CARD - 44
+    for section in page.get("imported_intro", []):
+        top += column.line(10, top, 800, section["heading"], pages.GOLD, 38) + 6
+        for note in section["blocks"]:
+            top += column.block(10, top, pages.TEXT_WIDTH, [note["text"]], pages.look(note), 26) + 6
+    ends = [top + 8 if top > 20 else top] * 2
     for entry in page["entries"]:
         side = 0 if ends[0] <= ends[1] else 1
         x, top = 10 + side * (CARD + 16), ends[side]
@@ -24,6 +29,8 @@ def page(font, topic, page):
                                  (block["bonuses"], pages.GREEN)):
                 if lines:
                     y += column.block(x + 22, y, inner, lines, color)
+        for note in pages.notes_of(entry):
+            y += column.block(x + 22, y + 6, inner, [note["text"]], pages.look(note), 26) + 6
         height = y - top + 18
         column.children[at]["fields"]["rect"]["height"] = round(height)
         ends[side] += height + 18

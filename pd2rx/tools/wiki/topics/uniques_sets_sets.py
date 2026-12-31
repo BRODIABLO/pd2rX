@@ -1,5 +1,9 @@
 """Set pages: one entry per set, with its items and its bonuses."""
 
+import re
+
+from .. import markup
+from .runewords import intro
 from .uniques_sets import absent, block, clean, enabled, has_items, lines, topic, wiki_bodies
 
 ORDER = 302
@@ -17,6 +21,17 @@ def page_of(name):
 
 def bonuses(context, row, columns, pieces):
     return [f"{text} ({pieces})" for text in lines(context, row, columns)]
+
+
+def set_notes(body):
+    """The wiki's sentences about a set: its prose outside the item boxes and the bonus tables."""
+    found = []
+    for line in re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S).split("\n"):
+        if not line.lstrip().startswith(("*", "=", "<", "[[", "{", "|", "!")):
+            text = re.sub(r"^Notes?:\s*", "", markup.plain(line))
+            if len(text) > 12:
+                found.append(text)
+    return found
 
 
 def item(context, row, pieces):
@@ -53,10 +68,15 @@ def build(context):
         page = page_of(name)
         if page not in bodies:
             bodies[page] = wiki_bodies(context, page, 3)
+        entry = {"name": name, "corrections": context.corrections(page, name), "blocks": blocks}
         if name in bodies[page]:
-            context.corrected(page, name, bodies[page][name])
-        found[page].append({"name": name, "corrections": context.corrections(page, name), "blocks": blocks})
+            body = context.corrected(page, name, bodies[page][name])
+            entry["imported"] = {"notes": context.notes(page, name, set_notes(body)), "changelog": []}
+        found[page].append(entry)
     out = topic("sets", "Set Items", "All Set Items", [(page, label, found[page]) for page, label in PAGES])
     for page in out["pages"]:
         page["title"] = f"{page['label']} Sets"  # the site says "This page lists all <title>"
+        text = context.page(page["id"])
+        if text is not None:
+            page["imported_intro"] = intro(context, page["id"], text)
     return out

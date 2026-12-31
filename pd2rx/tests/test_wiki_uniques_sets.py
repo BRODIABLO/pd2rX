@@ -57,6 +57,13 @@ class UniquesSetsTest(unittest.TestCase):
                     if (m := re.search(r"\((\d) items\)$", x)) and int(m[1]) > pieces]
             self.assertEqual(over, [], entry["name"])
 
+    def test_a_sets_notes_are_the_prose_outside_boxes_and_tables(self):
+        body = ("'''Notes:''' \n\nOnly Hell Bovines drop this set.\n==== Horns ====\n<div class=\"x\">\n"
+                "* <p><b>Base Defense:</b> 45</p>\n{| class=\"wikitable\"\n|-\n| +1 to All Skills (Complete Set)\n|}\n"
+                "'''Note''': [[Item_Skills#Cow_Form|Cow Form]] turns you into a cow.\n")
+        self.assertEqual(uniques_sets_sets.set_notes(body),
+                         ["Only Hell Bovines drop this set.", "Cow Form turns you into a cow."])
+
     def test_the_pages(self):
         ids = [p["id"] for t in self.topics for p in t["pages"]]
         self.assertEqual(len(ids), 26)

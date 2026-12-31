@@ -2,6 +2,8 @@
 
 from html import escape
 
+from .page import notes
+
 HEADING = 2
 
 
@@ -22,3 +24,4 @@ def render(page, entry, picture):
         stats = "".join(f"<li>{escape(x)}</li>" for x in block["lines"])
         stats += "".join(f'<li class="fix">{escape(x)}</li>' for x in block["bonuses"])
         page.add('<div class="box">', title, f"<p>{meta}</p>" if meta else "", f"<ul>{stats}</ul></div>")
+    page.add(notes(entry))
