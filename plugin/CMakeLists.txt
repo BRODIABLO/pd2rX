@@ -216,6 +216,8 @@ file(GLOB PD2R_CORE_UI_BULK CONFIGURE_DEPENDS core-ui/bulk_skill_points_parts/*.
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_BULK})
 file(GLOB PD2R_CORE_UI_WEAPON_SWAP CONFIGURE_DEPENDS core-ui/weapon_swap_queue_parts/*.cpp)
 target_sources(plugin_core_ui PRIVATE ${PD2R_CORE_UI_WEAPON_SWAP})
+file(GLOB PD2RX_CORE_UI_WIKI CONFIGURE_DEPENDS core-ui/wiki/*.cpp)
+target_sources(plugin_core_ui PRIVATE ${PD2RX_CORE_UI_WIKI})
 target_link_libraries(plugin_core_ui PRIVATE core_common xinput)
 target_compile_definitions(plugin_core_ui PRIVATE PD2RX_COMPENDIUM_MAP_UI=1)
 

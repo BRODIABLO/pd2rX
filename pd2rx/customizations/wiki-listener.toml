@@ -1,0 +1,23 @@
+[[change]]
+id = "wiki-listener"
+kind = "file"
+file = "plugin/core-ui/wiki/wiki.cpp"
+contains = ['constexpr std::string_view Prefix = "pd2rx-wiki/";', 'parts::PartReg g_part(200, "wiki", false, Install);']
+why = "The in-game wiki shows one page at a time, and Esc or the red X closes it in one step. PluginSDK services only. (BRODIABLO/Diablo#2066)"
+verify = "plugin/build.ps1 -Tests: wiki_check passes."
+
+[[change]]
+id = "wiki-listener-check"
+kind = "file"
+file = "plugin/tests/wiki_check.cpp"
+contains = ['#include "../core-ui/wiki/wiki.cpp"', "Druid did not replace Weapons"]
+why = "Host check of the wiki listener's rules against a fake panel manager. (BRODIABLO/Diablo#2066)"
+verify = "plugin/build.ps1 -Tests: wiki_check passes."
+
+[[change]]
+id = "wiki-listener-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["PD2RX_CORE_UI_WIKI", "core-ui/wiki/*.cpp"]
+why = "core-ui builds the sources of its wiki folder. (BRODIABLO/Diablo#2066)"
+verify = "plugin/build.ps1 builds core-ui with wiki.cpp."
