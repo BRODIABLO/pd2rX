@@ -233,8 +233,15 @@ def skill_page(font, page, icons):
 
 def pages(content, font):
     """Every page of the content file, in its order."""
+    links = {}  # {page id: panel}, for a renderer's links; an "All ..." page is its first page
+    for topic in content["topics"]:
+        for page in topic["pages"]:
+            links[page["id"]] = slug(page["id"])
+            if "all_page" in topic:
+                links.setdefault(topic["all_page"]["id"], slug(page["id"]))
     out = []
     for topic in content["topics"]:
+        topic = {**topic, "links": links}
         lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
         for page in topic["pages"]:
             _group, _label, title, column = lay_out(font, topic, page)

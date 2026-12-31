@@ -90,7 +90,8 @@ def imported_text(context, topics):
     """What only the website needs: the menu, and the address and revision of every wiki page used."""
     used = {MENU_PAGE, MAIN_PAGE}
     for topic in topics:
-        used |= {topic["all_page"]["wiki_page"], *(page["wiki_page"] for page in topic["pages"])}
+        used |= {topic.get("all_page", {}).get("wiki_page"), *(page.get("wiki_page") for page in topic["pages"])}
+    used.discard(None)  # a page the wiki lacks
     known = source.origins(context.checkout, context.pin)
     missing = sorted(used - set(known))
     if missing:

@@ -15,8 +15,8 @@ is never committed.
 {schema_version,
  imported_text: null | {pin, license, license_url, sources: {wiki page: {url, revision, changed}},
                         menu: [{title, entries: [{target, label, source}]}]},
- topics: [{id, title, kind, all_page: {id, title, wiki_page, sections}, icons?: {sprite, frames},
-           pages: [{id, title, label, wiki_page, imported_intro?, entries: [entry]}]}]}
+ topics: [{id, title, kind, all_page?: {id, title, wiki_page, sections}, icons?: {sprite, frames},
+           pages: [{id, title, label, wiki_page, toc?, imported_intro?, entries: [entry]}]}]}
 ```
 
 `imported_intro` is `[{heading, blocks: [{depth, text, corrected, checked}]}]`, the wiki's sections before the first
@@ -51,6 +51,17 @@ pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never 
 `pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
+
+Pages of our own (BRODIABLO/Diablo#2214):
+
+- `wiki_page: null` (on a page or an `all_page`): the PD2 wiki lacks it, so no "PD2 Wiki Page" tab and no credit of
+  adapted text.
+- A topic without `all_page` is prose: no "All" page and no list of siblings, and Contents stands below the lead.
+- A page with `"toc": false` has no Contents box.
+- A page with id `mainpage` is written as `index.html` and is what the pause menu's Wiki button opens. Without one,
+  `index.html` is the list of the menu's groups.
+- A renderer links to another page by its id (an `all_page` id too): `page.files[id]` is the file on the website,
+  `topic["links"][id]` the panel in game.
 
 The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
 group, third, and our entries from `pd2rx/wiki/menu/*.json`. An entry links as soon as a page with its `target` as id
