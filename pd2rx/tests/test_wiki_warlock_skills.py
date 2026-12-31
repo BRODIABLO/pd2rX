@@ -35,6 +35,10 @@ class Numbers(unittest.TestCase):
         self.assertEqual([p["label"] for p in topic()["pages"]], ["Demon Skills", "Eldritch Skills", "Chaos Skills"])
         self.assertEqual(sum(len(p["entries"]) for p in topic()["pages"]), 31)
 
+    def test_no_page_claims_a_pd2_wiki_page(self):
+        warlock = topic()
+        self.assertEqual([p["wiki_page"] for p in [*warlock["pages"], warlock["all_page"]]], [None] * 4)
+
     def test_values_follow_the_tables(self):
         arc = row("Cleave", "Cleave Arc (degrees)")
         self.assertEqual([arc[0], arc[9], arc[59]], ["132", "240", "240"])

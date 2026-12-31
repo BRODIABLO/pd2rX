@@ -14,9 +14,7 @@ from .druid_elemental import described
 ORDER = 230  # place among the topics
 ICONS = "files/data/hd/global/ui/spells/warlock/waskillicon.sprite"
 TREES = {1: "Demon Skills", 2: "Eldritch Skills", 3: "Chaos Skills"}  # skilldesc SkillPage
-# The wiki has no Warlock page; the site credits the page every build reads.
-SOURCE = "Main Page"
-ALL_PAGE = {"id": "All Warlock Skills", "title": "All Warlock Skills", "wiki_page": SOURCE,
+ALL_PAGE = {"id": "All Warlock Skills", "title": "All Warlock Skills", "wiki_page": None,
             "sections": list(TREES.values())}
 # The tooltip says "damage from attacks"; the shield takes physical damage only (docs/research/warlock/mechanics.md G4).
 CORRECTED = {"Psychic Ward": ("damage from attacks", "physical damage")}
@@ -83,7 +81,7 @@ def build(context):
         found = records(context) if (context.gen.tables.root / ICONS).is_file() else []
     except FileNotFoundError:
         found = []
-    pages = [{"id": title, "title": title, "label": title, "wiki_page": SOURCE,
+    pages = [{"id": title, "title": title, "label": title, "wiki_page": None,
               "entries": [entry for tree, entry in found if tree == number]}
              for number, title in TREES.items()]
     pages = [page for page in pages if page["entries"]]
