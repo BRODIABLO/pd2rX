@@ -64,7 +64,7 @@ class Properties:
         `pd2rx/wiki/` stands in until it does."""
         if "propertygroups" not in self._cache:
             root = self.gen.tables.root
-            paths = (root / "files/data/global/excel/propertygroups.txt", root / "pd2rx/wiki/propertygroups.txt")
+            paths = (root / db.DATA / "global/excel/propertygroups.txt", root / "pd2rx/wiki/propertygroups.txt")
             path = next((path for path in paths if path.is_file()), None)
             text = path.read_text(encoding="utf-8-sig").splitlines() if path else []
             self._cache["propertygroups"] = {row["code"].lower(): row for row in
