@@ -19,3 +19,14 @@ class Covers(unittest.TestCase):
             failures, _notes = check_wiki.uncovered(Path(repo), built, new)
         self.assertEqual(1, len(failures), failures)
         self.assertIn("Ring -> Amulet", failures[0])
+
+
+class FixtureRoot(unittest.TestCase):
+    def test_wiki_md_names_the_tables_the_fixture_root_lacks(self):
+        excel = ROOT / "pd2rx/tests/fixtures/wiki/root/files/data/global/excel"
+        text = " ".join((ROOT / "pd2rx/docs/wiki.md").read_text(encoding="utf-8").split())
+        for table in ("cubemain", "uniqueitems", "setitems", "sets", "monstats", "charstats", "levels",
+                      "magicprefix", "magicsuffix", "propertygroups"):
+            self.assertFalse((excel / f"{table}.txt").exists(), table)
+            self.assertIn(f"`{table}`", text)
+        self.assertIn("a topic returns no pages there", text)

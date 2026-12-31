@@ -176,6 +176,10 @@ In order:
    `pd2rx/customizations/wiki-<group>.toml` and its changelog line in `pd2rx/changelog.d/<ticket>-<group>.md`.
 6. Build the site and the in-game pages, then run the [pull request check](#pull-request-check).
 
+The test fixture root `pd2rx/tests/fixtures/wiki/root` holds only a few tables. It lacks `cubemain`, `uniqueitems`,
+`setitems`, `sets`, `monstats`, `charstats`, `levels`, `magicprefix`, `magicsuffix` and `propertygroups`, so a topic
+that needs one must catch the missing table: a topic returns no pages there.
+
 A topic's `kind` picks how its entries are drawn. Reuse `skills` or `runewords` where it fits. A new `kind` is two new
 files named after it, with no list to edit; a kind without them stops the build:
 
