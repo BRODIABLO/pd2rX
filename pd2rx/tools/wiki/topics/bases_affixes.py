@@ -1,4 +1,5 @@
-"""Item base pages: every base item of armor.txt and weapons.txt, one table per item type."""
+"""Item base pages: every base item of armor.txt and weapons.txt and the quivers of misc.txt, one table per item
+type."""
 
 import item_database as db
 
@@ -7,6 +8,12 @@ from ._bases_affixes import empty, intro, item_name, missing, stats, unlisted
 
 ORDER = 400
 POTIONS = "tpot"
+QUIVERS = ("bowq", "xboq")
+QUIVER_HEAD = [["Item", 3], ["Tier", 2], ["Req Level", 1], ["Item Level", 1], ["Sockets", 1]]
+# misc.txt has no normcode columns; a quiver's code ends in its tier's number
+QUIVER_TIERS = {"2": "Exceptional", "3": "Elite"}
+# a table's bases past this many that share their automods are "others" rather than all named
+NAMED = 5
 WEAPON_HEAD = [["Item", 3], ["Tier", 2], ["Req Level", 1], ["Str", 1], ["Dex", 1], ["Item Level", 1],
                ["Damage", 3], ["Speed", 1], ["Sockets", 1]]
 ARMOR_HEAD = [["Item", 3], ["Tier", 2], ["Req Level", 1], ["Str", 1], ["Item Level", 1], ["Defense", 2],
@@ -30,7 +37,16 @@ def potion_damage(gen, row):
     return db.span(str(low), str(high)) + {"cold": " cold", "ltng": " lightning"}.get(missile["EType"], "")
 
 
+def quiver_cells(gen, row):
+    kind = gen.types[row["type"]]
+    sockets = max(min(db.number(row["gemsockets"]), db.number(kind[f"MaxSockets{i}"])) for i in (1, 2, 3))
+    return [item_name(gen, row), QUIVER_TIERS.get(row["code"][3:], "Normal"), str(db.number(row["levelreq"])),
+            row["level"], str(sockets)]
+
+
 def cells(gen, row):
+    if row["file"] == "misc.txt":
+        return quiver_cells(gen, row)
     fields = gen.base_fields(row)
     numbers, _ = gen.base_details(row)
     head = [item_name(gen, row), fields["tier"][0], str(numbers["required_level"])]
@@ -52,7 +68,7 @@ def cells(gen, row):
 def automods(context):
     """{base code: [the lines of each automagic row its group can give it]}."""
     gen, out = context.gen, {}
-    for row in gen.gear:
+    for row in [*gen.gear, *rows(gen, "misc.txt")]:
         types = gen.ancestors(db.values(row["type"], row["type2"]))
         out[row["code"]] = [
             tuple(stats(context, [[a.get(f"mod{i}{k}", "") for k in ("code", "param", "min", "max")]
@@ -63,21 +79,38 @@ def automods(context):
     return out
 
 
-def automod_note(rolls):
-    """What every roll gives, then the rest of each roll: the game gives a base one of them."""
+def choice(rolls):
+    """What every roll gives, then the rest of each roll: of several rows the item level leaves the game one."""
     always = [line for line in rolls[0] if all(line in roll for roll in rolls)]
     others = db.distinct(", ".join(line for line in roll if line not in always) for roll in rolls)
-    parts = ["; ".join(always)] if always else []
+    parts = [", ".join(always)] if always else []
     if any(others):
-        parts.append("by base, one of: " + " / ".join(filter(None, others)))
-    return "Automods: " + "; ".join(parts)
+        parts.append("one of, by item level: " + " / ".join(filter(None, others)))
+    return "; ".join(parts)
+
+
+def automod_note(bases):
+    """The automods of one table's [(base name, rolls)]; the bases are named where they differ."""
+    sets = db.group_by([b for b in bases if b[1]], lambda b: tuple(b[1]))
+    if len(sets) == 1:
+        only = next(iter(sets))
+        if all(rolls for _, rolls in bases):
+            return "Automods: " + choice(only)
+    rest = None
+    if all(rolls for _, rolls in bases):
+        rest = next((key for key, found in sets.items() if len(found) > NAMED), None)
+    parts = [f"{', '.join(name for name, _ in found)}: {choice(key)}" for key, found in sets.items() if key != rest]
+    if rest:
+        parts.append(f"others: {choice(rest)}")
+    return "Automods, by base: " + "; ".join(parts)
 
 
 def rows(gen, file):
     """The bases of one table: spawnable ones, and of the throwing potions the tp* ones, as the original six drop
-    nowhere."""
+    nowhere. Of misc.txt only the quivers are bases."""
     found = [r for r in gen.bases.values() if r["file"] == file and
-             (r["code"].startswith("tp") if r["type"] == POTIONS else r["spawnable"] == "1")]
+             (r["code"].startswith("tp") if r["type"] == POTIONS else r["spawnable"] == "1")
+             and (file != "misc.txt" or r["type"] in QUIVERS)]
     return sorted(found, key=lambda r: (gen.type_name(r["type"]), db.number(r["level"]), r["code"]))
 
 
@@ -89,9 +122,10 @@ def entries(context, file, head):
         notes = []
         if members[0]["type"] == POTIONS:
             notes.append("A throwing potion's fire damage is part physical damage and part fire damage.")
-        rolls = db.distinct(roll for r in members for roll in extra.get(r["code"], []) if roll)
-        if rolls:
-            notes.append(automod_note(rolls))
+        bases = [(item_name(gen, r), db.distinct(roll for roll in extra.get(r["code"], []) if roll))
+                 for r in members]
+        if any(rolls for _, rolls in bases):
+            notes.append(automod_note(bases))
         listed = [cells(gen, r) for r in members]
         found = [{"name": row[0], "group": group, "row": list(row), "corrections": []} for row in listed]
         found[0].update(first=True, head=head, notes=notes)
@@ -104,6 +138,7 @@ def build(context):
     if missing(context, "armor", "weapons", "misc") or unlisted(context, "Item Bases"):
         return empty("item-bases", "Item Bases")
     found = entries(context, "weapons.txt", WEAPON_HEAD) + entries(context, "armor.txt", ARMOR_HEAD)
+    found += entries(context, "misc.txt", QUIVER_HEAD)
     pages = [{"id": "Item Bases", "title": "Item Bases", "label": "Item Bases", "wiki_page": "Item Bases",
               "entries": found}]
     text = context.page("Item Bases")

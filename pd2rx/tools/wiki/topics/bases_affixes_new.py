@@ -17,6 +17,14 @@ CUT = ("uba", "ubaa", "ubab", "ubac", "ubtm", "pvpp")
 ALSO_NEW = ("sfg", "ua1", "ua2", "ua3", "ua4", "ua5")
 ALSO_NEW_TYPE = "grim"
 ONLY_PD2RX = ("sfg",)
+# Kadala's Heirloom is a uniqueitems row without a base code: Gheed's map event makes it on a ring of level
+# requirement 75 (pd2rx/docs/features/map-system.md, "The map event's Gheed").
+KADALA = ("Nethercrow", "rin", "75")
+MAPS = {"t1m": "Tier 1 maps", "t2m": "Tier 2 maps", "t3m": "Tier 3 maps", "t4m": "Dungeon maps (tier 4)",
+        "t5m": "Unique maps"}
+# The wiki's spellings, in lower case, of names our strings write otherwise
+ALIASES = {"horadrim navigator": "horadric navigator", "horadrim almanac": "horadric almanac",
+           "kyovoshad": "kyovashad", "ruins of viz-jun": "ruins of viz'jun"}
 
 
 def known(gen):
@@ -44,6 +52,10 @@ def known(gen):
             else:
                 types = [type_name(gen, t) for t in types]
             out[name.casefold()] = [name, "Runeword", ", ".join(types), str(max(levels))]
+    index, code, level = KADALA
+    if code in gen.bases:
+        name = gen.tr(index, index)
+        out[name.casefold()] = [name, "Unique", item_name(gen, gen.bases[code]), level]
     return out
 
 
@@ -56,37 +68,64 @@ def table(group, found, notes=()):
 
 
 def wiki_names(text):
-    """{section title: [names]} of the wiki's linked list items."""
+    """{section title: [names]} of the wiki's list items: the linked names, else the line's own name and the one it
+    adds as "(and ...)". A line in italics is a heading."""
     out, title = {}, "New Items"
     for line in text.split("\n"):
         head = re.match(r"^=+\s*([^=]+?)\s*=+$", line.strip())
         if head:
             title = markup.plain(head[1])
         elif line.startswith("*"):
-            out.setdefault(title, []).extend(markup.plain(x) for x in re.findall(r"\[\[[^\]]+\]\]", line))
+            body = line.lstrip("*").strip()
+            found = [markup.plain(x) for x in re.findall(r"\[\[[^\]]+\]\]", body)]
+            if not found and not body.startswith("''"):
+                words = markup.plain(body)
+                found = [words.split(" (")[0], *re.findall(r"\(and ([^)]+)\)", words)]
+            out.setdefault(title, []).extend(found)
     return out
+
+
+def maps(gen):
+    """[(group, cells)] of every map our tables hold, by tier; the wiki's lists omit some."""
+    out = []
+    for kind, group in MAPS.items():
+        found = sorted((item_name(gen, r), str(db.number(r["levelreq"]) or "-"))
+                       for r in gen.bases.values() if r["type"] == kind)
+        cell = "Unique map" if kind == "t5m" else "Map"
+        out.extend((group, [name, cell, "-", level]) for name, level in found)
+    return out
+
+
+def listing(gen, text, report):
+    """The page's entries: the wiki's names that our tables hold, under its headings, then the maps and more."""
+    names, entries, used = known(gen), [], set()
+    mapped = maps(gen)
+    map_names = {cells[0].casefold() for _, cells in mapped}
+    for title, listed in wiki_names(text).items():
+        found = []
+        for name in listed:
+            key = ALIASES.get(name.casefold(), name.casefold())
+            if key in map_names or f"{key} map" in map_names:
+                continue  # listed from the tables below
+            cells = names.get(key)
+            if not cells:
+                report.append(f"New Items: on the wiki, not in pd2rX's tables: {name}")
+            elif key not in used:
+                used.add(key)
+                found.append(cells)
+        entries += table(title, found)
+    for group, members in db.group_by(mapped, lambda pair: pair[0]).items():
+        entries += table(group, [cells for _, cells in members])
+    also = [gen.bases[c] for c in ALSO_NEW if c in gen.bases]
+    also += [r for r in gen.bases.values() if r["type"] == ALSO_NEW_TYPE]
+    return entries + table("Also new", [[item_name(gen, r), "Item (pd2rX)" if r["code"] in ONLY_PD2RX else "Item",
+                                         gen.type_name(r["type"]), str(db.number(r["levelreq"]))] for r in also])
 
 
 def build(context):
     if missing(context, "uniqueitems", "setitems", "runes", "misc") or unlisted(context, "New Items"):
         return empty("new-items", "New Items")
-    gen = context.gen
-    names, entries, used = known(gen), [], set()
-    text = context.page("New Items")
-    for title, listed in wiki_names(text or "").items():
-        found = []
-        for name in listed:
-            cells = names.get(name.casefold())
-            if not cells:
-                context.report["differences"].append(f"New Items: on the wiki, not in pd2rX's tables: {name}")
-            elif name.casefold() not in used:
-                used.add(name.casefold())
-                found.append(cells)
-        entries += table(title, found)
-    also = [gen.bases[c] for c in ALSO_NEW if c in gen.bases]
-    also += [r for r in gen.bases.values() if r["type"] == ALSO_NEW_TYPE]
-    entries += table("Also new", [[item_name(gen, r), "Item (pd2rX)" if r["code"] in ONLY_PD2RX else "Item",
-                                   gen.type_name(r["type"]), str(db.number(r["levelreq"]))] for r in also])
+    entries = listing(context.gen, context.page("New Items") or "", context.report["differences"])
     page = {"id": "New Items", "title": "New Items", "label": "New Items", "wiki_page": "New Items", "entries": entries}
     return {"id": "new-items", "title": "New Items", "kind": "tables", "pages": [page],
             "all_page": {"id": "All New Items", "title": "All New Items", "wiki_page": "New Items",

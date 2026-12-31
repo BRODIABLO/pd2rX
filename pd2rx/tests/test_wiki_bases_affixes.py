@@ -154,6 +154,55 @@ class Pages(unittest.TestCase):
         self.assertEqual([e["name"] for e in entries if "(pd2rX)" in e["row"][1]], ["Soul Shard"])
         self.assertNotIn("Only in pd2rX", {e["group"] for e in entries})
 
+    def test_quivers_are_listed_with_their_automods(self):
+        entries = self.pages["Item Bases"]["entries"]
+        rows = {e["name"]: e for e in entries}
+        head = next(e["head"] for e in entries if e["name"] == "Blunt Arrows")
+        titles = [title for title, _ in head]
+        shown = {name: [rows[name]["row"][titles.index(t)] for t in ("Tier", "Req Level", "Sockets")]
+                 for name in ("Blunt Arrows", "Sharp Arrows", "War Bolts")}
+        self.assertEqual(shown, {"Blunt Arrows": ["Normal", "0", "1"], "Sharp Arrows": ["Exceptional", "25", "2"],
+                                 "War Bolts": ["Elite", "45", "2"]})
+        note = self.automod_notes()["Bow Quiver"]
+        self.assertRegex(note, r"^Automods, by base: Blunt Arrows: \+2 to Maximum Damage; Sharp Arrows: \+10")
+
+    def automod_notes(self):
+        return {e["group"]: note for e in self.pages["Item Bases"]["entries"] for note in e.get("notes", [])
+                if note.startswith("Automods")}
+
+    def test_automods_say_whether_the_item_level_or_the_base_decides(self):
+        notes = self.automod_notes()
+        for group in ("Amazon Bow", "Amazon Javelin", "Orb", "Auric Shields", "Grimoire", "Voodoo Heads"):
+            self.assertIn("one of, by item level: ", notes[group], group)
+            self.assertNotIn("by base", notes[group], group)
+        self.assertEqual(notes["Axe"], "Automods: Melee Attacks Deal Splash Damage")
+        self.assertRegex(notes["Staff"], r"by base: Short Staff, .*; Jo Staff, ")
+        self.assertRegex(notes["Shield"], r"by base: Spiked Shield: Attacker Takes Damage of \[3-4\]; Bone Shield: ")
+        self.assertRegex(notes["Knife"], r"by base: Cinquedeas, Fanged Knife: one of, by item level: .* / .*; "
+                         r"others: Melee Attacks Deal Splash Damage, \+20% Deadly Strike$")
+
+    def test_new_items_lists_what_the_wiki_does_not_link(self):
+        gen = content.Context(ROOT, [], None, None).gen
+        text = "\n".join(["= Equipment =", "* ''Unique Items''", "*** [[Kadala's Heirloom]] (ring)",
+                          "= Non-Equipment =", "** <span>Horadrim Navigator</span> (drops)", "** Skeleton Key (drops)",
+                          "= Mapping =", "* ''Maps''", "** ''Tier 1''", "*** Ruins of Viz-Jun",
+                          "*** Stygian Caverns ''(unique)''", "* ''Map Modification''",
+                          "** Horadrim Orb (and Infused Horadrim Orb)", "** Cartographer's Orb"])
+        report = []
+        entries = bases_affixes_new.listing(gen, text, report)
+        rows = {e["name"]: (e["group"], e["row"]) for e in entries}
+        for name in ("Horadric Navigator", "Skeleton Key", "Horadrim Orb", "Infused Horadrim Orb",
+                     "Cartographer's Orb"):
+            self.assertIn(name, rows)
+        self.assertEqual(rows["Kadala's Heirloom"][1][1:], ["Unique", "Ring", "75"])
+        self.assertEqual(rows["Sanatorium Map"][0], "Tier 1 maps")
+        for name, group in (("Poisoned Well Map", "Tier 1 maps"), ("Fortress of Aranoch Map", "Tier 2 maps"),
+                            ("Descent from Mount Arreat Map", "Tier 2 maps"), ("Ruins of Viz'jun Map", "Tier 1 maps"),
+                            ("Plains of Torment Map", "Dungeon maps (tier 4)"), ("Outer Void Map", "Unique maps")):
+            self.assertEqual(rows[name][0], group, name)
+        self.assertEqual(len([e for e in entries if e["name"] == "Ruins of Viz'jun Map"]), 1)
+        self.assertEqual(report, ["New Items: on the wiki, not in pd2rX's tables: Stygian Caverns"])
+
     def test_map_affix_lines_name_their_stat(self):
         context = content.Context(ROOT, [], None, None)
         stats = lambda *cell: _bases_affixes.stats(context, [cell])  # noqa: E731
