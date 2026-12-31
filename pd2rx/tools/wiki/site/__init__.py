@@ -8,7 +8,7 @@ from html import escape
 from pathlib import Path
 
 from . import icons, runewords, skills
-from .page import Page, file_name, menu_items, shell, text_blocks
+from .page import Page, file_name, menu_items, next_note, shell, text_blocks
 
 RENDERERS = {"runewords": runewords, "skills": skills}
 ASSETS = ("style.css", "site.js")
@@ -19,6 +19,12 @@ def entries(page, renderer, found, pictures):
         renderer.render(page, entry, pictures.get(entry["name"]))
 
 
+def removed_note(page, found, built_from):
+    """Name what the latest release has on this page and this build does not."""
+    for name in (built_from or {}).get("removed", {}).get(found["id"], []):
+        page.add(next_note(f"{name} is removed."))
+
+
 def introduction(page, renderer, found):
     """The wiki's sections before the entries; the last one is the heading the entries stand under."""
     for section in found.get("imported_intro") or [{"heading": found["title"], "blocks": []}] * (renderer.HEADING == 3):
@@ -26,7 +32,7 @@ def introduction(page, renderer, found):
         page.add(text_blocks(section["blocks"]))
 
 
-def topic_pages(topic, others, pictures):
+def topic_pages(topic, others, pictures, built):
     """[(id, Page)] of one topic."""
     renderer, out = RENDERERS[topic["kind"]], []
     every = topic["all_page"]
@@ -36,13 +42,14 @@ def topic_pages(topic, others, pictures):
         siblings.append(f'<a href="{file_name(every["id"])}">{escape(every["title"])}</a>')
         introduction(page, renderer, found)
         entries(page, renderer, found, pictures)
+        removed_note(page, found, built)
         page.parts[:0] = [f'<p>This page lists all {escape(found["title"])}. See also: {", ".join(siblings)}.</p>',
                           renderer.key(found["entries"]), page.contents()]
         out.append((found["id"], page))
     return out
 
 
-def all_page(spec, topics, pictures):
+def all_page(spec, topics, pictures, built_from):
     """The page that holds every page of its topics; a section without a page yet is dimmed."""
     built = {found["label"]: (topic, found) for topic in topics for found in topic["pages"]}
     page = Page(spec["title"], [spec["wiki_page"]] + [f["wiki_page"] for _, f in built.values()])
@@ -53,6 +60,7 @@ def all_page(spec, topics, pictures):
             page.heading(1, label)
             introduction(page, renderer, found)
             entries(page, renderer, found, pictures)
+            removed_note(page, found, built_from)
     files = {label: file_name(found["id"]) for label, (_, found) in built.items()}
     listed = menu_items([{"target": label, "label": label} for label in spec["sections"]], files)
     keys = [RENDERERS[kind].key([e for t in topics if t["kind"] == kind for f in t["pages"] for e in f["entries"]])
@@ -86,6 +94,7 @@ def render(content, root):
     if imported is None:
         raise SystemExit("wiki site: the content file has no imported wiki text; build it with --wiki")
     out, pages, groups = {}, [], {}
+    built = content.get("built_from")
     for topic in content["topics"]:
         groups.setdefault(topic["all_page"]["id"], []).append(topic)
     for topics in groups.values():
@@ -100,12 +109,12 @@ def render(content, root):
                     out[name] = icons.cut(sheet, topic["icons"]["frames"], entry["icon_frame"])
                     pictures[entry["name"]] = name
             every.update(pictures)
-            pages += [(file_name(key), page, False) for key, page in topic_pages(topic, others, pictures)]
-        pages.append((file_name(spec["id"]), all_page(spec, topics, every), True))
+            pages += [(file_name(key), page, False) for key, page in topic_pages(topic, others, pictures, built)]
+        pages.append((file_name(spec["id"]), all_page(spec, topics, every, built), True))
     files = {name.removesuffix(".html").replace("_", " "): name for name, _, _ in pages} | {"mainpage": "index.html"}
     pages.insert(0, ("index.html", main_page(imported["menu"], files), True))
     for name, page, _ in pages:
-        out[name] = shell(page, name, imported, files).encode("utf-8")
+        out[name] = shell(page, name, imported, files, built).encode("utf-8")
     out["search.js"] = f"const INDEX = {json.dumps(search_index(pages), ensure_ascii=False)};\n".encode("utf-8")
     for name in ASSETS:
         out[name] = (Path(__file__).parent / name).read_text(encoding="utf-8").encode("utf-8")

@@ -47,6 +47,7 @@ h3{font-size:15px;font-weight:bold}
 .n{color:#9a80ff}
 .fix,.wt th.fix{color:#8fd18f}
 .unc{opacity:.65}
+.next{color:#ffb347;font-size:12px;font-weight:normal;white-space:nowrap}
 .sk{display:flex;gap:4px}
 .sk img{width:44px;height:43px;margin-top:3px}
 ul{margin:.3em 0;padding-left:18px}

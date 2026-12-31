@@ -243,8 +243,8 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
     changes = [path for _, path in check_changelog.changed(repo, base)]
     if not any(map(touches_wiki, changes)):
         return 0, ["OK: nothing here can change the wiki (tests, docs, CI and changelog fragments only)"]
-    sync = (check_changelog.register_at(repo, base).get("upstream")
-            != check_changelog.register_at(repo, "HEAD").get("upstream"))
+    upstream = [check_changelog.show(repo, ref, check_changelog.REGISTER).get("upstream") for ref in (base, "HEAD")]
+    sync = upstream[0] != upstream[1]
     merge_base = check_changelog.git(repo, "merge-base", base, "HEAD").decode().strip()
     out, failures = [], []
     if checkout is None:

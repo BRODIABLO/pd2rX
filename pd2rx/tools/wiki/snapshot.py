@@ -4,7 +4,7 @@ import io
 import subprocess
 import tarfile
 
-PATHS = ("files/data/global", "files/data/local", "pd2rx/tools", "pd2rx/wiki")
+PATHS = ("files/data/global/excel", "files/data/local/lng/strings", "pd2rx/tools", "pd2rx/wiki")
 
 
 def unpack(repo, ref, folder):
