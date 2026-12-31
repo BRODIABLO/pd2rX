@@ -62,6 +62,9 @@ the pause menu's Wiki button; a run without it takes the button out again. The l
 synergy with an empty `skill` is a whole tooltip line: print its `effect` alone. Never print `corrections[].text`
 in game: it can hold wiki table markup.
 
+Readability at 720p (BRODIABLO/Diablo#2132): numbers of neighbouring columns keep `MIN_GAP`, `~` is written
+"about", the footer credits are 28 point light gold and Contents is one list from the top.
+
 Two builds run it on `out/data`, after `tools/map_objects.py`:
 
 - `tools/install.ps1 -Data`, the local install. It reads the wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki
