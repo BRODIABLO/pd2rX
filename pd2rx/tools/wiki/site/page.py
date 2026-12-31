@@ -7,6 +7,25 @@ UNCHECKED = ' class="unc" title="From the PD2 wiki, not checked"'
 CORRECTED = ' class="fix" title="Corrected for pd2rX"'
 
 
+def next_release(released):
+    """The mark of a value that is not in the latest release, with the released value; None when it has none."""
+    was = "not in it" if released is None else f"released: {escape(str(released))}"
+    return f' <span class="next">next release, {was}</span>'
+
+
+def next_note(text):
+    return f'<p class="next">next release: {escape(text)}</p>'
+
+
+def footer(built):
+    if not built:
+        return ""
+    release = built["release"]
+    marked = (f'the latest release is {escape(release)}; values marked "next release" differ from it' if release else
+              'pd2rX has no release yet, so nothing is marked "next release"')
+    return f'Built from pd2rX commit {escape(built["commit"])}; {marked}. '
+
+
 def file_name(page_id):
     return re.sub(r"[^\w()-]+", "_", page_id) + ".html"
 
@@ -93,7 +112,7 @@ def menu_items(entries, files):
                    f'<li><span class="no" title="Not built yet">{escape(x["label"])}</span></li>' for x in entries)
 
 
-def shell(page, name, imported, files):
+def shell(page, name, imported, files, built=None):
     """The whole HTML document of `page`."""
     side = "".join(("" if g["title"] == "Navigation" else f'<h3>{escape(g["title"])}</h3>')
                    + f'<ul>{menu_items(g["entries"], files)}</ul>' for g in imported["menu"])
@@ -108,7 +127,7 @@ def shell(page, name, imported, files):
 <input placeholder="Search pd2rX Wiki" aria-label="Search"><div id="hits"></div></div></div>
 <nav id="side"><a id="logo" href="index.html">pd2rX</a>{side}</nav>
 <main><h1>{escape(page.title)}</h1>{"".join(page.parts)}</main>
-<div id="foot">Numbers come from pd2rX's game tables unless marked. Text and layout are adapted from the Project Diablo 2 \
+<div id="foot">{footer(built)}Numbers come from pd2rX's game tables unless marked. Text and layout are adapted from the Project Diablo 2 \
 Wiki: {links}. The adapted text is available under <a href="{escape(imported["license_url"])}">\
 {escape(imported["license"])}</a>, with changes for pd2rX. pd2rX is not affiliated with the Project Diablo 2 team or wiki.</div>
 <script src="search.js"></script><script src="site.js"></script></body></html>
