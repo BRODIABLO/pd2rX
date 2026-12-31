@@ -1,0 +1,46 @@
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+
+from wiki import content  # noqa: E402
+from wiki.topics import uniques_sets, uniques_sets_armor, uniques_sets_sets  # noqa: E402
+
+RAW = re.compile(r"[a-z0-9]_[a-z]|^[a-z][a-z0-9_-]*: |%[+dis]|\u2014|^$|[a-z]+/[a-z]+:")
+
+
+class UniquesSetsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.context = content.Context(ROOT, [], None, None)
+        cls.topics = [m.build(cls.context) for m in (uniques_sets, uniques_sets_armor, uniques_sets_sets)]
+        cls.blocks = [b for t in cls.topics for p in t["pages"] for e in p["entries"] for b in e["blocks"]]
+
+    def test_every_enabled_item_is_on_a_page(self):
+        table = self.context.gen.tables.table
+        gen = self.context.gen
+        rows = [(r, r.get("code", r.get("item"))) for name in ("uniqueitems", "setitems") for r in table(name)
+                if uniques_sets.enabled(r)]
+        rows = [(r, code) for r, code in rows if code in gen.bases]
+        left_out = [r["index"] for r, code in rows if not uniques_sets.page_of(gen, code)]
+        self.assertEqual([name for name in left_out if not name.endswith(" Map")], [])
+        self.assertEqual(len([b for b in self.blocks if b["title"] != "Set bonuses"]), len(rows) - len(left_out))
+
+    def test_every_line_is_readable_game_text(self):
+        bad = [(b["title"], x) for b in self.blocks for x in [*b["lines"], *b["bonuses"]] if RAW.search(x)]
+        self.assertEqual(bad, [])
+        self.assertEqual(sorted(self.context.properties.unknown), [])
+
+    def test_the_pages(self):
+        ids = [p["id"] for t in self.topics for p in t["pages"]]
+        self.assertEqual(len(ids), 26)
+        self.assertEqual([p["id"] for t in self.topics for p in t["pages"] if not p["entries"]], [])
+        common = [e["name"] for e in self.topics[2]["pages"][0]["entries"]]
+        self.assertEqual(len(common), len(uniques_sets_sets.COMMON))
+
+
+if __name__ == "__main__":
+    unittest.main()

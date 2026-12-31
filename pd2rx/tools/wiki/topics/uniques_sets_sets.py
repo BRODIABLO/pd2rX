@@ -1,0 +1,52 @@
+"""Set pages: one entry per set, with its items and its bonuses."""
+
+from .uniques_sets import absent, block, clean, enabled, has_items, lines, topic
+
+ORDER = 302
+COMMON = ("Arctic Gear|Hsarus' Defense|Berserker's Arsenal|Cleglaw's Brace|Infernal Tools|Death's Disguise|"
+          "Sigon's Complete Steel|Isenhart's Armory|Civerb's Vestments|Cathan's Traps|Angelic Raiment|Vidala's Rig|"
+          "Arcanna's Tricks|Iratha's Finery|Milabrega's Regalia|Tancred's Battlegear").split("|")
+UNCOMMON = ("Cow King's Leathers|Sander's Folly|Hwanin's Majesty|Orphan's Call|The Disciple|Naj's Ancient Vestige|"
+            "Sazabi's Grand Tribute|Heaven's Brethren|Bul-Kathos' Children").split("|")
+PAGES = (("Normal", "Common"), ("Exceptional", "Uncommon"), ("Elite", "Class-Focused"))
+
+
+def page_of(name):
+    return "Normal" if name in COMMON else "Exceptional" if name in UNCOMMON else "Elite"
+
+
+def bonuses(context, row, columns, pieces):
+    return [f"{text} ({pieces})" for text in lines(context, row, columns)]
+
+
+def item(context, row):
+    out = block(context, row, row["item"])
+    for i in range(1, 6):
+        out["bonuses"] += bonuses(context, row, [(f"aprop{i}{k}", f"apar{i}{k}", f"amin{i}{k}", f"amax{i}{k}")
+                                                 for k in "ab"], f"{i + 1} items")
+    return out
+
+
+def build(context):
+    if not has_items(context):
+        return absent()
+    table = context.gen.tables.table
+    members = {}
+    for row in table("setitems"):
+        if enabled(row):
+            members.setdefault(row["set"], []).append(row)
+    found = {page: [] for page, _ in PAGES}
+    for row in table("sets"):
+        if row["index"] not in members:
+            continue
+        name = clean(context.gen.tr(row["name"]))
+        total = []
+        for i in range(2, 6):
+            total += bonuses(context, row, [(f"PCode{i}{k}", f"PParam{i}{k}", f"PMin{i}{k}", f"PMax{i}{k}")
+                                            for k in "ab"], f"{i} items")
+        total += bonuses(context, row, [(f"FCode{i}", f"FParam{i}", f"FMin{i}", f"FMax{i}")
+                                        for i in range(1, 9)], "full set")
+        blocks = [item(context, piece) for piece in members[row["index"]]]
+        blocks.append({"title": "Set bonuses", "level": 0, "meta": [], "lines": [], "bonuses": total})
+        found[page_of(name)].append({"name": name, "corrections": [], "blocks": blocks})
+    return topic("sets", "Set Items", "All Set Items", [(page, label, found[page]) for page, label in PAGES])
