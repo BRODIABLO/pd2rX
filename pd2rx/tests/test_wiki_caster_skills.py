@@ -58,6 +58,12 @@ class Pages(unittest.TestCase):
         laid = next(p for p in pages.pages(CONTENT, font.load(ROOT)) if p.title == "Sorceress - Fire Spells")
         self.assertEqual(laid.all_page, "All Sorceress Skills")
 
+    def test_a_checkout_without_the_tables_has_no_pages(self):
+        root = ROOT / "pd2rx/tests/fixtures/wiki/root"  # no missiles.txt
+        built = content.build(root, content.load_corrections(ROOT / "pd2rx/wiki/corrections"))[0]
+        topic = next(t for t in built["topics"] if t["id"] == "sorceress-fire")
+        self.assertEqual((topic["pages"], "icons" in topic), ([], False))
+
 
 if __name__ == "__main__":
     unittest.main()

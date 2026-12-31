@@ -209,10 +209,15 @@ def chain(row, by_table_name):
 def records(context, page):
     gen = context.gen
     spec = PAGES[page]
-    skills, missiles, named = tables_of(gen, spec["owner"]["charclass"])
+    try:
+        skills, missiles, named = tables_of(gen, spec["owner"]["charclass"])
+    except FileNotFoundError:  # a checkout without a table the topic needs has no pages
+        return []
     descs = {r["skilldesc"]: r for r in gen.tables.table("skilldesc") if r["skilldesc"]}
     own = [(name, row, descs[row["skilldesc"]]) for name, row in named.items() if row["skilldesc"] in descs]
-    tab = next(desc["SkillPage"] for name, _, desc in own if name == spec["anchor"])
+    tab = next((desc["SkillPage"] for name, _, desc in own if name == spec["anchor"]), None)
+    if tab is None:
+        return []
     by_table_name = {r["skill"]: r for r in skills}
     shown = {r["skill"]: name for name, r in named.items()}
     entries = []
@@ -305,7 +310,7 @@ def build(context, page):
     spec = PAGES[page]
     owner = spec["owner"]
     entries = records(context, page)
-    text = context.page(page)
+    text = context.page(page) if entries else None
     bodies = {} if text is None else {markup.plain(k): v for k, v in source.sections(text, 2).items()}
     order = list(bodies)
     for entry in entries:
@@ -319,8 +324,10 @@ def build(context, page):
         context.report["differences"] += [f"{page} / {n}: on the wiki, not in pd2rX's tables"
                                           for n in order if n not in names]
     name = f"All {owner['class']} Skills"
+    found = [{"id": page, "title": page, "label": page, "wiki_page": page, "entries": entries}] if entries else []
     return {"id": spec["topic"], "title": f"{owner['class']} - {page}", "kind": "skills",
-            "icons": {"sprite": owner["icons"], "frames": owner["frames"]},
-            "all_page": {"id": name, "title": name, "wiki_page": name, "sections": owner["trees"]},
-            "pages": [{"id": page, "title": page, "label": page, "wiki_page": page,
-                       "entries": entries}]}
+            # the website reads the sprite of every topic that has one
+            **({"icons": {"sprite": owner["icons"], "frames": owner["frames"]}} if found else {}),
+            "all_page": {"id": name, "title": name, "wiki_page": name if found else "Main Page",
+                         "sections": owner["trees"]},
+            "pages": found}
