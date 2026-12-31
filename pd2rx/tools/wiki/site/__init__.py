@@ -130,6 +130,8 @@ def render(content, root):
     for topics in groups.values():
         spec, every = topics[0].get("all_page"), {}
         others = [page for topic in topics for page in topic["pages"]]
+        if not others:  # a cut-down tree has no page of this group: no "All" page, and the menu dims it
+            continue
         for topic in topics:
             pictures = {}
             if "icons" in topic:

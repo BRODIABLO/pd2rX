@@ -93,6 +93,9 @@ def text_blocks(blocks):
 
 
 def notes(entry):
+    """The wiki's notes with our corrections; an entry the wiki lacks shows our own statements in their place."""
+    if "imported" not in entry:
+        return "".join(f'<p>{escape(c["text"])}</p>' for c in entry.get("corrections", []))
     out = []
     for note in entry.get("imported", {}).get("notes", []):
         why = next((c["why"] for c in entry["corrections"] if c["text"] in note["text"]), "")

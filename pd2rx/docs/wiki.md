@@ -184,6 +184,14 @@ files named after it, with no list to edit; a kind without them stops the build:
 - `pd2rx/tools/wiki/game/renderers/<kind>.py`: `page(font, topic, page)`, which returns (menu group, menu label, title,
   `pages.Column`).
 
+A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
+
+- An entry without `imported` shows its `corrections[].text` as paragraphs on the website, never in game.
+- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1.
+- `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
+  kind's own `key(entries)`.
+- `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.
+
 ## Add a correction
 
 Add an entry to the group's file in `pd2rx/wiki/corrections/` with `page`, `section` (the entry's name, or the heading of

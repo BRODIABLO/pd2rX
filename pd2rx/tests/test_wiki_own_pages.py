@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 from wiki import content, game, site  # noqa: E402
 from wiki.game import pages  # noqa: E402
+from wiki.site import page as site_page, skills  # noqa: E402
+from wiki.topics import druid_elemental  # noqa: E402
 
 KIND = "ownpagestest"
 MENU = [{"title": "Navigation", "entries": [{"target": "mainpage", "label": "Main Page"}]},
@@ -140,6 +142,56 @@ class Prose(unittest.TestCase):
                                             "Crafting": "Crafting", "All Topics": "Recipes"})
         self.assertNotIn("links", content_["topics"][0])
         json.dumps(content_)  # nothing is written into the content
+
+
+def skill(**more):
+    return {"name": "Bolt", "icon_frame": 0, "description": "a bolt", "required_level": 1, "synergies": [],
+            "corrections": [{"text": "It hits twice.", "why": "our own", "source": "pd2rx", "corrected": True}],
+            "rows": [{"label": "Damage", "values": ["5", "6"]}], **more}
+
+
+def texts(column):
+    return [node["fields"]["text"] for node in column.children if "text" in node["fields"]]
+
+
+class SkillPages(unittest.TestCase):
+    def drawn(self, entry):
+        found = site_page.Page("Skills", [])
+        skills.render(found, entry, "icon.png")
+        return "".join(found.parts)
+
+    def in_game(self, entry, **more):
+        return texts(pages.skill_page(game.font.load(ROOT), {"entries": [entry]}, "icons", **more))
+
+    def test_our_explanations_show_where_the_wiki_has_no_section(self):
+        self.assertIn("<p>It hits twice.</p>", self.drawn(skill()))
+        self.assertNotIn("It hits twice.", self.drawn(skill(imported={})))
+        self.assertNotIn("It hits twice.", " ".join(self.in_game(skill())))  # may hold wiki markup
+
+    def test_a_row_of_our_own_can_start_at_hard_level_0(self):
+        entry = skill(rows=[{"label": "Bonus", "start": 0, "values": ["5", "6"]}])
+        self.assertIn("<th>Hard Level</th><th>0</th><th>1</th></tr>", self.drawn(entry))
+        shown = self.in_game(entry)
+        self.assertEqual(shown[shown.index("Hard Level") + 1:][:2], ["0", "1"])
+
+    def test_an_in_game_page_can_go_without_the_color_key(self):
+        self.assertIn("Green: corrected for pd2rX.", self.in_game(skill()))
+        self.assertNotIn("Green: corrected for pd2rX.", self.in_game(skill(), color_key=False))
+
+    def test_the_wiki_text_of_another_page_is_read_under_its_own_name(self):
+        seen = []
+        context = types.SimpleNamespace(
+            corrected=lambda name, section, body: seen.append(name) or body, report={"differences": []},
+            notes=lambda name, section, found: seen.append(name) or [],
+            value_marks=lambda name, *more: seen.append(name) or {})
+        druid_elemental.imported(context, skill(), "Required Skills: Spark\nA note.", page="Fire Spells")
+        self.assertEqual(set(seen), {"Fire Spells"})
+
+    def test_an_all_page_without_pages_is_left_out(self):
+        empty = built(page("FAQ"))
+        empty["topics"].append({"title": "Info", "kind": KIND, "pages": [],
+                                "all_page": {"id": "All Topics", "title": "All Topics", "sections": []}})
+        self.assertNotIn("All_Topics.html", site.render(empty, ROOT))
 
 
 if __name__ == "__main__":

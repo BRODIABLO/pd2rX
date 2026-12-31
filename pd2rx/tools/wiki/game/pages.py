@@ -162,7 +162,7 @@ def skill_tables(column, entry):
     groups = {}
     for row in entry["rows"]:
         color = GREEN if row["label"] in replaced else WHITE
-        groups.setdefault((1, len(row["values"])), []).append((row, color))
+        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, color))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
             groups.setdefault((row["start"], len(row["values"])), []).append((row, look(row)))
@@ -186,13 +186,15 @@ def skill_tables(column, entry):
         column.y += 14
 
 
-def skill_page(font, page, icons):
+def skill_page(font, page, icons, color_key=True):
+    """`color_key=False`: a page with no colored statement to explain."""
     column = Column(font)
     shown = [item for entry in page["entries"] for kind in ("rows", "synergies", "notes")
              for item in entry.get("imported", {}).get(kind, []) if not item.get("replaced_by_pd2rx")]
     key = ["Green: corrected for pd2rX."] + \
         (["Grey: from the PD2 wiki, not checked."] if GREY in map(look, shown) else [])
-    column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
+    if color_key:
+        column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
     for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
         extra = entry.get("imported", {})
         column.y += 24
