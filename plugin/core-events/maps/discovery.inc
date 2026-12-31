@@ -787,7 +787,7 @@ static void drop(const Ctx* ctx,D2RL::UnitHandle unit) noexcept {
         const auto result=ledger.dropped(key,row,place.act,players);
         trace("drop-registration",key,row,UINT32_MAX,name(result));
         if(result==DropResult::Registered)
-            announceDrop(ctx,row,static_cast<uint32_t>(unit.bank),place.act,players);
+            announceDrop(ctx,row,static_cast<uint32_t>(place.bank),place.act,players);
     } catch(...) {
         plog::Warn("Grail drop could not be recorded");
         trace("drop-registration",key,row,UINT32_MAX,"allocation-failed");
