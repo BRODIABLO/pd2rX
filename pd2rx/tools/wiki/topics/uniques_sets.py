@@ -22,7 +22,10 @@ SHOWN = ("Axes", "Maces", "Swords", "Daggers", "Throwing", "Spears", "Polearms",
          "Wands", "Scepters", "Class Weapons")
 PD2RX_ONLY = {"Entropy Locket", "Gheed's Wager", "Wraithstep", "Bloodpact Shard", "Unique Warlock Helm", "Sling",
               "Opalvein", "Dreadfang", "Infernal Spire", "Bane's Oathmaker", "Bane's Wraithskin", "Bane's Authority",
-              "Horazon's Countenance", "Horazon's Dominion", "Horazon's Hold", "Horazon's Legacy", "Horazon's Secrets"}
+              "Beacon of Hope", "Horazon's Countenance", "Horazon's Dominion", "Horazon's Hold", "Horazon's Legacy", "Horazon's Secrets"}
+FACETS = {"dmg-fire": "Fire", "dmg-cold": "Cold", "dmg-ltng": "Lightning", "dmg-pois": "Poison"}
+# Items with no stat cell: what they do is pd2rX's own (pd2rx/docs/souls.md).
+NOTES = {"Beacon of Hope": ["Upgraded with class tokens in the Horadric Cube to grant a class Soul companion"]}
 # Codes whose game tooltip has no line: durations inside a damage line, looks, and cells with no property behind them.
 NO_LINE = {"oskill_hide", "state", "pois-len", "cold-len", "bloody", "es-efficiency", "socketed-text"}
 
@@ -104,8 +107,11 @@ def block(context, row, code):
     name = name_of(gen, row)
     if name in PD2RX_ONLY:
         meta.append("pd2rX")
+    if name == "Rainbow Facet":  # eight rows of one name, told apart as the PD2 wiki does, and by their trigger
+        trigger = "Death" if row["prop4"] == "death-skill" else "Level Up"
+        name = f"{name} ({FACETS[row['prop1']]}, {trigger})"
     return {"title": name, "level": level, "meta": meta, "bonuses": [],
-            "lines": lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in range(1, 13)])}
+            "lines": NOTES.get(name, []) + lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in range(1, 13)])}
 
 
 def page_of(gen, code):

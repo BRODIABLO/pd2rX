@@ -41,6 +41,15 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual(lines["Opalvein"][start + 1], "+[3-5]% To Magic Skill Damage")
         self.assertIn("+[20-40]% Enhanced Damage", lines["Opalvein"][start:])
 
+    def test_the_entries_are_told_apart(self):
+        entries = [e for t in self.topics[:2] for p in t["pages"] for e in p["entries"]]
+        facets = [e["name"] for e in entries if e["name"].startswith("Rainbow Facet")]
+        self.assertEqual(len(set(facets)), 8)
+        self.assertIn("Rainbow Facet (Fire, Level Up)", facets)
+        self.assertEqual([b["title"] for b in self.blocks if not b["lines"] and not b["bonuses"]], [])
+        self.assertEqual([p["title"] for p in self.topics[2]["pages"]],
+                         ["Common Sets", "Uncommon Sets", "Class-Focused Sets"])
+
     def test_the_pages(self):
         ids = [p["id"] for t in self.topics for p in t["pages"]]
         self.assertEqual(len(ids), 26)

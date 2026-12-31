@@ -49,4 +49,7 @@ def build(context):
         blocks = [item(context, piece) for piece in members[row["index"]]]
         blocks.append({"title": "Set bonuses", "level": 0, "meta": [], "lines": [], "bonuses": total})
         found[page_of(name)].append({"name": name, "corrections": [], "blocks": blocks})
-    return topic("sets", "Set Items", "All Set Items", [(page, label, found[page]) for page, label in PAGES])
+    out = topic("sets", "Set Items", "All Set Items", [(page, label, found[page]) for page, label in PAGES])
+    for page in out["pages"]:
+        page["title"] = f"{page['label']} Sets"  # the site says "This page lists all <title>"
+    return out
