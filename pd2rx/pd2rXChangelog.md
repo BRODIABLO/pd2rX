@@ -6,7 +6,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 ## Unreleased
 
-## 0.11.0-alpha.pd2rx (2026-12-30)
+## 0.11.0-alpha.pd2rx (2026-12-31)
 
 #### Bug Fixes
 
@@ -118,6 +118,9 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 - A fortified map opened from an old stack keeps its fortification.
 - The Cube shortcuts leave a stack where it is when you have no Horadric Cube.
 - Map orb tooltips now say who sells them, which maps they take and how to infuse them.
+- Shared stash page names and colors are now kept above page 512, up to page 993.
+- A Death Sentry could stop the game with an error; it no longer does.
+- Ctrl + Shift + click on a stash search result no longer sends a hidden potion to the merc belt.
 - With a controller, a Materials tab slot keeps focus after a take or put: A works again at once.
 - pd2rX has its own loot filter, with the same profiles. The volume sliders now affect drop sounds once.
 - Character selection has a Play button under your character.
