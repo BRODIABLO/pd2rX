@@ -195,6 +195,32 @@ def ingredients(gen, row, drop=()):
     return [f"{count} x {name}" if count > 1 else name for name, count in found.items()]
 
 
+def spread(low, high):
+    """"5", "4-8" or "-[5-15]" as a map stat shows its roll."""
+    a, b = int(low), int(high or low)
+    if a == b:
+        return str(a)
+    return f"-[{-b}-{-a}]" if b < 0 else f"[{a}-{b}]"
+
+
+def map_lines(context, code, low, high):
+    """The lines of a property made of map stats ("Monsters have ..."), which the shared renderer lacks; else None."""
+    gen = context.gen
+    prop = gen.props.get(code, {})
+    stats = [gen.item_stats.get(prop[f"stat{i}"], {}) for i in range(1, 8) if prop.get(f"stat{i}")]
+    if not stats or any(s.get("descfunc") not in ("7", "8", "9") or not s["Stat"].startswith("map_") for s in stats):
+        return None
+    lines = []
+    for stat in stats:
+        value = ""
+        if stat.get("descval") != "0":
+            value = spread(low, high) + ("%" if stat["descfunc"] != "9" else "")
+            value = f"+{value}" if stat["descfunc"] == "8" and int(low) > 0 else value
+        words = (gen.tr(stat["descstrpos"]), value, gen.tr(stat["descstr2"]))
+        lines.append(" ".join(w for w in words if w))
+    return lines
+
+
 def modifiers(context, row, prefix=""):
     lines = []
     for i in range(1, 6):
@@ -211,8 +237,12 @@ def modifiers(context, row, prefix=""):
         if code == "oskill" and low.startswith("-"):
             continue  # the upgrade takes the tier below away
         chance = row.data[f"{key} chance"]
-        for line in context.properties.lines(code, row.data[f"{key} param"], row.data[f"{key} min"],
-                                             row.data[f"{key} max"]):
+        param = row.data[f"{key} param"]
+        if code.startswith("rep-") and not param:
+            param = low  # the cube gives the repair rate as the value
+        high = row.data[f"{key} max"]
+        mapped = map_lines(context, code, low, high)
+        for line in mapped if mapped is not None else context.properties.lines(code, param, low, high):
             lines.append(f"{chance}% chance: {line}" if chance not in ("", "0", "100") else line)
     return lines
 
@@ -407,6 +437,153 @@ def crafting_entries(context, rows):
     return out
 
 
+CLASSES = (("One-Handed Weapons", {"weap"}), ("Two-Handed Weapons", {"weap", "2han"}), ("Bows", {"weap", "bow"}),
+           ("Crossbows", {"weap", "xbow"}), ("Quivers", {"misl"}), ("Body Armor", {"armo", "tors"}),
+           ("Helms", {"armo", "helm"}), ("Shields", {"armo", "shld"}), ("Boots", {"armo", "boot"}),
+           ("Gloves", {"armo", "glov"}), ("Belts", {"armo", "belt"}), ("Amulets", {"amul"}),
+           ("Rings", {"ring", "rin"}))
+# The states of an item that a corruption row can ask for.
+STATES = tuple((quality, socket) for quality in ("nor", "hiq", "low", "mag", "rar", "set", "uni", "crf")
+               for socket in ("nos", "sock"))
+
+
+def outcome(context, r):
+    """(kind, text) of a corruption roll's row."""
+    if r.o == "usetype" and "rar" in r.out:
+        return "rare", "Becomes a rare item of the same type"
+    if sockets(r, ""):
+        return "sockets", "Gains sockets: " + sockets(r, "")[5:]
+    text = ", ".join(modifiers(context, r))
+    if r.o not in ("useitem", "usetype"):
+        name = " ".join([*(QUALITIES[t] for t in r.out if t in QUALITIES), word(context.gen, r.o)])
+        return "item", f"Becomes: {name}"
+    return ("modifier", text) if text else ("nothing", "No new modifier")
+
+
+NO_SOCKETS = {"boot", "glov", "belt", "amul", "ring"}  # these item types never have a socket
+ALWAYS_MAGIC = {"amul", "ring", "Annihilus"}  # no normal, superior or low quality ones exist
+
+
+def states_of(types):
+    """The states an item of this class can be in."""
+    plain = {"nor", "hiq", "low"} if types & ALWAYS_MAGIC else {"hiq", "low"} if "misl" in types else set()
+    return tuple((q, s) for q, s in STATES if q not in plain and (s == "nos" or not types & NO_SOCKETS))
+
+
+def odds(rows, types, state):
+    """[(chance out of the total, row)] for an item of these types in this state: the first row in file order
+    whose value the roll does not pass wins."""
+    covered, out = 0, []
+    for r in rows:
+        flags = {t for t in r.inputs[0][1:] if not t.startswith("qty=")}
+        if r.codes[0] in types and flags <= set(state):
+            value = int(r.data["value"])
+            if value > covered:
+                out.append((value - covered, r))
+                covered = value
+    return out
+
+
+def percent(part, total):
+    return f"{round(100 * part / total, 2):g}%"
+
+
+def state_name(states):
+    """The words for the item states that share one set of odds."""
+    qualities = list(dict.fromkeys(q for q, _ in states))
+    socketed = {s for _, s in states}
+    magic = {"mag", "rar", "set", "uni", "crf"}
+    named = "Magic or better" if set(qualities) == magic else ", ".join(QUALITIES[q] for q in qualities)
+    words = [] if set(qualities) >= magic and len(qualities) > 5 else [named]
+    if len(socketed) == 1:
+        words.append("without sockets" if socketed == {"nos"} else "with sockets")
+    return ", ".join(words) or "Any item"
+
+
+def chances(context, rows, types, states):
+    """{state name: {(kind, text): chance}}, the states with equal odds joined, and the total."""
+    found = {}
+    for state in states:
+        rolled = odds(rows, types, state)
+        if not rolled:
+            continue
+        summed = {}
+        for chance, r in rolled:
+            key = outcome(context, r)
+            summed[key] = summed.get(key, 0) + chance
+        found.setdefault(tuple(summed.items()), []).append(state)
+    total = max(int(r.data["value"]) for r in rows if r.codes[0] in types)
+    if len(found) == 1:
+        return {"Chance": dict(next(iter(found)))}, total
+    every = {s for states in found.values() for _, s in states}
+    named = {}
+    for summed, states in found.items():
+        name = state_name(states)
+        if len(every) == 1:
+            name = name.replace(", without sockets", "")
+        named[name] = dict(summed)
+    return named, total
+
+
+def chance_table(title, head, columns, total, kinds=None):
+    """A table of outcomes against the chance in each column; `kinds` sums the outcomes of one kind."""
+    keys = list(dict.fromkeys(key for column in columns.values() for key in column))
+    if kinds:
+        rows = [[label, *(percent(sum(v for k, v in column.items() if k[0] == kind), total)
+                          for column in columns.values())]
+                for kind, label in kinds if any(k[0] == kind for k in keys)]
+    else:
+        rows = [[key[1], *(percent(column[key], total) if key in column else "-" for column in columns.values())]
+                for key in keys if key[0] == "modifier"]
+    return {"title": title, "head": [head, *columns], "rows": rows}
+
+
+KINDS = (("rare", "Becomes rare"), ("sockets", "Gains sockets"), ("modifier", "Gains a modifier"),
+         ("item", "Becomes another item"), ("nothing", "No new modifier"))
+
+
+def corruption_entries(context, rows):
+    shard = [r for r in rows if r.has("wss", "cwss")]
+    rolls = [r for r in shard if r.op == "16"]
+    gear_rows = [r for r in rolls if not on_map(r) and r.codes[0] != "Annihilus"]
+    summary, added, used = [], [], set()
+    for title, types in CLASSES:
+        columns, total = chances(context, gear_rows, types, states_of(types))
+        if not columns:
+            continue
+        summary.append(chance_table(title, "Result", columns, total, KINDS))
+        with_one = {name: c for name, c in columns.items() if any(k[0] == "modifier" for k in c)}
+        table = chance_table(title, "Modifier", with_one, total)
+        if table["rows"]:
+            added.append(table)
+        used |= {r.line for state in states_of(types) for _, r in odds(gear_rows, types, state)}
+    anni = [r for r in shard if r.codes[0] == "Annihilus" or "Annihilus" in r.description]
+    stray = [r.line for r in gear_rows if r.line not in used]
+    if stray:
+        context.gen.warnings["corruption rows no item reaches"] = stray
+    gear_shard = [r for r in shard if not on_map(r) and r not in anni]
+    out = [entry("Equipment Corruptions", gear_shard, summary),
+           {"name": "Equipment Corruption Modifiers", "covers": [], "lines": [], "tables": added}]
+
+    map_rows = [r for r in rolls if on_map(r)]
+    tables = []
+    for tier in sorted({r.codes[0] for r in map_rows}):
+        columns, total = chances(context, map_rows, {tier}, STATES)
+        keys = list(dict.fromkeys(key for column in columns.values() for key in column))
+        name = f"Tier {tier[1]} maps" if tier[1].isdigit() else "Maps"
+        tables.append({"title": name, "head": ["Result", *(["Chance"] if len(columns) == 1 else columns)],
+                       "rows": [[key[1], *(percent(c[key], total) if key in c else "-" for c in columns.values())]
+                                for key in keys]})
+    out.append(entry("Map Corruptions", [r for r in shard if on_map(r)], tables))
+
+    columns, total = chances(context, [r for r in anni if r.op == "16"], {"Annihilus"}, STATES)
+    keys = list(dict.fromkeys(key for column in columns.values() for key in column))
+    out.append(entry("Annihilus Corruptions", anni, [{
+        "title": "", "head": ["Result", "Chance"],
+        "rows": [[key[1], percent(next(iter(columns.values()))[key], total)] for key in keys]}]))
+    return out
+
+
 def cube_rows(context):
     return [Row(r) for r in context.gen.tables.table("cubemain") if r["enabled"] == "1"]
 
@@ -432,7 +609,8 @@ def build(context):
     skipped = left_out(rows)
     rows = [r for r in rows if r.line not in skipped]
     pages = []
-    for page, make in (("Recipes", recipe_entries), ("Crafting", crafting_entries)):
+    for page, make in (("Recipes", recipe_entries), ("Crafting", crafting_entries),
+                       ("Corruptions", corruption_entries)):
         entries = make(context, rows)
         text = context.page(page)
         bodies = {} if text is None else {markup.plain(k): v for level in (2, 3)
