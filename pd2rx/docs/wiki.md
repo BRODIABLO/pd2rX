@@ -72,6 +72,35 @@ The Wiki button is off by default in both. `tools/install.ps1 -WikiButton` or `P
 local install. The release workflow passes no `--button` and empties the variable in its build step.
 The pages are never committed.
 
+## Pull request check
+
+Wiki text is part of a change's definition of done. `pd2rx/tools/check_wiki.py --base origin/main [--wiki CHECKOUT]`
+is the `Wiki` step of `pd2rx-ci`'s `ci` job (BRODIABLO/Diablo#2068). It builds the content file for the merge base
+and for the head, with the in-game pages and the website for the head, and names the sections that differ. It fails
+when:
+
+- the head's wiki does not build, an in-game page is over 1,000 widgets, or a link, anchor, picture or panel button
+  leads nowhere;
+- a new skill, runeword, unique, set item, base item, recipe or zone has no page. While its page group is in
+  `pd2rx/tools/wiki/not_covered.toml` it is listed as "not covered yet" instead. The pull request that adds a group's
+  pages removes its line;
+- numbers change in a section with explanations (or such a section goes), or plugin source under `plugin/` or
+  `pd2rx/companions/` changes, and the pull request neither changes a file under `pd2rx/wiki/` nor has a commit with a
+  line `Wiki: none - <reason>`. A change to `pd2rx/wiki/updates.json` alone is no wiki text.
+
+A change of only tests, docs, `*.md`, `.github/` and changelog fragments passes without a build. A PD2R sync (the
+register's `upstream` moves) fails only when the wiki does not build or a link breaks; the rest is listed
+(BRODIABLO/Diablo#2069 owns the sync rule). Without the wiki text (a fork has no deploy key, and a local run needs
+`--wiki` or `PD2RX_WIKI_CHECKOUT`) the website is not built and only our corrections count as explanations; the
+output says so.
+
+## Next release
+
+`build_wiki.py site` compares its tables with those of the latest pd2rX release (`--release auto`, the default, asks
+GitHub; `--release TAG` and `--release none` do not). A value that differs is marked "next release" and shows the
+released value. Every page names the commit and the release it was built from. While there is no release, pages say
+so and nothing is marked.
+
 ## Add a topic
 
 Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns a topic as above, and list it

@@ -20,6 +20,10 @@ FIXTURES = ROOT / "pd2rx/tests/fixtures/wiki"
 SKILLS = "files/data/global/excel/skills.txt"
 DESCS = "files/data/global/excel/skilldesc.txt"
 RUNES = "files/data/global/excel/runes.txt"
+# files of the sample repository only, so their paths are put together
+RULE = "plugin/core-rules/" + "rule.cpp"
+RULE_TEST = "plugin/tests/" + "rule_test.cpp"
+NOTE = "docs/" + "note.md"
 
 
 def git(folder, *args):
@@ -65,7 +69,7 @@ class Replay(unittest.TestCase):
         put(cls.repo / "pd2rx/wiki/corrections.json", json.dumps([cls.entry]))
         put(cls.repo / "pd2rx/wiki/pin.txt", git(cls.wiki, "rev-parse", "HEAD") + "\n")
         put(cls.repo / "pd2rx/customizations.toml", 'upstream = "a"\n')
-        put(cls.repo / "plugin/core-rules/rule.cpp", "// rule\n")
+        put(cls.repo / RULE, "// rule\n")
         git(cls.repo, "init", "-q")
         git(cls.repo, "add", "-A", "-f")
         git(cls.repo, "commit", "-q", "-m", "base")
@@ -141,19 +145,19 @@ class Replay(unittest.TestCase):
         self.assertIn("new skill:ama 'Volley' has no wiki page", said)
 
     def test_player_facing_plugin_code_needs_the_wiki_line_or_wiki_text(self):
-        self.edit("plugin/core-rules/rule.cpp", "rule", "another rule")
+        self.edit(RULE, "rule", "another rule")
         code, said = self.check("fix\n\nChangelog: none")
         self.assertEqual(code, 1, said)
-        self.assertIn("plugin code changed: plugin/core-rules/rule.cpp", said)
+        self.assertIn(f"plugin code changed: {RULE}", said)
         code, said = self.check("again\n\nWiki: none")
         self.assertEqual(code, 1, "a line without a reason does not count: " + said)
         code, said = self.check("note\n\nWiki: none - refactor, same behaviour")
         self.assertEqual(code, 0, said)
 
     def test_a_tests_only_change_passes_without_a_build(self):
-        put(self.repo / "plugin/tests/rule_test.cpp", "// test\n")
+        put(self.repo / RULE_TEST, "// test\n")
         put(self.repo / "pd2rx/tests/test_new.py", "# test\n")
-        put(self.repo / "docs/note.md", "note\n")
+        put(self.repo / NOTE, "note\n")
         with mock.patch.object(check_wiki, "build_head", side_effect=AssertionError("built")):
             code, said = self.check()
         self.assertEqual(code, 0, said)
