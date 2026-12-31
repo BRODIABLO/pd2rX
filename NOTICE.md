@@ -76,7 +76,7 @@ It does **not** cover, and grants no rights to:
 - **Project Diablo 2 Wiki** ([wiki.projectdiablo2.com](https://wiki.projectdiablo2.com/wiki/Main_Page), text by its contributors,
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)): the `pages/` folder of the private `BRODIABLO/pd2rX-wiki`
   repository holds the imported wiki text, and `pd2rx/tools/build_wiki.py` builds the pd2rX wiki website from it. That folder, the
-  website text adapted from it and the wiki sentences quoted in `pd2rx/wiki/corrections.json` are under CC BY-SA 4.0, not pd2rX's
+  website text adapted from it and the wiki sentences quoted in `pd2rx/wiki/corrections/` are under CC BY-SA 4.0, not pd2rX's
   license. Every website page made from a wiki page links to it, names its revision and states the license. No image of the wiki
   is used, and the samples in `pd2rx/tests/fixtures/wiki/` are our own text.
 - **Skorbis Ingame Wiki** 0.2.1 ([Skorbis/d2rl-skorbis-suite](https://github.com/Skorbis/d2rl-skorbis-suite), MIT, Copyright (c)

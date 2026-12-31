@@ -26,7 +26,7 @@ the wiki, any `git` or `gh` call and any use of the token. To stop the job, set 
 5. Commits them on `updates/pd2-wiki` and opens or updates the pull request. The job owns that branch.
 6. Merges it and moves the pin when the content file and website build from it, every correction applies, no page lost
    more than half its text and the pull request's checks passed. Otherwise the pull request says why and waits. A
-   later run merges it once the reasons are gone, for example after `pd2rx/wiki/corrections.json` was updated.
+   later run merges it once the reasons are gone, for example after a file in `pd2rx/wiki/corrections/` was updated.
 
 The pin moves only when the text also builds against `main` as it is at that moment. If a person merges the pull
 request, the next run moves the pin, provided the text builds with no flagged correction.

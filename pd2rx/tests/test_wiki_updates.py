@@ -173,7 +173,7 @@ class Job(unittest.TestCase):
                              baseline={"season": 14, "patch": 2, "dll_sha256": "a" * 64})
         self.pin = git(self.wiki, "rev-parse", "HEAD")
         self.root_bare, self.root = repository(self.folder, "pd2rX", {
-            "pd2rx/wiki/pin.txt": self.pin + "\n", "pd2rx/wiki/corrections.json": json.dumps([self.entry]),
+            "pd2rx/wiki/pin.txt": self.pin + "\n", "pd2rx/wiki/corrections/druid-elemental.json": json.dumps([self.entry]),
             "pd2rx/wiki/updates.json": json.dumps(self.settings),
             "pd2-baseline.json": json.dumps({"dlls": {"ProjectDiablo.dll": "a" * 64}})})
         self.site = FakeWiki({title: text or f"{title}.\n" for title, text in pages.items()})
@@ -233,7 +233,7 @@ class Changes(Job):
         self.assertEqual((self.site.asked(), self.hub.merges), ([], []))
         body = source.sections(self.site.pages["Elemental Skills"][0], 2)["Hurricane"]
         entry = {**self.entry, "wiki_sha": corrections.fingerprint(body), "find": "lasts a long while"}
-        write(self.root / "pd2rx/wiki/corrections.json", json.dumps([entry]))
+        write(self.root / "pd2rx/wiki/corrections/druid-elemental.json", json.dumps([entry]))
         git(self.root, "commit", "-qam", "correction")
         git(self.root, "push", "-q", "origin", "HEAD:main")
         self.assertEqual(self.daily(), 0, self.out)
@@ -278,7 +278,7 @@ class Changes(Job):
             capture_output=True)
 
         def correct(entries):
-            write(other / "pd2rx/wiki/corrections.json", json.dumps(entries))
+            write(other / "pd2rx/wiki/corrections/druid-elemental.json", json.dumps(entries))
             git(other, "commit", "-qam", "corrections")
             git(other, "push", "-q", "origin", "HEAD:main")
 

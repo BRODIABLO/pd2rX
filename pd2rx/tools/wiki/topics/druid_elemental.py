@@ -7,6 +7,7 @@ import item_database as db
 from .. import markup, source
 from ..properties import num
 
+ORDER = 200  # place among the topics
 PAGE = "Elemental Skills"
 ALL_PAGE = {"id": "All Druid Skills", "title": "All Druid Skills", "wiki_page": "All Druid Skills",
             "sections": [PAGE, "Shape Shifting Skills", "Summoning Skills"]}

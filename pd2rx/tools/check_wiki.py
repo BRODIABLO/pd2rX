@@ -10,7 +10,7 @@ imported PD2 wiki text and the website are not seen, and the output says so.
 The wiki is built for the base and for the head, and the sections that differ are named. It fails when
   1. the head's wiki does not build, an in-game page is over its widget budget, or a link leads nowhere;
   2. a new skill, runeword, unique, set item, base item, recipe or zone has no page. A kind listed in
-     pd2rx/tools/wiki/not_covered.toml has no page group yet and is listed as "not covered yet" instead;
+     pd2rx/tools/wiki/not_covered/ has no page group yet and is listed as "not covered yet" instead;
   3. numbers change in a section that has explanations, or player-facing plugin source or a shipped plugin DLL
      changes, and the pull request neither changes the wiki text under pd2rx/wiki/ nor has a commit with a `Wiki: none - <reason>` line.
 A pull request of only tests, docs, `*.md`, .github/ or changelog fragments passes without a build. A PD2R sync (the
@@ -38,14 +38,14 @@ import item_database as db  # noqa: E402
 from wiki import content, game, site, snapshot  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-NOT_COVERED = "pd2rx/tools/wiki/not_covered.toml"
+NOT_COVERED = "pd2rx/tools/wiki/not_covered"  # one file per page group that has no page yet
 WIKI_TEXT = "pd2rx/wiki/"
 NOT_TEXT = ("pd2rx/wiki/updates.json",)  # the daily job's settings, no wiki text
 PLUGINS = ("plugin/", "pd2rx/companions/")
 SOURCE = (".c", ".cpp", ".h", ".hpp", ".inc", ".inl", ".def", ".rc", ".json", ".toml", ".js", ".lua", ".dll", ".patch")
 NO_WIKI = re.compile(r"^Wiki:[ \t]*none[ \t]*-[ \t]*\S.*$", re.IGNORECASE | re.MULTILINE)
 SHOWN = 40  # sections listed one by one when they need no action
-FIX = (f"change the wiki text in this pull request ({WIKI_TEXT}corrections.json, see pd2rx/docs/wiki.md), or, when "
+FIX = (f"change the wiki text in this pull request ({WIKI_TEXT}corrections/<group>.json, see pd2rx/docs/wiki.md), or, when "
        "the text is still right, add a commit with the line `Wiki: none - <reason>`")
 
 
@@ -180,12 +180,19 @@ def broken_site_links(files):
     return wrong + [f"{name}: {src}" for name, page in pages.items() for src in page.pictures if src not in files]
 
 
+def holds(node, name):
+    """True when the layout `node` or a widget under it has this name."""
+    return node.get("name") == name or any(holds(child, name) for child in node.get("children", []))
+
+
 def broken_panel_links(folder):
-    """In-game buttons under `folder` that open a panel no file holds."""
+    """In-game buttons under `folder` that open a panel no file holds; `<Page>/<n>` also needs its widget `S<n>`."""
     wrong, opened = [], re.compile(rf"PanelManager:OpenPanel:{game.pages.NS}/([^\"\\]+)")
     for path in sorted(folder.glob("*.json")):
         for target in opened.findall(path.read_text(encoding="utf-8")):
-            if not (folder / f"{target.lower()}hd.json").is_file():
+            page, _, section = target.partition("/")
+            panel = folder / f"{page.lower()}hd.json"
+            if not panel.is_file() or section and not holds(json.loads(panel.read_text(encoding="utf-8")), f"S{section}"):
                 wrong.append(f"{path.name}: {target}")
     return wrong
 
@@ -193,7 +200,7 @@ def broken_panel_links(folder):
 def build_head(repo, checkout, work):
     """(content, report, broken links) of the working tree; raises what the builder raises."""
     pin = (repo / WIKI_TEXT / "pin.txt").read_text(encoding="utf-8").strip()
-    built, report = content.build(repo, content.load_corrections(repo / WIKI_TEXT / "corrections.json"), checkout, pin)
+    built, report = content.build(repo, content.load_corrections(repo / WIKI_TEXT / "corrections"), checkout, pin)
     into = work / "game"
     game.write(built, repo, into)
     broken = broken_panel_links(into / game.LAYOUTS / game.pages.NS)
@@ -211,7 +218,7 @@ def base_command(folder, out, checkout):
 
 def uncovered(repo, built, new):
     """(failures, notes) for the content keys `new`, as {(kind, key): name}."""
-    groups = tomllib.loads((repo / NOT_COVERED).read_text(encoding="utf-8"))["groups"]
+    groups = [tomllib.loads(path.read_text(encoding="utf-8")) for path in sorted((repo / NOT_COVERED).glob("*.toml"))]
     waiting = {kind: group for group in groups for kind in group["covers"]}
     paged = {entry["name"].casefold() for entry in sections(built).values() if "name" in entry}
     failures, notes = [], []

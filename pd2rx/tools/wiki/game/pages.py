@@ -3,6 +3,7 @@
 import re
 from typing import NamedTuple
 
+from ..site import renderer_of
 from ..site.runewords import kinds, order
 from .groups import CLASS_PAGES, MENU
 
@@ -229,13 +230,9 @@ def pages(content, font):
     """Every page of the content file, in its order."""
     out = []
     for topic in content["topics"]:
+        lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
         for page in topic["pages"]:
-            if topic["kind"] == "runewords":
-                title, column = page["title"], runeword_page(font, page)
-            elif topic["kind"] == "skills":
-                title, column = topic["title"], skill_page(font, page, icon_file(topic))
-            else:
-                raise SystemExit(f"in-game wiki: no page layout for topic kind {topic['kind']!r}")
+            _group, _label, title, column = lay_out(font, topic, page)
             out.append(Page(page["id"], topic.get("all_page", {}).get("id"), slug(page["id"]), page["label"], title,
                             column))
     return out

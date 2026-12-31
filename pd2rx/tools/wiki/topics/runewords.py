@@ -6,6 +6,7 @@ import item_database as db
 
 from .. import markup, source
 
+ORDER = 100  # place among the topics
 # (our page id and the wiki page's title, itemtypes code, gems.txt column prefix), in menu order.
 # The prefix follows gemapplytype in the item tables; quivers use the shield columns.
 PAGES = (("RWHelms", "Helm Runewords", "helm", "helmMod"), ("RWChests", "Chest Runewords", "tors", "helmMod"),

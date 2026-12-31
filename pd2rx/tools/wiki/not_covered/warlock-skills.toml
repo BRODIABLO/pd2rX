@@ -1,0 +1,4 @@
+# A page group with no page yet: the pull request that adds its pages deletes this file (pd2rx/docs/wiki.md).
+ticket = 2072
+title = "Warlock skills"
+covers = ["skill:war"]
