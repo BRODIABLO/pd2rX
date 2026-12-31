@@ -212,7 +212,7 @@ class Properties:
             if stat == "item_replenish_durability":
                 return f"Repairs 1 Durability in {roll(100 / hi, 100 / lo)} Seconds"
             if stat == "item_replenish_charges":
-                return f"Replenish 1 Charge in {roll(round(100 / hi, 1), round(100 / lo, 1))} Seconds"
+                return fill(text, lo, hi)  # the game's own line
             scale = 2 ** db.number(self.gen.item_stats[stat]["op param"])
             lo, hi = lo / scale, hi / scale
             total = f"[{int(lo)}-{int(hi * 99)}]"
