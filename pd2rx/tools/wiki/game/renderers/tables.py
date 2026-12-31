@@ -1,8 +1,10 @@
 """The in-game pages of the `tables` kind: one text block per column, its rows padded to the same line count."""
 
+from itertools import groupby
+
 from .. import pages
 
-SIZE = 26
+SIZE, INDENT = 26, 30
 
 
 def table(column, rows):
@@ -32,8 +34,24 @@ def table(column, rows):
     column.y += sum(heights) * SIZE * pages.PITCH + 30
 
 
+def explanations(column, sections):
+    """The wiki's sections before the tables: one text block per run of statements with the same look and depth.
+
+    A statement nobody has checked is left out."""
+    for section in sections:
+        column.marks.append((section["heading"], column.y))
+        column.y += column.line(10, column.y, pages.TEXT_WIDTH, section["heading"], pages.GOLD, 38) + 8
+        shown = [block for block in section["blocks"] if block["checked"] or block["corrected"]]
+        for (color, depth), run in groupby(shown, key=lambda block: (pages.look(block), block["depth"])):
+            x = 10 + INDENT * depth
+            texts = [f"- {block['text']}" if depth else block["text"] for block in run]
+            column.y += column.block(x, column.y, pages.TEXT_WIDTH + 10 - x, texts, color, SIZE) + 6
+        column.y += 18
+
+
 def page(font, topic, page):
     column, rows = pages.Column(font), []
+    explanations(column, page.get("imported_intro", []))
     for entry in page["entries"]:
         rows.append(entry)
         if entry.get("last"):

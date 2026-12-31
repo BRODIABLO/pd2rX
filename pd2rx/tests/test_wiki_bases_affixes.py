@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 
 from wiki import content  # noqa: E402
+from wiki.game import font, pages as game  # noqa: E402
+from wiki.game.renderers import tables  # noqa: E402
 from wiki.topics import _bases_affixes  # noqa: E402
 
 
@@ -54,6 +56,30 @@ class Pages(unittest.TestCase):
             for entry in self.pages[page]["entries"]:
                 text = " ".join([*entry["row"], *entry.get("notes", [])])
                 self.assertNotRegex(text, r"%[+ds]|length:|item_num|map_|-\d+ Charges|\[parameter|\[roll")
+
+    def test_the_explanations_stand_above_the_tables_in_game(self):
+        note = {"depth": 0, "checked": True, "corrected": False}
+        page = {"label": "Item Bases", "title": "Item Bases", "imported_intro": [
+            {"heading": "General", "blocks": [
+                {**note, "text": "First statement, " + "long enough to wrap " * 20},
+                {**note, "text": "Ours now.", "corrected": True},
+                {**note, "text": "A list entry.", "depth": 1},
+                {**note, "text": "Nobody proved this.", "checked": False}]},
+            {"heading": "Item Base Tables", "blocks": []}],
+            "entries": [{"name": "Hand Axe", "group": "Axes", "head": [["Name", 1]], "row": ["Hand Axe"],
+                         "notes": [], "first": True, "last": True}]}
+        column = tables.page(font.load(ROOT), {}, page)[3]
+        texts = [c["fields"] for c in column.children if "text" in c["fields"]]
+        shown = "\n".join(f["text"] for f in texts)
+        order = ["General", "First statement", "Ours now.", "- A list entry.", "Item Base Tables", "Axes", "Hand Axe"]
+        self.assertEqual(sorted(order, key=shown.index), order)
+        self.assertNotIn("Nobody proved this.", shown)
+        ours = next(f for f in texts if "Ours now." in f["text"])
+        self.assertEqual(ours["style"]["fontColor"], game.GREEN)
+        first = next(f for f in texts if f["text"].startswith("First statement"))
+        self.assertGreater(len(first["text"].splitlines()), 1)
+        tops = [f["rect"]["y"] + f["rect"]["height"] for f in texts]
+        self.assertLessEqual(max(tops), column.y)
 
 
 if __name__ == "__main__":
