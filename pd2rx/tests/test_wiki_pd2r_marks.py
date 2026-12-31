@@ -1,0 +1,148 @@
+"""What the wiki notes as differing from PD2R (BRODIABLO/Diablo#2221), offline."""
+
+import copy
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+import item_database as db  # noqa: E402
+from wiki import content, pd2r  # noqa: E402
+
+FIXTURE = ROOT / "pd2rx/tests/fixtures/wiki/root"
+TABLES = "files/data/global/excel"
+
+
+def built(*entries):
+    return {"topics": [{"id": "t", "pages": [{"id": "P", "entries": copy.deepcopy(list(entries))}]}]}
+
+
+def compared(ours, theirs):
+    """The entries of `ours` after the comparison with `theirs`."""
+    return pd2r.compare(built(*ours), built(*theirs))["topics"][0]["pages"][0]["entries"]
+
+
+def variant(*texts, types=("Helm",)):
+    return {"types": list(types), "excluded": [], "lines": [{"text": x, "source": "pd2rx"} for x in texts]}
+
+
+def texts(entry):
+    return [line["text"] for line in entry["variants"][0]["lines"]]
+
+
+class Tables(unittest.TestCase):
+    """A checkout with two commits: the first is PD2R's, the working tree is ours."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        shutil.copytree(FIXTURE, self.root, dirs_exist_ok=True)
+        for args in (["init", "-q"], ["config", "core.autocrlf", "false"], ["add", "."],
+                     ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "PD2R"]):
+            self.git(*args)
+        (self.root / "pd2rx").mkdir()
+        (self.root / pd2r.REGISTER).write_text(f'upstream = "{self.git("rev-parse", "HEAD")}"\n', encoding="utf-8")
+        self.runes = (self.root / TABLES / "runes.txt").read_bytes()
+        on = mock.patch.object(pd2r, "MARKS", True)
+        on.start()
+        self.addCleanup(on.stop)
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    def build(self, runes):
+        (self.root / TABLES / "runes.txt").write_bytes(runes)
+        return pd2r.apply(content.build(self.root, [])[0], self.root)
+
+    def runewords(self, runes):
+        found = {}
+        for topic in self.build(runes)["topics"]:
+            for page in topic["pages"] if topic["id"] == "runewords" else []:
+                found.update({entry["name"]: entry for entry in page["entries"]})
+        return found
+
+    def test_a_changed_value_shows_pd2rs_and_a_value_set_back_shows_nothing(self):
+        changed = self.runes.replace(b"str\t5\t9", b"str\t6\t9")
+        self.assertIn("+[7-10] to Strength{{pd2r:+[6-10] to Strength}}", db.dump(self.runewords(changed)))
+        self.assertNotIn("{{", db.dump(self.build(self.runes)))
+
+    def test_a_new_row_is_marked_on_the_entry_and_not_in_its_name(self):
+        row = self.runes.splitlines(keepends=True)[1].replace(b"Sample", b"Another")
+        found = self.runewords(self.runes + row)
+        self.assertEqual({name: entry.get("pd2r_new", False) for name, entry in found.items()},
+                         {"Sample": False, "Another": True})
+        self.assertNotIn("{{", db.dump(found))
+
+    def test_nothing_is_noted_while_the_switch_is_off(self):
+        with mock.patch.object(pd2r, "MARKS", False):
+            found = db.dump(self.build(self.runes.replace(b"str\t5\t9", b"str\t6\t9")))
+        self.assertNotIn("{{", found)
+        self.assertNotIn("pd2r_", found)
+
+
+class Entries(unittest.TestCase):
+    def test_wording_alone_is_no_difference(self):
+        ours = [{"name": "A", "variants": [variant("Increases Speed 5%")]}]
+        theirs = [{"name": "A", "variants": [variant("Increases Speed by 5%")]}]
+        self.assertEqual(compared(ours, theirs), ours)
+
+    def test_an_added_line_is_new_and_a_line_only_pd2r_has_is_listed(self):
+        both = variant("+5 to Strength", "Cannot Be Frozen")
+        [added] = compared([{"name": "A", "variants": [both]}], [{"name": "A", "variants": [variant("+5 to Strength")]}])
+        self.assertEqual(texts(added), ["+5 to Strength", "Cannot Be Frozen{{pd2rx:new}}"])
+        [gone] = compared([{"name": "A", "variants": [variant("+5 to Strength")]}], [{"name": "A", "variants": [both]}])
+        self.assertEqual(texts(gone), ["+5 to Strength"])
+        self.assertEqual(gone["pd2r_removed"], ["Cannot Be Frozen"])
+
+    def test_entry_and_variant_values_that_are_no_text_are_facts(self):
+        ours = {"name": "A", "required_level": 9, "runes": ["El"], "variants": [variant("x", types=("Helm", "Axe"))]}
+        theirs = dict(ours, required_level=11, runes=["Eld"], variants=[variant("x")])
+        [found] = compared([ours], [theirs])
+        self.assertEqual(found["pd2r_facts"], {"required_level": 11, "runes": ["Eld"]})
+        self.assertEqual(found["variants"][0]["pd2r_types"], [{"types": ["Helm"], "excluded": []}])
+        self.assertEqual(found["required_level"], 9)
+
+    def test_skill_rows_and_synergies(self):
+        def skill(values, effect, *more):
+            return {"name": "S", "skill_id": 1, "rows": [{"label": "Mana", "values": values}, *more],
+                    "synergies": [{"skill": "Bolt", "value": "1", "effect": effect}]}
+
+        [found] = compared([skill(["1", "3"], "+5% Damage", {"label": "Radius", "values": ["2"]})],
+                           [skill(["1", "2"], "+4% Damage")])
+        mana, radius = found["rows"]
+        self.assertEqual((mana["label"], mana["values"], mana["pd2r_changed"]), ("Mana", ["1", "3{{pd2r:2}}"], True))
+        self.assertEqual((radius["values"], radius["pd2r_new"]), (["2"], True))
+        self.assertEqual(found["synergies"][0]["effect"], "+5% Damage{{pd2r:+4% Damage}}")
+
+    def test_table_cells_new_rows_and_removed_rows(self):
+        def recipes(*rows):
+            return {"name": "R", "covers": [], "lines": ["7"],
+                    "tables": [{"title": "", "head": ["Item", "Result"], "rows": list(rows)}]}
+
+        [found] = compared([recipes([["Gem", "Key"], "3 Sockets"], ["Orb", ["Ring", "Ethereal"]])],
+                           [recipes([["Gem", "Key"], "2 Sockets"], ["Cube", "Belt"])])
+        rows = found["tables"][0]["rows"]
+        self.assertEqual(rows[0], [["Gem", "Key"], "3 Sockets{{pd2r:2 Sockets}}"])
+        self.assertEqual(rows[1], ["Orb{{pd2rx:new}}", ["Ring", "Ethereal"]])
+        self.assertEqual(found["pd2r_removed"], ["Cube"])
+        self.assertEqual(found["lines"], ["7"])
+
+    def test_entries_of_one_name_pair_in_order_and_a_key_goes_before_the_name(self):
+        ours = [{"name": "A", "description": "1"}, {"name": "A", "description": "3"},
+                {"name": "New name", "key": "k", "description": "1"}]
+        theirs = [{"name": "A", "description": "1"}, {"name": "A", "description": "2"},
+                  {"name": "Old name", "key": "k", "description": "1"}]
+        found = compared(ours, theirs)
+        self.assertEqual([e["description"] for e in found], ["1", "3{{pd2r:2}}", "1"])
+        self.assertFalse(any(e.get("pd2r_new") for e in found))
+
+
+if __name__ == "__main__":
+    unittest.main()

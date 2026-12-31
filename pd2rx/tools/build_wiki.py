@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import item_database as db
-from wiki import content, game, release, site
+from wiki import content, game, pd2r, release, site
 
 WIKI = db.ROOT / "pd2rx" / "wiki"
 
@@ -57,6 +57,8 @@ def main(argv=None):
     if args.command == "site":
         tag = release.latest() if args.release == "auto" else None if args.release == "none" else args.release
         release.add(built, args.root, tag)
+    if args.command != "content":
+        pd2r.apply(built, args.root)  # off until pd2r.MARKS; check_wiki.py diffs `content` builds
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in (("content.json", built), ("report.json", report)):
         (args.out / name).write_text(db.dump(value, 1), encoding="utf-8", newline="\n")
