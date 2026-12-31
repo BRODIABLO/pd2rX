@@ -50,6 +50,13 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual([p["title"] for p in self.topics[2]["pages"]],
                          ["Common Sets", "Uncommon Sets", "Class-Focused Sets"])
 
+    def test_no_bonus_asks_for_more_pieces_than_the_set_has(self):
+        for entry in (e for p in self.topics[2]["pages"] for e in p["entries"]):
+            pieces = len(entry["blocks"]) - 1
+            over = [x for b in entry["blocks"] for x in b["bonuses"]
+                    if (m := re.search(r"\((\d) items\)$", x)) and int(m[1]) > pieces]
+            self.assertEqual(over, [], entry["name"])
+
     def test_the_pages(self):
         ids = [p["id"] for t in self.topics for p in t["pages"]]
         self.assertEqual(len(ids), 26)

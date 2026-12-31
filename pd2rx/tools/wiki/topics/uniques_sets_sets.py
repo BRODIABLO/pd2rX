@@ -1,6 +1,6 @@
 """Set pages: one entry per set, with its items and its bonuses."""
 
-from .uniques_sets import absent, block, clean, enabled, has_items, lines, topic
+from .uniques_sets import absent, block, clean, enabled, has_items, lines, topic, wiki_bodies
 
 ORDER = 302
 COMMON = ("Arctic Gear|Hsarus' Defense|Berserker's Arsenal|Cleglaw's Brace|Infernal Tools|Death's Disguise|"
@@ -19,9 +19,9 @@ def bonuses(context, row, columns, pieces):
     return [f"{text} ({pieces})" for text in lines(context, row, columns)]
 
 
-def item(context, row):
+def item(context, row, pieces):
     out = block(context, row, row["item"])
-    for i in range(1, 6):
+    for i in range(1, pieces):  # a column for more pieces than the set has never applies
         out["bonuses"] += bonuses(context, row, [(f"aprop{i}{k}", f"apar{i}{k}", f"amin{i}{k}", f"amax{i}{k}")
                                                  for k in "ab"], f"{i + 1} items")
     return out
@@ -36,6 +36,7 @@ def build(context):
         if enabled(row):
             members.setdefault(row["set"], []).append(row)
     found = {page: [] for page, _ in PAGES}
+    bodies = {}
     for row in table("sets"):
         if row["index"] not in members:
             continue
@@ -46,9 +47,15 @@ def build(context):
                                             for k in "ab"], f"{i} items")
         total += bonuses(context, row, [(f"FCode{i}", f"FParam{i}", f"FMin{i}", f"FMax{i}")
                                         for i in range(1, 9)], "full set")
-        blocks = [item(context, piece) for piece in members[row["index"]]]
+        pieces = members[row["index"]]
+        blocks = [item(context, piece, len(pieces)) for piece in pieces]
         blocks.append({"title": "Set bonuses", "level": 0, "meta": [], "lines": [], "bonuses": total})
-        found[page_of(name)].append({"name": name, "corrections": [], "blocks": blocks})
+        page = page_of(name)
+        if page not in bodies:
+            bodies[page] = wiki_bodies(context, page, 3)
+        if name in bodies[page]:
+            context.corrected(page, name, bodies[page][name])
+        found[page].append({"name": name, "corrections": context.corrections(page, name), "blocks": blocks})
     out = topic("sets", "Set Items", "All Set Items", [(page, label, found[page]) for page, label in PAGES])
     for page in out["pages"]:
         page["title"] = f"{page['label']} Sets"  # the site says "This page lists all <title>"

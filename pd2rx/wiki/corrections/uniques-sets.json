@@ -1,0 +1,266 @@
+[
+  {
+    "page": "Exceptional",
+    "section": "Cow King's Leathers",
+    "wiki_sha": "120fed9879f3fe00",
+    "find": "| <span class=\"omod\">+100 Defense (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Cow King's Leathers: +100 Defense (Complete Set)."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Cow King's Leathers",
+    "wiki_sha": "120fed9879f3fe00",
+    "find": "| <span class=\"omod\">+100 Life (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Cow King's Leathers: +100 Life (Complete Set)."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Cow King's Leathers",
+    "wiki_sha": "120fed9879f3fe00",
+    "find": "| <span class=\"omod\">+1 To All Skills (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Cow King's Leathers: +1 To All Skills (Complete Set)."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Naj's Ancient Vestige",
+    "wiki_sha": "cc5ceeed30db8e0e",
+    "find": "| <span class=\"omod\">+[1-148]% Better Chance of Getting Magic Items (+1.5% per Character Level) (2 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Naj's Ancient Vestige: Better Chance of Getting Magic Items (+1.5%."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Naj's Ancient Vestige",
+    "wiki_sha": "cc5ceeed30db8e0e",
+    "find": "| <span class=\"omod\">+2 to Fire Skills (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Naj's Ancient Vestige: +2 to Fire Skills (Complete Set)."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Naj's Ancient Vestige",
+    "wiki_sha": "cc5ceeed30db8e0e",
+    "find": "| <span class=\"omod\">Increased Maximum Life 12% (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Naj's Ancient Vestige: Increased Maximum Life 12%."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Naj's Ancient Vestige",
+    "wiki_sha": "cc5ceeed30db8e0e",
+    "find": "| <span class=\"omod\">Replenish Life +20 (Complete Set)</span> || Replenish Life <span class=\"nmod\">+10</span> (Complete Set)",
+    "text": "| <span class=\"omod\">Replenish Life +10 (Complete Set)</span> || Replenish Life <span class=\"nmod\">+10</span> (Complete Set)",
+    "why": "1.13c sets.txt Naj's Ancient Vestige FCode2 regen is 10."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Sazabi's Grand Tribute",
+    "wiki_sha": "77fcc80fd54f0ddd",
+    "find": "| <span class=\"omod\">Poison Length Reduced by 75% (2 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Sazabi's Grand Tribute: Poison Length Reduced by 75%."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Sazabi's Grand Tribute",
+    "wiki_sha": "77fcc80fd54f0ddd",
+    "find": "| <span class=\"omod\">Physical Damage Reduced by 16% (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Sazabi's Grand Tribute: Physical Damage Reduced by 16%."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Sazabi's Grand Tribute",
+    "wiki_sha": "77fcc80fd54f0ddd",
+    "find": "| <span class=\"nmod\">+1 to All Skills (Complete Set)</span> || <span class=\"nmod\">+2</span> to All Skills (Complete Set)",
+    "text": "| || <span class=\"nmod\">+2</span> to All Skills (Complete Set)",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Sazabi's Grand Tribute: +1 to All Skills."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Bul-Kathos' Children",
+    "wiki_sha": "09311769df09d3e2",
+    "find": "| <span class=\"omod\">+200 Defense (Complete Set)</span> || <span class=\"nmod\">+500</span> Defense (Complete Set)",
+    "text": "| <span class=\"omod\">+25 Defense (Complete Set)</span> || <span class=\"nmod\">+500</span> Defense (Complete Set)",
+    "why": "1.13c sets.txt Bul-Kathos' Children FCode4 ac is 25."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Bul-Kathos' Children",
+    "wiki_sha": "09311769df09d3e2",
+    "find": "| <span class=\"omod\">+20% Deadly Strike (Complete Set)</span>|| <span class=\"nmod\">+25%</span> Deadly Strike (Complete Set)",
+    "text": "| || <span class=\"nmod\">+25%</span> Deadly Strike (Complete Set)",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Bul-Kathos' Children: +20% Deadly Strike."
+  },
+  {
+    "page": "Exceptional",
+    "section": "Bul-Kathos' Children",
+    "wiki_sha": "09311769df09d3e2",
+    "find": "| <span class=\"omod\">10% Life Stolen Per Hit (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Bul-Kathos' Children: 10% Life Stolen Per Hit."
+  },
+  {
+    "page": "Normal",
+    "section": "Arctic Gear",
+    "wiki_sha": "fafdfd561a6296dd",
+    "find": "| <span class=\"omod\">+[2-198] to Maximum Cold Damage (+2 per Character Level) (Complete Set)</span> || <span class=\"nmod\">Adds 6-14 Cold Damage (Complete Set)</span>",
+    "text": "| <span class=\"omod\">Adds 6-14 Cold Damage (Complete Set)</span> || <span class=\"nmod\">Adds 6-14 Cold Damage (Complete Set)</span>",
+    "why": "1.13c sets.txt Arctic Gear FCode1 cold-min 6, FCode2 cold-max 14."
+  },
+  {
+    "page": "Normal",
+    "section": "Vidala's Rig",
+    "wiki_sha": "f9470d6337db331f",
+    "find": "| <span class=\"omod\">+[2-198] to Maximum Cold Damage (+2 per Character Level) (Complete Set)</span> || <span class=\"nmod\">Adds 15-20 Cold Damage (Complete Set)</span>",
+    "text": "| <span class=\"omod\">Adds 15-20 Cold Damage (Complete Set)</span> || <span class=\"nmod\">Adds 15-20 Cold Damage (Complete Set)</span>",
+    "why": "1.13c sets.txt Vidala's Rig FCode1 dmg-cold is 15-20."
+  },
+  {
+    "page": "Normal",
+    "section": "Vidala's Rig",
+    "wiki_sha": "f9470d6337db331f",
+    "find": "| <span class=\"omod\">7% Mana Stolen per Hit (2 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Vidala's Rig: 7% Mana Stolen per Hit (2 Items)."
+  },
+  {
+    "page": "Normal",
+    "section": "Infernal Tools",
+    "wiki_sha": "aeba612d263e41f6",
+    "find": "| <span class=\"omod\">Maximum Mana 20% (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Infernal Tools: Maximum Mana 20% (Complete Set)."
+  },
+  {
+    "page": "Normal",
+    "section": "Infernal Tools",
+    "wiki_sha": "aeba612d263e41f6",
+    "find": "| <span class=\"omod\">Cannot Be Frozen (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Infernal Tools: >Cannot Be Frozen (Complete Set)  Removed."
+  },
+  {
+    "page": "Normal",
+    "section": "Civerb's Vestments",
+    "wiki_sha": "a4af041528ff024f",
+    "find": "| Fire Resist +25% (2 Items) || Fire Resist +25% (2 Items)",
+    "text": "| <span class=\"omod\">Fire Resist +15% (2 Items)</span> || Fire Resist +25% (2 Items)",
+    "why": "1.13c sets.txt Civerb's Vestments PCode2a res-fire is 15."
+  },
+  {
+    "page": "Normal",
+    "section": "Civerb's Vestments",
+    "wiki_sha": "a4af041528ff024f",
+    "find": "| <span class=\"omod\">25% Bonus to Attack Rating (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Civerb's Vestments: 25% Bonus to Attack Rating (Complete Set)."
+  },
+  {
+    "page": "Normal",
+    "section": "Civerb's Vestments",
+    "wiki_sha": "a4af041528ff024f",
+    "find": "| <span class=\"omod\">+50 Defense (Complete Set)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Civerb's Vestments: +50 Defense (Complete Set)."
+  },
+  {
+    "page": "Normal",
+    "section": "Cathan's Traps",
+    "wiki_sha": "fd4137a77a22a1c9",
+    "find": "| <span class=\"omod\">Regenerate Mana 16% (2 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Cathan's Traps: Regenerate Mana 16% (2 Items)."
+  },
+  {
+    "page": "Normal",
+    "section": "Arcanna's Tricks",
+    "wiki_sha": "d415d71cb159d99b",
+    "find": "| <span class=\"omod\">+50 to Mana (2 Items)</span> || <span class=\"nmod\">+25</span> to Mana (2 Items)",
+    "text": "| <span class=\"omod\">+25 to Mana (2 Items)</span> || <span class=\"nmod\">+25</span> to Mana (2 Items)",
+    "why": "1.13c sets.txt Arcanna's Tricks PCode2a mana is 25."
+  },
+  {
+    "page": "Normal",
+    "section": "Arcanna's Tricks",
+    "wiki_sha": "d415d71cb159d99b",
+    "find": "| <span class=\"omod\">Regenerate Mana 12% (3 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Arcanna's Tricks: Regenerate Mana 12% (3 Items)."
+  },
+  {
+    "page": "Normal",
+    "section": "Arcanna's Tricks",
+    "wiki_sha": "d415d71cb159d99b",
+    "find": "| +1 to All Skills (Complete Set) || +1 to All Skills (Complete Set)",
+    "text": "| || +1 to All Skills (Complete Set)",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Arcanna's Tricks: +1 to All Skills."
+  },
+  {
+    "page": "Normal",
+    "section": "Iratha's Finery",
+    "wiki_sha": "9581405b08f700eb",
+    "find": "| <span class=\"omod\">+24% Chance to Pierce (3 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Iratha's Finery: +24% Chance to Pierce (3 Items)."
+  },
+  {
+    "page": "Normal",
+    "section": "Milabrega's Regalia",
+    "wiki_sha": "7f0f53e2b47fed5d",
+    "find": "| <span class=\"omod\">+[2-198] to Lightning Damage (+2 per Character Level) (2 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Milabrega's Regalia: to Lightning Damage (+2 per Character Level) (2 Items)."
+  },
+  {
+    "page": "Normal",
+    "section": "Milabrega's Regalia",
+    "wiki_sha": "7f0f53e2b47fed5d",
+    "find": "| <span class=\"omod\">Cannot Be Frozen (3 Items)</span> || <span class=\"omod\">Removed</span>",
+    "text": "",
+    "why": "LoD 1.13c sets.txt and sets.bin have no such set bonus; the line comes from D2R. Milabrega's Regalia: Cannot Be Frozen (3 Items)."
+  },
+  {
+    "page": "Normal",
+    "section": "Infernal Tools",
+    "wiki_sha": "aeba612d263e41f6",
+    "find": "| +150% Damage to Undead || +150% Damage to Undead",
+    "text": "| <span class=\"omod\">+50% Damage to Undead</span> || +150% Damage to Undead",
+    "why": "1.13c gives a wand +50% Damage to Undead by itself (D2Game.dll, blunt types); the +150% is the value after. Static read."
+  },
+  {
+    "page": "Belts",
+    "section": "Snowclash",
+    "wiki_sha": "585c6bf708306c14",
+    "find": "| 5% Chance to Cast Level [7-20] Blizzard when Struck || 5% Chance to Cast Level [7-20] [[Blizzard]] when Struck",
+    "text": "| 5% Chance to Cast Level [7-19] Blizzard when Struck || 5% Chance to Cast Level [7-20] [[Blizzard]] when Struck",
+    "why": "1.13c level formula: (item level - 24) / 4 + 1, and no item level above 99 reaches it: 7 to 19."
+  },
+  {
+    "page": "Swords",
+    "section": "Blacktongue",
+    "wiki_sha": "647a1abf57039753",
+    "find": "| <span class=\"omod\">+113 Poison Damage over 6 Seconds</span> || Adds <span class=\"nmod\">300-360</span> Poison Damage over <span class=\"nmod\">3</span> Seconds",
+    "text": "| <span class=\"omod\">+113 Poison Damage over 6 Seconds</span> || Adds <span class=\"nmod\">299-359</span> Poison Damage over <span class=\"nmod\">3</span> Seconds",
+    "why": "uniqueitems.txt dmg-pois 1022-1226 over 75 frames; a live tooltip shows 299-359."
+  },
+  {
+    "page": "Quivers",
+    "section": "Swiftwind Needle",
+    "wiki_sha": "d318f463868ac64e",
+    "find": "| <span class=\"nmod\">-25 Monster Defense Per Hit</span>",
+    "text": "| <span class=\"nmod\">-[20-30] to Monster Defense Per Hit</span>",
+    "why": "uniqueitems.txt dmg-ac is -20 to -30, rolled; the engine swaps the two bounds."
+  },
+  {
+    "page": "Elite",
+    "section": "Immortal King",
+    "wiki_sha": "93005246283fc9a5",
+    "find": "| || <span class=\"nmod\">+20% Splash Radius (Complete Set)</span> ",
+    "text": "",
+    "why": "No sets.txt or setitems.txt cell and no ProjectDiablo.dll read of the radius stat gives Immortal King splash radius."
+  }
+]

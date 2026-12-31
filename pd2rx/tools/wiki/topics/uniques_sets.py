@@ -2,6 +2,7 @@
 
 import item_database as db
 
+from .. import markup, source
 from . import runewords
 
 ORDER = 300
@@ -124,6 +125,12 @@ def page_of(gen, code):
     return None  # the unique maps, which the zones pages hold (#2076)
 
 
+def wiki_bodies(context, page, level):
+    """{entry name: its section} of the imported page; nothing without the wiki checkout."""
+    text = context.page(page.replace("_", " "))
+    return {} if text is None else {markup.plain(k): v for k, v in source.sections(text, level).items()}
+
+
 def unique_topic(context, ident, title, wiki_page, wanted):
     found = {page: [] for page in wanted}
     for row in context.gen.tables.table("uniqueitems"):
@@ -132,6 +139,12 @@ def unique_topic(context, ident, title, wiki_page, wanted):
             if page in found:
                 item = block(context, row, row["code"])
                 found[page].append({"name": item["title"], "corrections": [], "blocks": [item]})
+    for page, entries in found.items():
+        bodies = wiki_bodies(context, page, 4)
+        for entry in entries:
+            entry["corrections"] = context.corrections(page, entry["name"])
+            if entry["corrections"] and entry["name"] in bodies:  # the wiki's text is not shown, only checked
+                context.corrected(page, entry["name"], bodies[entry["name"]])
     return topic(ident, title, wiki_page, [(page, page.replace("_", " "), sorted(
         entries, key=lambda e: (e["blocks"][0]["level"], e["name"]))) for page, entries in found.items()])
 
