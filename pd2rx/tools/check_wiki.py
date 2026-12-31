@@ -264,7 +264,8 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
                 differences = compared(json.loads((work / "base-out/content.json").read_text(encoding="utf-8")),
                                        json.loads(db.dump(built)))
         if sync and builder is not None:
-            marked = {(m["page"], m["section"]) for m in marks.load(repo)}
+            shown = marks.active(marks.load(repo), content.load_corrections(repo / mark_wiki.CORRECTIONS))
+            marked = {(m["page"], m["section"]) for m in shown}
             unmarked = [f"{w['page']} / {w['section']}" for w in mark_wiki.due(repo, merge_base, work / "marks")
                         if (w["page"], w["section"]) not in marked]
         new = inventory(repo)

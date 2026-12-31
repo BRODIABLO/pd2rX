@@ -216,6 +216,9 @@ class Replay(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn('lack the "explanation being checked" mark: Elemental Skills / Hurricane', said)
         self.assertIn(f"mark_wiki.py --base {self.base}", said)
+        stale = '[{"page": "Elemental Skills", "section": "Hurricane", "text": "0", "upstream": "a"}]'
+        put(self.repo / "pd2rx/wiki/checking.json", stale)  # its text was edited since: no wiki shows it
+        self.assertEqual(self.check()[0], 1)
         with mock.patch.object(mark_wiki, "REPO", self.repo):
             self.assertEqual(mark_wiki.main(["--base", self.base]), 0)
         self.assertIn('"section": "Hurricane"', (self.repo / "pd2rx/wiki/checking.json").read_text(encoding="utf-8"))
