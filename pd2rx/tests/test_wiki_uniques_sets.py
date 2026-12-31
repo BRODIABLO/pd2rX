@@ -103,7 +103,8 @@ class UniquesSetsTest(unittest.TestCase):
                 ("Cleglaw's Pincers", "+15 Poison Damage over 3 Seconds"),
                 ("Uldyssian's Awakening", "+1 to Minimum Damage per point of Energy"),
                 ("Hellrack", "Adds 63-324 Fire Damage"), ("Hellrack", "Adds 63-324 Cold Damage"),
-                ("Gravenspine", "Adds 4-8 Cold Damage")):
+                ("Gravenspine", "Adds 4-8 Cold Damage"),
+                ("Gleamscythe", "Adds [3-6]-[6-10] Cold Damage")):
             self.assertIn(line, lines[title], title)
         every = [x for b in self.blocks for x in b["lines"] + b["bonuses"]]
         self.assertIn("Adds 13-17 Poison Damage over 3 Seconds (full set)", every)

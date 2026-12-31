@@ -156,9 +156,13 @@ def joined(context, cells):
         out["pois-min"], out["pois-max"] = context.properties.lines("dmg-pois", length, low, high)[0], None
     for element, word in (("dmg", ""), ("fire", "Fire "), ("ltng", "Lightning "), ("cold", "Cold "), ("mag", "Magic ")):
         low, high = cells.get(f"{element}-min"), cells.get(f"{element}-max")
-        if low and high and all(low[1:]) and all(high[1:]) and db.number(low[2]) < db.number(high[1]):
-            first, second = (roll(db.number(a), db.number(b)) for _, a, b in (low, high))
-            out[f"{element}-min"], out[f"{element}-max"] = f"Adds {first}-{second} {word}Damage", None
+        if not (low and high and all(low[1:]) and all(high[1:])):
+            continue
+        if element == "dmg" and db.number(low[2]) >= db.number(high[1]):
+            continue  # only the physical lines stay apart; elemental and magic ones are always one
+        first, second = (roll(db.number(a), db.number(b)) for _, a, b in (low, high))
+        said = f"+{first} {word}Damage" if first == second and low[1] == low[2] else f"Adds {first}-{second} {word}Damage"
+        out[f"{element}-min"], out[f"{element}-max"] = said, None
     return out
 
 
