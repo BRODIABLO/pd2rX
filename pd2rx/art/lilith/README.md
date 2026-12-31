@@ -13,7 +13,10 @@ albedo maps are 4096 square, and the ORM map is 2048 square.
 
 Start with the merged index containing the other models. From the repository
 root, with the pinned toolkit on PYTHONPATH, run the following Python code.
-The installer generates the loader cache separately.
+The installer generates the loader's model records separately. Keep the five
+`pd2rx_lilith/` entries in `files/data/hd/texture_desc_cache.json` when merging.
+Each thumbnail contains the five smallest mipmaps from its own texture (16x16
+through 1x1). Refresh the matching descriptor if a texture changes.
 
 ```python
 import json

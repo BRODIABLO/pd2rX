@@ -64,3 +64,17 @@ kind = "file"
 file = "files/data/hd/model_lod_desc.bin"
 why = "Register the four skinned detail levels of Lilith’s torso."
 verify = "Check that the new record matches pd2rx/art/lilith/lod.json."
+
+[[change]]
+id = "uber-lilith-texture-desc-cache-json"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = [
+    "data/hd/character/enemy/pd2rx_lilith/lilith_alb.texture",
+    "data/hd/character/enemy/pd2rx_lilith/lilith_ash.texture",
+    "data/hd/character/enemy/pd2rx_lilith/lilith_msk.texture",
+    "data/hd/character/enemy/pd2rx_lilith/lilith_nrm.texture",
+    "data/hd/character/enemy/pd2rx_lilith/lilith_orm.texture",
+]
+why = "Lilith uses five textures at new paths. Register their formats, sizes and thumbnail mipmaps."
+verify = "Compare the five descriptors and their thumbnails with the texture files, then check Lilith in Hell."
