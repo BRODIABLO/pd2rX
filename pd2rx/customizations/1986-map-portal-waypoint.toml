@@ -1,0 +1,42 @@
+# --- BRODIABLO/Diablo#1986: a map opened on the Harrogath waypoint puts its portal beside the waypoint.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "map-portal-waypoint"
+kind = "file"
+file = "plugin/core-events/maps/native_open.cpp"
+contains = ["mutations->stageRel32Patch(context, transaction, &request, &operation)", "InstallPortalSpotPart);"]
+why = "D2R opens the portal nearest the player; on the waypoint pad a click on its middle opened the waypoint menu."
+verify = "In game, open a map on the Harrogath waypoint: a click on the portal's middle enters the map."
+
+[[change]]
+id = "map-portal-waypoint-rule"
+kind = "file"
+file = "plugin/core-events/maps/native_open.h"
+contains = ["constexpr auto OnWaypoint(Spot portal, Spot waypoint) noexcept -> bool", "constexpr auto PortalSpot("]
+why = "Which spots the waypoint covers and where the portal goes instead, without engine types."
+verify = "plugin/tests/native_open_check.cpp."
+
+[[change]]
+id = "map-portal-waypoint-check"
+kind = "file"
+file = "plugin/tests/native_open_check.cpp"
+contains = ["a portal off the pad never moves", "from the pad to the clean spot on the left"]
+why = "Host check with the portal places measured in game."
+verify = "plugin/build.ps1 -Tests runs native_open_check."
+
+[[change]]
+id = "map-portal-waypoint-entry-uses"
+kind = "file"
+file = "plugin/core-events/entry_uses.inc"
+contains = ["\"mapportalspot\""]
+why = "The generated signature gate of the new part."
+verify = "The build's CTest runs entry_uses_check."
+
+[[change]]
+id = "map-portal-waypoint-doc"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["it goes to the free spot just left or right of the pad instead"]
+why = "Says where the map portal opens on the waypoint."
+verify = "Read the Decisions section."

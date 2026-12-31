@@ -13,6 +13,11 @@
 // patched item-use handler reads, so a map whose open made no portal is kept (d2r-tools#592). Hooks, not an SDK service:
 // no service covers the server's item spell check or use, nor its removal of the used item.
 //
+// The portal beside the waypoint (BRODIABLO/Diablo#1986): D2R's OpenRedPortal takes the free spot nearest the player, which
+// on the waypoint pad gives the portal's clicks to the waypoint. The part `mapportalspot` points OpenRedPortal's one call
+// of FindFreeSpot at PlacePortal, which acts only while SpellUse opens a map. No SDK service covers it: WorldService's
+// openPortal makes a pair of portals and takes no counter. A part of its own: without it maps open at D2R's spot.
+//
 // Every other spell goes on to D2R untouched: the uber keys' spell 19 (uber_entry.cpp's table slot 0) and the Almanac's
 // spell 18 (core-rules' use slot 14) run from the tables behind these dispatchers.
 #include "native_open.h"
@@ -33,6 +38,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <utility>
 #include <vector>
@@ -50,6 +56,9 @@ static_assert(native_open::TierLevels == native_map::LastLevel - native_map::Fir
 constexpr int32_t StatLevel = 12;      // itemstatcost level
 constexpr int32_t RiteOfPassage = 39;  // the Ancients
 constexpr int32_t CantDoThat = 0x15;
+constexpr int32_t UnitObject = 2;
+constexpr int32_t WaypointObject = 429;     // Harrogath's waypoint (objects.txt)
+constexpr uint32_t PortalSpotCallAt = 0xb0;  // OpenRedPortal's call of FindFreeSpot (0x5da8b0)
 
 using SpellFn = uint64_t (*)(Game* game, Unit* player, Unit* item, Unit* target) noexcept;
 SpellFn g_checkOriginal = nullptr;
@@ -57,6 +66,8 @@ SpellFn g_useOriginal = nullptr;
 std::atomic<bool> g_gated {false};     // the check hook is in: until then the use leaves maps to D2R
 std::atomic<bool> g_keepOnFail {false};  // the use-consume patch is in
 uint64_t g_consumeRva = 0;
+
+thread_local bool t_opening = false;  // SpellUse is in OpenRedPortal: PlacePortal may move the portal
 
 // Status counters (proof for the game check): checks, refusals per gate, opened, D2R refusals, kept items
 std::atomic<uint32_t> g_checks {0}, g_opened {0}, g_failed {0}, g_kept {0};
@@ -208,8 +219,10 @@ auto SpellUse(Game* game, Unit* player, Unit* item, Unit* target) noexcept -> ui
 		return native_open::UseConsumeKeep;
 	}
 	entrance_look::Opening(game, player, level);  // before D2R builds the entrance on any client (#3523)
+	t_opening = true;
 	const int32_t opened = d2r::Engine<int32_t (*)(Game*, Unit*, uint32_t, int32_t, int32_t) noexcept>(
 		d2r::sig::OpenRedPortal)(game, player, OpenKey, level, 1);
+	t_opening = false;
 	if (opened == 0) {
 		entrance_look::Failed(level);
 		plog::Warn("native map: no red portal to level %d (D2R refused), %s (%u failed)", level,
@@ -226,6 +239,108 @@ auto SpellUse(Game* game, Unit* player, Unit* item, Unit* target) noexcept -> ui
 	native_stats::RouteMapStats(game, item, level);  // B2 (#2361): the map's stats, while the item is still here
 	plog::Info("native map: red portal to level %d (tier %d), %u opened", level, native_open::TierOf(level), ++g_opened);
 	return native_open::UseConsumeRemove;
+}
+
+// Harrogath's waypoint in `room` or the rooms around it
+auto FindWaypoint(void* room, native_open::Spot* at) noexcept -> bool {
+	void** rooms = nullptr;
+	uint32_t count = 0;
+	d2r::Engine<void (*)(void*, void***, uint32_t*) noexcept>(d2r::sig::NearRooms)(room, &rooms, &count);
+	for (uint32_t r = 0; rooms != nullptr && r < count; ++r) {
+		if (rooms[r] == nullptr) {
+			continue;
+		}
+		for (auto* unit = d2r::Engine<Unit* (*)(void*) noexcept>(d2r::sig::RoomFirstUnit)(rooms[r]); unit != nullptr;
+		     unit = d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::NextUnitInRoom)(unit)) {
+			if (At<int32_t>(unit, d2r::rva::UnitType) == UnitObject &&
+			    At<int32_t>(unit, d2r::rva::UnitClassId) == WaypointObject) {
+				int32_t xy[2] = {};
+				d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::UnitCoords)(unit, xy);
+				*at = {xy[0], xy[1]};
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+// In place of FindFreeSpot in OpenRedPortal: D2R's own search first, then beside the waypoint when a map portal would
+// stand on it. `xy` is the player's place and becomes the portal's; `found` gets its room, null when nothing is free.
+void PlacePortal(Game* game, void* room, int32_t* xy, uint32_t size, uint32_t mask, void** found, uint64_t rings,
+                 int32_t reach) noexcept {
+	const auto freeSpot = d2r::Engine<void (*)(Game*, void*, int32_t*, uint32_t, uint32_t, void**, uint64_t, int32_t) noexcept>(
+		d2r::sig::FindFreeSpot);
+	freeSpot(game, room, xy, size, mask, found, rings, reach);
+	native_open::Spot waypoint {};
+	if (!t_opening || *found == nullptr || !FindWaypoint(*found, &waypoint)) {
+		return;
+	}
+	const native_open::Spot stock {xy[0], xy[1]};
+	void* movedRoom = nullptr;
+	const native_open::Spot spot = native_open::PortalSpot(
+		stock, waypoint, [&](native_open::Spot wanted, native_open::Spot* at) noexcept {
+			// FindFreeSpot never tries its centre: its first try is one tile left and one down (-1, +1)
+			int32_t centre[2] = {wanted.x + 1, wanted.y - 1};
+			void* near = d2r::Engine<void* (*)(void*, int32_t, int32_t) noexcept>(d2r::sig::RoomAtXY)(room, centre[0], centre[1]);
+			movedRoom = nullptr;
+			if (near != nullptr) {
+				freeSpot(game, near, centre, size, mask, &movedRoom, rings, reach);
+			}
+			*at = {centre[0], centre[1]};
+			return movedRoom != nullptr;
+		});
+	if (spot == stock) {
+		if (native_open::OnWaypoint(stock, waypoint)) {
+			plog::Warn("native map: the portal stays on the waypoint at %d,%d, no free spot beside it", stock.x, stock.y);
+		}
+		return;
+	}
+	xy[0] = spot.x;
+	xy[1] = spot.y;
+	*found = movedRoom;
+	plog::Info("native map: portal moved off the waypoint at %d,%d: %d,%d -> %d,%d", waypoint.x, waypoint.y, stock.x, stock.y,
+	           spot.x, spot.y);  // one line per opened map
+}
+
+// Points OpenRedPortal's call of FindFreeSpot at PlacePortal; D2RLoader makes the relay. Off when the call is not D2R's.
+void InstallPortalSpotPart(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
+	const uint64_t site = d2r::sig::OpenRedPortal.rva + PortalSpotCallAt;
+	uint8_t stock[5] = {};
+	int32_t rel = 0;
+	if (d2r::sig::OpenRedPortal.state == sigscan::State::Ok && d2r::sig::FindFreeSpot.state == sigscan::State::Ok) {
+		std::memcpy(stock, reinterpret_cast<const void*>(context->exeBase + site), sizeof(stock));
+		std::memcpy(&rel, stock + 1, sizeof(rel));
+	}
+	const D2RL::MutationService* mutations = nullptr;
+	D2RL::Mutations::TransactionHandle transaction = 0;
+	if (stock[0] != 0xe8 || site + sizeof(stock) + static_cast<int64_t>(rel) != d2r::sig::FindFreeSpot.rva ||
+	    context->QueryService(&mutations) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasMutationServiceField(mutations, D2RL::MutationServiceRequiredSize) ||
+	    mutations->beginTransaction(context, &transaction) != D2RL::Mutations::Result::Success) {
+		std::snprintf(report, size, "FAILED (the call of FindFreeSpot differs or no mutation service), portals stay at D2R's spot");
+		return;
+	}
+	const D2RL::Mutations::Rel32PatchRequest request {
+		.structSize = D2RL::Mutations::Rel32PatchRequestSize,
+		.rva = site,
+		.expected = stock,
+		.expectedSize = sizeof(stock),
+		.kind = D2RL::Rel32PatchKind::Call,
+		.targetRva = reinterpret_cast<uint64_t>(&PlacePortal) - context->exeBase,
+		.size = sizeof(stock)};
+	D2RL::Mutations::OperationHandle operation = 0;
+	D2RL::Mutations::CommitResult result {.structSize = D2RL::Mutations::CommitResultSize};
+	const auto staged = mutations->stageRel32Patch(context, transaction, &request, &operation);
+	if (staged != D2RL::Mutations::Result::Success ||
+	    mutations->commit(context, transaction, &result) != D2RL::Mutations::Result::Success ||
+	    result.result != D2RL::Mutations::Result::Success) {
+		mutations->cancelTransaction(context, transaction);
+		std::snprintf(report, size, "FAILED (stage %d, commit %d), portals stay at D2R's spot", static_cast<int>(staged),
+		              static_cast<int>(result.result));
+		return;
+	}
+	std::snprintf(report, size, "OpenRedPortal's spot search at 0x%llx, beside object %d", static_cast<unsigned long long>(site),
+	              WaypointObject);
 }
 
 // The item-use handler's removal test right after its ItemSpellUse call (native_open.h), found by signature and
@@ -298,6 +413,7 @@ void NativeOpenCounters(char* out, size_t size) noexcept {
 
 // Order 6: right after nativemaps (5), which logs the signatures this part reads
 parts::PartReg r6(6, "nativeopen", InstallNativeOpenPart);
+parts::PartReg r11(11, "mapportalspot", InstallPortalSpotPart);
 parts::CountersReg c6(6, NativeOpenCounters);
 
 }  // namespace

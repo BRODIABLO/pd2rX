@@ -135,6 +135,8 @@ map and `t14` Sanatorium is tier 1. The research's "T4" and "T5" are only the it
   the deviation list; no whole group of stats is approximated up front.
 - **Opening a map:** a right-click in Harrogath, as in PD2 (misc `pSpell` 12 -> 16). PD2's gates apply: Hell, level 80+,
   the Ancients killed, one map or uber area per game. The plugin makes the red portal itself.
+  D2R puts it on the free spot nearest the player. On the Harrogath waypoint, where a click on the portal would open the
+  waypoint menu, it goes to the free spot just left or right of the pad instead (BRODIABLO/Diablo#1986).
   Reimagined's cube output `Red Portal,lvl=<id>` shows that a red portal reaches any Act V level, but it is not used as
   a recipe, because a recipe would change the controls and skip the gates.
 - **Which area a map opens** comes from `ProjectDiablo.dll`, read with Ghidra, never paired by name. [MS1](https://github.com/synpoox/pd2-resurrected/issues/216) found that
