@@ -15,6 +15,7 @@ FIXED = {
 }
 ADDED = {"dmg-norm": "", "dmg-fire": "Fire ", "dmg-ltng": "Lightning ", "dmg-cold": "Cold ", "dmg-mag": "Magic ",
          "dmg-elem": "Fire/Lightning/Cold "}
+MAP_LENGTHS = {"map_mon_coldlength": "Chill", "map_mon_poisonlength": "Poison"}
 
 
 def num(value):
@@ -23,6 +24,10 @@ def num(value):
 
 def roll(lo, hi):
     return num(lo) if lo == hi else f"[{num(min(lo, hi))}-{num(max(lo, hi))}]"
+
+
+def seconds(lo, hi):
+    return f"{roll(lo, hi)} Second" + ("" if lo == hi == 1 else "s")
 
 
 def signed(lo, hi):
@@ -146,7 +151,7 @@ class Properties:
             return [f"Level {value} Energy Shield When Equipped"]
         if code in ("cold-len", "pois-len"):  # frames, 25 to the second
             what = "Chill" if code == "cold-len" else "Poison"
-            return [f"{what} lasts {roll(lo / 25, hi / 25)} Seconds"]
+            return [f"{what} lasts {seconds(lo / 25, hi / 25)}"]
         if code == "sock":
             count = param or (value if hi else "")
             return ["Socketed" + (f" ({count})" if count else "")]
@@ -154,8 +159,10 @@ class Properties:
             return [self.gen.tr("strethereal", "Ethereal (Cannot be Repaired)")]
         if code == "sorc-skill-rand-ctc":  # pd2rX's own function (plugin/core-rules/item_rules.cpp)
             delayed = int(lo * 0.67)
+            level = roll(hi - 4, hi)  # less (required level - 6) / 6 of the skill picked, which is 1 to 30
             return [f"+{param} to a Random Sorceress Skill",
-                    f"{num(lo)}% Chance to Cast that Skill on Casting ({delayed}% when it has a Casting Delay)"]
+                    f"{num(lo)}% Chance to Cast that Skill at Level {level} on Casting"
+                    f" ({delayed}% when it has a Casting Delay)"]
         if code in FIXED:
             return [FIXED[code].format(v=value)]
         if code == "freeze":
@@ -167,7 +174,7 @@ class Properties:
         if code == "dmg-pois":
             frames = db.number(param)
             a, b = round(lo * frames / 256), round(hi * frames / 256)
-            return [(f"+{a}" if a == b else f"Adds {a}-{b}") + f" Poison Damage over {num(frames // 25)} Seconds"]
+            return [(f"+{a}" if a == b else f"Adds {a}-{b}") + f" Poison Damage over {seconds(frames // 25, frames // 25)}"]
         row = self.gen.props.get(code)
         if not row and self._group(code):
             return self._choices(self._group(code))
@@ -177,7 +184,8 @@ class Properties:
         parts = [i for i in range(1, 8) if row[f"func{i}"]]
         if len(parts) > 1:  # an element's own stat line says it; func 21 would name a class
             parts = [i for i in parts if (row[f"func{i}"], row[f"stat{i}"]) != ("21", "item_elemskill")]
-        return [self._function(row[f"func{i}"], row[f"stat{i}"], row[f"val{i}"], param, lo, hi) for i in parts]
+        return [line for i in parts  # a game string can hold two lines
+                for line in self._function(row[f"func{i}"], row[f"stat{i}"], row[f"val{i}"], param, lo, hi).split("\n")]
 
     def _function(self, func, stat, val, param, lo, hi):
         text = self.gen.tr(self.gen.item_stats.get(stat, {}).get("descstrpos", ""), "")
@@ -202,15 +210,17 @@ class Properties:
             tab = int(param)
             stats = [r for r in self._table("charstats") if r["class"] != "Expansion"][tab // 3]
             return f"{fill(self.gen.tr(stats[f'StrSkillTab{tab % 3 + 1}']), lo, hi)} ({CLASSES[tab // 3]} Only)"
-        if func == "24":
+        if stat == "item_reanimate":
             # by *hcIdx: the table's "Expansion" line shifts every row after monster 409
             monster = next(r for r in self._table("monstats") if r["*hcIdx"] == param)
             return f"{roll(lo, hi)}% Reanimate as: {self.gen.tr(monster['NameStr'])}"
         if func == "17":
             if param:
                 lo = hi = db.number(param)
+            if stat in MAP_LENGTHS:  # frames, with no string of their own
+                return f"Monsters' {MAP_LENGTHS[stat]} lasts {seconds(lo / 25, hi / 25)}"
             if stat == "item_replenish_durability":
-                return f"Repairs 1 Durability in {roll(100 / hi, 100 / lo)} Seconds"
+                return f"Repairs 1 Durability in {seconds(100 / hi, 100 / lo)}"
             if stat == "item_replenish_charges":
                 return fill(text, lo, hi)  # the game's own line
             scale = 2 ** db.number(self.gen.item_stats[stat]["op param"])

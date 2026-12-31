@@ -75,7 +75,7 @@ class PropertyText(unittest.TestCase):
 
     def test_skill_properties(self):
         self.says(["+2 to a Random Sorceress Skill",
-                   "12% Chance to Cast that Skill on Casting (8% when it has a Casting Delay)"],
+                   "12% Chance to Cast that Skill at Level [22-26] on Casting (8% when it has a Casting Delay)"],
                   "sorc-skill-rand-ctc", "2", "12", "26")
         self.says(["Your Ravens Deal +1250 Cold Damage"], "eaglehorn-raven", "", "1250", "1250")
         self.says(["Cold Arrow fires [3-4] additional arrows"], "extra-cold-arrows", "", "3", "4")
@@ -85,6 +85,25 @@ class PropertyText(unittest.TestCase):
         self.says(["Monsters have [20-30]% Increased Maximum Life"], "map-mon-hp%", "", "20", "30")
         self.says(["Players have -[40-50]% Enhanced Defense"], "map-play-ac%", "", "-40", "-50")
         self.says(["Monster's Melee Attacks Deal Splash Damage"], "map-mon-splash", "430", "100", "1")
+
+    def test_a_map_event_and_map_lengths_are_not_reanimates_or_per_level_stats(self):
+        self.says(["Map contains a random event"], "map-force-event-l", "1", "63", "63")
+        for code, what in (("map-mon-dmg-cold", "Chill"), ("map-mon-dmg-pois", "Poison")):
+            line = self.properties.lines(code, "", "25", "50")[2]
+            self.assertEqual(f"Monsters' {what} lasts [1-2] Seconds", line)
+        self.assertEqual(set(), self.properties.unknown)
+
+    def test_one_second_is_singular(self):
+        self.says(["Chill lasts 1 Second"], "cold-len", "", "25", "25")
+        self.says(["Repairs 1 Durability in 1 Second"], "rep-dur", "100")
+        line, = self.properties.lines("dmg-pois", "25", "256", "256")
+        self.assertEqual("+25 Poison Damage over 1 Second", line)
+
+    def test_a_string_of_two_lines_is_two_lines(self):
+        for code in ("map-glob-dropethereal", "map-glob-dropsocketed"):
+            lines = self.properties.lines(code, "", "10", "20")
+            self.assertEqual(2, len(lines), code)
+            self.assertNotIn("\n", "".join(lines))
 
     def test_reanimate_above_monstats_id_410_names_the_right_monster(self):
         line, = self.properties.lines("reanimate", "411", "5", "5")
