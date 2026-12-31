@@ -7,6 +7,8 @@ Default mouse shortcuts: <!-- FACTS "Stacks" and "Send-to-Cube": plugin/core-ui/
 - Ctrl + Shift + right click: to the Cube, and back. It works with the Cube open or closed.
 - Ctrl + right click: identify.
 
+An item you Ctrl + click into the open Cube goes to its bottom right. <!-- register core-ui-cube-fill: cube-fill-rule why, cube-fill-hook verify -->
+
 You need a Horadric Cube in your backpack or stash to send items to the Cube. <!-- hotkeys.cpp Run job, cube_owner::Owned (#1792) -->
 
 You can change the shortcuts in d2rloader\config\core-ui-hotkeys.toml. Restart the game after that. <!-- docs/features/inventory-hotkeys.md; FACTS "Send-to-Cube shortcut" -->

@@ -2,6 +2,7 @@
 
 ## Cube and items: what pd2rX changes
 
+- While you use Whirlwind or a similar skill, you can right-click a potion in your backpack. PD2 does not allow that. <!-- register potion-uninterruptible-rule why: "PD2 still refuses a backpack right click on the client; pd2rX allows it" (#1409) -->
 - A key and a rune (Eld to Ber) in the Cube give the rune below. You get three of the lower rune for Eld to Pul, and one for higher runes. PD2 has no downgrade. <!-- FACTS first Verdicts table: cubemain.txt 29 rows r02..r30 + key, qty 3 for r02..r21, 1 for r22..r30; register rune-downgrade (#1553) -->
 - The Hellforge breaks in one click once Hephasto is dead. You need no soulstone or hammer. <!-- register hellforge-shortcut (#1380) -->
 

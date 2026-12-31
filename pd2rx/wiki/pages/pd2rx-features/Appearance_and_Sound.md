@@ -20,6 +20,10 @@ There are new monster, weapon, skill, voice and ambience sounds, and new town mu
 ## Things that are easier to see
 
 - Health and mana potions have brighter icons. This covers eight of the ten: all but the middle tier. Rejuvenation potions are unchanged. <!-- register better-potion-visibility header -->
+- Item tooltips have a solid black background. In HD graphics, ground item labels are darker too. <!-- register caleb-hud: _profilehd.json why, _profilelv.json why (legacy labels unchanged) -->
+- Item names start with a small icon. Potions also show their tier, and Superior items show "sup". <!-- pd2rXChangelog "Item names show Caleb icons"; caleb-pictograms.toml header -->
+- Maps, runes, uber materials, orbs, grimoires and shards have their own icons. Arrows and bolts show their tier beside a quiver or a bolt case. <!-- item-glyph-gaps.toml header; arrow-bolt-glyphs.toml header -->
+- Throwing potions show a flask in flight, so they do not look like potions you drink. <!-- register throwing-potion-glyph why -->
 - Arrows are longer and thicker in HD, for players and monsters. <!-- register bkvince-hd-arrow -->
 - Objects you can loot show a blue flame. <!-- register caleb-hud; changelog 232 -->
 - Holy Sword makes the sword blade glow (HD only). <!-- register 1868-holy-sword-glow -->
@@ -32,6 +36,7 @@ There are new monster, weapon, skill, voice and ambience sounds, and new town mu
 - Character creation and selection take place in a moonlit cathedral, in every act. <!-- changelog 231 and Moonlit Cathedral lines; register moonlit-cathedral; FACTS 5a -->
 - The character screen shows a gothic chapel and graveyard under a full moon, with a dark red-framed character list and menu. <!-- LIVE-1 A1 -->
 - The inventory and stash panels have dark red frames. <!-- LIVE-1 A1 inventory and stash -->
+- The Amazon no longer looks around while she stands, in the field or in town. The Necromancer, Paladin, Druid and Assassin no longer look around in town or on the character select screen. <!-- register quiet-fidgets: amazon why; "the next four entries also quiet the town look-around" (#1287) -->
 - Some characters have new faces, updated animations and better helmet fit. <!-- changelog "Four classes get new faces, three get updated animations"; register mr-character-assets -->
 - The stat buttons hide when you have no stat points to spend. <!-- register stat-button-hide (#1356) -->
 
