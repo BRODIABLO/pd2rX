@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2075: the Recipes, Crafting and Corruptions pages of the wiki.
+
+[[change]]
+id = "wiki-recipes"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/recipes.py"
+contains = ["def left_out(rows):", "def build(context):"]
+why = "The Cube pages are built from cubemain.txt: every enabled recipe is in one group or left out with a reason."
+verify = "pd2rx/tests/test_wiki_recipes.py passes."

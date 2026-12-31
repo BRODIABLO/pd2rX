@@ -105,6 +105,8 @@ def map_quality(r):
 
 LEFT_OUT = (
     ("A refusal: when its items are in the Cube nothing is made, so it is not a recipe.", lambda r: r.op == "30"),
+    ("An earlier row takes the same ingredients, so this one never matches.",
+     lambda r: r.mod == "levelreq" and ("exc" in r.out or "eli" in r.out)),
     ("A map recipe: it is on the map pages (BRODIABLO/Diablo#2076).",
      lambda r: r.o in ORBS or plain_map(r) and (map_quality(r) or r.quantity(r.codes[0]) == 3
                                                 or r.has("scrb", "std", "fort", "iwss")
@@ -162,7 +164,13 @@ def word(gen, code):
     if re.fullmatch(r"r\d\dg", code):
         code = code[:-1]
     if code in gen.bases:
-        return gen.base_name(gen.bases[code])
+        name = gen.base_name(gen.bases[code])
+        # A throwing potion's game name is a colored glyph and its tier digit: read the table's name instead.
+        if not name.isdigit():
+            return name
+        table = gen.bases[code]["name"]
+        thrown = re.fullmatch(r"TPot (\w+) (\w+)", table)
+        return f"{thrown[2]} {thrown[1].replace('Light', 'Lightning')} Throwing Potion" if thrown else table
     return gen.tr(code, gen.type_name(code))
 
 
@@ -225,8 +233,6 @@ def modifiers(context, row, prefix=""):
     lines = []
     for i in range(1, 6):
         key = f"{prefix}mod {i}"
-        if row.data[key] == "levelreq":
-            lines.append(f"Required level +{row.data[f'{key} min']}")
         code = row.data[key]
         if not code or code in SILENT_MODS:
             continue
@@ -278,7 +284,7 @@ def result(context, row, suffix="", drop=()):
     changes += [text for flag, text in (("rep", "repaired"), ("rch", "recharged"),
                                         ("uns", "with its sockets emptied")) if flag in flags]
     if values.get("sock"):
-        changes.append(f"with {values['sock']} sockets")
+        changes.append(f"with {values['sock']} {'socket' if values['sock'] == '1' else 'sockets'}")
     elif sockets(row, prefix) or "sock" in flags:
         changes.append(sockets(row, prefix) or "with sockets")
     same = code in ("useitem", "usetype")
@@ -294,7 +300,8 @@ def result(context, row, suffix="", drop=()):
         name = f"{values['qty']} x {name}"
     for key, table in (("pre", "magicprefix"), ("suf", "magicsuffix")):
         if key in values:
-            changes.append(f"with the {affix(gen, table, int(values[key]), row.description)} affix")
+            kind = "prefix" if key == "pre" else "suffix"
+            changes.append(f"with the {kind} {affix(gen, table, int(values[key]), row.description)}")
     lines = [", ".join([name, *changes]), *modifiers(context, row, prefix)]
     if row.mod == "uber-difficulty":
         lines.append(DIFFICULTIES)
@@ -306,6 +313,9 @@ def outputs(context, row, drop=()):
     for suffix in ("", " b", " c"):
         if row.data[f"output{suffix}"]:
             found += result(context, row, suffix, drop)
+    kept = [line for line in found if line != "Mirrored"]
+    if row.has("llmr") and len(kept) == 2 and len(found) == 4:  # both outputs carry the same mark: say it once
+        found = [f"{kept[0]} and {kept[1][0].lower()}{kept[1][1:]}, both Mirrored"]
     return found + ([f"Class: {row.data['class']} only"] if row.data["class"] else [])
 
 

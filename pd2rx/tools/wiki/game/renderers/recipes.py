@@ -3,6 +3,7 @@
 from .. import pages
 
 LEFT, WIDTH, GAP, SIZE = 10, 1796, 24, 26
+CHUNK = 12  # rows in one text block
 
 
 def widths(count):
@@ -14,12 +15,22 @@ def widths(count):
     return [first, *[(WIDTH - first - GAP * (count - 1)) // (count - 1)] * (count - 1)]
 
 
-def row(column, cells, color):
-    x, heights = LEFT, []
-    for value, width in zip(cells, widths(len(cells))):
-        heights.append(column.block(x, column.y, width, [value] if isinstance(value, str) else value, color, SIZE))
+def rows(column, found, color):
+    """One text block per column, so that a long table stays under the widget limit, and a rule under each row.
+    A cell with fewer lines than its neighbours is padded, which keeps the rows level."""
+    cells = [[[line for text in ([value] if isinstance(value, str) else value)
+               for line in column.font.wrap(pages.plain(text), width, SIZE)]
+              for value, width in zip(row, widths(len(row)))] for row in found]
+    heights = [max(map(len, row)) for row in cells]
+    top, x = column.y, LEFT
+    for i, width in enumerate(widths(len(found[0]))):
+        column.block(x, top, width, [line for row, height in zip(cells, heights)
+                                     for line in row[i] + [""] * (height - len(row[i]))], color, SIZE)
         x += width + GAP
-    column.y += max(heights) + 10
+    for height in heights:
+        column.y += height * SIZE * pages.PITCH
+        column.box(LEFT, column.y - 1, WIDTH, 2, pages.CARD)
+    column.y += 4
 
 
 def page(font, topic, page):
@@ -30,9 +41,9 @@ def page(font, topic, page):
         for table in entry["tables"]:
             if table["title"]:
                 column.y += column.line(LEFT, column.y, WIDTH, table["title"], pages.ORANGE, 30) + 4
-            row(column, table["head"], pages.GOLD)
-            for cells in table["rows"]:
-                row(column, cells, pages.WHITE)
+            rows(column, [table["head"]], pages.GOLD)
+            for start in range(0, len(table["rows"]), CHUNK):
+                rows(column, table["rows"][start:start + CHUNK], pages.WHITE)
             column.y += 16
         for note in pages.notes_of(entry):
             column.y += column.block(LEFT, column.y, WIDTH, [note["text"]], pages.look(note), SIZE) + 6
