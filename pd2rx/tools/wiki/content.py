@@ -13,7 +13,7 @@ from pathlib import Path
 
 import item_database as db
 
-from . import corrections, markup, menu, source
+from . import corrections, markup, marks, menu, source
 from . import topics as topic_modules
 from .properties import Properties
 
@@ -114,6 +114,12 @@ def build(root, entries, checkout=None, pin=None):
     names = {(e["page"], e["section"]) for e in entries}
     context.report["flagged"] += [f"{p} / {s}: no page or section of that name"
                                   for p, s in sorted(names) if (p, s) not in seen]
+    open_marks = {(m["page"], m["section"]) for m in marks.active(marks.load(root), entries)}
+    for topic in topics:
+        for page in topic["pages"]:
+            for entry in page["entries"]:
+                if (page["id"], entry["name"]) in open_marks:
+                    entry["checking"] = True
     context.report["imported_text"] = "absent" if checkout is None else pin
     context.report["unknown_properties"] = sorted(context.properties.unknown)
     content = {"schema_version": SCHEMA_VERSION,

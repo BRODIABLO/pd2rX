@@ -8,6 +8,7 @@ from html import escape
 from importlib import import_module
 from pathlib import Path
 
+from .. import marks
 from . import icons
 from .page import Page, file_name, menu_items, next_note, shell, text_blocks
 
@@ -30,7 +31,10 @@ def renderer_of(kind, package=__name__, function="render"):
 
 def entries(page, renderer, found, pictures):
     for entry in renderer.order(found["entries"]):
+        start = len(page.parts)
         renderer.render(page, entry, pictures.get(entry["name"]))
+        if entry.get("checking"):  # the first part is the entry's heading
+            page.parts.insert(start + 1, f'<p class="chk">{marks.LABEL}</p>')
 
 
 def removed_note(page, found, built_from):

@@ -27,6 +27,10 @@ def long_text():
     """The built content with longer names, values and words than the mod has today, and the wiki's text."""
     changed = copy.deepcopy(CONTENT)
     runeword = changed["topics"][0]["pages"][0]["entries"][0]
+    for topic in changed["topics"]:  # a sync may mark every section at once
+        for page in topic["pages"]:
+            for entry in page["entries"]:
+                entry["checking"] = True
     runeword["name"] = LONG
     runeword["variants"][0]["lines"][0]["text"] = "Unbroken" * 30
     skill = changed["topics"][1]["pages"][0]["entries"][0]
