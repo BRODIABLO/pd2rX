@@ -19,9 +19,10 @@
   "page": "Cold Spells",
   "section": "Ice Bolt",
   "wiki_sha": "75e1851b292ced6c",
-  "find": "* '''Damage Radius''': 2 yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Cold Spells",
@@ -80,9 +81,10 @@
   "page": "Cold Spells",
   "section": "Chilling Armor",
   "wiki_sha": "b83593ea966b8a4a",
-  "find": "* '''Damage Radius''': 2.66 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Cold Spells",
@@ -552,9 +554,10 @@
   "page": "Fire Spells",
   "section": "Combustion",
   "wiki_sha": "b38dc77a050244c1",
-  "find": "* '''Damage Radius''': 2.66 Yards",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Fire Spells",
@@ -573,9 +576,10 @@
   "page": "Fire Spells",
   "section": "Hydra",
   "wiki_sha": "4998c43c96afb4d8",
-  "find": "*'''Fireball Damage Radius''': 2 Yards ",
-  "text": "",
-  "why": "left off: the unit of the missile's hit radius is not proven"
+  "checked": [
+   "Fireball Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
  },
  {
   "page": "Fire Spells",
