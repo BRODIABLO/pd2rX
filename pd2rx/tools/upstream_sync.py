@@ -14,6 +14,10 @@ with GH_TOKEN and REPO set. It runs from main's tree, so it reads the register b
    PD2R's loot-filter.dll stays deleted, because pd2rX ships its own, and a conflict that is only that DLL's new hash
    resolves with it. Step 1 has already opened a `loot-filter-update` ticket for each PD2R commit that changes the
    DLL, so its improvements are looked at without holding up the sync.
+Every run first opens, updates or closes one `wiki-checking` ticket with the wiki sections main marks "explanation being
+checked". A clean or a NEED merge also runs mark_wiki.py, which commits the marks of the sections whose numbers changed
+(BRODIABLO/Diablo#2069).
+
 3. Run check_customizations.py --sync <sha> on the merge (it also validates identities.toml), then set the register's `upstream` to <sha> and commit.
    A player-facing file in which the merge adds PD2R's mod name turns a clean check into a NEED, so it never merges on
    green with a PD2Resurrected path pd2rX would miss. So does a merge that changes release.toml's release contract: the
@@ -34,6 +38,7 @@ import tomllib
 from pathlib import Path
 
 import identities
+from wiki import content, marks
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTER = REPO_ROOT / "pd2rx" / "customizations.toml"
@@ -52,6 +57,8 @@ FILTER_DLL = f"{FILTER_DIR}/loot-filter.dll"
 FILTER_LABEL = "loot-filter-update"
 FILTER_BUILT_FROM = "91c1e075e5d3"   # PD2R's last filter update when pd2rX built its own; later ones get a ticket
 FILTER_PIN = re.compile(rb'"loot_filter_(?:sha256|source_commit)": "([0-9a-f]+)"')
+MARKS_LABEL = "wiki-checking"
+MARKS_TITLE = "Wiki: explanations to check after PD2R syncs"
 PD2R_NAMES = (b"PD2Resurrected", b"PD2 Resurrected")
 MOD_NAME = b"pd2rX"
 
@@ -305,8 +312,48 @@ def ticket_filter_updates(repo: str, sha: str) -> None:
     print(f"loot filter update: {created.stdout.strip()}")
 
 
+def open_marks() -> list[dict]:
+    """The marks the checked-out tree still shows."""
+    return marks.active(marks.load(REPO_ROOT), content.load_corrections(REPO_ROOT / "pd2rx/wiki/corrections"))
+
+
+def ticket_marks(repo: str) -> None:
+    """Keep one ticket listing main's "explanation being checked" sections; close it when none is left."""
+    found = open_marks()
+    issues = gh_json("issue", "list", "--repo", repo, "--state", "open", "--label", MARKS_LABEL, "--json",
+                     "number,title,body")
+    existing = [i for i in issues if i["title"] == MARKS_TITLE]
+    if not found:
+        if existing:
+            run("gh", "issue", "close", str(existing[0]["number"]), "--repo", repo, "--comment",
+                "No section is marked any more.")
+        return
+    listing = "\n".join(f"- {m['page']} / {m['section']} (PD2R `{m['upstream']}`)" for m in found)
+    body = (f"A PD2R sync changed the numbers of these sections. Both wikis show \"{marks.LABEL}\" on each:\n\n"
+            f"{listing}\n\nReread each one. If its text is wrong, correct it in `pd2rx/wiki/corrections/`, which "
+            f"removes the mark. If it is right, delete its line from `{marks.FILE}`. See `pd2rx/docs/wiki.md`.")
+    if existing:
+        if existing[0]["body"].replace("\r\n", "\n").strip() != body:
+            run("gh", "issue", "edit", str(existing[0]["number"]), "--repo", repo, "--body", body)
+        return
+    run("gh", "label", "create", MARKS_LABEL, "--repo", repo, "--color", "fbca04", "--force")
+    run("gh", "issue", "create", "--repo", repo, "--title", MARKS_TITLE, "--label", MARKS_LABEL, "--body", body)
+    print("wiki marks: opened the ticket")
+
+
 def main() -> int:
     repo = os.environ["REPO"]
+    failed = 0
+    try:  # before the merge changes the tree; a ticket that cannot be written never holds up the sync
+        ticket_marks(repo)
+    except (Exception, SystemExit) as error:
+        print(f"::error::wiki marks ticket: {error}")
+        failed = 1
+    return sync(repo) or failed
+
+
+def sync(repo: str) -> int:
+    """Merge PD2R's `next` and open the pull request."""
     base = tomllib.loads(REGISTER.read_text(encoding="utf-8"))["upstream"]
     run("git", "fetch", "--no-tags", "--quiet", PD2R, PD2R_BRANCH)
     sha = run("git", "rev-parse", "FETCH_HEAD").stdout.strip()
@@ -341,6 +388,13 @@ def main() -> int:
     if leaks:
         code = checked.returncode or 2
         checked = subprocess.CompletedProcess(checked.args, code, "\n".join([checked.stdout.rstrip(), *leaks]))
+    marked = run(sys.executable, "-B", "pd2rx/tools/mark_wiki.py", "--base", "HEAD^1", "--upstream", sha, check=False)
+    if marked.returncode == 0:
+        run("git", "add", marks.FILE)
+    else:  # a wiki that does not build holds the sync for a person
+        said = f"{marked.stdout}\n{marked.stderr}".strip().splitlines()[-1:]
+        lines = [checked.stdout.rstrip(), "FAIL the wiki does not build:", *said]
+        checked = subprocess.CompletedProcess(checked.args, checked.returncode or 1, "\n".join(lines))
     raw = REGISTER.read_bytes().decode("utf-8")
     REGISTER.write_bytes(set_upstream(raw, sha).encode("utf-8"))
     run("git", "commit", "--quiet", "-am", f"chore(pd2rx): register PD2R {PD2R_BRANCH} {sha[:12]} as upstream")
