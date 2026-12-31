@@ -21,6 +21,26 @@ ARMOR = {
     "Belts": ("belt",), "Quivers": ("misl", "bowq", "xboq"), "Amulets": ("amul",), "Rings": ("ring",),
     "Charms": ("char", "jewl"),
 }
+# Unique rows no drop roll picks that a player still gets, with how (deviations/03 row 76; treasureclassex).
+OBTAINED = {
+    "Armageddon Blade": "Made only by imbuing a normal Phase Blade (Charsi)",
+    "Defender's Bile": "Dropped by Talic of the Colossal Ancients",
+    "Defender's Fire": "Dropped by Talic of the Colossal Ancients",
+    "Guardian's Thunder": "Dropped by Madawc of the Colossal Ancients",
+    "Guardian's Light": "Dropped by Madawc of the Colossal Ancients",
+    "Protector's Frost": "Dropped by Korlic of the Colossal Ancients",
+    "Protector's Stone": "Dropped by Korlic of the Colossal Ancients",
+}
+# Kadala's Heirloom has no cells of its own: the Gheed event's store builds it (plugin/core-events/maps/gheed_store.cpp).
+HEIRLOOM_FIXED = (("levelreq", 75, 75), ("cheap", 5, 10), ("gold%", 50, 75), ("mag%", 20, 30))
+HEIRLOOM_SETS = (
+    (("fireskill", 1, 1), ("res-fire", 30, 40), ("res-cold", -20, -10)),
+    (("coldskill", 1, 1), ("res-cold", 30, 40), ("res-fire", -20, -10)),
+    (("ltngskill", 1, 1), ("res-ltng", 30, 40), ("res-pois", -20, -10)),
+    (("poisskill", 1, 1), ("res-pois", 30, 40), ("res-ltng", -20, -10)),
+    (("magskill", 1, 1), ("red-mag", 6, 10), ("res-all", -5, -3)),
+    (("dmg%", 30, 30), ("red-dmg", 6, 10), ("res-all", -5, -3)),
+)
 # Order on the pages is the PD2 wiki's; a class weapon is tested before the plain type it also is.
 SHOWN = ("Axes", "Maces", "Swords", "Daggers", "Throwing", "Spears", "Polearms", "Bows", "Crossbows", "Staves",
          "Wands", "Scepters", "Class Weapons")
@@ -61,6 +81,9 @@ MAGDAM_RAND = (("extra-mag", "", "3", "5"), ("dmg%", "", "20", "40"), ("extra-fi
                ("extra-cold", "", "3", "5"), ("extra-ltng", "", "3", "5"), ("extra-pois", "", "3", "5"))
 
 
+ELEMENTS = {"coldskill": "Cold", "ltngskill": "Lightning", "poisskill": "Poison", "magskill": "Magic"}
+
+
 def special(context, key, value, low, high):
     """The lines the shared builder cannot say yet (PROGRESS.md, "Needs from the builder"), else None."""
     gen = context.gen
@@ -76,8 +99,10 @@ def special(context, key, value, low, high):
         return ["Ethereal (Cannot be Repaired)"]
     if key == "sorc-skill-rand-ctc":  # docs/research/items/p12-ormus-robes.md
         return ["[8-12]% Chance to cast a random Sorceress skill at level [22-26]"]
-    if stat == "item_elemskill" and key == "coldskill":
-        return [f"+{amount} to Cold Skills"]
+    if stat == "item_elemskill" and key in ELEMENTS:  # the builder names a class for these
+        return [f"+{amount} to {ELEMENTS[key]} Skills"]
+    if key == "res-all" and high.startswith("-"):
+        return [f"All Resistances -[{high[1:]}-{low[1:]}]%"]
     if stat == "item_numsockets" or key == "sock":
         return [f"Socketed ({amount})"] if low or high else [f"Socketed ({value})"]
     if stat == "maxdurability":
@@ -158,6 +183,21 @@ def block(context, row, code):
             "lines": NOTES.get(name, []) + lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in PROPS])}
 
 
+def heirloom(context):
+    def say(cells):
+        out = []
+        for key, low, high in cells:
+            low, high = str(low), str(high)
+            out += [clean(x) for x in special(context, key, "", low, high) or context.properties.lines(key, "", low, high)]
+        return out
+
+    level = HEIRLOOM_FIXED[0][1]
+    meta = [clean(context.gen.base_name(context.gen.bases["rin"])), f"Required Level: {level}",
+            "Sold only by Gheed in a map's Gheed event"]
+    lines = say(HEIRLOOM_FIXED[1:]) + ["One of these, at random:"] + [", ".join(say(row)) for row in HEIRLOOM_SETS]
+    return {"title": "Kadala's Heirloom", "level": level, "meta": meta, "bonuses": [], "lines": lines}
+
+
 def page_of(gen, code):
     base = gen.bases.get(code)
     found = gen.ancestors(db.values(base["type"], base["type2"])) if base else set()
@@ -207,11 +247,16 @@ def page_intro(context, ident, text):
 def unique_topic(context, ident, title, wiki_page, wanted):
     found = {page: [] for page in wanted}
     for row in context.gen.tables.table("uniqueitems"):
-        if enabled(row) and row["code"] in context.gen.bases:
+        how = OBTAINED.get(row["index"])
+        if (enabled(row) or how) and row["code"] in context.gen.bases:
             page = page_of(context.gen, row["code"])
             if page in found:
                 item = block(context, row, row["code"])
+                item["meta"] += [how] if how else []
                 found[page].append({"name": item["title"], "corrections": [], "blocks": [item]})
+    if "Rings" in found:
+        item = heirloom(context)
+        found["Rings"].append({"name": item["title"], "corrections": [], "blocks": [item]})
     for page, entries in found.items():
         bodies = {}  # jewelry items are level 3, class weapons level 5
         for level in (3, 4, 5):

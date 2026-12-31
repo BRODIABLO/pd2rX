@@ -27,7 +27,34 @@ class UniquesSetsTest(unittest.TestCase):
         rows = [(r, code) for r, code in rows if code in gen.bases]
         left_out = [r["index"] for r, code in rows if not uniques_sets.page_of(gen, code)]
         self.assertEqual([name for name in left_out if not name.endswith(" Map")], [])
-        self.assertEqual(len([b for b in self.blocks if b["title"] != "Set bonuses"]), len(rows) - len(left_out))
+        made = 1  # Kadala's Heirloom, which the game builds in code
+        imbued_or_dropped = len([r for r in table("uniqueitems") if r["index"] in uniques_sets.OBTAINED])
+        self.assertEqual(len([b for b in self.blocks if b["title"] != "Set bonuses"]),
+                         len(rows) - len(left_out) + imbued_or_dropped + made)
+
+    def test_every_unique_a_player_can_get_is_on_a_page(self):
+        gen = self.context.gen
+        titles = {b["title"].split(" (")[0] for b in self.blocks}
+        missing = {uniques_sets.name_of(gen, r) for r in gen.tables.table("uniqueitems")
+                   if r["code"] in gen.bases and r["*ID"] != "" and r["disabled"] != "1"
+                   and uniques_sets.page_of(gen, r["code"])} - titles
+        # Never dropped or made: the Sunder charms are cut (#2299) and their crafted forms need one of them; Darkfear
+        # has no drop or recipe; Embersworn never drops; the rest are the developers' own.
+        cut = ("Cold Rupture", "Flame Rift", "Crack of the Heavens", "Rotting Fissure", "Bone Break", "Black Cleft")
+        allowed = ("Darkfear", "Embersworn", "Developers Bag Of Tricks")
+        self.assertEqual(sorted(n for n in missing if not n.endswith((*cut, *allowed)) and "Trophy" not in n), [])
+        heirloom = next(b for b in self.blocks if b["title"] == "Kadala's Heirloom")["lines"]
+        self.assertEqual([x for x in heirloom if "Skill Levels" in x or "+[-" in x], [])
+        self.assertIn("+1 to Magic Skills, Magic Damage Taken Reduced by [6-10], All Resistances -[3-5]%", heirloom)
+        for name in ("Armageddon's Blade", "Defender's Bile", "Guardian's Light", "Kadala's Heirloom"):
+            self.assertIn(name, titles)
+
+    def test_the_heirloom_is_what_the_gheed_code_builds(self):
+        code = (ROOT / "plugin/core-events/maps/gheed_store.cpp").read_text(encoding="utf-8")
+        found = code[code.index("HeirloomFixed[]"):code.index("HeirloomRow[]")]
+        cells = [(c, int(a), int(b)) for c, a, b in re.findall(r'\{"([^"]+)", (-?\d+), (-?\d+)\}', found)]
+        ours = [*uniques_sets.HEIRLOOM_FIXED, *(cell for row in uniques_sets.HEIRLOOM_SETS for cell in row)]
+        self.assertEqual(ours, cells)
 
     def test_every_line_is_readable_game_text(self):
         bad = [(b["title"], x) for b in self.blocks for x in [*b["lines"], *b["bonuses"]] if RAW.search(x)]
