@@ -78,10 +78,14 @@ def records(context):
 
 
 def build(context):
-    found = records(context)
+    # A cut-down tree, such as a test's, lacks the icons or a table: no Warlock page there.
+    try:
+        found = records(context) if (context.gen.tables.root / ICONS).is_file() else []
+    except FileNotFoundError:
+        found = []
     pages = [{"id": title, "title": title, "label": title, "wiki_page": SOURCE,
               "entries": [entry for tree, entry in found if tree == number]}
              for number, title in TREES.items()]
+    pages = [page for page in pages if page["entries"]]
     return {"id": "warlock-skills", "title": "Warlock Skills", "kind": "warlock_skills",
-            "icons": {"sprite": ICONS, "frames": 62}, "all_page": ALL_PAGE,
-            "pages": [page for page in pages if page["entries"]]}
+            **({"icons": {"sprite": ICONS, "frames": 62}} if pages else {}), "all_page": ALL_PAGE, "pages": pages}

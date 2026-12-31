@@ -60,6 +60,14 @@ class Numbers(unittest.TestCase):
         self.assertEqual([x for x in labels if "adius" in x or "Width" in x or "Range" in x], [])
 
 
+class CutDownTree(unittest.TestCase):
+    def test_a_tree_without_the_warlock_icons_has_no_warlock_page(self):
+        found, _ = content.build(ROOT / "pd2rx/tests/fixtures/wiki/root", [])
+        warlock = next(t for t in found["topics"] if t["id"] == "warlock-skills")
+        self.assertEqual(warlock["pages"], [])
+        self.assertNotIn("icons", warlock)  # the website reads the sheet of every topic that names one
+
+
 class Renderers(unittest.TestCase):
     def test_the_website_shows_requirements_and_the_explanation(self):
         class Page:
