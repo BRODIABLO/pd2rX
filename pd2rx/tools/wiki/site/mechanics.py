@@ -1,25 +1,25 @@
-"""Mechanics entries: one section of a page, as paragraphs, lists and tables."""
+"""Mechanics entries: the wiki's text and then our tables, both drawn as prose."""
 
-from html import escape
+from . import prose
 
 HEADING = 2
 
 
 def key(entries):
-    return ""
+    return prose.key(entries)
 
 
 def order(entries):
     return entries
 
 
-def table(rows):
-    cells = lambda row, tag: "".join(f"<{tag}>{escape(cell)}</{tag}>" for cell in row)  # noqa: E731
-    body = "".join(f"<tr>{cells(row, 'td')}</tr>" for row in rows[1:])
-    return f'<div style="overflow-x:auto"><table class="wt"><tr>{cells(rows[0], "th")}</tr>{body}</table></div>'
-
-
 def render(page, entry, picture):
-    page.heading(entry["level"], entry["name"], entry=True)
-    for block in entry["blocks"]:
-        page.add(table(block["rows"]))
+    for number, block in enumerate(entry.get("imported", {}).get("blocks", []) + entry["blocks"]):
+        if number == 0 and entry["level"]:
+            page.heading(entry["level"], entry["name"], entry=True)
+        deep = block.get("depth", 0)
+        if deep:
+            page.add(f'<div style="margin-left:{2 * deep}em">')
+        prose.render(page, {"level": 0, "blocks": [block], "links": entry["links"]}, picture)
+        if deep:
+            page.add("</div>")

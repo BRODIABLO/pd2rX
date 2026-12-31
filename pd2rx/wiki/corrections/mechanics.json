@@ -1,0 +1,530 @@
+[
+  {
+    "page": "General Changes",
+    "section": "Introduction",
+    "wiki_sha": "c72cb2d1bbe3e666",
+    "find": "in PD2 relative to the vanilla game",
+    "text": "in pd2rX relative to the original game",
+    "why": "this page is about pd2rX"
+  },
+  {
+    "page": "General Changes",
+    "section": "Skills",
+    "wiki_sha": "ec4c34e6390d2987",
+    "find": " There's also a [https://hiimpd2.com/planner Skill Planner] for PD2.",
+    "text": "",
+    "why": "left off: PD2 only"
+  },
+  {
+    "page": "General Changes",
+    "section": "Individual Items",
+    "wiki_sha": "01d27cd4ad717fcc",
+    "find": "28 total new zones",
+    "text": "40 endgame zones",
+    "why": "PAGES-READY line 12: misc map types m01-m40"
+  },
+  {
+    "page": "General Changes",
+    "section": "Out-of-Game",
+    "wiki_sha": "29fa5be7d6a16ca7",
+    "find": "* Widescreen support and improved graphics - customizable options like 60+ fps and HD text (ctrl+O shortcut)\n* A significant portion of the server code has been rewritten to be more performant\n* Volume of menu music reduced to better match other volume levels\n* More characters per account (up to 18) and accounts/characters don't expire\n* Global ladder & interaction, regional servers\n* Lobby games are no longer hidden after progressing to the next difficulty and game difficulty is shown - lobby games can be filtered by name/difficulty/server\n* Game name/password/description can be auto-filled and game name can be auto-incremented\n* Games now perm in 2 minutes\n* Game servers have rolling resets every ~4 hours (for stability reasons)\n* Announcements are no longer made every time friends join/exit games (reduces spam)\n* Announcements for ladder accomplishments/deaths (can be muted in-game)\n* Cosmetic aura rewards for characters who reach level 99 or defeat max-difficulty dclone or rathma in each ladder season; special account-wide lightning-infused auras rewarded to the first 3 of each class to achieve these feats\n* [https://projectdiablo2.com/market Trade site] (integrated armory & ladder browser)\n* Support for ladder/non-ladder \"Battle.net\" and singleplayer (including runewords/ubers in singleplayer/non-ladder)\n* No support for non-expansion (classic) or Open \"Battle.net\", but singleplayer characters can still be played together with TCP/IP by creating a virtual LAN between computers\n* Messages that begin with \"!\" will not appear above the character's head ([https://discord.com/channels/701658302085595158/775894092323225610/861457681364418610 was an attack vector for crashing servers])\n* No tolerance for cheating or unfair practices such as botting, maphack, auto-pickup, or real-money-trading (see the full list of [https://discord.com/channels/701658302085595158/725193331998589018/1046977892892024843 PD2's rules])",
+    "text": "",
+    "why": "left off: PD2 only (realm, launcher, client) or waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "Bigger stash (10x15)",
+    "text": "Bigger stash (10x10)",
+    "why": "PAGES-READY line 39: D2R's stash grid is 10x10"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shared stash pages (9 total tab per account, 1 personal stash page per character)",
+    "text": "* More shared stash pages for your account, plus each character's own Personal page",
+    "why": "PAGES-READY line 40: stash-page-grid.toml"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shared material pages (1 each for gem, rune, miscellaneous, maps and ubers materials, 5 in total)",
+    "text": "* Stash tabs for Gems, Runes, Materials, Maps and Bossing items",
+    "why": "PAGES-READY line 41: stash-affinity.md"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shared grail pages (1 for unique items and 1 for set items)",
+    "text": "* Stash tabs for Uniques, Sets and Runewords",
+    "why": "PAGES-READY line 42: stash-affinity.md"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Customizable [[Customization#loot.filter | item filtering]] and drop notifications",
+    "text": "* Item filtering is pd2rX's own loot filter plugin.",
+    "why": "PAGES-READY line 50: ruff-loot-filter.toml"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* All active skills can now be bound to left click\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Targeting monsters has been improved - if you namelock an enemy and it dies you will continue to attack instead of your character stopping all actions\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": " - only primary keybinds will quickcast, whereas secondary keybinds will switch skills normally",
+    "text": "",
+    "why": "left off: primary and secondary keybinds not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* New \"help\" screen (H by default) which covers some GUI changes - additional shortcuts are listed in the \"settings\" menu\n",
+    "text": "",
+    "why": "left off: PD2 only"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shortcuts for moving items between inventory & stash/cube/ground (shift+rightclick, ctrl+shift+rightclick, ctrl+rightclick)",
+    "text": "* Shortcuts for moving items: Shift + right click to the stash and back, Ctrl + Shift + right click to the Cube and back. Ctrl + right click identifies. Dropping an item with a click is off by default.",
+    "why": "PAGES-READY line 59: inventory-hotkeys.md"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shortcuts to add 5 stat/skill points (ctrl+click), add 20 stat/skill points (shift+click) and add as many points as possible (ctrl+shift+click)",
+    "text": "* Skill points: Ctrl+click adds 5, Shift+click adds all.",
+    "why": "PAGES-READY line 60: bulk_skill_points.cpp"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shortcuts for stacking/unstacking (ctrl+shift+click) and separating individual items when a stack is picked up (ctrl+shift+click, ctrl+click)",
+    "text": "* With a stack held, Ctrl + left click puts one item down and keeps the rest on your cursor.",
+    "why": "PAGES-READY line 62: inventory-hotkeys.md"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Customizable [[Customization | screen info]] in the upper right that shows zone level and has options for real time, elapsed game time, ping, etc",
+    "text": "* Screen info in the upper right: with the automap open you see the area level, and the real time if Show Clock is on (Options > Gameplay).",
+    "why": "PAGES-READY line 64: LIVE-1 A5"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Advanced character statistics page (default: press 8), press while mercenary window is open for merc stats",
+    "text": "* Detailed character statistics are in D2R's Advanced Stats panel.",
+    "why": "PAGES-READY line 65: deviations/01-features-cut.md"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Inspect other characters (default: press 0 while hovering over them in town), also works outside of town while hovering over other characters or your own minions (Valkyrie, Shadow Master) if you select a skill which can target them such as Unsummon\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": " and auto-permitting corpse looting",
+    "text": "",
+    "why": "left off: corpse looting not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* New ''.roll'' command to help facilitate sharing loot in parties\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Messages that begin with ''.p'' or ''.party'' will only be seen by party members\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Chat log persists between games\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "can be toggled on/off, and shown temporarily by holding ctrl",
+    "text": "are shown while you hold Ctrl",
+    "why": "LIVE-2 A8; no in-game toggle seen"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Displayed loot can be toggled on/off\n",
+    "text": "",
+    "why": "left off: the key is not verified in our filter plugin"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* The red portal to Nihlathak's Temple in Harrogath near Anya no longer closes permanently after defeating Nihlathak\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Option to show miniature display for potion status",
+    "text": "* The belt shows a small picture of every potion above each slot (always on).",
+    "why": "PAGES-READY line 84: potion-counter 1.0.1"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "multiple Wirt's Legs and unique charms",
+    "text": "multiple unique charms",
+    "why": "left off: several Wirt's Legs not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Skills don't have cooldowns while in town\n",
+    "text": "",
+    "why": "left off: bug #2184"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Added a button to upgrade rejuvenation potions and flawless gems directly in the stash\n",
+    "text": "",
+    "why": "PAGES-READY line 90: LIVE-1 A9: no such button"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Added the ability to search items in the stash ",
+    "text": "* Search items across the stash pages (Stash Page Grid).",
+    "why": "PAGES-READY line 91: stash-page-grid.toml"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "transfer mats transfer from",
+    "text": "transfer mats from",
+    "why": "doubled word"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "* Vanilla zones can temporarily be affected by \"corruption\" which raises their zone level to 85 and increases the chance for [[Worldstone Shard|Worldstone Shards]] to drop - a random zone will be selected every 15 minutes, and when a game is created, that zone will be \"corrupted\" for the duration of the game (only applies in Hell difficulty games where Baal's quest has been completed)",
+    "text": "* Corrupted zones are D2R Terror Zones.",
+    "why": "PAGES-READY line 98: server-rules-1.md Corrupted zones"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "* The Maggot Lair and Arcane Sanctuary in Act 2 have wider pathways\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "increased by 40-50%",
+    "text": "increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit) on Hell",
+    "why": "PAGES-READY line 107: levels.txt MonDen"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "increased by 9%",
+    "text": "increased by 78%",
+    "why": "PAGES-READY line 107: MonDen 1056 to 1884"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "* Lower Kurast no longer has super chests due to their mismatched risk/reward\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "block chance or defense",
+    "text": "defense",
+    "why": "left off: block while running not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "* Maximum resistances for characters/mercenaries reduced from 95% to 90%\n",
+    "text": "",
+    "why": "left off: bugs #2178/#2179"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": ", and all starting items are low quality",
+    "text": "",
+    "why": "left off: LIVE-2 saw normal quality"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": " (capped at 2000 life/mana per potion)",
+    "text": "",
+    "why": "PAGES-READY line 122: misc rvl; the cap is missing, #2185"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "bosses (act bosses, map bosses, ubers)",
+    "text": "Mephisto, Diablo, Baal, map bosses and ubers",
+    "why": "PAGES-READY line 131: monstats primeevil"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "* Permanent summons now persist between games (excludes reanimates, revives, ravens)",
+    "text": "* Summons persist, ravens, revives and bound demons included; decoys, traps, Hydras, Blade Sentinels and item reanimates do not.",
+    "why": "PAGES-READY line 135: bind-and-summon.toml, revive-overhaul.toml"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "above 99% or below 0%",
+    "text": "above 99%",
+    "why": "PAGES-READY line 137: below 0% is bug #2178/#2179"
+  },
+  {
+    "page": "General Changes",
+    "section": "General Balancing",
+    "wiki_sha": "69df3b0563393c02",
+    "find": "* Skills from characters and their minions/items apply \"next hit delay\" separately (characters will no longer cancel out each other's damage when attacking the same target; doesn't apply to monsters)",
+    "text": "* Each cast keeps its own next-hit delay per target, so separate casts can both hit, monsters' casts included.",
+    "why": "PAGES-READY line 139: deviations/05-engine-cut.md (#2011)"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "** Staffmod groups does not exist in PD2 anymore compared to LoD. Instead, all staffmods can roll from ilvl thats is rlvl+7 except rlvl 1 staffmods, which can roll from ilvl 1. This means rlvl 6 staffmods can roll form ilvl 13, rlvl 12 from ilvl 19, rlvl 18 from ilvl 25, rlvl 24 from ilvl 31 and rlvl 30 from ilvl 37+.",
+    "text": "** There are no staffmod groups, unlike LoD.",
+    "why": "left off: the required level + 7 rule is not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "**The ilvl is only used to determine if a skill is even in the list of possible choices and aside from level 1 skills, you need ilvl >= skill req level + 7 for it to be added to the possible choices\n",
+    "text": "",
+    "why": "left off: the required level + 7 rule is not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "Staffmod groups does not exist, and the only thing that matters if a Staffmod can roll is it's rlvl +7. So all lvl 6 skills roll from ilvl 13, all rlvll 12 skills from ilvl 19, all rlvl 18 from 25, all rlvl 24 form 31, and all rlvl 30 from 37\n",
+    "text": "",
+    "why": "left off: the required level + 7 rule is not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": " (Holy Shield, Smite, most Barbarian combat skills, Poison Strike on Necromancer shields)",
+    "text": "",
+    "why": "left off: the forbidden-skill list is not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "splash damage]]",
+    "text": "splash damage]]. The splash radius and damage come from your splash tier, not from the weapon.",
+    "why": "PAGES-READY line 171: splash-ladder.toml"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": "* Jerhyn and his guards now always stand outside of the Palace in Lut Gholein\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": "* Deckard Cain now wanders at the top of the stairs in Harrogath near Malah\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": ", and can be further reduced by Physical Damage Reduction",
+    "text": "",
+    "why": "left off: damage reduction not verified"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": "* Duration of curses cast by monsters has been reduced to 20 seconds",
+    "text": "* Curses cast by monsters last 12 seconds; Baal's Lower Resist lasts 20 seconds.",
+    "why": "PAGES-READY line 231: auralencalc 300/500"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": "* Dolls have a small delay before exploding when killed, their explosion has a smaller radius, and it deals less damage\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": ", and the council members in Durance of Hate are closer to Mephisto",
+    "text": "",
+    "why": "PAGES-READY line 234: bug #2183"
+  },
+  {
+    "page": "General Changes",
+    "section": "Player versus Player",
+    "wiki_sha": "db8574ad0d646074",
+    "find": "[[PvP Changes]]:\n* Skill PvP damage has been rebalanced, and some skills have other balance changes\n* New dueling arenas accessible via items which can be purchased from Akara\n** Spectator mode can be toggled by typing ''.spec'' or ''.spectate'' within the safe zone of an arena\n** After dying in these arenas, characters revive without needing to retrieve their corpse, and no gold is dropped\n:: Note: Hardcore characters revive in the same way - HC dueling can be done inside PvP arenas without risking characters, but character death is still permanent everywhere else\n* Maximum resistances are capped based on the difficulty in PvP arenas: 75% (Normal), 80% (Nightmare), 85% (Hell)\n* Open Wounds is limited based on the difficulty - it deals 10%/8%/6% of its damage in Normal/Nightmare/Hell in PvP arenas\n* Slow, Knockback (from items), Absorb, Attackers Take Damage, Life Leech, and Melee Splash are disabled in PvP arenas\n* Stuns in PvP can no longer be reapplied to players who are already stunned, and attacks/hits/spells against stunned players will reduce the stun duration by 2 frames each in PvP arenas\n* Regenerating charges (e.g. Blink on [[Enigma]]) regenerate 200% faster in PvP arenas\n* Life replenish is capped at +30 in PvP arenas\n* Vendors within PvP Arenas sell Dueling Mana Potions (other potions cannot be used there)",
+    "text": "",
+    "why": "left off: PvP"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Trap bug fixed (traps no longer decrease the number of unique/champion packs that may spawn nearby)\n",
+    "text": "",
+    "why": "left off: open for code"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Paladin Charge desync bug fixed\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Cloak of Shadows will no longer crash the game at the ancients\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Quest items can no longer be upgraded into Hand Axes (upgrading recipe is disabled for them)\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Lilith can no longer spawn outside the map\n",
+    "text": "",
+    "why": "left off: open for code"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Fixed a bug which caused excess MDR to apply to physical damage if the target's Magic/elemental Damage Reduction was higher than the attack's magic/elemental damage\n",
+    "text": "",
+    "why": "left off: bug in pd2rX"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Increased sprite limit to prevent \"Shenk bug\" where too many sprites were on screen at once causing things to become temporarily invisible\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Fixed next hit always misses (NHAM) bug which caused the next attack/cast to automatically miss and could be triggered in numerous ways (notably by being hit or blocking an attack)\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  },
+  {
+    "page": "General Changes",
+    "section": "Bug Fixes",
+    "wiki_sha": "f8781af42daff697",
+    "find": "* Fixed a bug that prevented champion/boss monsters from being blue & purple\n",
+    "text": "",
+    "why": "left off: waits for a game check"
+  }
+]

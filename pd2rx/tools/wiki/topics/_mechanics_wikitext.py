@@ -1,0 +1,114 @@
+"""The imported wikitext as the blocks the prose renderers draw: paragraphs, lists, headings and tables.
+
+A block is {"type": "p", "text"}, {"type": "ul" | "ol", "items", "depth"}, {"type": "h3", "text"} or
+{"type": "table", "rows"}. Text keeps the prose markup: [[page|label]], [address label] and **bold**.
+"""
+
+import re
+
+HEADING = re.compile(r"(={2,6})\s*(.+?)\s*\1\s*")
+ITEM = re.compile(r"([*#]+)\s*(.*)")
+LINK = re.compile(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]")
+
+
+def sections(text):
+    """[(heading level, name, body)] in page order; the text before the first heading has level 0 and no name.
+    A body ends at the next heading of any level."""
+    found = [[0, None, []]]
+    for line in text.split("\n"):
+        heading = HEADING.fullmatch(line)
+        if heading and len(heading[1]) <= 3:
+            found.append([len(heading[1]), inline(heading[2]), []])
+        else:
+            found[-1][2].append(line)
+    return [(level, name, "\n".join(lines)) for level, name, lines in found]
+
+
+def link(match):
+    """A link to a page by its title, without the section; one inside its own page is only its label."""
+    target = match[1].split("#")[0].replace("_", " ").strip()
+    label = (match[2] or match[1]).strip()
+    if not target:
+        return label
+    return f"[[{target}]]" if label == target else f"[[{target}|{label}]]"
+
+
+def inline(text):
+    text = re.sub(r"'''(.+?)'''", r"**\1**", text)
+    text = re.sub(r"<br\s*/?>|</?[a-z][^<>]*>|__[A-Z]+__", " ", text.replace("''", ""))
+    text = re.sub(r"\{\{[^{}]*\}\}", "", LINK.sub(link, text))
+    return " ".join(text.replace("&nbsp;", " ").split())
+
+
+def cells(line):
+    """[(colspan, rowspan, text)] of one "|" or "!" line."""
+    mark = "!!|\\|\\|" if line.startswith("!") else "\\|\\|"
+    out = []
+    for cell in re.split(mark, line[1:]):
+        attributes, pipe, rest = cell.partition("|")
+        if not pipe or "[[" in attributes or "{{" in attributes:
+            attributes, rest = "", cell
+        spans = [re.search(rf"{name}\s*=\s*\"?(\d+)", attributes) for name in ("colspan", "rowspan")]
+        out.append((*(int(span[1]) if span else 1 for span in spans), inline(rest)))
+    return out
+
+
+def table(lines):
+    """The rows of one table, every row as wide as the widest; a spanned cell repeats in each place it covers."""
+    raw = [[]]
+    for line in (line.strip() for line in lines):
+        if line.startswith("|-"):
+            raw.append([])
+        elif line.startswith(("|+", "{|")):
+            continue
+        elif line.startswith(("|", "!")):
+            raw[-1] += cells(line)
+        elif line and raw[-1]:
+            across, down, text = raw[-1][-1]
+            raw[-1][-1] = (across, down, f"{text} {inline(line)}".strip())
+    grid = {}
+    for y, row in enumerate(row for row in raw if row):
+        x = 0
+        for across, down, text in row:
+            while (y, x) in grid:
+                x += 1
+            grid.update({(y + j, x + i): text for i in range(across) for j in range(down)})
+            x += across
+    height, width = (max(key[i] for key in grid) + 1 for i in (0, 1)) if grid else (0, 0)
+    return [[grid.get((y, x), "") for x in range(width)] for y in range(height)]
+
+
+def blocks(body):
+    body = re.sub(r"(?s)<!--.*?-->|</?noinclude>", "", body)
+    out, last, held = [], None, None  # held: the lines of the table being read
+    for line in body.split("\n"):
+        line = line.strip()
+        if held is not None or line.startswith("{|"):
+            held = (held or []) + [line]
+            if line.startswith("|}"):
+                rows = table(held[:-1])
+                out += [{"type": "table", "rows": rows}] if rows else []
+                held, last = None, None
+            continue
+        heading, item = HEADING.fullmatch(line), ITEM.fullmatch(line)
+        if not line:
+            last = None
+        elif heading:
+            out.append({"type": "h3", "text": inline(heading[2])})
+            last = None
+        elif item:
+            kind, depth = "ol" if item[1][-1] == "#" else "ul", len(item[1]) - 1
+            if not (last and last["type"] == kind and last["depth"] == depth):
+                last = {"type": kind, "items": [], "depth": depth}
+                out.append(last)
+            last["items"].append(inline(item[2]))
+        else:
+            text = inline(line.lstrip(":;"))
+            if not text:
+                continue
+            if last and last["type"] == "p" and not line.startswith((":", ";")):
+                last["text"] += f" {text}"
+            else:
+                last = {"type": "p", "text": text}
+                out.append(last)
+    return out
