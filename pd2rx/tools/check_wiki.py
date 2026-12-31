@@ -11,8 +11,8 @@ The wiki is built for the base and for the head, and the sections that differ ar
   1. the head's wiki does not build, an in-game page is over its widget budget, or a link leads nowhere;
   2. a new skill, runeword, unique, set item, base item, recipe or zone has no page. A kind listed in
      pd2rx/tools/wiki/not_covered.toml has no page group yet and is listed as "not covered yet" instead;
-  3. numbers change in a section that has explanations, or player-facing plugin code changes, and the pull request
-     neither changes the wiki text under pd2rx/wiki/ nor has a commit with a `Wiki: none - <reason>` line.
+  3. numbers change in a section that has explanations, or player-facing plugin source or a shipped plugin DLL
+     changes, and the pull request neither changes the wiki text under pd2rx/wiki/ nor has a commit with a `Wiki: none - <reason>` line.
 A pull request of only tests, docs, `*.md`, .github/ or changelog fragments passes without a build. A PD2R sync (the
 register's `upstream` moves) fails on rule 1 only; 2 and 3 are listed (BRODIABLO/Diablo#2069 owns the sync rule).
 
@@ -42,7 +42,7 @@ NOT_COVERED = "pd2rx/tools/wiki/not_covered.toml"
 WIKI_TEXT = "pd2rx/wiki/"
 NOT_TEXT = ("pd2rx/wiki/updates.json",)  # the daily job's settings, no wiki text
 PLUGINS = ("plugin/", "pd2rx/companions/")
-SOURCE = (".c", ".cpp", ".h", ".hpp", ".inc", ".inl", ".def", ".rc", ".json", ".toml", ".js", ".lua")
+SOURCE = (".c", ".cpp", ".h", ".hpp", ".inc", ".inl", ".def", ".rc", ".json", ".toml", ".js", ".lua", ".dll", ".patch")
 NO_WIKI = re.compile(r"^Wiki:[ \t]*none[ \t]*-[ \t]*\S.*$", re.IGNORECASE | re.MULTILINE)
 SHOWN = 40  # sections listed one by one when they need no action
 FIX = (f"change the wiki text in this pull request ({WIKI_TEXT}corrections.json, see pd2rx/docs/wiki.md), or, when "
@@ -59,9 +59,9 @@ def touches_wiki(path):
 
 
 def plugin_code(path):
-    """True for plugin source a player runs."""
+    """True for plugin source or a shipped plugin DLL (with the patches it is built from) that a player runs."""
     parts = path.split("/")
-    return (path.startswith(PLUGINS) and path.endswith(SOURCE) and "tests" not in parts[:-1]
+    return (path.startswith(PLUGINS) and path.endswith(SOURCE) and not {"tests", "tools"} & set(parts[:-1])
             and not path.endswith("CMakePresets.json"))
 
 

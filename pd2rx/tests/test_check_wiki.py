@@ -160,6 +160,23 @@ class Replay(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("plugin code changed", said)
 
+    def test_a_shipped_plugin_dll_or_patch_needs_the_wiki_line_or_wiki_text(self):
+        for path in ("plugin/stash-page-grid/" + "stash-page-grid.dll",
+                     "plugin/auto-pickup/patches/" + "1-change.patch"):
+            with self.subTest(path=path):
+                self.setUp()
+                put(self.repo / path, "shipped\n")
+                code, said = self.check()
+                self.assertEqual(code, 1, said)
+                self.assertIn(f"plugin code changed: {path}", said)
+                code, said = self.check("note\n\nWiki: none - rebuild, same behaviour")
+                self.assertEqual(code, 0, said)
+
+    def test_a_dll_of_tests_or_tools_is_not_shipped(self):
+        for path in ("plugin/tests/" + "probe.dll", "plugin/horror-night/tools/" + "probe.dll", "tools/" + "probe.dll"):
+            with self.subTest(path=path):
+                self.assertFalse(check_wiki.plugin_code(path))
+
     def test_a_tests_only_change_passes_without_a_build(self):
         put(self.repo / RULE_TEST, "// test\n")
         put(self.repo / "pd2rx/tests/test_new.py", "# test\n")

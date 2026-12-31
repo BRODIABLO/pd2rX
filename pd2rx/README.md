@@ -38,8 +38,8 @@ Decisions: BRODIABLO/Diablo#838 (map), #828 (layering), #839 and #912 (ids; any 
   `plugin/core-rules/` (skill rules, `item/` rules), following PD2R's `AGENTS.md` "Plugin code".
 - **Wiki:** `pd2rx/tools/build_wiki.py` builds the wiki's content file and website from the tables, our corrections and the
   imported wiki text (`pd2rx/docs/wiki.md`). Its output is never committed. Wiki text is part of done: a pull request
-  that changes numbers under an explanation, or plugin code a player runs, changes the text under `pd2rx/wiki/` or has a
-  commit line `Wiki: none - <reason>` (`pd2rx/tools/check_wiki.py`, the `Wiki` step of `pd2rx-ci`).
+  that changes numbers under an explanation, or plugin source or a shipped plugin DLL, changes the text
+  under `pd2rx/wiki/` or has a commit line `Wiki: none - <reason>` (`pd2rx/tools/check_wiki.py`, the `Wiki` step of `pd2rx-ci`).
 
 ## Identities
 

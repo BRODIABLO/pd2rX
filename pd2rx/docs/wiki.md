@@ -91,9 +91,9 @@ when:
 - a new skill, runeword, unique, set item, base item, recipe or zone has no page. While its page group is in
   `pd2rx/tools/wiki/not_covered.toml` it is listed as "not covered yet" instead. The pull request that adds a group's
   pages removes its line;
-- numbers change in a section with explanations (or such a section goes), or plugin source under `plugin/` or
-  `pd2rx/companions/` changes, and the pull request neither changes a file under `pd2rx/wiki/` nor has a commit with a
-  line `Wiki: none - <reason>`. A change to `pd2rx/wiki/updates.json` alone is no wiki text.
+- numbers change in a section with explanations (or such a section goes), or plugin source or a shipped plugin DLL (or
+  `.patch`) under `plugin/` or `pd2rx/companions/` changes, and the pull request neither changes a file under
+  `pd2rx/wiki/` nor has a commit with a line `Wiki: none - <reason>`. A change to `pd2rx/wiki/updates.json` alone is no wiki text.
 
 A change of only tests, docs, `*.md`, `.github/` and changelog fragments passes without a build. A PD2R sync (the
 register's `upstream` moves) fails only when the wiki does not build or a link breaks; the rest is listed

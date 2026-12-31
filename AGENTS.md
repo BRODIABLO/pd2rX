@@ -84,7 +84,7 @@ Reverse engineering, game checks, lane and model routing, worktree removal, offl
 
 ## pd2rX: the wiki
 
-In pd2rX, wiki text is part of done. A change to numbers under an explanation, or to plugin code a player runs, changes
-the wiki text under `pd2rx/wiki/` in the same pull request, or has a commit line `Wiki: none - <reason>`. New content
+In pd2rX, wiki text is part of done. A change to numbers under an explanation, or to plugin source or a shipped plugin DLL,
+changes the wiki text under `pd2rx/wiki/` in the same pull request, or has a commit line `Wiki: none - <reason>`. New content
 needs its page. `py -3.12 -B pd2rx/tools/check_wiki.py --base origin/main` says which sections a change affects;
 rules: `pd2rx/docs/wiki.md`, "Pull request check".
