@@ -54,6 +54,14 @@ def per_second(name, label):
     return {f"{label} ({end})": f"miss:{name}:{c}*25" for end, c in (("min", "EMin"), ("max", "EMax"))}
 
 
+def shadow(monster, attributes_formula, resist):
+    """A shadow's table rows; its life per difficulty comes from monstats."""
+    return {"Life (Normal)": f"life:{monster}", "Life (Nightmare)": f"life:{monster}:MinHP(N)",
+            "Life (Hell)": f"life:{monster}:MinHP(H)", "Strength": attributes_formula,
+            "Dexterity": attributes_formula, "Attack Rating +": "aurastatcalc1",
+            "All Resistances +%": resist, "Mana Cost": "mana"}
+
+
 # page title: class, the skill that names its tree, and {skill: {the wiki's row label: formula}}. A formula is a column
 # of the skill's skills.txt row, `desc:` a skilldesc.txt column, `miss:` a missile's damage and `of:` another skill's.
 PAGES = {
@@ -147,6 +155,25 @@ PAGES = {
         "Chain Lightning Sentry": damage("Lightning") | {"Mana Cost": "mana"},
         "Death Sentry": damage("Physical") | damage("Fire") | {"Mana Cost": "mana"},
     }},
+    # "own_tables": rows the wiki counts by something other than the level, so they have no level column
+    "Shadow Disciplines": {"class": "Assassin", "tab_of": "Claw and Dagger Mastery",
+                           "own_tables": ("Base Radius (yards)", "Extra Radius (yards)"), "rows": {
+        "Claw and Dagger Mastery": {"Damage +%": "ln34", "Attack Rating +%": "ln12", "Critical Strike +%": "dm56"},
+        "Psychic Hammer": damage("Magic", "") | {"Number of Hits": "calc1", "Mana Cost": "mana"},
+        "Burst of Speed": {"Movement Speed +%": "aurastatcalc1", "Attack Speed +%": "aurastatcalc2",
+                           "Duration (seconds)": "auralencalc/25"},
+        "Weapon Block": {"Parry Chance %": "dm12", "Faster Block Rate +%": "passivecalc2"},
+        "Cloak of Shadows": {"Defense +%": "passivecalc1", "Enemy Defense %": "aurastatcalc1"},
+        "Mind Blast": damage("Physical", "") | {
+            # by hard level, then by stacks of the consecutive-cast bonus
+            "Base Radius (yards)": "aurarangecalc*", "Extra Radius (yards)": "yards:min(lvl,par6)*par5"},
+        "Fade": {"All Resistances +%": "aurastatcalc1", "Physical Damage Reduction %": "desc:desccalca4",
+                 "Curse Duration %": "0-min(ln34,30)", "Duration (seconds)": "auralencalc/25"},
+        "Shadow Warrior": shadow("shadowwarrior", "aurastatcalc3", "dm78") | {
+            "Defense +%": "aurastatcalc2"},
+        "Venom": damage("Poison", "*25") | {"Duration (seconds)": "auralencalc/25"},
+        "Shadow Master": shadow("shadowmaster", "aurastatcalc2", "dm34"),
+    }},
 }
 
 
@@ -161,8 +188,9 @@ class Formulas:
             _, name, inner = formula.split(":")
             return Formulas(self.tables, self.tables["skills"][name], {}, self.level).value(inner)
         if formula.startswith("life:"):  # a summon that gains par1 percent of its monstats life per level
-            monster = self.tables["monstats"][formula[5:]]
-            return db.number(monster["minHP"]) * (100 + (self.level - 1) * self["par1"]) // 100
+            _, name, *column = formula.split(":")
+            monster = self.tables["monstats"][name]
+            return db.number(monster[column[0] if column else "minHP"]) * (100 + (self.level - 1) * self["par1"]) // 100
         if formula.startswith("radius:"):  # an explosion's sHitPar1, subtiles to yards
             return db.number(self.tables["missiles"][formula[7:]]["sHitPar1"]) * 2 / 3
         if formula.startswith("miss:"):
@@ -211,7 +239,9 @@ class Formulas:
 def formula_values(tables, row, desc, label, formula, levels):
     """The row's values at `levels`, as the wiki writes them."""
     times = 1
-    if formula.startswith("aurarangecalc*"):
+    if formula.startswith("yards:"):  # subtiles to yards
+        formula, times = formula.removeprefix("yards:"), 2 / 3
+    elif formula.startswith("aurarangecalc*"):
         formula, times = "aurarangecalc", 2 / 3
     elif formula.endswith("/25"):  # frames to seconds
         formula, times = formula.removesuffix("/25"), 1 / 25
@@ -281,7 +311,7 @@ def records(context, tables, page):
             "required_level": db.number(row["reqlevel"]), "source": "pd2rx",
             "rows": [{"label": label, "source": "pd2rx",
                       "values": formula_values(tables, row, desc, label, formula, range(1, 61))}
-                     for label, formula in rows.items()],
+                     for label, formula in rows.items() if label not in page.get("own_tables", ())],
             "synergies": synergies(context, row, desc)}, row, desc))
     return out
 

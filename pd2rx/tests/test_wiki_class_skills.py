@@ -14,6 +14,7 @@ from wiki.topics import (  # noqa: E402
     class_skills_ama_bow,
     class_skills_ama_passive,
     class_skills_ass_martial,
+    class_skills_ass_shadow,
 )
 
 AMAZON = (class_skills, class_skills_ama_passive, class_skills_ama_bow)
@@ -87,6 +88,20 @@ class AssassinPages(unittest.TestCase):
         body = ('{| class="wikitable"\n|-\n! scope="row" | 2 !! Damage +%\n| 100 || 150\n|}\n')
         context, got = imported("Martial Arts", "Tiger Strike", body)
         self.assertEqual((got["rows"], context.report["differences"]), ([], []))
+
+
+class ShadowDisciplinesPage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        page = class_skills_ass_shadow.build(content.Context(ROOT, [], None, None))["pages"][0]
+        cls.entries = {e["name"]: {r["label"]: r["values"] for r in e["rows"]} for e in page["entries"]}
+
+    def test_a_shadow_has_its_life_of_each_difficulty(self):
+        rows = self.entries["Shadow Master"]
+        self.assertEqual([rows[f"Life ({name})"][1] for name in ("Normal", "Nightmare", "Hell")], ["630", "840", "1050"])
+
+    def test_a_table_not_counted_by_level_has_no_level_column(self):
+        self.assertNotIn("Extra Radius (yards)", self.entries["Mind Blast"])
 
 
 class WikiSection(unittest.TestCase):

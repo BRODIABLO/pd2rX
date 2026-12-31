@@ -517,6 +517,117 @@
     "why": "monstats.txt valkyrie; skills.txt Valkyrie localdelay, calcs and sumskills; runes.txt Peace; missiles.txt powerstrikenova2valk."
   },
   {
+    "page": "Shadow Disciplines",
+    "section": "Burst of Speed",
+    "wiki_sha": "19deb00b4b989def",
+    "checked": [
+      "Mana Cost",
+      "Other Sources"
+    ],
+    "why": "skills.txt Quickness mana; runes.txt Hustle."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Cloak of Shadows",
+    "wiki_sha": "0b0d3bba7bd43240",
+    "checked": [
+      "Range",
+      "Duration",
+      "Cooldown",
+      "Mana Cost"
+    ],
+    "why": "skills.txt aurarangecalc 30, auralencalc 125, localdelay 125, mana 13."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Fade",
+    "wiki_sha": "e076a83b7435e8ef",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Fade mana 10."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Mind Blast",
+    "wiki_sha": "82bd63051e5452da",
+    "checked": [
+      "Mana Cost",
+      "The \"Consecutive Casts\" Extra Radius",
+      "For stacks of the \"Consecutive Casts\"",
+      "When Struck Sources"
+    ],
+    "why": "skills.txt mana 9, auralencalc 20; runes.txt; core-rules counts the current cast (docs/deviations)."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Psychic Hammer",
+    "wiki_sha": "e4318144bc20c879",
+    "checked": [
+      "Bounce Radius",
+      "Psychic Hammer deals 20% reduced"
+    ],
+    "why": "skills.txt par1 8 subtiles, calc2 20."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Master",
+    "wiki_sha": "6a77380f26114023",
+    "checked": [
+      "Cooldown",
+      "Maximum Number of Shadows",
+      "Number of Shadows can be increased",
+      "Shadow Masters equip"
+    ],
+    "why": "skills.txt localdelay 50, petmax; pd2rx/customizations/shadow-inspect.toml."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Warrior",
+    "wiki_sha": "14e194341f3db254",
+    "checked": [
+      "Cooldown",
+      "Maximum Number of Shadows",
+      "Shadow Warrior uses the two Skills",
+      "Number of Shadows can be increased",
+      "Shadow Warriors equip"
+    ],
+    "why": "skills.txt localdelay 50, petmax; core-rules summons; pd2rx/customizations/shadow-inspect.toml."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Venom",
+    "wiki_sha": "dacfc098c6906bc5",
+    "find": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage, but not Skill-based sources. For more information on calculating Poison Damage/Length, see [https://www.purediablo.com/strategy/diablo-2-guide-calculating-poison-damage-v1-10 here].",
+    "text": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage.",
+    "why": "What skill-based poison length does is not proven."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Venom",
+    "wiki_sha": "dacfc098c6906bc5",
+    "checked": [
+      "Poison Length",
+      "Mana Cost",
+      "To prevent",
+      "Listed Poison Damage"
+    ],
+    "why": "skills.txt Venom ELen 25, mana 12."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Weapon Block",
+    "wiki_sha": "f2264b1de9cb9a06",
+    "checked": [
+      "Internal Cooldown",
+      "Parry Chance is improved",
+      "Maximum Parry Chance",
+      "Dexterity has no effect",
+      "Weapon Block's Faster Block Rate"
+    ],
+    "why": "skills.txt Weapon Block; plugin/common/parry_roll.h cap 75; 4-frame parry window."
+  },
+  {
     "page": "Traps",
     "section": "Blade Fury",
     "wiki_sha": "0b61baae8bdd13d3",
