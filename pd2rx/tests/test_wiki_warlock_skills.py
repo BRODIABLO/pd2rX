@@ -1,13 +1,14 @@
 """The Warlock skill pages of both wikis (BRODIABLO/Diablo#2072)."""
 
 import sys
+import tempfile
 import unittest
 from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
-from wiki import content  # noqa: E402
+from wiki import content, snapshot  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.site import renderer_of  # noqa: E402
 
@@ -34,6 +35,13 @@ class Numbers(unittest.TestCase):
     def test_three_trees_hold_all_31_skills(self):
         self.assertEqual([p["label"] for p in topic()["pages"]], ["Demon Skills", "Eldritch Skills", "Chaos Skills"])
         self.assertEqual(sum(len(p["entries"]) for p in topic()["pages"]), 31)
+
+    def test_a_snapshot_of_a_commit_holds_all_31_skills(self):
+        """The wiki-text gate and the release marks compare against a snapshot, not a checkout."""
+        with tempfile.TemporaryDirectory() as folder:
+            found = content.build(snapshot.unpack(ROOT, "HEAD", Path(folder)), [])[0]
+        warlock = next(t for t in found["topics"] if t["id"] == "warlock-skills")
+        self.assertEqual(sum(len(p["entries"]) for p in warlock["pages"]), 31)
 
     def test_no_page_claims_a_pd2_wiki_page(self):
         warlock = topic()
