@@ -11,8 +11,11 @@ sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import check_wiki  # noqa: E402
 import item_database as db  # noqa: E402
 from wiki import site  # noqa: E402
+from wiki.game.renderers import recipes as game_recipes  # noqa: E402
 from wiki.game import pages  # noqa: E402
 from wiki.properties import Properties  # noqa: E402
+from wiki.site import recipes as site_recipes  # noqa: E402
+from wiki.topics import recipes  # noqa: E402
 
 
 class Covers(unittest.TestCase):
@@ -91,6 +94,48 @@ class PropertyText(unittest.TestCase):
         self.assertEqual(3, line.count("(Warlock Only)"), line)
         self.assertEqual(3, len(self.properties.lines("eternity-update", "", "1", "1")))
         self.assertEqual(set(), self.properties.unknown)
+
+
+class RecipeRowCorrections(unittest.TestCase):
+    """A correction written as a table row ("|..." or "!...") shows on the recipe tables of both wikis."""
+
+    def entry(self):
+        found = {"name": "Gems", "tables": [{"title": "", "head": ["Ingredients", "Result"],
+                                             "rows": [["1 Ring", "Amulet"], [["2 Gems", "1 Rune"], "Charm"]]}],
+                 "corrections": [{"text": "|-\n|2 [[Gem|Gems]]||Charm", "why": "w1", "corrected": True},
+                                 {"text": "| 3 Keys || Portal", "why": "w2", "corrected": True},
+                                 {"text": "Prose.", "why": "w3", "corrected": True}]}
+        recipes.row_corrections(found)
+        return found
+
+    def test_a_row_correction_marks_our_row_or_prints_its_cells(self):
+        entry = self.entry()
+        self.assertEqual(["Prose."], [c["text"] for c in entry["corrections"]])
+        self.assertEqual({"1": "w1"}, entry["tables"][0]["fixed"])
+        self.assertEqual([{"cells": ["3 Keys", "Portal"], "why": "w2"}], entry["fix_rows"])
+
+    def test_the_website_shows_both(self):
+        added = []
+        page = mock.Mock(add=added.append)
+        site_recipes.render(page, self.entry(), None)
+        text = "".join(added)
+        self.assertIn('<tr class="fix" title="w1"><td>2 Gems<br>1 Rune</td>', text)
+        self.assertIn('<p class="fix" title="w2">3 Keys - Portal (corrected for pd2rX)</p>', text)
+        self.assertNotIn("|", text)
+
+    def test_the_game_shows_both_in_green(self):
+        class Font:
+            def fit(self, text, width, size):
+                return size
+
+            def wrap(self, text, width, size):
+                return [text]
+
+        column = game_recipes.page(Font(), {}, {"label": "R", "title": "R", "entries": [self.entry()]})[-1]
+        green = [child["fields"]["text"] for child in column.children
+                 if child["type"] == "TextBoxWidget" and child["fields"]["style"]["fontColor"] == pages.GREEN]
+        self.assertTrue(any("2 Gems" in text and "1 Ring" not in text for text in green), green)
+        self.assertIn("3 Keys - Portal", green)
 
 
 class ItemFiltering(unittest.TestCase):

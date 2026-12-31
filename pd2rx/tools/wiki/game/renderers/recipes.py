@@ -1,5 +1,7 @@
 """The in-game pages of the `recipes` kind: every table as rows of wrapped columns."""
 
+from itertools import groupby
+
 from .. import pages
 
 LEFT, WIDTH, GAP, SIZE = 10, 1796, 24, 26
@@ -42,9 +44,14 @@ def page(font, topic, page):
             if table["title"]:
                 column.y += column.line(LEFT, column.y, WIDTH, table["title"], pages.ORANGE, 30) + 4
             rows(column, [table["head"]], pages.GOLD)
+            fixed = table.get("fixed", {})
             for start in range(0, len(table["rows"]), CHUNK):
-                rows(column, table["rows"][start:start + CHUNK], pages.WHITE)
+                chunk = enumerate(table["rows"][start:start + CHUNK], start)
+                for corrected, run in groupby(chunk, lambda numbered: str(numbered[0]) in fixed):
+                    rows(column, [row for _, row in run], pages.GREEN if corrected else pages.WHITE)
             column.y += 16
+        for row in entry.get("fix_rows", []):
+            column.y += column.block(LEFT, column.y, WIDTH, [" - ".join(row["cells"])], pages.GREEN, SIZE) + 6
         for note in pages.notes_of(entry):
             column.y += column.block(LEFT, column.y, WIDTH, [note["text"]], pages.look(note), SIZE) + 6
         column.y += 20
