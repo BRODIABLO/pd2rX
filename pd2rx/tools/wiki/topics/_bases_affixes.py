@@ -94,7 +94,7 @@ def stats(context, cells, level=1):
         merged["pois"] = context.properties.lines("dmg-pois", found["pois-len"][3], found["pois-min"][2],
                                                   found["pois-max"][3])
     if {"cold-min", "cold-max"} <= set(found):
-        low, high = db.number(found["cold-min"][2]), db.number(found["cold-max"][3])
+        low, high = (roll(*map(db.number, found[part][2:4])) for part in ("cold-min", "cold-max"))
         merged["cold"] = [f"Adds {low}-{high} Cold Damage"]
     out, chill, poison = [], None, None
     for code, param, low, high in cells:

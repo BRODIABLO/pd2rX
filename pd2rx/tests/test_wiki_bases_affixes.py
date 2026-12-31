@@ -85,6 +85,29 @@ class Pages(unittest.TestCase):
         self.assertTrue({"Fulminating Potion", "Rancid Gas Potion", "Chilling Potion", "Shock Potion"}
                         <= self.names("Item Bases"))
 
+    def test_a_rolled_cold_damage_shows_both_rolls(self):
+        context = content.Context(ROOT, [], None, None)
+        self.assertEqual(_bases_affixes.stats(context, [("cold-min", "0", "20", "30"), ("cold-max", "0", "64", "101")]),
+                         ["Adds [20-30]-[64-101] Cold Damage"])
+
+    def test_a_throwing_potion_shows_its_missile_damage(self):
+        rows = {e["name"]: e["row"] for e in self.pages["Item Bases"]["entries"]}
+        shown = {name: rows[name][6] for name in ("Fulminating Potion", "Oil Potion", "Chilling Potion",
+                                                  "Freezing Potion", "Shock Potion", "Rancid Gas Potion")}
+        self.assertEqual(shown, {"Fulminating Potion": "5\u201315", "Oil Potion": "26\u201364", "Chilling Potion": "3\u20136 cold",
+                                 "Freezing Potion": "20\u201342 cold", "Shock Potion": "1\u201388 lightning",
+                                 "Rancid Gas Potion": "-"})
+
+    def test_an_item_needs_at_least_its_base_level(self):
+        gen = content.Context(ROOT, [], None, None).gen
+        known = bases_affixes_new.known(gen)
+        self.assertEqual(known["titan's grip"][3], "42")
+        for table, code in (("uniqueitems", "code"), ("setitems", "item")):
+            for row in gen.tables.table(table):
+                cells = known.get(gen.tr(row["index"], row["index"]).casefold())
+                if cells and cells[1] in ("Unique", "Set") and row[code] in gen.bases:
+                    self.assertGreaterEqual(int(cells[3]), int(gen.bases[row[code]]["levelreq"] or 0), cells[0])
+
     def test_map_affix_lines_name_their_stat(self):
         context = content.Context(ROOT, [], None, None)
         stats = lambda *cell: _bases_affixes.stats(context, [cell])  # noqa: E731

@@ -24,7 +24,8 @@ def known(gen):
             base = gen.bases.get(row[code])
             if base and row["disabled"] != "1" and row["spawnable"] != "0":
                 name = gen.tr(row["index"], row["index"])
-                out[name.casefold()] = [name, kind, item_name(gen, base), str(db.number(row["lvl req"]))]
+                level = max(db.number(row["lvl req"]), db.number(base["levelreq"]))
+                out[name.casefold()] = [name, kind, item_name(gen, base), str(level)]
     for row in gen.tables.table("runes"):
         if row["complete"] == "1":
             name = gen.tr(row["Name"], row["*Rune Name"] or row["Name"])

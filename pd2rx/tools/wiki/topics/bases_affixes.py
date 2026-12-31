@@ -20,6 +20,16 @@ def damage(row):
     return ", ".join(found)
 
 
+def potion_damage(gen, row):
+    """A throwing potion's damage is its missile's; its own weapons.txt cells are a dummy. Poison is left off."""
+    missile = next((m for m in gen.tables.table("missiles") if m["*ID"] == row["missiletype"]), None)
+    if missile is None or missile["EType"] == "pois":
+        return "-"
+    low, high = (db.number(missile[part]) + db.number(missile[element])
+                 for part, element in (("MinDamage", "EMin"), ("MaxDamage", "EMax")))
+    return db.span(str(low), str(high)) + {"cold": " cold", "ltng": " lightning"}.get(missile["EType"], "")
+
+
 def cells(gen, row):
     fields = gen.base_fields(row)
     numbers, _ = gen.base_details(row)
@@ -27,7 +37,8 @@ def cells(gen, row):
     sockets = str(numbers.get("max_sockets", "-"))
     if row["file"] == "weapons.txt":
         return head + [str(numbers["strength"] or "-"), str(numbers["dexterity"] or "-"), row["level"],
-                       damage(row), str(db.number(row["speed"])), sockets]
+                       potion_damage(gen, row) if row["type"] == POTIONS else damage(row),
+                       str(db.number(row["speed"])), sockets]
     other = f"{row['block']}%" if db.number(row["block"]) else damage(row)
     return head + [str(numbers["strength"] or "-"), row["level"],
                    db.span(row["minac"], row["maxac"]) if db.number(row["maxac"]) else "-", other or "-", sockets]
@@ -58,8 +69,10 @@ def automod_note(rolls):
 
 
 def rows(gen, file):
-    """The bases of one table, spawnable ones plus the throwing potions."""
-    found = [r for r in gen.bases.values() if r["file"] == file and (r["spawnable"] == "1" or r["type"] == POTIONS)]
+    """The bases of one table: spawnable ones, and of the throwing potions the tp* ones, as the original six drop
+    nowhere."""
+    found = [r for r in gen.bases.values() if r["file"] == file and
+             (r["code"].startswith("tp") if r["type"] == POTIONS else r["spawnable"] == "1")]
     return sorted(found, key=lambda r: (gen.type_name(r["type"]), db.number(r["level"]), r["code"]))
 
 
@@ -74,8 +87,7 @@ def entries(context, file, head):
         rolls = db.distinct(roll for r in members for roll in extra.get(r["code"], []) if roll)
         if rolls:
             notes.append(automod_note(rolls))
-        # PD2's throwing potions repeat the original ones, which drop nowhere: one row for both
-        listed = db.distinct(tuple(cells(gen, r)) for r in members)
+        listed = [cells(gen, r) for r in members]
         found = [{"name": row[0], "group": group, "row": list(row), "corrections": []} for row in listed]
         found[0].update(first=True, head=head, notes=notes)
         found[-1]["last"] = True
