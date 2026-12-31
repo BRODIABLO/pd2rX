@@ -27,9 +27,23 @@ def yards(subtiles):
 class Skill:
     """A skill's table rows and the formulas its values use."""
 
-    def __init__(self, row, missiles, monsters=None):
-        self.row, self.missiles = row, missiles
+    def __init__(self, row, missiles, monsters=None, gen=None):
+        self.row, self.missiles, self.gen = row, missiles, gen
         self.monsters = monsters or {}
+
+    def other(self, name):
+        """Another skill, by its name in skills.txt."""
+        row = next(r for r in self.gen.tables.table("skills") if r["skill"] == name)
+        return Skill(row, self.missiles, self.monsters, self.gen)
+
+    @property
+    def monster(self):
+        return self.monsters[self.row["summon"].lower()]
+
+    def dm(self, low, high, n):
+        """The diminishing-returns value between Param<low> and Param<high>."""
+        a, b = self.value(f"Param{low}"), self.value(f"Param{high}")
+        return min(a + int((b - a) * int(110 * n / (n + 6)) / 100), b)
 
     def value(self, column):
         return db.number(self.row[column])
@@ -54,13 +68,20 @@ class Skill:
             frames += self.value(f"ELevLen{i}") * max(0, min(n, last) - first + 1)
         return frames / 25
 
+    def missile_length(self, name, n):
+        row = self.missiles[name]
+        frames = db.number(row["ELen"])
+        for i, (first, last) in enumerate(((2, 8), (9, 16), (17, 999)), 1):
+            frames += db.number(row.get(f"ELevLen{i}") or 0) * max(0, min(n, last) - first + 1)
+        return frames / 25
+
     def mana(self, n, frames=1):
         cost = (self.value("mana") + self.value("lvlmana") * (n - 1)) * 2 ** (self.value("manashift") - 8)
         return max(self.value("minmana"), cost) * frames
 
     def summoned_life(self, column, percent):
         """The summoned monster's life at `percent` % of its monstats value."""
-        return int(db.number(self.monsters[self.row["summon"]][column]) * percent / 100)
+        return int(db.number(self.monster[column]) * percent / 100)
 
     def resist_cut(self, n):
         return -min(self.value("Param5") + (n if n < 22 else 22 + (n - 22) // 2), 100)
@@ -90,7 +111,7 @@ SORCERESS = {"charclass": "sor", "class": "Sorceress", "frames": 68,
 
 NECROMANCER = {"charclass": "nec", "class": "Necromancer", "frames": 70,
                "icons": "files/data/hd/global/ui/spells/necromancer/neskillicon.sprite",
-               "trees": ["Summoning Spells", "Poison and Bone Spells", "Curses"]}
+               "trees": ["Summoning Spells", "Summoning Spells 2", "Poison and Bone Spells", "Curses"]}
 
 
 def radius(base, per=3):
@@ -123,8 +144,155 @@ def over_length(element, column="ELen"):
             for end, c in (("min", "EMin"), ("max", "EMax"))]
 
 
+DIFFICULTIES = ("Normal", "", ""), ("Nightmare", "(N)", "(N)"), ("Hell", "(H)", "(H)")
+
+
+def life(skill):
+    """The summoned monster's monstats life per difficulty."""
+    columns = ("minHP", "MinHP(N)", "MinHP(H)")
+    return ", ".join(f"{d} {skill.monster[c]}" for (d, _, _), c in zip(DIFFICULTIES, columns))
+
+
+def hits(skill):
+    return ", ".join(f"{d} {skill.monster['A1MinD' + s]}-{skill.monster['A1MaxD' + s]}" for d, s, _ in DIFFICULTIES)
+
+
+def monprop(skill, prop):
+    """A property the monster always has, from monprop."""
+    row = next(r for r in skill.gen.tables.table("monprop") if (r["Id"] or "").lower() == skill.row["summon"].lower())
+    i = next(i for i in range(1, 7) if row.get(f"prop{i}") == prop)
+    return row[f"min{i}"]
+
+
+def param_row(label, param, owner=None):
+    """Param<param> per level, the first one counted."""
+    return (label, "floor", lambda s, n: (s.other(owner) if owner else s).value(f"Param{param}") * n)
+
+
+def pet_count(label, extra=0):
+    """The pets allowed at n hard levels; "-" where no level is learned."""
+    return (label, "floor", lambda s, n: min(n if n < 4 else 2 + n // 3, 8))
+
+
+def per_minus(param, label="Life +%"):
+    """Param<param> per level above 3."""
+    return (label, "floor", lambda s, n: s.value(f"Param{param}") * max(0, n - 3))
+
+
+def missile_row(label, missile, column, times=1):
+    return (label, "floor", lambda s, n: s.missile_damage(missile, column, n, times(s, missile) if callable(times) else times))
+
+
+def missile_frames(skill, missile):
+    return db.number(skill.missiles[missile]["ELen"])
+
+
+def mage_level(skill, n):
+    return max(0 if n < 4 else (n - 2) // 2, 1)
+
+
+def golem_velocity():
+    return ("Velocity +%", "floor", lambda s, n: s.dm(3, 4, n))
+
+
+def warp_cooldown(skill, n):
+    return max(150 - n * 5, 0) / 25
+
+
+SUMMONING_ROWS = {
+    "Raise Skeleton Warrior": [
+        ("Physical Damage (min)", "floor", lambda s, n: db.number(s.monster["A1MinD"]) + s.damage("EMin", n)),
+        ("Physical Damage (max)", "floor", lambda s, n: db.number(s.monster["A1MaxD"]) + s.damage("EMin", n)),
+        ("Damage +%", "floor", lambda s, n: s.value("Param3") * max(0, n - 3)),
+        per_minus(2), param_row("Base Defense +", 5), param_row("Attack Rating +", 4),
+        pet_count("Number of Warriors"), MANA],
+    "Skeleton Mastery": [
+        param_row("Skeleton Base Life +", 1), param_row("Warrior Base Damage +", 2),
+        ("Warrior Velocity +%", "floor", lambda s, n: min(n, 40)),
+        param_row("Warrior Defense +", 5, "Raise Skeleton"), param_row("Warrior Attack Rating +", 4, "Raise Skeleton"),
+        ("Necromage Missile Skill Levels +", "floor", lambda s, n: n),
+        param_row("Mage Elemental Damage +%", 3),
+        ("Mage/Archer Velocity +%", "floor", lambda s, n: min(n, 25)),
+        param_row("Mage/Archer Defense +", 5, "Raise Skeletal Mage"),
+        param_row("Archer Attack Rating +", 4, "Summon Resist")],
+    "Clay Golem": [
+        ("Damage +%", "floor", lambda s, n: s.value("Param2") * (n - 1)),
+        ("Melee Splash Radius +%", "floor", lambda s, n: min(n, 20)),
+        param_row("Life +%", 7), param_row("Attack Rating +", 8),
+        ("Slows Target %", "floor", lambda s, n: -s.dm(3, 4, n)), MANA],
+    "Raise Skeletal Mage": [
+        ("Necromage Missile Level", "floor", mage_level),
+        per_minus(2), param_row("Base Defense +", 5), MANA,
+        missile_row("Fire Damage (min)", "necromage3", "EMin"), missile_row("Fire Damage (max)", "necromage3", "EMax"),
+        missile_row("Lightning Damage (min)", "necromage4", "EMin"),
+        missile_row("Lightning Damage (max)", "necromage4", "EMax"),
+        missile_row("Cold Damage (min)", "necromage2", "EMin"), missile_row("Cold Damage (max)", "necromage2", "EMax"),
+        ("Cold Length (seconds)", "dec", lambda s, n: s.missile_length("necromage2", n)),
+        missile_row("Poison Damage", "necromage1", "EMin", missile_frames)],
+    "Golem Mastery": [
+        ("Life +%", "floor", lambda s, n: s.ln(1, n)), ("Attack Rating +", "floor", lambda s, n: s.ln(5, n)),
+        golem_velocity()],
+    "Blood Golem": [
+        ("Damage +%", "floor", lambda s, n: s.value("Param4") * (n - 1)),
+        ("Open Wounds Damage", "floor", lambda s, n: s.damage("EMax", n)),
+        param_row("Life +%", 7), ("Life After Each Hit", "floor", lambda s, n: s.ln(1, n)), MANA],
+    "Blood Warp": [
+        ("Cooldown (seconds)", "dec", warp_cooldown),
+        ("Minimum Life Cost", "floor", lambda s, n: min(s.ln(3, n), 60))],
+    "Iron Golem": [
+        param_row("Life +%", 7), param_row("Base Defense +", 8),
+        ("Damage Returned %", "floor", lambda s, n: s.ln(1, n))],
+    "Raise Skeleton Archer": [
+        ("Physical Damage (min)", "floor", lambda s, n: s.damage("MinDam", n)),
+        ("Physical Damage (max)", "floor", lambda s, n: s.damage("MaxDam", n)),
+        per_minus(2), param_row("Base Defense +", 5), param_row("Attack Rating +", 4), MANA],
+    "Fire Golem": [
+        ("Fire Attack Damage (min)", "floor", lambda s, n: s.damage("EMin", n)),
+        ("Fire Attack Damage (max)", "floor", lambda s, n: s.damage("EMax", n)),
+        ("Fire Aura Damage (min)", "floor", lambda s, n: s.other("Holy Fire Fire Golem").damage("EMin", n)),
+        ("Fire Aura Damage (max)", "floor", lambda s, n: s.other("Holy Fire Fire Golem").damage("EMax", n)),
+        param_row("Life +%", 7), MANA],
+    "Revive": [
+        param_row("Elemental Damage +%", 6), param_row("Physical Damage +%", 2)],
+}
+
+# what a level of 0, with the skill from an item only, gives is not proven
+UNPROVEN_AT_0 = ("Number of Magi", "Number of Archers")
+
+SUMMONING_HARD = {
+    "Golem Mastery": [("Number of Golems", "floor", lambda s, n: 1 + n // 5)],
+    "Raise Skeletal Mage": [pet_count("Number of Magi")],
+    "Raise Skeleton Archer": [pet_count("Number of Archers")],
+    "Revive": [("Monster Skill Levels +", "floor", lambda s, n: n),
+               ("Number of Revives", "floor", lambda s, n: 3 + n // 4)],
+}
+
+MONSTER_FACTS = {"Base Life": life, "Base Damage": hits}
+
+SUMMONING_FIXED = {
+    "Clay Golem": {**MONSTER_FACTS, "Crushing Blow": lambda s: f"{monprop(s, 'crush')}%"},
+    "Blood Golem": {**MONSTER_FACTS, "Open Wounds %": lambda s: str(s.row["aurastatcalc1"])},
+    "Iron Golem": MONSTER_FACTS,
+    "Raise Skeleton Warrior": {"Base Life": life},
+    "Raise Skeletal Mage": {"Base Life": life},
+    "Raise Skeleton Archer": {"Base Life": life},
+    "Fire Golem": {"Base Life": life,
+                   "Aura Radius": lambda s: f"{num(ROUNDING['cut'](yards(s.other('Holy Fire Fire Golem').value('Param1'))))} Yards",
+                   "Aura Damage Frequency": lambda s: "{0} seconds ({1} frames)".format(
+                       num(s.other("Holy Fire Fire Golem").value("perdelay") / 25),
+                       num(s.other("Holy Fire Fire Golem").value("perdelay")))},
+    "Revive": {"Duration (seconds)": lambda s: "no limit - a revived monster stays until it is killed"},
+}
+
 # "anchor" is a skill on the tab of the class's tree that the page lists.
 PAGES = {
+    "Summoning Spells": {
+        "topic": "necromancer-summoning", "owner": NECROMANCER, "anchor": "Raise Skeleton Warrior",
+        "rows": SUMMONING_ROWS, "hard": SUMMONING_HARD, "fixed": SUMMONING_FIXED,
+        # one in-game page of all eleven is over 1,000 widgets; the second holds the wiki's last five sections
+        "second": ("Summoning Spells 2",
+                   ("Blood Warp", "Iron Golem", "Raise Skeleton Archer", "Fire Golem", "Revive")),
+    },
     "Curses": {
         "topic": "necromancer-curses", "owner": NECROMANCER, "anchor": "Amplify Damage",
         "rows": {
@@ -283,7 +451,7 @@ def hard_row(name, label, skill):
 def tables_of(gen, charclass):
     """The skills table, the missiles and monsters by name and {shown name: row} of one class's skills."""
     missiles = {r["Missile"]: r for r in gen.tables.table("missiles") if r["Missile"]}
-    monsters = {r["Id"]: r for r in gen.tables.table("monstats") if r["Id"]}
+    monsters = {r["Id"].lower(): r for r in gen.tables.table("monstats") if r["Id"]}
     skills = gen.tables.table("skills")
     return skills, missiles, monsters, {gen.skills[r["*Id"]][0]: r for r in skills
                               if r["charclass"] == charclass and r["*Id"] and r["*Id"] in gen.skills}
@@ -291,8 +459,9 @@ def tables_of(gen, charclass):
 
 def context_row(root, name):
     """The `Skill` of a skill by its shown name, for a test."""
-    _skills, missiles, monsters, named = tables_of(db.Generator(db.Tables(root)), spec_of(name)["owner"]["charclass"])
-    return Skill(named[name], missiles, monsters)
+    gen = db.Generator(db.Tables(root))
+    _skills, missiles, monsters, named = tables_of(gen, spec_of(name)["owner"]["charclass"])
+    return Skill(named[name], missiles, monsters, gen)
 
 
 def chain(row, by_table_name):
@@ -302,6 +471,23 @@ def chain(row, by_table_name):
         needed = row.get(f"reqskill{i}")
         if needed:
             found |= {needed} | chain(by_table_name[needed], by_table_name)
+    return found
+
+
+def resolved(context, row, found):
+    """Synergy values the tooltip writes as a formula: another skill's parameter, or a part of one of ours."""
+    for synergy in found:
+        value = synergy["value"]
+        other = re.fullmatch(r"skill\('(.+?)'\.par(\d)\)", value)
+        part = re.fullmatch(r"par(\d) */ *(\d+)", value)
+        if other:
+            source_row = next(r for r in context.gen.tables.table("skills") if r["skill"] == other[1])
+            number = source_row[f"Param{other[2]}"]
+        elif part:
+            number = str(int(db.number(row[f"Param{part[1]}"])) // int(part[2]))
+        else:
+            continue
+        synergy.update(value=number, effect=synergy["effect"].replace(value, number))
     return found
 
 
@@ -324,7 +510,7 @@ def records(context, page):
                                   key=lambda s: (db.number(s[1]["reqlevel"]), int(s[1]["*Id"]))):
         if name not in spec["rows"]:
             raise SystemExit(f"wiki: {page} has no rows for {name} (topics/_caster_skills.py)")
-        skill = Skill(row, missiles, monsters)
+        skill = Skill(row, missiles, monsters, gen)
         entries.append({
             "name": name, "skill_id": int(row["*Id"]), "icon_frame": db.number(desc["IconCel"]),
             "description": described(gen.tr(desc["str long"], "")),
@@ -333,8 +519,14 @@ def records(context, page):
             "rows": [{"label": label, "values": computed(skill, rounding, function, range(1, 61)), "source": "pd2rx"}
                      for label, rounding, function in spec["rows"][name]],
             "hard": {label: hard_row(name, label, skill) for label, _r, _f in spec.get("hard", {}).get(name, [])},
-            "synergies": synergies(context, row, desc)})
+            "fixed": {label: function(skill) for label, function in spec.get("fixed", {}).get(name, {}).items()},
+            "synergies": resolved(context, row, synergies(context, row, desc))})
     return entries
+
+
+def numbers(text):
+    """The numbers of a fixed value, without the difficulty names."""
+    return re.findall(r"\d+(?:\.\d+)?", text)
 
 
 def imported(context, page, entry, body):
@@ -345,7 +537,15 @@ def imported(context, page, entry, body):
     result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": markup.changelog(body)}
     for start, label, values in wiki_tables(body):
         label = " ".join(label.split())  # the wiki writes some labels with &nbsp;
-        values = [v.lstrip("| ") for v in values]  # some first cells keep a stray pipe
+        values = [re.sub(r'colspan="\d+" \|', "", v).lstrip("| ").strip() for v in values]  # stray cell markup
+        if label in entry["fixed"]:  # a value that is the same at every level is a fact, not a table
+            value = entry["fixed"][label]
+            differs = value is None or numbers(" ".join(values)) != numbers(value)
+            if differs:
+                context.report["differences"].append(f"{page} / {name}: {label} wiki {values}, pd2rX {value}")
+            if value is not None:
+                result["facts"].append({"label": label, "value": value, "checked": True, "corrected": differs})
+            continue
         hard = entry["hard"].get(label) if start == 0 else None
         row = ours.get(label) if start == 1 and len(values) > 1 else None  # one value: cast by an item
         table = hard or (row and row["values"])
@@ -359,6 +559,8 @@ def imported(context, page, entry, body):
                 f"{page} / {name}: {label} at level {level - 1 + start}: wiki {values[level - 1]}, "
                 f"pd2rX {table[level - 1]}")
         if hard:
+            if label in UNPROVEN_AT_0:
+                hard = ["-", *hard[1:]]
             result["rows"].append({"label": label, "start": 0, "values": hard, "checked": True,
                                    "corrected": bool(level)})
         elif level:
@@ -381,6 +583,8 @@ def imported(context, page, entry, body):
             known = {"Required Level": str(entry["required_level"]),
                      "Mana Cost": ours.get("Mana Cost", {}).get("values", [None])[0]}.get(label)
             if label == "Description" or known == value:
+                continue
+            if label in entry["fixed"]:
                 continue
             if label == "Required Skills":
                 wanted = sorted(x for x in (re.sub(r"\[\d+\]", "", v).strip() for v in value.split(",")) if x not in ("", "None"))  # "Ice Bolt [1]"
@@ -413,18 +617,22 @@ def build(context, page):
     text = context.page(page) if entries else None
     bodies = {} if text is None else {markup.plain(k): v for k, v in source.sections(text, 2).items()}
     order = list(bodies)
+    second, later = spec.get("second", (None, ()))
     for entry in entries:
-        entry["corrections"] = context.corrections(page, entry["name"])
+        shown_on = second if entry["name"] in later else page  # corrections name the page a section is on
+        entry["corrections"] = context.corrections(shown_on, entry["name"])
         if entry["name"] in bodies:
             entry["imported"] = {"order": order.index(entry["name"]),
-                                 **imported(context, page, entry, bodies[entry["name"]])}
-        del entry["hard"], entry["required_skills"]
+                                 **imported(context, shown_on, entry, bodies[entry["name"]])}
+        del entry["hard"], entry["required_skills"], entry["fixed"]
     if text is not None:
         names = {e["name"] for e in entries}
         context.report["differences"] += [f"{page} / {n}: on the wiki, not in pd2rX's tables"
                                           for n in order if n not in names]
     name = f"All {owner['class']} Skills"
-    found = [{"id": page, "title": page, "label": page, "wiki_page": page, "entries": entries}] if entries else []
+    split = [(page, [e for e in entries if e["name"] not in later]), (second, [e for e in entries if e["name"] in later])]
+    found = [{"id": title, "title": title, "label": title, "wiki_page": page, "entries": own}
+             for title, own in split if own]
     return {"id": spec["topic"], "title": f"{owner['class']} - {page}", "kind": "skills",
             # the website reads the sprite of every topic that has one
             **({"icons": {"sprite": owner["icons"], "frames": owner["frames"]}} if found else {}),

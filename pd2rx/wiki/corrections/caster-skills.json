@@ -1114,5 +1114,248 @@
   "find": "Listed Poison Damage is the rounded total over the 2 second duration. See Below for \"per-frame\" unrounded damage numbers:",
   "text": "Listed Poison Damage is the rounded total over the 2 second duration.",
   "why": "skills.txt ELen 50; the per-frame table is not on our page"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Skeleton Mastery",
+  "wiki_sha": "b84a0d1a3551db6b",
+  "checked": [
+   "Many of the Attributes"
+  ],
+  "why": "skills.txt formulas of the summons; skilldesc.txt lists fewer"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeleton Warrior",
+  "wiki_sha": "f6bd668c210fe470",
+  "checked": [
+   "Skeleton Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeleton Warrior",
+  "wiki_sha": "f6bd668c210fe470",
+  "checked": [
+   "Number of Warriors can be increased"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeleton Warrior",
+  "wiki_sha": "f6bd668c210fe470",
+  "find": "Despite appearing to wear Shields, Skeleton Warriors do not Block.",
+  "text": "",
+  "why": "left off: monstats ToBlock 3; needs a game check"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Clay Golem",
+  "wiki_sha": "d3907f96c3f53b75",
+  "checked": [
+   "Cooldown",
+   "Golem Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt localdelay 25; skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Golem Mastery",
+  "wiki_sha": "8292057efd20fce5",
+  "find": "Number of Golems can be increased further with the [[Dominion]] Runeword. Golems can be any combination of Golem types, except for Iron Golem which has a limit of 1.",
+  "text": "Number of Golems can be increased further with the Dominion Runeword. Golems can be any combination of Golem types. The Iron Golem takes no golem place and is limited to 1.",
+  "why": "pd2rX: the Iron Golem takes no golem place (docs/deviations/07-engine-approximated-1.md, Golem start); skills.txt petmax 1"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Skeleton Mastery (Soft Level Bonuses)",
+   "+% Elemental Skill Damage/Mastery (Each Element to Matching Mage)"
+  ],
+  "why": "skills.txt formulas read the synergy skill's level with lvl (soft levels count); skills.txt aurastatcalc2-5 add the owner's mastery stats"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Number of Magi can be increased"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "find": "Each summoned Mage uses a random element:",
+  "text": "",
+  "why": "left off: the random element needs a code read of srvdo 31"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Necromage Missile Poison Length"
+  ],
+  "why": "missiles.txt necromage1 ELen 12"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Necromage Missile projectiles"
+  ],
+  "why": "missiles.txt necromage1-4 have no CollideKill"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Blood Golem",
+  "wiki_sha": "a22850e40bc331b9",
+  "checked": [
+   "Cooldown",
+   "Golem Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt localdelay 25; skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "checked": [
+   "Skeleton Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "checked": [
+   "Number of Archers can be increased"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "find": "Archers have 100% Pierce.",
+  "text": "",
+  "why": "left off: arrow pierce needs a code read or a game check"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "checked": [
+   "Cooldown",
+   "Mana Cost",
+   "Maximum Iron Golems",
+   "Golem Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt: localdelay 25, mana 35, petmax 1; skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "Iron Golem will equip and benefit from the properties of the item it is made from. This includes Auras and \"Chance to Cast\" effects.",
+  "text": "",
+  "why": "left off: what the golem takes from its item needs a game check (srvdo 57)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "If Iron Golem is unsummoned or overridden by another Golem, the item used to make Iron Golem will fall to the ground. If Iron Golem is killed by an Enemy, the item is destroyed.",
+  "text": "",
+  "why": "left off: the item drop needs a game check (srvdo 57)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "<p>* Iron Golem will still turn green and receive the \"Poisoned\" status, but will take no damage from Poison.</p>",
+  "text": "Iron Golem takes no damage from Poison.",
+  "why": "monstats.txt ResPo 100 on every difficulty; the green colour is not proven"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "* Max 1 Iron Golem, but shares the \"maximum amount of Golems\" with other golems.",
+  "text": "* Max 1 Iron Golem.",
+  "why": "pd2rX: the Iron Golem takes no golem place"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Blood Warp",
+  "wiki_sha": "b4a59f2e774a7693",
+  "checked": [
+   "Life Cost",
+   "Mana Cost"
+  ],
+  "why": "skills.txt: calc1 12, min(ln34,60), mana 10"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Blood Warp",
+  "wiki_sha": "b4a59f2e774a7693",
+  "find": "If cast again before Life is fully recovered, the Regen resets and unrecovered Life is lost.",
+  "text": "",
+  "why": "left off: recasting during the regeneration needs a code read of srvdo 190"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Fire Golem",
+  "wiki_sha": "9d451b394312eca5",
+  "checked": [
+   "Cooldown",
+   "Golem Mastery (Soft Level Bonuses)",
+   "+% Fire Skill Damage/Mastery"
+  ],
+  "why": "skills.txt localdelay 25; skills.txt formulas read the synergy skill's level with lvl (soft levels count); passivecalc4 adds the owner's fire mastery"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Fire Golem",
+  "wiki_sha": "9d451b394312eca5",
+  "checked": [
+   "Fire Golem's Base"
+  ],
+  "why": "skills.txt FireGolem has no damage percent passive and monstats.txt no damage columns growing"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Revive",
+  "wiki_sha": "19f7b1acf39d3dd2",
+  "checked": [
+   "Mana Cost",
+   "Number of Revives can be increased",
+   "Revives have +50% Velocity"
+  ],
+  "why": "skills.txt: mana 45, Param5 50; uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Revive",
+  "wiki_sha": "19f7b1acf39d3dd2",
+  "find": "Revives retain most of their Attributes, Skills and AI behavior they had as enemies, and thus have an extremely wide variety of potential stats, skills, & damage. ",
+  "text": "",
+  "why": "left off: the revived monster's skill filter needs a code read"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Revive",
+  "wiki_sha": "19f7b1acf39d3dd2",
+  "find": ": Notable exclusions to Revive abilities are any Skills that Buff or Heal, and Skills that spawn or resurrect other creatures.",
+  "text": "",
+  "why": "left off: the revived monster's skill filter needs a code read"
  }
 ]

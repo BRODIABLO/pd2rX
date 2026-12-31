@@ -76,6 +76,27 @@ class Pages(unittest.TestCase):
             with self.subTest(skill=skill, label=label, level=level):
                 self.assertEqual(values("Poison and Bone Spells", skill, label)[level - 1], value)
 
+    def test_summoning_numbers_come_from_the_tables(self):
+        for skill, label, level, value in (
+                ("Raise Skeleton Warrior", "Physical Damage (max)", 60, "227"),
+                ("Skeleton Mastery", "Warrior Attack Rating +", 1, "75"),
+                ("Clay Golem", "Slows Target %", 1, "-3"), ("Golem Mastery", "Velocity +%", 3, "14"),
+                ("Raise Skeletal Mage", "Poison Damage", 2, "6"),
+                ("Raise Skeletal Mage", "Cold Length (seconds)", 60, "8"), ("Blood Warp", "Cooldown (seconds)", 1, "5.8"),
+                ("Fire Golem", "Fire Aura Damage (min)", 1, "7")):
+            with self.subTest(skill=skill, label=label, level=level):
+                page_id = "Summoning Spells 2" if skill in ("Blood Warp", "Fire Golem") else "Summoning Spells"
+                self.assertEqual(values(page_id, skill, label)[level - 1], value)
+
+    def test_a_monsters_values_are_facts_and_formula_synergies_are_resolved(self):
+        topic = next(t for t in CONTENT["topics"] if t["id"] == "necromancer-summoning")
+        self.assertEqual([p["id"] for p in topic["pages"]], ["Summoning Spells", "Summoning Spells 2"])
+        entries = {e["name"]: e for p in topic["pages"] for e in p["entries"]}
+        golem = _caster_skills.context_row(ROOT, "Clay Golem")
+        self.assertEqual(_caster_skills.life(golem), "Normal 100, Nightmare 300, Hell 500")
+        self.assertEqual([s["value"] for s in entries["Revive"]["synergies"]], ["20", "10"])
+        self.assertNotIn("skill(", "".join(s["effect"] for s in entries["Clay Golem"]["synergies"]))
+
     def test_the_page_is_on_the_website_and_in_game(self):
         topic = next(t for t in CONTENT["topics"] if t["id"] == "sorceress-fire")
         self.assertEqual(topic["all_page"]["id"], "All Sorceress Skills")
