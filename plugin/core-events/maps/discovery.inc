@@ -1,7 +1,8 @@
 // Included once by Core Maps. Use the existing per-drop handler in all areas.
 // Never infer the age of an item from its flag or from where the item is stored.
 #include "discovery_rules.h"
-#include "discovery_drop.h"
+#include "discovery_rows.h"
+#include "log_once.h"
 #include "discovery_storage.h"
 #include "discovery_history.h"
 #include "set_home.h"
@@ -247,24 +248,6 @@ constexpr unsigned DropKind=0x8000;
 static void queueFeedback(uintptr_t payload,uint64_t epoch) noexcept;
 static void presentAward(const Ctx* ctx,void* data) noexcept;
 
-// One compiled uniqueitems or setitems row's base code and rarity. False when the service does not give them.
-static bool readBaseRow(const Ctx* ctx,D2RL::DataTables::Bank bank,int type,int record,BaseRow& out) noexcept {
-    namespace dt=D2RL::DataTables;
-    const auto table=type==0 ? dt::TableId::UniqueItems : dt::TableId::SetItems;
-    dt::RowView row{.structSize=dt::RowViewSize};
-    if(tables->getRow(ctx,bank,table,static_cast<uint32_t>(record),&row)!=dt::Result::Success) return false;
-    const auto read=[&](const char* column,dt::ColumnValue& value) {
-        dt::ColumnInfo info{.structSize=dt::ColumnInfoSize};
-        if(tables->getColumnInfo(ctx,table,column,&info)!=dt::Result::Success) return false;
-        value={.structSize=dt::ColumnValueSize,.type=info.type};
-        return tables->readColumn(ctx,&row,&info,&value)==dt::Result::Success;
-    };
-    dt::ColumnValue code{},rarity{};
-    if(!read(type==0 ? "code" : "item",code) || !read("rarity",rarity)) return false;
-    out={code.code,static_cast<uint32_t>(rarity.integer)};
-    return true;
-}
-
 static void presentDrop(const Ctx* ctx,int type,int record,D2RL::DataTables::Bank bank) noexcept {
     if(!dropColumns) return;
     try {
@@ -274,14 +257,10 @@ static void presentDrop(const Ctx* ctx,int type,int record,D2RL::DataTables::Ban
             std::lock_guard lock(historyLock);
             if(historyPath.empty() || !history.copyTo(known)) return;
         }
-        bool readable=true;
-        const auto rowOf=[&](int id) {
-            BaseRow row{};
-            if(readable) readable=readBaseRow(ctx,bank,type,id,row);
-            return row;
-        };
+        BaseRows rows(*tables,ctx,bank,type);
+        const auto rowOf=[&](int id) { return rows.read(id); };
         const bool announce=announcesDrop(type,record,rowOf,[&](int key) { return known[type].contains(key); });
-        if(!readable) {
+        if(!rows.readable()) {
             static std::atomic<bool> warned{};
             if(!warned.exchange(true)) plog::Warn("Grail drop rows could not be read: drops stay silent");
             return;
@@ -292,10 +271,12 @@ static void presentDrop(const Ctx* ctx,int type,int record,D2RL::DataTables::Ban
         }
         const bool chat=discovery_feedback::showDrop(ctx);
         playDiscoverySound();
-        plog::Info("Grail drop feedback category=%d row=%d chat=%d sound=%d",type,record,int(chat),
-                   discovery_feedback::playSound?discovery_feedback::discoverySound:0);
+        if(tracing)
+            plog::Info("Grail drop feedback category=%d row=%d chat=%d sound=%d",type,record,int(chat),
+                       discovery_feedback::playSound?discovery_feedback::discoverySound:0);
     } catch(...) {
-        plog::Warn("Grail drop could not be announced");
+        static std::atomic<bool> warned{};
+        if(!warned.exchange(true)) plog::Warn("Grail drop could not be announced");
     }
 }
 
@@ -749,7 +730,14 @@ static void announceDrop(const Ctx* ctx,Item row,uint32_t bank,uint32_t act,cons
         }
         if(!channel) continue;
         for(const auto& peer:connections) {
-            if(!peer.handle || peer.presence.player!=player.id || !peerPlays(ctx,peer.handle,player).value_or(false)) continue;
+            if(!peer.handle || peer.presence.player!=player.id) continue;
+            const auto plays=peerPlays(ctx,peer.handle,player);
+            if(!plays) {
+                static pd2::LogOnce unresolved;
+                if(unresolved.First(pd2::Key(player.id,1)))
+                    plog::Warn("Grail drop notice not sent: the peer of player %u could not be resolved",player.id);
+            }
+            if(!plays.value_or(false)) continue;
             const auto sent=network->sendToClient(ctx,channel,peer.handle,DropMessage,&notice,sizeof notice);
             if(tracing)
                 plog::Info("Grail drop notice host player=%u quality=%u row=%u send=%u",player.id,row.quality,row.record,
