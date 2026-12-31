@@ -381,7 +381,8 @@ def attributes(context, monster):
 def base_life(context, monster, wiki):
     """The summon's monstats life at each difficulty, beside what the wiki says when it differs."""
     row = next(r for r in context.gen.tables.table("monstats") if r["Id"] == monster)
-    ours = [f"{num(db.number(row[f'minHP{d}']))}-{num(db.number(row[f'maxHP{d}']))}" for d in ("", "(N)", "(H)")]
+    ours = [f"{num(db.number(row[low]))}-{num(db.number(row[high]))}"
+            for low, high in (("minHP", "maxHP"), ("MinHP(N)", "MaxHP(N)"), ("MinHP(H)", "MaxHP(H)"))]
     return {"label": "Base Life", "value": " / ".join(ours) + " (Normal / Nightmare / Hell)", "source": "pd2rx",
             "checked": True, "corrected": wiki != ours}
 

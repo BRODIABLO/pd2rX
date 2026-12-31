@@ -19,6 +19,7 @@ from wiki.topics import (  # noqa: E402
     class_skills_bar_masteries,
     class_skills_bar_warcries,
     class_skills_dru_shape,
+    class_skills_dru_summon,
 )
 
 AMAZON = (class_skills, class_skills_ama_passive, class_skills_ama_bow)
@@ -129,6 +130,22 @@ class BarbarianCombatPage(unittest.TestCase):
         rows = {r["label"]: r["values"] for r in next(e for e in page["entries"] if e["name"] == "Berserk")["rows"]}
         self.assertEqual([rows["Physical Resistance Pierce %"][0], rows["Physical Resistance Pierce %"][-1]],
                          ["-5", "-45"])
+
+
+class DruidSummoningPage(unittest.TestCase):
+    def test_every_summoning_skill_has_its_rows_under_our_page_name(self):
+        page = class_skills_dru_summon.build(content.Context(ROOT, [], None, None))["pages"][0]
+        self.assertEqual((page["id"], page["wiki_page"]), ("Summoning Skills", "Summoning Skills (Druid)"))
+        self.assertEqual(len(page["entries"]), 10)
+        rows = {r["label"]: r["values"] for r in next(e for e in page["entries"] if e["name"] == "Oak Sage")["rows"]}
+        self.assertEqual(rows["Radius (yards)"][:2], ["20", "21.3"])  # the aura the spirit casts
+
+    def test_a_summon_shows_its_life_of_each_difficulty(self):
+        table = "{| class=\"wikitable\"\n|-\n! scope=\"row\" | Base Life\n| 1-2 || 3-4 || 5-6\n|}\n"
+        _, got = imported("Summoning Skills", "Summon Spirit Wolf", table)
+        fact = next(f for f in got["facts"] if f["label"] == "Base Life")
+        self.assertEqual(fact["value"], "60-82 / 105-127 / 120-154 (Normal / Nightmare / Hell)")
+        self.assertEqual((got["rows"], fact["corrected"]), ([], True))
 
 
 class WikiTables(unittest.TestCase):
