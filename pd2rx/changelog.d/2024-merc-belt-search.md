@@ -1,1 +1,0 @@
-- Ctrl + Shift + click on a stash search result no longer sends a hidden potion to the merc belt.
