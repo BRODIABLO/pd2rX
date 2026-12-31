@@ -336,6 +336,51 @@ OFFENSIVE_ROWS = {
 
 OFFENSIVE_HARD = {"Blessed Aim": [("Passive Enemy Defense %", "floor", lambda s, n: -n)]}
 
+def resistance(element):
+    """A Resist aura's rows: the resistance, the skill damage and the hard-level maximum resistance."""
+    return [(f"{element} Resistance +%", "floor", lambda s, n: min(s.damage("EMin", n), 100)),
+            (f"{element} Damage +%", "floor", lambda s, n: s.damage("EMax", n)), aura_radius()]
+
+
+DEFENSIVE_ROWS = {
+    "Prayer": [("Life After Each Hit +", "floor", lambda s, n: 1 + n // 2),
+               ("Heals", "floor", physical), aura_radius(), MANA],
+    "Resist Fire": resistance("Fire"),
+    "Resist Cold": resistance("Cold"),
+    "Resist Lightning": resistance("Lightning"),
+    "Defiance": [("Defense +%", "floor", lambda s, n: s.damage("EMax", n)),
+                 ("Physical Damage Reduction %", "floor", lambda s, n: n // 2),
+                 ("Physical Damage Reduction", "floor", lambda s, n: n // 2), aura_radius()],
+    "Cleansing": [("Curse & Poison Duration %", "floor", lambda s, n: -s.damage("EMin", n)),
+                  ("Curse Resistance +%", "floor", lambda s, n: 10 + n // 2), aura_radius()],
+    "Vigor": [("Movement Speed +%", "floor", lambda s, n: s.dm(5, 6, n)),
+              ("Stamina +%", "floor", lambda s, n: s.ln(3, n)),
+              ("Stamina Recovery +%", "floor", lambda s, n: s.ln(3, n)), aura_radius()],
+    "Meditation": [("Mana Recovery +%", "floor", lambda s, n: s.ln(3, n)), aura_radius()],
+    "Redemption": [("Chance to Redeem Soul %", "floor", lambda s, n: s.dm(3, 4, n)),
+                   ("Life Recovered", "floor", lambda s, n: 5 + 2 * n),
+                   ("Mana Recovered", "floor", lambda s, n: s.ln(5, n))],
+    "Salvation": [("Fire/Cold/Lightning Resistance +%", "floor", lambda s, n: min(s.damage("EMin", n), 75)),
+                  half("Fire/Cold/Lightning Damage +%", lambda s, n: s.damage("EMax", n)), aura_radius()],
+}
+
+
+def maximum_resistance(element):
+    return [(f"Passive Maximum {element} Resistance +%", "floor", lambda s, n: n // 2)]
+
+
+DEFENSIVE_HARD = {
+    "Prayer": [("Passive Life Replenish +", "floor", lambda s, n: n)],
+    "Resist Fire": maximum_resistance("Fire"),
+    "Resist Cold": maximum_resistance("Cold"),
+    "Resist Lightning": maximum_resistance("Lightning"),
+    "Cleansing": [("Passive Curse & Poison Duration %", "floor", lambda s, n: -n)],
+    "Vigor": [("Passive Faster Run/Walk %", "floor", lambda s, n: n)],
+    "Meditation": [("Passive Mana after Each Kill", "floor", lambda s, n: n // 2)],
+}
+
+DEFENSIVE_FIXED = {"Redemption": {"Radius": lambda s: f"{yards(s.value('Param1'))} yards"}}
+
 PALADIN = {"charclass": "pal", "class": "Paladin", "frames": 68,
            "icons": "files/data/hd/global/ui/spells/paladin/paskillicon.sprite",
            "trees": ["Defensive Auras", "Offensive Auras", "Combat Skills (Paladin)"]}  # "All Paladin Skills"
@@ -343,6 +388,10 @@ PALADIN = {"charclass": "pal", "class": "Paladin", "frames": 68,
 
 # "anchor" is a skill on the tab of the class's tree that the page lists.
 PAGES = {
+    "Defensive Auras": {
+        "topic": "paladin-defensive-auras", "owner": PALADIN, "anchor": "Prayer",
+        "rows": DEFENSIVE_ROWS, "hard": DEFENSIVE_HARD, "fixed": DEFENSIVE_FIXED,
+    },
     "Offensive Auras": {
         "topic": "paladin-offensive-auras", "owner": PALADIN, "anchor": "Might",
         "rows": OFFENSIVE_ROWS, "hard": OFFENSIVE_HARD,

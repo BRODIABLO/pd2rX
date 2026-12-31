@@ -1509,5 +1509,144 @@
   "find": "|-\n! scope=\"row\" | Blessed Hammer Damage +%\n|30||37||45||52||60||67||75||82||90||97||105||112||120||127||135||142||150||157||165||172||180||187||195||202||210||217||225||232||240||247||255||262||270||277||285||292||300||307||315||322||330||337||345||352||360||367||375||382||390||397||405||412||420||427||435||442||450||457||465||472\n",
   "text": "",
   "why": "left off: the Blessed Hammer share of Concentration is engine code, not read"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Prayer",
+  "wiki_sha": "cb5c276adef7fdf8",
+  "checked": [
+   "Prayer's active Healing is not normal Life Replenish",
+   "Only the wielder of Prayer Aura pays the Mana Cost"
+  ],
+  "why": "skills.txt Prayer: perdelay 50, aurastat1 hitpoints, passivestat1 hpregen, mana on the caster's row"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Prayer",
+  "wiki_sha": "cb5c276adef7fdf8",
+  "find": "'''Other Sources:''' [[Mercenaries#Auras|Act 3 Mercenary]], [[RWWeapons#Purity|Purity]] (level 10-12)",
+  "text": "Other Sources: Act 3 Mercenary, Act 2 Mercenary (Nightmare), Purity (level 10-12)",
+  "why": "hireling.txt Id 30: the Nightmare Act 2 mercenary casts Prayer"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Prayer",
+  "wiki_sha": "cb5c276adef7fdf8",
+  "find": "* Prayer now costs 1 mana every 2 seconds",
+  "text": "",
+  "why": "left out: skills.txt minmana 2, so Prayer never costs 1 mana"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Resist Fire",
+  "wiki_sha": "6b83232cf6d54598",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Resist Cold",
+  "wiki_sha": "d4c49feee3b551f0",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Resist Lightning",
+  "wiki_sha": "e46d40e0934f6e01",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Defiance",
+  "wiki_sha": "fe2a05cc2efce62c",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": "Poison and Curse Duration Reduction has a cap of -75%, however Poison (but not Curse) Duration has a +100% penalty in Hell Difficulty making its effective cap -175%.",
+  "text": "",
+  "why": "left off: the cap and the Hell penalty are not read from engine code"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": "Cleansing Aura's active Curse/Poison Duration Reduction works independently from matching stats on equipment (and Cleansing's own Passive bonus):",
+  "text": "",
+  "why": "left off: the pulse is engine code, not read"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": ": Instead of reducing the total Duration when the Curse/Poison is inflicted, Cleansing \"pulses\" its effect every 2 seconds, reducing a Curse/Poison's remaining Duration by the Aura's percentage.",
+  "text": "",
+  "why": "left off: the pulse is engine code, not read"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": "'''Other Sources:''' [[Mercenaries#Auras|Act 3 Mercenary]], [[Plague]] (level 15-17)",
+  "text": "Other Sources: Act 3 Mercenary, Plague (level 15-17), Cure (level 1)",
+  "why": "runes.txt Cure has Cleansing 1"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Vigor",
+  "wiki_sha": "a8d811fc375cd63b",
+  "checked": [
+   "Vigor's active Movement Speed bonus",
+   "Other Sources"
+  ],
+  "why": "skills.txt Vigor: aurastat3 velocitypercent, passivestat1 item_fastermovevelocity; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Meditation",
+  "wiki_sha": "81979b34c9bab598",
+  "find": "'''Other Sources:''' [[Mercenaries#Auras|Act 1 Mercenary]], [[Insight]] (level 12-17)",
+  "text": "Other Sources: Act 1 Mercenary, Insight (level 12-17), Warlord's Glory set (level 10)",
+  "why": "sets.txt: the full Warlord's Glory set gives Meditation 10"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Redemption",
+  "wiki_sha": "c82142fbe94b943c",
+  "checked": [
+   "Only the wielder of Redemption Aura",
+   "Other Sources"
+  ],
+  "why": "skills.txt Redemption: no auratargetstate, so only the caster recovers; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Salvation",
+  "wiki_sha": "64e26ed14aca7a61",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Salvation",
+  "wiki_sha": "64e26ed14aca7a61",
+  "find": "* starting bonus to each elements reduced from 5% to 3%",
+  "text": "",
+  "why": "left out: aurastatcalc4-6 are edmx/2, so level 1 gives 1%"
  }
 ]

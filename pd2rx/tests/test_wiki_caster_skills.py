@@ -98,6 +98,17 @@ class Pages(unittest.TestCase):
             with self.subTest(skill=skill, label=label, level=level):
                 self.assertEqual(values("Offensive Auras", skill, label)[level - 1], value)
 
+    def test_defensive_aura_numbers_come_from_the_tables(self):
+        for skill, label, level, value in (
+                ("Prayer", "Life After Each Hit +", 20, "11"), ("Prayer", "Mana Cost", 20, "10"),
+                ("Resist Fire", "Fire Resistance +%", 1, "25"), ("Redemption", "Life Recovered", 1, "7"),
+                ("Defiance", "Defense +%", 2, "74"), ("Cleansing", "Curse & Poison Duration %", 1, "-25"),
+                ("Cleansing", "Curse Resistance +%", 20, "20"), ("Vigor", "Movement Speed +%", 1, "13"),
+                ("Meditation", "Mana Recovery +%", 2, "162"), ("Redemption", "Chance to Redeem Soul %", 1, "23"),
+                ("Salvation", "Fire/Cold/Lightning Damage +%", 2, "2")):
+            with self.subTest(skill=skill, label=label, level=level):
+                self.assertEqual(values("Defensive Auras", skill, label)[level - 1], value)
+
     def test_a_monsters_values_are_facts_and_formula_synergies_are_resolved(self):
         topic = next(t for t in CONTENT["topics"] if t["id"] == "necromancer-summoning")
         self.assertEqual([p["id"] for p in topic["pages"]], ["Summoning Spells", "Summoning Spells 2"])
