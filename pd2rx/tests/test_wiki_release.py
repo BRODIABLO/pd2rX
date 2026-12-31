@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
 from wiki import release  # noqa: E402
+from wiki.site import runewords  # noqa: E402
+from wiki.site.page import Page  # noqa: E402
 
 FIXTURES = ROOT / "pd2rx/tests/fixtures/wiki"
 EXCEL = "files/data/global/excel"
@@ -122,6 +124,15 @@ class Marks(unittest.TestCase):
         self.assertEqual((kept["rows"][0]["released"], kept["synergies"][0]["released"]), (None, None))
         variant = kept["variants"][0]
         self.assertEqual((variant["lines"][0]["released"], variant["released_only"]), (None, ["+2 to Life"]))
+
+    def test_an_item_class_only_the_release_has_is_named_on_the_page(self):
+        sword, axe = ({"types": [kind], "excluded": [], "lines": [{"text": "+1 to Mana"}]} for kind in ("Sword", "Axe"))
+        now = self.built(self.entry("Kept", sockets=2, runes=["El", "Tir"], variants=[dict(sword)]))
+        release.mark(now, self.built(self.entry("Kept", sockets=2, runes=["El", "Tir"], variants=[sword, axe])))
+        entry = now["topics"][0]["pages"][0]["entries"][0]
+        page = Page("Weapon Runewords", ["RWWeapons"])
+        runewords.render(page, entry, None)
+        self.assertIn('<p class="next">next release: the Axes version is removed.</p>', "".join(page.parts))
 
 
 class Latest(unittest.TestCase):

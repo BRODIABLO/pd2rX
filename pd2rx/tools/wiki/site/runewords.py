@@ -90,4 +90,6 @@ def render(page, entry, icon):
             page.add(next_note("this item class is new."))
         for line in variant.get("released_only", []):
             page.add(next_note(f"\"{line}\" is removed."))
+    for types in entry.get("released_variants", []):
+        page.add(next_note(f"the {kinds(types)} version is removed."))
     page.add(notes(entry), changelog(entry))

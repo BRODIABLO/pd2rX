@@ -154,6 +154,12 @@ class Replay(unittest.TestCase):
         code, said = self.check("note\n\nWiki: none - refactor, same behaviour")
         self.assertEqual(code, 0, said)
 
+    def test_an_inline_implementation_file_is_plugin_code(self):
+        put(self.repo / ("plugin/core-ui/" + "stock.inl"), "// native\n")
+        code, said = self.check()
+        self.assertEqual(code, 1, said)
+        self.assertIn("plugin code changed", said)
+
     def test_a_tests_only_change_passes_without_a_build(self):
         put(self.repo / RULE_TEST, "// test\n")
         put(self.repo / "pd2rx/tests/test_new.py", "# test\n")

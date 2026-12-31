@@ -72,6 +72,10 @@ def mark_entry(entry, old):
             mark_lines(variant, same)
             if (same["types"], same["excluded"]) != (variant["types"], variant["excluded"]):
                 variant["released_types"] = {"types": same["types"], "excluded": same["excluded"]}
+    kept = {kind for variant in entry.get("variants", []) for kind in variant["types"]}
+    dropped = [v["types"] for v in old.get("variants", []) if not kept & set(v["types"])]
+    if dropped:
+        entry["released_variants"] = dropped
     rows = {row["label"]: row["values"] for row in old.get("rows", [])}
     for row in entry.get("rows", []):
         values = rows.pop(row["label"], None)
