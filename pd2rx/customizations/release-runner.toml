@@ -23,3 +23,27 @@ file = "tools/tests/test_no_converter.py"
 contains = ["test_the_shipped_source_passes_the_release_precheck"]
 why = "CI finds a shipped preset file that the release precheck would refuse."
 verify = "Run tools/tests/test_no_converter.py."
+
+[[change]]
+id = "release-first-catalog-feed"
+kind = "file"
+file = ".github/workflows/release.yml"
+contains = ["$first += '--init-feed'"]
+why = "The toolkit refuses a catalog without feed.json after the release is already public; PD2R's catalog had one, pd2rX's first release must start it (BRODIABLO/Diablo#844)."
+verify = "Run tools/tests/test_release_workflows.py; the first release writes feed.json to the catalog release."
+
+[[change]]
+id = "release-first-catalog-feed-test"
+kind = "file"
+file = "tools/tests/test_release_workflows.py"
+contains = ["publish.count(\"--init-feed\")"]
+why = "Only a bootstrap release may start an empty catalog."
+verify = "Run tools/tests/test_release_workflows.py."
+
+[[change]]
+id = "release-first-catalog-feed-doc"
+kind = "file"
+file = "docs/process/maintainer-release.md"
+contains = ["Add `--init-feed` for the first release only"]
+why = "The manual catalog recovery needs the same flag for the first release."
+verify = "Read Retry and partial publication."

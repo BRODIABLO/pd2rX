@@ -227,6 +227,7 @@ jobs:
           if (Test-Path feed-keep\previous\feed.json) { Move-Item feed-keep\previous\feed.json feed-keep\previous-feed.json } else { "no feed.json on the catalog release yet" | Set-Content feed-keep\previous-feed.none }
       - name: GitHub release
         env:
+          BOOTSTRAP: ${{ inputs.bootstrap }}
           RESURRECTED_VALIDATE_RELEASE: ${{ vars.RESURRECTED_VALIDATE_RELEASE }}
         run: |
           $v = $env:VERSION
@@ -253,7 +254,9 @@ jobs:
           # whole set (new packs, --reused for the rest) before the upload and again on what it downloads back; the build
           # job checked the same set before the artifact upload. The release is made from this commit.
           if (-not $env:RESURRECTED_VALIDATE_RELEASE -or -not (Test-Path $env:RESURRECTED_VALIDATE_RELEASE)) { throw "set the repository variable RESURRECTED_VALIDATE_RELEASE (docs/process/maintainer-release.md, Release)" }
-          py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA
+          # the catalog has no feed.json before the first release; at any other time a missing one is a lost feed
+          $first = @(); if ($env:BOOTSTRAP -eq 'true') { $first += '--init-feed' }
+          py -3 "$env:D2R_TOOLKIT\release\github_release.py" $v --assets $d --commit $env:GITHUB_SHA @first
           if ($LASTEXITCODE) { throw "github_release.py --assets failed (a failed run before public leaves a draft: rerun failed jobs)" }
       - name: Published catalog feed
         # the feed as published, kept beside the previous one; runs even when the release step failed, to record how far it got
