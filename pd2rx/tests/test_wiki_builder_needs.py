@@ -245,3 +245,32 @@ class FixedValues(unittest.TestCase):
         self.assertIn("next release, released: 20%", web)
         self.assertIn("next release, not in it", web)
         self.assertEqual(({}, ["Gone (row)"]), (removed, entry["released_only"]))
+
+
+class Introductions(unittest.TestCase):
+    """The in-game pages show a page's introduction, without the statements nobody has checked."""
+
+    INTRO = [{"heading": "About", "blocks": [{"depth": 0, "text": "Said by us.", "checked": True, "corrected": False},
+                                             {"depth": 1, "text": "Set right.", "checked": False, "corrected": True},
+                                             {"depth": 0, "text": "Unproven.", "checked": False, "corrected": False}]},
+             {"heading": "Empty", "blocks": []}]
+
+    def test_every_kind_of_page_shows_it_above_its_entries(self):
+        class Font:
+            def fit(self, text, width, size):
+                return size
+
+            def wrap(self, text, width, size):
+                return [text]
+
+        found = {"label": "P", "title": "P", "entries": [], "imported_intro": self.INTRO}
+        for name, column in (("skills", pages.skill_page(Font(), found, "icons")),
+                             ("runewords", pages.runeword_page(Font(), found)),
+                             ("recipes", game_recipes.page(Font(), {}, found)[-1])):
+            shown = {c["fields"]["text"]: c["fields"]["style"]["fontColor"] for c in column.children
+                     if "text" in c["fields"]}
+            self.assertEqual(pages.WHITE, shown.get("Said by us."), name)
+            self.assertEqual(pages.GREEN, shown.get("- Set right."), name)
+            self.assertNotIn("Unproven.", "".join(shown), name)
+            self.assertEqual(["About"], [mark for mark, _y in column.marks], name)
+            self.assertNotIn("Empty", shown, name)

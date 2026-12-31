@@ -37,6 +37,7 @@ def rows(column, found, color):
 
 def page(font, topic, page):
     column = pages.Column(font)
+    pages.explanations(column, page.get("imported_intro", []))
     for entry in page["entries"]:
         column.marks.append((entry["name"], column.y))
         column.y += column.line(LEFT, column.y, WIDTH, entry["name"], pages.GOLD, 38) + 8

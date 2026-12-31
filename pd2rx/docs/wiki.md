@@ -20,7 +20,8 @@ is never committed.
 ```
 
 `imported_intro` is `[{heading, blocks: [{depth, text, corrected, checked}]}]`, the wiki's sections before the first
-entry; depth 0 is a paragraph, 1 and more a list item.
+entry; depth 0 is a paragraph, 1 and more a list item. In game, `pages.explanations` draws it and leaves unchecked
+statements out.
 
 Every statement only the wiki has carries `checked` (false until a correction or a "checked" entry settles it) and
 `corrected`. `checked: false` is the work list of a page group; the website dims those statements.

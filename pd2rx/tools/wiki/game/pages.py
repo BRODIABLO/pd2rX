@@ -1,6 +1,7 @@
 """The content file as layout panels in the Dark Cathedral look: menu, page and contents columns."""
 
 import re
+from itertools import groupby
 from typing import NamedTuple
 
 from .. import marks, menu as site_menu
@@ -110,7 +111,8 @@ class Column:
 
 def runeword_page(font, page):
     column = Column(font)
-    ends, card, group = [20, 20], 890, None
+    explanations(column, page.get("imported_intro", []))
+    ends, card, group = [column.y + 20] * 2, 890, None
     inner = card - 44
     for entry in sorted(order(page["entries"]), key=lambda e: e["required_level"]):
         level = entry["required_level"] // 10 * 10
@@ -148,6 +150,23 @@ def runeword_page(font, page):
 def look(item):
     """The color of an imported statement: green when we corrected it, grey until it is checked."""
     return GREEN if item.get("corrected") else WHITE if item.get("checked") else GREY
+
+
+def explanations(column, sections):
+    """The wiki's sections before the entries: one text block per run of statements with the same look and depth.
+
+    A statement nobody has checked is left out, and so is a section with nothing else."""
+    for section in sections:
+        shown = [block for block in section["blocks"] if block["checked"] or block["corrected"]]
+        if not shown:
+            continue
+        column.marks.append((section["heading"], column.y))
+        column.y += column.line(10, column.y, TEXT_WIDTH, section["heading"], GOLD, 38) + 8
+        for (color, depth), run in groupby(shown, key=lambda block: (look(block), block["depth"])):
+            x = 10 + 40 * depth
+            texts = [f"- {block['text']}" if depth else block["text"] for block in run]
+            column.y += column.block(x, column.y, TEXT_WIDTH + 10 - x, texts, color, 28) + 6
+        column.y += 18
 
 
 def notes_of(entry):
@@ -195,6 +214,7 @@ def skill_page(font, page, icons, color_key=True):
         (["Grey: from the PD2 wiki, not checked."] if GREY in map(look, shown) else [])
     if color_key:
         column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
+    explanations(column, page.get("imported_intro", []))
     for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
         extra = entry.get("imported", {})
         column.y += 24
