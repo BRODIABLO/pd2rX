@@ -750,6 +750,122 @@
     "why": "skills.txt Weapon Block; plugin/common/parry_roll.h cap 75; 4-frame parry window."
   },
   {
+    "page": "Shape Shifting Skills",
+    "section": "Feral Rage",
+    "wiki_sha": "94555b073bab4f41",
+    "find": "'''Other Sources:''' [[Wolfhowl]] (level 3-5)",
+    "text": "Other Sources: Wolfhowl (level 4-6)",
+    "why": "uniqueitems Wolfhowl oskill 4-6; PD2 uniqueitems has the same row."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Feral Rage",
+    "wiki_sha": "94555b073bab4f41",
+    "checked": [
+      "Duration"
+    ],
+    "why": "skills.txt Feral Rage Param1 750."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Fire Claws",
+    "wiki_sha": "8907c8d1f45ead90",
+    "checked": [
+      "Burning Duration",
+      "While Fire Claws' Fire Tendril damage"
+    ],
+    "why": "missiles clawfirestorm Range 12, NextDelay 5."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Fury",
+    "wiki_sha": "e3bd5aa9bc9e7757",
+    "checked": [
+      "Attacks",
+      "Melee Splash Radius for Attacks 1/2/3"
+    ],
+    "why": "skills.txt Fury calc1 min(3+lvl-1,3) and tooltip lines."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Hunger",
+    "wiki_sha": "1ae7274c115d3536",
+    "checked": [
+      "Other Sources"
+    ],
+    "why": "runes Beast."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Maul",
+    "wiki_sha": "691e5bf4d8587b12",
+    "checked": [
+      "Duration",
+      "Other Sources"
+    ],
+    "why": "skills.txt Maul Param4 500; runes Beast."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Rabies",
+    "wiki_sha": "0ea08ce743c39923",
+    "find": "Listed Poison Damage is the rounded total over the 5 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 5 second duration, rounded down. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "why": "skills.txt Rabies EMin, ELen 125: the listed totals are cut, not rounded."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Rabies",
+    "wiki_sha": "0ea08ce743c39923",
+    "checked": [
+      "Poison Duration",
+      "Spread Distance"
+    ],
+    "why": "skills.txt Rabies ELen 125; missiles rabiesplague Param2 7."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Shock Wave",
+    "wiki_sha": "4844c21af8b5be8c",
+    "checked": [
+      "Stun Length"
+    ],
+    "why": "skills.txt Shock Wave Param1 6, Param2 0."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Werebear",
+    "wiki_sha": "355f238d97ed22e7",
+    "checked": [
+      "Life",
+      "Melee Splash Radius",
+      "Cooldown",
+      "Mana Cost",
+      "Lycanthropy (Soft Level Bonuses)",
+      "Other Sources"
+    ],
+    "why": "skills.txt Wearbear par5, aurastatcalc5, localdelay, mana; runes Beast."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Werewolf",
+    "wiki_sha": "96f0462f3a74fe18",
+    "find": "'''Other Sources:''' [[Wolfhowl]] (level 3-5)",
+    "text": "Other Sources: Wolfhowl (level 4-6)",
+    "why": "uniqueitems Wolfhowl oskill 4-6; PD2 uniqueitems has the same row."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Werewolf",
+    "wiki_sha": "96f0462f3a74fe18",
+    "checked": [
+      "Mana Cost",
+      "Cooldown",
+      "Lycanthropy (Soft Level Bonuses)"
+    ],
+    "why": "skills.txt Wearwolf mana 15, localdelay 18, aurastatcalc ln of Shape Shifting."
+  },
+  {
     "page": "Traps",
     "section": "Blade Fury",
     "wiki_sha": "0b61baae8bdd13d3",

@@ -18,6 +18,7 @@ from wiki.topics import (  # noqa: E402
     class_skills_bar_combat,
     class_skills_bar_masteries,
     class_skills_bar_warcries,
+    class_skills_dru_shape,
 )
 
 AMAZON = (class_skills, class_skills_ama_passive, class_skills_ama_bow)
@@ -134,6 +135,17 @@ class WikiTables(unittest.TestCase):
     def test_a_radius_difference_under_one_yard_is_reported(self):
         self.assertEqual(_class_skills.differing_level("Radius (yards)", ["10"], ["10.6"]), 1)
         self.assertIsNone(_class_skills.differing_level("Stun Radius (yards)", ["10.7"], ["10.6"]))
+
+
+class ShapeShiftingPage(unittest.TestCase):
+    def test_maul_stun_and_feral_rage_life_steal_stop_at_their_bounds(self):
+        page = class_skills_dru_shape.build(content.Context(ROOT, [], None, None))["pages"][0]
+        rows = {(e["name"], r["label"]): r["values"] for e in page["entries"] for r in e["rows"]}
+        self.assertEqual(len(page["entries"]), 10)
+        self.assertEqual(rows["Maul", "Stun Length (seconds)"][:2], ["1.2", "1"])
+        self.assertEqual(rows["Maul", "Stun Length (seconds)"][-1], "0.2")
+        self.assertEqual(rows["Feral Rage", "Life Steal +%"][0], "4")
+        self.assertEqual(rows["Feral Rage", "Life Steal +%"][-1], "10")
 
 
 class WikiSection(unittest.TestCase):

@@ -22,6 +22,8 @@ CLASSES = {
                  "sections": ["Martial Arts", "Traps", "Shadow Disciplines"]},
     "Barbarian": {"code": "bar", "icons": {"sprite": SPRITE.format("barbarian", "ba"), "frames": 64},
                   "sections": ["Warcries", "Combat Masteries", "Combat Skills (Barbarian)"]},
+    "Druid": {"code": "dru", "icons": {"sprite": SPRITE.format("druid", "dr"), "frames": 62},
+              "sections": ["Elemental Skills", "Shape Shifting Skills", "Summoning Skills"]},
 }
 # the Decoy's attack rating by level is not proven, and monstats holds only its level-1 value
 UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
@@ -232,6 +234,29 @@ PAGES = {
         "Berserk": {"Damage +%": "calc1", "Physical Resistance Pierce %": "0-min(ln56,45)", "Attack Rating +%": "toht",
                     "Physical Resistance Penalty %": "aurastatcalc1"},
         "Split Throw": strike("calc4") | {"Number of Projectiles": "calc1"}}},
+    "Shape Shifting Skills": {"class": "Druid", "tab_of": "Werewolf", "rows": {
+        "Werewolf": {"Damage +%": "desc:desccalca2", "Attack Speed +%": "dm34",
+                     "Magic Damage Reduction": "desc:desccalca3", "Physical Damage Reduction": "desc:desccalca3"},
+        "Lycanthropy": {"Life +%": "ln34", "Attack Rating +%": "ln12"},
+        "Werebear": {"Damage +%": "ln12", "Uninterrupted Attack %": "desc:desccalca4", "Defense +%": "ln34"},
+        "Feral Rage": {"Damage +%": "calc1", "Attack Rating +%": "toht", "Maximum Charges": "calc2",
+                       "Life Steal +%": "min(par2*lvl/2+4,10)", "Movement Speed +%": "dm34", "Mana Cost": "mana"},
+        "Maul": {"Attack Rating +%": "toht", "Maximum Charges": "calc2", "Damage +%": "aurastatcalc1",
+                 "Stun Length (seconds)": "max(par6,par5-(lvl-1)*par6)/25", "Mana Cost": "mana"},
+        "Rabies": {"Poison Damage (min)": "edmn*125", "Poison Damage (max)": "edmx*125", "Attack Rating +%": "toht",
+                   "Mana Cost": "mana"},
+        "Fire Claws": {"Fire Attack Damage (min)": "edmn", "Fire Attack Damage (max)": "edmx",
+                       "Fire Tendril Damage (min)": "miss:clawfirestorm:EMin*5",
+                       "Fire Tendril Damage (max)": "miss:clawfirestorm:EMax*5",
+                       "Fire Damage (min per tick)": "miss:clawfirestorm:EMin",
+                       "Fire Damage (max per tick)": "miss:clawfirestorm:EMax", "Attack Rating +%": "toht",
+                       "Number of Tendrils": "calc2", "Mana Cost": "mana"},
+        "Hunger": {"Open Wounds +%": "aurastatcalc3", "Open Wounds Damage": "aurastatcalc4",
+                   "Movement Speed +%": "aurastatcalc2", "Duration (seconds)": "auralencalc/25",
+                   "Life Steal +%": "aurastatcalc1", "Mana Cost": "mana"},
+        "Shock Wave": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx", "Number of Waves": "calc1",
+                       "Mana Cost": "mana"},
+        "Fury": {"Damage +%": "calc2", "Attack Rating +%": "toht", "Mana Cost": "mana"}}},
 }
 
 
@@ -478,9 +503,10 @@ def topic(context, title):
         context.report["differences"] += [f"{title} / {n}: on the wiki, not in pd2rX's tables"
                                           for n in order if n not in names]
     every = f"All {page['class']} Skills"
-    pages = [{"id": title, "title": title, "label": title, "wiki_page": title,
+    label = page.get("label", title)  # ours, where the wiki's page name is longer
+    pages = [{"id": label, "title": label, "label": label, "wiki_page": title,
               "entries": [entry for entry, _, _ in found]}] if found else []
-    name = f"{page['class']} - {title}"
+    name = f"{page['class']} - {label}"
     return {"id": re.sub(r"[^a-z]+", "-", name.lower()).removesuffix("-skills"), "title": name, "kind": "skills",
             **({"icons": group["icons"]} if pages else {}),  # the website reads the sprite of every topic that has one
             # a tree with no page asks the wiki text for nothing it would not read anyway
