@@ -318,7 +318,8 @@ static void queueFeedback(uintptr_t payload,uint64_t epoch) noexcept {
             // A saved marker still counts if presentation cannot be retained.
         }
     }
-    plog::Warn("Grail discovery feedback could not be queued");
+    static std::atomic<bool> warned{};
+    if(!warned.exchange(true)) plog::Warn("Grail discovery feedback could not be queued");
 }
 
 static SaveResult persistAndReport(Award award,uint64_t epoch,uint64_t token=0) noexcept {

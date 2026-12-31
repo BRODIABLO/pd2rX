@@ -21,3 +21,17 @@ kind = "file"
 file = "plugin/tests/discovery_drop_check.cpp"
 why = "Runs the drop spoiler rule on the committed uniqueitems and setitems tables."
 verify = "The check runs in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "discovery-drop-sound-rows"
+kind = "file"
+file = "plugin/core-events/maps/discovery_rows.h"
+why = "Reads the unique and set rows for the drop rule through the DataTable service: both columns are looked up once per drop, and a code column that is not a Code keeps the drop silent."
+verify = "plugin/tests/discovery_rows_check.cpp passes."
+
+[[change]]
+id = "discovery-drop-sound-rows-check"
+kind = "file"
+file = "plugin/tests/discovery_rows_check.cpp"
+why = "Checks the row reads against a stand-in DataTable service: one column lookup per drop, and a code column of another type is refused."
+verify = "The check runs in plugin/build.ps1 -Tests."
