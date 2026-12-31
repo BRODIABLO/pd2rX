@@ -372,9 +372,9 @@
     "page": "Elemental Skills",
     "section": "Molten Boulder",
     "wiki_sha": "0392f32f6ff6c028",
-    "find": "* '''Explodes when Boulder Cannot Travel Further (Range or Collision)'''",
-    "text": "",
-    "why": "Left out: what ends the boulder and when the explosion deals damage is not proven for pd2rX."
+    "find": "'''Explodes when Boulder Cannot Travel Further (Range or Collision)'''",
+    "text": "Explodes when the boulder cannot travel any further, at the end of its range or on hitting an obstacle.",
+    "why": "Run record 20261230-2136-druid-statements: in game it explodes at the end of its range over open ground, and early when cast into a rock bank; the explosion's damage was not measured."
   },
   {
     "page": "Elemental Skills",
@@ -528,9 +528,9 @@
     "page": "Elemental Skills",
     "section": "Twister",
     "wiki_sha": "5b0e90ab52c07d0e",
-    "find": "* '''Range''': ~16 Yards",
-    "text": "",
-    "why": "Left out: Twister slows down and wanders, so its reach is not in the tables."
+    "find": "'''Range''': ~16 Yards",
+    "text": "'''Range''': about 16 yards. The twisters slow down and wander.",
+    "why": "Run record 20261230-2136-druid-statements: the farthest hit was 23.3 subtiles (15.5 yards), and nothing at 23.8 or more was hit."
   },
   {
     "page": "Elemental Skills",
