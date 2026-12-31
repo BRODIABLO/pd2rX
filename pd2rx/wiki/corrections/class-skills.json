@@ -522,15 +522,15 @@
     "wiki_sha": "0b61baae8bdd13d3",
     "find": "Blades last 1.12 seconds (28 frames). Each Blade splits into 3 Blades when it hits a wall or other terrain (100% chance to split), or an enemy (50% chance), 3 splits maximum. Every time a blade splits it loses 0.08 seconds (2 frames) from its remaining duration.",
     "text": "Blades last 1.12 seconds (28 frames). A Blade splits into 3 when it hits a wall or other terrain, and has a 50% chance to split into 2 when it hits an enemy, 3 splits maximum. Every time a Blade splits it loses 0.08 seconds (2 frames) from its remaining duration.",
-    "why": "A unit hit makes 2 in PD2's and pd2rX's code (W32), not 3."
+    "why": "A unit hit makes 2, not 3: original PD2 ProjectDiablo.dll 0x103a7c70 and core-rules SrvHitBladeFragment (docs/research/skills/w32-blade-fury.md)."
   },
   {
     "page": "Traps",
     "section": "Blade Fury",
     "wiki_sha": "0b61baae8bdd13d3",
     "find": "Life and Mana Leech work at 75% effectiveness on all Blades; Chance to Cast effects are reduced by 80% on split Blades.",
-    "text": "Life and Mana Leech work at 75% effectiveness on all Blades. On split Blades, Chance to Cast effects and Leech are each lost 80% of the time (one roll).",
-    "why": "PD2's and pd2rX's srvdmg 19 also drop a split Blade's leech (W32)."
+    "text": "Life and Mana Leech work at 75% effectiveness on all Blades; split Blades lose their Leech 80% of the time.",
+    "why": "Split Blades' leech is dropped: original PD2 ProjectDiablo.dll 0x103a7130 and core-rules SrvDmgBladeFragment. Which Blades lose Chance to Cast is not proven, so that part is left off."
   },
   {
     "page": "Traps",
