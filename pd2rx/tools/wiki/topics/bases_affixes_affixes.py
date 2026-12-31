@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import source
-from ._bases_affixes import empty, intro, missing, stats, type_name, unlisted
+from ._bases_affixes import empty, hyphenated, intro, missing, stats, type_name, unlisted
 
 ORDER = 401
 # Weights in hundredths: each column holds its longest word of the tables at the in-game text size.
@@ -81,6 +81,6 @@ def build(context):
     text = context.page("Item Affixes")
     if text is not None:
         pages[0]["imported_intro"] = intro(context, "Item Affixes", explanations(text), "Affix Tables")
-    return {"id": "item-affixes", "title": "Item Affixes", "kind": "tables", "pages": pages,
-            "all_page": {"id": "All Item Affixes", "title": "All Item Affixes", "wiki_page": "Item Affixes",
-                         "sections": ["Item Affixes"]}}
+    return hyphenated({"id": "item-affixes", "title": "Item Affixes", "kind": "tables", "pages": pages,
+                       "all_page": {"id": "All Item Affixes", "title": "All Item Affixes", "wiki_page": "Item Affixes",
+                                    "sections": ["Item Affixes"]}})

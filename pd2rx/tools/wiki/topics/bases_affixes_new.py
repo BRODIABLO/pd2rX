@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import markup
-from ._bases_affixes import empty, item_name, missing, type_name, unlisted
+from ._bases_affixes import empty, hyphenated, item_name, missing, type_name, unlisted
 
 ORDER = 403
 HEAD = [["Item", 3], ["Kind", 2], ["Base", 2], ["Req Level", 1]]
@@ -24,7 +24,8 @@ MAPS = {"t1m": "Tier 1 maps", "t2m": "Tier 2 maps", "t3m": "Tier 3 maps", "t4m":
         "t5m": "Unique maps"}
 # The wiki's spellings, in lower case, of names our strings write otherwise
 ALIASES = {"horadrim navigator": "horadric navigator", "horadrim almanac": "horadric almanac",
-           "kyovoshad": "kyovashad", "ruins of viz-jun": "ruins of viz'jun"}
+           "kyovoshad": "kyovashad", "ruins of viz-jun": "ruins of viz'jun",
+           "stygian caverns": "warlord of blood map"}
 
 
 def known(gen):
@@ -87,9 +88,12 @@ def wiki_names(text):
 
 def maps(gen):
     """[(group, cells)] of every map our tables hold, by tier; the wiki's lists omit some."""
+    # the unique maps are made as uniques, whose level is higher than their base's
+    unique = {r["code"]: db.number(r["lvl req"]) for r in gen.tables.table("uniqueitems") if r["disabled"] != "1"}
     out = []
     for kind, group in MAPS.items():
-        found = sorted((item_name(gen, r), str(db.number(r["levelreq"]) or "-"))
+        found = sorted((item_name(gen, r), str(max(db.number(r["levelreq"]), unique.get(r["code"], 0)
+                                                   if kind == "t5m" else 0) or "-"))
                        for r in gen.bases.values() if r["type"] == kind)
         cell = "Unique map" if kind == "t5m" else "Map"
         out.extend((group, [name, cell, "-", level]) for name, level in found)
@@ -127,6 +131,6 @@ def build(context):
         return empty("new-items", "New Items")
     entries = listing(context.gen, context.page("New Items") or "", context.report["differences"])
     page = {"id": "New Items", "title": "New Items", "label": "New Items", "wiki_page": "New Items", "entries": entries}
-    return {"id": "new-items", "title": "New Items", "kind": "tables", "pages": [page],
-            "all_page": {"id": "All New Items", "title": "All New Items", "wiki_page": "New Items",
-                         "sections": ["New Items"]}}
+    return hyphenated({"id": "new-items", "title": "New Items", "kind": "tables", "pages": [page],
+                       "all_page": {"id": "All New Items", "title": "All New Items", "wiki_page": "New Items",
+                                    "sections": ["New Items"]}})

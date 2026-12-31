@@ -4,7 +4,7 @@ import re
 
 import item_database as db
 
-from ._bases_affixes import empty, missing, stats, unlisted
+from ._bases_affixes import empty, hyphenated, missing, stats, unlisted
 
 ORDER = 402
 PARTS = ("weapon", "helm", "shield")
@@ -41,6 +41,6 @@ def build(context):
         rows[-1]["last"] = True
         entries += rows
     page = {"id": "Runes", "title": "Runes & Gems", "label": "Runes & Gems", "wiki_page": "Runes", "entries": entries}
-    return {"id": "runes-gems", "title": "Runes & Gems", "kind": "tables", "pages": [page],
-            "all_page": {"id": "All Runes and Gems", "title": "All Runes and Gems", "wiki_page": "Runes",
-                         "sections": ["Runes & Gems"]}}
+    return hyphenated({"id": "runes-gems", "title": "Runes & Gems", "kind": "tables", "pages": [page],
+                       "all_page": {"id": "All Runes and Gems", "title": "All Runes and Gems", "wiki_page": "Runes",
+                                    "sections": ["Runes & Gems"]}})

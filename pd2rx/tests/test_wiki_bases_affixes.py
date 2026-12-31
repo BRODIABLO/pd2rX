@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +11,14 @@ from wiki import content  # noqa: E402
 from wiki.game import font, pages as game  # noqa: E402
 from wiki.game.renderers import tables  # noqa: E402
 from wiki.topics import _bases_affixes, bases_affixes_new  # noqa: E402
+
+
+def strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, (dict, list, tuple)):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from strings(item)
 
 
 class Pages(unittest.TestCase):
@@ -95,8 +104,8 @@ class Pages(unittest.TestCase):
         rows = {e["name"]: e["row"] for e in self.pages["Item Bases"]["entries"]}
         shown = {name: rows[name][6] for name in ("Fulminating Potion", "Oil Potion", "Chilling Potion",
                                                   "Freezing Potion", "Shock Potion", "Rancid Gas Potion")}
-        self.assertEqual(shown, {"Fulminating Potion": "5\u201315", "Oil Potion": "26\u201364", "Chilling Potion": "3\u20136 cold",
-                                 "Freezing Potion": "20\u201342 cold", "Shock Potion": "1\u201388 lightning",
+        self.assertEqual(shown, {"Fulminating Potion": "5-15", "Oil Potion": "26-64", "Chilling Potion": "3-6 cold",
+                                 "Freezing Potion": "20-42 cold", "Shock Potion": "1-88 lightning",
                                  "Rancid Gas Potion": "-"})
 
     def test_an_item_needs_at_least_its_base_level(self):
@@ -108,6 +117,18 @@ class Pages(unittest.TestCase):
                 cells = known.get(gen.tr(row["index"], row["index"]).casefold())
                 if cells and cells[1] in ("Unique", "Set") and row[code] in gen.bases:
                     self.assertGreaterEqual(int(cells[3]), int(gen.bases[row[code]]["levelreq"] or 0), cells[0])
+
+    def test_the_unique_maps_need_level_80(self):
+        rows = [e["row"] for e in self.pages["New Items"]["entries"] if e["group"] == "Unique maps"]
+        self.assertTrue(rows)
+        self.assertEqual({row[3] for row in rows}, {"80"})
+
+    def test_every_range_on_our_pages_uses_a_plain_hyphen(self):
+        dashed = [(page, text) for page in ("Item Bases", "Item Affixes", "Runes", "New Items")
+                  for text in strings(self.pages[page]) if re.search("[\u2013\u2014]", text)]
+        self.assertEqual(dashed[:5], [])
+        topic = _bases_affixes.hyphenated({"blocks": [{"text": "1\u20132 total affixes", "corrected": False}]})
+        self.assertEqual(topic, {"blocks": [{"text": "1-2 total affixes", "corrected": False}]})
 
     def affix_rows(self):
         return [(entry["group"], entry["row"]) for entry in self.pages["Item Affixes"]["entries"]]
@@ -139,8 +160,8 @@ class Pages(unittest.TestCase):
 
     def test_shields_show_block_and_smite_and_boots_their_kick(self):
         rows = {e["name"]: e["row"] for e in self.pages["Item Bases"]["entries"]}
-        self.assertRegex(rows["Aegis"][6], r"^\d+%, 37\u201357 smite$")
-        self.assertRegex(rows["Buckler"][6], r"^0%, 1\u20133 smite$")
+        self.assertRegex(rows["Aegis"][6], r"^\d+%, 37-57 smite$")
+        self.assertRegex(rows["Buckler"][6], r"^0%, 1-3 smite$")
         self.assertRegex(rows["Boots"][6], r"^\S+ kick$")
 
     def test_items_cut_from_pd2rx_are_not_listed(self):
@@ -201,7 +222,7 @@ class Pages(unittest.TestCase):
                             ("Plains of Torment Map", "Dungeon maps (tier 4)"), ("Outer Void Map", "Unique maps")):
             self.assertEqual(rows[name][0], group, name)
         self.assertEqual(len([e for e in entries if e["name"] == "Ruins of Viz'jun Map"]), 1)
-        self.assertEqual(report, ["New Items: on the wiki, not in pd2rX's tables: Stygian Caverns"])
+        self.assertEqual(report, [])
 
     def test_map_affix_lines_name_their_stat(self):
         context = content.Context(ROOT, [], None, None)

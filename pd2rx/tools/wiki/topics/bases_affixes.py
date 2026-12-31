@@ -4,7 +4,7 @@ type."""
 import item_database as db
 
 from .. import source
-from ._bases_affixes import empty, intro, item_name, missing, stats, unlisted
+from ._bases_affixes import empty, hyphenated, intro, item_name, missing, stats, unlisted
 
 ORDER = 400
 POTIONS = "tpot"
@@ -146,6 +146,6 @@ def build(context):
         parts = source.sections(text, 2)
         pages[0]["imported_intro"] = intro(context, "Item Bases", [(h, parts[h]) for h in ("General", "Automods")
                                                                    if h in parts], "Item Base Tables")
-    return {"id": "item-bases", "title": "Item Bases", "kind": "tables", "pages": pages,
-            "all_page": {"id": "All Item Bases", "title": "All Item Bases", "wiki_page": "Item Bases",
-                         "sections": ["Item Bases"]}}
+    return hyphenated({"id": "item-bases", "title": "Item Bases", "kind": "tables", "pages": pages,
+                       "all_page": {"id": "All Item Bases", "title": "All Item Bases", "wiki_page": "Item Bases",
+                                    "sections": ["Item Bases"]}})

@@ -14,6 +14,17 @@ def missing(context, *tables):
     return not all((folder / f"{name}.txt").exists() for name in tables)
 
 
+def hyphenated(value):
+    """A built topic with every dash of its ranges as "-", which is how both of our wikis write one."""
+    if isinstance(value, str):
+        return value.replace("\u2013", "-").replace("\u2014", "-")
+    if isinstance(value, dict):
+        return {key: hyphenated(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(map(hyphenated, value))
+    return value
+
+
 def empty(ident, title):
     return {"id": ident, "title": title, "kind": "tables", "pages": [],
             "all_page": {"id": f"All {title}", "title": f"All {title}", "wiki_page": "MediaWiki:Sidebar",
