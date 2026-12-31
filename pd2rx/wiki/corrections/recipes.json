@@ -1,0 +1,114 @@
+[
+  {
+    "page": "Recipes",
+    "section": "Promotion Recipes",
+    "wiki_sha": "81e2bc05ac9b99c3",
+    "find": "* When additional flawless gems are included (up to 48), multiple perfect gems will be produced at the same 3:1 ratio (up to 16)",
+    "text": "Each Transmute turns 3 flawless gems and a key into 1 perfect gem; the other gems stay in the stack.",
+    "why": "Seen in game: 48 flawless gems and a key gave 1 perfect gem and 45 flawless gems. Each cubemain row takes 3 gems."
+  },
+  {
+    "page": "Recipes",
+    "section": "Promotion Recipes",
+    "wiki_sha": "81e2bc05ac9b99c3",
+    "find": "* Flawless gems can only be promoted if they are in their ''stackable'' form.",
+    "text": "pd2rX has one stack per gem and rune, with no separate stackable form.",
+    "why": "misc.txt and cubemain.txt use one code for a flawless gem and its stack."
+  },
+  {
+    "page": "Recipes",
+    "section": "Promotion Recipes",
+    "wiki_sha": "81e2bc05ac9b99c3",
+    "find": "Rune-promoting recipes now require a key in addition to the runes. These recipes no longer require any gems.",
+    "text": "Rune promotions need no gems. Three loose runes also make the next one without a key, and the old recipes with a gem still work.",
+    "why": "Seen in game: three loose Thul made Amn with no key and no gem. cubemain rows 2039-2062 and 2159-2181."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "Essences can now drop from bosses in Nightmare difficulty as well as Hell difficulty. They have the same drop chances in either difficulty.",
+    "text": "Essences drop from the act bosses in Nightmare as well as Hell. The chances below are for Hell, one player, after the first kill of the quest.",
+    "why": "monstats.txt and treasureclassex.txt: Duriel's weights differ between Nightmare and Hell."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "** '''Twisted Essence of Suffering''' drops from Andariel/Duriel (~16.1%/~21.3% chance)",
+    "text": "Twisted Essence of Suffering drops from Andariel (about 11%) and Duriel (about 9%).",
+    "why": "Computed from treasureclassex.txt with the six item limit of one kill."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "** '''Charged Essence of Hatred''' drops from Mephisto (~8.3% chance)",
+    "text": "Charged Essence of Hatred drops from Mephisto (about 8.7%).",
+    "why": "Computed from treasureclassex.txt with the six item limit of one kill."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "** '''Burning Essence of Terror''' drops from Diablo (~8.3% chance)",
+    "text": "Burning Essence of Terror drops from Diablo (about 8.6%).",
+    "why": "Computed from treasureclassex.txt with the six item limit of one kill."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "** '''Festering Essence of Destruction''' drops from Baal (~8.3% chance)",
+    "text": "Festering Essence of Destruction drops from Baal (about 8.6%).",
+    "why": "Computed from treasureclassex.txt with the six item limit of one kill."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "The \"boss areas\" accessible via the following items cannot be freely exited or re-entered while enemies remain within. For Uber Tristram, three single-use silver portals are created upon entry and the area may only be entered by using them; players get their original attempt plus three extra attempts. For each of the other areas, players only get a single attempt. ",
+    "text": "Uber Tristram has an ordinary red portal that you can use again. In Normal, Diablo Clone, Rathma and Lucion get three single-use grey portals at the Blood Fountain, shared by all players, besides the first entry. In Nightmare and Hell they get one attempt.",
+    "why": "Uber Tristram re-entry seen in game. pd2rX uber_entry.cpp opens the grey portals at difficulty 0 only."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "Only one of these \"boss areas\" (or a map) may be opened in a single game.",
+    "text": "Only one map or one of Diablo Clone, Rathma and Lucion may be opened in a game. Uber Tristram has its own limit of once per game.",
+    "why": "pd2rX uber_entry.cpp KeyRefusal; cubemain row 2207."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "* '''Pandemonium Talisman''' grants access to [[Monsters#Ubers|Uber Tristram]] for all players near the blood fountain (replaces the direct portal that used to be made with 1 of each uber organ)",
+    "text": "Diablo's Horn, Baal's Eye and Mephisto's Brain in the Cube, in Harrogath in Hell, open a red portal to Uber Tristram.",
+    "why": "cubemain row 2207; seen in game. pd2rX has no Pandemonium Talisman recipe."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "** '''Splinter of the Void''' drops from [[Maps#Map_Events|Shadow of Mendeln]] map event (40% chance - unconfirmed)",
+    "text": "The Shadow of Mendeln map event always drops a Splinter of the Void.",
+    "why": "pd2rX nihlathak_ai.cpp drops it on every death."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "** '''Talisman of Transgression''' drops from enemies in corrupted [[Zones#General|zones]]",
+    "text": "Talisman of Transgression drops from monsters in an active Terror Zone.",
+    "why": "pd2rX uses D2R's Terror Zones in place of corrupted zones (docs/features/uber-bosses.md)."
+  },
+  {
+    "page": "Recipes",
+    "section": "Consumables",
+    "wiki_sha": "021d9c11948cc9b1",
+    "find": "Difficulty levels 1 and 2 provide a chance of getting [[New_Equipment#Exclusive_Uniques|exclusive unique items]] from Diablo-Clone or Rathma when defeating them, with difficulty level 2 providing a greater chance. Difficulty level 1 is roughly the same difficulty as earlier seasons when there weren't multiple difficulty levels.",
+    "text": "Difficulty levels 1 and 2 give Diablo Clone and Rathma the same chance to drop an exclusive unique item; level 0 gives none.",
+    "why": "pd2rX uber_drops.cpp: one roll for difficulty 1 and above."
+  }
+]
