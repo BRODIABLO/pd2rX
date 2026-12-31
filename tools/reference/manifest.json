@@ -106,14 +106,14 @@
       "content_sha256": "a26a81edf062b085a76405010f282cb4e1e5d55060ac0645bdd7e45f49183400"
     },
     "stock": {
-      "bytes": 1333826,
-      "sha256": "70757e5932abad41ee3890f9a5a755048fc5c95de6ddb9f15db71f4974a0e372",
-      "content_sha256": "83e095b4670ae3ed3a28b7f9b0473882256ca9239c1d4023d553074f300a17cf"
+      "bytes": 1333825,
+      "sha256": "13a5ca486e5503708d4a387b4264388359ddb430c1622a67fac8f0585a44f47c",
+      "content_sha256": "9e6f857bd9ed9a2cf6e768ef423dd8316e9c53836772aa7aebdbec7949ba0d58"
     },
     "checks": {
-      "bytes": 137458,
-      "sha256": "ce9b45f7ee1342007dfad16693fbd24568875a99fea4d27c664cc003cff0e2eb",
-      "content_sha256": "49650244a33bbc184f678aac59ca09a128c3ba4fd5a37cac7d235fba9154e5b1"
+      "bytes": 137457,
+      "sha256": "bb1a4685f16f51f11b784cd3e9c15b2058debb41c004faa35098022ec8176b78",
+      "content_sha256": "2ed5b820a1b440b587a513a6918d27821502f205941fd78750e7b030cc271195"
     },
     "art": {
       "bytes": 219384,
