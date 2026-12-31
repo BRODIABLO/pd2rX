@@ -87,12 +87,12 @@ class PropertyText(unittest.TestCase):
         line, = self.properties.lines("reanimate", "411", "5", "5")
         self.assertEqual("5% Reanimate as: Charged Bolt Sentry", line)
 
-    def test_property_groups_print_their_properties(self):
-        line, = self.properties.lines("Virulent-Affix2", "", "1", "1")
-        self.assertRegex(line, r"^One of: .*Magic.* or .*Gold.*$")
-        line, = self.properties.lines("skilltab-war", "", "1", "1")
-        self.assertEqual(3, line.count("(Warlock Only)"), line)
-        self.assertEqual(3, len(self.properties.lines("eternity-update", "", "1", "1")))
+    def test_property_groups_print_only_what_the_game_data_proves(self):
+        self.assertEqual(3, len(self.properties.lines("eternity-update", "", "1", "1")))  # PickMode 0: all
+        # PickMode 1 and 2 pick at random, and nothing says how many: left off and listed, never "One of"
+        for group in ("Virulent-Affix1", "skilltab-war", "magdam-rand"):
+            self.assertEqual([], self.properties.lines(group, "", "1", "1"), group)
+        self.assertEqual({"virulent-affix1", "skilltab-war", "magdam-rand"}, self.properties.left_off)
         self.assertEqual(set(), self.properties.unknown)
 
 

@@ -44,6 +44,7 @@ class Properties:
     def __init__(self, gen):
         self.gen = gen
         self.unknown = set()
+        self.left_off = set()  # property groups a page shows no line for
         self._cache = {}
 
     def _table(self, name):
@@ -72,8 +73,9 @@ class Properties:
         return self._cache["propertygroups"].get(code)
 
     def _choices(self, group):
-        """A group's lines: every property under PickMode 0, else one of them. A numeric parameter range (a random
-        skill tab) is one choice per parameter."""
+        """A group's lines under PickMode 0, which gives every property. Modes 1 and 2 pick at random (the game's
+        data guide), and neither it nor the tables say how many: such a group is left off and listed. A numeric
+        parameter range (a random skill tab) is one choice per parameter."""
         choices = []
         for i in range(1, 9):
             code, first, last = group[f"Prop{i}"], group[f"ParMin{i}"], group[f"ParMax{i}"]
@@ -84,7 +86,8 @@ class Properties:
                 choices.append(self.lines(code, param, group[f"ModMin{i}"] or "0", group[f"ModMax{i}"]))
         if group["PickMode"] == "0" or len(choices) == 1:
             return [line for choice in choices for line in choice]
-        return ["One of: " + " or ".join(", ".join(choice) for choice in choices)]
+        self.left_off.add(group["code"].lower())
+        return []
 
     def _charged(self, param, low, high):
         """"Level X Skill (Y Charges)". Below 0, `low` gives -low plus level x -low / 8 charges and `high` raises the
