@@ -51,10 +51,12 @@ def introduction(page, renderer, found):
         page.add(text_blocks(section["blocks"]))
 
 
-def topic_pages(topic, others, pictures, built, files):
+def topic_pages(topic, others, pictures, built, files=None):
     """[(id, Page)] of one topic; one without an "All" page is prose: no list of siblings, Contents below the lead."""
     renderer, out = renderer_of(topic["kind"]), []
     every = topic.get("all_page")
+    if files is None:  # a caller that draws one topic alone
+        files = {p["id"]: file_name(p["id"]) for p in [*others, *topic["pages"], *([every] if every else [])]}
     for found in topic["pages"]:
         page = Page(found["title"], [found.get("wiki_page")], files)
         introduction(page, renderer, found)
@@ -74,9 +76,11 @@ def topic_pages(topic, others, pictures, built, files):
     return out
 
 
-def all_page(spec, topics, pictures, built_from, files):
+def all_page(spec, topics, pictures, built_from, files=None):
     """The page that holds every page of its topics; a section without a page yet is dimmed."""
     built = {found["label"]: (topic, found) for topic in topics for found in topic["pages"]}
+    if files is None:
+        files = {found["id"]: file_name(found["id"]) for _, found in built.values()}
     page = Page(spec["title"], [spec.get("wiki_page")] + [f.get("wiki_page") for _, f in built.values()], files)
     for label in spec["sections"]:
         if label in built:
