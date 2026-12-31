@@ -1,0 +1,92 @@
+[[change]]
+id = "mendeln-model-lod-desc"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Register all five Mendeln detail levels and the native death meshes."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-texture-desc-cache"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = ['pd2rx_mendeln/mendeln_alb.texture', 'pd2rx_mendeln/mendeln_orm.texture', 'pd2rx_mendeln/mendeln_nrm.texture', 'pd2rx_mendeln/mendeln_msk.texture']
+why = "Register all four Mendeln textures with matching thumbnail mipmaps."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-monsters"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ['"rathmaPoison": "pd2rx_mendeln"']
+why = "Route only Mendeln to his own model, leaving Nihlathak and both clones intact."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-pd2rx-mendeln"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln.json"
+why = "Give Mendeln a private appearance with the original animations and attachments."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-mendeln-alb"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/mendeln_alb.texture"
+why = "Supply Mendeln's private color texture without changing Nihlathak."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-mendeln-msk"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/mendeln_msk.texture"
+why = "Supply Mendeln's private mask texture without changing Nihlathak."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-mendeln-nrm"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/mendeln_nrm.texture"
+why = "Supply Mendeln's private normal texture without changing Nihlathak."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-mendeln-orm"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/mendeln_orm.texture"
+why = "Supply Mendeln's private surface texture without changing Nihlathak."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-torso-lod0"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/torso_lod0.model"
+why = "Keep Mendeln visible at detail level 0 with the native head, armor and death skeleton."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-torso-lod1"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/torso_lod1.model"
+why = "Keep Mendeln visible at detail level 1 with the native head, armor and death skeleton."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-torso-lod2"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/torso_lod2.model"
+why = "Keep Mendeln visible at detail level 2 with the native head, armor and death skeleton."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-torso-lod3"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/torso_lod3.model"
+why = "Keep Mendeln visible at detail level 3 with the native head, armor and death skeleton."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[change]]
+id = "mendeln-torso-lod4"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln/torso_lod4.model"
+why = "Keep Mendeln visible at detail level 4 with the native head, armor and death skeleton."
+verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
