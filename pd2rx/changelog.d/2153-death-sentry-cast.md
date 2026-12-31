@@ -1,0 +1,1 @@
+- A Death Sentry could stop the game with an error; it no longer does.
