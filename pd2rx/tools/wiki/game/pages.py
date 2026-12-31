@@ -202,7 +202,8 @@ def skill_page(font, page, icons, color_key=True):
         column.box(10, column.y, TEXT_WIDTH, 3, CRIMSON)
         column.y += 18
         column.children.append(widget("ImageWidget", column.name("I"), {
-            "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icons, "frame": entry["icon_frame"]}))
+            "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icon_file(entry) if "icons" in entry else icons,
+            "frame": entry.get("icon_frame", 0)}))
         column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
         if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
             column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
@@ -252,9 +253,9 @@ def pages(content, font):
     return out
 
 
-def icon_file(topic):
-    """The layout name of a sprite the content file gives as a checkout path."""
-    path = topic["icons"]["sprite"]
+def icon_file(owner):
+    """The layout name of the sprite a topic or an entry names in `icons`, a checkout path."""
+    path = owner["icons"]["sprite"]
     return path.split("hd/global/ui/")[1].removesuffix(".sprite").replace("/", "\\")
 
 

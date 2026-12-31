@@ -48,7 +48,10 @@ pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never 
 
 ## Website
 
-`pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
+`pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprites named in `icons`: a topic
+names one sheet for its entries, and an entry with `icons: {sprite, frames}` of its own uses that instead, frame
+`icon_frame` (0 when absent). The website cuts the picture and hands it to the renderer; an in-game renderer draws it
+with `pages.icon_file`. A
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 

@@ -1,5 +1,6 @@
 """Shared builder needs of the item and pd2rX pages (BRODIABLO/Diablo#2222)."""
 
+import struct
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ import check_wiki  # noqa: E402
 import item_database as db  # noqa: E402
 from wiki import site  # noqa: E402
 from wiki.game.renderers import recipes as game_recipes  # noqa: E402
-from wiki.game import pages  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
 from wiki.properties import Properties  # noqa: E402
 from wiki.site import recipes as site_recipes  # noqa: E402
 from wiki.topics import recipes  # noqa: E402
@@ -174,3 +175,35 @@ class ItemFiltering(unittest.TestCase):
         self.assertNotIn("GoFAQ", found)
         self.assertNotIn("GoLootFilter", found)
         self.assertEqual(1, sum(name == "Active" for name in found))
+
+
+class IconSheets(unittest.TestCase):
+    """An entry can name its own icon sheet, so one topic shows pictures from several."""
+
+    ENTRIES = [{"name": "Gale", "icon_frame": 1, "description": "wind", "required_level": 1, "rows": [],
+                "synergies": []},
+               {"name": "Ring", "description": "ring", "required_level": 1, "rows": [], "synergies": [],
+                "icons": {"sprite": "data/hd/global/ui/items/ring.sprite", "frames": 1}}]
+
+    def test_the_website_cuts_each_entrys_own_sheet(self):
+        topic = {"id": "t", "title": "T", "kind": "skills", "icons": {"sprite": "skills.sprite", "frames": 2},
+                 "pages": [{"id": "T", "title": "T", "label": "T", "wiki_page": None, "entries": self.ENTRIES}]}
+        content = {"topics": [topic], "imported_text": {"menu": [], "license": "x", "license_url": "x", "sources": {
+            title: {"url": "x", "revision": 1, "changed": "x"} for title in ("Main Page", "MediaWiki:Sidebar")}}}
+        with tempfile.TemporaryDirectory() as root:
+            for path, width in (("skills.sprite", 4), ("data/hd/global/ui/items/ring.sprite", 3)):
+                sheet = Path(root) / path
+                sheet.parent.mkdir(parents=True, exist_ok=True)
+                sheet.write_bytes(b"SpA1" + struct.pack("<HH8I", 31, 1, width, 1, 0, 1, 0, 0, width * 4, 4)
+                                  + bytes(width * 4))
+            out = site.render(content, root)
+        self.assertEqual({"img/t-1.png", "img/ring-0.png"}, {name for name in out if name.startswith("img/")})
+        page = out["T.html"].decode("utf-8")
+        self.assertIn("img/t-1.png", page)
+        self.assertIn("img/ring-0.png", page)
+
+    def test_the_game_draws_each_entrys_own_sheet(self):
+        column = pages.skill_page(font.load(ROOT), {"entries": self.ENTRIES}, "Skills\\icons")
+        drawn = [(child["fields"]["filename"], child["fields"]["frame"]) for child in column.children
+                 if child["type"] == "ImageWidget" and "frame" in child["fields"]]
+        self.assertEqual([("Skills\\icons", 1), ("items\\ring", 0)], drawn)

@@ -142,12 +142,15 @@ def render(content, root):
             continue
         for topic in topics:
             pictures = {}
-            if "icons" in topic:
-                sheet = (Path(root) / topic["icons"]["sprite"]).read_bytes()
-                for entry in (e for page in topic["pages"] for e in page["entries"]):
-                    name = f'img/{topic["id"]}-{entry["icon_frame"]}.png'
-                    out[name] = icons.cut(sheet, topic["icons"]["frames"], entry["icon_frame"])
-                    pictures[entry["name"]] = name
+            for entry in (e for page in topic["pages"] for e in page["entries"]):
+                sheet = entry.get("icons") or topic.get("icons")  # an entry's own sheet goes first
+                if not sheet:
+                    continue
+                stem = Path(entry["icons"]["sprite"]).stem if "icons" in entry else topic["id"]
+                frame = entry.get("icon_frame", 0)
+                name = f"img/{stem}-{frame}.png"
+                out[name] = icons.cut((Path(root) / sheet["sprite"]).read_bytes(), sheet["frames"], frame)
+                pictures[entry["name"]] = name
             every.update(pictures)
             pages += [(files[key], page, False) for key, page in topic_pages(topic, others, pictures, built, files)]
         if spec:
