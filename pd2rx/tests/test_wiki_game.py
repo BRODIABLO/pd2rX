@@ -19,7 +19,7 @@ LONG = "Adds a considerable amount of damage to every attack that the character 
 
 def setUpModule():
     global CONTENT
-    entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections.json")
+    entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections")
     CONTENT = content.build(ROOT, entries)[0]
 
 

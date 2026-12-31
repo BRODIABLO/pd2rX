@@ -2,6 +2,7 @@
 
 import re
 
+from ..site import renderer_of
 from ..site.runewords import kinds, order
 
 NS = "pd2rx-wiki"
@@ -215,15 +216,10 @@ def pages(content, font):
     """[(group, menu label, panel id, title, column)] for every page of the content file."""
     out = []
     for topic in content["topics"]:
+        lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
         for page in topic["pages"]:
-            if topic["kind"] == "runewords":
-                out.append((topic["title"], page["label"], slug(page["id"]), page["title"],
-                            runeword_page(font, page)))
-            elif topic["kind"] == "skills":
-                out.append(("Skills", topic["title"].removesuffix(" Skills").replace(" - ", " "), slug(page["id"]),
-                            topic["title"], skill_page(font, page, icon_file(topic))))
-            else:
-                raise SystemExit(f"in-game wiki: no page layout for topic kind {topic['kind']!r}")
+            group, label, title, column = lay_out(font, topic, page)
+            out.append((group, label, slug(page["id"]), title, column))
     return out
 
 
