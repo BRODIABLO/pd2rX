@@ -3,13 +3,14 @@
 import re
 from typing import NamedTuple
 
+from .. import marks
 from ..site import renderer_of
 from ..site.runewords import kinds, order
 from .groups import CLASS_PAGES, MENU
 
 NS = "pd2rx-wiki"
-GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT = (
-    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold"))
+GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT, RED = (
+    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold", "Red"))
 CRIMSON = [0.62, 0.06, 0.09, 0.75]
 CARD = [0.0, 0.0, 0.0, 0.42]
 STRIPE = [1.0, 1.0, 1.0, 0.045]
@@ -126,6 +127,8 @@ def runeword_page(font, page):
         column.box(x, top, card, 3, CRIMSON)
         y = top + 14
         y += column.line(x + 22, y, inner, entry["name"], GOLD, 38)
+        if entry.get("checking"):
+            y += column.line(x + 22, y, inner, marks.LABEL, RED, 26)
         y += column.block(x + 22, y, inner, [" + ".join(entry["runes"])], ORANGE)
         y += column.block(x + 22, y, inner, [f"Required Level: {entry['required_level']}"], LIGHT)
         for variant in entry["variants"]:
@@ -159,7 +162,7 @@ def skill_tables(column, entry):
     groups = {}
     for row in entry["rows"]:
         color = GREEN if row["label"] in replaced else WHITE
-        groups.setdefault((1, len(row["values"])), []).append((row, color))
+        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, color))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
             groups.setdefault((row["start"], len(row["values"])), []).append((row, look(row)))
@@ -183,13 +186,15 @@ def skill_tables(column, entry):
         column.y += 14
 
 
-def skill_page(font, page, icons):
+def skill_page(font, page, icons, color_key=True):
+    """`color_key=False`: a page with no colored statement to explain."""
     column = Column(font)
     shown = [item for entry in page["entries"] for kind in ("rows", "synergies", "notes")
              for item in entry.get("imported", {}).get(kind, []) if not item.get("replaced_by_pd2rx")]
     key = ["Green: corrected for pd2rX."] + \
         (["Grey: from the PD2 wiki, not checked."] if GREY in map(look, shown) else [])
-    column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
+    if color_key:
+        column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
     for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
         extra = entry.get("imported", {})
         column.y += 24
@@ -199,6 +204,8 @@ def skill_page(font, page, icons):
         column.children.append(widget("ImageWidget", column.name("I"), {
             "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icons, "frame": entry["icon_frame"]}))
         column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
+        if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
+            column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
         facts = extra.get("facts", [])
         about = [entry["description"][:1].upper() + entry["description"][1:],
                  f"Required Level: {entry['required_level']}",
@@ -228,8 +235,15 @@ def skill_page(font, page, icons):
 
 def pages(content, font):
     """Every page of the content file, in its order."""
+    links = {}  # {page id: panel}, for a renderer's links; an "All ..." page is its first page
+    for topic in content["topics"]:
+        for page in topic["pages"]:
+            links[page["id"]] = slug(page["id"])
+            if "all_page" in topic:
+                links.setdefault(topic["all_page"]["id"], slug(page["id"]))
     out = []
     for topic in content["topics"]:
+        topic = {**topic, "links": links}
         lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
         for page in topic["pages"]:
             _group, _label, title, column = lay_out(font, topic, page)

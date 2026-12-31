@@ -15,8 +15,8 @@ is never committed.
 {schema_version,
  imported_text: null | {pin, license, license_url, sources: {wiki page: {url, revision, changed}},
                         menu: [{title, entries: [{target, label, source}]}]},
- topics: [{id, title, kind, all_page: {id, title, wiki_page, sections}, icons?: {sprite, frames},
-           pages: [{id, title, label, wiki_page, imported_intro?, entries: [entry]}]}]}
+ topics: [{id, title, kind, all_page?: {id, title, wiki_page, sections}, icons?: {sprite, frames},
+           pages: [{id, title, label, wiki_page, toc?, imported_intro?, entries: [entry]}]}]}
 ```
 
 `imported_intro` is `[{heading, blocks: [{depth, text, corrected, checked}]}]`, the wiki's sections before the first
@@ -51,6 +51,17 @@ pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never 
 `pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
+
+Pages of our own (BRODIABLO/Diablo#2214):
+
+- `wiki_page: null` (on a page or an `all_page`): the PD2 wiki lacks it, so no "PD2 Wiki Page" tab and no credit of
+  adapted text.
+- A topic without `all_page` is prose: no "All" page and no list of siblings, and Contents stands below the lead.
+- A page with `"toc": false` has no Contents box.
+- A page with id `mainpage` is written as `index.html` and is what the pause menu's Wiki button opens. Without one,
+  `index.html` is the list of the menu's groups.
+- A renderer links to another page by its id (an `all_page` id too): `page.files[id]` is the file on the website,
+  `topic["links"][id]` the panel in game.
 
 The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
 group, third, and our entries from `pd2rx/wiki/menu/*.json`. An entry links as soon as a page with its `target` as id
@@ -173,6 +184,14 @@ files named after it, with no list to edit; a kind without them stops the build:
 - `pd2rx/tools/wiki/game/renderers/<kind>.py`: `page(font, topic, page)`, which returns (menu group, menu label, title,
   `pages.Column`).
 
+A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
+
+- An entry without `imported` shows its `corrections[].text` as paragraphs on the website, never in game.
+- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1.
+- `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
+  kind's own `key(entries)`.
+- `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.
+
 ## Add a correction
 
 Add an entry to the group's file in `pd2rx/wiki/corrections/` with `page`, `section` (the entry's name, or the heading of
@@ -196,3 +215,11 @@ introduction line. The entry is flagged when the section changes or holds no sta
 ## Move the pin
 
 Put the new full commit SHA of pd2rX-wiki in `pd2rx/wiki/pin.txt`, build, and review every `flagged` correction.
+
+## Explanation being checked
+
+A PD2R sync marks each section whose numbers it changed, and each new one, in `pd2rx/wiki/checking.json`
+(BRODIABLO/Diablo#2069). The website and the in-game pages show "explanation being checked" there. A change to the section's corrections removes
+the mark; when the text is right as it stands, delete its line. A sync resolved by hand runs
+`python pd2rx/tools/mark_wiki.py --base origin/main` and commits the file. Each sync run keeps one `wiki-checking` ticket
+in pd2rX listing the marks on main.
