@@ -15,8 +15,8 @@ is never committed.
 {schema_version,
  imported_text: null | {pin, license, license_url, sources: {wiki page: {url, revision, changed}},
                         menu: [{title, entries: [{target, label, source}]}]},
- topics: [{id, title, kind, all_page: {id, title, wiki_page, sections}, icons?: {sprite, frames},
-           pages: [{id, title, label, wiki_page, imported_intro?, entries: [entry]}]}]}
+ topics: [{id, title, kind, all_page?: {id, title, wiki_page, sections}, icons?: {sprite, frames},
+           pages: [{id, title, label, wiki_page, toc?, imported_intro?, entries: [entry]}]}]}
 ```
 
 `imported_intro` is `[{heading, blocks: [{depth, text, corrected, checked}]}]`, the wiki's sections before the first
@@ -42,17 +42,34 @@ the section, `imported`. Everything outside `imported` and `compared` builds fro
 The report holds `imported_text`, `applied`, `flagged` (corrections), `differences` (wiki against tables) and
 `unknown_properties`.
 
-Lines are paired by meaning: add a wording the wiki and the game use for the same property to `SAME_WORDS` in
-`pd2rx/tools/wiki/markup.py`. Never add one that hides a different number.
+Lines are paired by meaning. A page group adds a wording the wiki and the game use for the same property to its own
+`pd2rx/wiki/same_words/<group>.json`, a list of `[pattern, words]` (a regular expression on the lowercase line); the
+pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never add one that hides a different number.
 
 ## Website
 
 `pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
-topic's `kind` picks the module that draws its entries (`RENDERERS` in `pd2rx/tools/wiki/site/__init__.py`). Topics
+topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
-`pd2rx/tools/wiki/menu.py` holds the menu: the wiki's own menu page, minus `LEFT_OUT` and ladder pages, plus Warlock and
-the pd2rX group. An entry links as soon as a page with its `target` as id exists, and is dimmed until then.
+Pages of our own (BRODIABLO/Diablo#2214):
+
+- `wiki_page: null` (on a page or an `all_page`): the PD2 wiki lacks it, so no "PD2 Wiki Page" tab and no credit of
+  adapted text.
+- A topic without `all_page` is prose: no "All" page and no list of siblings, and Contents stands below the lead.
+- A page with `"toc": false` has no Contents box.
+- A page with id `mainpage` is written as `index.html` and is what the pause menu's Wiki button opens. Without one,
+  `index.html` is the list of the menu's groups.
+- A renderer links to another page by its id (an `all_page` id too): `page.files[id]` is the file on the website,
+  `topic["links"][id]` the panel in game.
+
+The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
+group, third, and our entries from `pd2rx/wiki/menu/*.json`. An entry links as soon as a page with its `target` as id
+exists, and is dimmed until then.
+
+Each `menu/` file is a list of `{group, target, label, before?}`: `group` is a menu group's title, and `before` the target
+of the entry it goes in front of (without it, the end of the group). The files are read in name order, so the menu does
+not depend on which branch merged first. A `target` added twice stops the build.
 
 ## In-game pages
 
@@ -64,6 +81,18 @@ in game: it can hold wiki table markup.
 
 Readability at 720p (BRODIABLO/Diablo#2132): numbers of neighbouring columns keep `MIN_GAP`, `~` is written
 "about", the footer credits are 28 point light gold and Contents is one list from the top.
+
+The menu (`game/groups.py`, BRODIABLO/Diablo#2067) is written out, because a release has no wiki text to read it from.
+`MENU` holds every group and entry of `menu.py` plus our own; only written pages show. The current page's group is open,
+and every other group is a button to its first page. An entry in `CLASS_PAGES` stands for a class: it opens the first
+page whose topic has that `all_page`, and lists its trees while one of them is open. A new page whose id is not in
+`MENU` stops the build: add its entry.
+
+Contents entries come from a page's `Column.marks`, so a new page kind only adds its marks. Each entry sends
+`PanelManager:OpenPanel:pd2rx-wiki/<Page>/<n>`, and the page holds an invisible widget `S<n>` as tall as the view at
+section n. Any button may send that message, for another page too. Menu and Contents have their own scroll views.
+A page grows by one widget for each written menu entry of its group and two for each group; with every planned page the
+Druid Elemental page comes to 966 of 1,000 widgets (wiki text of 2026-12-31).
 
 Two builds run it on `out/data`, after `tools/map_objects.py`:
 
@@ -79,15 +108,94 @@ The pages are never committed.
 wiki. It works on the `PanelManager:OpenPanel` and `ClosePanel` messages of panels named `pd2rx-wiki/...`, so a page needs
 no entry there. The console command `core-ui` prints its counters.
 
-## Add a topic
+For `/<n>` it gives `S<n>` the focus, which makes D2R scroll it into view (PluginSDK has no scroll call), and takes the
+focus off again. On a page that is just opening this waits for the next UI update, together with the menu's scroll to its
+current entry. Choosing another page or closing the wiki drops the wait.
 
-Write a module in `pd2rx/tools/wiki/topics/` with `build(context)` that returns a topic as above, and list it
-in `TOPICS` in `pd2rx/tools/wiki/content.py`. Reuse a `kind`, or add its module to `RENDERERS`.
+## Pull request check
+
+Wiki text is part of a change's definition of done. `pd2rx/tools/check_wiki.py --base origin/main [--wiki CHECKOUT]`
+is the `Wiki` step of `pd2rx-ci`'s `ci` job (BRODIABLO/Diablo#2068). It builds the content file for the merge base
+and for the head, with the in-game pages and the website for the head, and names the sections that differ. It fails
+when:
+
+- the head's wiki does not build, an in-game page is over 1,000 widgets, or a link, anchor, picture or panel button
+  leads nowhere;
+- a new skill, runeword, unique, set item, base item, recipe or zone has no page. While its page group has a file in
+  `pd2rx/tools/wiki/not_covered/` that names its kind, it is listed as "not covered yet" instead. The pull request that
+  adds a group's pages deletes that file;
+- numbers change in a section with explanations (or such a section goes), or plugin source or a shipped plugin DLL (or
+  `.patch`) under `plugin/` or `pd2rx/companions/` changes, and the pull request neither changes a file under
+  `pd2rx/wiki/` nor has a commit with a line `Wiki: none - <reason>`. A change to `pd2rx/wiki/updates.json` alone is no wiki text.
+
+A change of only tests, docs, `*.md`, `.github/` and changelog fragments passes without a build. A PD2R sync (the
+register's `upstream` moves) fails only when the wiki does not build or a link breaks; the rest is listed
+(BRODIABLO/Diablo#2069 owns the sync rule). Without the wiki text (a fork has no deploy key, and a local run needs
+`--wiki` or `PD2RX_WIKI_CHECKOUT`) the website is not built and only our corrections count as explanations; the
+output says so.
+
+## Next release
+
+`build_wiki.py site` compares its tables with those of the latest pd2rX release (`--release auto`, the default, asks
+GitHub; `--release TAG` and `--release none` do not). A value that differs is marked "next release" and shows the
+released value. Every page names the commit and the release it was built from. While there is no release, pages say
+so and nothing is marked.
+
+## A page group's lane
+
+Page groups are written side by side (BRODIABLO/Diablo#2173). A group creates its own files and deletes its own
+`not_covered` file, so two group branches merge without a conflict. `<group>` is its name below; `<module>` is that name
+with `_` for `-`. `ORDER` places its topics among the others in the content file. The menus have their own order.
+
+| Ticket | `<group>` | `ORDER` |
+|---|---|---|
+| done | `runewords` | 100 |
+| done | `druid-elemental` | 200 |
+| #2070 | `class-skills` | 210 |
+| #2071 | `caster-skills` | 220 |
+| #2072 | `warlock-skills` (its menu file exists) | 230 |
+| #2073 | `uniques-sets` | 300 |
+| #2074 | `bases-affixes` | 400 |
+| #2075 | `recipes` | 500 |
+| #2076 | `zones-monsters` | 600 |
+| #2077 | `mechanics` | 700 |
+| #2078 | `pd2rx-features` (its menu file exists) | 800 |
+
+In order:
+
+1. Create `pd2rx/tools/wiki/topics/<module>.py` with `ORDER` and `build(context)`, which returns a topic as above. Every
+   module there is read; there is no list to edit. A group with several topics makes `<module>_<part>.py` files with
+   `ORDER` values counting up from its own. A shared helper's name starts with `_`.
+2. Create `pd2rx/wiki/corrections/<group>.json`, a list of entries ([Add a correction](#add-a-correction)). Every `*.json`
+   file there is read. One page's section belongs to one file: the build stops and names both.
+3. Only for a menu entry the PD2 wiki's menu lacks, create `pd2rx/wiki/menu/<group>.json`, or add to it when it exists
+   ([Website](#website)), and add the same entry to `MENU` in `game/groups.py` ([In-game pages](#in-game-pages)). A page
+   whose id is already a menu `target` needs nothing.
+4. Delete `pd2rx/tools/wiki/not_covered/<group>.toml`.
+5. Put the group's tests in its own `pd2rx/tests/test_wiki_<module>.py`, its register entries in
+   `pd2rx/customizations/wiki-<group>.toml` and its changelog line in `pd2rx/changelog.d/<ticket>-<group>.md`.
+6. Build the site and the in-game pages, then run the [pull request check](#pull-request-check).
+
+A topic's `kind` picks how its entries are drawn. Reuse `skills` or `runewords` where it fits. A new `kind` is two new
+files named after it, with no list to edit; a kind without them stops the build:
+
+- `pd2rx/tools/wiki/site/<kind>.py`: `HEADING` (the heading level of an entry), `order(entries)`, `key(entries)` (the
+  page's color key, as HTML) and `render(page, entry, picture)`, as in `skills.py`;
+- `pd2rx/tools/wiki/game/renderers/<kind>.py`: `page(font, topic, page)`, which returns (menu group, menu label, title,
+  `pages.Column`).
+
+A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
+
+- An entry without `imported` shows its `corrections[].text` as paragraphs on the website, never in game.
+- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1.
+- `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
+  kind's own `key(entries)`.
+- `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.
 
 ## Add a correction
 
-Add an entry to `pd2rx/wiki/corrections.json` with `page`, `section` (the entry's name, or the heading of an
-introduction), `wiki_sha`, `find`, `text` and `why`. An empty `text` leaves the statement out. To correct a fact or a
+Add an entry to the group's file in `pd2rx/wiki/corrections/` with `page`, `section` (the entry's name, or the heading of
+an introduction), `wiki_sha`, `find`, `text` and `why`. An empty `text` leaves the statement out. To correct a fact or a
 table row, put its whole line in `find` and `text`: the page then marks it as corrected. `wiki_sha` is `corrections.fingerprint(body)` of the section at the pinned commit:
 
 ```
@@ -107,3 +215,11 @@ introduction line. The entry is flagged when the section changes or holds no sta
 ## Move the pin
 
 Put the new full commit SHA of pd2rX-wiki in `pd2rx/wiki/pin.txt`, build, and review every `flagged` correction.
+
+## Explanation being checked
+
+A PD2R sync marks each section whose numbers it changed, and each new one, in `pd2rx/wiki/checking.json`
+(BRODIABLO/Diablo#2069). The website and the in-game pages show "explanation being checked" there. A change to the section's corrections removes
+the mark; when the text is right as it stands, delete its line. A sync resolved by hand runs
+`python pd2rx/tools/mark_wiki.py --base origin/main` and commits the file. Each sync run keeps one `wiki-checking` ticket
+in pd2rX listing the marks on main.

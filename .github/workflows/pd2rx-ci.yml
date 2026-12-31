@@ -30,6 +30,8 @@ jobs:
     # 90, not 45: the runners share the lanes' PC, and on a busy PC a good run passes 45 minutes (16 to 23 quiet). The
     # limit is for a hung step only (BRODIABLO/Diablo#1964; pd2rx/README.md, "CI time limit").
     timeout-minutes: 90
+    env:
+      PD2RX_WIKI_KEY: ${{ secrets.PD2RX_WIKI_DEPLOY_KEY != '' }}  # false on a fork: no secret
     defaults:
       run:
         shell: powershell
@@ -99,6 +101,25 @@ jobs:
         run: |
           if ($env:BASE_REF) { python pd2rx/tools/check_changelog.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/check_changelog.py }
           if ($LASTEXITCODE) { throw "player changelog check failed" }
+
+      # the private wiki text, for the Wiki step; no credential stays behind in the clone
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request' && env.PD2RX_WIKI_KEY == 'true'
+        with:
+          repository: BRODIABLO/pd2rX-wiki
+          ssh-key: ${{ secrets.PD2RX_WIKI_DEPLOY_KEY }}
+          path: wiki-text
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Wiki
+        # a change builds the wiki, has its pages and keeps the text current (BRODIABLO/Diablo#2068); PRs only
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if (Test-Path wiki-text) { $env:PD2RX_WIKI_CHECKOUT = Join-Path $env:GITHUB_WORKSPACE wiki-text }
+          if ($env:BASE_REF) { python pd2rx/tools/check_wiki.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/check_wiki.py }
+          if ($LASTEXITCODE) { throw "wiki check failed" }
 
       - name: Plugin build and tests
         run: |

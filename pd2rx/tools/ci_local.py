@@ -32,6 +32,8 @@ how many runs are ahead, and gives up with exit 75 after an hour (PD2RX_CI_WAIT 
 First a run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the same
 commit. The full steps run them again, so the gate stays `pd2rx-ci`'s job.
 
+The Wiki step reads the imported wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki checkout.
+
 Needs a Python with numpy, Pillow, PyYAML and scipy on a path without accents (the install tests build a .cmd file from
 sys.executable), and the pinned ruff beside it or on PATH. A Python that fails a precondition stops the run at once,
 naming the fix.
@@ -92,6 +94,9 @@ STEPS = (
     # CI passes the PR's base branch; the base is always main here.
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),),
          ("python pd2rx/tools/check_changelog.py",)),
+    # reads the wiki text only when PD2RX_WIKI_CHECKOUT names a pd2rX-wiki checkout
+    Step("Wiki", (("python", "pd2rx/tools/check_wiki.py", "--base", "origin/main"),),
+         ("python pd2rx/tools/check_wiki.py",)),
     Step("Plugin build and tests",
          (("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "plugin\\build.ps1", "-Tests"),),
          ("powershell -NoProfile -ExecutionPolicy Bypass -File plugin\\build.ps1 -Tests",), plugin=True),

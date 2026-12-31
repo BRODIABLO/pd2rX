@@ -357,7 +357,7 @@ def apply(wiki, settings, fetched, times):
 def problems(root, tables, wiki, head):
     """Why the text at `head` must wait for a person; empty when it builds and every correction still applies."""
     try:
-        entries = content.load_corrections(root / "pd2rx/wiki/corrections.json")
+        entries = content.load_corrections(root / "pd2rx/wiki/corrections")
         built, report = content.build(tables, entries, wiki, head)
         with tempfile.TemporaryDirectory() as out:
             site.write(json.loads(json.dumps(built)), tables, Path(out) / "site")

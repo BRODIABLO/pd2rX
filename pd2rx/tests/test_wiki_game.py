@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
-from wiki import content, game  # noqa: E402
+from wiki import content, game, menu  # noqa: E402
 from wiki.game import art, font, pages  # noqa: E402
 
 LAYOUTS = "global/ui/layouts"
@@ -19,7 +19,7 @@ LONG = "Adds a considerable amount of damage to every attack that the character 
 
 def setUpModule():
     global CONTENT
-    entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections.json")
+    entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections")
     CONTENT = content.build(ROOT, entries)[0]
 
 
@@ -27,6 +27,10 @@ def long_text():
     """The built content with longer names, values and words than the mod has today, and the wiki's text."""
     changed = copy.deepcopy(CONTENT)
     runeword = changed["topics"][0]["pages"][0]["entries"][0]
+    for topic in changed["topics"]:  # a sync may mark every section at once
+        for page in topic["pages"]:
+            for entry in page["entries"]:
+                entry["checking"] = True
     runeword["name"] = LONG
     runeword["variants"][0]["lines"][0]["text"] = "Unbroken" * 30
     skill = changed["topics"][1]["pages"][0]["entries"][0]
@@ -45,6 +49,48 @@ def long_text():
         "notes": notes,
     }
     return changed
+
+
+CLASSES = ("Amazon", "Assassin", "Barbarian", "Druid", "Necromancer", "Paladin", "Sorceress", "Warlock")
+SECTIONS = 60
+
+
+def planned():
+    """A page for every entry the menu holds, three trees for each class, and SECTIONS sections on every page."""
+    def topic(title, name, all_page=None):
+        entries = [{"name": f"{name} {i}", "description": "short", "icon_frame": 0, "required_level": 1, "rows": [],
+                    "synergies": []} for i in range(SECTIONS)]
+        return {"title": title, "kind": "skills", "icons": CONTENT["topics"][1]["icons"],
+                "pages": [{"id": name, "title": name, "label": name, "entries": entries}],
+                **({"all_page": {"id": all_page}} if all_page else {})}
+    classes = {f"All {name} Skills": name for name in CLASSES}
+    topics = []
+    for _title, entries in pages.MENU:
+        for target, _label in entries:
+            if target in classes:
+                name = classes[target]
+                topics += [topic(f"{name} - {name} Tree {i}", f"{name} Tree {i}", target) for i in range(3)]
+            else:
+                topics.append(topic(target, target))
+    return {"topics": topics, "imported_text": True}
+
+
+def named(panel, name):
+    return next(node for node in walk(panel) if node["name"] == name)
+
+
+def spot(node):
+    r = node["fields"]["rect"]
+    return r["x"], r["y"], r.get("width", pages.TAB_WIDTH), r.get("height", pages.TAB_HEIGHT)
+
+
+def target_of(node):
+    """(panel, section number or None) that a button opens, or None."""
+    message = node["fields"].get("onClickMessage", "")
+    if "OpenPanel:" not in message:
+        return None
+    page, _, number = message.split("OpenPanel:pd2rx-wiki/")[1].partition("/")
+    return f"pd2rx-wiki/{page}", number or None
 
 
 def walk(node):
@@ -151,8 +197,7 @@ class Pages(unittest.TestCase):
         changed["imported_text"] = True
         game.write(changed, ROOT, self.data)
         for panel in self.panels():
-            menu = next(node for node in walk(panel) if node["name"] == "Menu")
-            footer = [node["fields"] for node in walk(menu)
+            footer = [node["fields"] for node in named(panel, "Menu")["children"]
                       if node["type"] == "TextBoxWidget" and node["fields"]["rect"]["y"] > pages.HEIGHT - 450]
             self.assertEqual(" ".join(f["text"] for f in footer),
                              "Based on Skorbis Ingame Wiki (MIT), with work by Finkster and jeffjks "
@@ -160,18 +205,106 @@ class Pages(unittest.TestCase):
             for fields in footer:
                 self.assertGreaterEqual(fields["style"]["pointSize"], 28, fields["text"])
                 self.assertEqual(fields["style"]["fontColor"], "$FontColorLightGold", fields["text"])
-            tabs = [node["fields"]["rect"]["y"] for node in walk(menu) if node["type"] == "ButtonWidget"]
-            self.assertLess(max(tabs) + 70, min(f["rect"]["y"] for f in footer))
+            _x, top, _width, height = spot(named(panel, "MenuView"))
+            self.assertLess(top + height, min(f["rect"]["y"] for f in footer))
 
     def test_contents_are_listed_together_from_the_top(self):
         game.write(CONTENT, ROOT, self.data)
         for panel in self.panels():
-            side = next(node for node in walk(panel) if node["name"] == "ContentsArea")
-            tops = [node["fields"]["rect"]["y"] for node in walk(side) if node["type"] == "TextBoxWidget"][1:]
+            view = named(panel, "ContentsView")
+            tops = [node["fields"]["rect"]["y"] for node in walk(view) if node["type"] == "TextBoxWidget"]
             self.assertTrue(tops, panel["name"])
-            self.assertLessEqual(tops[0], 160, panel["name"])
-            self.assertLessEqual(max((b - a for a, b in zip(tops, tops[1:])), default=0), 60, panel["name"])
-            self.assertLess(tops[-1], pages.HEIGHT - 60, panel["name"])
+            self.assertLessEqual(spot(view)[1] + tops[0], 160, panel["name"])
+            self.assertEqual({b - a for a, b in zip(tops, tops[1:])} - {pages.CONTENTS_PITCH}, set(), panel["name"])
+
+    def test_every_contents_entry_opens_its_section(self):
+        """The way into a section is a marker as tall as the view, at the section's top (BRODIABLO/Diablo#2067)."""
+        for source in (CONTENT, long_text()):
+            game.write(source, ROOT, self.data)
+            columns = {f"pd2rx-wiki/{page.panel}": page.column for page in pages.pages(source, font.load(ROOT))}
+            for panel in self.panels():
+                marks = columns[panel["name"]].marks
+                buttons = [node for node in walk(named(panel, "ContentsView")) if target_of(node)]
+                self.assertEqual([target_of(node) for node in buttons],
+                                 [(panel["name"], str(i)) for i in range(len(marks))])
+                view = named(panel, "ScrollView")
+                self.assertEqual(view["fields"]["offViewSelectionOffset"], 0)
+                end = max(y + height for _x, y, _w, height in
+                          (spot(node) for node in view["children"] if node["type"] == "TextBoxWidget"))
+                for i, (label, y) in enumerate(marks):
+                    marker = view["children"][i]
+                    self.assertEqual((marker["type"], marker["name"]), ("FocusableWidget", f"S{i}"))
+                    # a marker below the text would add blank room to the page
+                    self.assertEqual(spot(marker), (0, max(0, min(round(y), end - pages.VIEW)), pages.TEXT_WIDTH,
+                                                    pages.VIEW), (panel["name"], label))
+
+    def test_the_menu_and_contents_hold_every_planned_page(self):
+        game.write(planned(), ROOT, self.data)
+        panels = self.panels()
+        self.assertEqual(len(panels), sum(len(entries) for _title, entries in pages.MENU) + 2 * len(CLASSES))
+        for panel in panels:
+            self.assertLessEqual(len(list(walk(panel))), 1000, panel["name"])
+            names = [node["name"] for node in walk(panel) if node["type"].startswith("Scroll")]
+            self.assertEqual(len(names), 6)
+            self.assertEqual(len(set(names)), 6, "D2R finds a scroll view by its name")
+            for name, kinds in (("MenuView", ("ButtonWidget", "ImageWidget")), ("ContentsView", ("ButtonWidget",)),
+                                ("ContentsView", ("TextBoxWidget",))):
+                view = named(panel, name)
+                _x, top, width, height = spot(view)
+                self.assertLessEqual(top + height, pages.HEIGHT - 20)
+                rows = sorted((spot(node) for node in view["children"] if node["type"] in kinds), key=lambda r: r[1])
+                self.assertGreater(len(rows), 9)
+                for x, y, wide, _tall in rows:
+                    self.assertTrue(0 <= x and x + wide <= width, (panel["name"], name, x, wide))
+                for above, below in zip(rows, rows[1:]):
+                    self.assertLessEqual(above[1] + above[3], below[1], (panel["name"], name))
+            self.assertEqual(sum(1 for node in named(panel, "ContentsView")["children"] if target_of(node)), SECTIONS)
+
+    def test_one_group_is_open_and_the_others_open_their_first_page(self):
+        game.write(planned(), ROOT, self.data)
+        first = {title: next(f"pd2rx-wiki/{pages.slug(name)}" for name in (
+            "Amazon Tree 0" if entries[0][0] == "All Amazon Skills" else entries[0][0],))
+            for title, entries in pages.MENU}
+        for panel in self.panels():
+            view = named(panel, "MenuView")
+            heads = [node for node in view["children"] if node["name"].startswith("Head")]
+            self.assertEqual([node["name"] for node in heads], [f"Head{title}" for title, _ in pages.MENU])
+            opened = [node["name"][4:] for node in heads if node["type"] == "TextBoxWidget"]
+            self.assertEqual(len(opened), 1, panel["name"])
+            for node in heads:
+                if node["name"][4:] != opened[0]:
+                    self.assertEqual(target_of(node), (first[node["name"][4:]], None))
+            tabs = [node for node in view["children"] if node["name"].startswith("Go") or node["name"] == "Active"]
+            self.assertEqual(len(tabs), len(dict(pages.MENU)[opened[0]]))
+            # the tab in view after an opening
+            _x, y, _w, height = spot(named(panel, "Current"))
+            _x, active, _w, tall = spot(named(panel, "Active"))
+            self.assertEqual(y, active)
+            self.assertGreaterEqual(height, tall)
+
+    def test_a_class_lists_its_trees_only_when_it_is_current(self):
+        game.write(planned(), ROOT, self.data)
+        for panel in self.panels():
+            trees = [target_of(node)[0] for node in named(panel, "MenuView")["children"]
+                     if node["name"].startswith("Tree") and target_of(node)]
+            name = panel["name"].split("/")[1]
+            wanted = [f"pd2rx-wiki/{name[:-1]}{i}" for i in range(3)] if name[:-1].endswith("Tree") else []
+            self.assertEqual(trees, [tree for tree in wanted if tree != panel["name"]], name)
+
+    def test_the_menu_follows_the_wikis(self):
+        text = (ROOT / "pd2rx/tests/fixtures/wiki/MediaWiki__Sidebar.wiki").read_text(encoding="utf-8")
+        for group in menu.build(text.replace("\r\n", "\n")):
+            ours = dict(pages.MENU)[group["title"]]
+            theirs = [(entry["target"], entry["label"]) for entry in group["entries"]]
+            self.assertEqual([entry for entry in ours if entry in theirs], theirs, group["title"])
+        self.assertEqual(dict(pages.MENU)["pd2rX"][0][0], "New pd2rX Items")
+
+    def test_a_page_without_a_place_in_the_menu_stops_the_build(self):
+        changed = copy.deepcopy(CONTENT)
+        changed["topics"][0]["pages"][0]["id"] = "Nowhere"
+        with self.assertRaisesRegex(SystemExit, "Nowhere"):
+            game.write(changed, ROOT, self.data)
+        self.assertEqual(files(self.data), {})
 
     def test_frames_are_cut_from_the_shipped_stone_background(self):
         game.write(CONTENT, ROOT, self.data)
@@ -210,10 +343,10 @@ class Pages(unittest.TestCase):
     def test_every_menu_button_opens_a_page_that_is_written(self):
         game.write(CONTENT, ROOT, self.data)
         written = {panel["name"] for panel in self.panels()}
-        targets = {node["fields"]["onClickMessage"].split("OpenPanel:")[1]
-                   for panel in self.panels() for node in walk(panel)
-                   if "OpenPanel:" in node["fields"].get("onClickMessage", "")}
-        self.assertEqual(targets, written)
+        for panel in self.panels():
+            targets = {target_of(node)[0] for node in walk(panel) if target_of(node)}
+            self.assertLessEqual(targets, written, panel["name"])
+            self.assertGreater(len(targets), 1, panel["name"])
 
     def test_every_page_and_the_notice_credit_the_generator_and_the_work_in_it(self):
         game.write(CONTENT, ROOT, self.data)

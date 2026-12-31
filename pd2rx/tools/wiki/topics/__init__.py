@@ -1,1 +1,1 @@
-"""One module per page group; each has `build(context)` and returns {id, title, pages}."""
+"""A page group's modules; each has `ORDER` and `build(context)`, which returns a topic (pd2rx/docs/wiki.md)."""

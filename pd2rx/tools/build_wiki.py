@@ -1,11 +1,12 @@
 """Build the pd2rX wiki's content file and website and in-game pages (BRODIABLO/Diablo#2064, #2065); see pd2rx/docs/wiki.md.
 
     python pd2rx/tools/build_wiki.py content OUT [--wiki PD2RX_WIKI_CHECKOUT]
-    python pd2rx/tools/build_wiki.py site OUT --wiki PD2RX_WIKI_CHECKOUT
+    python pd2rx/tools/build_wiki.py site OUT --wiki PD2RX_WIKI_CHECKOUT [--release auto|none|TAG]
     python pd2rx/tools/build_wiki.py game OUT --into DATA [--wiki PD2RX_WIKI_CHECKOUT] [--button]
 
 `content` writes OUT/content.json and OUT/report.json; without `--wiki` the file has no imported text.
-`site` writes the same two files and the website in OUT/site. `game` writes them and puts the in-game pages
+`site` writes the same two files and the website in OUT/site, marking what differs from the latest release
+(`--release`). `game` writes them and puts the in-game pages
 in the mod data folder DATA; `--button`, or PD2RX_WIKI_BUTTON=1, adds the pause menu's Wiki button. Output is never committed: OUT inside the
 checkout must be a folder git ignores, such as `out/`.
 """
@@ -18,7 +19,7 @@ import sys
 from pathlib import Path
 
 import item_database as db
-from wiki import content, game, site
+from wiki import content, game, release, site
 
 WIKI = db.ROOT / "pd2rx" / "wiki"
 
@@ -40,6 +41,8 @@ def main(argv=None):
     parser.add_argument("--into", type=Path, help="`game`: mod data folder that receives the pages")
     parser.add_argument("--button", action="store_true", default=os.environ.get("PD2RX_WIKI_BUTTON") == "1",
                         help="`game`: add the Wiki button to the pause menu (off by default)")
+    parser.add_argument("--release", default="auto",
+                        help="`site`: the release to compare with: auto (the latest on GitHub), none, or a tag")
     args = parser.parse_args(argv)
     if args.command == "game" and args.into is None:
         raise SystemExit("the in-game pages need --into, the mod data folder")
@@ -50,7 +53,10 @@ def main(argv=None):
         raise SystemExit("the website needs the imported wiki text: pass --wiki with a pd2rX-wiki checkout")
     checkout = args.wiki if args.wiki and args.wiki.is_dir() else None
     pin = (WIKI / "pin.txt").read_text(encoding="utf-8").strip()
-    built, report = content.build(args.root, content.load_corrections(WIKI / "corrections.json"), checkout, pin)
+    built, report = content.build(args.root, content.load_corrections(WIKI / "corrections"), checkout, pin)
+    if args.command == "site":
+        tag = release.latest() if args.release == "auto" else None if args.release == "none" else args.release
+        release.add(built, args.root, tag)
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in (("content.json", built), ("report.json", report)):
         (args.out / name).write_text(db.dump(value, 1), encoding="utf-8", newline="\n")

@@ -1,12 +1,16 @@
 """The content file as layout panels in the Dark Cathedral look: menu, page and contents columns."""
 
 import re
+from typing import NamedTuple
 
+from .. import marks
+from ..site import renderer_of
 from ..site.runewords import kinds, order
+from .groups import CLASS_PAGES, MENU
 
 NS = "pd2rx-wiki"
-GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT = (
-    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold"))
+GOLD, WHITE, GREY, BLUE, ORANGE, GREEN, LIGHT, RED = (
+    "$FontColor" + name for name in ("Gold", "White", "Grey", "Blue", "Orange", "Green", "LightGold", "Red"))
 CRIMSON = [0.62, 0.06, 0.09, 0.75]
 CARD = [0.0, 0.0, 0.0, 0.42]
 STRIPE = [1.0, 1.0, 1.0, 0.045]
@@ -14,7 +18,9 @@ HEAD = [0.35, 0.03, 0.05, 0.35]
 MENU_WIDTH, PAGE_WIDTH, CONTENTS_WIDTH, HEIGHT = 440, 1950, 500, 1635
 FRAMES = {"menu": (MENU_WIDTH, HEIGHT), "contents": (CONTENTS_WIDTH, HEIGHT)}
 VIEW_TOP, VIEW, BAR_TOP, BAR = 190, 1400, 254, 1272
-TAB_WIDTH = 345
+TAB, TAB_WIDTH, TAB_HEIGHT, TAB_PITCH = "panel/pd2rx/collection/unified/lower_tabs", 345, 68, 78
+HEAD_HEIGHT, HEAD_PITCH, TREE_PITCH, GROUP_GAP = 54, 70, 46, 14
+SIDE_TOP = 150  # of the menu's and Contents' own scroll views
 TEXT_WIDTH = 1790  # of the scrolled page
 PITCH = 1.5  # line height / point size, measured in game
 LEVELS = (1, 5, 10, 15, 20, 25, 30, 40, 50, 60)
@@ -24,11 +30,21 @@ MIN_GAP = 18  # between two numbers of neighbouring columns: 6 pixels at 720p
 CREDITS = ("Based on Skorbis", "Ingame Wiki", "(MIT), with work", "by Finkster", "and jeffjks")
 TEXT_CREDIT = ("Text: PD2 Wiki,", "CC BY-SA 4.0")
 FOOTER_SIZE, FOOTER_PITCH = 28, 42
-CONTENTS_TOP, CONTENTS_PITCH = 150, 56
+CONTENTS_PITCH = 56
+
+
+class Page(NamedTuple):
+    target: str  # the page's id in the content file, which the menu's entries name
+    all_page: str | None  # the "All ..." page it belongs to: a class names it, not its trees
+    panel: str
+    label: str
+    title: str
+    column: "Column"
 
 
 def slug(name):
-    return "".join(name.split())
+    """A panel name: it is a file name, and ":" and "/" end a part of a UI message."""
+    return re.sub(r"[^\w-]", "", name)
 
 
 def plain(text):
@@ -111,6 +127,8 @@ def runeword_page(font, page):
         column.box(x, top, card, 3, CRIMSON)
         y = top + 14
         y += column.line(x + 22, y, inner, entry["name"], GOLD, 38)
+        if entry.get("checking"):
+            y += column.line(x + 22, y, inner, marks.LABEL, RED, 26)
         y += column.block(x + 22, y, inner, [" + ".join(entry["runes"])], ORANGE)
         y += column.block(x + 22, y, inner, [f"Required Level: {entry['required_level']}"], LIGHT)
         for variant in entry["variants"]:
@@ -144,7 +162,7 @@ def skill_tables(column, entry):
     groups = {}
     for row in entry["rows"]:
         color = GREEN if row["label"] in replaced else WHITE
-        groups.setdefault((1, len(row["values"])), []).append((row, color))
+        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, color))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
             groups.setdefault((row["start"], len(row["values"])), []).append((row, look(row)))
@@ -168,13 +186,15 @@ def skill_tables(column, entry):
         column.y += 14
 
 
-def skill_page(font, page, icons):
+def skill_page(font, page, icons, color_key=True):
+    """`color_key=False`: a page with no colored statement to explain."""
     column = Column(font)
     shown = [item for entry in page["entries"] for kind in ("rows", "synergies", "notes")
              for item in entry.get("imported", {}).get(kind, []) if not item.get("replaced_by_pd2rx")]
     key = ["Green: corrected for pd2rX."] + \
         (["Grey: from the PD2 wiki, not checked."] if GREY in map(look, shown) else [])
-    column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
+    if color_key:
+        column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
     for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
         extra = entry.get("imported", {})
         column.y += 24
@@ -184,6 +204,8 @@ def skill_page(font, page, icons):
         column.children.append(widget("ImageWidget", column.name("I"), {
             "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icons, "frame": entry["icon_frame"]}))
         column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
+        if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
+            column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
         facts = extra.get("facts", [])
         about = [entry["description"][:1].upper() + entry["description"][1:],
                  f"Required Level: {entry['required_level']}",
@@ -212,18 +234,21 @@ def skill_page(font, page, icons):
 
 
 def pages(content, font):
-    """[(group, menu label, panel id, title, column)] for every page of the content file."""
-    out = []
+    """Every page of the content file, in its order."""
+    links = {}  # {page id: panel}, for a renderer's links; an "All ..." page is its first page
     for topic in content["topics"]:
         for page in topic["pages"]:
-            if topic["kind"] == "runewords":
-                out.append((topic["title"], page["label"], slug(page["id"]), page["title"],
-                            runeword_page(font, page)))
-            elif topic["kind"] == "skills":
-                out.append(("Skills", topic["title"].removesuffix(" Skills").replace(" - ", " "), slug(page["id"]),
-                            topic["title"], skill_page(font, page, icon_file(topic))))
-            else:
-                raise SystemExit(f"in-game wiki: no page layout for topic kind {topic['kind']!r}")
+            links[page["id"]] = slug(page["id"])
+            if "all_page" in topic:
+                links.setdefault(topic["all_page"]["id"], slug(page["id"]))
+    out = []
+    for topic in content["topics"]:
+        topic = {**topic, "links": links}
+        lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
+        for page in topic["pages"]:
+            _group, _label, title, column = lay_out(font, topic, page)
+            out.append(Page(page["id"], topic.get("all_page", {}).get("id"), slug(page["id"]), page["label"], title,
+                            column))
     return out
 
 
@@ -233,55 +258,125 @@ def icon_file(topic):
     return path.split("hd/global/ui/")[1].removesuffix(".sprite").replace("/", "\\")
 
 
-def menu(font, every, current, imported):
-    column = Column(font)
-    column.text(0, 60, MENU_WIDTH, 60, "pd2rX Wiki", GOLD, 40, "center")
-    y, group = 170, None
-    for head, label, panel, _title, _column in every:
-        if head != group:
-            y += 34 if group else 0
-            group = head
-            column.line(48, y, MENU_WIDTH - 96, head.upper(), GOLD, 34)
-            column.box(48, y + 54, MENU_WIDTH - 96, 3, CRIMSON)
-            y += 72
-        label = plain(label)
-        size = font.fit(label, TAB_WIDTH - 20, 30)
-        tab = "panel/pd2rx/collection/unified/lower_tabs"
-        if panel == current:
-            column.children.append(image("Active", 48, y, tab, frame=4))
-            column.text(48, y - 2, TAB_WIDTH, 68, label, LIGHT, size, "center")
+def groups(every):
+    """[(title, [(target, label, pages)])] of the written pages in the menu's order: one page, or a class's trees."""
+    listed = {target for _title, entries in MENU for target, _label in entries}
+    places = [page.all_page if page.all_page in CLASS_PAGES else page.target for page in every]
+    lost = [place for place in places if place not in listed]
+    if lost:
+        raise SystemExit(f"in-game wiki: no place in the menu (game/groups.py) for {', '.join(lost)}")
+    out = []
+    for title, entries in MENU:
+        found = [(target, label, [page for page, place in zip(every, places) if place == target])
+                 for target, label in entries]
+        found = [entry for entry in found if entry[2]]
+        if found:
+            out.append((title, found))
+    return out
+
+
+def button(name, x, y, text, color, size, page, width=None, height=None, **more):
+    """A button that opens a page; without `filename` it is only its text."""
+    return widget("ButtonWidget", name, {
+        "rect": rect(x, y, width, height), **more, "textString": text, "textColor": color,
+        "text/style": {"pointSize": size, "alignment": {"h": "center", "v": "center"}, "options": {"lineWrap": False}},
+        "onClickMessage": f"PanelManager:OpenPanel:{NS}/{page}", "sound": "select"})
+
+
+def side_view(kind, x, width, height, bar, children):
+    """A side column's own scroll view, with a bar that shows only when the list is longer than the view."""
+    return [widget("ScrollControllerWidget", f"{kind}Controller", {
+                "rect": rect(bar, SIDE_TOP, 26, height), "upArrowFilepath": "", "downArrowFilepath": "",
+                "hideOnDisable": True, "barFilepath": "PauseMenu\\VerticalIndicator", "viewName": f"{kind}View",
+                "wheelScrollSound": "cursor_scroll_hd"}),
+            widget("ScrollViewWidget", f"{kind}View", {
+                "rect": rect(x, SIDE_TOP, width, height), "offViewSelectionOffset": 0,
+                "scrollControllerName": f"{kind}Controller"}, children)]
+
+
+def marker(name, y, width, height):
+    """An invisible widget: when wiki.cpp gives it the focus, its scroll view brings it into view."""
+    return widget("FocusableWidget", name, {"rect": rect(0, y, width, height)})
+
+
+def menu_list(font, every, current):
+    """The groups of the menu, with the entries of the current page's group and the trees of its class."""
+    x, y, column = 12, 0, Column(font)
+    for title, entries in groups(every):
+        is_open = any(page.panel == current for _target, _label, members in entries for page in members)
+        text, first = title.upper(), entries[0][2][0].panel
+        size = font.fit(text, TAB_WIDTH - 20, 34)
+        if is_open:
+            column.text(x, y, TAB_WIDTH, HEAD_HEIGHT, text, GOLD, size, "center")
+            column.children[-1]["name"] = f"Head{title}"
         else:
-            column.children.append(widget("ButtonWidget", f"Go{panel}", {
-                "rect": rect(48, y), "filename": tab, "hoveredFrame": 1, "pressedFrame": 2, "disabledFrame": 3,
-                "textString": label, "textColor": "$LightButtonTextColor", "textOffset": {"x": 0, "y": -2},
-                "text/style": {"pointSize": size, "alignment": {"h": "center", "v": "center"},
-                               "options": {"lineWrap": False}},
-                "onClickMessage": f"PanelManager:OpenPanel:{NS}/{panel}", "sound": "select"}))
-        y += 78
-    footer = [*CREDITS, *(TEXT_CREDIT if imported else ())]
-    for i, line in enumerate(footer):
-        top = HEIGHT - 50 - FOOTER_PITCH * (len(footer) - i)
-        column.line(20, top, MENU_WIDTH - 40, line, LIGHT, FOOTER_SIZE, "center")
+            column.children.append(button(f"Head{title}", x, y, text, GOLD, size, first, TAB_WIDTH, HEAD_HEIGHT))
+        column.box(x, y + HEAD_HEIGHT, TAB_WIDTH, 3, CRIMSON)
+        y += HEAD_PITCH
+        if not is_open:
+            continue
+        for target, label, members in entries:
+            label = plain(label)
+            size = font.fit(label, TAB_WIDTH - 20, 30)
+            if all(page.panel != current for page in members):
+                page = members[0].panel
+                column.children.append(button(f"Go{page}", x, y, label, "$LightButtonTextColor", size, page, filename=TAB,
+                                              hoveredFrame=1, pressedFrame=2, disabledFrame=3,
+                                              textOffset={"x": 0, "y": -2}))
+                y += TAB_PITCH
+                continue
+            trees = members if target in CLASS_PAGES else []
+            column.children.append(marker("Current", y, TAB_WIDTH + x, TAB_HEIGHT + TREE_PITCH * len(trees)))
+            column.children.append(image("Active", x, y, TAB, frame=4))
+            column.text(x, y - 2, TAB_WIDTH, TAB_HEIGHT, label, LIGHT, size, "center")
+            y += TAB_HEIGHT
+            for tree in trees:
+                label = plain(tree.label)
+                size = font.fit(label, TAB_WIDTH - 20, 28)
+                if tree.panel == current:
+                    column.text(x, y, TAB_WIDTH, TREE_PITCH, label, GOLD, size, "center")
+                else:
+                    column.children.append(button(f"Tree{tree.panel}", x, y, label, WHITE, size, tree.panel, TAB_WIDTH,
+                                                  TREE_PITCH))
+                y += TREE_PITCH
+            y += TAB_PITCH - TAB_HEIGHT
+        y += GROUP_GAP
     return column.children
 
 
-def contents(font, column):
-    """The page's sections as one list from the top."""
-    out = Column(font)
-    out.text(0, 60, CONTENTS_WIDTH, 60, "Contents", GOLD, 36, "center")
-    pitch = min(CONTENTS_PITCH, (HEIGHT - CONTENTS_TOP - 60) / max(len(column.marks), 1))
-    for i, (label, _top) in enumerate(column.marks):
-        top = CONTENTS_TOP + i * pitch
-        out.box(34, top + 20, 22, 4, CRIMSON)
-        out.line(72, top, CONTENTS_WIDTH - 100, label, LIGHT, 28)
-    return out.children
+def menu(font, every, current, imported):
+    column = Column(font)
+    column.text(0, 60, MENU_WIDTH, 60, "pd2rX Wiki", GOLD, 40, "center")
+    footer = [*CREDITS, *(TEXT_CREDIT if imported else ())]
+    foot = HEIGHT - 50 - FOOTER_PITCH * len(footer)
+    for i, line in enumerate(footer):
+        column.line(20, foot + FOOTER_PITCH * i, MENU_WIDTH - 40, line, LIGHT, FOOTER_SIZE, "center")
+    return column.children + side_view("Menu", 36, 357, foot - 20 - SIDE_TOP, 396, menu_list(font, every, current))
+
+
+def contents(font, page):
+    """The page's sections as one list from the top; each entry opens its section (`/<n>`, see wiki.cpp)."""
+    head, rows = Column(font), Column(font)
+    head.text(0, 60, CONTENTS_WIDTH, 60, "Contents", GOLD, 36, "center")
+    for i, (label, _top) in enumerate(page.column.marks):
+        top = i * CONTENTS_PITCH
+        rows.box(0, top + 20, 22, 4, CRIMSON)
+        rows.line(38, top, 350, label, LIGHT, 28)
+        # a button centers its own text, so it lies empty over the line
+        rows.children.append(widget("ButtonWidget", f"Jump{i}", {
+            "rect": rect(0, top, 392, CONTENTS_PITCH), "sound": "select",
+            "onClickMessage": f"PanelManager:OpenPanel:{NS}/{page.panel}/{i}"}))
+    return head.children + side_view("Contents", 34, 392, HEIGHT - SIDE_TOP - 60, 434, rows.children)
 
 
 def panel(font, every, index, imported):
     """One page as a whole panel: a panel cannot include another layout, so each repeats the frame."""
-    _head, _label, name, title, column = every[index]
+    name, title, column = every[index].panel, every[index].title, every[index].column
     total = column.y + 30
     column.text(10, total, 10, 4, "", WHITE, 20)  # gives the scroll view its bottom margin
+    # as tall as the view, so the section's top lands at the view's top; none reaches below the text, which would add room
+    markers = [marker(f"S{i}", max(0, min(round(top), round(total) + 4 - VIEW)), TEXT_WIDTH, VIEW)
+               for i, (_label, top) in enumerate(column.marks)]
     middle = Column(font)
     middle.children.append(image("PageFrame", 0, 0, "panel/pd2rx/lightning/settings/padbackground"))
     middle.line(0, 45, PAGE_WIDTH, title, GOLD, 50, "center")
@@ -293,13 +388,13 @@ def panel(font, every, index, imported):
             "barFilepath": "PauseMenu\\VerticalIndicator", "viewName": "ScrollView",
             "wheelScrollSound": "cursor_scroll_hd"}),
         widget("ScrollViewWidget", "ScrollView", {
-            "rect": rect(44, VIEW_TOP, PAGE_WIDTH - 136, VIEW), "scrollControllerName": "ScrollController"},
-            column.children)]
+            "rect": rect(44, VIEW_TOP, PAGE_WIDTH - 136, VIEW), "scrollControllerName": "ScrollController",
+            "offViewSelectionOffset": 0}, markers + column.children)]
     close = widget("ButtonWidget", "CloseButton", {
         "rect": rect(CONTENTS_WIDTH - 82, 8), "filename": "panel/pd2rx/lightning/settings/close", "hoveredFrame": 3,
         "onClickMessage": f"PanelManager:ClosePanel:{NS}/{name}", "tooltipString": "@strClose",
         "sound": "cursor_close_window_hd", "acceptsEscKeyEverywhere": True})
-    side = contents(font, column)
+    side = contents(font, every[index])
     frame = lambda kind: image(f"{kind.title()}Frame", 0, 0, f"panel/pd2rx/wiki/{kind}")  # noqa: E731
     columns = [widget("Widget", "Menu", {"rect": rect(0, 0)}, [frame("menu"), *menu(font, every, name, imported)]),
                widget("Widget", "PageArea", {"rect": rect(MENU_WIDTH, 0)}, middle.children),

@@ -130,3 +130,9 @@ Rules for new rules, hooks and logging are in [AGENTS.md](AGENTS.md), "Plugin co
 ## Maintainers and agents
 
 Release, PD2 import, runners, game slots and AI-lane rules are not needed to contribute: [docs/process/maintainer-release.md](docs/process/maintainer-release.md), [docs/agents/maintainer.md](docs/agents/maintainer.md), [AGENTS.md](AGENTS.md).
+
+## pd2rX: wiki text is part of done
+
+In pd2rX, a pull request that changes numbers under a wiki explanation, or plugin source or a shipped plugin DLL,
+also changes the wiki text under `pd2rx/wiki/`, or has a commit line `Wiki: none - <reason>`. New content needs its wiki page. CI checks
+this; see [pd2rX's wiki rules](pd2rx/docs/wiki.md#pull-request-check).

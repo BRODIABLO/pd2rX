@@ -21,3 +21,11 @@ file = "plugin/CMakeLists.txt"
 contains = ["PD2RX_CORE_UI_WIKI", "core-ui/wiki/*.cpp"]
 why = "core-ui builds the sources of its wiki folder. (BRODIABLO/Diablo#2066)"
 verify = "plugin/build.ps1 builds core-ui with wiki.cpp."
+
+[[change]]
+id = "wiki-section-jump"
+kind = "file"
+file = "plugin/core-ui/wiki/wiki.cpp"
+contains = ["auto TakeSection(std::string& page) noexcept -> int", "g_threads->runOnUiThreadAfter(g_context, 1, OnLaidOut"]
+why = "A Contents entry of the in-game wiki shows its section: OpenPanel:pd2rx-wiki/<Page>/<n> focuses the marker S<n>, after the first layout when the page was closed. (BRODIABLO/Diablo#2067)"
+verify = "plugin/build.ps1 -Tests: wiki_check passes. In game, each Contents entry brings its section into view."

@@ -7,6 +7,7 @@ import item_database as db
 from .. import markup, source
 from ..properties import num
 
+ORDER = 200  # place among the topics
 PAGE = "Elemental Skills"
 ALL_PAGE = {"id": "All Druid Skills", "title": "All Druid Skills", "wiki_page": "All Druid Skills",
             "sections": [PAGE, "Shape Shifting Skills", "Summoning Skills"]}
@@ -127,22 +128,22 @@ def differing_level(label, wiki, ours):
                  if abs(db.number(a) - db.number(b)) > limit), None)
 
 
-def imported(context, entry, body):
+def imported(context, entry, body, page=PAGE):
     """The wiki's facts, notes and changelog; values our rows do not hold say whether they are checked."""
     name = entry["name"]
-    body = context.corrected(PAGE, name, body)
+    body = context.corrected(page, name, body)
     ours = {r["label"]: r for r in entry["rows"]}
     result = {"facts": [], "rows": [], "synergies": [], "notes": [], "changelog": markup.changelog(body)}
     for start, label, values in wiki_tables(body):
         row = ours.get(label) if start == 1 else None
         if row is None:
             result["rows"].append({"label": label, "start": start, "values": values,
-                                   **context.value_marks(PAGE, name, label, f"{label} {' '.join(values)}")})
+                                   **context.value_marks(page, name, label, f"{label} {' '.join(values)}")})
         elif differing_level(label, values, row["values"]):
             level = differing_level(label, values, row["values"])
             result["rows"].append({"label": label, "start": start, "values": values, "replaced_by_pd2rx": True})
             context.report["differences"].append(
-                f"{PAGE} / {name}: {label} at level {level}: wiki {values[level - 1]}, "
+                f"{page} / {name}: {label} at level {level}: wiki {values[level - 1]}, "
                 f"pd2rX {row['values'][level - 1]}")
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
@@ -164,23 +165,23 @@ def imported(context, entry, body):
             if label == "Description" or known == value:
                 continue
             if known is not None:
-                context.report["differences"].append(f"{PAGE} / {name}: {label} wiki {value}, pd2rX {known}")
+                context.report["differences"].append(f"{page} / {name}: {label} wiki {value}, pd2rX {known}")
             else:
                 result["facts"].append({"label": label, "value": value,
-                                        **context.value_marks(PAGE, name, label, f"{label}: {value}")})
+                                        **context.value_marks(page, name, label, f"{label}: {value}")})
         elif in_synergies and raw.startswith("*"):
             if re.sub(r" \([^()]*\)$", "", text) in worded:  # the wiki adds a remark in parentheses
                 continue
             skill, _, rest = text.partition(":")
             said = re.search(r"\+(\d+)", rest)
             if skill not in values:
-                result["synergies"].append({"text": text, **context.value_marks(PAGE, name, text, text)})
+                result["synergies"].append({"text": text, **context.value_marks(page, name, text, text)})
             if not said or values.get(skill) != said[1]:
                 context.report["differences"].append(
-                    f"{PAGE} / {name}: wiki synergy {text}, pd2rX {values.get(skill, 'none')}")
+                    f"{page} / {name}: wiki synergy {text}, pd2rX {values.get(skill, 'none')}")
         else:
             in_synergies = False
-            result["notes"] += context.notes(PAGE, name, [PER_FRAME.sub("", text)])
+            result["notes"] += context.notes(page, name, [PER_FRAME.sub("", text)])
     return result
 
 

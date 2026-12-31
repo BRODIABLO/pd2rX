@@ -1,0 +1,177 @@
+"""The website marks what differs from the latest release and names what it was built from (BRODIABLO/Diablo#2068)."""
+
+import json
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+import build_wiki  # noqa: E402
+from wiki import release  # noqa: E402
+from wiki.site import runewords  # noqa: E402
+from wiki.site.page import Page  # noqa: E402
+
+FIXTURES = ROOT / "pd2rx/tests/fixtures/wiki"
+EXCEL = "files/data/global/excel"
+
+
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@t",
+                           "-c", "core.autocrlf=false", *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+class Website(unittest.TestCase):
+    """A sample checkout tagged v1 whose tables then change, and its website built with and without that release."""
+
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        root, wiki = Path(temp.name) / "root", Path(temp.name) / "wiki"
+        shutil.copytree(FIXTURES / "root/files", root / "files")
+        sprite = root / "files/data/hd/global/ui/spells/druid/drskillicon.sprite"
+        sprite.parent.mkdir(parents=True)
+        sprite.write_bytes(b"SpA1" + struct.pack("<HH8I", 31, 1, 62, 1, 0, 62, 0, 0, 248, 4) + bytes(range(248)))
+        git(root, "init", "-q")
+        git(root, "add", "-A", "-f")
+        git(root, "commit", "-q", "-m", "release")
+        git(root, "tag", "v1")
+        for table, old, new in (("skills", "\t1500\t75\t", "\t1750\t75\t"), ("runes", "\tstr\t5\t9", "\tstr\t6\t9")):
+            path = root / EXCEL / f"{table}.txt"
+            text = path.read_text(encoding="utf-8")
+            assert old in text, table
+            put(path, text.replace(old, new, 1))
+        git(root, "commit", "-q", "-am", "change")
+        cls.commit = git(root, "rev-parse", "HEAD")[:12]
+
+        for name, folder in (("MediaWiki__Sidebar.wiki", "pages"), ("index.json", ".")):
+            put(wiki / folder / name, (FIXTURES / name).read_text(encoding="utf-8"))
+        for name in ("RWHelms", "RWChests", "RWShields", "RWQuivers", "RWWeapons", "Elemental_Skills"):
+            sample = FIXTURES / f"{name}.wiki"
+            put(wiki / "pages" / f"{name}.wiki", sample.read_text(encoding="utf-8") if sample.exists() else "")
+        git(wiki, "init", "-q")
+        git(wiki, "add", ".")
+        git(wiki, "commit", "-q", "-m", "import")
+        ours = Path(temp.name) / "ours"
+        put(ours / "pin.txt", git(wiki, "rev-parse", "HEAD"))
+        put(ours / "corrections" / "none.json", "[]")
+        cls.sites = {}
+        with mock.patch.object(build_wiki, "WIKI", ours):
+            for tag in ("v1", "none"):
+                out = Path(temp.name) / f"out-{tag}"
+                build_wiki.main(["site", str(out), "--root", str(root), "--wiki", str(wiki), "--release", tag])
+                cls.sites[tag] = {p.name: p.read_text(encoding="utf-8") for p in (out / "site").glob("*.html")}
+
+    def test_a_changed_value_is_marked_and_shows_the_released_one(self):
+        runewords = self.sites["v1"]["RWHelms.html"]
+        self.assertIn('+[7-10] to Strength <span class="next">next release, released: +[6-10] to Strength</span>',
+                      runewords)
+        skills = self.sites["v1"]["Elemental_Skills.html"]
+        self.assertIn('<th>Duration (seconds) <span class="next">next release</span></th>'
+                      '<td>70 <span class="next">next release, released: 60</span></td>', skills)
+
+    def test_a_value_the_release_shares_is_not_marked(self):
+        self.assertNotIn('+2 to Mana <span class="next">', self.sites["v1"]["RWHelms.html"])
+        self.assertNotIn("released: 30", self.sites["v1"]["Elemental_Skills.html"])
+
+    def test_every_page_names_the_release_and_the_commit(self):
+        for name, page in self.sites["v1"].items():
+            with self.subTest(name):
+                self.assertIn(f"Built from pd2rX commit {self.commit}; the latest release is v1", page)
+
+    def test_without_a_release_pages_say_so_and_nothing_is_marked(self):
+        for name, page in self.sites["none"].items():
+            with self.subTest(name):
+                self.assertIn(f"Built from pd2rX commit {self.commit}; pd2rX has no release yet", page)
+                self.assertNotIn('class="next"', page)
+
+
+class Marks(unittest.TestCase):
+    """Entries, rows and lines only one side has."""
+
+    def entry(self, name, **more):
+        return {"name": name, "required_level": 1, **more}
+
+    def built(self, *entries):
+        return {"topics": [{"id": "t", "pages": [{"id": "P", "entries": list(entries)}]}]}
+
+    def test_new_and_removed_things_are_named(self):
+        now = self.built(self.entry("Kept", rows=[{"label": "Damage", "values": ["1"]}],
+                                    synergies=[{"skill": "Gust", "effect": "+2%"}],
+                                    variants=[{"types": ["Helm"], "excluded": [], "lines": [{"text": "+1 to Mana"}]}]),
+                         self.entry("Fresh"))
+        then = self.built(self.entry("Kept", required_level=5, rows=[{"label": "Radius", "values": ["2"]}],
+                                     synergies=[{"skill": "Twister", "effect": "+3%"}],
+                                     variants=[{"types": ["Helm"], "excluded": [],
+                                                "lines": [{"text": "+2 to Life"}]}]),
+                          self.entry("Gone"))
+        self.assertEqual(release.mark(now, then), {"P": ["Gone"]})
+        kept, fresh = now["topics"][0]["pages"][0]["entries"]
+        self.assertTrue(fresh["released_new"])
+        self.assertEqual(kept["released_facts"], {"required_level": 5})
+        self.assertEqual(kept["released_only"], ["Radius (row)", "Twister: +3%"])
+        self.assertEqual((kept["rows"][0]["released"], kept["synergies"][0]["released"]), (None, None))
+        variant = kept["variants"][0]
+        self.assertEqual((variant["lines"][0]["released"], variant["released_only"]), (None, ["+2 to Life"]))
+
+    def test_item_classes_that_became_one_show_what_each_had(self):
+        def variant(kinds, mana):
+            return {"types": kinds, "excluded": [], "lines": [{"text": f"+{mana} to Mana"}]}
+
+        now = self.built(self.entry("Kept", sockets=2, runes=["El"], variants=[variant(["Sword", "Axe"], 1)]))
+        release.mark(now, self.built(self.entry("Kept", sockets=2, runes=["El"],
+                                                variants=[variant(["Sword"], 1), variant(["Axe"], 2)])))
+        entry = now["topics"][0]["pages"][0]["entries"][0]
+        page = Page("Weapon Runewords", ["RWWeapons"])
+        runewords.render(page, entry, None)
+        html = "".join(page.parts)
+        self.assertIn('+1 to Mana <span class="next">next release, released: +2 to Mana on Axes</span>', html)
+        self.assertIn('released: separate versions for Swords and Axes', html)
+
+    def test_an_item_class_only_the_release_has_is_named_on_the_page(self):
+        sword, axe = ({"types": [kind], "excluded": [], "lines": [{"text": "+1 to Mana"}]} for kind in ("Sword", "Axe"))
+        now = self.built(self.entry("Kept", sockets=2, runes=["El", "Tir"], variants=[dict(sword)]))
+        release.mark(now, self.built(self.entry("Kept", sockets=2, runes=["El", "Tir"], variants=[sword, axe])))
+        entry = now["topics"][0]["pages"][0]["entries"][0]
+        page = Page("Weapon Runewords", ["RWWeapons"])
+        runewords.render(page, entry, None)
+        self.assertIn('<p class="next">next release: the Axes version is removed.</p>', "".join(page.parts))
+
+
+class Latest(unittest.TestCase):
+    def answer(self, code, out="", error=""):
+        done = subprocess.CompletedProcess([], code, out, error)
+        return mock.patch.object(release.subprocess, "run", return_value=done)
+
+    def test_the_latest_release_is_its_tag_and_none_yet_is_none(self):
+        with self.answer(0, "v1\n"):
+            self.assertEqual(release.latest(), "v1")
+        with self.answer(1, error="gh: Not Found (HTTP 404)"):
+            self.assertIsNone(release.latest())
+
+    def test_another_failure_is_not_taken_for_no_release(self):
+        with self.answer(1, error="no network"), self.assertRaisesRegex(SystemExit, "no network"):
+            release.latest()
+
+
+class Offline(unittest.TestCase):
+    def test_the_content_command_asks_github_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with mock.patch.object(release, "latest", side_effect=AssertionError("asked")):
+                build_wiki.main(["content", folder, "--root", str(FIXTURES / "root")])
+            self.assertNotIn("built_from", json.loads((Path(folder) / "content.json").read_text(encoding="utf-8")))
+
+
+if __name__ == "__main__":
+    unittest.main()

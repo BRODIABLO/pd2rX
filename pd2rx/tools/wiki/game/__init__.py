@@ -69,7 +69,7 @@ def write(content, root, into, button=False):
     """{panel id: widget count}; nothing is written when a page passes the limit."""
     measure = font.load(root)
     every = pages.pages(content, measure)
-    panels = {page[2]: pages.panel(measure, every, i, content["imported_text"]) for i, page in enumerate(every)}
+    panels = {page.panel: pages.panel(measure, every, i, content["imported_text"]) for i, page in enumerate(every)}
     counts = {name: widgets(panel) for name, panel in panels.items()}
     over = {name: count for name, count in counts.items() if count > LIMIT}
     if over:
@@ -84,5 +84,6 @@ def write(content, root, into, button=False):
         put(folder / name, data)
     for name, data in art.frames(root, pages.FRAMES).items():
         put(into / ART / name, data)
-    pause_menus(root, into, every[0][2] if button else None)
+    front = next((page for page in every if page.target == "mainpage"), every[0])
+    pause_menus(root, into, front.panel if button else None)
     return counts

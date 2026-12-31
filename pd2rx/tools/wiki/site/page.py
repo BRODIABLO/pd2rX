@@ -7,6 +7,25 @@ UNCHECKED = ' class="unc" title="From the PD2 wiki, not checked"'
 CORRECTED = ' class="fix" title="Corrected for pd2rX"'
 
 
+def next_release(released):
+    """The mark of a value that is not in the latest release, with the released value; None when it has none."""
+    was = "not in it" if released is None else f"released: {escape(str(released))}"
+    return f' <span class="next">next release, {was}</span>'
+
+
+def next_note(text):
+    return f'<p class="next">next release: {escape(text)}</p>'
+
+
+def footer(built):
+    if not built:
+        return ""
+    release = built["release"]
+    marked = (f'the latest release is {escape(release)}; values marked "next release" differ from it' if release else
+              'pd2rX has no release yet, so nothing is marked "next release"')
+    return f'Built from pd2rX commit {escape(built["commit"])}; {marked}. '
+
+
 def file_name(page_id):
     return re.sub(r"[^\w()-]+", "_", page_id) + ".html"
 
@@ -14,8 +33,10 @@ def file_name(page_id):
 class Page:
     """A page's body under construction. Contents and search entries come from its headings."""
 
-    def __init__(self, title, sources):
-        self.title, self.sources = title, sources  # sources: the wiki pages its text comes from
+    def __init__(self, title, sources, files=None):
+        self.title = title
+        self.sources = [source for source in sources if source]  # the wiki pages its text comes from
+        self.files = files or {}  # {page id: file name} of every page, for a renderer's links
         self.parts, self.headings, self.used = [], [], {}
 
     def add(self, *parts):
@@ -72,6 +93,9 @@ def text_blocks(blocks):
 
 
 def notes(entry):
+    """The wiki's notes with our corrections; an entry the wiki lacks shows our own statements in their place."""
+    if "imported" not in entry:
+        return "".join(f'<p>{escape(c["text"])}</p>' for c in entry.get("corrections", []))
     out = []
     for note in entry.get("imported", {}).get("notes", []):
         why = next((c["why"] for c in entry["corrections"] if c["text"] in note["text"]), "")
@@ -93,23 +117,25 @@ def menu_items(entries, files):
                    f'<li><span class="no" title="Not built yet">{escape(x["label"])}</span></li>' for x in entries)
 
 
-def shell(page, name, imported, files):
+def shell(page, name, imported, files, built=None):
     """The whole HTML document of `page`."""
     side = "".join(("" if g["title"] == "Navigation" else f'<h3>{escape(g["title"])}</h3>')
                    + f'<ul>{menu_items(g["entries"], files)}</ul>' for g in imported["menu"])
     sources = [(title, imported["sources"][title]) for title in page.sources]
+    tab = f'<a href="{escape(sources[0][1]["url"])}">PD2 Wiki Page</a>' if sources else ""
     links = ", ".join(f'<a href="{escape(s["url"])}">{escape(title.replace("_", " "))}</a> (revision {s["revision"]}, '
                       f'{s["changed"]})' for title, s in sources)
+    adapted = f""" Text and layout are adapted from the Project Diablo 2 \
+Wiki: {links}. The adapted text is available under <a href="{escape(imported["license_url"])}">\
+{escape(imported["license"])}</a>, with changes for pd2rX.""" if sources else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} - pd2rX Wiki</title><link rel="stylesheet" href="style.css"></head><body>
 <div id="top"><button id="mbtn">Menu</button><div class="tabs"><a class="on" href="{name}">Page</a>\
-<a href="{escape(sources[0][1]["url"])}">PD2 Wiki Page</a></div><div id="search">\
+{tab}</div><div id="search">\
 <input placeholder="Search pd2rX Wiki" aria-label="Search"><div id="hits"></div></div></div>
 <nav id="side"><a id="logo" href="index.html">pd2rX</a>{side}</nav>
 <main><h1>{escape(page.title)}</h1>{"".join(page.parts)}</main>
-<div id="foot">Numbers come from pd2rX's game tables unless marked. Text and layout are adapted from the Project Diablo 2 \
-Wiki: {links}. The adapted text is available under <a href="{escape(imported["license_url"])}">\
-{escape(imported["license"])}</a>, with changes for pd2rX. pd2rX is not affiliated with the Project Diablo 2 team or wiki.</div>
+<div id="foot">{footer(built)}Numbers come from pd2rX's game tables unless marked.{adapted} pd2rX is not affiliated with the Project Diablo 2 team or wiki.</div>
 <script src="search.js"></script><script src="site.js"></script></body></html>
 """
