@@ -1,0 +1,1 @@
+- A fortified map opened from an old stack keeps its fortification.

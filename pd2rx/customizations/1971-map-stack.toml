@@ -1,0 +1,25 @@
+# --- BRODIABLO/Diablo#1971: a map opened from a stack made before #3902 keeps its Fortification.
+
+[[change]]
+id = "1971-stack-stats-as-properties"
+kind = "file"
+file = "plugin/common/map_stack.h"
+contains = ["auto ToProperties(const Saved& saved, int32_t mapLevelStat, Resolve resolve) noexcept -> PieceProperties {"]
+why = "Stats set with SetUnitStat are not in the item's stat list, which a map's use reads, so the opened map had no effects."
+verify = "plugin/build.ps1 -Tests runs map_stack_check and it passes."
+
+[[change]]
+id = "1971-use-from-stack"
+kind = "file"
+file = "plugin/core-events/map_events.cpp"
+contains = ["auto given = pd2::mapstack::ToProperties(use.stats, d2r::rva::StatMapLevel, propids::Resolve);", ".propertyCount = static_cast<uint32_t>(given.count),"]
+why = "The one map taken off a stack is made with the stack's forced event and Fortification as properties."
+verify = "Open a map from a fortified stack: core-maps.log shows routes 2, as for a single fortified map."
+
+[[change]]
+id = "1971-map-stack-check"
+kind = "file"
+file = "plugin/tests/map_stack_check.cpp"
+contains = ["check(\"a fortified stack gives its skirmish mark\", gives(fort, 12, 50, 0));"]
+why = "Host check of which stats go in as properties and which are left to be set."
+verify = "plugin/build.ps1 -Tests runs it and it passes."

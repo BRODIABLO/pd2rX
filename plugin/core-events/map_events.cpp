@@ -38,6 +38,7 @@
 #include "event_roll.h"
 
 #include "map_stack.h"
+#include "property_ids.h"
 #include "maps/native_map.h"
 #include "maps/native_unique.h"
 #include "maps/native_dungeon.h"
@@ -572,14 +573,11 @@ void ReadMap(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit
 	}
 }
 
-// The stack's own stats (affixes, the forcing marker) onto the one map split off it. The piece already has its own Area
-// Level (564); setting it again doubled it (87 -> 174, #1504, as #1499), so skip it
+// The stack's stats that no property gave the one map split off it (ToProperties' rest)
 void CopyStats(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* unit, void* user) noexcept {
-	pd2::mapstack::Apply(reinterpret_cast<Unit*>(unit), static_cast<const MapUse*>(user)->stats,
+	pd2::mapstack::Apply(reinterpret_cast<Unit*>(unit), *static_cast<const pd2::mapstack::Saved*>(user),
 	                     [](Unit* u, int32_t stat, int32_t value, int32_t layer) noexcept {
-		                     if (stat != d2r::rva::StatMapLevel) {
-			                     d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(u, stat, value, layer);
-		                     }
+		                     d2r::Engine<void (*)(Unit*, int32_t, int32_t, int32_t) noexcept>(d2r::sig::SetUnitStat)(u, stat, value, layer);
 	                     });
 }
 
@@ -631,6 +629,12 @@ auto UseOneOfStack(const net::ClientCommandRequest* request, const items::ItemIn
 		return false;
 	}
 	const items::TransactionInput input {.item = source.handle, .quantity = 1};
+	// Its forced event and Fortification go in as properties, so the piece opens as a single map does (BRODIABLO/Diablo#1971)
+	auto given = pd2::mapstack::ToProperties(use.stats, d2r::rva::StatMapLevel, propids::Resolve);
+	items::PropertySpec props[64];
+	for (int32_t i = 0; i < given.count; ++i) {
+		props[i] = items::MakeExactProperty(given.property[i].id, given.property[i].value, given.property[i].param);
+	}
 	const items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize,
 	                                  .code = source.code,
 	                                  .quality = items::Quality::Normal,  // only normal maps stack (#1328)
@@ -640,6 +644,8 @@ auto UseOneOfStack(const net::ClientCommandRequest* request, const items::ItemIn
 	                                  .quantity = 1,
 	                                  .durability = items::DefaultValue,
 	                                  .stateFlags = source.stateFlags,
+	                                  .propertyCount = static_cast<uint32_t>(given.count),
+	                                  .properties = props,
 	                                  .destination = {.structSize = items::ItemDestinationSize,
 	                                                  .container = items::ItemContainer::Inventory,
 	                                                  .placement = items::Placement::Automatic}};
@@ -654,7 +660,11 @@ auto UseOneOfStack(const net::ClientCommandRequest* request, const items::ItemIn
 		           static_cast<uint32_t>(status));
 		return false;
 	}
-	g_units->withNativeUnit(g_context, piece.unit, CopyStats, &use);
+	if (given.rest.count > 0) {
+		plog::Warn("map use: %d stats of the stack have no property (first %d), so the map may open without them", given.rest.count,
+		           given.rest.entry[0].stat);
+		g_units->withNativeUnit(g_context, piece.unit, CopyStats, &given.rest);
+	}
 	uint8_t packet[UsePacketSize];
 	std::memcpy(packet, request->bytes, sizeof(packet));
 	std::memcpy(packet + UseId, &piece.runtimeId, sizeof(piece.runtimeId));
