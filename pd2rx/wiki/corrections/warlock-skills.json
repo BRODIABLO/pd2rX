@@ -2,7 +2,7 @@
  {
   "page": "Demon Skills",
   "section": "Summon Goatman",
-  "text": "Summons a Goatman that fights for you.",
+  "text": "Summons a Goatman that fights for you. Casting delay 1 second.",
   "why": "skills.txt and skilldesc.txt (in-game tooltip)"
  },
  {
@@ -32,7 +32,7 @@
  {
   "page": "Demon Skills",
   "section": "Demonic Mastery",
-  "text": "Its damage bonus reaches the Goatman and bound demons, and the Tainted as fire mastery; its attack rating reaches only the Goatman and bound demons. The Defiler gets 10% damage per base point instead.",
+  "text": "Its damage bonus reaches the Goatman, and the Tainted as fire mastery; its attack rating reaches the Goatman. The Defiler gets 10% damage per base point.",
   "why": "skills.txt passivecalc of Summon Goatman, Summon Tainted, Summon Defiler and Bind Demon"
  },
  {
@@ -44,7 +44,7 @@
  {
   "page": "Demon Skills",
   "section": "Death Mark",
-  "text": "Your demon teleports to an enemy and attacks it.",
+  "text": "Your demon teleports to an enemy and attacks it. Casting delay 0.8 seconds.",
   "why": "skills.txt srvdofunc 155; in-game description"
  },
  {
@@ -56,7 +56,7 @@
  {
   "page": "Demon Skills",
   "section": "Summon Tainted",
-  "text": "Summons a Tainted that shoots fire.",
+  "text": "Summons a Tainted that shoots fire. Casting delay 1 second.",
   "why": "skills.txt and skilldesc.txt (in-game tooltip)"
  },
  {
@@ -67,14 +67,8 @@
  },
  {
   "page": "Demon Skills",
-  "section": "Summon Tainted",
-  "text": "It also uses your Blood Boil and Summon Goatman skill levels.",
-  "why": "skills.txt sumsk3calc and sumsk4calc"
- },
- {
-  "page": "Demon Skills",
   "section": "Summon Defiler",
-  "text": "Summons a Defiler that binds enemies so that they share the damage they take.",
+  "text": "Summons a Defiler that binds enemies so that they share the damage they take. Casting delay 1 second.",
   "why": "skills.txt and skilldesc.txt (in-game tooltip)"
  },
  {
@@ -92,7 +86,7 @@
  {
   "page": "Demon Skills",
   "section": "Blood Oath",
-  "text": "Your summoned and bound demons take less physical damage and get more resistances; summoned demons also get more life.",
+  "text": "Your summoned demons take less physical damage, get more resistances and get more life.",
   "why": "skills.txt passivecalc; Bind Demon has no life stat from Blood Oath"
  },
  {
@@ -104,7 +98,7 @@
  {
   "page": "Demon Skills",
   "section": "Blood Boil",
-  "text": "Every demon bursts for physical and fire damage around it and pays part of its life.",
+  "text": "Every demon bursts for physical and fire damage around it and pays part of its life. Casting delay 1 second.",
   "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
  },
  {
@@ -122,7 +116,7 @@
  {
   "page": "Demon Skills",
   "section": "Consume",
-  "text": "A second bonus depends on the demon: the Goatman gives damage (not in Normal) and crushing blow, the Tainted fire mastery and pierce, the Defiler magic mastery and pierce.",
+  "text": "A second bonus depends on the demon: the Goatman gives damage (more in higher difficulties) and crushing blow, the Tainted fire mastery and pierce, the Defiler magic mastery and pierce.",
   "why": "monpet.txt consumestat rows"
  },
  {
@@ -140,7 +134,7 @@
  {
   "page": "Demon Skills",
   "section": "Bind Demon",
-  "text": "Champions need 10 base points, uniques and minions 15 and superuniques 20. Bosses and event monsters cannot be bound.",
+  "text": "Champions need 10 base points, uniques and minions 15. Bosses, event monsters and D2R's own superuniques cannot be bound.",
   "why": "monpet.txt calc2; pd2rX docs/research/warlock/mechanics.md"
  },
  {
@@ -176,7 +170,7 @@
  {
   "page": "Eldritch Skills",
   "section": "Hex: Bane",
-  "text": "Hexes your weapon: it adds magic damage and attack rating, and struck enemies lose defense and 25% attack rating.",
+  "text": "Hexes your weapon: it adds magic damage and attack rating, and struck enemies lose defense and 25% attack rating. Hex duration 6 seconds.",
   "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
  },
  {
@@ -194,7 +188,7 @@
  {
   "page": "Eldritch Skills",
   "section": "Echoing Strike",
-  "text": "Throws echoes of your melee weapon that pierce enemies and return.",
+  "text": "Throws echoes of your melee weapon that pierce enemies and return. 90% weapon damage.",
   "why": "skills.txt srvdofunc 166; pd2rX docs/research/warlock/mechanics.md"
  },
  {
@@ -206,7 +200,7 @@
  {
   "page": "Eldritch Skills",
   "section": "Hex: Purge",
-  "text": "Hexes your weapon: faster attacks and more attack rating, and a struck hexed enemy may erupt in magic damage.",
+  "text": "Hexes your weapon: faster attacks and more attack rating, and a struck hexed enemy may erupt in magic damage. Hex duration 6 seconds.",
   "why": "skills.txt"
  },
  {
@@ -224,7 +218,7 @@
  {
   "page": "Eldritch Skills",
   "section": "Blade Warp",
-  "text": "Throws an astral weapon and teleports you where it hits. Needs a melee weapon.",
+  "text": "Throws an astral weapon and teleports you where it hits. Needs a melee weapon. Casting delay 0.8 seconds.",
   "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
  },
  {
@@ -242,7 +236,7 @@
  {
   "page": "Eldritch Skills",
   "section": "Eldritch Blast",
-  "text": "A magic nova that damages only hexed enemies, steals life and mana and refreshes their hex.",
+  "text": "A magic nova that damages only hexed enemies, steals life and mana and refreshes their hex. Duration 40 seconds before synergies.",
   "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
  },
  {
@@ -254,7 +248,7 @@
  {
   "page": "Eldritch Skills",
   "section": "Hex: Siphon",
-  "text": "Hexes your weapon: kills return life and mana, and struck enemies deal less damage.",
+  "text": "Hexes your weapon: kills return life and mana, and struck enemies deal less damage. Hex duration 6 seconds.",
   "why": "skills.txt passivestat3, passivestat5, aurastat1"
  },
  {
@@ -272,7 +266,7 @@
  {
   "page": "Chaos Skills",
   "section": "Miasma Bolt",
-  "text": "A magic bolt that leaves a damaging cloud.",
+  "text": "A magic bolt that leaves a damaging cloud. The cloud lasts 2 seconds.",
   "why": "in-game description; missiles.txt"
  },
  {
@@ -314,13 +308,13 @@
  {
   "page": "Chaos Skills",
   "section": "Sigil: Rancor",
-  "text": "A sigil that enrages enemies to attack each other. Enraged enemies also deal more damage and attack faster.",
+  "text": "A sigil that enrages enemies to attack each other. Enraged enemies also deal more damage and attack faster. Chance to enrage 100%.",
   "why": "skills.txt calc1, aurastat1 and aurastat2"
  },
  {
   "page": "Chaos Skills",
   "section": "Miasma Chain",
-  "text": "Chains that reach from you toward the target and leave miasma.",
+  "text": "Chains that reach from you toward the target and leave miasma. The miasma lasts 2 seconds.",
   "why": "skills.txt; missiles.txt"
  },
  {
@@ -338,7 +332,7 @@
  {
   "page": "Chaos Skills",
   "section": "Flame Wave",
-  "text": "Casting delay 0.6 seconds. The wall lasts 3 seconds.",
+  "text": "Casting delay 0.6 seconds. The fire on the ground lasts 3 seconds.",
   "why": "skills.txt localdelay; missiles.txt Range and Param2"
  },
  {

@@ -80,7 +80,7 @@ def rows(all_rows, name):
             return lambda n: 110 * n * int(high - low) // (100 * (n + 6)) + low
 
         out.update({"Defense": lambda n: ln("78", n), **life, "Damage Bonus (%)": lambda n: p(2) * (n - 1),
-                    "Damage Shared Between Bound Targets (%)": shared(p(1, link), p(2, link)),
+                    "Shared Damage (%)": shared(p(1, link), p(2, link)),
                     "Max Bound Souls": shared(p(3, link), p(4, link))})
     elif name == "Blood Oath":
         out.update({"Your Damage Taken Sent to Your Demons (%)": lambda n: min(n, BASE_CAP),
@@ -97,8 +97,9 @@ def rows(all_rows, name):
                     "Max Life (%)": lambda n: p(3) + min(n, BASE_CAP), "Run/Walk Speed (%)": lambda n: dm("56", n)})
     elif name == "Bind Demon":
         per_frame = 2 ** (db.number(row["manashift"]) - 8)
-        out.update({"Mana Cost per Second": lambda n: (db.number(row["mana"]) + db.number(row["lvlmana"]) * (n - 1))
-                    * per_frame * 25,
+        # the tooltip's `mps` is the per-frame cost x 12.5, cut to a whole number (read in game at levels 1 and 20)
+        out.update({"Mana Cost per Second": lambda n: int((db.number(row["mana"]) + db.number(row["lvlmana"]) * (n - 1))
+                    * per_frame * 12.5),
                     "Chance to Bind (%)": lambda n: dm("34", n), "Bound Demon Damage": lambda n: ln("43", n),
                     "Bound Demon Damage (%)": lambda n: ln("56", n)})
     elif name == "Levitate":
@@ -109,7 +110,9 @@ def rows(all_rows, name):
         out.update({"Cleave Arc (degrees)": lambda n: min(n + 10, 20) * p(10), "Damage (%)": lambda n: ln("12", n),
                     "Attack Speed (%)": lambda n: dm("34", n), **attack})
     elif name == "Echoing Strike":
-        out.update({"Attack Rating (%)": lambda n: 10 * n, "Damage (%)": lambda n: ln("12", n), **physical})
+        # the tooltip multiplies by 2 echo halves of 50% less one: 99% with no Mirrored Blades
+        out.update({"Attack Rating (%)": lambda n: 10 * n, "Damage (%)": lambda n: ln("12", n),
+                    **{label: (lambda n, raw=raw: raw(n) * 99 // 100) for label, raw in physical.items()}})
     elif name == "Hex Bane":
         out.update({"Duration (seconds)": seconds(lambda n: ln("34", n)), **magic, **attack,
                     "Enemy Defense (%)": lambda n: -min(ln("56", n), 50)})
@@ -121,7 +124,7 @@ def rows(all_rows, name):
         out.update({"Duration (seconds)": seconds(lambda n: ln("34", n)), **magic, **attack,
                     "Attack Speed (%)": lambda n: min(30, ln("56", n)),
                     "Chance to Erupt (%)": lambda n: int(ln("21", n) / 100),
-                    "Explosions Before the Hex is Removed": lambda n: min(1 + n // 10, 3)})
+                    "Explosions to End Hex": lambda n: min(1 + n // 10, 3)})
     elif name == "Psychic Ward":
         out.update({"Damage Absorbed": lambda n: ln("34", n), "Stun Length (seconds)": seconds(lambda n: dm("12", n))})
     elif name == "Mirrored Blades":

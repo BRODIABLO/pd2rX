@@ -45,6 +45,14 @@ class Numbers(unittest.TestCase):
         self.assertEqual(row("Hex: Purge", "Chance to Erupt (%)")[:3], ["69", "69", "70"])
         self.assertEqual(row("Summon Goatman", "Life Bonus (%)")[:2], ["0", "35"])
 
+    def test_echoing_strike_shows_the_99_percent_its_tooltip_computes(self):
+        low, high = row("Echoing Strike", "Physical Damage (min)"), row("Echoing Strike", "Physical Damage (max)")
+        self.assertEqual([(low[i], high[i]) for i in (0, 9, 19)], [("7", "11"), ("36", "58"), ("84", "129")])
+
+    def test_bind_demon_shows_the_mana_per_second_its_tooltip_shows(self):
+        cost = row("Bind Demon", "Mana Cost per Second")
+        self.assertEqual([cost[0], cost[19]], ["9", "13"])
+
     def test_a_negative_value_is_cut_toward_zero_without_losing_one(self):
         self.assertEqual(row("Levitation Mastery", "Weapon Requirements (%)")[:2], ["-2", "-4"])
 
