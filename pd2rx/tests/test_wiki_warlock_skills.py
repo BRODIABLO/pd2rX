@@ -1,0 +1,89 @@
+"""The Warlock skill pages of both wikis (BRODIABLO/Diablo#2072)."""
+
+import sys
+import unittest
+from functools import cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+from wiki import content  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
+from wiki.site import renderer_of  # noqa: E402
+
+
+@cache
+def built():
+    entries = content.load_corrections(ROOT / "pd2rx/wiki/corrections")
+    return content.build(ROOT, entries)
+
+
+def topic():
+    return next(t for t in built()[0]["topics"] if t["id"] == "warlock-skills")
+
+
+def entry(name):
+    return next(e for p in topic()["pages"] for e in p["entries"] if e["name"] == name)
+
+
+def row(name, label):
+    return next(r["values"] for r in entry(name)["rows"] if r["label"] == label)
+
+
+class Numbers(unittest.TestCase):
+    def test_three_trees_hold_all_31_skills(self):
+        self.assertEqual([p["label"] for p in topic()["pages"]], ["Demon Skills", "Eldritch Skills", "Chaos Skills"])
+        self.assertEqual(sum(len(p["entries"]) for p in topic()["pages"]), 31)
+
+    def test_values_follow_the_tables(self):
+        arc = row("Cleave", "Cleave Arc (degrees)")
+        self.assertEqual([arc[0], arc[9], arc[59]], ["132", "240", "240"])
+        self.assertEqual(row("Hex: Purge", "Chance to Erupt (%)")[:3], ["69", "69", "70"])
+        self.assertEqual(row("Summon Goatman", "Life Bonus (%)")[:2], ["0", "35"])
+
+    def test_a_negative_value_is_cut_toward_zero_without_losing_one(self):
+        self.assertEqual(row("Levitation Mastery", "Weapon Requirements (%)")[:2], ["-2", "-4"])
+
+    def test_a_synergy_reads_the_other_skills_row(self):
+        engorge = [(s["skill"], s["value"]) for s in entry("Engorge")["synergies"]]
+        self.assertEqual(engorge, [("Blood Oath", "25"), ("Blood Oath", "5")])
+
+    def test_every_skill_is_explained_and_nothing_is_unchecked(self):
+        for page in topic()["pages"]:
+            for found in page["entries"]:
+                self.assertTrue(found["corrections"], found["name"])
+                self.assertNotIn("imported", found)
+                self.assertTrue(found["rows"] or found["corrections"], found["name"])
+
+    def test_no_radius_is_printed(self):
+        labels = [r["label"] for p in topic()["pages"] for e in p["entries"] for r in e["rows"]]
+        self.assertEqual([x for x in labels if "adius" in x or "Width" in x or "Range" in x], [])
+
+
+class Renderers(unittest.TestCase):
+    def test_the_website_shows_requirements_and_the_explanation(self):
+        class Page:
+            def __init__(self):
+                self.parts = []
+
+            def add(self, *parts):
+                self.parts += parts
+
+            def heading(self, *_args, **_kwargs):
+                pass
+
+        page = Page()
+        renderer_of("warlock_skills").render(page, entry("Demonic Mastery"), "icon.png")
+        html = "".join(page.parts)
+        self.assertIn("Required Skills:</b> Summon Goatman", html)
+        self.assertIn(entry("Demonic Mastery")["corrections"][0]["text"].replace("'", "&#x27;"), html)
+
+    def test_each_game_page_has_its_own_title_and_fits_the_budget(self):
+        content_file = {"topics": [topic()]}
+        found = pages.pages(content_file, font.load(ROOT))
+        self.assertEqual([p.title for p in found], ["Warlock - Demon Skills", "Warlock - Eldritch Skills",
+                                                    "Warlock - Chaos Skills"])
+
+
+if __name__ == "__main__":
+    unittest.main()

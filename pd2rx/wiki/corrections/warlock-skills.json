@@ -1,0 +1,392 @@
+[
+ {
+  "page": "Demon Skills",
+  "section": "Summon Goatman",
+  "text": "Summons a Goatman that fights for you.",
+  "why": "skills.txt and skilldesc.txt (in-game tooltip)"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Goatman",
+  "text": "Goatman, Tainted and Defiler share one demon limit: 1, or 2 from 5 and 3 from 10 base points in Demonic Mastery.",
+  "why": "skills.txt petmax; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Goatman",
+  "text": "The Goatman gains Stun at skill level 2, Berserk at 3, Frenzy at 4 and Cleave at 5.",
+  "why": "skills.txt sumsk1calc to sumsk4calc"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Goatman",
+  "text": "It has 5% crushing blow before the Death Mark bonus.",
+  "why": "skills.txt Summon Goatman passivecalc12"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Demonic Mastery",
+  "text": "Passive that strengthens summoned and bound demons.",
+  "why": "skills.txt and skilldesc.txt (in-game tooltip)"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Demonic Mastery",
+  "text": "Its damage bonus reaches the Goatman and bound demons, and the Tainted as fire mastery; its attack rating reaches only the Goatman and bound demons. The Defiler gets 10% damage per base point instead.",
+  "why": "skills.txt passivecalc of Summon Goatman, Summon Tainted, Summon Defiler and Bind Demon"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Demonic Mastery",
+  "text": "The demon limit is 2 from 5 base points and 3 from 10.",
+  "why": "skills.txt petmax"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Death Mark",
+  "text": "Your demon teleports to an enemy and attacks it.",
+  "why": "skills.txt srvdofunc 155; in-game description"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Death Mark",
+  "text": "The target's defense is lowered and it takes more physical and magic damage for a time.",
+  "why": "skills.txt aurastat1 to aurastat3"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Tainted",
+  "text": "Summons a Tainted that shoots fire.",
+  "why": "skills.txt and skilldesc.txt (in-game tooltip)"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Tainted",
+  "text": "It carries a Resist Fire aura.",
+  "why": "skills.txt Tainted Resist Fire"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Tainted",
+  "text": "It also uses your Blood Boil and Summon Goatman skill levels.",
+  "why": "skills.txt sumsk3calc and sumsk4calc"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Defiler",
+  "text": "Summons a Defiler that binds enemies so that they share the damage they take.",
+  "why": "skills.txt and skilldesc.txt (in-game tooltip)"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Summon Defiler",
+  "text": "The share and the number of bound enemies rise with level.",
+  "why": "skills.txt Health Link Param1 to Param4"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Blood Oath",
+  "text": "Passive: part of the damage you take goes to your demons instead, split evenly.",
+  "why": "skills.txt calc1; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Blood Oath",
+  "text": "Your summoned and bound demons take less physical damage and get more resistances; summoned demons also get more life.",
+  "why": "skills.txt passivecalc; Bind Demon has no life stat from Blood Oath"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Engorge",
+  "text": "Feeds a corpse to your demon: it is healed and for a time gets life steal, attack speed and 5% physical damage reduction.",
+  "why": "skills.txt calc1, aurastat1 to aurastat4, Param7"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Blood Boil",
+  "text": "Every demon bursts for physical and fire damage around it and pays part of its life.",
+  "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Blood Boil",
+  "text": "The life cost falls with level, is divided between 2 or 3 demons and is never under 5%.",
+  "why": "skills.txt calc1 to calc3"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Consume",
+  "text": "Sacrifices your demon for a time-limited boost to maximum life and run speed.",
+  "why": "skills.txt aurastat1 and aurastat2"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Consume",
+  "text": "A second bonus depends on the demon: the Goatman gives damage (not in Normal) and crushing blow, the Tainted fire mastery and pierce, the Defiler magic mastery and pierce.",
+  "why": "monpet.txt consumestat rows"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Bind Demon",
+  "text": "Channel on an injured demon to make it yours. One bound demon at a time, apart from the summoned ones.",
+  "why": "skills.txt petmax; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Bind Demon",
+  "text": "The lower the target's life, the likelier the bind.",
+  "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Bind Demon",
+  "text": "Champions need 10 base points, uniques and minions 15 and superuniques 20. Bosses and event monsters cannot be bound.",
+  "why": "monpet.txt calc2; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Bind Demon",
+  "text": "Bound demons gain Extra Strong, Extra Fast, Spectral Hit and Aura Enchanted at 5, 10, 15 and 20 base points.",
+  "why": "skills.txt calc2 to calc5 and tooltip"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Bind Demon",
+  "text": "Your summoned and bound demons come back in your next game.",
+  "why": "plugin/core-rules/skill/bind_and_summon.h"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Infernal Descent",
+  "text": "Calls down a meteor. 3 imps leap from the impact and shoot piercing fireballs.",
+  "why": "skills.txt calc3; in-game description"
+ },
+ {
+  "page": "Demon Skills",
+  "section": "Infernal Descent",
+  "text": "At most 9 imps, each lasting 8 seconds and shooting 3 times. Cooldown 0.52 seconds.",
+  "why": "skills.txt petmax, calc4, Param5, localdelay"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Levitation Mastery",
+  "text": "Passive for your equipped weapon: lower requirements, more damage, attack rating and critical strike.",
+  "why": "skills.txt passivestat1 to passivestat4"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Hex: Bane",
+  "text": "Hexes your weapon: it adds magic damage and attack rating, and struck enemies lose defense and 25% attack rating.",
+  "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Hex: Bane",
+  "text": "Only one hex can be on your weapon at a time. A hex works alongside a curse.",
+  "why": "states.txt group 6; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Cleave",
+  "text": "Attacks every enemy in an arc. The arc is widest from level 10. Needs a melee weapon.",
+  "why": "skills.txt calc5, itypea1"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Echoing Strike",
+  "text": "Throws echoes of your melee weapon that pierce enemies and return.",
+  "why": "skills.txt srvdofunc 166; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Echoing Strike",
+  "text": "One echo, plus one for every 5 base points of Mirrored Blades (at most 5). The echoes share the damage.",
+  "why": "skills.txt calc5 and calc6; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Hex: Purge",
+  "text": "Hexes your weapon: faster attacks and more attack rating, and a struck hexed enemy may erupt in magic damage.",
+  "why": "skills.txt"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Hex: Purge",
+  "text": "The hex comes off after 1 to 3 explosions.",
+  "why": "skills.txt calc3"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Psychic Ward",
+  "text": "A shield that absorbs physical damage until it is used up, and stuns melee attackers.",
+  "why": "skills.txt aurastat1; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Blade Warp",
+  "text": "Throws an astral weapon and teleports you where it hits. Needs a melee weapon.",
+  "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Blade Warp",
+  "text": "There is no warp in an area that forbids Teleport.",
+  "why": "pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Eldritch Blast",
+  "text": "A magic nova that damages only hexed enemies, steals life and mana and refreshes their hex.",
+  "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Eldritch Blast",
+  "text": "It steals 5% life and mana.",
+  "why": "skills.txt Param1, calc1, calc2"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Hex: Siphon",
+  "text": "Hexes your weapon: kills return life and mana, and struck enemies deal less damage.",
+  "why": "skills.txt passivestat3, passivestat5, aurastat1"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Mirrored Blades",
+  "text": "Extra copies of your weapon strike with you: 1 extra, up to 4 at 15 base points.",
+  "why": "skills.txt calc5"
+ },
+ {
+  "page": "Eldritch Skills",
+  "section": "Mirrored Blades",
+  "text": "The first hit deals normal weapon damage; the copies deal the percentage shown.",
+  "why": "skills.txt Param11, calc6; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Miasma Bolt",
+  "text": "A magic bolt that leaves a damaging cloud.",
+  "why": "in-game description; missiles.txt"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Miasma Bolt",
+  "text": "Enhanced Entropy makes the cloud wider and longer lasting.",
+  "why": "missiles.txt miasmaboltcloud Range and Radius"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Lethargy",
+  "text": "A sigil on the ground that slows enemy movement and attacks and lowers defense.",
+  "why": "skills.txt aurastat1 to aurastat3"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Lethargy",
+  "text": "It works on bosses and is not a curse.",
+  "why": "missiles.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Lethargy",
+  "text": "Only one sigil can be down at a time.",
+  "why": "skills.txt aurastate sigil; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Ring of Fire",
+  "text": "A ring of fireballs that pushes enemies: 16, or 32 from level 10. A target takes one direct hit per cast.",
+  "why": "skills.txt calc2; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Ring of Fire",
+  "text": "Deals up to 50% more the farther it flies.",
+  "why": "missiles.txt DmgCalc1; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Rancor",
+  "text": "A sigil that enrages enemies to attack each other. Enraged enemies also deal more damage and attack faster.",
+  "why": "skills.txt calc1, aurastat1 and aurastat2"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Miasma Chain",
+  "text": "Chains that reach from you toward the target and leave miasma.",
+  "why": "skills.txt; missiles.txt"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Miasma Chain",
+  "text": "Up to 5 chains, one more every 4 levels, at most 10.",
+  "why": "missiles.txt CltCalc1"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Flame Wave",
+  "text": "A wall of fire that travels forward and leaves the ground burning.",
+  "why": "skills.txt; missiles.txt; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Flame Wave",
+  "text": "Casting delay 0.6 seconds. The wall lasts 3 seconds.",
+  "why": "skills.txt localdelay; missiles.txt Range and Param2"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Enhanced Entropy",
+  "text": "Passive: Miasma clouds last longer per level (at most 4 seconds more) and are wider from levels 5 and 10.",
+  "why": "missiles.txt Range and Radius"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Enhanced Entropy",
+  "text": "Abyss grows wider with its level.",
+  "why": "missiles.txt abysscenter Radius"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Death",
+  "text": "Enemies in the sigil die once their life falls below the threshold. Champions, uniques and superuniques die below 10%.",
+  "why": "skills.txt calc1 and calc2; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Death",
+  "text": "The slain explode for 5 to 10% of their life, half of it fire.",
+  "why": "skills.txt Sigil Death Explosion Param1, Param2, Param5; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Sigil: Death",
+  "text": "Bosses and prime evils are not affected.",
+  "why": "skills.txt aurafilter; pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Apocalypse",
+  "text": "A pentagram of hellfire that lowers the fire resistance of enemies.",
+  "why": "skills.txt aurastat1"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Apocalypse",
+  "text": "Casting delay 1.8 seconds.",
+  "why": "skills.txt localdelay"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Abyss",
+  "text": "A rift that pulls enemies in and then collapses.",
+  "why": "in-game description; missiles.txt abysscenter and abyssexplode"
+ },
+ {
+  "page": "Chaos Skills",
+  "section": "Abyss",
+  "text": "Casting delay 2 seconds. The rift lasts 2 seconds.",
+  "why": "skills.txt localdelay; missiles.txt abysscenter Param2"
+ }
+]
