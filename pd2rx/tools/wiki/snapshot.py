@@ -1,0 +1,22 @@
+"""The tables and the builder of another commit, unpacked into a folder of their own."""
+
+import io
+import subprocess
+import tarfile
+
+PATHS = ("files/data/global", "files/data/local", "pd2rx/tools", "pd2rx/wiki")
+
+
+def unpack(repo, ref, folder):
+    """Write what the wiki builder reads, as committed at `ref`, into `folder`."""
+    def git(*args):
+        return subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+
+    present = [path for path in PATHS if git("cat-file", "-e", f"{ref}:{path}").returncode == 0]
+    packed = git("archive", "--format=tar", ref, "--", *present)
+    if packed.returncode or not present:
+        raise SystemExit(f"wiki: cannot read the tables of {ref}: {packed.stderr.decode('utf-8', 'replace').strip()}; "
+                         "fetch it and run again")
+    with tarfile.open(fileobj=io.BytesIO(packed.stdout)) as tar:
+        tar.extractall(folder, filter="data")
+    return folder
