@@ -14,6 +14,7 @@ import item_database as db  # noqa: E402
 from wiki import release, site  # noqa: E402
 from wiki.game.renderers import recipes as game_recipes  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
+from wiki.game.groups import MENU  # noqa: E402
 from wiki.properties import Properties  # noqa: E402
 from wiki.site import recipes as site_recipes  # noqa: E402
 from wiki.site import skills as site_skills  # noqa: E402
@@ -274,3 +275,21 @@ class Introductions(unittest.TestCase):
             self.assertNotIn("Unproven.", "".join(shown), name)
             self.assertEqual(["About"], [mark for mark, _y in column.marks], name)
             self.assertNotIn("Empty", shown, name)
+
+
+class MenuLabels(unittest.TestCase):
+    """A long name in the side menu takes a second line, so it stays readable at 720p."""
+
+    def test_no_label_shrinks_below_the_readable_size(self):
+        face = font.load(ROOT)
+        labels = [label for _title, entries in MENU for _target, label in entries] + [
+            "Soul Shards and Beacon", "Appearance and Sound", "All Unique Non-Weapons"]
+        for label in labels:
+            text, size = pages.tab_label(face, pages.plain(label))
+            lines = text.split("\n")
+            self.assertGreaterEqual(size, 22, label)
+            self.assertLessEqual(len(lines) * size * pages.PITCH, pages.TAB_HEIGHT, label)
+            self.assertLessEqual(max(face.width(line, size) for line in lines), pages.TAB_WIDTH - 20, label)
+            self.assertEqual(pages.plain(label), " ".join(lines))
+        self.assertEqual(("Runewords", 30), pages.tab_label(face, "Runewords"))
+        self.assertIn("\n", pages.tab_label(face, "Soul Shards and Beacon")[0])

@@ -329,6 +329,21 @@ def marker(name, y, width, height):
     return widget("FocusableWidget", name, {"rect": rect(0, y, width, height)})
 
 
+def tab_label(font, label):
+    """(text, size) of a menu entry. A name that would shrink too far to read at 720p takes two lines, at the
+    size two lines have room for in a tab."""
+    width = TAB_WIDTH - 20
+    size = font.fit(label, width, 30)
+    if size >= 23:
+        return label, size
+    size = 22
+    lines = font.wrap(label, width, size)
+    while len(lines) > 2:
+        size -= 1
+        lines = font.wrap(label, width, size)
+    return "\n".join(lines), size
+
+
 def menu_list(font, every, current):
     """The groups of the menu, with the entries of the current page's group and the trees of its class."""
     x, y, column = 12, 0, Column(font)
@@ -348,8 +363,7 @@ def menu_list(font, every, current):
         if not is_open:
             continue
         for target, label, members in entries:
-            label = plain(label)
-            size = font.fit(label, TAB_WIDTH - 20, 30)
+            label, size = tab_label(font, plain(label))
             if all(page.panel != current for page in members):
                 page = members[0].panel
                 column.children.append(button(f"Go{page}", x, y, label, "$LightButtonTextColor", size, page, filename=TAB,
