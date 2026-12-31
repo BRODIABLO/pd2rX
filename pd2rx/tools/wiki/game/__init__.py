@@ -84,5 +84,6 @@ def write(content, root, into, button=False):
         put(folder / name, data)
     for name, data in art.frames(root, pages.FRAMES).items():
         put(into / ART / name, data)
-    pause_menus(root, into, every[0].panel if button else None)
+    front = next((page for page in every if page.target == "mainpage"), every[0])
+    pause_menus(root, into, front.panel if button else None)
     return counts
