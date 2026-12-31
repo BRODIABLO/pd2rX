@@ -140,10 +140,11 @@ class Latest(unittest.TestCase):
             release.latest()
 
 
-class Footer(unittest.TestCase):
-    def test_a_site_built_from_the_content_file_keeps_the_commit_and_release(self):
+class Offline(unittest.TestCase):
+    def test_the_content_command_asks_github_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
-            build_wiki.main(["content", folder, "--root", str(FIXTURES / "root")])
+            with mock.patch.object(release, "latest", side_effect=AssertionError("asked")):
+                build_wiki.main(["content", folder, "--root", str(FIXTURES / "root")])
             self.assertNotIn("built_from", json.loads((Path(folder) / "content.json").read_text(encoding="utf-8")))
 
 
