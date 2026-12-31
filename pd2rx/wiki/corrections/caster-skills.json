@@ -1357,5 +1357,157 @@
   "find": ": Notable exclusions to Revive abilities are any Skills that Buff or Heal, and Skills that spawn or resurrect other creatures.",
   "text": "",
   "why": "left off: the revived monster's skill filter needs a code read"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Might",
+  "wiki_sha": "232755a2639b9bd1",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Fire",
+  "wiki_sha": "41bc14d06a206208",
+  "checked": [
+   "Aura Damage Frequency"
+  ],
+  "why": "skills.txt perdelay 25"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Fire",
+  "wiki_sha": "41bc14d06a206208",
+  "find": "'''Other Sources:''' [[Dragon (Chest)]] (level 12), [[Dragon (Shield)]] (level 12), [[Hand of Justice]] (level 12), [[Flamebellow]] (level 26-28)",
+  "text": "Other Sources: Dragon (Chest) (level 12), Dragon (Shield) (level 12), Hand of Justice (level 14), Flamebellow (level 26-28)",
+  "why": "runes.txt: Hand of Justice gives Holy Fire 14; PD2's runes table has the same"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Thorns",
+  "wiki_sha": "b3be8f99bc9acece",
+  "find": "\"Double Open Wounds\" is the chance to apply a second stack of Open Wounds - this only can occur when the first stack is successfully applied.",
+  "text": "\"Double Open Wounds\" is the chance of a second Open Wounds attempt. Each attempt rolls your Open Wounds chance, so two stacks need both to succeed, and the second can apply when the first failed.",
+  "why": "plugin/core-rules/skill/thorns.cpp, ported from PD2's ProjectDiablo.dll event 6, calls Open Wounds twice; the second only rolls the aura's chance"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Thorns",
+  "wiki_sha": "b3be8f99bc9acece",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Blessed Aim",
+  "wiki_sha": "e7faa2c43033f75b",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "find": "Only the wielder of Concentration Aura gets the Blessed Hammer Damage, not any allies affected by it.",
+  "text": "",
+  "why": "left off: no table cell or tooltip line says who gets the Blessed Hammer bonus"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Freeze",
+  "wiki_sha": "c58bd1106057c402",
+  "checked": [
+   "Radius",
+   "Aura Damage Frequency"
+  ],
+  "why": "skills.txt Param1 subtiles x 2/3; skills.txt perdelay 25"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Freeze",
+  "wiki_sha": "c58bd1106057c402",
+  "find": "'''Other Sources:''' [[Doom]] (level 16), [[Ice]] (level 18), [[Shattered Wall]] (level 16)",
+  "text": "Other Sources: Act 2 Mercenary (Hell), Doom (level 16), Ice (level 18), Shattered Wall (level 16)",
+  "why": "hireling.txt: the Act 2 mercenary casts Holy Freeze on Hell; PD2's page leaves it out"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Shock",
+  "wiki_sha": "9cb5e6640e5f0b76",
+  "checked": [
+   "Radius",
+   "Aura Damage Frequency",
+   "Other Sources"
+  ],
+  "why": "skills.txt Param1 subtiles x 2/3; skills.txt perdelay 25; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Sanctuary",
+  "wiki_sha": "c12a014e749c9910",
+  "find": "* '''The wielder of Sanctuary Aura ignores the Physical Resistance/Immunity of Undead enemies",
+  "text": "",
+  "why": "left off: pd2rX's Sanctuary row has no undead bypass stat; needs a live hit on a physical immune undead"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Sanctuary",
+  "wiki_sha": "c12a014e749c9910",
+  "find": "** Does not work against \"[[Monsters#Prime_Evils|Prime Evils]]\" and only applies to the wielder of the Aura, not any allies affected by it.",
+  "text": "",
+  "why": "left off with the sentence it qualifies"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Sanctuary",
+  "wiki_sha": "c12a014e749c9910",
+  "checked": [
+   "Radius",
+   "Aura Damage Frequency",
+   "Sanctuary Aura can break Magic Immunity",
+   "Other Sources"
+  ],
+  "why": "skills.txt Param1 subtiles x 2/3; skills.txt perdelay 25; plugin/core-rules/skill/immune_resist_cut.cpp; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Fanaticism",
+  "wiki_sha": "b5f1b52cf8624cf7",
+  "find": "'''Other Sources:''' [[Beast]] (level 8-10), [[Faith]] (level 12-15)",
+  "text": "Other Sources: Beast (level 8-10), Faith (level 12-15), Hustle (weapon, level 1)",
+  "why": "runes.txt Hustle (weapon) has Fanaticism 1"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Conviction",
+  "wiki_sha": "77dc485ecb958fa6",
+  "checked": [
+   "Conviction Aura can break Immunities",
+   "Other Sources"
+  ],
+  "why": "plugin/core-rules/skill/immune_resist_cut.cpp; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "find": "|-\n! scope=\"row\" | Blessed Hammer Damage +%\n|30||37||45||52||60||67||75||82||90||97||105||112||120||127||135||142||150||157||165||172||180||187||195||202||210||217||225||232||240||247||255||262||270||277||285||292||300||307||315||322||330||337||345||352||360||367||375||382||390||397||405||412||420||427||435||442||450||457||465||472\n",
+  "text": "",
+  "why": "left off: the Blessed Hammer share of Concentration is engine code, not read"
  }
 ]

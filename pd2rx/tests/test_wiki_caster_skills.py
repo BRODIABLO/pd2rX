@@ -88,6 +88,16 @@ class Pages(unittest.TestCase):
                 page_id = "Summoning Spells 2" if skill in ("Blood Warp", "Fire Golem") else "Summoning Spells"
                 self.assertEqual(values(page_id, skill, label)[level - 1], value)
 
+    def test_offensive_aura_numbers_come_from_the_tables(self):
+        for skill, label, level, value in (
+                ("Might", "Ally Damage +%", 20, "210"), ("Holy Fire", "Fire Attack Damage (min)", 1, "5"),
+                ("Holy Fire", "Radius (yards)", 20, "9.3"), ("Thorns", "Your Open Wounds Damage", 20, "42"),
+                ("Concentration", "Chance of Uninterrupted Attack +%", 20, "21"),
+                ("Holy Freeze", "Enemy Speed %", 1, "-30"), ("Sanctuary", "Enemy Magic Resistance %", 20, "-15"),
+                ("Fanaticism", "Your Damage +%", 2, "65"), ("Conviction", "Enemy Defense %", 1, "-19")):
+            with self.subTest(skill=skill, label=label, level=level):
+                self.assertEqual(values("Offensive Auras", skill, label)[level - 1], value)
+
     def test_a_monsters_values_are_facts_and_formula_synergies_are_resolved(self):
         topic = next(t for t in CONTENT["topics"] if t["id"] == "necromancer-summoning")
         self.assertEqual([p["id"] for p in topic["pages"]], ["Summoning Spells", "Summoning Spells 2"])

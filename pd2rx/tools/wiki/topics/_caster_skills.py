@@ -284,8 +284,69 @@ SUMMONING_FIXED = {
     "Revive": {"Duration (seconds)": lambda s: "no limit - a revived monster stays until it is killed"},
 }
 
+def aura_radius(cap=None):
+    """An aura's radius from Param1 and Param2 in subtiles, at most `cap`."""
+    return ("Radius (yards)", "cut", lambda s, n: yards(min(s.ln(1, n), cap or s.ln(1, n))))
+
+
+def half(label, function):
+    return (label, "floor", lambda s, n: int(function(s, n)) // 2)
+
+
+def aura_attack(element, share=5):
+    """The damage an aura adds to attacks: Param`share` times its pulse's."""
+    return [(f"{element} Attack Damage ({end})", "floor",
+             lambda s, n, c=c, share=share: s.damage(c, n) * s.value(f"Param{share}"))
+            for end, c in (("min", "EMin"), ("max", "EMax"))]
+
+
+ATTACK_RATING = ("Attack Rating +%", "floor", lambda s, n: s.value("ToHit") + s.value("LevToHit") * (n - 1))
+
+
+def physical(s, n):
+    return s.damage("EMin", n)
+
+
+OFFENSIVE_ROWS = {
+    "Might": [("Your Damage +%", "floor", physical), half("Ally Damage +%", physical), aura_radius()],
+    "Holy Fire": [*aura_attack("Fire"), *damage("Fire", name="Fire Aura Damage"), ATTACK_RATING, aura_radius(14)],
+    "Thorns": [("Damage Returned", "floor", lambda s, n: s.damage("EMax", n)),
+               ("Open Wounds +%", "floor", lambda s, n: 15 + n // 3),
+               ("Double Open Wounds +%", "floor", lambda s, n: 14 + n),
+               ("Your Open Wounds Damage", "floor", lambda s, n: int(s.damage("EMin", n)) * 4 // 3),
+               ("Ally Open Wounds Damage", "floor", physical), aura_radius()],
+    "Blessed Aim": [("Deadly Strike +%", "floor", lambda s, n: s.value("Param5") + n // 2),
+                    ("Attack Rating +%", "floor", lambda s, n: s.ln(3, n)), aura_radius()],
+    "Concentration": [("Your Damage +%", "floor", lambda s, n: s.ln(3, n)),
+                      half("Ally Damage +%", lambda s, n: s.ln(3, n)),
+                      ("Chance of Uninterrupted Attack +%", "floor", lambda s, n: s.value("Param5") + n // 3),
+                      ATTACK_RATING, aura_radius()],
+    "Holy Freeze": [*aura_attack("Cold"), *damage("Cold", name="Cold Aura Damage"),
+                    ("Enemy Speed %", "floor", lambda s, n: -s.dm(3, 4, n)), ATTACK_RATING],
+    "Holy Shock": [*aura_attack("Lightning"), *damage("Lightning", name="Lightning Aura Damage"), ATTACK_RATING],
+    "Sanctuary": [*aura_attack("Magic", 7), *damage("Magic", name="Magic Aura Damage"),
+                  ("Enemy Magic Resistance %", "floor", lambda s, n: -(5 + n // 2)), ATTACK_RATING],
+    "Fanaticism": [("Your Damage +%", "floor", lambda s, n: s.ln(5, n)),
+                   half("Ally Damage +%", lambda s, n: s.ln(5, n)),
+                   ("Attack Speed +%", "floor", lambda s, n: s.dm(3, 4, n)), ATTACK_RATING, aura_radius()],
+    "Conviction": [("Enemy Defense %", "floor", lambda s, n: -s.dm(5, 6, n)),
+                   ("Enemy Fire/Cold/Lightning Resistance %", "floor", lambda s, n: -min(s.ln(3, n), 150)),
+                   aura_radius()],
+}
+
+OFFENSIVE_HARD = {"Blessed Aim": [("Passive Enemy Defense %", "floor", lambda s, n: -n)]}
+
+PALADIN = {"charclass": "pal", "class": "Paladin", "frames": 68,
+           "icons": "files/data/hd/global/ui/spells/paladin/paskillicon.sprite",
+           "trees": ["Defensive Auras", "Offensive Auras", "Combat Skills (Paladin)"]}  # "All Paladin Skills"
+
+
 # "anchor" is a skill on the tab of the class's tree that the page lists.
 PAGES = {
+    "Offensive Auras": {
+        "topic": "paladin-offensive-auras", "owner": PALADIN, "anchor": "Might",
+        "rows": OFFENSIVE_ROWS, "hard": OFFENSIVE_HARD,
+    },
     "Summoning Spells": {
         "topic": "necromancer-summoning", "owner": NECROMANCER, "anchor": "Raise Skeleton Warrior",
         "rows": SUMMONING_ROWS, "hard": SUMMONING_HARD, "fixed": SUMMONING_FIXED,

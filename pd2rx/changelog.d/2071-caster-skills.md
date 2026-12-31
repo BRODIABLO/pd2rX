@@ -1,3 +1,3 @@
 #### Wiki
 
-- New skill pages for the Sorceress and the Necromancer, with numbers from pd2rX's own tables.
+- New skill pages for the Sorceress, the Necromancer and the Paladin, with numbers from pd2rX's own tables.
