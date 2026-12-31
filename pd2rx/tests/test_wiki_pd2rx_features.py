@@ -123,7 +123,24 @@ class AddedItems(unittest.TestCase):
         self.assertEqual([key for key, reason in excluded.items() if key not in keys or not reason], [])
 
 
+# Every action pd2rX lists in Options > Controls. The last five are registered by prebuilt DLLs, so no source
+# here names them: Stash Page Grid, Floating Damage, Auto Pickup and MapSense (three).
+CONTROLS = ("A Darker Atmosphere: on / off", "Inspect pet", "Deposit Materials", "Toggle Floating Damage",
+            "Auto Pickup Settings", "Toggle Reveal Map", "Toggle MapSense Settings", "Toggle Hide/Show Menu")
+
+
 class Customization(unittest.TestCase):
+    def test_the_page_names_every_controls_action_pd2rx_adds(self):
+        text = re.sub(r"<!--.*?-->", "", (prose_topic.FOLDER / "Customization.md").read_text(encoding="utf-8"),
+                      flags=re.DOTALL)
+        section = text.split("## Options > Controls")[1].split("\n## ")[0]
+        self.assertEqual([name for name in CONTROLS if name not in section], [])
+        sources = [path.read_text(encoding="utf-8", errors="ignore") for path in (ROOT / "plugin").rglob("*.cpp")]
+        registered = {name for source in sources if "ActionRegistration" in source
+                      for name in re.findall(r'\.displayName\s*=\s*"([^"]+)"', source)}
+        self.assertTrue(registered)
+        self.assertEqual(sorted(registered - set(CONTROLS)), [])
+
     def test_the_page_names_every_settings_row_pd2rx_adds_and_is_linked(self):
         path = prose_topic.FOLDER / "Customization.md"
         self.assertTrue(path.exists())

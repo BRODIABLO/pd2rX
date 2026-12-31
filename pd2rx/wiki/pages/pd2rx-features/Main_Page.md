@@ -34,4 +34,3 @@ Talk about the mod on the [https://discord.com/invite/KWGqVxmpDR Project Resurre
 [[Runes|Runes & Gems]] - [[New Items]] - [[Cosmetics]] - [[All Items]] - [[All Skills]] - [[All Topics]]
 
 <!-- Menu: pd2rx-wiki/pages/Main_Page.wiki + MediaWiki__Sidebar.wiki; left out pages and Warlock: pd2rx/tools/wiki/menu.py LEFT_OUT, WARLOCK; New pd2rX Items first: #2078 comment 2026-12-31. -->
-<!-- open: menu.py's pd2rX group lists "What pd2rX Adds" and "Differences from PD2"; this page uses the FACTS page names ("Changes from PD2"). Builder picks one set. -->

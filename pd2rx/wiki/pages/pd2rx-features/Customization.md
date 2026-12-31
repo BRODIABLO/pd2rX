@@ -20,6 +20,9 @@ The three mercenary rows are under Mercenary Potions. A click on a row applies a
 | A Darker Atmosphere: on / off | Turns the weather and darkness on or off. See [[Appearance and Sound]]. | Ctrl+H | <!-- plugin/horror-night/horror_night.cpp RegisterToggleKey -->
 | Inspect pet | Shows the gear of the nearest Shadow Warrior or Shadow Master. See [[Companions]]. | 9 | <!-- plugin/core-ui/shadow_inspect_parts/shadow_inspect.cpp RegisterAction -->
 | MapSense: Toggle Reveal Map, Toggle MapSense Settings, Toggle Hide/Show Menu | See [[Maps and MapSense]]. | None | <!-- as on Maps and MapSense: Suite mapsense RegisterInputActions -->
+| Deposit Materials | With the stash open, moves gems, runes, materials, maps, boss items and gold to the stash. See [[Stash and Inventory]]. | Shift+D | <!-- plugin/stash-page-grid/README.md "Deposit Materials" -->
+| Toggle Floating Damage | Turns the damage numbers on or off. See [[Quality of Life]]. | Shift+Z | <!-- Suite b30cbad9 plugins/floating-damage/src/plugin.cpp RegisterInputAction -->
+| Auto Pickup Settings | Opens the window where you choose what is picked up for you. See [[Quality of Life]]. | Ctrl+P | <!-- plugin/auto-pickup/README.md "Ctrl+P"; picker_ui.hpp ActionRegistration "item-picker", the name is in the shipped DLL -->
 
 ## Other places
 
@@ -31,7 +34,7 @@ The three mercenary rows are under Mercenary Potions. A click on a row applies a
 
 An update or repair keeps your edits to d2rloader.toml, loot-filter.toml and the filter profiles in the filter folder, all in d2rloader\config. <!-- pd2rx/docs/install.md "Settings and saves" -->
 
-The ragdoll physics by 4Spartah has its settings in d2rloader\config\d2r-ragdoll.toml. The game creates it on the first start. Restart the game after you change it. <!-- pd2rx/companions/d2r-ragdoll/README.txt SETTINGS -->
+The ragdoll physics by 4Spartah has its settings in mods\pd2rX\d2rloader\config\d2r-ragdoll.toml. The game creates it on the first start. Restart the game after you change it. <!-- pd2rx/companions/d2r-ragdoll/README.txt SETTINGS -->
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -42,6 +45,12 @@ The ragdoll physics by 4Spartah has its settings in d2rloader\config\d2r-ragdoll
 | max_wind_seconds | How long a wind carries something, 3 to 30 seconds. 0 means as long as the wind lasts. | 3 |
 | corpses_fall | Corpses slide into chasms, lava and water. Turn it off if your skills need corpses. | true |
 | whirlwind_carries | Whirlwind picks up corpses and scenery. When off, it only pushes them. | true |
+| zoom_key | What the Zoom key does: zoom_slow_motion, slow_motion or zoom (the game's own). | zoom_slow_motion |
+| kill_cam | Experimental. After you kill the last enemy on the screen in a bigger fight, the camera shows the body falling in slow motion. | false |
+| kill_cam_orbit | The camera circles once around the body during a kill cam shot. | true |
+| kill_cam_pause_seconds | The shortest time between two kill cam shots, 5 to 300 seconds. | 60 |
+
+The item mouse shortcuts are in core-ui-hotkeys.toml. See [[Stash and Inventory]].
 
 <!-- Left out, no doc says a player may edit them: auto-waypoint.toml, stash-page-grid.toml, ruffneckk-auto-pickup.toml,
 ruffneckk-mapsense.toml, ruffneckk-cast-triggers.toml and ruffneckk-ethereal-item-rules.toml (modder settings),
