@@ -6,6 +6,16 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 ## Unreleased
 
+#### Wiki
+
+- In-game wiki: click a Contents entry to jump to it, and the menu opens one group at a time.
+- A wiki section whose numbers a PD2R update changed now says "explanation being checked" until it is reread.
+- The Druid page again gives Molten Boulder's explosion rule and Twister's range.
+
+#### Monsters
+
+- Mendeln now wears a bone crown, ivory armor and crimson robes in the Rathma encounter.
+
 ## 0.11.0-alpha.pd2rx (2026-12-31)
 
 #### Bug Fixes
