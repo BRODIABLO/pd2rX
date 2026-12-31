@@ -17,6 +17,9 @@ In %USERPROFILE%\Saved Games\Diablo II Resurrected\mods\pd2rX\. <!-- install.md 
 ## I edited d2rloader.toml. What happens?
 At game start, pd2rX adds any setting it needs. Your values stay, and a backup is kept. It then asks you to restart once. Two values are raised if too low: add_shared_tabs (below 19) and set_materials_limit (below 255). <!-- FACTS-Features Loader settings upkeep, attempt 3 -->
 
+## Where do I change pd2rX's settings?
+See [[Customization]] for the rows in Options, the keys and the files you can edit.
+
 ## Can I play with others?
 Yes, over TCP/IP. See [[Multiplayer]]. <!-- README.md; FACTS-Features Multiplayer -->
 

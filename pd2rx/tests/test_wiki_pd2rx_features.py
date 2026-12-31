@@ -118,6 +118,26 @@ class AddedItems(unittest.TestCase):
         self.assertEqual([key for key, reason in excluded.items() if key not in keys or not reason], [])
 
 
+class Customization(unittest.TestCase):
+    def test_the_page_names_every_settings_row_pd2rx_adds_and_is_linked(self):
+        path = prose_topic.FOLDER / "Customization.md"
+        self.assertTrue(path.exists())
+        text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+        layout = (ROOT / "files/data/global/ui/layouts/gameplayoptionspanelhd.json").read_text(encoding="utf-8-sig")
+        rows = re.findall(r'"name"\s*:\s*"(?:core-ui/item_notes|ruffneckk-merc-belt/[a-z]+):text".*?'
+                          r'"text"\s*:\s*"([^"]+)"', layout, flags=re.DOTALL)
+        self.assertEqual(len(rows), 5)
+        for label in rows:
+            self.assertIn(label, text)
+        front = next(page for page in TOPIC["pages"] if page["id"] == "mainpage")
+        faq = next(page for page in TOPIC["pages"] if page["label"] == "FAQ")
+        for page in (front, faq):
+            links = {}
+            for entry in page["entries"]:
+                links.update(entry["links"])
+            self.assertEqual(links.get("Customization"), ["Customization", "Customization"], page["label"])
+
+
 class Mark(unittest.TestCase):
     def test_every_item_of_the_new_items_page_has_the_pd2rx_mark_and_no_other_page_does(self):
         new = next(page for page in TOPIC["pages"] if page["label"] == "New pd2rX Items")
