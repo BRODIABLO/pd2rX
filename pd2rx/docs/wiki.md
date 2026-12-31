@@ -62,6 +62,9 @@ the pause menu's Wiki button; a run without it takes the button out again. The l
 synergy with an empty `skill` is a whole tooltip line: print its `effect` alone. Never print `corrections[].text`
 in game: it can hold wiki table markup.
 
+Readability at 720p (BRODIABLO/Diablo#2132): numbers of neighbouring columns keep `MIN_GAP`, `~` is written
+"about", the footer credits are 28 point light gold and Contents is one list from the top.
+
 Two builds run it on `out/data`, after `tools/map_objects.py`:
 
 - `tools/install.ps1 -Data`, the local install. It reads the wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki
@@ -71,6 +74,10 @@ Two builds run it on `out/data`, after `tools/map_objects.py`:
 The Wiki button is off by default in both. `tools/install.ps1 -WikiButton` or `PD2RX_WIKI_BUTTON=1` turns it on for a
 local install. The release workflow passes no `--button` and empties the variable in its build step.
 The pages are never committed.
+
+`plugin/core-ui/wiki/wiki.cpp` keeps one page open: choosing a page closes the open one, and Esc or the red X closes the
+wiki. It works on the `PanelManager:OpenPanel` and `ClosePanel` messages of panels named `pd2rx-wiki/...`, so a page needs
+no entry there. The console command `core-ui` prints its counters.
 
 ## Pull request check
 
