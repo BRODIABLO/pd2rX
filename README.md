@@ -13,6 +13,7 @@
   <img alt="Co-op: TCP/IP" src="https://img.shields.io/badge/co--op-TCP%2FIP-8E4B43?style=flat-square&amp;labelColor=252127">
   <a href="#install"><img alt="Platforms: Windows and Linux (Wine/Proton)" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%28Wine%2FProton%29-455F78?style=flat-square&amp;labelColor=252127"></a>
   <a href="https://d2rloader.net/"><img alt="D2RLoader 1.4.2-beta" src="https://img.shields.io/badge/D2RLoader-1.4.2--beta-68636E?style=flat-square&amp;labelColor=252127"></a>
+  <a href="https://brodiablo.github.io/pd2rX/wheel/"><img alt="Wheel of Fate — 230 builds" src="https://img.shields.io/badge/Wheel_of_Fate-230_builds-8E4B43?style=flat-square&amp;labelColor=252127"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-367C73?style=flat-square&amp;labelColor=252127"></a>
   <a href="https://discord.com/invite/KWGqVxmpDR"><img alt="Discord" src="https://img.shields.io/badge/-Discord-5865F2?style=flat&amp;logo=discord&amp;logoColor=white&amp;labelColor=222226"></a>
 </p>
@@ -35,6 +36,16 @@
 > **Alpha software.** Back up characters before updating; save compatibility is not guaranteed. Bugs and incomplete functionality may remain.
 
 ![Rathma and Mendeln fighting together in the final Void arena, with Rathma’s blue flame walls.](https://github.com/user-attachments/assets/df987b8c-f9ab-46bb-b2e7-87f22d958b39)
+
+## Community Tools
+
+### [Wheel of Fate](https://brodiablo.github.io/pd2rX/wheel/)
+
+Let fate pick your next pd2rX character from **230 builds across all eight classes**, including the Warlock.
+
+Choose solo mapping, group play, boss killing or a fresh season start. Filter by Hiim’s and DarkHumility’s recommendations, add an optional challenge, then spin to see your build’s specialties and available guides. Warlock picks are provisional.
+
+**[Spin the Wheel](https://brodiablo.github.io/pd2rX/wheel/)**
 
 ## What you can play
 

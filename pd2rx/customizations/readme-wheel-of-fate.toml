@@ -1,0 +1,7 @@
+[[change]]
+id = "readme-wheel-of-fate"
+kind = "file"
+file = "README.md"
+contains = ['alt="Wheel of Fate — 230 builds"', "## Community Tools", "[Spin the Wheel](https://brodiablo.github.io/pd2rX/wheel/)"]
+why = "Players can open the pd2rX build wheel directly from the repository homepage."
+verify = "The badge and Community Tools links open the Wheel of Fate on GitHub Pages."
