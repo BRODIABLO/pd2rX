@@ -16,6 +16,7 @@ import upstream_sync  # noqa: E402
 from wiki import content, marks, site, snapshot  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental as skill_rows  # noqa: E402
+from wiki.topics import runewords  # noqa: E402
 
 SYNC = "a3651e94b6b5520b5d9e891b4fb23c4aa68af1c9"  # merged PD2R 5641c016: changed skills.txt, added two runewords
 NEW = {("RWChests", "Authority"), ("RWWeapons", "Void")}
@@ -59,7 +60,7 @@ class Replay(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        topic = mock.patch.object(content, "TOPICS", (*content.TOPICS, SimpleNamespace(build=test_topic)))
+        topic = mock.patch.object(content, "TOPICS", (runewords, SimpleNamespace(build=test_topic)))
         topic.start()
         cls.addClassCleanup(topic.stop)
         cls.before = snapshot.unpack(ROOT, f"{SYNC}^1", Path(temp.name) / "before")
