@@ -176,14 +176,20 @@ On identified tier maps and dungeons that are not corrupted, with at least one r
 No line when the value rounds to `1.00x`.
 
 ```
-value = mix x fortify x (0.44 x (1 + density) + 0.56 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
+value = mix x fortify x ((1 - share) x (1 + density) + share x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
 ```
+
+`share` is the part of a plain clear's experience that comes from champion and unique packs
+([share of the packs](#share-of-the-packs)):
+
+- **A map with clear data** (`MapClears`, the T1-T3 maps): its own share, computed from that data.
+- **A dungeon, and any map without clear data:** 0.56.
 
 | Term | Input | Error |
 | --- | --- | --- |
 | density | `map_glob_density`; the plugin scales the level's `MonDen(H)` by it | the engine may run out of spawn spots on high rolls, so the line can read high; not measured |
 | rarity | `map_glob_monsterrarity`; it scales `MonUMin`/`MonUMax` | the same limit for packs |
-| 0.56 | assumed share of a clear's experience from champion and unique packs, the [mean of five recorded clears](#share-of-the-packs) (0.51 to 0.59) | 0.51 to 0.59 moves the second example from 2.17 to 2.13 (+1%, -1%) |
+| share | a T1-T3 map's champions, uniques and minions in `MapClears`, from the [monster model](map-clear-sizes.md#monster-model); else 0.56, the mean of five recorded clears | the model puts those five maps at 0.50 to 0.56 against their recorded 0.51 to 0.59 |
 | experience | `map_play_addexperience` | exact |
 | XP(level) | `monlvl.txt` `L-XP(H)`; area level from `levels.txt`, bonus from `map_glob_arealevel` | about 2.5% a level; rank offsets ignored |
 | mix | added monsters: the level's `nmon` pool (`monstats.txt` `Exp(H)`, `Rarity`, mean group size), then the same pool plus the added row with rarity 1 | the game picks 8 of the pool; party minions ignored |
@@ -195,9 +201,10 @@ Character level is not counted, so area level raises the value less than a level
 
 Worked examples (printed by the host check from the real tables):
 
-- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.44 x 1.33 + 0.56 x 1.35) x 1.11 = `1.49x Experience`.
-- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.44 x 2 + 0.56 x 1.55) x 1.2 =
-  `2.14x Experience`.
+- Fall of Caldeum, T1, share 0.57, density 33, rarity 35, experience 11: (0.43 x 1.33 + 0.57 x 1.35) x 1.11 =
+  `1.49x Experience`.
+- River of Blood, T3, share 0.54, density 100, rarity 55, experience 20, added Burning Souls:
+  1.022 x (0.46 x 2 + 0.54 x 1.55) x 1.2 = `2.15x Experience`.
 
 ### Second line: against an average plain map, for the hovering character
 
@@ -251,18 +258,22 @@ the same maps would show the line.
 
 ##### Share of the packs
 
-The first line's 0.56. It is champions, uniques and their minions' part of the experience the formula gives the kills of
+The first line's `share`. The 0.56 of a map without clear data is champions, uniques and their minions' part of the experience the formula gives the kills of
 each of the five clears, without a level penalty, as in the first line:
 
 | Clear | m09 | m10 | m11 | m24 | m20 | Mean |
 | --- | --- | --- | --- | --- | --- | --- |
 | Share of the packs | 0.51 | 0.53 | 0.57 | 0.58 | 0.59 | 0.56 |
 
-Error: the standard deviation of the five is 0.04, the standard error of their mean 0.02, and with the level penalty of
-a level 90 character no share moves by more than 0.006. One number stands for every map: by the
-[monster model](map-clear-sizes.md#monster-model) the T1-T3 maps go from 0.38 (m12) to 0.59 (m15), mean 0.51, and it
-puts the five recorded maps at 0.50 to 0.56, so a map unlike them is further off. At 0.38 the second example would read
-2.24 instead of 2.14 (+5%).
+Error of the 0.56: the standard deviation of the five is 0.04, the standard error of their mean 0.02, and with the
+level penalty of a level 90 character no share moves by more than 0.006. It stands only for dungeons and maps without
+clear data, where nothing measures it.
+
+A map with clear data uses its own share, by the [monster model](map-clear-sizes.md#monster-model):
+`PackShareOf` in `map_value.h` computes it from `MapClears`, so a changed count changes the share. With today's counts the
+T1-T3 maps go from 0.38 (m12) to 0.59 (m15), mean .505, and the model puts the five recorded maps at 0.50 to 0.56. One
+0.56 for every map was further off on a map unlike those five: with the second example's rolls, a share of 0.38 reads
+2.24 where 0.56 reads 2.14 (+5%). That +5% is these rolls' alone: one roll of 50 by itself is 7% off on m12.
 
 #### Which maps show it
 
