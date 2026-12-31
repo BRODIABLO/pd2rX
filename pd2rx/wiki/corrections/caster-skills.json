@@ -157,5 +157,212 @@
    "Cold Mastery does not break"
   ],
   "why": "Pierce code read: at resistance 100 or more passive and item pierce do nothing"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "Bolt Duration"
+  ],
+  "why": "skills.txt and missiles.txt: chargedbolt Range 40"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "find": "Charged Bolt's Bolts increase their velocity as Skill Level increases. See below for information:  ",
+  "text": "Charged Bolt's Bolts increase their velocity as Skill Level increases.",
+  "why": "skills.txt and missiles.txt: chargedbolt VelLev 2; the table below it is left out"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "Charged Bolts Pierce"
+  ],
+  "why": "skills.txt and missiles.txt: chargedbolt has no CollideKill"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "On Striking Sources"
+  ],
+  "why": "uniqueitems.txt: Stormspire casts Charged Bolt, 60% at level 35"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Telekinesis",
+  "wiki_sha": "bd53f62e34123326",
+  "find": "* '''Range''': 16.66 Yards",
+  "text": "* '''Range''': 16.6 Yards",
+  "why": "skills.txt and missiles.txt: aurarangecalc par1 = 25 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Telekinesis",
+  "wiki_sha": "bd53f62e34123326",
+  "checked": [
+   "Knockback Chance"
+  ],
+  "why": "skills.txt and missiles.txt: calc1 par2 = 35"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "checked": [
+   "Duration"
+  ],
+  "why": "skills.txt and missiles.txt: auralencalc 125+5 per Lightning Mastery hard level"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "checked": [
+   "Lightning Mastery: +0.2 Seconds Duration per Level",
+   "Reduces enemy",
+   "Static Field can break",
+   "When Struck Sources",
+   "On Striking Sources",
+   "On Casting Sources"
+  ],
+  "why": "skills.txt and missiles.txt: auralencalc, calc1 par4 = 8, difficultylevels StaticFieldMin, ImmuneHalved; item sources from uniqueitems, sets, setitems and runes"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "find": "Static Field's 8% Life reduction is Lightning Damage, reduced (or increased) normally by enemy Lightning Resistance.",
+  "text": "",
+  "why": "left off: the damage code was not read"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "find": "Static Field's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies, and the following properties apply:",
+  "text": "Stormspire, Stormlash and Aetherwing cast a fixed version: 13 s, 10.6 yd, no synergies.",
+  "why": "skills.txt and missiles.txt: Static Field Proc: 325 frames, min(ln12,16) subtiles, level 9 and up; only these three cast it"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Nova",
+  "wiki_sha": "153000d6749f7bce",
+  "find": "* '''Radius''': 7 Yards",
+  "text": "",
+  "why": "left off: the distance of the ring is not proven"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Lightning",
+  "wiki_sha": "0af1abfb791710f1",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: lightningbolt Vel 30, Range 25"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Lightning",
+  "wiki_sha": "0af1abfb791710f1",
+  "checked": [
+   "Lightning was changed"
+  ],
+  "why": "skills.txt and missiles.txt: anim SC"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Teleport",
+  "wiki_sha": "5fb29ed1d0a99838",
+  "checked": [
+   "Spell Damage Penalty Length"
+  ],
+  "why": "skills.txt and missiles.txt: auralencalc par1 = 25 frames"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "checked": [
+   "Range"
+  ],
+  "why": "skills.txt and missiles.txt: chainlightning Vel 30, Range 25"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "find": "*'''Chain Distance''': 13.33 Yards ",
+  "text": "*'''Chain Distance''': 13.3 Yards",
+  "why": "skills.txt and missiles.txt: aurarangecalc par1 = 20 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "find": "Chain Lightning remains on the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] cast rate in Project Diablo 2.",
+  "text": "",
+  "why": "left off: the cast rate of its animation is not proven"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "find": "* '''Storm Range''': 11.33 Yards",
+  "text": "* '''Storm Range''': 11.3 Yards",
+  "why": "skills.txt and missiles.txt: Param7 = 17 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "find": "* '''Nova Radius''': 6.17 Yards",
+  "text": "",
+  "why": "left off: the nova's distance is not proven"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "find": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds. A nova will be released around the enemy that was struck, dealing damage in its Nova Radius. Damage ranges for the Strike and Nova are identical, but the two components roll damage independently.",
+  "text": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds.",
+  "why": "skills.txt and missiles.txt: Param3 delay, hard-level table; the nova's rules are not proven and are left off"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "find": "Energy Shield does not apply to poison damage.",
+  "text": "",
+  "why": "left off: the absorb code was not read"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "find": "For a detailed explanation of how Energy Shield absorbs and multiplies damage, see below.",
+  "text": "",
+  "why": "left off with the explanation it points to"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "find": "'''Other Sources:''' [[Uldyssian's Awakening]] (Level 30), [[Tempest]] & [[Epiphany]] (Level 16)",
+  "text": "'''Other Sources:''' Uldyssian's Awakening (Level 30), Tempest (Level 16), Epiphany (Level 18)",
+  "why": "uniqueitems.txt and runes.txt: Uldyssian's 30, Tempest 16, Epiphany 18"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "find": "{| class=\"wikitable\"\n|+Auto-Cast Static Field Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>10.66</center><!--range formula on StaticFieldProc is (6 + 2*lvl) tiles, max 16 - so it maxes at level 5, no procs are lower than level 5-->\n|-\n! scope=\"row\" | Duration\n|<center>13 Seconds</center>\n|}",
+  "text": "",
+  "why": "the values are in the sentence about the items' fixed version"
  }
 ]
