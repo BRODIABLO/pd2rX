@@ -1,7 +1,9 @@
 """The little wiki markup our topics read: plain text, changelogs and section fingerprints' input."""
 
 import html
+import json
 import re
+from pathlib import Path
 
 
 def plain(text):
@@ -36,9 +38,17 @@ SAME_WORDS = (
 )
 
 
+def group_words(folder=Path(__file__).resolve().parents[2] / "wiki" / "same_words"):
+    """The page groups' own [pattern, words] pairs, one `*.json` file per group."""
+    return [pair for path in sorted(folder.glob("*.json")) for pair in json.loads(path.read_text(encoding="utf-8"))]
+
+
+WORDS = (*group_words(), *SAME_WORDS)  # a group's pairs first: the last shared one drops "to" and "by"
+
+
 def same_words(line):
     line = line.lower()
-    for pattern, words in SAME_WORDS:
+    for pattern, words in WORDS:
         line = re.sub(pattern, words, line)
     return line
 

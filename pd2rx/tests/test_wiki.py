@@ -498,17 +498,40 @@ ORDER = 900
 
 def build(context):
     entries = [{"name": "Thing", "corrections": context.corrections("@ Page", "Thing")}]
-    return {"id": "@", "title": "@", "kind": "skills", "all_page": {},
-            "pages": [{"id": "@ Page", "entries": entries}]}
+    return {"id": "@", "title": "@", "kind": "@", "all_page": {"id": "All @", "title": "All @", "wiki_page": "All @",
+                                                             "sections": ["@"]},
+            "pages": [{"id": "@ Page", "title": "@ Page", "label": "@", "wiki_page": "@ Page", "entries": entries}]}
+"""
+SITE_RENDERER = """\
+HEADING = 2
+order = list
+
+
+def key(entries):
+    return ""
+
+
+def render(page, entry, picture):
+    page.add("<p>@ drawn</p>")
+"""
+GAME_RENDERER = """\
+def page(font, topic, page):
+    return "@", page["label"], page["title"], "@ drawn"
 """
 BUILD = """\
 import json, sys
 sys.path.insert(0, "pd2rx/tools")
 from pathlib import Path
-from wiki import content, menu
+from wiki import content, markup, menu, site
+from wiki.game import pages
 built, report = content.build(Path(sys.argv[1]), content.load_corrections(Path("pd2rx/wiki/corrections")))
 groups = menu.build(Path(sys.argv[2]).read_text(encoding="utf-8"), menu.additions())
-print(json.dumps([built["topics"], groups, report["flagged"]]))
+new = built["topics"][-2:]
+web = [[page.parts for _, page in site.topic_pages(t, [], {}, None)] + [site.all_page(t["all_page"], [t], {}, None).parts]
+       for t in new]
+game = [made[-1] for made in pages.pages({"topics": new}, None)]
+paired = [markup.key(f"{t['id']} words") == markup.key("same") for t in new]
+print(json.dumps([built["topics"], groups, report["flagged"], web, game, paired]))
 """
 
 
@@ -529,13 +552,17 @@ class PageGroups(unittest.TestCase):
         return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
 
     def add_group(self, name):
-        """A branch from the base that adds a group's page, corrections and menu entry and drops its own line."""
+        """A branch from the base that adds a group's page with its new kind, renderers, corrections, menu entry and
+        wording pair, and drops its own `not_covered` file."""
         self.git("switch", "-q", "-c", name, "base")
         self.put(f"pd2rx/tools/wiki/topics/{name}.py", TOPIC.replace("@", name))
         self.put(f"pd2rx/wiki/corrections/{name}.json",
                  json.dumps([{"page": f"{name} Page", "section": "Thing", "text": f"{name} is right.", "why": "x"}]))
         self.put(f"pd2rx/wiki/menu/{name}.json",
                  json.dumps([{"group": "pd2rX", "target": f"{name} Page", "label": name}]))
+        self.put(f"pd2rx/tools/wiki/site/{name}.py", SITE_RENDERER.replace("@", name))
+        self.put(f"pd2rx/tools/wiki/game/renderers/{name}.py", GAME_RENDERER.replace("@", name))
+        self.put(f"pd2rx/wiki/same_words/{name}.json", json.dumps([[f"{name} words", "same"]]))
         (self.repo / f"pd2rx/tools/wiki/not_covered/{name}.toml").unlink()
         self.git("add", "-A")
         self.git("commit", "-q", "-m", name)
@@ -561,12 +588,22 @@ class PageGroups(unittest.TestCase):
         sidebar = ROOT / "pd2rx/tests/fixtures/wiki/MediaWiki__Sidebar.wiki"
         said = subprocess.run([sys.executable, "-B", "-c", BUILD, str(ROOT / "pd2rx/tests/fixtures/wiki/root"),
                                str(sidebar)], cwd=self.repo, check=True, capture_output=True, text=True).stdout
-        topics, groups, flagged = json.loads(said)
+        topics, groups, flagged, web, game, paired = json.loads(said)
+        for name, drawn in zip(("zz_one", "zz_two"), web):
+            self.assertEqual(str(drawn).count(f"<p>{name} drawn</p>"), 2)  # its own page and its "All" page
+        self.assertEqual(game, ["zz_one drawn", "zz_two drawn"])
+        self.assertEqual(paired, [True, True])
         added = {topic["id"]: topic["pages"][0]["entries"][0]["corrections"][0]["text"] for topic in topics[-2:]}
         self.assertEqual(added, {"zz_one": "zz_one is right.", "zz_two": "zz_two is right."})
         ours = next(group for group in groups if group["title"] == "pd2rX")
         self.assertEqual([entry["label"] for entry in ours["entries"]][-2:], ["zz_one", "zz_two"])
         self.assertFalse([line for line in flagged if "zz_" in line])
+
+    def test_a_kind_without_a_renderer_stops_both_builds_and_is_named(self):
+        topic = {"kind": "zz_none", "all_page": {"id": "All"}, "pages": [{"id": "A"}]}
+        for build in (lambda: site.topic_pages(topic, [], {}, None), lambda: pages.pages({"topics": [topic]}, None)):
+            with self.assertRaisesRegex(SystemExit, "no renderer for topic kind 'zz_none'"):
+                build()
 
     def test_a_section_corrected_in_two_files_is_refused_and_both_are_named(self):
         self.put("first.json", json.dumps([correction("a"), correction("b")]))

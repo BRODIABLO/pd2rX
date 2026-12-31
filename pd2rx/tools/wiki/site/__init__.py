@@ -1,17 +1,31 @@
 """Render the website from the content file alone; pictures come from files pd2rX ships.
 
-A page group's topic names its `kind`; RENDERERS holds the module that draws the entries of that kind.
+A page group's topic names its `kind`; the module of that name here draws the entries of that kind.
 """
 
 import json
 from html import escape
+from importlib import import_module
 from pathlib import Path
 
-from . import icons, runewords, skills
+from . import icons
 from .page import Page, file_name, menu_items, next_note, shell, text_blocks
 
-RENDERERS = {"runewords": runewords, "skills": skills}
 ASSETS = ("style.css", "site.js")
+
+
+def renderer_of(kind, package=__name__, function="render"):
+    """The module of a topic kind, one file per kind in `package`; a kind without one stops the build."""
+    name = f"{package}.{kind}"
+    try:
+        found = import_module(name)
+    except ModuleNotFoundError as error:
+        if error.name != name:
+            raise
+        found = None
+    if not hasattr(found, function):
+        raise SystemExit(f"wiki: no renderer for topic kind {kind!r}: {name} needs `{function}`")
+    return found
 
 
 def entries(page, renderer, found, pictures):
@@ -34,7 +48,7 @@ def introduction(page, renderer, found):
 
 def topic_pages(topic, others, pictures, built):
     """[(id, Page)] of one topic."""
-    renderer, out = RENDERERS[topic["kind"]], []
+    renderer, out = renderer_of(topic["kind"]), []
     every = topic["all_page"]
     for found in topic["pages"]:
         page = Page(found["title"], [found["wiki_page"]])
@@ -56,14 +70,14 @@ def all_page(spec, topics, pictures, built_from):
     for label in spec["sections"]:
         if label in built:
             topic, found = built[label]
-            renderer = RENDERERS[topic["kind"]]
+            renderer = renderer_of(topic["kind"])
             page.heading(1, label)
             introduction(page, renderer, found)
             entries(page, renderer, found, pictures)
             removed_note(page, found, built_from)
     files = {label: file_name(found["id"]) for label, (_, found) in built.items()}
     listed = menu_items([{"target": label, "label": label} for label in spec["sections"]], files)
-    keys = [RENDERERS[kind].key([e for t in topics if t["kind"] == kind for f in t["pages"] for e in f["entries"]])
+    keys = [renderer_of(kind).key([e for t in topics if t["kind"] == kind for f in t["pages"] for e in f["entries"]])
             for kind in dict.fromkeys(topic["kind"] for topic in topics)]
     page.parts[:0] = [f'<p>This page holds {escape(spec["title"])} in one place. Single pages:</p><ul>{listed}</ul>',
                       *keys, page.contents()]

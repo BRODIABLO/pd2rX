@@ -42,13 +42,14 @@ the section, `imported`. Everything outside `imported` and `compared` builds fro
 The report holds `imported_text`, `applied`, `flagged` (corrections), `differences` (wiki against tables) and
 `unknown_properties`.
 
-Lines are paired by meaning: add a wording the wiki and the game use for the same property to `SAME_WORDS` in
-`pd2rx/tools/wiki/markup.py`. Never add one that hides a different number.
+Lines are paired by meaning. A page group adds a wording the wiki and the game use for the same property to its own
+`pd2rx/wiki/same_words/<group>.json`, a list of `[pattern, words]` (a regular expression on the lowercase line); the
+pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never add one that hides a different number.
 
 ## Website
 
 `pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
-topic's `kind` picks the module that draws its entries (`RENDERERS` in `pd2rx/tools/wiki/site/__init__.py`). Topics
+topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
 The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
@@ -147,10 +148,13 @@ In order:
    `pd2rx/customizations/wiki-<group>.toml` and its changelog line in `pd2rx/changelog.d/<ticket>-<group>.md`.
 6. Build the site and the in-game pages, then run the [pull request check](#pull-request-check).
 
-A topic's `kind` picks how its entries are drawn. Reuse `skills` or `runewords` where it fits. A new `kind` is the one
-edit that groups share: a module in `pd2rx/tools/wiki/site/` with its line in `RENDERERS`
-(`pd2rx/tools/wiki/site/__init__.py`), and a branch in `pages()` of `pd2rx/tools/wiki/game/pages.py`. When another group
-merged one first, merge `origin/main` and keep both.
+A topic's `kind` picks how its entries are drawn. Reuse `skills` or `runewords` where it fits. A new `kind` is two new
+files named after it, with no list to edit; a kind without them stops the build:
+
+- `pd2rx/tools/wiki/site/<kind>.py`: `HEADING` (the heading level of an entry), `order(entries)`, `key(entries)` (the
+  page's color key, as HTML) and `render(page, entry, picture)`, as in `skills.py`;
+- `pd2rx/tools/wiki/game/renderers/<kind>.py`: `page(font, topic, page)`, which returns (menu group, menu label, title,
+  `pages.Column`).
 
 ## Add a correction
 
