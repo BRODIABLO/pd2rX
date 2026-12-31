@@ -325,7 +325,7 @@ void InstallPortalSpotPart(const D2RL::PluginContext* context, char* report, siz
 		.rva = site,
 		.expected = stock,
 		.expectedSize = sizeof(stock),
-		.kind = D2RL::Mutations::Rel32PatchKind::Call,
+		.kind = D2RL::Rel32PatchKind::Call,
 		.targetRva = reinterpret_cast<uint64_t>(&PlacePortal) - context->exeBase,
 		.size = sizeof(stock)};
 	D2RL::Mutations::OperationHandle operation = 0;
