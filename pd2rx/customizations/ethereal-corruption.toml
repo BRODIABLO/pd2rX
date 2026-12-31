@@ -257,3 +257,19 @@ file = "docs/features/right-click-corruption.md"
 contains = ["stays ethereal, as in PD2"]
 why = "The corruption page says what happens to an ethereal item."
 verify = "Read the page."
+
+[[change]]
+id = "2181-wiki-check-covers"
+kind = "file"
+file = "pd2rx/tools/check_wiki.py"
+contains = ["*entry.get(\"covers\", [])"]
+why = "A recipe that a wiki page entry lists in its `covers` has a page; comparing entry names only refused the new row descriptions."
+verify = "pd2rx/tests/test_check_wiki.py passes."
+
+[[change]]
+id = "2181-wiki-ethereal-state"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/recipes.py"
+contains = ["(*state, \"eth\")"]
+why = "The Cube pages count an `eth` corruption row as reached by an ethereal item, so only a really unreachable row is warned about."
+verify = "pd2rx/tests/test_wiki_recipes.py passes."

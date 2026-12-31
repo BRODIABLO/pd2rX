@@ -37,6 +37,7 @@ class CubePages(unittest.TestCase):
         cls.rows = recipes.cube_rows(context)
         cls.left_out = recipes.left_out(context.gen, cls.rows)
         cls.topic = recipes.build(context)
+        cls.warnings = context.gen.warnings
         cls.entries = [entry for page in cls.topic["pages"] for entry in page["entries"]]
 
     def test_every_enabled_recipe_is_in_one_group_or_left_out_with_a_reason(self):
@@ -45,6 +46,10 @@ class CubePages(unittest.TestCase):
         self.assertEqual({*shown} | {*self.left_out}, {row.line for row in self.rows})
         self.assertFalse({*shown} & {*self.left_out})
         self.assertTrue(all(self.left_out.values()))
+
+    def test_an_ethereal_item_reaches_the_ethereal_corruption_rows(self):
+        # BRODIABLO/Diablo#2181: the `eth` rows stand before the plain ones and take ethereal items only.
+        self.assertEqual(self.warnings.get("corruption rows no item reaches", []), [])
 
     def test_a_recipe_that_never_matches_is_left_out(self):
         # The +5/+7 required level upgrades take the ingredients of an earlier row, which wins.
