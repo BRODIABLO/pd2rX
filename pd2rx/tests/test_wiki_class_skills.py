@@ -15,6 +15,7 @@ from wiki.topics import (  # noqa: E402
     class_skills_ama_passive,
     class_skills_ass_martial,
     class_skills_ass_shadow,
+    class_skills_bar_combat,
     class_skills_bar_masteries,
     class_skills_bar_warcries,
 )
@@ -119,6 +120,14 @@ class WarcriesPage(unittest.TestCase):
         page = class_skills_bar_warcries.build(content.Context(ROOT, [], None, None))["pages"][0]
         rows = {r["label"]: r["values"] for r in next(e for e in page["entries"] if e["name"] == "War Cry")["rows"]}
         self.assertEqual(rows["Radius (yards)"][30:33], ["10", "10.6", "10.6"])
+
+
+class BarbarianCombatPage(unittest.TestCase):
+    def test_berserk_pierce_stops_at_its_cap(self):
+        page = class_skills_bar_combat.build(content.Context(ROOT, [], None, None))["pages"][0]
+        rows = {r["label"]: r["values"] for r in next(e for e in page["entries"] if e["name"] == "Berserk")["rows"]}
+        self.assertEqual([rows["Physical Resistance Pierce %"][0], rows["Physical Resistance Pierce %"][-1]],
+                         ["-5", "-45"])
 
 
 class WikiSection(unittest.TestCase):

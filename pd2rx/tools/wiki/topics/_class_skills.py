@@ -25,7 +25,8 @@ CLASSES = {
 }
 # the Decoy's attack rating by level is not proven, and monstats holds only its level-1 value
 UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
-FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)", "Damage Frequency (seconds)")
+FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)", "Damage Frequency (seconds)",
+              "Stun Length (seconds)")
 
 
 def arrows(number_of_arrows=True):
@@ -36,6 +37,10 @@ def arrows(number_of_arrows=True):
 def damage(element, scale=""):
     kind = "pdm" if element == "Physical" else "edm"
     return {f"{element} Damage (min)": f"{kind}n{scale}", f"{element} Damage (max)": f"{kind}x{scale}"}
+
+
+def strike(damage_column):
+    return {"Damage +%": damage_column, "Attack Rating +%": "toht", "Mana Cost": "mana"}
 
 
 def mastery(rows):
@@ -204,6 +209,22 @@ PAGES = {
         "Grim Ward": {"Damage +%": "ln56", "Attack Rating +": "toht", "Radius (yards)": "yards:ln12"},
         "Battle Command": {"Damage +%": "ln34", "All Skills +": "aurastatcalc1"},
         "Battle Cry": {"Enemy Defense %": "aurastatcalc1"}}},
+    "Combat Skills (Barbarian)": {"class": "Barbarian", "tab_of": "Bash", "rows": {
+        "Bash": {"Damage +%": "calc1", "Damage +": "calc2", "Attack Rating +%": "toht", "Mana Cost": "mana"},
+        "Leap": {"Leap Distance (yards)": "yards:dm12", "Knockback Radius (yards)": "yards:min(par3+lvl*par4,15)"},
+        "Double Swing": strike("calc1"),
+        "Stun": damage("Physical") | {"Attack Rating +%": "40+lvl*15", "Stun Length (seconds)": "min(250,edln)/25"},
+        "Double Throw": strike("calc1") | {"Number of Bounces": "calc2"},
+        "Leap Attack": strike("calc1"),
+        "Concentrate": {"Damage +%": "calc1", "Attack Rating +%": "toht", "Defense +%": "ln34",
+                        "Physical Damage Converted to Magic %": "calc4"},
+        "Frenzy": strike("calc1") | {"Frenzy Melee Splash Radius +%": "calc2", "Attack Speed +%": "dm56",
+                                     "Movement Speed +%": "aurastatcalc1",
+                                     "Duration (seconds)": "375+25*(lvl*2)/25"},
+        "Whirlwind": strike("calc1") | {"Whirlwind Velocity +%": "aurastatcalc1"},
+        "Berserk": {"Damage +%": "calc1", "Physical Resistance Pierce %": "0-min(ln56,45)", "Attack Rating +%": "toht",
+                    "Physical Resistance Penalty %": "aurastatcalc1"},
+        "Split Throw": strike("calc4") | {"Number of Projectiles": "calc1"}}},
 }
 
 

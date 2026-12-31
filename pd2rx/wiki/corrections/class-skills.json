@@ -149,6 +149,101 @@
     "why": "PD2 ProjectDiablo.dll 0x10381720 divides the summed radius by 20; docs/deviations/07 \"Melee splash\"."
   },
   {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Bash",
+    "wiki_sha": "c8bc7e055512b354",
+    "find": "* '''Knockback Chance''': 75%",
+    "text": "* '''Knockback Chance''': 50%",
+    "why": "plugin/core-rules/skill/find_bash.cpp line 121 (below 50 of 100); PD2 ProjectDiablo.dll 0x103b1c10 rand%100<50."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Berserk",
+    "wiki_sha": "b5a607e6f088fc77",
+    "checked": [
+      "Melee Splash Radius",
+      "Defense Penalty",
+      "Penalties Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Berserk."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Concentrate",
+    "wiki_sha": "92fce3f3aaef6447",
+    "checked": [
+      "Melee Splash Radius",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Concentrate inc_splash_radius 20."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Double Throw",
+    "wiki_sha": "f35b57633c3bb790",
+    "checked": [
+      "Bounce Range"
+    ],
+    "why": "skills.txt Double Throw aurarangecalc 15."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Frenzy",
+    "wiki_sha": "0454fe0756d2c43f",
+    "find": "Attack Speed +%, Frenzy Melee Splash Radius +%, and Movement Speed +% above are the values at each Level when Maximum Charges are reached (5). See below for values at all 5 Charge levels:",
+    "text": "Attack Speed +%, Frenzy Melee Splash Radius +%, and Movement Speed +% above are the values at each Level when Maximum Charges are reached (5).",
+    "why": "The charge table is not on this page."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Frenzy",
+    "wiki_sha": "0454fe0756d2c43f",
+    "checked": [
+      "Maximum Charges",
+      "Melee Splash Radius has no effects"
+    ],
+    "why": "skills.txt Frenzy calc4; splash / 20."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Leap",
+    "wiki_sha": "7428a5a01d6ac8f5",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Leap mana."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Leap Attack",
+    "wiki_sha": "1fea9a695149c4de",
+    "checked": [
+      "Damage Radius"
+    ],
+    "why": "skills.txt Leap Attack calc3."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Stun",
+    "wiki_sha": "59c021d4be91c2db",
+    "checked": [
+      "Adds 25% Weapon Damage",
+      "Stun Radius",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Stun SrcDam 32, aurarangecalc 5."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Whirlwind",
+    "wiki_sha": "25ceb025922d66ef",
+    "checked": [
+      "Whirlwind hits once every"
+    ],
+    "why": "skills.txt par3 6; plugin/core-rules/skill/whirlwind.cpp."
+  },
+  {
     "page": "Javelin and Spear Skills",
     "section": "Charged Strike",
     "wiki_sha": "cb0dd75e00b184f6",
