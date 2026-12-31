@@ -3,6 +3,21 @@
 id = "toolkit-pin-save-writer"
 kind = "file"
 file = "toolkit.version"
-contains = ["15e8eefc5ee36f6469f1599d0ac64f0842dec339"]
+contains = ["13e1831bb67bd18531e96638c09d7689c55911cb"]
 why = "The toolkit's save writer put the item quantity flag before the defense, so the game read doubled defense and durability on every written test character. Fixed in the toolkit by 28b155b. Drop this entry when PD2R's own pin contains that commit."
 verify = "plugin/build.ps1 -Tests passes. Slot: a character written from a loadout keeps its defense and durability through Save and Exit."
+
+[[change]]
+id = "toolkit-pin-reference-stock"
+kind = "file"
+file = "tools/reference/stock.json.gz"
+why = "Toolkit 13e1831 rewrote the validator for speed, so the fixture's validator fingerprint moved to it. Only that fingerprint changed: on 2026-12-31 the old and new validator built the same reference from one D2R 3.4 install. checks.json.gz got the matching panel generator fingerprint. Drop this entry when PD2R's own pin contains 13e1831 and PD2R's fixture merges in."
+verify = "tools/tests test_upstream_reference and test_panels pass with D2R_TOOLKIT at the pin."
+
+[[change]]
+id = "toolkit-pin-reference-manifest"
+kind = "file"
+file = "tools/reference/manifest.json"
+contains = ['"13a5ca486e5503708d4a387b4264388359ddb430c1622a67fac8f0585a44f47c"']
+why = "Checksum of the stock fixture above."
+verify = "py -3 tools/upstream_reference.py verify"
