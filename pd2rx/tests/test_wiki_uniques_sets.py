@@ -81,6 +81,13 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual(lines["Opalvein"][start + 1], "+[3-5]% To Magic Skill Damage")
         self.assertIn("+[20-40]% Enhanced Damage", lines["Opalvein"][start:])
 
+    def test_a_random_group_follows_every_fixed_line(self):  # else the fixed lines read as choices
+        opalvein = next(b for b in self.blocks if b["title"] == "Opalvein")["lines"]
+        self.assertEqual(len(opalvein) - opalvein.index("One of these, at random:"), 7)
+        row = {"prop1": "magdam-rand", "min1": "1", "max1": "1", "prop2": "sock", "min2": "1", "max2": "1"}
+        said = uniques_sets.lines(self.context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in (1, 2)])
+        self.assertEqual(said[:2], ["Socketed (1)", "One of these, at random:"])
+
     def test_the_lines_the_game_words_with_no_text_of_their_own(self):
         lines = {b["title"]: b["lines"] + b["bonuses"] for b in self.blocks}
         self.assertIn("+2 to a random Druid Skill (Druid Only)", lines["Spirit Keeper"])

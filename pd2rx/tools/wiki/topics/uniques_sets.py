@@ -86,6 +86,8 @@ MAGDAM_RAND = (("extra-mag", "", "3", "5"), ("dmg%", "", "20", "40"), ("extra-fi
                ("extra-cold", "", "3", "5"), ("extra-ltng", "", "3", "5"), ("extra-pois", "", "3", "5"))
 
 
+RANDOM = "One of these, at random:"  # its choices follow it, so a random group is said last
+
 ELEMENTS = {"coldskill": "Cold", "ltngskill": "Lightning", "poisskill": "Poison", "magskill": "Magic"}
 
 
@@ -98,7 +100,7 @@ def special(context, key, value, low, high, ilvl=0):
     if key == "skilltab-war":  # one random Warlock tab (skilltab 21 to 23)
         return ["+1 to a random Warlock Skill Tree (Warlock Only)"]
     if key == "magdam-rand":
-        return ["One of these, at random:"] + [line for code, param, lo, hi in MAGDAM_RAND
+        return [RANDOM] + [line for code, param, lo, hi in MAGDAM_RAND
                                                for line in context.properties.lines(code, param, lo, hi)]
     if definition.get("func1") == "36":  # val1 levels of the class min to max picks
         return [f"+{definition['val1']} to a random class's Skill Levels"]
@@ -177,7 +179,7 @@ def lines(context, row, groups, ilvl=0):
         if low or high or value not in ("", "0"):  # a property with every cell blank does nothing
             cells.append((key, value, low, high))
     merged = joined(context, {key: (value, low, high) for key, value, low, high in cells})
-    out = []
+    out, picks = [], []
     for key, value, low, high in cells:
         if key in merged:
             found = [merged[key]] if merged[key] else []
@@ -186,8 +188,8 @@ def lines(context, row, groups, ilvl=0):
         else:
             found = special(context, key, value, low, high, ilvl) or context.properties.lines(
                 key, "" if value == "0" and key != "skilltab" else value, low, high)
-        out += [clean(line) for line in found]
-    return out
+        (picks if found[:1] == [RANDOM] else out).extend(clean(line) for line in found)
+    return out + picks
 
 
 def as_item(gen, base, row):
@@ -247,7 +249,7 @@ def block(context, row, code):
     said = lines(context, row, [(f"prop{i}", f"par{i}", f"min{i}", f"max{i}") for i in PROPS], ilvl)
     # A blunt weapon without the stat still shows its type's own 50% (D2R 1.4.2 tooltip, image rva 0x2dc6e6).
     if base and is_blunt(gen, base) and all(row.get(f"prop{i}") != "dmg-undead" for i in PROPS):
-        said.append("+50% Damage to Undead")
+        said.insert(said.index(RANDOM) if RANDOM in said else len(said), "+50% Damage to Undead")
     return {"title": name, "row": row["index"], "level": level, "meta": meta, "bonuses": [],
             "lines": NOTES.get(name, []) + said}
 
@@ -289,7 +291,7 @@ def heirloom(context):
     level = HEIRLOOM_FIXED[0][1]
     meta = [clean(context.gen.base_name(context.gen.bases["rin"])), f"Required Level: {level}",
             "Sold only by Gheed in a map's Gheed event"]
-    lines = say(HEIRLOOM_FIXED[1:]) + ["One of these, at random:"] + [", ".join(say(row)) for row in HEIRLOOM_SETS]
+    lines = say(HEIRLOOM_FIXED[1:]) + [RANDOM] + [", ".join(say(row)) for row in HEIRLOOM_SETS]
     return {"title": "Kadala's Heirloom", "level": level, "meta": meta, "bonuses": [], "lines": lines}
 
 
