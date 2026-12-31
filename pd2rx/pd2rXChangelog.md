@@ -6,6 +6,18 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 ## Unreleased
 
+#### Items
+
+- Holy Grail: Softcore characters share finds, as do Hardcore ones; new finds show in yellow.
+
+#### Changes
+
+- Map orb tooltips now say who sells them, which maps they take and how to infuse them.
+- The Cube shortcuts leave a stack where it is when you have no Horadric Cube.
+- A fortified map opened from an old stack keeps its fortification.
+- A map opened on the Harrogath waypoint now puts its portal beside it, so a click enters the map.
+- Corruption no longer rolls the weakest common bonuses; the other common ones roll more often.
+
 ## 0.11.0-alpha.pd2rx (2026-12-30)
 
 #### Bug Fixes

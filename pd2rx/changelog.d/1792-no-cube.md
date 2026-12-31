@@ -1,1 +1,0 @@
-- The Cube shortcuts leave a stack where it is when you have no Horadric Cube.
