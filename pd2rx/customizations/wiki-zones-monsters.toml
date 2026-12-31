@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2076: the wiki's zone, map, monster and mercenary pages.
+
+[[change]]
+id = "wiki-zones-page"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/zones_monsters.py"
+contains = ["def acts(context):"]
+why = "The wiki's Zones page is built from levels.txt, on the website and in game."
+verify = "pd2rx/tests/test_wiki_zones_monsters.py passes."
