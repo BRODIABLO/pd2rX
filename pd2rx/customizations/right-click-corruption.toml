@@ -136,3 +136,9 @@ file = "docs/README.md"
 contains = ["(features/right-click-corruption.md)"]
 why = "The docs index lists every feature page."
 verify = "tools/tests/test_layout.py passes."
+
+[[wiki]]
+page = "Corruptions"
+section = "Equipment Corruptions"
+mark = "new"
+text = "Right-click a Worldstone Shard in the inventory, then click an item to corrupt it without the Cube. A Tainted Worldstone Shard works the same way, on Annihilus only."

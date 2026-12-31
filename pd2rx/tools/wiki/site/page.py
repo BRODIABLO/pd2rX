@@ -26,6 +26,11 @@ def new_mark(item):
     return pd2r.NEW if item.get("pd2r_new") else ""
 
 
+def rule_lines(item):
+    """The register's words about an entry or a page (`wiki/rules.py`), each with its mark's token."""
+    return "".join(f"<p>{escape(said)}</p>" for said in item.get("rules", []))
+
+
 def fact_mark(item, name, show=str):
     """The token of a number or list that PD2R gives otherwise."""
     facts = item.get("pd2r_facts", {})

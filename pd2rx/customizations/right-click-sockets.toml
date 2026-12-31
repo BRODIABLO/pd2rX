@@ -56,3 +56,9 @@ file = "plugin/tests/hidden_facts_check.cpp"
 contains = ['#include "hidden_facts.h"']
 why = "Host check of the questions, the answers and the tooltip lines they give."
 verify = "plugin/build.ps1 -Tests runs hidden_facts_check and it passes."
+
+[[wiki]]
+page = "Recipes"
+section = "Socketing Recipes"
+mark = "new"
+text = "Right-click a Puzzlebox, a Puzzlepiece or Larzuk's Malus, then click an item to add sockets without the Cube."

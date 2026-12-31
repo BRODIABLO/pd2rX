@@ -32,3 +32,9 @@ file = "docs/features/right-click-map-orbs.md"
 contains = ["# Right-click map orbs"]
 why = "How the feature plays and how it works."
 verify = "Read it."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "new"
+text = "Right-click a map orb, then click a map in the inventory to use it without the Cube."

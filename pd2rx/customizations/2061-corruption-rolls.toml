@@ -1733,3 +1733,6 @@ file = "plugin/tests/corruption_lines_check.cpp"
 contains = ["static void RemovedRollRows("]
 why = "Pins the removed rolls' rows against the committed cubemain.txt."
 verify = "plugin/build.ps1 -Tests runs corruption_lines_check."
+
+[[wiki]]
+skip = "The corruption tables mark the changed odds and name the removed rolls."

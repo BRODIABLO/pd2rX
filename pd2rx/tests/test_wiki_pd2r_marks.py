@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
 import item_database as db  # noqa: E402
-from wiki import content, pd2r, site  # noqa: E402
+from wiki import content, pd2r, rules, site  # noqa: E402
 from wiki.topics import recipes  # noqa: E402
 
 FIXTURE = ROOT / "pd2rx/tests/fixtures/wiki/root"
@@ -197,6 +197,84 @@ class Entries(unittest.TestCase):
         found = compared(ours, theirs)
         self.assertEqual([e["description"] for e in found], ["1", "3{{pd2r:2}}", "1"])
         self.assertFalse(any(e.get("pd2r_new") for e in found))
+
+NEW_RULE = '[[wiki]]\npage = "P"\nsection = "Lore"\nmark = "new"\ntext = "Click a <shard>."\n'
+CHANGED_RULE = '[[wiki]]\npage = "P"\nsection = ""\nmark = "changed"\ntext = "Refused."\npd2r = "accepted"\n'
+
+
+class Rules(unittest.TestCase):
+    """The players' words about pd2rX's changes, in the register's `[[wiki]]` tables."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / "pd2rx/customizations").mkdir(parents=True)
+
+    def register(self, name, text):
+        (self.root / "pd2rx/customizations" / name).write_text(text, encoding="utf-8")
+        return f"pd2rx/customizations/{name}"
+
+    def built(self):
+        return built({"name": "Lore"}, {"name": "Nadir"})
+
+    def test_rules_are_noted_on_their_entry_and_on_the_pages_lead(self):
+        self.register("a.toml", NEW_RULE + CHANGED_RULE)
+        content_file = self.built()
+        self.assertEqual(rules.apply(content_file, self.root), [])
+        [page] = content_file["topics"][0]["pages"]
+        self.assertEqual(page["rules"], ["Refused.{{pd2r:accepted}}"])
+        self.assertEqual(page["entries"][0]["rules"], ["Click a <shard>.{{pd2rx:new}}"])
+        self.assertNotIn("rules", page["entries"][1])
+
+    def test_an_unknown_section_stops_the_build_and_an_unbuilt_page_is_listed(self):
+        self.register("a.toml", NEW_RULE.replace('"Lore"', '"Loer"'))
+        with self.assertRaisesRegex(SystemExit, "a.toml: P has no section 'Loer'"):
+            rules.apply(self.built(), self.root)
+        self.register("a.toml", NEW_RULE.replace('"P"', '"Later"'))
+        self.assertEqual(rules.apply(self.built(), self.root), ["a.toml: Later / Lore"])
+
+    def test_a_changed_register_file_needs_a_wiki_table_or_a_reason(self):
+        silent = self.register("silent.toml", '[[change]]\nid = "x"\n')
+        said = [self.register("rule.toml", NEW_RULE), self.register("skip.toml", '[[wiki]]\nskip = "CI only"\n')]
+        others = ["pd2rx/customizations/deleted.toml", "pd2rx/customizations.toml", "plugin/a.cpp"]
+        found = rules.problems(self.root, self.built(), [silent, *said, *others])
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("silent.toml", found[0])
+
+    def test_a_table_that_is_not_complete_or_names_no_section_is_a_problem(self):
+        for text, wrong in ((CHANGED_RULE.replace('pd2r = "accepted"\n', ""), "pd2r"),
+                            (NEW_RULE.replace('"new"', '"newer"'), "mark"),
+                            (NEW_RULE.replace("Click a", "Click \u2014 a"), "hyphen"),
+                            ('[[wiki]]\nskip = ""\n', "skip"),
+                            (NEW_RULE.replace('"Lore"', '"Loer"'), "no section")):
+            path = self.register("a.toml", text)
+            found = rules.problems(self.root, self.built(), [path])
+            self.assertEqual(len(found), 1, found)
+            self.assertIn(wrong, found[0])
+            with self.assertRaises(SystemExit):
+                rules.apply(self.built(), self.root)
+
+    def test_the_website_prints_rules_under_their_heading(self):
+        self.register("a.toml", NEW_RULE.replace('"Lore"', '"R"') + CHANGED_RULE)
+        front = {"url": "u", "revision": 1, "changed": "d"}
+        content_file = {"imported_text": {"menu": [], "sources": {"Main Page": front, "MediaWiki:Sidebar": front},
+                                          "license": "L", "license_url": "u"},
+                        "topics": [{"id": "t", "kind": "recipes", "title": "T", "pages": [
+                            {"id": "P", "title": "P", "label": "P", "entries": [recipe("R")]}]}]}
+        rules.apply(content_file, self.root)
+        html = site.render(content_file, ROOT)["P.html"].decode("utf-8")
+        self.assertRegex(html, r'R</h2><p>Click a &lt;shard&gt;\. <span class="pd2rx">\[New in pd2rX\]</span></p>')
+        self.assertIn('<p>Refused. <span class="pd2rx">[Changed in pd2rX - PD2R: accepted]</span></p>', html)
+        self.assertLess(html.index("Refused."), html.index("Click a"))
+        self.assertEqual(html.count(site.page.EXPLAINED), 1)
+
+
+class Register(unittest.TestCase):
+    def test_every_wiki_table_of_the_checkout_is_complete_and_names_a_section(self):
+        content_file = content.build(ROOT, [])[0]
+        rules.apply(content_file, ROOT)
+        self.assertTrue(any(e.get("rules") for t in content_file["topics"] for p in t["pages"] for e in p["entries"]))
 
 
 if __name__ == "__main__":

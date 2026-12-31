@@ -40,3 +40,9 @@ file = "docs/features/right-click-crafts.md"
 contains = ["# Right-click craft infusions"]
 why = "How the feature plays and how it works."
 verify = "Read it."
+
+[[wiki]]
+page = "Crafting"
+section = ""
+mark = "new"
+text = "Right-click a craft infusion, then click a magic or rare item to craft it without the Cube. The jewel, rune and gem crafts still need the Cube."

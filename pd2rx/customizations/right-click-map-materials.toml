@@ -24,3 +24,9 @@ file = "docs/features/right-click-map-materials.md"
 contains = ["# Right-click Fortification and Catalyst Shard"]
 why = "How the feature plays and how it works."
 verify = "Read it."
+
+[[wiki]]
+page = "What pd2rX Adds"
+section = ""
+mark = "new"
+text = "Right-click an Orb of Fortification or a Catalyst Shard, then click a map to use it without the Cube."

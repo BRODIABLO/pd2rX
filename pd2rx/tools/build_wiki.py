@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import item_database as db
-from wiki import content, game, pd2r, release, site
+from wiki import content, game, pd2r, release, rules, site
 
 WIKI = db.ROOT / "pd2rx" / "wiki"
 
@@ -59,6 +59,7 @@ def main(argv=None):
         release.add(built, args.root, tag)
     if args.command == "site":  # the in-game pages do not draw the marks yet; check_wiki.py diffs `content` builds
         pd2r.apply(built, args.root)
+        report["unbuilt_rules"] = rules.apply(built, args.root)  # register texts for pages not built yet
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in (("content.json", built), ("report.json", report)):
         (args.out / name).write_text(db.dump(value, 1), encoding="utf-8", newline="\n")

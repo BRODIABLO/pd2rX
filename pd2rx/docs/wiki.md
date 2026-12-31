@@ -198,6 +198,31 @@ A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
   kind's own `key(entries)`.
 - `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.
 
+## A page group adds marks
+
+What differs from PD2R in the tables needs nothing from a page group. Set `entry["key"]` where an entry's name is not
+unique or is a string pd2rX renames, and in a renderer print `new_mark` and `fact_mark` where the comparison sets
+`pd2r_new` and `pd2r_facts`. The heading's mark, "PD2R also has" and `rules` are drawn for every kind.
+
+A change the tables do not show (a plugin rule, a right click) is written by its own register file, one `[[wiki]]`
+table per page that has to say it (`pd2rx/tools/wiki/rules.py`):
+
+```
+[[wiki]]
+page = "RWHelms"      # content page id
+section = "Bulwark"   # an entry's name; "" is the page's lead
+mark = "changed"      # or "new"
+text = "..."          # short player words, a plain "-", never an em dash
+pd2r = "..."          # PD2R's behavior, only and always with "changed"
+```
+
+A change no page has to mention has one table with only `skip = "why"`: tools, CI, a fix players do not see, or numbers
+the table marks already show. A rule without a page of its own goes to `What pd2rX Adds`, section `""`.
+
+A section that an existing page lacks stops the site build. A page that is not built yet is listed in `report.json` under
+`unbuilt_rules`. `rules.problems` also names a changed register file without `[[wiki]]`, for the pull request check. The
+in-game pages print no rules yet.
+
 ## Add a correction
 
 Add an entry to the group's file in `pd2rx/wiki/corrections/` with `page`, `section` (the entry's name, or the heading of

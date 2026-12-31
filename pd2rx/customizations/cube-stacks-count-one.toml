@@ -23,3 +23,10 @@ file = "plugin/tests/cube_stack_count_check.cpp"
 contains = ['#include "cube_stacks.h"', "a stack of 250 arrows counts as one"]
 why = "Host check of what a cube item counts as."
 verify = "plugin/build.ps1 -Tests runs cube_stack_count_check and it passes."
+
+[[wiki]]
+page = "Recipes"
+section = ""
+mark = "changed"
+text = "A recipe takes a tome, a throwing weapon stack or an ammo stack whole, as one item."
+pd2r = "counts a stack as its quantity"

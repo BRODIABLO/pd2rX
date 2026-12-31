@@ -26,3 +26,6 @@ file = "plugin/tests/gust_cooldown_check.cpp"
 contains = ["a Tornado takes 13 frames off, once", "a cast without its effect changes nothing"]
 why = "Host check of the amount, the floor and the casts that count (BRODIABLO/Diablo#1421)."
 verify = "plugin/build.ps1 -Tests runs gust_cooldown_check."
+
+[[wiki]]
+skip = "Players see no difference: PD2R's Gust cooldown rule, run through a plugin service."
