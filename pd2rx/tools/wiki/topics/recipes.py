@@ -183,7 +183,7 @@ def ingredient(gen, flags, drop=()):
     before += ["Unsocketed"] if "nos" in rest else ["Socketed"] if "sock" in rest else []
     before += [TIERS[t] for t in rest if t in TIERS]
     before += [QUALITIES[t] for t in rest if t in QUALITIES]
-    after = " (or its upgraded versions)" if "upg" in rest else ""
+    after = " (that base item or its upgrades)" if "upg" in rest else ""
     return " ".join([*before, word(gen, code)]) + after, count
 
 
@@ -373,6 +373,40 @@ def recipe_entries(context, rows):
     return out
 
 
+def crafts(context, rows, family):
+    """One row per item and modifiers; the infusion stands for the jewel, the rune and the gem."""
+    gen = context.gen
+    infusion = FAMILIES[family][2]
+    found, level = {}, set()
+    for r in rows:
+        item = tuple(t for t in r.inputs[0] if t not in ("mag", "rar", "eth", "noe"))
+        mods = tuple(modifiers(context, r))
+        needs = [ingredient(gen, flags)[0] for flags in r.inputs[1:]]
+        same = found.setdefault((item, mods), {"qualities": [], "recipes": {}})
+        same["qualities"] += [QUALITIES[t] for t in r.inputs[0] if t in ("mag", "rar")]
+        same["recipes"][tuple(needs)] = r.has(infusion)
+        level.update(item_level(r))
+    out = []
+    for (item, mods), same in found.items():
+        name = ingredient(gen, list(item))[0]
+        add = [line for needs, short in sorted(same["recipes"].items(), key=lambda x: x[1]) if not short
+               for line in needs]
+        short = [f"or {line}" if add else line for needs, is_short in same["recipes"].items() if is_short
+                 for line in needs]
+        out.append([f"{' or '.join(dict.fromkeys(same['qualities']))} {name}", add + short, list(mods)])
+    if len(level) != 1:
+        raise ValueError(f"{family} crafts differ in item level: {level}")
+    return {"title": "", "head": ["Item", "Add", f"Modifiers ({level.pop()})"], "rows": out}
+
+
+def crafting_entries(context, rows):
+    out = []
+    for family, (gem, perfect, infusion) in FAMILIES.items():
+        picked = [r for r in rows if craft(r) and r.has(gem, perfect, infusion)]
+        out.append(entry(f"{family} Items", picked, [crafts(context, picked, family)]))
+    return out
+
+
 def cube_rows(context):
     return [Row(r) for r in context.gen.tables.table("cubemain") if r["enabled"] == "1"]
 
@@ -398,7 +432,7 @@ def build(context):
     skipped = left_out(rows)
     rows = [r for r in rows if r.line not in skipped]
     pages = []
-    for page, make in (("Recipes", recipe_entries),):
+    for page, make in (("Recipes", recipe_entries), ("Crafting", crafting_entries)):
         entries = make(context, rows)
         text = context.page(page)
         bodies = {} if text is None else {markup.plain(k): v for level in (2, 3)
