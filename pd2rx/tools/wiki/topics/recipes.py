@@ -1,0 +1,412 @@
+"""The Horadric Cube pages: every enabled cubemain row in one player-facing group, or left out with a reason."""
+
+import re
+
+from .. import markup, source
+
+ORDER = 500  # place among the topics
+ALL_PAGE = {"id": "All Recipes", "title": "All Recipes", "wiki_page": "Recipes",
+            "sections": ["Recipes"]}
+GEM_CODES = {p + c for p in ("gc", "gf", "gs", "gl", "gp", "sk") for c in "vrbygwc"} | \
+    {"skz", "sku", "skl", "skf", "skc", "gzv", "gzs", "gsw", "gsv", "gsr", "gsb", "gsy", "gsg", "gpv", "gpw", "gpr",
+     "gpb", "gpy", "gpg", "gem0", "gem1", "gem2", "gem3", "gemz", "gemd", "gemr"}
+MAPS = {"t1me", "t2me", "t3me", "t4me", "t5me", "map"}
+ORBS = {"urma", "rrra", "irma", "irra"}
+# Item codes that a player reads as something else than the table or string names.
+NAMES = {"weap": "Weapon", "tors": "Body Armor", "helm": "Helm", "armo": "Armor", "shld": "Shield",
+         "misl": "Quiver", "any": "Item", "amul": "Amulet", "amu": "Amulet", "ring": "Ring", "rin": "Ring",
+         "boot": "Boots", "glov": "Gloves", "belt": "Belt", "axe": "Axe", "blun": "Blunt Weapon", "bow": "Bow",
+         "xbow": "Crossbow", "bowq": "Bow Quiver", "xboq": "Crossbow Quiver", "bshi": "Bone Shield",
+         "sshi": "Spiked Shield", "knif": "Knife", "rod": "Staff or Rod", "spea": "Spear", "staf": "Staff",
+         "swor": "Sword", "thro": "Throwing Weapon", "pole": "Polearm", "2han": "Two-Handed Melee Weapon",
+         "rune": "Rune", "jew": "Jewel", "jewg": "Jewel", "hpot": "Healing Potion", "mpot": "Mana Potion",
+         "rvs": "Rejuvenation Potion", "rvl": "Full Rejuvenation Potion", "map": "Map",
+         "gem0": "Chipped Gem", "gem1": "Flawed Gem", "gem2": "Gem", "gem3": "Flawless Gem", "gemd": "Diamond",
+         "gemr": "Ruby", "gemz": "Skull", "gg4r": "Perfect Ruby", "gg4a": "Perfect Amethyst",
+         "gg4d": "Perfect Diamond", "gg4e": "Perfect Emerald", "gg4s": "Perfect Sapphire",
+         "gg4t": "Perfect Topaz", "gg4z": "Perfect Skull", "ggm3": "Flawless Gem", "ggm4": "Perfect Gem",
+         "ggmd": "Diamond", "ggmr": "Ruby", "ggmz": "Skull",
+         "Cow Portal": "Portal to the Cow Level", "Pandemonium Portal": "Pandemonium Portal",
+         "gpl": "Strangling Gas Potion", "opm": "Exploding Potion", "wms": "Thawing Potion",
+         "yps": "Antidote Potion", "Red Portal": "Portal to Tristram", "Pandemonium Finale Portal": "Pandemonium Finale Portal"}
+QUALITIES = {"low": "Low Quality", "nor": "Normal", "hiq": "Superior", "mag": "Magic", "rar": "Rare",
+             "set": "Set", "uni": "Unique", "crf": "Crafted"}
+TIERS = {"bas": "Basic", "exc": "Exceptional", "eli": "Elite"}
+SILENT_MODS = {"corruptnum", "corrupt", "ethereal", "uber-difficulty", "dye", "sock", "levelreq"}
+DIFFICULTIES = "Set to the next difficulty: Normal, Nightmare, Hell, then Normal again"
+
+
+class Row:
+    """One cubemain row."""
+
+    def __init__(self, data):
+        self.data = data
+        self.inputs = [data[f"input {i}"].strip('"').split(",") for i in range(1, 8) if data[f"input {i}"]]
+        self.codes = [i[0] for i in self.inputs]
+        self.set = set(self.codes)
+        self.out = data["output"].strip('"').split(",")
+        self.o = self.out[0]
+        self.op, self.mod = data["op"], data["mod 1"]
+        self.mods = {data[f"mod {i}"] for i in range(1, 6)}
+        self.line = data["line"]
+        self.description = data["description"].strip('"')
+
+    def has(self, *codes):
+        return bool(self.set & set(codes))
+
+    def quantity(self, code):
+        return sum(next((int(t[4:]) for t in i if t.startswith("qty=")), 1) for i in self.inputs if i[0] == code)
+
+
+def rune(code):
+    return bool(re.fullmatch(r"r\d\dg?", code))
+
+
+def craft(r):
+    return "crf" in r.out
+
+
+def corruption(r):
+    return r.has("wss", "cwss")
+
+
+def on_map(r):
+    return bool(r.set & MAPS)
+
+
+def gear(r):
+    return not craft(r) and not corruption(r) and not on_map(r)
+
+
+def only_gems(r):
+    return all(c in GEM_CODES or rune(c) or c == "key" for c in r.codes)
+
+
+def runes_in(r):
+    return any(rune(c) for c in r.codes)
+
+
+def joined(r):
+    """Whether the row has two or three of one rune."""
+    return any(rune(c) and r.quantity(c) > 1 for c in r.codes)
+
+
+def beacon(r):
+    return r.has("boh") or r.codes[0] in {f"ft{i}" for i in range(1, 8)}
+
+
+def plain_map(r):
+    return on_map(r) and not corruption(r)
+
+
+def map_quality(r):
+    return r.o == "usetype" and r.quantity(r.codes[0]) == 1 and not r.has("scrb") or r.has("irma", "imma")
+
+
+LEFT_OUT = (
+    ("A refusal: when its items are in the Cube nothing is made, so it is not a recipe.", lambda r: r.op == "30"),
+    ("A map recipe: it is on the map pages (BRODIABLO/Diablo#2076).",
+     lambda r: r.o in ORBS or plain_map(r) and (map_quality(r) or r.quantity(r.codes[0]) == 3
+                                                or r.has("scrb", "std", "fort", "iwss")
+                                                or any(c.startswith("ive") for c in r.set))),
+)
+
+FAMILIES = {"Blood": ("gg4r", "gpr", "crfb"), "Caster": ("gg4a", "gpv", "crfc"), "Hitpower": ("gg4s", "gpb", "crfh"),
+            "Safety": ("gg4e", "gpg", "crfs"), "Vampiric": ("gg4z", "skz", "crfv"),
+            "Bountiful": ("gg4t", "gpy", "crfu"), "Brilliant": ("gg4d", "gpw", "crfp")}
+
+# {page: [(wiki heading, [(table title, rule, only pd2rX has it)])]}
+GROUPS = {"Recipes": [
+    ("Socketing Recipes", [
+        ("Add sockets", lambda r: gear(r) and r.o == "useitem" and (r.mod == "sock" or "sock=1" in r.out), False),
+        ("Empty sockets", lambda r: "uns" in r.out, False)]),
+    ("Upgrading Recipes", [
+        ("Upgrade an item to exceptional or elite", lambda r: "exc" in r.out or "eli" in r.out, False)]),
+    ("Other Modification Recipes", [
+        ("Repair and recharge", lambda r: "rep" in r.out or "rch" in r.out, False),
+        ("Vial of Lightsong", lambda r: r.has("lsvl"), False),
+        ("Lilith's Mirror", lambda r: r.has("llmr"), False)]),
+    ("Equipment Creation Recipes", [
+        ("Quest items", lambda r: r.has("msf", "qf1"), False),
+        ("Ammunition, javelins and throwing axes",
+         lambda r: len(r.inputs) == 1 and r.codes[0] in ("aqv", "cqv") and r.o in ("aqv", "cqv")
+         or r.o in ("jav", "tax"), False),
+        ("Restore a low quality item", lambda r: gear(r) and "low" in r.inputs[0][1:], False),
+        ("Named magic items", lambda r: any(t.startswith(("pre=", "suf=")) for t in r.out), False),
+        ("New socketed items, rings and amulets",
+         lambda r: r.o == "usetype" and r.mod == "sock" or r.codes[0] in ("rin", "amu") and r.quantity(r.codes[0]) == 3,
+         False),
+        ("Reroll a magic or rare item", lambda r: r.codes[0] == "any" and r.o == "usetype", False)]),
+    ("Promotion Recipes", [
+        ("Promote gems", lambda r: only_gems(r) and not runes_in(r), False),
+        ("Promote runes", lambda r: only_gems(r) and joined(r), False),
+        ("Break runes down", lambda r: only_gems(r) and runes_in(r) and not joined(r), True)]),
+    ("Consumables", [
+        ("Jewel Fragments and Hellfire Ashes",
+         lambda r: r.has("jew") and not craft(r) or r.o == "cm2f" or r.has("Hellfire Torch") and r.has("key"), False),
+        ("Potions", lambda r: r.o in ("rvs", "rvl", "yps"), False),
+        ("Token of Absolution", lambda r: r.o == "toa", False),
+        ("Open a portal", lambda r: "Portal" in r.o, False),
+        ("Boss access items", lambda r: r.o in ("dcma", "rtma", "luca"), False),
+        ("Change boss difficulty", lambda r: r.mod == "uber-difficulty", False)]),
+    ("Sunder charms", [("Upgrade a sunder charm", lambda r: r.codes[0].startswith("PreCrafted"), True)]),
+    ("Soul Beacon", [("Soul Beacon and class tokens", beacon, True)]),
+]}
+# Single rows only pd2rX has, inside a group both have: the Colossal Summit portal.
+PD2RX_ONLY = {2284}
+
+
+def word(gen, code):
+    if code in NAMES:
+        return NAMES[code]
+    if re.fullmatch(r"r\d\dg", code):
+        code = code[:-1]
+    if code in gen.bases:
+        return gen.base_name(gen.bases[code])
+    return gen.tr(code, gen.type_name(code))
+
+
+def affix(gen, table, number, description):
+    """The name of a `pre=` or `suf=` affix: its row in the affix table, checked against the recipe's description."""
+    row = gen.tables.table(table)[number]
+    name = gen.tr(row["Name"])
+    if name.lower() not in description.lower():
+        gen.warnings[f"cube affix {table}[{number}] {name}"] = description
+    return name
+
+
+def ingredient(gen, flags, drop=()):
+    code, *rest = flags
+    count = next((int(t[4:]) for t in rest if t.startswith("qty=")), 1)
+    rest = [t for t in rest if t not in drop]
+    before = ["Ethereal"] if "eth" in rest else ["Non-ethereal"] if "noe" in rest else []
+    before += ["Unsocketed"] if "nos" in rest else ["Socketed"] if "sock" in rest else []
+    before += [TIERS[t] for t in rest if t in TIERS]
+    before += [QUALITIES[t] for t in rest if t in QUALITIES]
+    after = " (or its upgraded versions)" if "upg" in rest else ""
+    return " ".join([*before, word(gen, code)]) + after, count
+
+
+def ingredients(gen, row, drop=()):
+    found = {}
+    for flags in row.inputs:
+        name, count = ingredient(gen, flags, drop)
+        found[name] = found.get(name, 0) + count
+    return [f"{count} x {name}" if count > 1 else name for name, count in found.items()]
+
+
+def modifiers(context, row, prefix=""):
+    lines = []
+    for i in range(1, 6):
+        key = f"{prefix}mod {i}"
+        if row.data[key] == "levelreq":
+            lines.append(f"Required level +{row.data[f'{key} min']}")
+        code = row.data[key]
+        if not code or code in SILENT_MODS:
+            continue
+        low = row.data[f"{key} min"]
+        if code == "pd2rx-soul-points" and low.startswith("-"):
+            lines.append(f"Costs {low[1:]} Soul Points")
+            continue
+        if code == "oskill" and low.startswith("-"):
+            continue  # the upgrade takes the tier below away
+        chance = row.data[f"{key} chance"]
+        for line in context.properties.lines(code, row.data[f"{key} param"], row.data[f"{key} min"],
+                                             row.data[f"{key} max"]):
+            lines.append(f"{chance}% chance: {line}" if chance not in ("", "0", "100") else line)
+    return lines
+
+
+def item_level(row, prefix=""):
+    fixed, player, item = (row.data[f"{prefix}{key}"] for key in ("lvl", "plvl", "ilvl"))
+    if fixed:
+        return [f"Item level {fixed}"]
+    parts = [f"{value}% of {whose}" for value, whose in ((player, "your level"), (item, "the item level")) if value]
+    return [f"Item level: {' plus '.join(parts)}"] if parts else []
+
+
+def sockets(row, prefix):
+    for i in range(1, 6):
+        if row.data[f"{prefix}mod {i}"] == "sock":
+            low, high = row.data[f"{prefix}mod {i} min"], row.data[f"{prefix}mod {i} max"]
+            count = low if low == high or not high else f"{low}-{high}"
+            return f"with {count} {'socket' if count == '1' else 'sockets'}" if count else "with sockets"
+    return None
+
+
+def result(context, row, suffix="", drop=()):
+    """The lines that say what one output column makes."""
+    gen = context.gen
+    code, *flags = row.data[f"output{suffix}"].strip('"').split(",")
+    flags = [t for t in flags if t not in drop]
+    prefix = f"{suffix.strip()} " if suffix else ""
+    values = dict(t.split("=", 1) for t in flags if "=" in t)
+    quality = [QUALITIES[t] for t in flags if t in QUALITIES]
+    if "eth" in flags:
+        quality.insert(0, "Ethereal")
+    changes = [f"upgraded to {TIERS[t].lower()}" for t in ("exc", "eli") if t in flags]
+    changes += [text for flag, text in (("rep", "repaired"), ("rch", "recharged"),
+                                        ("uns", "with its sockets emptied")) if flag in flags]
+    if values.get("sock"):
+        changes.append(f"with {values['sock']} sockets")
+    elif sockets(row, prefix) or "sock" in flags:
+        changes.append(sockets(row, prefix) or "with sockets")
+    same = code in ("useitem", "usetype")
+    if code == "useitem":
+        kept = word(gen, row.codes[0])
+        name = "A copy of it" if suffix and row.has("llmr") else f"Your {kept}" + (
+            f", now {' '.join(quality)}" if quality else "")
+    elif code == "usetype":
+        name = " ".join(["A new", *quality, "item of the same type"])
+    else:
+        name = " ".join([*quality, word(gen, code)])
+    if values.get("qty") and not same:
+        name = f"{values['qty']} x {name}"
+    for key, table in (("pre", "magicprefix"), ("suf", "magicsuffix")):
+        if key in values:
+            changes.append(f"with the {affix(gen, table, int(values[key]), row.description)} affix")
+    lines = [", ".join([name, *changes]), *modifiers(context, row, prefix)]
+    if row.mod == "uber-difficulty":
+        lines.append(DIFFICULTIES)
+    return lines + (item_level(row, prefix) if code != "useitem" else [])
+
+
+def outputs(context, row, drop=()):
+    found = []
+    for suffix in ("", " b", " c"):
+        if row.data[f"output{suffix}"]:
+            found += result(context, row, suffix, drop)
+    return found + ([f"Class: {row.data['class']} only"] if row.data["class"] else [])
+
+
+def entry(name, rows, tables):
+    return {"name": name, "covers": list(dict.fromkeys(r.description for r in rows)),
+            "lines": sorted(r.line for r in rows), "tables": tables}
+
+
+QUALITY_WORD = re.compile(r"\b(Low Quality|Normal|Superior|Magic|Rare|Set|Unique|Crafted)\b")
+
+
+def merge(found):
+    """[(ingredient lines, result lines)] without rows that say the same, or differ in one quality word only."""
+    kept = {}
+    for needs, makes in found:
+        text = "\n".join([*needs, "=", *makes])
+        key = QUALITY_WORD.sub("?", text)
+        words = QUALITY_WORD.findall(text)
+        kept.setdefault(key, []).append(words)
+    out = []
+    for key, variants in kept.items():
+        slots = [list(dict.fromkeys(column)) for column in zip(*variants)]
+        filled = iter(" or ".join(column) for column in slots)
+        text = re.sub(r"\?", lambda _: next(filled), key)
+        needs, makes = text.split("\n=\n")
+        out.append((needs.split("\n"), makes.split("\n")))
+    return out
+
+
+def collapse(found):
+    """Recipes that only repeat in larger amounts become the smallest one and a line that says so."""
+    series = {}
+    for needs, makes in found:
+        key = re.sub(r"\d+ x |\n", " ", "\n".join([*needs, "=", *makes]))
+        series.setdefault(key, []).append((needs, makes))
+    out = []
+    for same in series.values():
+        if len(same) < 4:
+            out += same
+            continue
+        amounts = [max([1, *map(int, re.findall(r"(\d+) x ", " ".join(needs)))]) for needs, _ in same]
+        needs, makes = same[amounts.index(min(amounts))]
+        out.append((needs, [*makes, f"Also in larger amounts, up to {max(amounts)} at once"]))
+    return out
+
+
+def stripped(context, rows):
+    """[(ingredient lines, result lines)] of the rows; an ethereal and a non-ethereal row that match are one."""
+    drop = ("eth", "noe")
+    pairs = {}
+    for row in rows:
+        plain = (tuple(ingredients(context.gen, row, drop)), tuple(outputs(context, row, drop)))
+        pairs.setdefault(plain, []).append(row)
+    found = []
+    for (needs, makes), same in pairs.items():
+        flags = {t for r in same for i in r.inputs for t in i[1:] if t in drop}
+        if len(flags) == 2:
+            found.append((list(needs), list(makes)))
+        else:
+            found += [(ingredients(context.gen, r), outputs(context, r)) for r in same]
+    return collapse(merge(found))
+
+
+def table(title, head, found, pd2rx=False):
+    return {"title": title + (" (pd2rX)" if pd2rx else ""), "head": head,
+            "rows": [[needs, makes] for needs, makes in found]}
+
+
+def deposits(context, rows):
+    """The shard deposits as one recipe: every amount from 1 up gives the same points per shard."""
+    picked = [r for r in rows if r.has("sfg")]
+    if not picked:
+        return []
+    amounts = [r.quantity("sfg") for r in picked]
+    per = {(int(r.data["mod 1 min"]) / n, int(r.data["mod 1 max"]) / n) for r, n in zip(picked, amounts)}
+    if len(per) != 1:
+        return stripped(context, picked)
+    low, high = per.pop()
+    return [([word(context.gen, "boh"), f"{min(amounts)} to {max(amounts)} x {word(context.gen, 'sfg')}"],
+             [f"Your {word(context.gen, 'boh')}", f"{low:g} to {high:g} Soul Points for each shard"])]
+
+
+def recipe_entries(context, rows):
+    out = []
+    for heading, groups in GROUPS["Recipes"]:
+        tables, used = [], []
+        for title, rule, ours in groups:
+            picked = [r for r in rows if rule(r)]
+            used += picked
+            found = deposits(context, picked) + stripped(context, [r for r in picked if not r.has("sfg")])
+            for needs, makes in stripped(context, [r for r in picked if r.line in PD2RX_ONLY]):
+                found[found.index((needs, makes))] = (needs, [*makes, "pd2rX"])
+            tables.append(table(title, ["Ingredients", "Result"], found, ours))
+        out.append(entry(heading, used, tables))
+    return out
+
+
+def cube_rows(context):
+    return [Row(r) for r in context.gen.tables.table("cubemain") if r["enabled"] == "1"]
+
+
+def left_out(rows):
+    """{line: reason}."""
+    return {r.line: next(reason for reason, rule in LEFT_OUT if rule(r))
+            for r in rows if any(rule(r) for _, rule in LEFT_OUT)}
+
+
+def imported(context, page, name, body):
+    """The checked or corrected paragraphs of the wiki's section; nothing else of its text ships."""
+    body = context.corrected(page, name, body)
+    text = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
+    lines = [re.sub(r"^(Note:|[*:]+)\s*", "", markup.plain(line)) for line in text.split("\n")
+             if not re.match(r"\s*[{|!=<]", line)]
+    notes = context.notes(page, name, [line for line in lines if len(line) > 12])
+    return {"notes": [n for n in notes if n["checked"]]}
+
+
+def build(context):
+    rows = cube_rows(context)
+    skipped = left_out(rows)
+    rows = [r for r in rows if r.line not in skipped]
+    pages = []
+    for page, make in (("Recipes", recipe_entries),):
+        entries = make(context, rows)
+        text = context.page(page)
+        bodies = {} if text is None else {markup.plain(k): v for level in (2, 3)
+                                          for k, v in source.sections(text, level).items()}
+        for item in entries:
+            item["corrections"] = context.corrections(page, item["name"])
+            if item["name"] in bodies:
+                item["imported"] = imported(context, page, item["name"], bodies[item["name"]])
+        pages.append({"id": page, "title": page, "label": page, "wiki_page": page, "entries": entries})
+    return {"id": "recipes", "title": "Recipes and Crafting", "kind": "recipes",
+            "all_page": {**ALL_PAGE, "sections": [p["label"] for p in pages]}, "pages": pages}
