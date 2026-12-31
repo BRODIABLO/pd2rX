@@ -69,6 +69,8 @@ def was(facts, name):
 
 
 def types_were(variant, facts):
+    if "released_split" in variant:
+        return next_release("separate versions for " + " and ".join(map(kinds, variant["released_split"])))
     old = variant.get("released_types")
     if old:
         excluded = f' (not {kinds(old["excluded"])})' if old["excluded"] else ""

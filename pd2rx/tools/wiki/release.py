@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from . import content, markup, snapshot
+from .site.runewords import kinds
 
 REPOSITORY = "BRODIABLO/pd2rX"
 FACTS = ("required_level", "sockets", "runes", "description")
@@ -46,32 +47,43 @@ def entries(built):
             for topic in built["topics"] for page in topic["pages"] for entry in page["entries"]}
 
 
-def mark_lines(variant, old):
-    """Each line the release lacks gets "released": the release's line about the same property, or None."""
-    said = [line["text"] for line in old["lines"]]
+def mark_lines(variant, olds):
+    """Each line a release variant lacks gets "released": that variant's line about the same property, or None.
+
+    `olds` are the release's variants of these item classes: more than one when classes that differed became one,
+    and each value then names its classes."""
     now = [line["text"] for line in variant["lines"]]
-    free = [text for text in said if text not in now]
-    for line in variant["lines"]:
-        if line["text"] not in said:
-            was = next((text for text in free if markup.key(text) == markup.key(line["text"])), None)
-            line["released"] = was
-            if was is not None:
-                free.remove(was)
-    if free:
-        variant["released_only"] = free
+    found, gone = {}, []
+    for old in olds:
+        on = f" on {kinds(old['types'])}" if len(olds) > 1 else ""
+        said = [line["text"] for line in old["lines"]]
+        free = [text for text in said if text not in now]
+        for number, text in enumerate(now):
+            if text not in said:
+                was = next((x for x in free if markup.key(x) == markup.key(text)), None)
+                if was is not None:
+                    free.remove(was)
+                found.setdefault(number, []).append(f"{was}{on}" if was else f"none{on}" if on else None)
+        gone += [text + on for text in free]
+    for number, values in found.items():
+        variant["lines"][number]["released"] = ", ".join(values) if values[0] else None
+    if gone:
+        variant["released_only"] = gone
 
 
 def mark_entry(entry, old):
     was = {name: old.get(name) for name in FACTS if name in entry and entry[name] != old.get(name)}
     gone = []
     for variant in entry.get("variants", []):
-        same = next((v for v in old["variants"] if set(v["types"]) & set(variant["types"])), None)
-        if same is None:
+        olds = [v for v in old["variants"] if set(v["types"]) & set(variant["types"])]
+        if not olds:
             variant["new"] = True
-        else:
-            mark_lines(variant, same)
-            if (same["types"], same["excluded"]) != (variant["types"], variant["excluded"]):
-                variant["released_types"] = {"types": same["types"], "excluded": same["excluded"]}
+            continue
+        mark_lines(variant, olds)
+        if len(olds) > 1:
+            variant["released_split"] = [v["types"] for v in olds]
+        elif (olds[0]["types"], olds[0]["excluded"]) != (variant["types"], variant["excluded"]):
+            variant["released_types"] = {"types": olds[0]["types"], "excluded": olds[0]["excluded"]}
     kept = {kind for variant in entry.get("variants", []) for kind in variant["types"]}
     dropped = [v["types"] for v in old.get("variants", []) if not kept & set(v["types"])]
     if dropped:

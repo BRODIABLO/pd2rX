@@ -181,6 +181,16 @@ class Replay(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("over 1 widgets", said)
 
+    def test_a_sync_merged_into_the_target_after_the_branch_left_it_is_no_sync(self):
+        self.edit("pd2rx/customizations.toml", '"a"', '"b"')
+        git(self.repo, "commit", "-q", "-am", "sync on the target")
+        target = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "reset", "-q", "--hard", self.base)
+        self.edit(RULE, "rule", "another rule")
+        git(self.repo, "commit", "-q", "-am", "fix")
+        code, lines = check_wiki.run(self.repo, target, self.wiki)
+        self.assertEqual(code, 1, lines)
+
     def test_a_sync_is_not_held_up_by_text_but_is_by_a_broken_build(self):
         self.edit("pd2rx/customizations.toml", '"a"', '"b"')
         self.longer_hurricane()

@@ -243,9 +243,10 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
     changes = [path for _, path in check_changelog.changed(repo, base)]
     if not any(map(touches_wiki, changes)):
         return 0, ["OK: nothing here can change the wiki (tests, docs, CI and changelog fragments only)"]
-    upstream = [check_changelog.show(repo, ref, check_changelog.REGISTER).get("upstream") for ref in (base, "HEAD")]
-    sync = upstream[0] != upstream[1]
     merge_base = check_changelog.git(repo, "merge-base", base, "HEAD").decode().strip()
+    # against the merge base: a sync that reached the target after this branch left it is not this branch's
+    upstream = [check_changelog.show(repo, ref, check_changelog.REGISTER).get("upstream") for ref in (merge_base, "HEAD")]
+    sync = upstream[0] != upstream[1]
     out, failures = [], []
     if checkout is None:
         out.append("ran without the wiki text (no pd2rX-wiki checkout): the imported PD2 wiki explanations and the "

@@ -125,6 +125,20 @@ class Marks(unittest.TestCase):
         variant = kept["variants"][0]
         self.assertEqual((variant["lines"][0]["released"], variant["released_only"]), (None, ["+2 to Life"]))
 
+    def test_item_classes_that_became_one_show_what_each_had(self):
+        def variant(kinds, mana):
+            return {"types": kinds, "excluded": [], "lines": [{"text": f"+{mana} to Mana"}]}
+
+        now = self.built(self.entry("Kept", sockets=2, runes=["El"], variants=[variant(["Sword", "Axe"], 1)]))
+        release.mark(now, self.built(self.entry("Kept", sockets=2, runes=["El"],
+                                                variants=[variant(["Sword"], 1), variant(["Axe"], 2)])))
+        entry = now["topics"][0]["pages"][0]["entries"][0]
+        page = Page("Weapon Runewords", ["RWWeapons"])
+        runewords.render(page, entry, None)
+        html = "".join(page.parts)
+        self.assertIn('+1 to Mana <span class="next">next release, released: +2 to Mana on Axes</span>', html)
+        self.assertIn('released: separate versions for Swords and Axes', html)
+
     def test_an_item_class_only_the_release_has_is_named_on_the_page(self):
         sword, axe = ({"types": [kind], "excluded": [], "lines": [{"text": "+1 to Mana"}]} for kind in ("Sword", "Axe"))
         now = self.built(self.entry("Kept", sockets=2, runes=["El", "Tir"], variants=[dict(sword)]))
