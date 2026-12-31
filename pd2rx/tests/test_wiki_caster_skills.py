@@ -67,6 +67,15 @@ class Pages(unittest.TestCase):
             with self.subTest(skill=skill, label=label):
                 self.assertEqual((row[0], row[20]), ends)
 
+    def test_poison_and_bone_numbers_come_from_the_tables(self):
+        for skill, label, level, value in (
+                ("Teeth", "Number of Teeth", 60, "24"), ("Poison Strike", "Poison Damage (min)", 1, "3"),
+                ("Bone Armor", "Physical Damage Absorbed", 2, "10"), ("Bone Wall", "Life (Hell)", 2, "538"),
+                ("Bone Prison", "Life (Hell)", 6, "969"), ("Bone Prison", "Mana Cost", 60, "1"),
+                ("Poison Nova", "Poison Damage (min)", 1, "50"), ("Bone Spear", "Number of Spears", 25, "3")):
+            with self.subTest(skill=skill, label=label, level=level):
+                self.assertEqual(values("Poison and Bone Spells", skill, label)[level - 1], value)
+
     def test_the_page_is_on_the_website_and_in_game(self):
         topic = next(t for t in CONTENT["topics"] if t["id"] == "sorceress-fire")
         self.assertEqual(topic["all_page"]["id"], "All Sorceress Skills")

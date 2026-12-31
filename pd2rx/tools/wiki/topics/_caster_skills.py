@@ -27,8 +27,9 @@ def yards(subtiles):
 class Skill:
     """A skill's table rows and the formulas its values use."""
 
-    def __init__(self, row, missiles):
+    def __init__(self, row, missiles, monsters=None):
         self.row, self.missiles = row, missiles
+        self.monsters = monsters or {}
 
     def value(self, column):
         return db.number(self.row[column])
@@ -56,6 +57,10 @@ class Skill:
     def mana(self, n, frames=1):
         cost = (self.value("mana") + self.value("lvlmana") * (n - 1)) * 2 ** (self.value("manashift") - 8)
         return max(self.value("minmana"), cost) * frames
+
+    def summoned_life(self, column, percent):
+        """The summoned monster's life at `percent` % of its monstats value."""
+        return int(db.number(self.monsters[self.row["summon"]][column]) * percent / 100)
 
     def resist_cut(self, n):
         return -min(self.value("Param5") + (n if n < 22 else 22 + (n - 22) // 2), 100)
@@ -103,6 +108,21 @@ def duration(rounding="dec", cap=None, label="Duration (seconds)"):
     return (label, rounding, lambda s, n: min(s.ln(3, n), cap or s.ln(3, n)) / 25)
 
 
+def wall_life(difficulty, column):
+    """A bone wall's life: 25% of the monster's more per level."""
+    return (f"Life ({difficulty})", "floor", lambda s, n: s.summoned_life(column, 100 + s.value("Param1") * (n - 1)))
+
+
+WALL = [wall_life("Normal", "minHP"), wall_life("Nightmare", "MinHP(N)"), wall_life("Hell", "MinHP(H)"),
+        ("Damage Returned", "floor", lambda s, n: s.damage("EMin", n))]
+
+
+def over_length(element, column="ELen"):
+    """A poison's total over its `column` frames."""
+    return [(f"{element} Damage ({end})", "floor", lambda s, n, c=c: s.damage(c, n) * s.value(column))
+            for end, c in (("min", "EMin"), ("max", "EMax"))]
+
+
 # "anchor" is a skill on the tab of the class's tree that the page lists.
 PAGES = {
     "Curses": {
@@ -138,6 +158,29 @@ PAGES = {
             "Decrepify": [radius(1), ("Leap/Leap Attack Speed %", "floor",
                                       lambda s, n: -min(s.value("Param5") + n, 60))],
             "Lower Resist": [radius(1)],
+        },
+    },
+    "Poison and Bone Spells": {
+        "topic": "necromancer-poison-bone", "owner": NECROMANCER, "anchor": "Teeth",
+        "rows": {
+            "Teeth": [*damage("Magic"), ("Number of Teeth", "floor", lambda s, n: min(s.ln(1, n), s.value("Param8"))),
+                      MANA],
+            "Poison Strike": [*over_length("Poison"),
+                              ("Poison Resistance Pierce %", "floor", lambda s, n: -min(s.ln(1, n), 50)),
+                              ("Attack Rating +%", "floor", lambda s, n: s.value("ToHit") + s.value("LevToHit") * (n - 1)),
+                              MANA],
+            "Bone Armor": [("Physical Damage Absorbed", "floor", lambda s, n: s.damage("EMax", n)), MANA],
+            "Corpse Explosion": [*damage("Physical"), *damage("Fire"), MANA],
+            "Bone Wall": WALL,
+            "Desecrate": [*over_length("Poison"), MANA],
+            "Bone Spear": [*damage("Magic"),
+                           ("Number of Spears", "floor", lambda s, n: 1 + (n >= 15) + (n >= 25)), MANA],
+            "Bone Prison": [*WALL, MANA],
+            "Poison Nova": over_length("Poison"),
+            "Bone Spirit": [*damage("Magic"), MANA],
+        },
+        "hard": {
+            "Bone Armor": [("Defense +%", "floor", lambda s, n: n * 10)],
         },
     },
     "Cold Spells": {
@@ -238,17 +281,18 @@ def hard_row(name, label, skill):
 
 
 def tables_of(gen, charclass):
-    """The skills table, the missiles by name and {shown name: row} of one class's skills."""
+    """The skills table, the missiles and monsters by name and {shown name: row} of one class's skills."""
     missiles = {r["Missile"]: r for r in gen.tables.table("missiles") if r["Missile"]}
+    monsters = {r["Id"]: r for r in gen.tables.table("monstats") if r["Id"]}
     skills = gen.tables.table("skills")
-    return skills, missiles, {gen.skills[r["*Id"]][0]: r for r in skills
+    return skills, missiles, monsters, {gen.skills[r["*Id"]][0]: r for r in skills
                               if r["charclass"] == charclass and r["*Id"] and r["*Id"] in gen.skills}
 
 
 def context_row(root, name):
     """The `Skill` of a skill by its shown name, for a test."""
-    _skills, missiles, named = tables_of(db.Generator(db.Tables(root)), spec_of(name)["owner"]["charclass"])
-    return Skill(named[name], missiles)
+    _skills, missiles, monsters, named = tables_of(db.Generator(db.Tables(root)), spec_of(name)["owner"]["charclass"])
+    return Skill(named[name], missiles, monsters)
 
 
 def chain(row, by_table_name):
@@ -265,7 +309,7 @@ def records(context, page):
     gen = context.gen
     spec = PAGES[page]
     try:
-        skills, missiles, named = tables_of(gen, spec["owner"]["charclass"])
+        skills, missiles, monsters, named = tables_of(gen, spec["owner"]["charclass"])
     except FileNotFoundError:  # a checkout without a table the topic needs has no pages
         return []
     descs = {r["skilldesc"]: r for r in gen.tables.table("skilldesc") if r["skilldesc"]}
@@ -280,7 +324,7 @@ def records(context, page):
                                   key=lambda s: (db.number(s[1]["reqlevel"]), int(s[1]["*Id"]))):
         if name not in spec["rows"]:
             raise SystemExit(f"wiki: {page} has no rows for {name} (topics/_caster_skills.py)")
-        skill = Skill(row, missiles)
+        skill = Skill(row, missiles, monsters)
         entries.append({
             "name": name, "skill_id": int(row["*Id"]), "icon_frame": db.number(desc["IconCel"]),
             "description": described(gen.tr(desc["str long"], "")),

@@ -861,5 +861,258 @@
   "find": "'''On Casting Sources:''' [[Mang Song's Lesson]] (12% cast level 11), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 1/6/15)",
   "text": "'''On Casting Sources:''' [[Mang Song's Lesson]] (12% cast level 11), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 1/1/6)",
   "why": "magicsuffix.txt of Lower Resist, as PD2's"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Teeth",
+  "wiki_sha": "6b5484bfaa3bfc10",
+  "find": "* '''Range''': 25 yards",
+  "text": "",
+  "why": "left off: a range worked out from missile speed and life is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "checked": [
+   "Melee Splash Radius"
+  ],
+  "why": "skills.txt aurastat2 inc_splash_radius 20"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "checked": [
+   "Poison Length"
+  ],
+  "why": "skills.txt ELen 50"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "* '''Poison Cloud Radius''': 2.66 Yards",
+  "text": "",
+  "why": "left off: the spread of the cloud missiles is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "A Poison Cloud will be released by Poison Strike's weapon hit and any enemy that dies while poisoned by Poison Strike.",
+  "text": "A Poison Cloud is released on every Poison Strike attack, hit or miss.",
+  "why": "PD2 ProjectDiablo.dll srvdo 164 and pd2rX srvdo 164 (docs/research/skills/necromancer-w11.md); left off: the cloud on death"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "Poison Strike does not break Poison Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+  "text": "",
+  "why": "left off: poison pierce against immunes is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "checked": [
+   "Cooldown"
+  ],
+  "why": "skills.txt localdelay 50"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "checked": [
+   "Gains +3 Additional Absorb per point of Energy (includes Necromancer's 25 base Energy)"
+  ],
+  "why": "skills.txt aurastatcalc1 counts all Energy, the 25 base included"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "find": "'''When Struck Sources:''' [[Band of Skulls]] (6% cast level 28), [[Dark Adherent]] (5% cast level 18), [[Boneflesh]] & [[Bone]] (10% cast level 15)",
+  "text": "'''When Struck Sources:''' [[Band of Skulls]] (6% cast level 28), [[Dark Adherent]] (5% cast level 18), [[Boneflesh]] & [[Bone]] (10% cast level 15), [[Defender's Bile]] (1% cast level 25)",
+  "why": "uniqueitems.txt Defender's Bile casts Bone Armor when struck; missing on the wiki"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "checked": [
+   "When Struck Sources",
+   "On Casting Sources",
+   "On Striking Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt and runes.txt"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Corpse Explosion",
+  "wiki_sha": "fba1912b203e4eb7",
+  "find": "|5||5.33||5.66||6||6.33||6.66||7||7.33||7.66||8||8.33||8.66||9||9.33||9.66||10||10.33||10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66",
+  "text": "",
+  "why": "left off: the skill tooltip's radius formula differs from the settled rule"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Corpse Explosion",
+  "wiki_sha": "fba1912b203e4eb7",
+  "checked": [
+   "Additional Damage"
+  ],
+  "why": "skills.txt and skilldesc.txt: calc1 par1 5, calc2 par2 10, calc3 par5 50"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Wall",
+  "wiki_sha": "f0a694caa1e4bf50",
+  "checked": [
+   "Duration",
+   "Mana Cost",
+   "Cooldown"
+  ],
+  "why": "skills.txt par2 600, mana 17, localdelay 25"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Wall",
+  "wiki_sha": "f0a694caa1e4bf50",
+  "checked": [
+   "Bone Armor: +5% Life and Damage per Level",
+   "Bone Prison: +5% Life and Damage per Level"
+  ],
+  "why": "skilldesc.txt dsc3 lines and skills.txt Param7/8"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "checked": [
+   "Poison Length"
+  ],
+  "why": "skills.txt ELen 75"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "find": "* '''Poison Cloud Radius''': 4 Yards",
+  "text": "",
+  "why": "left off: the spread of the cloud missiles is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "find": "* '''Maximum Simultaneous Corpses''': 10",
+  "text": "",
+  "why": "left off: the srvdo code reads no corpse cap; needs a game check"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "find": "*Poison Dagger: +22% Damage per Level",
+  "text": "*Poison Strike: +22% Damage per Level",
+  "why": "the skill's displayed name is Poison Strike"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "checked": [
+   "Corpses created by Desecrate"
+  ],
+  "why": "srvdo 161 picks from the level's monster list (necromancer-w13.md)"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Spear",
+  "wiki_sha": "3af29e23bb93c720",
+  "find": "* '''Range''': 30 Yards",
+  "text": "",
+  "why": "left off: a range worked out from missile speed and life is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Prison",
+  "wiki_sha": "212341fa67f7defb",
+  "checked": [
+   "Duration",
+   "Cooldown"
+  ],
+  "why": "skills.txt par2 600, localdelay 125"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Prison",
+  "wiki_sha": "212341fa67f7defb",
+  "checked": [
+   "Bone Armor: +5% Life and Damage per Level",
+   "Bone Wall: +5% Life and Damage per Level"
+  ],
+  "why": "skilldesc.txt dsc3 lines and skills.txt Param7/8"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "* '''Range''': 11.25 yards",
+  "text": "",
+  "why": "left off: a range worked out from missile speed and life is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "checked": [
+   "Poison Length",
+   "Mana Cost"
+  ],
+  "why": "skills.txt ELen 50 and mana"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "* Poison nova's 22-28 scaling reduced from 16-16 to 12-12",
+  "text": "* Poison nova's 22-28 scaling reduced from 14-14 to 12-12",
+  "why": "the wiki's Season 3 patch page says 14-14 to 12-12"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "* Poison novas 28+ scaling reduced from 22-22 to 14-14",
+  "text": "* Poison novas 28+ scaling reduced from 18-18 to 14-14",
+  "why": "the wiki's Season 3 patch page says 18-18 to 14-14"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Spirit",
+  "wiki_sha": "f402973d4160e660",
+  "find": "* '''Range''': 44.68 yards",
+  "text": "",
+  "why": "left off: a range worked out from missile speed and life is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "Listed Poison Damage is the rounded total over the 2 second duration. For calculating total character Poison Damage, the below \"per-frame\" unrounded damage numbers may be useful:",
+  "text": "Listed Poison Damage is the rounded total over the 2 second duration.",
+  "why": "skills.txt ELen 50; the per-frame table is not on our page"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "Listed Poison Damage is the rounded total over the 2 second duration. See Below for \"per-frame\" unrounded damage numbers:",
+  "text": "Listed Poison Damage is the rounded total over the 2 second duration.",
+  "why": "skills.txt ELen 50; the per-frame table is not on our page"
  }
 ]
