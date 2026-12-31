@@ -605,7 +605,11 @@ def imported(context, page, name, body):
 
 
 def build(context):
-    rows = cube_rows(context)
+    try:
+        rows = cube_rows(context)
+    except FileNotFoundError:  # a tree without the Cube table, as the builder's test fixtures are: no pages
+        return {"id": "recipes", "title": "Recipes and Crafting", "kind": "recipes", "pages": [],
+                "all_page": {**ALL_PAGE, "wiki_page": "Main Page", "sections": []}}
     skipped = left_out(rows)
     rows = [r for r in rows if r.line not in skipped]
     pages = []
