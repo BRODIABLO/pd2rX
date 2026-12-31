@@ -162,6 +162,49 @@ constexpr auto OnMapType(int32_t level) noexcept -> bool {
 // a level on a map type also has core-ui's automap hook (pd2r.level-types.v1)
 auto LevelBuilt(int32_t level) noexcept -> bool;
 
+// --- The map portal beside the waypoint (BRODIABLO/Diablo#1986) -----------------------------------------------------
+// D2R opens the portal on the free spot nearest the player, who may stand on the waypoint: a click on the portal's
+// middle then opens the waypoint menu. Coordinates are game tiles; x - y runs left to right on the screen, x + y down.
+
+struct Spot {
+	int32_t x, y;
+	constexpr auto operator==(const Spot&) const noexcept -> bool = default;
+};
+
+inline constexpr int32_t WaypointSide = 10;  // x - y from the waypoint to a moved portal; 10 was clean in game
+
+// The portal stands where the waypoint takes its clicks (measured in Harrogath)
+constexpr auto OnWaypoint(Spot portal, Spot waypoint) noexcept -> bool {
+	const int32_t dx = portal.x - waypoint.x, dy = portal.y - waypoint.y;
+	return dx - dy > -9 && dx - dy < 9 && dx + dy > -8 && dx + dy < 15;
+}
+
+// The spot straight left or right of the waypoint (on the screen), as high as `portal`: the nearer side, or the other one.
+// An odd height moves one tile toward the waypoint's, since both sums must be even.
+constexpr auto BesideWaypoint(Spot portal, Spot waypoint, bool otherSide) noexcept -> Spot {
+	const int32_t dx = portal.x - waypoint.x, dy = portal.y - waypoint.y;
+	const int32_t down = (dx + dy) / 2;
+	const bool right = (dx - dy > 0) != otherSide;
+	const int32_t side = right ? WaypointSide / 2 : -WaypointSide / 2;
+	return {waypoint.x + down + side, waypoint.y + down - side};
+}
+
+// Where the portal goes: `stock`, D2R's own spot, unless it is on the waypoint; then the free spot `search` finds near one
+// side, else near the other, else `stock` after all. `search(Spot wanted, Spot* found)` is false when nothing is free.
+template <typename Search>
+constexpr auto PortalSpot(Spot stock, Spot waypoint, Search&& search) noexcept -> Spot {
+	if (!OnWaypoint(stock, waypoint)) {
+		return stock;
+	}
+	for (const bool otherSide : {false, true}) {
+		Spot found {};
+		if (search(BesideWaypoint(stock, waypoint, otherSide), &found) && !OnWaypoint(found, waypoint)) {
+			return found;
+		}
+	}
+	return stock;
+}
+
 // --- The use-consume patch (Cartographer's, see the top) ------------------------------------------------------------
 
 inline constexpr const char* UseConsumeSignature = "48 8B 44 24 78 44 88 65 A0 44 38 60 01 0F 84 ?? ?? ?? ?? 8B 45 F0 85 C0";

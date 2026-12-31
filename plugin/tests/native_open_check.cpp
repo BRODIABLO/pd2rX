@@ -86,6 +86,37 @@ int main() {
 	check("Horazon picks only built levels", HorazonLevel(171, 2, 5, only182) == 182 && HorazonLevel(182, 2, 5, only182) == 0);
 	check("Horazon off a tiered map: none", HorazonLevel(171, 0, 3, anyLevel) == 0 && HorazonLevel(189, 4, 3, anyLevel) == 0);
 
+	// The map portal and the waypoint (BRODIABLO/Diablo#1986): every portal place of the game check, in Harrogath
+	constexpr Spot waypoint {5114, 5069};
+	check("on the pad: the waypoint takes the click", OnWaypoint({5112, 5070}, waypoint) && OnWaypoint({5121, 5076}, waypoint));
+	check("beside it: the portal takes the click",
+	      !OnWaypoint({5109, 5074}, waypoint) && !OnWaypoint({5121, 5065}, waypoint) && !OnWaypoint({5120, 5078}, waypoint) &&
+	          !OnWaypoint({5109, 5066}, waypoint));
+	check("a portal opened away is off the pad", !OnWaypoint({5102, 5036}, waypoint));
+	const auto free = [](Spot wanted, Spot* found) { return *found = wanted, true; };
+	check("from the pad to the clean spot on the left", PortalSpot({5112, 5070}, waypoint, free) == Spot {5109, 5074});
+	check("right of the middle: to the right", PortalSpot({5116, 5068}, waypoint, free) == Spot {5119, 5064});
+	bool stays = true, moved = true;
+	for (int32_t x = waypoint.x - 40; x <= waypoint.x + 40; ++x) {
+		for (int32_t y = waypoint.y - 40; y <= waypoint.y + 40; ++y) {
+			const Spot stock {x, y}, put = PortalSpot(stock, waypoint, free);
+			stays = stays && (OnWaypoint(stock, waypoint) || put == stock);
+			moved = moved && !OnWaypoint(put, waypoint);
+		}
+	}
+	check("a portal off the pad never moves", stays);
+	check("a portal on the pad always leaves it", moved);
+	int searches = 0;
+	const auto leftBlocked = [&](Spot wanted, Spot* found) { return *found = wanted, ++searches == 2; };
+	check("no free spot on the nearer side: the other side",
+	      PortalSpot({5112, 5070}, waypoint, leftBlocked) == Spot {5119, 5064} && searches == 2);
+	const auto leftDrifts = [&](Spot wanted, Spot* found) {
+		return *found = wanted.x < waypoint.x ? Spot {5113, 5070} : wanted, true;
+	};
+	check("a free spot back on the pad: the other side", PortalSpot({5112, 5070}, waypoint, leftDrifts) == Spot {5119, 5064});
+	const auto none = [](Spot, Spot*) { return false; };
+	check("no free spot at all: D2R's own", PortalSpot({5112, 5070}, waypoint, none) == Spot {5112, 5070});
+
 	const uint8_t live[] = {0x48, 0x8B, 0x44, 0x24, 0x78, 0x44, 0x88, 0x65, 0xA0, 0x44,
 	                        0x38, 0x60, 0x01, 0x0F, 0x84, 0x10, 0x01, 0x00, 0x00};
 	const uint8_t want[] = {0x44, 0x88, 0x65, 0xA0, 0x48, 0x8B, 0x4C, 0x24, 0x78, 0x22,

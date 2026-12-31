@@ -1,0 +1,1 @@
+- A map opened on the Harrogath waypoint now puts its portal beside it, so a click enters the map.
