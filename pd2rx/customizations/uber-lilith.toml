@@ -1,0 +1,66 @@
+# BRODIABLO/Diablo#2172. Only the Uber encounter uses this unit.
+
+[[change]]
+id = "uber-lilith-pd2rx-lilith-json"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith.json"
+
+[[change]]
+id = "uber-lilith-lilith-alb-texture"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/lilith_alb.texture"
+
+[[change]]
+id = "uber-lilith-lilith-ash-texture"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/lilith_ash.texture"
+
+[[change]]
+id = "uber-lilith-lilith-msk-texture"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/lilith_msk.texture"
+
+[[change]]
+id = "uber-lilith-lilith-nrm-texture"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/lilith_nrm.texture"
+
+[[change]]
+id = "uber-lilith-lilith-orm-texture"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/lilith_orm.texture"
+
+[[change]]
+id = "uber-lilith-torso-lod0-model"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/torso_lod0.model"
+
+[[change]]
+id = "uber-lilith-torso-lod1-model"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/torso_lod1.model"
+
+[[change]]
+id = "uber-lilith-torso-lod2-model"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/torso_lod2.model"
+
+[[change]]
+id = "uber-lilith-torso-lod3-model"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_lilith/torso_lod3.model"
+
+[[change]]
+id = "uber-lilith-monsters-json"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ['"uberandariel": "pd2rx_lilith"', '"andariel": "andariel"', '"andarielMap": "andariel"']
+why = "Lilith shared the campaign boss model."
+verify = "Spawn 707 and 156 together in Hell. Only Lilith has wings and a long dress."
+
+[[change]]
+id = "uber-lilith-model-lod-desc-bin"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Register the four skinned detail levels of Lilith’s torso."
+verify = "Check that the new record matches pd2rx/art/lilith/lod.json."
