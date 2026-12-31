@@ -379,6 +379,58 @@ def stripped(context, rows):
     return collapse(merge(found))
 
 
+PIECE = "Larzuk's Puzzlepiece"
+BOX = "Larzuk's Puzzlebox"
+
+
+def either_puzzle(found):
+    """A Puzzlebox recipe and the Puzzlepiece recipe that makes the same thing become one."""
+    lines = [(tuple(needs), tuple(makes)) for needs, makes in found]
+    pieces = {(needs, makes) for needs, makes in lines if PIECE in needs}
+    out, merged = [], set()
+    for needs, makes in lines:
+        twin = (tuple(PIECE if n == BOX else n for n in needs), makes)
+        if BOX in needs and twin in pieces:
+            merged.add(twin)
+            needs = tuple(f"{BOX} or Puzzlepiece" if n == BOX else n for n in needs)
+            makes = (*makes, "The Puzzlepiece does not work on unique or set items")
+        out.append((needs, makes))
+    return [(list(needs), list(makes)) for needs, makes in out if (needs, makes) not in merged]
+
+
+def listed(words):
+    return " or ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+
+
+def by_item_type(found):
+    """The recipes that take the same ingredients and do the same to different item types become one row; what
+    only one type gains is named after it. A row that does not start with an item and end in "Your <type>" stays."""
+    groups = {}
+    for needs, makes in found:
+        head, _, done = makes[0].partition(", ")
+        kind = head.removeprefix("Your ")
+        key = ("\n".join(needs[1:]), done) if head != kind and needs[0].endswith(f" {kind}") else (len(groups),)
+        groups.setdefault(key, []).append((kind, needs, makes))
+    out = []
+    for same in groups.values():
+        if len(same) == 1:
+            out.append(same[0][1:])
+            continue
+        prefixes, bonuses = {}, {}
+        for kind, needs, makes in same:
+            prefixes.setdefault(needs[0][:-len(kind)], []).append(kind)
+            bonuses.setdefault(tuple(makes[1:]), []).append(kind)
+        items = [f"{prefix}{listed(kinds)}" for prefix, kinds in prefixes.items()]
+        items[1:] = [f"or {item}" for item in items[1:]]
+        _, needs, makes = same[0]
+        result = [", ".join(filter(None, ["Your item", makes[0].partition(", ")[2]]))]
+        for extra, kinds in bonuses.items():
+            every = len(kinds) == len(same)
+            result += [line if every else f"{listed(kinds)}: {line}" for line in extra]
+        out.append(([*items, *needs[1:]], result))
+    return out
+
+
 def table(title, head, found, pd2rx=False):
     return {"title": title + (" (pd2rX)" if pd2rx else ""), "head": head,
             "rows": [[needs, makes] for needs, makes in found]}
@@ -398,6 +450,9 @@ def deposits(context, rows):
              [f"Your {word(context.gen, 'boh')}", f"{low:g} to {high:g} Soul Points for each shard"])]
 
 
+BY_ITEM_TYPE = {"Add sockets", "Upgrade an item to exceptional or elite"}
+
+
 def recipe_entries(context, rows):
     out = []
     for heading, groups in GROUPS["Recipes"]:
@@ -408,6 +463,8 @@ def recipe_entries(context, rows):
             found = deposits(context, picked) + stripped(context, [r for r in picked if not r.has("sfg")])
             for needs, makes in stripped(context, [r for r in picked if r.line in PD2RX_ONLY]):
                 found[found.index((needs, makes))] = (needs, [*makes, "pd2rX"])
+            if title in BY_ITEM_TYPE:
+                found = by_item_type(either_puzzle(found))
             tables.append(table(title, ["Ingredients", "Result"], found, ours))
         out.append(entry(heading, used, tables))
     return out
@@ -463,7 +520,7 @@ def outcome(context, r):
         return "rare", "Becomes a rare item of the same type"
     if sockets(r, ""):
         return "sockets", "Gains sockets: " + sockets(r, "")[5:]
-    text = ", ".join(modifiers(context, r))
+    text = "\n".join(modifiers(context, r))  # one line per property: a cell lists them
     if r.o not in ("useitem", "usetype"):
         name = " ".join([*(QUALITIES[t] for t in r.out if t in QUALITIES), word(context.gen, r.o)])
         return "item", f"Becomes: {name}"
@@ -535,6 +592,10 @@ def chances(context, rows, types, states):
     return named, total
 
 
+def cell(text):
+    return text.split("\n") if "\n" in text else text
+
+
 def chance_table(title, head, columns, total, kinds=None):
     """A table of outcomes against the chance in each column; `kinds` sums the outcomes of one kind."""
     keys = list(dict.fromkeys(key for column in columns.values() for key in column))
@@ -543,7 +604,7 @@ def chance_table(title, head, columns, total, kinds=None):
                           for column in columns.values())]
                 for kind, label in kinds if any(k[0] == kind for k in keys)]
     else:
-        rows = [[key[1], *(percent(column[key], total) if key in column else "-" for column in columns.values())]
+        rows = [[cell(key[1]), *(percent(column[key], total) if key in column else "-" for column in columns.values())]
                 for key in keys if key[0] == "modifier"]
     return {"title": title, "head": [head, *columns], "rows": rows}
 
@@ -582,7 +643,7 @@ def corruption_entries(context, rows):
         keys = list(dict.fromkeys(key for column in columns.values() for key in column))
         name = f"Tier {tier[1]} maps" if tier[1].isdigit() else "Maps"
         tables.append({"title": name, "head": ["Result", *(["Chance"] if len(columns) == 1 else columns)],
-                       "rows": [[key[1], *(percent(c[key], total) if key in c else "-" for c in columns.values())]
+                       "rows": [[cell(key[1]), *(percent(c[key], total) if key in c else "-" for c in columns.values())]
                                 for key in keys]})
     out.append(entry("Map Corruptions", [r for r in shard if on_map(r)], tables))
 
@@ -590,7 +651,7 @@ def corruption_entries(context, rows):
     keys = list(dict.fromkeys(key for column in columns.values() for key in column))
     out.append(entry("Annihilus Corruptions", anni, [{
         "title": "", "head": ["Result", "Chance"],
-        "rows": [[key[1], percent(next(iter(columns.values()))[key], total)] for key in keys]}]))
+        "rows": [[cell(key[1]), percent(next(iter(columns.values()))[key], total)] for key in keys]}]))
     return out
 
 

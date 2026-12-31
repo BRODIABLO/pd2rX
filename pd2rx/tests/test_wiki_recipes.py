@@ -49,6 +49,18 @@ class CubePages(unittest.TestCase):
         never = {row.line for row in self.rows if row.mod == "levelreq"}
         self.assertEqual(never - {*self.left_out}, set())
 
+    def test_item_types_that_share_a_recipe_share_a_row(self):
+        for entry in self.entries:
+            for table in entry["tables"]:
+                if table["title"] in recipes.BY_ITEM_TYPE:
+                    seen = [(tuple(needs[1:]), makes[0].partition(", ")[2]) for needs, makes in table["rows"]
+                            if needs[0].startswith(("Unsocketed", "Basic", "Exceptional"))]
+                    self.assertEqual(len(seen), len(set(seen)), table["title"])
+        upgrades = "\n".join(texts([entry for entry in self.entries if entry["name"] == "Upgrading Recipes"]))
+        for bonus in ("Staff: +20% Faster Cast Rate", "Bow Quiver: +8 to Maximum Damage",
+                      "Spiked Shield: Attacker Takes Damage of [64-84]"):
+            self.assertIn(bonus, upgrades)
+
     def test_no_drop_rate_that_is_about_to_change_is_shown(self):
         self.assertEqual([text for text in texts(self.entries) if RATE.search(text) and NO_RATE.search(text)], [])
 
