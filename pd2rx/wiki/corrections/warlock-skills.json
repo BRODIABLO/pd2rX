@@ -235,6 +235,12 @@
  },
  {
   "page": "Eldritch Skills",
+  "section": "Blade Warp",
+  "text": "The damage shown here and on the in-game tooltip is before Mirrored Blades. The thrown weapon and its explosion deal 50% of it without Mirrored Blades, and more as that skill's level rises (108% at level 20).",
+  "why": "skills.txt calc6 (Mirrored Blades clc6, dm12); pd2rX docs/research/warlock/mechanics.md"
+ },
+ {
+  "page": "Eldritch Skills",
   "section": "Eldritch Blast",
   "text": "A magic nova that damages only hexed enemies, steals life and mana and refreshes their hex.",
   "why": "skills.txt; pd2rX docs/research/warlock/mechanics.md"

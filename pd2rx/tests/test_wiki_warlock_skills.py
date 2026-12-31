@@ -55,6 +55,12 @@ class Numbers(unittest.TestCase):
                 self.assertNotIn("imported", found)
                 self.assertTrue(found["rows"] or found["corrections"], found["name"])
 
+    def test_blade_warp_says_what_mirrored_blades_does_to_its_damage(self):
+        texts = " ".join(c["text"] for c in entry("Blade Warp")["corrections"])
+        start, late = row("Mirrored Blades", "Mirrored Blade Damage (%)")[0:20:19]
+        self.assertIn("deal 50% of it without Mirrored Blades", texts)
+        self.assertIn(f"({late}% at level 20)", texts)
+
     def test_no_radius_is_printed(self):
         labels = [r["label"] for p in topic()["pages"] for e in p["entries"] for r in e["rows"]]
         self.assertEqual([x for x in labels if "adius" in x or "Width" in x or "Range" in x], [])
