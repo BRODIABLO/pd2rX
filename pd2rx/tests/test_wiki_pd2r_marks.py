@@ -237,7 +237,7 @@ class Rules(unittest.TestCase):
     def test_a_changed_register_file_needs_a_wiki_table_or_a_reason(self):
         silent = self.register("silent.toml", '[[change]]\nid = "x"\n')
         said = [self.register("rule.toml", NEW_RULE), self.register("skip.toml", '[[wiki]]\nskip = "CI only"\n')]
-        others = ["pd2rx/customizations/deleted.toml", "pd2rx/customizations.toml", "plugin/a.cpp"]
+        others = ["pd2rx/customizations/deleted.toml", "pd2rx/customizations.toml", "a.cpp"]
         found = rules.problems(self.root, self.built(), [silent, *said, *others])
         self.assertEqual(len(found), 1, found)
         self.assertIn("silent.toml", found[0])
