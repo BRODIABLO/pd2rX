@@ -30,6 +30,15 @@ NEW_POTIONS = {"cps": "Chilling Potion", "cpm": "Frost Potion", "cpl": "Freezing
                "lps": "Charged Potion", "lpm": "Static Potion", "lpl": "Shock Potion"}
 
 
+# Item types whose name in itemtypes.txt is not the game's: the three charms are one size up, "Missile" is the quivers.
+TYPE_NAMES = {"mcha": "Large Charm", "lcha": "Grand Charm", "misl": "Quiver", "tors": "Body Armor", "h2h": "Claw",
+              "rod": "Staff, Wand or Scepter"}
+
+
+def type_name(gen, code):
+    return TYPE_NAMES.get(code) or gen.type_name(code)
+
+
 def item_name(gen, row):
     """A base item's name. The game shows a potion as its icon and at most a number, which reads as no name here."""
     name = gen.base_name(row)

@@ -60,7 +60,7 @@
     "section": "Affix Rules",
     "wiki_sha": "cda6fc222d03ee6a",
     "find": "Item types are colored <span class=\"d2-blue\">blue</span> if the affix can only appear on <span class=\"d2-blue\">magic</span> versions, and <span class=\"d2-yellow\">yellow</span> if they can appear on <span class=\"d2-blue\">magic</span> ''and'' <span class=\"d2-yellow\">rare</span>/<span class=\"d2-orange\">crafted</span> versions. In tables that include a rarity column, the possible rarities on which an affix can spawn are indicated as follows: <span class=\"d2-blue\">M</span> (magic), <span class=\"d2-yellow\">R</span> (rare), and <span class=\"d2-orange\">C</span> (crafted).",
-    "text": "Our tables show this in the On column.",
+    "text": "Our tables show this in the On column. Affixes marked Magic, Rare can also be on crafted items; those marked Rare cannot.",
     "why": "the sentences describe the PD2 wiki's table colours, not our tables"
   },
   {

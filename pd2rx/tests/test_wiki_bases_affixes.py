@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -107,6 +108,34 @@ class Pages(unittest.TestCase):
                 cells = known.get(gen.tr(row["index"], row["index"]).casefold())
                 if cells and cells[1] in ("Unique", "Set") and row[code] in gen.bases:
                     self.assertGreaterEqual(int(cells[3]), int(gen.bases[row[code]]["levelreq"] or 0), cells[0])
+
+    def affix_rows(self):
+        return [(entry["group"], entry["row"]) for entry in self.pages["Item Affixes"]["entries"]]
+
+    def test_an_affix_is_rare_only_where_a_base_it_rolls_on_can_be_rare(self):
+        charms = [row for group, row in self.affix_rows() if group.startswith("Charm")]
+        self.assertEqual({row[3] for row in charms}, {"Magic"})
+        self.assertIn("Magic, Rare", {row[3] for _, row in self.affix_rows()})
+
+    def test_every_printed_item_type_has_a_base_that_exists(self):
+        types = " ".join(row[2] for _, row in self.affix_rows())
+        self.assertNotIn("PVP", types.upper())
+        self.assertEqual([row[0] for _, row in self.affix_rows() if not row[2] or row[2].startswith(" (not")], [])
+
+    def test_item_types_carry_the_names_the_game_gives_them(self):
+        types = {row[2] for _, row in self.affix_rows()}
+        text = " ".join(types)
+        for raw in ("Medium Charm", "Missile(?! Weapon)", "Staves And Rods", "Hand to Hand"):
+            self.assertNotRegex(text, raw)
+        for name in ("Small Charm", "Large Charm", "Grand Charm", "Quiver", "Body Armor", "Claw",
+                     "Staff, Wand or Scepter"):
+            self.assertIn(name, text)
+
+    def test_the_affix_rules_say_which_affixes_crafted_items_take(self):
+        path = ROOT / "pd2rx" / "wiki" / "corrections" / "bases-affixes.json"
+        ours = [c.get("text", "") for c in json.loads(path.read_text(encoding="utf-8")) if c.get("section") == "Affix Rules"]
+        self.assertIn("Affixes marked Magic, Rare can also be on crafted items; those marked Rare cannot.",
+                      " ".join(ours))
 
     def test_map_affix_lines_name_their_stat(self):
         context = content.Context(ROOT, [], None, None)

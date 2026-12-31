@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import source
-from ._bases_affixes import empty, intro, missing, stats, unlisted
+from ._bases_affixes import empty, intro, missing, stats, type_name, unlisted
 
 ORDER = 401
 # Weights in hundredths: each column holds its longest word of the tables at the in-game text size.
@@ -25,21 +25,29 @@ def explanations(text):
 
 
 def records(context, table):
-    """[(row, [cells])] of the affixes that can spawn."""
+    """[(row, [cells])] of the affixes that can spawn. A type without a base that drops, as the PvP charms, is not
+    named, and a row with no type left is not listed."""
     gen = context.gen
+    bases = [(gen.ancestors(db.values(b["type"], b["type2"])), b["type"]) for b in gen.bases.values()
+             if b["spawnable"] == "1"]
+    exist = set().union(*(found for found, _ in bases))
     out = []
     for r in gen.tables.table(table):
         if r["spawnable"] != "1" or not db.number(r["frequency"]):
             continue
         lines = stats(context, [[r[f"mod{i}{p}"] for p in ("code", "param", "min", "max")] for i in (1, 2, 3)],
                       db.number(r["level"]))
-        types = db.values(*[r[f"itype{i}"] for i in range(1, 8)])
-        without = db.values(*[r[f"etype{i}"] for i in range(1, 6)])
-        words = ", ".join(map(gen.type_name, types))
+        types = [t for t in db.values(*[r[f"itype{i}"] for i in range(1, 8)]) if t in exist]
+        without = [t for t in db.values(*[r[f"etype{i}"] for i in range(1, 6)]) if t in exist]
+        if not types:
+            continue
+        words = ", ".join(type_name(gen, t) for t in types)
         if without:
-            words += " (not " + ", ".join(map(gen.type_name, without)) + ")"
+            words += " (not " + ", ".join(type_name(gen, t) for t in without) + ")"
         level = r["level"] + (f"-{r['maxlevel']}" if r["maxlevel"] else "")
-        quality = {"1": "Magic, Rare", "3": "Rare"}.get(r["rare"], "Magic")
+        rare = any(gen.types[own]["Rare"] == "1" for found, own in bases
+                   if not found.isdisjoint(types) and found.isdisjoint(without))
+        quality = {"1": "Magic, Rare", "3": "Rare"}[r["rare"]] if rare and r["rare"] in ("1", "3") else "Magic"
         out.append((types, db.number(r["group"]), [gen.tr(r["Name"], r["Name"]), "; ".join(lines) or "-", words,
                                                   quality, level, r["levelreq"] or "0", r["frequency"]]))
     return sorted(out, key=lambda item: item[1])

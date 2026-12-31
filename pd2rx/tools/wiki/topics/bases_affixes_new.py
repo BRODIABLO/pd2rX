@@ -5,7 +5,7 @@ import re
 import item_database as db
 
 from .. import markup
-from ._bases_affixes import empty, item_name, missing, unlisted
+from ._bases_affixes import empty, item_name, missing, type_name, unlisted
 
 ORDER = 403
 HEAD = [["Item", 3], ["Kind", 2], ["Base", 2], ["Req Level", 1]]
@@ -33,9 +33,9 @@ def known(gen):
             types = db.values(*[row[f"itype{i}"] for i in range(1, 7)])
             previous = out.get(name.casefold())
             if previous and previous[1] == "Runeword":  # one runeword over several rows
-                types = db.distinct([*previous[2].split(", "), *map(gen.type_name, types)])
+                types = db.distinct([*previous[2].split(", "), *(type_name(gen, t) for t in types)])
             else:
-                types = [gen.type_name(t) for t in types]
+                types = [type_name(gen, t) for t in types]
             out[name.casefold()] = [name, "Runeword", ", ".join(types), str(max(levels))]
     return out
 
