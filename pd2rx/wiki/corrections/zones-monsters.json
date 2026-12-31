@@ -1,0 +1,234 @@
+[
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "Regular monsters have a monster level equal to the level of the zone they're found in and champion/unique monsters have a monster level that is +2/+3 higher than that. A monster's level determines which [https://diablo2.diablowiki.net/Treasure_Classes treasure classes] it can drop items from. Monsters drop items with item levels equal to their monster level, which influences the [[Item_Affixes|affixes]] and [[Item_Bases#Sockets|sockets]] those items can get. Note that super unique monsters can have monster levels which don't follow this general format.",
+    "text": "A monster's level determines which [https://diablo2.diablowiki.net/Treasure_Classes treasure classes] it can drop items from. Monsters drop items with item levels equal to their monster level, which influences the [[Item_Affixes|affixes]] and [[Item_Bases#Sockets|sockets]] those items can get.",
+    "why": "The +0/+2/+3 monster level rule is engine code: a game check still decides it."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* Many zones have had their zone level increased (shown [[Zones#Zone_Levels|below]]; included in-game next to the zone name in the upper right corner)",
+    "text": "* Many zones have had their zone level increased (shown [[Zones#Zone_Levels|below]])",
+    "why": "The in-game area level display was not checked."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* The 3 red portal zones in Act 5 (Abaddon, Pit of Acheron, Infernal Pit) have had their density increased by 40-50%, and Mausoleum & Crypt have had their density increased by 9%",
+    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 45 zones, the Secret Cow Level included.{pd2rX}",
+    "why": "levels.txt MonDen(H): 1.13c 800/800/700 and 1056, pd2rX 2000 and 1884; customizations/balanced-density.toml."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* The Maggot Lair and Arcane Sanctuary in Act 2 have wider pathways",
+    "text": "",
+    "why": "Wider pathways were not checked."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* Lower Kurast no longer has super chests due to their mismatched risk/reward",
+    "text": "",
+    "why": "Super chests were not checked."
+  },
+  {
+    "page": "Zones",
+    "section": "Zone Levels",
+    "wiki_sha": "894f88a126a3b8bc",
+    "find": "| Swampy Pit Level 3 || 21 || 51 || 85 || A3 Flayer Jungle || || || Witch Doctor Endugu",
+    "text": "| Swampy Pit Level 3 || 21 || 51 || 85 || A3 Flayer Jungle || || || ",
+    "why": "Endugu is placed in the Flayer Dungeon's rooms, not the Swampy Pit's."
+  },
+  {
+    "page": "Zones",
+    "section": "Zone Levels",
+    "wiki_sha": "894f88a126a3b8bc",
+    "find": "| Flayer Dungeon Level 1 || 22 || 51 || 81 || A3 Flayer Jungle || || || ",
+    "text": "| Flayer Dungeon Level 1 || 22 || 51 || 85 || A3 Flayer Jungle || || || ",
+    "why": "levels.txt Id 88 MonLvlEx(H) is 85."
+  },
+  {
+    "page": "Zones",
+    "section": "Zone Levels",
+    "wiki_sha": "894f88a126a3b8bc",
+    "find": "| Flayer Dungeon Level 3 || 22 || 51 || <span class=\"nmod\">85</span> || A3 Flayer Jungle || || <span class=\"omod\">83</span> || ",
+    "text": "| Flayer Dungeon Level 3 || 22 || 51 || <span class=\"nmod\">85</span> || A3 Flayer Jungle || || <span class=\"omod\">83</span> || Witch Doctor Endugu",
+    "why": "Endugu is placed in DungRm*B.ds1 and was seen there in two games."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "Level 85 zones are the zones in which the highest level items (TC 87) can be found from both champion and unique monsters since 85+2 and 85+3 are both at least 87. This means the highest level items can also be found in level 84 zones from unique monsters.",
+    "text": "",
+    "why": "Rests on champion +2 and unique +3 levels: a game check still decides it."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "The following chart lists all level 85 zones with the amount of monster types in those zones that have immunities. Some monster types have multiple immunities and contribute toward the amounts in multiple columns. Unique monsters may still have other immunities since they have random bonuses. For example, \"2 + 1\" means there are 2 normal monster types that spawn with immunities and 1 super unique pack that spawns with immunities.",
+    "text": "The following chart lists level 85 zones with the amount of monster types in those zones that have immunities. Some monster types have multiple immunities and contribute toward the amounts in multiple columns. Unique monsters may still have other immunities since they have random bonuses. For example, \"2 + 1\" means there are 2 normal monster types that spawn with immunities and 1 super unique pack that spawns with immunities.",
+    "why": "Some level 85 zones have no proven counts."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "These immunities haven't changed in PD2 so the [https://www.theamazonbasin.com/wiki/index.php?title=Act_1_Summary_(Hell) Amazon Basin wiki] has more comprehensive color-coded resistance/immunity charts for each zone.",
+    "text": "",
+    "why": "Several zones have fewer immunes than in vanilla; the sentence is wrong."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Catacombs 3 ||  ||  || 1 || 1 || 1 ||  || A1 || 73 <!-- Ghoul (100 Fire), Afflicted (100 Lightning), The Banished (150 Cold), Gargoyle Trap (1000 Cold) -->",
+    "text": "| Catacombs 3 ||  ||  || 2 || 1 || 1 ||  || A1 || 73 <!-- Ghoul (100 Fire), Afflicted (100 Lightning), The Banished (150 Cold), Gargoyle Trap (1000 Cold) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Swampy Pit 1 ||  ||  || 1 || 2 ||  || 3 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Preserved Dead (105 Poison), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "text": "| Swampy Pit 1 ||  ||  || 1 || 4 || 1 || 4 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Preserved Dead (105 Poison), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Swampy Pit 2 ||  ||  || 2 || 2 ||  || 3 || A3 Flayer Jungle || 85 <!-- Drowned Carcass (110 Fire), Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "text": "| Swampy Pit 2 ||  ||  || 2 || 4 || 1 || 3 || A3 Flayer Jungle || 85 <!-- Drowned Carcass (110 Fire), Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Swampy Pit 3 ||  ||  || 1 || 2 ||  || 2 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison) -->",
+    "text": "| Swampy Pit 3 ||  ||  || 1 || 2 || 1 || 1 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Flayer Dungeon 3 || 1 ||  || 2 + 1 || 1 || 3 || 2 || A3 Flayer Jungle || 83 <!-- Dark Shape (100 Physical), Flayer Shaman (115 Fire), Soul Killer Shaman (120 Fire), Soul Killer (110 Lightning), Flayer (100 Cold), Flayer #2 (140 Cold), Gloombat (100 Cold), Soul Killer #2 (110 Poison), Undead Flayer (110 Poison), Witch Doctor Endugu (120 Fire) -->",
+    "text": "| Flayer Dungeon 3 ||  ||  || 1 + 1 || 0 + 1 || 2 || 1 || A3 Flayer Jungle || 83 <!-- Dark Shape (100 Physical), Flayer Shaman (115 Fire), Soul Killer Shaman (120 Fire), Soul Killer (110 Lightning), Flayer (100 Cold), Flayer #2 (140 Cold), Gloombat (100 Cold), Soul Killer #2 (110 Poison), Undead Flayer (110 Poison), Witch Doctor Endugu (120 Fire) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Sewers 1 ||  || 1 ||  || 1 || 1 + 1 ||  || A3 Kurast Bazaar & Upper Kurast || 85",
+    "text": "| Sewers 1 ||  || 1 ||  || 1 || 1 + 1 || 4 || A3 Kurast Bazaar & Upper Kurast || 85",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Plains of Despair ||  ||  || 2 || 2 || 2 ||  || A4 || 83",
+    "text": "| Plains of Despair ||  ||  || 2 || 2 || 2 || 1 || A4 || 83",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Abaddon || 1 ||  || 3 || 1 || 1 || 2 || A5 Frigid Highlands || 85 <!-- Blood Lord (100 Physical), Demon Imp (110 Fire), Balrog (140 Fire), Hell Spawn (110 Fire), Strangler (100 Lightning), Hell Witch (145 Cold), Horror Archer (140 Poison), Undead Stygian Doll (105 Poison) -->",
+    "text": "| Abaddon || 1 ||  || 3 || 1 || 1 || 1 || A5 Frigid Highlands || 85 <!-- Blood Lord (100 Physical), Demon Imp (110 Fire), Balrog (140 Fire), Hell Spawn (110 Fire), Strangler (100 Lightning), Hell Witch (145 Cold), Horror Archer (140 Poison), Undead Stygian Doll (105 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Infernal Pit ||  ||  || 6 || 1 || 4 || 1 || A5 Frozen Tundra || 85 <!-- Demon Trickster (115 Fire), Fire Boar (110 Fire), Balrog (140 Fire), Salamander (115 Fire), Stygian Doll (110 Fire), Doom Knight (130 Fire), Night Lord (100 Lightning), Blood Boss (150 Cold), Hell Witch (160 Cold), Blood Lord (125 Cold), Oblivion Knight (140 Cold), Unholy Corpse (120 Poison) -->",
+    "text": "| Infernal Pit ||  ||  || 6 || 1 || 3 ||  || A5 Frozen Tundra || 85 <!-- Demon Trickster (115 Fire), Fire Boar (110 Fire), Balrog (140 Fire), Salamander (115 Fire), Stygian Doll (110 Fire), Doom Knight (130 Fire), Night Lord (100 Lightning), Blood Boss (150 Cold), Hell Witch (160 Cold), Blood Lord (125 Cold), Oblivion Knight (140 Cold), Unholy Corpse (120 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Worldstone Keep 1 ||  ||  || 4 || 2 || 5 || 2 || A5 || 85 <!-- Death Lord (120 Fire), Soul Killer Shaman (130 Fire), Soul Killer (115 Fire), Soul Killer #2 (115 Fire), Black Lancer (100 Lightning), Zealot (100 Lightning), Vile Witch (155 Cold), Invader (160 Cold), Flesh Spawner (145 Cold), Flesh Beast (145 Cold), Ghoul Lord (130 Cold), Unholy Corpse (120 Poison), Fetid Defiler (110 Poison) -->",
+    "text": "| Worldstone Keep 1 ||  ||  || 4 || 2 || 5 || 1 || A5 || 85 <!-- Death Lord (120 Fire), Soul Killer Shaman (130 Fire), Soul Killer (115 Fire), Soul Killer #2 (115 Fire), Black Lancer (100 Lightning), Zealot (100 Lightning), Vile Witch (155 Cold), Invader (160 Cold), Flesh Spawner (145 Cold), Flesh Beast (145 Cold), Ghoul Lord (130 Cold), Unholy Corpse (120 Poison), Fetid Defiler (110 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Throne of Destruction ||  || 1 + 1 || 4 + 1 || 1 || 3 + 1 || 3 + 2 || A5 || 85 <!-- Horadrim Ancient (100 Magic), Death Lord (120 Fire), Assailant (130 Fire), Pit Lord (145 Fire), Doom Knight (140 Fire), Burning Soul (100 Lightning 115 Poison), Hell Witch (160 Cold), Dark Lord (135 Cold), Oblivion Knight (145 Cold), Undead Soul Killer (110 Poison), Serpent Magus (115 Poison), Achmel the Cursed (100 Magic 125 Poison), Death Mage minions (? Cold), Ventar the Unholy (120 Poison), Lister the Tormentor (120 Fire) -->",
+    "text": "| Throne of Destruction ||  || 1 + 1 || 4 + 2 || 1 || 3 || 2 + 2 || A5 || 85 <!-- Horadrim Ancient (100 Magic), Death Lord (120 Fire), Assailant (130 Fire), Pit Lord (145 Fire), Doom Knight (140 Fire), Burning Soul (100 Lightning 115 Poison), Hell Witch (160 Cold), Dark Lord (135 Cold), Oblivion Knight (145 Cold), Undead Soul Killer (110 Poison), Serpent Magus (115 Poison), Achmel the Cursed (100 Magic 125 Poison), Death Mage minions (? Cold), Ventar the Unholy (120 Poison), Lister the Tormentor (120 Fire) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Matron's Den ||  ||  ||  || 1 || 3 || 0 + 1 || Pandemonium Event || 83 <!-- Black Lancer (100 Lightning), Vile Witch (155 Cold), Flesh Hunter (150 Cold), Dark Archer (140 Cold), Lilith (185 Poison) -->",
+    "text": "| Matron's Den ||  ||  ||  ||  ||  ||  || Pandemonium Event || 83 <!-- Black Lancer (100 Lightning), Vile Witch (155 Cold), Flesh Hunter (150 Cold), Dark Archer (140 Cold), Lilith (185 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Forgotten Sands || 1 ||  || 1 || 2 || 0 + 1 || 2 || Pandemonium Event || 83 <!-- Hell Swarm (100 Physical), Arach (120 Fire), Steel Scarab (100 Lightning), Blood Maggot (100 Lightning 105 Poison), Blood Maggot Young (105 Poison), Duriel (150 Cold) -->",
+    "text": "| Forgotten Sands ||  ||  ||  || 1 ||  || 1 || Pandemonium Event || 83 <!-- Hell Swarm (100 Physical), Arach (120 Fire), Steel Scarab (100 Lightning), Blood Maggot (100 Lightning 105 Poison), Blood Maggot Young (105 Poison), Duriel (150 Cold) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Furnace of Pain ||  || 1 || 4 || 1 || 3 + 1 || 1 || Pandemonium Event || 83 <!-- Pit Lord (145 Magic 145 Fire 145 Lightning 145 Cold 145 Poison), Hell Spawn (115 Fire), Doom Knight (140 Fire), Demon Trickster (115 Fire), Hell Whip (160 Cold), Oblivion Knight (145 Cold), Izual (185 Cold) -->",
+    "text": "| Furnace of Pain ||  ||  || 2 ||  ||  ||  || Pandemonium Event || 83 <!-- Pit Lord (145 Magic 145 Fire 145 Lightning 145 Cold 145 Poison), Hell Spawn (115 Fire), Doom Knight (140 Fire), Demon Trickster (115 Fire), Hell Whip (160 Cold), Oblivion Knight (145 Cold), Izual (185 Cold) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "|-\n| Stony Tomb 1 ||  ||  ||  || 3 ||  || 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Burning Dead Mage (110 Lightning), Horror (120 Lightning) -->\n",
+    "text": "",
+    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "|-\n| Stony Tomb 2 ||  ||  ||  || 2 || 0 + 1 || 0 + 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Horror (120 Lightning), Creeping Feature (108 Cold 100 Poison) and Minions (100+ Poison) -->\n",
+    "text": "",
+    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "|-\n| Halls of the Dead 3 ||  ||  || 1 || 1 || 2 + 1 || 4 || A2 Dry Hills || 82\n",
+    "text": "",
+    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+  },
+  {
+    "page": "Zones",
+    "section": "Corrupted Zones",
+    "wiki_sha": "5d2a6bf5f0d3b6da",
+    "find": "* If your character has killed Baal in Hell Difficulty, games made in Hell Difficulty will have Zone(s) \"corrupted\".\n* Corrupted Zone(s) will gain the following:\n** Monster Level raised to Level 85\n** Increased drop rate of [[Worldstone Shard|Worldstone Shards]] and Tier 1 [[Maps]]\n** Monster Density increased in most zones (Higher density zones such as Cow Level unchanged)\n* The Zone(s) that are corrupted are chosen somewhat randomly, changing every 15 minutes.\n** To see the current and upcoming Corrupted Zone schedule, see https://pd2.tools/tools/corrupted-zone-tracker and https://exiledagain.github.io/past-dinosaurs/\n** The corrupted Zone(s) are chosen globally and are the same for everyone, on the same schedule.\n** Unlike in Diablo 2: Resurrected, the corrupted Zone(s) do not automatically change; you must quit your game and make a new one for the next Zone to be corrupted.\n* To see all the possible Zone corruptions, see below; Zones listed together corrupt together.\n{| class=\"wikitable wikitable-2col mw-collapsible mw-collapsed\"\n! Act !! Zone \n|-\n| Act 1 || Blood Moor and Den of Evil\n|-\n| Act 1 ||  Cold Plains and The Cave\n|-\n| Act 1 ||  Stony Field and Tristram\n|-\n| Act 1 ||  Dark Wood and Underground Passage\n|-\n| Act 1 ||  Black Marsh and The Hole\n|-\n| Act 1 ||  Tamoe Highland and The Pit\n|-\n| Act 1 ||  Burial Ground and Mausoleum\n|-\n| Act 1 ||  Forgotten Tower\n|-\n| Act 1 ||  Outer Cloister and Barracks\n|-\n| Act 1 ||  Jail, Inner Cloister, and Cathedral\n|-\n| Act 1 ||  Catacombs\n|-\n| Act 1 ||  The Secret Cow Level\n|-\n| Act 2 ||  Rocky Waste and The Stony Tomb\n|-\n| Act 2 ||  Dry Hills and The Halls of the Dead\n|-\n| Act 2 ||  Far oasis and The Maggot Lair\n|-\n| Act 2 ||  Lost City, Ancient Tunnels, and Claw Viper Temple\n|-\n| Act 2 ||  Canyon of the Magi and Tal Rasha's Tomb\n|-\n| Act 2 ||  Lut Gholein Sewers and Palace Cellars\n|-\n| Act 2 ||  Arcane Sanctuary\n|-\n| Act 3 ||  Spider Forest, Arachnid Lair, and Spider Cavern\n|-\n| Act 3 ||  Great Marsh and The Swampy Pit\n|-\n| Act 3 ||  Flayer Jungle and Flayer Dungeon\n|-\n| Act 3 ||  Lower Kurast and Kurast Sewers\n|-\n| Act 3 ||  Kurast Bazaar, Ruined Temple, and Disused Fane\n|-\n| Act 3 ||  Upper Kurast, Forgotten Reliquary, and Forgotten Temple\n|-\n| Act 3 ||  Travincal, Ruined Fane, and Disused Reliquary\n|-\n| Act 3 ||  Durance of Hate\n|-\n| Act 4 ||  Outer Steppes and Plains of Despair\n|-\n| Act 4 ||  City of the Damned and River of Flame\n|-\n| Act 4 ||  Chaos Sanctuary\n|-\n| Act 5 ||  Bloody Foothills and Frigid Highlands\n|-\n| Act 5 ||  Arreat Plateau, Crystalline Passage, and Frozen River\n|-\n| Act 5 ||  Glacial Trail, Drifter Cavern, and Frozen Tundra\n|-\n| Act 5 ||  Ancients' Way and Icy Cellar\n|-\n| Act 5 ||  Nihlathak's Temple\n|-\n| Act 5 ||  Abaddon, Pit of Acheron, and Infernal Pit\n|-\n| Act 5 ||  Worldstone Keep and Throne of Destruction\n|}",
+    "text": "",
+    "why": "pd2rX has D2R's Terror Zones instead; that text is built from desecratedzones.json."
+  }
+]
