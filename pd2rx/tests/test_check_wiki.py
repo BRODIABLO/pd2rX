@@ -13,6 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import check_wiki  # noqa: E402
+import mark_wiki  # noqa: E402
 from wiki import corrections, source  # noqa: E402
 from wiki.game import art, font  # noqa: E402
 
@@ -211,6 +212,13 @@ class Replay(unittest.TestCase):
     def test_a_sync_is_not_held_up_by_text_but_is_by_a_broken_build(self):
         self.edit("pd2rx/customizations.toml", '"a"', '"b"')
         self.longer_hurricane()
+        code, said = self.check()  # resolved by hand: nothing marked the section
+        self.assertEqual(code, 1, said)
+        self.assertIn('lack the "explanation being checked" mark: Elemental Skills / Hurricane', said)
+        self.assertIn(f"mark_wiki.py --base {self.base}", said)
+        with mock.patch.object(mark_wiki, "REPO", self.repo):
+            self.assertEqual(mark_wiki.main(["--base", self.base]), 0)
+        self.assertIn('"section": "Hurricane"', (self.repo / "pd2rx/wiki/checking.json").read_text(encoding="utf-8"))
         code, said = self.check()
         self.assertEqual(code, 0, said)
         self.assertIn("PD2R sync, not blocking", said)
