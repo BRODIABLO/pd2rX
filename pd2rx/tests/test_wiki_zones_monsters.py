@@ -89,7 +89,7 @@ class WikiTextTests(unittest.TestCase):
 
     def test_the_immunity_chart_holds_the_corrected_counts(self):
         rows = self.entries["Level 85 Zone Info"]["blocks"][-1]["rows"]
-        self.assertEqual(rows[0], ["Zone", "Physical", "Magic", "Fire", "Lightning", "Cold", "Poison", "Location"])
+        self.assertEqual(rows[0], ["Zone", "Phys", "Magic", "Fire", "Light", "Cold", "Pois", "Location"])
         chart = {row[0]: row[1:7] for row in rows[1:]}
         self.assertEqual(chart["Catacombs 3"], ["", "", "2", "1", "1", ""])
         self.assertEqual(chart["Claw Viper Temple 1"][-1], "2")

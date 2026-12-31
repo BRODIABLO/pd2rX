@@ -26,7 +26,7 @@ CODE_PORTALS = {
     220: ("Maps", "Gold portal in the Tomb map event"), 225: ("Other zones", "Portal in the Rathma fight"),
     226: ("Other zones", "Portal in the Rathma fight"), 228: ("Other zones", "Portal after Lucion dies"),
 }
-ACT_HEAD = ["Zone", "Normal", "Nightmare", "Hell", "Waypoint", "Density (Hell)"]
+ACT_HEAD = ["Zone", "Normal", "NM", "Hell", "WP", "Hell density"]  # short, so a phone shows every column
 AREA_HEAD = ["Zone", "Level (Hell)", "Density (Hell)", "Entered from"]
 CUBE = "Horadric Cube portal"
 
@@ -156,6 +156,9 @@ def blocks(body):
     return found
 
 
+SHORT = {"Physical": "Phys", "Lightning": "Light", "Poison": "Pois"}
+
+
 def immunity_rows(body):
     """The wiki's immunity chart as corrected, without its column of pre-PD2 levels."""
     table = body.split("{|", 1)[1].split("\n|}")[0]
@@ -164,7 +167,8 @@ def immunity_rows(body):
         for line in part.split("\n"):
             line = markup.plain(line.replace("<br>", " "))
             if line.startswith("!"):
-                rows.append([cell.strip().removesuffix(" Immunes") for cell in line[1:].split("!!")][:-1])
+                head = [cell.strip().removesuffix(" Immunes") for cell in line[1:].split("!!")][:-1]
+                rows.append([SHORT.get(cell, cell) for cell in head])
             elif line.startswith("|") and not line.startswith(("|+", "|}")):
                 rows.append([cell.strip() for cell in line[1:].split("||")][:-1])
     return rows
