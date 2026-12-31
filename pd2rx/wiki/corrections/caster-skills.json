@@ -354,7 +354,7 @@
   "section": "Energy Shield",
   "wiki_sha": "d524376a872b69e9",
   "find": "'''Other Sources:''' [[Uldyssian's Awakening]] (Level 30), [[Tempest]] & [[Epiphany]] (Level 16)",
-  "text": "'''Other Sources:''' Uldyssian's Awakening (Level 30), Tempest (Level 16), Epiphany (Level 18)",
+  "text": "Other Sources: Uldyssian's Awakening (Level 30), Tempest (Level 16), Epiphany (Level 18)",
   "why": "uniqueitems.txt and runes.txt: Uldyssian's 30, Tempest 16, Epiphany 18"
  },
  {
