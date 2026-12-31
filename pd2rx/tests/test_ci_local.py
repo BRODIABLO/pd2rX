@@ -230,11 +230,11 @@ class RunSteps(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(caller, snapshot)
         self.assertEqual([argv[-1] for argv, _ in calls], [
-            "tools/tests", ".", "pd2rx/tests", "pd2rx/tools/check_customizations.py", "origin/main", "-Tests",
+            "tools/tests", ".", "pd2rx/tests", "pd2rx/tools/check_customizations.py", "origin/main", "origin/main", "-Tests",
         ])
         self.assertEqual([env for _, env in calls], [
             {"GIT_SSH_COMMAND": "configured-ssh"}, snapshot,
-            {"GIT_SSH_COMMAND": "configured-ssh"}, snapshot, snapshot, snapshot,
+            {"GIT_SSH_COMMAND": "configured-ssh"}, snapshot, snapshot, snapshot, snapshot,
         ])
 
 
