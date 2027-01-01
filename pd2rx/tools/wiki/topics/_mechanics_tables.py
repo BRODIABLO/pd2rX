@@ -4,7 +4,7 @@ The wiki puts one column per frame count, up to 65 of them: in game such a table
 row lists its values with their frames instead: "7 (18)" is 7 of the stat for 18 frames.
 """
 
-PAIRS = 5  # a two-row table of a hundred columns stands on end as this many pairs of columns
+PAIRS = 4  # a two-row table of a hundred columns stands on end as this many pairs of columns
 STATS = {"Faster Cast Rate": "FCR", "Faster Hit Recovery": "FHR", "Faster Block Rate": "FBR"}  # the others are IAS
 WEAPONS = {"1H Melee": "1H", "2H Spear": "2H spear", "Other 2H Melee": "2H other", "Crossbow": "Xbow"}
 SHORT = {**WEAPONS, "1H Swinging, Bow": "1H swing, bow", "1H Thrusting": "1H thrust", "1H Swinging": "1H swing",
@@ -83,7 +83,7 @@ def pairs(rows):
     found = list(zip(values, results))
     height = -(-len(found) // PAIRS)
     found += [("", "")] * (height * PAIRS - len(found))
-    head = [name, "Effective"] * PAIRS
+    head = [name, "Gives"] * PAIRS
     return [table(head, [[cell for i in range(PAIRS) for cell in found[i * height + y]] for y in range(height)])]
 
 
@@ -100,8 +100,19 @@ def reshape(section, rows):
     return [{"type": "table", "rows": rows}]
 
 
+# a table of more columns than rows, which would not fit the page: it stands on end
+ON_END = ("Critical Damage", "Player Count", "Crushing Blow Efficiency")
+
+
+def upright(blocks):
+    return [{**block, "rows": [list(row) for row in zip(*block["rows"])]}
+            if block["type"] == "table" and len(block["rows"][0]) > 5 and block["rows"][0][0].startswith(ON_END)
+            else block for block in blocks]
+
+
 def compact(section, blocks):
-    out = [NOTE] if section == "Faster Cast Rate" else []  # said once, above the first of those tables
+    # the first table of frames of each page of Breakpoints says how to read them
+    out = [NOTE] if section in ("Faster Cast Rate", "Wereform", "OSkill Wereform") else []
     for block in blocks:
         if block["type"] != "table":
             out.append(block)

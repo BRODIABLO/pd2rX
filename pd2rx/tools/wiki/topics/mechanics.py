@@ -9,12 +9,24 @@ from . import _mechanics_wikitext as wikitext
 from . import pd2rx_features
 
 ORDER = 700  # place among the topics
-ALL_PAGE = {"id": "All Mechanics", "title": "All Mechanics pages", "wiki_page": "General Changes",
-            "sections": ["General Changes", "Game Mechanics", "Breakpoints"]}
 INTRO = "Introduction"  # the name corrections use for the text before the first heading
 ZONES = ("Abaddon", "Pit of Acheron", "Infernal Pit")
-# Game Mechanics passes the 1,000 widgets an in-game page may hold: it splits at one of the wiki's own sections
-SPLIT_AT, SECOND = "Open Wounds", "Game Mechanics 2"
+# Game Mechanics passes the 1,000 widgets an in-game page may hold, and Breakpoints is far deeper than a page can be
+# read: both split at the wiki's own sections. {wiki page: [(our page, its first section, the heading of that section
+# it starts at, or None for the whole section)]}
+SPLITS = {
+    "Game Mechanics": [("Game Mechanics 2", "Open Wounds", None)],
+    "Breakpoints": [("Wereform", "Wereform", None), ("OSkill Wereform", "OSkill Wereform", None),
+                    ("OSkill Wereform 2", "OSkill Wereform", "Paladin weapon thresholds"),
+                    ("Thresholds", "Attack Speed Thresholds", None)],
+}
+PAGES = ("General Changes", "Game Mechanics", "Game Mechanics 2", "Breakpoints",
+         *(name for name, _section, _heading in SPLITS["Breakpoints"]))
+# headings of the wiki that name PD2 for what pd2rX does today
+RENAMED = {"What's different in PD2?": "What's different from LoD?",
+           "How does PD2 compare to LoD?": "Drop rates compared with LoD"}
+ALL_PAGE = {"id": "All Mechanics", "title": "All Mechanics pages", "wiki_page": "General Changes",
+            "sections": list(PAGES)}
 
 
 def density(context):
@@ -29,8 +41,7 @@ def links_built(context):
 
     The pd2rX pages come from their file names: building that topic here would build this one again, without end."""
     from .. import content  # content reads this folder while it is imported
-    own = ("General Changes", "Game Mechanics", "Breakpoints")  # this topic's own pages, not built here: that would be a loop
-    found = {name: [name, name] for name in own}
+    found = {name: [name, name] for name in PAGES}  # this topic's own, not built here: that would be a loop
     found.update({path.stem.replace("_", " "): [path.stem.replace("_", " ")] * 2
                   for path in pd2rx_features.FOLDER.glob("*.md")})
     for module in content.topic_list():
@@ -68,10 +79,14 @@ def entries(context, title, tables):
         blocks = wikitext.blocks(context.corrected(title, name, body))
         if title == "Breakpoints":
             blocks = reshaped.compact(name, blocks)
+        else:
+            blocks = reshaped.upright(blocks)
         ours = tables.get(name, [])
         # a section we left off stays as an entry that draws nothing: its corrections still name it
         entry = {"name": name, "level": level, "corrections": context.corrections(title, name),
                  "blocks": ours, "imported": {"blocks": blocks}}
+        if name in RENAMED:
+            entry["heading"] = RENAMED[name]
         entry["links"] = pd2rx_features.linked({"blocks": blocks}, built)
         out.append(entry)
     for entry, level in zip(out, shown([(e["level"], bool(e["blocks"] or e["imported"]["blocks"])) for e in out])):
@@ -81,13 +96,29 @@ def entries(context, title, tables):
 
 def split(title, found):
     """[(page title, its entries)]: the wiki page as the pages we make of it."""
-    at = next((i for i, entry in enumerate(found) if title == "Game Mechanics" and entry["name"] == SPLIT_AT), 0)
-    if not at:
-        return [(title, found)]
+    names, parts, rest = [title], [], list(found)
+    for name, section, heading in SPLITS.get(title, ()):
+        at = next((i for i, entry in enumerate(rest) if entry["name"] == section), None)
+        if at is None:
+            continue
+        head, tail = rest[:at], rest[at:]
+        if heading:  # the section itself splits: it draws on both pages
+            blocks = tail[0]["imported"]["blocks"]
+            cut = next((i for i, block in enumerate(blocks) if block.get("text") == heading), None)
+            if cut is None:
+                continue
+            head.append({**tail[0], "imported": {"blocks": blocks[:cut]}})
+            tail[0] = {**tail[0], "blocks": [], "imported": {"blocks": [reshaped.NOTE, *blocks[cut:]]}}
+        parts.append(head)
+        names.append(name)
+        rest = tail
+    parts.append(rest)
     # the builder looks for a correction's section under the wiki page's own title: the first page keeps the names of
     # the sections that moved, as entries that draw nothing
-    stubs = [{"name": entry["name"], "level": 0, "blocks": [], "links": {}, "corrections": []} for entry in found[at:]]
-    return [(title, found[:at] + stubs), (SECOND, found[at:])]
+    kept = {entry["name"] for entry in parts[0]}
+    parts[0] += [{"name": entry["name"], "level": 0, "blocks": [], "links": {}, "corrections": []}
+                 for entry in found if entry["name"] not in kept]
+    return list(zip(names, parts))
 
 
 def build(context):

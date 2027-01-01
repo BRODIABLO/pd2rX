@@ -17,7 +17,7 @@ def order(entries):
 
 def render(page, entry, picture):
     if entry["level"]:  # also a chapter whose text is all in its subsections
-        page.heading(entry["level"], entry["name"], entry=True)
+        page.heading(entry["level"], entry.get("heading", entry["name"]), entry=True)
     for block in entry.get("imported", {}).get("blocks", []) + entry["blocks"]:
         deep = block.get("depth", 0)
         frames = block["type"] == "table" and block["rows"][0][-1].endswith("needed (frames)")

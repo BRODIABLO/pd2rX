@@ -13,6 +13,7 @@ from wiki import content, corrections  # noqa: E402
 from wiki.game import font  # noqa: E402
 from wiki.game.renderers import mechanics as game_mechanics  # noqa: E402
 from wiki.site import mechanics as site_mechanics  # noqa: E402
+from wiki.topics import _mechanics_tables as tables  # noqa: E402
 from wiki.topics import _mechanics_wikitext as wikitext  # noqa: E402
 from wiki.topics import mechanics  # noqa: E402
 
@@ -189,8 +190,8 @@ class BreakpointPage(unittest.TestCase):
 
     def test_the_two_row_threshold_tables_stand_on_end(self):
         rows = self.tables("Attack Speed Thresholds")[0]
-        self.assertEqual(rows[0], ["Item IAS", "Effective"] * 5)
-        pairs = [(row[i], row[i + 1]) for i in range(0, 10, 2) for row in rows[1:] if row[i]]
+        self.assertEqual(rows[0], ["Item IAS", "Gives"] * 4)
+        pairs = [(row[i], row[i + 1]) for i in range(0, 8, 2) for row in rows[1:] if row[i]]
         self.assertEqual((pairs[0], pairs[1], len(pairs)), (("2", "1"), ("3", "2"), 100))
 
     def test_a_level_one_heading_is_not_drawn_as_text(self):
@@ -203,7 +204,8 @@ class BreakpointDrawing(unittest.TestCase):
         rows[3][0] = ""
         entry = {"name": "Standard", "level": 3, "links": {}, "blocks": [],
                  "imported": {"blocks": [{"type": "table", "rows": rows}]}}
-        page = {"id": "Breakpoints", "title": "Breakpoints", "label": "Breakpoints", "entries": [entry]}
+        page = {"id": "Breakpoints", "title": "Breakpoints", "label": "Breakpoints", "wiki_page": "Breakpoints",
+                "entries": [entry]}
         column = game_mechanics.page(font.load(ROOT), {"title": "Mechanics"}, page)[3]
         texts = [w["fields"]["text"].split("\n") for w in column.children if w["type"] == "TextBoxWidget"]
         self.assertEqual(texts[1:3], [["Animation"], ["IAS"]])  # after the section's heading
@@ -217,7 +219,8 @@ class BreakpointDrawing(unittest.TestCase):
         rows = [["Animation", "IAS"]] + [[f"a{i}", "9 (9)"] for i in range(70)]
         entry = {"name": "Standard", "level": 3, "links": {}, "blocks": [],
                  "imported": {"blocks": [{"type": "table", "rows": rows}]}}
-        page = {"id": "Breakpoints", "title": "Breakpoints", "label": "Breakpoints", "entries": [entry]}
+        page = {"id": "Breakpoints", "title": "Breakpoints", "label": "Breakpoints", "wiki_page": "Breakpoints",
+                "entries": [entry]}
         column = game_mechanics.page(font.load(ROOT), {"title": "Mechanics"}, page)[3]
         texts = [w["fields"]["text"] for w in column.children if w["type"] == "TextBoxWidget"]
         self.assertEqual(texts.count("Animation"), 3)
@@ -244,16 +247,46 @@ class Headings(unittest.TestCase):
 
 class SplitPages(unittest.TestCase):
     def test_game_mechanics_splits_at_a_section_of_the_wiki(self):
-        entries = [{"name": name} for name in ("Introduction", "Crushing Blow", mechanics.SPLIT_AT, "Distance")]
+        entries = [{"name": name} for name in ("Introduction", "Crushing Blow", "Open Wounds", "Distance")]
         first, second = mechanics.split("Game Mechanics", entries)
         self.assertEqual(first[0], "Game Mechanics")
         self.assertEqual([(e["name"], e.get("level")) for e in first[1]],
-                         [("Introduction", None), ("Crushing Blow", None), (mechanics.SPLIT_AT, 0), ("Distance", 0)])
-        self.assertEqual((second[0], [e["name"] for e in second[1]]), (mechanics.SECOND, ["Open Wounds", "Distance"]))
+                         [("Introduction", None), ("Crushing Blow", None), ("Open Wounds", 0), ("Distance", 0)])
+        self.assertEqual((second[0], [e["name"] for e in second[1]]), ("Game Mechanics 2", ["Open Wounds", "Distance"]))
+
+    def test_breakpoints_splits_at_sections_and_inside_the_oskill_section(self):
+        oskill = [{"type": "h3", "text": "Amazon weapon thresholds"}, {"type": "p", "text": "one"},
+                  {"type": "h3", "text": "Paladin weapon thresholds"}, {"type": "p", "text": "two"}]
+        entries = [{"name": name, "level": 2, "blocks": [], "imported": {"blocks": blocks}} for name, blocks in
+                   (("Faster Cast Rate", []), ("Wereform", []), ("OSkill Wereform", oskill),
+                    ("Attack Speed Thresholds", []), ("Magic Find Thresholds", []))]
+        pages = mechanics.split("Breakpoints", entries)
+        self.assertEqual([title for title, _ in pages],
+                         ["Breakpoints", "Wereform", "OSkill Wereform", "OSkill Wereform 2", "Thresholds"])
+        self.assertEqual([e["name"] for e in pages[0][1] if e["level"]], ["Faster Cast Rate"])
+        self.assertEqual(pages[2][1][0]["imported"]["blocks"], oskill[:2])
+        self.assertEqual(pages[3][1][0]["imported"]["blocks"][1:], oskill[2:])
+        self.assertEqual([e["name"] for e in pages[4][1]], ["Attack Speed Thresholds", "Magic Find Thresholds"])
 
     def test_a_page_without_that_section_stays_whole(self):
         entries = [{"name": "General Balancing"}]
         self.assertEqual(mechanics.split("General Changes", entries), [("General Changes", entries)])
+
+
+class Readable(unittest.TestCase):
+    def test_a_wide_table_stands_on_end(self):
+        rows = [["Player Count", "1", "2", "3", "4", "5"], ["Life", "a", "b", "c", "d", "e"]]
+        self.assertEqual(tables.upright([{"type": "table", "rows": rows}])[0]["rows"][:2],
+                         [["Player Count", "Life"], ["1", "a"]])
+
+    def test_a_sub_item_stands_further_in_than_its_line(self):
+        entry = {"name": "Item Changes", "level": 0, "links": {}, "blocks": [
+            {"type": "ul", "items": ["line"], "depth": 0}, {"type": "ul", "items": ["under it"], "depth": 1}]}
+        page = {"id": "General Changes", "title": "General Changes", "label": "General Changes",
+                "wiki_page": "General Changes", "entries": [entry]}
+        column = game_mechanics.page(font.load(ROOT), {"title": "Mechanics"}, page)[3]
+        first, second = [w["fields"]["rect"]["x"] for w in column.children if w["type"] == "TextBoxWidget"]
+        self.assertLess(first, second)
 
 
 if __name__ == "__main__":

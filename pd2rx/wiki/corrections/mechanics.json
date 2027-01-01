@@ -5022,5 +5022,85 @@
     "find": "[[File:mf_diminishing_returns.png|500px|thumb|Effective Magic Find]]\n",
     "text": "",
     "why": "left off: the picture"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "a normal exceptional and elite",
+    "text": "a normal, exceptional and elite",
+    "why": "wording: commas"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "magic rare or unique",
+    "text": "magic, rare or unique",
+    "why": "wording: commas"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": "3 regular tier 1 map in",
+    "text": "3 regular tier 1 maps in",
+    "why": "wording: plural"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Critical Damage",
+    "wiki_sha": "8084283ef677d7d4",
+    "find": "Deadly Stike",
+    "text": "Deadly Strike",
+    "why": "wording: typo"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "in Project Diablo 2",
+    "text": "in PD2",
+    "why": "wording: PD2 made the change"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow Efficiency",
+    "wiki_sha": "4df2fde3b7448772",
+    "find": "in Project Diablo 2",
+    "text": "in PD2",
+    "why": "wording: PD2 made the change"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Effectiveness vs Immunes",
+    "wiki_sha": "8ee115ef981b0785",
+    "find": "10.5 → 10</span>  [",
+    "text": "10.5 becomes 10</span>  [",
+    "why": "wording: the game font has no arrow"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Effectiveness vs Immunes",
+    "wiki_sha": "8ee115ef981b0785",
+    "find": "= 10.5 → 10",
+    "text": "= 10.5, which becomes 10",
+    "why": "wording: the game font has no arrow"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Effectiveness vs Immunes",
+    "wiki_sha": "8ee115ef981b0785",
+    "find": "= 15.5 → 15",
+    "text": "= 15.5, which becomes 15",
+    "why": "wording: the game font has no arrow"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Item drop Basics",
+    "wiki_sha": "01aed684946b90f6",
+    "find": "Lets look",
+    "text": "Let's look",
+    "why": "wording: typo"
   }
 ]
