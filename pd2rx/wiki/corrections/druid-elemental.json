@@ -408,14 +408,6 @@
     "page": "Elemental Skills",
     "section": "Twister",
     "wiki_sha": "5b0e90ab52c07d0e",
-    "find": "Twister benefits from Critical Strike and Deadly Strike. ",
-    "text": "",
-    "why": "Left out: Critical Strike and Deadly Strike on this missile are not proven for pd2rX."
-  },
-  {
-    "page": "Elemental Skills",
-    "section": "Twister",
-    "wiki_sha": "5b0e90ab52c07d0e",
     "checked": [
       "Twister reduces the current"
     ],
@@ -541,14 +533,6 @@
     "find": "Tornado deals damage in two ways: on collision, and periodically (every 0.6 seconds/15 frames) inside its damage radius. These are considered different sources of damage and do not trigger each other's next hit delay. Tornado lasts 3 seconds, traveling a maximum of 16 Yards. However its path randomly \"meanders\", not always traveling exactly to where Tornado was targeted.",
     "text": "Tornado deals damage in two ways: on collision (next hit delay of 0.36 seconds, 9 frames), and every 0.6 seconds (15 frames) to everything inside its damage radius. Tornado lasts 3 seconds and moves at 6.25 yards per second, 18.75 yards in all along a path that wanders, so it does not always reach the target location.",
     "why": "missiles.txt tornado Range 75, Vel 8, NextDelay 9; skills.txt Tornado calc4 is 15 frames; the speed rule is at D2R 0x53749e and 0x53752c."
-  },
-  {
-    "page": "Elemental Skills",
-    "section": "Tornado",
-    "wiki_sha": "ed719fe77c990031",
-    "find": "Tornado benefits from Critical Strike and Deadly Strike. ",
-    "text": "",
-    "why": "Left out: Critical Strike and Deadly Strike on this missile are not proven for pd2rX."
   },
   {
     "page": "Elemental Skills",
