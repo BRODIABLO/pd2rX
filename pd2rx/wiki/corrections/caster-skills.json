@@ -1236,7 +1236,7 @@
   "wiki_sha": "c12a014e749c9910",
   "find": "* '''The wielder of Sanctuary Aura ignores the Physical Resistance/Immunity of Undead enemies",
   "text": "",
-  "why": "left off: pd2rX's Sanctuary row has no undead bypass stat; needs a live hit on a physical immune undead"
+  "why": "left off: D2R ignores undead physical resistance only through skill_bypass_undead, which no pd2rX row or plugin gives (state 47 unhandled); 2071 scratch/DIFF-35.md"
  },
  {
   "page": "Offensive Auras",
@@ -1483,8 +1483,8 @@
   "section": "Sacrifice",
   "wiki_sha": "b5e694adaa3912ab",
   "find": "* '''Damage to Self''': 3% of Maximum Life",
-  "text": "",
-  "why": "left off: whether the cost is 3% of maximum life needs a live hit (srvdo 64)"
+  "text": "* '''Damage to Self''': 3% of the physical damage dealt by the hit, counted up to the target's current Life. Damage reduction lowers this cost, and it cannot take the Paladin below 4 Life.",
+  "why": "D2R srvdo 64 (0x5645c0): calc2 3% of the queued physical damage or the target's life, floor Param4 4; sacrifice_hit_flag.cpp; 2071 scratch/DIFF-35.md"
  },
  {
   "page": "Combat Skills (Paladin)",
@@ -1493,6 +1493,14 @@
   "find": "For a detailed explanation of Sacrifice's mechanics, see below.",
   "text": "",
   "why": "left out: the mechanics block is not shown"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "find": "* Now cost 3% of your maximum health instead of a % of your physical damage",
+  "text": "",
+  "why": "left off: PD2's rule; pd2rX's cost is 3% of the physical damage dealt (2071 scratch/DIFF-35.md)"
  },
  {
   "page": "Combat Skills (Paladin)",
@@ -1546,8 +1554,8 @@
   "section": "Vengeance",
   "wiki_sha": "7966d260ace24c38",
   "find": "For a detailed explanation of Vengeance's mechanics, see below.",
-  "text": "",
-  "why": "left out: the mechanics block is not shown"
+  "text": "The hit deals normal weapon damage. The burst deals the skill's damage plus the gear's own fire, cold and lightning damage.",
+  "why": "plugin/core-rules/skill/vengeance.cpp MeleeHit and RollVengeance: no physical damage is converted; 2071 scratch/DIFF-35.md"
  },
  {
   "page": "Combat Skills (Paladin) 2",
