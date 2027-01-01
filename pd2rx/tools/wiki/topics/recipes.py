@@ -815,6 +815,30 @@ def imported(context, page, name, body):
     return {"notes": [n for n in notes if n["checked"]]}
 
 
+def row_corrections(entry):
+    """A correction written as a wiki table row ("|..." or "!...") is shown on our tables, never as a paragraph: the
+    row that holds all its cells is marked (`table["fixed"]`, {row index: why}); one no row holds is kept as cells
+    (`entry["fix_rows"]`), printed under the tables."""
+    prose = []
+    for found in entry["corrections"]:
+        text = found["text"].strip()
+        if text[:1] not in ("|", "!"):
+            prose.append(found)
+            continue
+        cells = [markup.plain(cell).strip() for line in text.split("\n") if not line.startswith("|-")
+                 for cell in re.split(r"\|\||!!", line.lstrip("|!"))]
+        cells = [cell for cell in cells if cell]
+        for table, number, row in ((t, n, r) for t in entry["tables"] for n, r in enumerate(t["rows"])):
+            held = [part.lower() for value in row
+                    for part in ([value] if isinstance(value, str) else [*value, " ".join(value)])]
+            if cells and all(cell.lower() in held for cell in cells):
+                table.setdefault("fixed", {})[str(number)] = found["why"]
+                break
+        else:
+            entry.setdefault("fix_rows", []).append({"cells": cells, "why": found["why"]})
+    entry["corrections"] = prose
+
+
 def build(context):
     try:
         rows = cube_rows(context)
@@ -834,6 +858,7 @@ def build(context):
             item["corrections"] = context.corrections(page, item["name"])
             if item["name"] in bodies:
                 item["imported"] = imported(context, page, item["name"], bodies[item["name"]])
+            row_corrections(item)  # after `imported`, whose notes are matched against every correction
         pages.append({"id": page, "title": page, "label": page, "wiki_page": page, "entries": entries})
     return {"id": "recipes", "title": "Recipes and Crafting", "kind": "recipes",
             "all_page": {**ALL_PAGE, "sections": [p["label"] for p in pages]}, "pages": pages}

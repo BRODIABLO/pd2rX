@@ -1,1 +1,0 @@
-- A map's Experience line now counts density and rarity by that map's own monster packs.
