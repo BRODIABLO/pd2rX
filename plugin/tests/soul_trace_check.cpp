@@ -77,13 +77,13 @@ int main() {
 	check("a target that is no monster is not", !trace::IsMark(17, true, 1340, false));
 	trace::Mark mark {.soulClass = 1342, .soul = 57, .owner = "Vince", .skill = 8, .level = 6, .targetClass = 19, .target = 83,
 	                  .stat = 31, .value = -165, .frames = 700};
-	check("the Inner Sight line names the skill and the marked unit",
-	      Is(mark, "soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of Vince: Inner Sight (skill 8, level 6) marks monster 19 "
-	               "(unit 83), stat 31 -165 for 700 frames"));
+	check("the Inner Sight line names the skill and the reached unit",
+	      Is(mark, "soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of Vince: Inner Sight (skill 8, level 6) reached monster 19 "
+	               "(unit 83), carrying stat 31 -165 for 700 frames"));
 	mark.owner = nullptr;
 	check("a mark whose owner was not read says so",
-	      Is(mark, "soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of an unread owner: Inner Sight (skill 8, level 6) marks monster "
-	               "19 (unit 83), stat 31 -165 for 700 frames"));
+	      Is(mark, "soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of an unread owner: Inner Sight (skill 8, level 6) reached monster "
+	               "19 (unit 83), carrying stat 31 -165 for 700 frames"));
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

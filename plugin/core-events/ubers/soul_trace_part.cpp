@@ -3,7 +3,7 @@
 // SDK only but for the owner: a host frame callback looks for Souls and reads each new one from the live unit. It does not
 // wait for the SDK's monster spawned notice, which misses spawns in pd2rX (BRODIABLO/Diablo#1428), so with the
 // trace on, no line means no Soul. UnitInfo::owner does not lead to a summon's player either (#1428); PlayerOwner does.
-// Her Inner Sight does no damage, so no hit line shows it: a timed state listener writes one line per monster she marks.
+// Her Inner Sight does no damage, so no hit line shows it: a timed state listener writes one line per monster she reaches.
 #include "part_registry.h"
 
 #include "kill_owner.h"
@@ -101,7 +101,8 @@ void HostFrame(const D2RL::PluginContext* context, const threads::HostFrameEvent
 }
 
 // Host game thread, before the state lands. It only reads, and runs after every other listener (the lowest priority); a
-// listener that rejects the state stops the ones after it, so a line means none did.
+// listener that rejects the state stops the ones after it, so a line means none did. The game's own rule for a state already
+// there runs later: a monster with a higher-level Inner Sight keeps it, and still gets a line.
 void OnInnerSight(const D2RL::PluginContext* context, combat::TimedStateEvent* event, void*) noexcept {
 	using D2RL::Lifecycle::UnitType;
 	if (!trace::IsMark(event->stateId, event->source.type == UnitType::Monster, event->source.classId,
@@ -162,7 +163,7 @@ void InstallSoulTrace(const D2RL::PluginContext* context, char* report, size_t s
 		return;
 	}
 	std::snprintf(report, size, "on: a line for each Amazon Soul summoned%s",
-	              ListenForInnerSight(context) ? " and each monster her Inner Sight marks" : "; Inner Sight lines FAILED (no timed state listener)");
+	              ListenForInnerSight(context) ? " and each monster her Inner Sight reaches" : "; Inner Sight lines FAILED (no timed state listener)");
 }
 
 parts::PartReg r410(410, "soultrace", InstallSoulTrace);

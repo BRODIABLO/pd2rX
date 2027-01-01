@@ -1459,14 +1459,14 @@ id = "amazon-soul-trace-part"
 kind = "file"
 file = "plugin/core-events/ubers/soul_trace_part.cpp"
 contains = ["PD2RX_SOUL_TRACE", "\"soultrace\"", "OnInnerSight"]
-why = "Reads each new Amazon Soul's Penetrate level and attack rating bonus from the live unit, and each monster her Inner Sight marks from a timed state listener, through the PluginSDK; off without PD2RX_SOUL_TRACE=1."
-verify = "With PD2RX_SOUL_TRACE=1, summoning the Tier 1 Soul writes a 'soul-trace:' line with Penetrate level 2 to core-maps.log, and her Inner Sight writes one per monster it marks; without it, none."
+why = "Reads each new Amazon Soul's Penetrate level and attack rating bonus from the live unit, and each monster her Inner Sight reaches from a timed state listener, through the PluginSDK; off without PD2RX_SOUL_TRACE=1."
+verify = "With PD2RX_SOUL_TRACE=1, summoning the Tier 1 Soul writes a 'soul-trace:' line with Penetrate level 2 to core-maps.log, and her Inner Sight writes one per monster it reaches; without it, none."
 
 [[change]]
 id = "amazon-soul-trace-check-cpp"
 kind = "file"
 file = "plugin/tests/soul_trace_check.cpp"
-contains = ["a value that was not read is not a zero", "the Inner Sight line names the skill and the marked unit"]
+contains = ["a value that was not read is not a zero", "the Inner Sight line names the skill and the reached unit"]
 why = "Host check of the trace's gate, count, Inner Sight filter and text (#917)."
 verify = "cmake --build plugin/build --config Release --target soul_trace_check exits 0."
 

@@ -56,11 +56,12 @@ soul-trace: Amazon Soul tier 1 (class 1340, unit 57) of <character>: Penetrate l
 - It is off by default; the core-events status line `soultrace` says whether it is on.
 - `unread` is a value the unit did not give after five tries (about a second), not a zero.
 - By the tables, tier n has Penetrate level 2n, and level L adds 35 + 10 x (L - 1) % attack rating: +45% at Tier 1, +225% at Tier 10.
-- Her Inner Sight does no damage, so no hit line shows it. The trace writes one line for each monster she marks, as the
-  state is applied (stat 31 is defense):
+- Her Inner Sight does no damage, so no hit line shows it. The trace writes one line for each monster her cast reaches,
+  with the defense reduction and duration it carries (stat 31 is defense). The line is written before the game's own
+  rule for a state already there, so it does not prove a mark: a monster with a higher-level Inner Sight keeps that one:
 
 ```
-soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of <character>: Inner Sight (skill 8, level 6) marks monster 19 (unit 83), stat 31 -165 for 700 frames
+soul-trace: Amazon Soul tier 3 (class 1342, unit 57) of <character>: Inner Sight (skill 8, level 6) reached monster 19 (unit 83), carrying stat 31 -165 for 700 frames
 ```
 
   A cast that reaches no monster writes none. She picks Inner Sight only for a target that does not have it yet, and it

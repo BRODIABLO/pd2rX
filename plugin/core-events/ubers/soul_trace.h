@@ -106,8 +106,9 @@ inline void Format(const Reading& r, char* out, size_t size) noexcept {
 	              text(r.baseLevel, "%d", base), text(r.passive, "%+d%%", passive), text(r.total, "%+d%%", total));
 }
 
-// One monster a Soul's Inner Sight marks. The skill has no missile and does no damage, so the state it puts on each monster
-// in its radius is what shows the cast.
+// One monster a Soul's Inner Sight reaches. The skill has no missile and does no damage, so the state it puts on each monster
+// in its radius is what shows the cast. The line is written before the game's rule for a state already there, so it does not say the state
+// landed: a higher-level Inner Sight on the monster stays.
 struct Mark {
 	uint32_t soulClass = 0, soul = 0;
 	const char* owner = nullptr;
@@ -124,8 +125,8 @@ constexpr auto IsMark(uint32_t state, bool monsterSource, uint32_t sourceClass, 
 
 inline void Format(const Mark& m, char* out, size_t size) noexcept {
 	std::snprintf(out, size,
-	              "soul-trace: Amazon Soul tier %d (class %u, unit %u) of %s: Inner Sight (skill %u, level %d) marks monster %u "
-	              "(unit %u), stat %d %+d for %d frames",
+	              "soul-trace: Amazon Soul tier %d (class %u, unit %u) of %s: Inner Sight (skill %u, level %d) reached monster %u "
+	              "(unit %u), carrying stat %d %+d for %d frames",
 	              TierOf(m.soulClass), m.soulClass, m.soul, m.owner != nullptr ? m.owner : "an unread owner", m.skill, m.level,
 	              m.targetClass, m.target, m.stat, m.value, m.frames);
 }
