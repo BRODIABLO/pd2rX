@@ -8,9 +8,9 @@ from .. import source
 from ._bases_affixes import empty, hyphenated, intro, missing, stats, type_name, unlisted
 
 ORDER = 401
-# Weights in hundredths: each column holds its longest word of the tables at the in-game text size.
-HEAD = [["Affix", 20], ["Attributes", 29], ["Item Types", 21], ["On", 9], ["Affix Level", 9], ["Req Level", 6],
-        ["Frequency", 6]]
+# Column weights: each column holds its longest word of the tables at the in-game text size.
+HEAD = [["Affix", 20], ["Attributes", 29], ["Item Types", 19], ["On", 9], ["Affix Level", 9], ["Req Level", 8],
+        ["Frequency", 14]]
 JEWEL = "jewl"
 SIZE = 40  # groups of the game in one table
 EXPLAINED = ("Magic Items", "Rare Items", "Crafted Items", "Affix Level")
@@ -57,7 +57,7 @@ def entries(title, found):
     out = []
     for start in range(0, len(found), SIZE):
         part = found[start:start + SIZE]
-        group = f"{title} {start + 1}-{start + len(part)}"
+        group = f"{title} {start // SIZE + 1}"
         rows = [{"name": cells[0], "group": group, "row": cells, "corrections": []} for _, _, cells in part]
         rows[0].update(first=True, head=HEAD, notes=[])
         rows[-1]["last"] = True
@@ -71,9 +71,11 @@ def build(context):
     tables = {table: records(context, table) for table in ("magicprefix", "magicsuffix")}
     charms = lambda x: all("Charm" in context.gen.type_name(t) for t in x[0])  # noqa: E731
     found = []
-    for title, keep in (("Equipment", lambda x: x[0] != [JEWEL] and not charms(x)), ("Charm", charms)):
-        for kind, table in (("Prefixes", "magicprefix"), ("Suffixes", "magicsuffix")):
-            found += entries(f"{title} {kind}", [x for x in tables[table] if keep(x)])
+    # a table's name is its Contents entry, which is short enough to show at full size
+    equipment = lambda x: x[0] != [JEWEL] and not charms(x)  # noqa: E731
+    for title, table, keep in (("Prefixes", "magicprefix", equipment), ("Suffixes", "magicsuffix", equipment),
+                               ("Charm Prefix", "magicprefix", charms), ("Charm Suffix", "magicsuffix", charms)):
+        found += entries(title, [x for x in tables[table] if keep(x)])
     jewel = [x for table in tables.values() for x in table if x[0] == [JEWEL]]
     found += entries("Jewel Affixes", sorted(jewel, key=lambda x: x[1]))
     pages = [{"id": "Item Affixes", "title": "Item Affixes", "label": "Item Affixes", "wiki_page": "Item Affixes",

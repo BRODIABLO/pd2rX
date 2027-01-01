@@ -14,10 +14,10 @@ QUIVER_HEAD = [["Item", 3], ["Tier", 2], ["Req Level", 1], ["Item Level", 1], ["
 QUIVER_TIERS = {"2": "Exceptional", "3": "Elite"}
 # a table's bases past this many that share their automods are "others" rather than all named
 NAMED = 5
-WEAPON_HEAD = [["Item", 3], ["Tier", 2], ["Req Level", 1], ["Str", 1], ["Dex", 1], ["Item Level", 1],
-               ["Damage", 3], ["Speed", 1], ["Sockets", 1]]
+WEAPON_HEAD = [["Item", 3], ["Tier", 2.1], ["Req Level", 1], ["Str", 1], ["Dex", 1], ["Item Level", 1],
+               ["Damage", 2.8], ["Speed", 1], ["Sockets", 1.35]]
 ARMOR_HEAD = [["Item", 3], ["Tier", 2], ["Req Level", 1], ["Str", 1], ["Item Level", 1], ["Defense", 2],
-              ["Block or Damage", 2], ["Sockets", 1]]
+              ["Block or Damage", 2], ["Sockets", 1.4]]
 
 
 def damage(row):

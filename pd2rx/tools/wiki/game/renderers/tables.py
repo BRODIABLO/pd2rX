@@ -21,12 +21,21 @@ def table(column, rows, ruled):
     column.y += 56
     for note in first["notes"]:
         column.y += column.block(10, column.y, pages.TEXT_WIDTH, [note], pages.LIGHT, SIZE) + 6
-    column.box(10, column.y, pages.TEXT_WIDTH, 44, pages.HEAD)
+    # a title too wide for its column goes on to a second line, and the header box grows with it
+    titles = [column.font.wrap(pages.plain(title), width - pages.MIN_GAP, SIZE)
+              for (title, _), width in zip(first["head"], columns)]
+    lines = max(map(len, titles))
+    height = lines * SIZE * pages.PITCH
+    column.box(10, column.y, pages.TEXT_WIDTH, height + 5, pages.HEAD)
     x = 10
-    for (title, _), width in zip(first["head"], columns):
-        column.line(x + 8, column.y + 2, width - pages.MIN_GAP, title, pages.GOLD, SIZE)
+    for title, width in zip(titles, columns):
+        if lines == 1:
+            column.line(x + 8, column.y + 2, width - pages.MIN_GAP, title[0], pages.GOLD, SIZE)
+        else:
+            column.text(x + 8, column.y + 2, width - pages.MIN_GAP, height, "\n".join(title), pages.GOLD, SIZE,
+                        top=True)
         x += width
-    column.y += 50
+    column.y += height + 11
     wrapped = [[column.font.wrap(pages.plain(cell), width - pages.MIN_GAP, SIZE)
                 for cell, width in zip(entry["row"], columns)] for entry in rows]
     heights = [max(map(len, cells)) for cells in wrapped]

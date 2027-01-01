@@ -130,6 +130,32 @@ class Pages(unittest.TestCase):
         topic = _bases_affixes.hyphenated({"blocks": [{"text": "1\u20132 total affixes", "corrected": False}]})
         self.assertEqual(topic, {"blocks": [{"text": "1-2 total affixes", "corrected": False}]})
 
+    def laid_out(self):
+        built, _ = content.build(ROOT, [])
+        return built, {page.target: page for page in game.pages(built, font.load(ROOT))}
+
+    def test_no_table_header_is_shrunk_or_cut(self):
+        built, laid = self.laid_out()
+        for page in ("Item Bases", "Item Affixes", "Runes", "New Items"):
+            titles = [title for topic in built["topics"] for found in topic["pages"] if found["id"] == page
+                      for entry in found["entries"] for title, _ in entry.get("head", [])]
+            headers = [widget["fields"] for widget in laid[page].column.children
+                       if widget["type"] == "TextBoxWidget" and widget["fields"]["style"]["fontColor"] == game.GOLD
+                       and widget["fields"]["style"]["pointSize"] <= tables.SIZE]
+            self.assertTrue(titles, page)
+            # a title shows whole: a cut word would read as two
+            self.assertEqual([" ".join(h["text"].split()) for h in headers], titles, page)
+            self.assertEqual({h["style"]["pointSize"] for h in headers}, {tables.SIZE}, page)
+            self.assertLessEqual(max(h["text"].count("\n") for h in headers), 1, page)
+
+    def test_the_affix_contents_names_are_unique_and_unshrunk(self):
+        _, laid = self.laid_out()
+        *_, view = game.contents(font.load(ROOT), laid["Item Affixes"])
+        lines = [widget["fields"] for widget in view["children"] if widget["type"] == "TextBoxWidget"]
+        self.assertEqual({line["style"]["pointSize"] for line in lines}, {28})
+        names = [line["text"] for line in lines]
+        self.assertEqual(len(names), len(set(names)))
+
     def affix_rows(self):
         return [(entry["group"], entry["row"]) for entry in self.pages["Item Affixes"]["entries"]]
 
