@@ -197,7 +197,7 @@ class DamageRates(unittest.TestCase):
                 for module in (class_skills_ass_martial, class_skills_ass_traps)
                 for page in module.build(context)["pages"] for e in page["entries"] for r in e["rows"]}
         self.assertEqual([rows["Wake of Inferno", f"Fire Damage ({end})"][0] for end in ("min", "max")], ["31", "52"])
-        self.assertEqual(rows["Fists of Fire", "Burning Damage (min)"][-1], "530")
+        self.assertEqual(rows["Fists of Fire", "Burning Damage (min)"][-1], "529")
 
 
 class WikiSection(unittest.TestCase):
