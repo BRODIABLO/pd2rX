@@ -38,12 +38,19 @@ Two Hand Mastery `item_crushingblow` and `item_crushingblow_efficiency` on `2han
 the other hand (#11139 at the other of bodylocs 4 and 5) is empty or the same item; 1han (116) only when it is not the
 same item, or, for a dual-wield class (#10747), a 2han weapon beside another item.
 
-Missiles. `0x103047f0`'s only live caller is `0x10303160`, from PD2's damage builder `0x103022b0`. The missile hit
-`0x103045a0` (re-rolls on the owner at the hit, for a skill with SrcDam or Twister, Shock Wave, Tornado) and the gated
-missile roll `0x103046a0` have no caller, no pointer in the image and no pointer table entry: dead code. The live
-missile fill `0x102fe730` (its copy of D2Common's, in a hook table at `0x104a06f4`) rolls `0x10304710` on the owner
-(the first call with no weapon) and sets missile flag 2, which 1.13c's hit doubles. So PD2's missile crit or deadly
-strike is 2x, with no multiplier stats.
+Missiles roll at the hit (corrected by BRODIABLO/Diablo#2165; this page called that code dead). PD2's patch table
+(`0x1049d9c4`) replaces the read of stat 141 in D2Game's missile damage builder (`+0x3a4e0`, call `+0x3a72f`) with
+`0x103045b0 (missile, damage)` and NOPs the doubling after it (`+0x3a734`-`+0x3a743`):
+
+- The missile's direct owner is resolved. Without one, a set stat 141 multiplies physical by 200%.
+- With one, stat 141 is not read. The hit rolls `0x10304710` on the owner when the owner's skill list holds the missile's
+  skill and that skill has SrcDam, or is Twister (240), Shock Wave (243) or Tornado (245). The multiplier is
+  `0x103047f0`'s: 200 or 150 plus the multiplier stats and their per-hand sums.
+- It runs once per built hit: a piercing arrow rolls again on each target; Tornado's periodic burst is one build, so one
+  roll, for all it hits.
+
+The live missile fill `0x102fe730` (its copy of D2Common's, in a hook table at `0x104a06f4`) still rolls at creation and
+sets missile flag 2, which becomes stat 141. Only an ownerless missile and the partial fill (D2Game `+0x3a324`) use it.
 
 Sacrifice: PD2's srvdo 64 (`0x103aff30`, from the table fill `0x1036ba20`) runs 1.13c's hit through a resolved pointer
 (`0x103a1b60` -> `[0x105e06b8]`) and its own self-damage block (flag `0x1000`); no PD2 strike code is on the path, so
@@ -65,7 +72,15 @@ core-rules (`item/strikes.cpp`, `item/missile_strikes.cpp`):
 - Replaces 22 bytes of `WeaponDamage`'s block at `0x44c320` and 7 at `0x44c33e` (byte-checked, nothing outside jumps
   into them) with a call to `WeaponStrike (attacker, damage, a5)` and a jump to `0x44c3d9`: PD2's roll and multiplier.
   The volatile registers the block left are set again after `0x44c3d9`; R15D (0) is callee-saved.
-- Wraps `0x3ba820` with PD2's roll. A missile's hit doubles (D2R's), as PD2's live code does.
+- Wraps `0x3ba820` with PD2's roll at creation.
+- Replaces the 21 bytes of the doubling in D2R's missile damage builder (`0x465420`, at `0x465a67`) with a call to
+  `MissileHitStrike (missile, damage)`, PD2's `0x103045b0`. Tornado's periodic hit gets there too: missile srvdo 27
+  (`0x45a540`) calls `0x466ea0`, which calls the builder at `0x466ffd`. `0x465d60` keeps its doubling, as
+  PD2 leaves its twin.
+- Why a patch and not the SDK's `DamageBuildEvent` (probed in game, D2RLoader 1.4.2): a direct missile hit names its
+  missile and skill, but Tornado's periodic burst comes as one event per target, each with its own hit id, the player as
+  attacker and skill 0. A listener can neither tell that it is Tornado nor roll once for the burst. It also cannot set
+  result flag `0x2000`, the critical mark sent to the client (server message `0xAD`).
 - `HandStatSum` ports the per-hand sum (D2R's `UnitWeapon`, `ItemIsType` on each layer, bodylocs 4 and 5); the
   multipliers add it. The melee splash radius uses it too (`inc_splash_radius`), with the dual-wield 2han case of the
   1han layer (`plugin/common/hand_layers.h`).
@@ -87,8 +102,8 @@ Read from the mapped 1.4.2 image (BRODIABLO/Diablo#1408):
 - A missile stores its roll as `item_deadlystrike` (141) and `0x465d60` doubles physical once when it is set.
 
 `strike-trace on|off` (console, off at start) logs each roll and each hit's physical part before resistance. A weapon
-line gives the damage before and after the multiplier; a missile hit gives the missile's own range, its strike's factor
-and the damage D2R built, `in range` or `OUT OF RANGE`.
+line gives the damage before and after the multiplier; a missile hit gives the missile's own range, its strike's
+multiplier in percent and the damage built, `in range` or `OUT OF RANGE`.
 
 ## Op bases: enhanced damage per ethereal item and per missing life
 

@@ -21,7 +21,10 @@ def cell(value):
 
 def table(found):
     head = "".join(f"<th>{escape(name)}</th>" for name in found["head"])
-    body = "".join("<tr>" + "".join(f"<td>{cell(value)}</td>" for value in row) + "</tr>" for row in found["rows"])
+    fixed = found.get("fixed", {})
+    body = "".join((f'<tr class="fix" title="{escape(fixed[str(n)])}">' if str(n) in fixed else "<tr>")
+                   + "".join(f"<td>{cell(value)}</td>" for value in row) + "</tr>"
+                   for n, row in enumerate(found["rows"]))
     markup = f'<table class="wt"><tr>{head}</tr>{body}</table>'
     # A wide table scrolls; one of two or three columns wraps its text instead.
     return f'<div class="scroll">{markup}</div>' if len(found["head"]) > 3 else markup
@@ -33,4 +36,7 @@ def render(page, entry, icon):
         if found["title"]:
             page.add(f'<p><b>{escape(found["title"])}</b></p>')
         page.add(table(found))
+    for row in entry.get("fix_rows", []):
+        page.add(f'<p class="fix" title="{escape(row["why"])}">{escape(" - ".join(row["cells"]))} '
+                 "(corrected for pd2rX)</p>")
     page.add(notes(entry))
