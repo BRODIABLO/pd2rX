@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 from wiki import content, corrections  # noqa: E402
+from wiki.site import mechanics as site_mechanics  # noqa: E402
 from wiki.topics import _mechanics_wikitext as wikitext  # noqa: E402
 from wiki.topics import mechanics  # noqa: E402
 
@@ -130,6 +131,24 @@ class GameMechanicsCorrections(GeneralChangesCorrections):
         drawn = json.dumps(self.page_blocks())
         for markup in ("frac{", "lfloor", "{|", "|}", "omod", "theamazonbasin", "discord"):
             self.assertNotIn(markup, drawn)
+
+
+class Headings(unittest.TestCase):
+    def test_a_heading_stays_when_only_its_subsections_have_text(self):
+        # Introduction, a chapter of subsections only, its two, a left-off chapter with a left-off subsection
+        found = mechanics.shown([(0, False), (2, False), (3, False), (3, True), (2, False), (3, False), (2, True)])
+        self.assertEqual(found, [0, 2, 0, 3, 0, 0, 2])
+
+
+    def test_the_website_draws_a_heading_that_has_no_text_of_its_own(self):
+        drawn = []
+
+        class Page:
+            def heading(self, level, name, entry):
+                drawn.append(name)
+
+        site_mechanics.render(Page(), {"name": "Chapter", "level": 2, "blocks": [], "links": {}}, None)
+        self.assertEqual(drawn, ["Chapter"])
 
 
 class SplitPages(unittest.TestCase):

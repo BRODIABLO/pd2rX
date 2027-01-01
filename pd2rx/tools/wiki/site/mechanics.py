@@ -14,9 +14,9 @@ def order(entries):
 
 
 def render(page, entry, picture):
-    for number, block in enumerate(entry.get("imported", {}).get("blocks", []) + entry["blocks"]):
-        if number == 0 and entry["level"]:
-            page.heading(entry["level"], entry["name"], entry=True)
+    if entry["level"]:  # also a chapter whose text is all in its subsections
+        page.heading(entry["level"], entry["name"], entry=True)
+    for block in entry.get("imported", {}).get("blocks", []) + entry["blocks"]:
         deep = block.get("depth", 0)
         if deep:
             page.add(f'<div style="margin-left:{2 * deep}em">')

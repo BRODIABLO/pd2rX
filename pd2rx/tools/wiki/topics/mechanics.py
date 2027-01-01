@@ -42,6 +42,19 @@ def links_built(context):
     return found
 
 
+def shown(found):
+    """[heading level] of [(level, has something to draw)]: 0 hides a section. A chapter whose text is all in its
+    subsections keeps its heading."""
+    out = []
+    for number, (level, drawn) in enumerate(found):
+        for below, deeper in found[number + 1:]:
+            if not level or below <= level:
+                break
+            drawn = drawn or deeper
+        out.append(level if drawn else 0)
+    return out
+
+
 def entries(context, title, tables):
     """The page's entries. `tables` is {section: [our blocks]}."""
     text = context.page(title)
@@ -54,10 +67,12 @@ def entries(context, title, tables):
         blocks = wikitext.blocks(context.corrected(title, name, body))
         ours = tables.get(name, [])
         # a section we left off stays as an entry that draws nothing: its corrections still name it
-        entry = {"name": name, "level": level if blocks or ours else 0, "corrections": context.corrections(title, name),
+        entry = {"name": name, "level": level, "corrections": context.corrections(title, name),
                  "blocks": ours, "imported": {"blocks": blocks}}
         entry["links"] = pd2rx_features.linked({"blocks": blocks}, built)
         out.append(entry)
+    for entry, level in zip(out, shown([(e["level"], bool(e["blocks"] or e["imported"]["blocks"])) for e in out])):
+        entry["level"] = level
     return out
 
 
