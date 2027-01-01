@@ -57,6 +57,10 @@ class Replay(unittest.TestCase):
 
         shutil.copytree(ROOT / "pd2rx/tools", cls.repo / "pd2rx/tools", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(FIXTURES / "root/files", cls.repo / "files")
+        # The missing-group tests need a group of their own: a real one goes when its pages land.
+        groups = cls.repo / check_wiki.NOT_COVERED
+        (groups / "warlock-skills.toml").unlink(missing_ok=True)
+        put(groups / "test-group.toml", 'ticket = 1\ntitle = "Test skills"\ncovers = ["skill:war"]\n')
         for real in (font.FONT, art.BACKGROUND):
             (cls.repo / real).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / real, cls.repo / real)
@@ -136,10 +140,10 @@ class Replay(unittest.TestCase):
         self.warlock_skill()
         code, said = self.check()
         self.assertEqual(code, 0, said)
-        self.assertIn("not covered yet (BRODIABLO/Diablo#2072): new skill:war 'Volley'", said)
+        self.assertIn("not covered yet (BRODIABLO/Diablo#1): new skill:war 'Volley'", said)
 
     def test_a_new_skill_with_no_page_and_no_missing_group_fails(self):
-        self.edit("pd2rx/tools/wiki/not_covered/warlock-skills.toml", '"skill:war"', "")
+        self.edit("pd2rx/tools/wiki/not_covered/test-group.toml", '"skill:war"', "")
         self.warlock_skill()
         code, said = self.check("add Volley\n\nWiki: none - no reason excuses a missing page")
         self.assertEqual(code, 1, said)
