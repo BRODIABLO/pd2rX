@@ -184,6 +184,24 @@ class InGame(unittest.TestCase):
         self.assertLessEqual(game.widgets(panel) - plain, 2)
         self.assertNotIn("{{", said)
 
+    def test_a_new_table_row_is_marked_in_its_first_cell_and_not_on_the_group_heading(self):
+        entries = [{"name": "Ring", "row": ["Ring", "5"], "group": "Group", "head": [["Item", 1], ["Value", 1]],
+                    "notes": [], "first": True, "pd2r_new": True},
+                   {"name": "Amulet", "row": ["Amulet", "6"], "last": True, "pd2r_new": True}]
+        topic = {"id": "New Items", "title": "Made Up", "kind": "tables",
+                 "pages": [{"id": "New Items", "title": "Made Up", "label": "Made Up", "entries": entries}]}
+        source = {**self.content, "topics": [topic]}
+        said = "\n".join(self.panel(source, "New Items")[1]).replace("\n", " ")
+        self.assertIn("Ring [New in pd2rX]", said)
+        self.assertIn("Amulet [New in pd2rX]", said)
+        from wiki.site import tables
+        page = site.Page("Made Up", [])
+        site.entries(page, tables, topic["pages"][0], {})
+        html = "".join(page.parts)
+        self.assertIn(f"<td>Ring{pd2r.NEW}</td>", html)
+        self.assertIn(f"<td>Amulet{pd2r.NEW}</td>", html)
+        self.assertIn('<h3 id="Group">Group</h3>', html)
+
     def test_a_page_explains_the_mark_once_and_one_without_marks_not_at_all(self):
         source, page_id, _, _ = self.marked()
         self.assertEqual("\n".join(self.panel(source, page_id)[1]).count("compared with PD2R"), 1)

@@ -37,7 +37,8 @@ def entries(page, renderer, found, pictures):
         page.parts.insert(start + 1, rule_lines(entry))  # the first part is the entry's heading
         if entry.get("checking"):
             page.parts.insert(start + 1, f'<p class="chk">{marks.LABEL}</p>')
-        page.parts[start] = page.parts[start].replace("</h", new_mark(entry) + "</h", 1)
+        if "row" not in entry:  # a table row says it in its first cell, not on its group's heading
+            page.parts[start] = page.parts[start].replace("</h", new_mark(entry) + "</h", 1)
         if entry.get("pd2r_removed"):
             page.add(f'<p>{pd2r.was("")} PD2R also has: {escape("; ".join(entry["pd2r_removed"]))}</p>')
 
