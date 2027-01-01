@@ -355,6 +355,16 @@ int main(int, char** argv) {
 	nothing("r07", "4 are too few then");
 	change("r07,qty=3", "r07,qty=3,nos");
 	Check(!up::Has(classes["r07"]), "a recipe with a wish is not used");
+	change("\t3\tr07,qty=3\t\t", "\t4\tr07,qty=3\tgcr,qty=1\t");
+	Check(!up::Has(classes["r07"]) && up::Has(classes["r08"]), "a recipe that also takes a gem is not used");
+	change("\t3\tr07,qty=3\t\t\t\t\t\t\tr08\t", "\t3\tr07,qty=3\t\t\t\t\t\t\tgcr\t");
+	Check(!up::Has(classes["r07"]) && up::Has(classes["r08"]), "a recipe that turns a rune into a gem is not used");
+	auto off = committed;
+	for (size_t at = 0; at < off.size(); at += Size) {
+		if (up::Upgrade u; up::ReadRow(off.data() + at, false, &u) && u.from == classes["r07"]) off[at + d2r::rva::CubeEnabled] = 0;
+	}
+	Load(off);
+	Check(!up::Has(classes["r07"]) && up::Has(classes["r08"]), "a recipe that is switched off is not used");
 	Load(committed);
 	reset();
 

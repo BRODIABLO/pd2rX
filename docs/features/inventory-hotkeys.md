@@ -7,13 +7,20 @@ The table describes local play. Guest shortcuts are covered below.
 |---|---|---|
 | `drop` | off | Drops the item at your feet, with the stash, Cube, trade or any other panel open |
 | `stash` | Shift + right click | Moves the item to the stash, or back to the inventory; only with the stash panel open, on either button (with it shut the click stays D2R's, #2619). A Gems, Materials or Runes tab item goes to its tab cell and a map of the base the Maps tab shows goes onto the Maps tab, as Ctrl + click puts them (#1773, #1774) |
-| `cube` | Ctrl + Shift + right click | Moves the item to the Cube (back from the Cube), even with the Cube closed and any other panel open. A stash stack past its max stack (50; stash tabs hold 255) sends 50 and the rest stays home (#2899): one SDK transaction when the SDK reads the count, else (map currency, boss parts: #1628) 50 made in the Cube and the source cut natively, each read back and undone on failure |
+| `cube` | Ctrl + Shift + left click | Moves the item to the Cube (back from the Cube), even with the Cube closed and any other panel open. A stash stack past its max stack (50; stash tabs hold 255) sends 50 and the rest stays home (#2899): one SDK transaction when the SDK reads the count, else (map currency, boss parts: #1628) 50 made in the Cube and the source cut natively, each read back and undone on failure |
 | `identify` | Ctrl + right click | Identifies the item with a Horadric Almanac, a Scroll of Identify or a Tome of Identify, see [Identify](#identify-pd2rx-brodiablodiablo1564) |
 
 A full destination leaves the item in place. Stash moves require an open stash panel.
 Local moves play the item drop sound; D2R plays it for an item that lands on the ground. Local identification plays the identify cursor sound.
 The sections below describe which shortcuts
 TCP/IP guests can use with the default bindings (#2130).
+
+Two more clicks are fixed, see [Cube and upgrade clicks](#cube-and-upgrade-clicks-pd2rx-brodiablodiablo2055):
+
+| Click | On | What it does |
+|---|---|---|
+| Shift + right click | The Horadric Cube | Empties it into the backpack |
+| Shift + right click | A Gems, Materials or Runes tab stack that has a Cube upgrade | Makes one upgrade |
 
 Without a Horadric Cube in the backpack or personal stash, `cube` sends nothing into the Cube: the item stays
 where it is (BRODIABLO/Diablo#1792). The Cube grid is the player's own, so any Cube picked up later shows what it holds.
@@ -58,13 +65,44 @@ the call names the page's unit there (`ItemInfo::owner`). With the player the cl
 An item it can identify now shows a yellow "Ctrl + Right Click to Identify" above D2R's own shortcut lines. D2R's
 "Ctrl + Right Click to Drop" is taken out on these grids.
 
+## Cube and upgrade clicks (pd2rX, BRODIABLO/Diablo#2055)
+
+Each click has a yellow tooltip line, shown only when the click would change something. Mouse and keyboard only.
+
+**Send to the Cube.** The `cube` bind, Ctrl + Shift + left click by default. Its line names the player's own bind. It is hidden
+while the Cube is open (D2R writes its own), with no Cube, with a full one, and on a charm behind the padlock. With Merc Belt loaded and
+the default bind, the potions the mercenary's belt takes are left to Merc Belt and have no Cube line; a potion in the Cube comes out.
+The left click goes through the input listener, as the right ones, so a cell behind the stash search list is covered.
+
+**Empty the Cube.** On a Cube in the backpack or personal stash, with the stash open or shut. Each item is one transaction to an
+automatic backpack cell, so what does not fit stays inside. An empty Cube has no line. Ctrl + left click still moves the Cube itself.
+
+**Upgrade a stack** (`binds/stash_upgrade.cpp`). "Shift + Right Click to Upgrade (3 Tal - 1 Ral)". The costs are the loaded cube table's:
+an enabled recipe for everybody, with one ingredient of 2 or more of an item code and one plain output by code, both runes, both gems or
+skulls, or both rejuvenation potions. Recipes with a gem or key next to the stack are never used. The committed table gives 61 upgrades
+(runes El to Lem 3, Pul to Cham 2, gems and skulls 3, small rejuvenation potions 3); `stash_upgrade_check` lists them.
+
+- One click is one transaction on the host with two `AdvancedStashChange` operations: both counts change or neither.
+- Too few items, a full target cell or a remove-only tab: no line, and the click does nothing.
+- A target that was never stored has no entry in the tab, and the loader (1.4.2) refuses to add to it: no line, no upgrade, until one
+  has been put in the tab.
+- The plugin reads both counts again after the click. If they do not match the answer it logs a warning and stays off until the next start.
+- Stacks without an upgrade (the top of a chain, materials) keep the old Shift + right click, which takes up to 50 out. Ctrl + left
+  click takes out every stack.
+
+A guest's three clicks are requests to the host, which reads the Cube, the recipe and the counts itself. The upgrade request carries only the
+item class. Host and guest need the same pd2rX version.
+
+Offline: `cube_clicks_check`, `stash_upgrade_check`, `item_moves_check` and `guest_transfer_check`.
+
 ## Rebinding
 
 `<game>\mods\<mod>\d2rloader\config\core-ui-hotkeys.toml` is written on first run. Each line is `action = "modifiers+button"`
 (modifiers `shift`, `ctrl`, `alt`; button `left` or `right`; `off` turns an action off). Restart the game after a change.
 `drop` is off, or `ctrl+right` with `identify` on another click. The identify line in the tooltip names its bind; D2R's own
-lines name the default binds only. A file without the line `# pd2rX layout 2` is from before pd2rX's layout: once, `drop = "ctrl+right"`
-becomes off and `identify = "shift+left"` becomes `ctrl+right`; the other lines stay. There is no Options > Controls
+lines name the default binds only. A file without the line `# pd2rX layout 3` is moved once: `cube = "ctrl+shift+right"` becomes
+`ctrl+shift+left`, unless `stash` or `identify` already has that click (the log then says so). A file without `# pd2rX layout 2` or 3 also has
+`drop = "ctrl+right"` turned off and `identify = "shift+left"` moved to `ctrl+right`. Every other line stays. There is no Options > Controls
 entry: the SDK input service binds keys, not mouse chords.
 
 ## Ordinary TCP/IP stash moves (#2130)
@@ -90,7 +128,7 @@ Repeat with a full destination and a locked charm in the lower rows. Both should
 
 ## How
 
-Left clicks arrive as the SDK's item interaction event. D2R sends none for a right click or for a click on a Gems, Materials
+Left clicks arrive as the SDK's item interaction event, except the `cube` bind. D2R sends none for a right click or for a click on a Gems, Materials
 or Runes cell, so one SDK input listener (`binds/item_moves.cpp`, stage First) sees those before D2R acts (#1423). `getUiFocus`
 names the item under the mouse or the pad's focus. A tab cell has no item handle: its widget name ends in the item code.
 A click that is not a bind stays D2R's.
@@ -109,10 +147,10 @@ The `core-ui` console command also prints how many item sounds the plugin has pl
 
 ## Guest Cube moves and reserved deposits (#2130)
 
-Ctrl + Shift + right click moves an item between the backpack and the Cube of a player who owns one (#1792). The host resolves the sender on the game thread, checks the source cell, quantity, empty cursor and backpack lock, then runs the same Cube move or capped split. The guest plays the item's drop sound once the request is sent;
+Ctrl + Shift + left click moves an item between the backpack and the Cube of a player who owns one (#1792). The host resolves the sender on the game thread, checks the source cell, quantity, empty cursor and backpack lock, then runs the same Cube move or capped split. The guest plays the item's drop sound once the request is sent;
 the host can still refuse it (a full Cube, a changed item), so check the Cube. Shift + right click on an eligible backpack item with Maps or Bossing open uses the same deposit request as Ctrl + click (#3322). Native drop and stock tab deposits keep their original paths.
 
-On Personal or ordinary Shared pages, guests can Ctrl + Shift + right click any occupied cell of
+On Personal or ordinary Shared pages, guests can Ctrl + Shift + left click any occupied cell of
 nonstacking armor, weapons, rings, amulets, jewels and charms. Quest items and containers are excluded.
 Carry the Cube, empty the cursor and leave room in it. Keep the stash open.
 Plain stacks (stacked runes and gems, keys, tomes, arrows, throwing weapons) of up to 50 on Personal move
@@ -130,7 +168,7 @@ There the guest sends D2R's shared stash withdrawal command, waits for the one n
 
 ## Guest stock withdrawals (#2191, #2130, #2131)
 
-With the cursor empty, Ctrl + left click or the configured Shift + right click on Gems, Materials or Runes
+With the cursor empty, Ctrl + left click or the configured Shift + right click (on a stack without an upgrade) on Gems, Materials or Runes
 asks for up to 50. Leave the tab open while the backpack updates. Each guest click makes one SDK
 withdrawal request (#1423). If only four cells are free, at most four singles arrive. Click again after consolidation to take more.
 RB + A keeps D2R's five singles.
