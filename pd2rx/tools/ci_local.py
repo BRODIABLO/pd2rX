@@ -79,8 +79,10 @@ LOCK_NAME = "pd2rx-ci-local.lock"
 PASSES_NAME = "pd2rx-ci-passed"  # the trees whose pushes passed every step, in the git common dir
 PASSES_KEPT = 200
 
-# The workflow's runner-setup steps, the machine's job, and its question which plugin_needed() answers here.
-SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Plugin inputs")
+# The workflow's runner-setup steps, the machine's job, its question which plugin_needed() answers here, and the build
+# folder it keeps between runs, which a worktree has anyway.
+SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Plugin inputs", "Last plugin build",
+               "Keep the plugin build")
 
 
 @dataclass(frozen=True)

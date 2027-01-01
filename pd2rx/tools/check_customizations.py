@@ -101,6 +101,18 @@ def matches(record: dict, key: dict) -> bool:
     return all(record.get(col) == val for col, val in key.items())
 
 
+def candidates(parsed: dict, which: tuple, key: dict) -> list[dict]:
+    """The records of parsed[which] whose first key column has the key's value: thousands of entries look up one record
+    each in files of thousands."""
+    column = next(iter(key), None)
+    index = parsed.get((which, column))
+    if index is None:
+        index = parsed[which, column] = {}
+        for record in parsed[which]:
+            index.setdefault(repr(record.get(column)), []).append(record)
+    return index.get(repr(key[column]), []) if key else parsed[which]
+
+
 def string_files(repo: Path, ref: str) -> list[str]:
     """The names of the strings JSON files at a git ref."""
     if (repo, ref) in _ahead_names:
@@ -162,7 +174,7 @@ def check_entry(repo: Path, entry: dict, report: Report, base: str | None, new: 
         which = (entry["kind"], path)
         if which not in parsed:
             parsed[which] = (named_rows if entry["kind"] == "row" else parse_strings)((repo / path).read_bytes())
-        rows = [e for e in parsed[which] if matches(e, entry["key"])]
+        rows = [e for e in candidates(parsed, which, entry["key"]) if matches(e, entry["key"])]
         if len(rows) != 1:
             report.fails.append(f"{name}: {len(rows)} rows match {entry['key']} in {path} (expected 1)")
         else:

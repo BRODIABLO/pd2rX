@@ -489,7 +489,7 @@ class Switch(Job):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "output"
             output.touch()  # the runner makes the file before the step
-            run(["powershell", "-NoProfile", "-Command", f"$state = 'on=true'; {line}"], check=True,
+            run(["powershell", "-NoProfile", "-Command", f"$state = 'on=true'; {line}"], check=True, cwd=folder,
                 capture_output=True, env={**os.environ, "GITHUB_OUTPUT": str(output)})
             self.assertEqual(output.read_bytes().removeprefix(codecs.BOM_UTF8).splitlines(), [b"on=true"])
 

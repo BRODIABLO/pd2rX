@@ -9,8 +9,11 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
+sys.path[:0] = [str(ROOT / "pd2rx" / "tools"), str(ROOT / "pd2rx" / "tests")]
+import git_fixture  # noqa: E402
 import run_tests  # noqa: E402
+
+CHILD_READS = ("pd2rx/tools/run_tests.py", "pd2rx/tools/proofs.py")
 
 PASSING = "import unittest\nclass T(unittest.TestCase):\n    def test_ok(self):\n        pass\n"
 
@@ -64,6 +67,38 @@ class Runner(unittest.TestCase):
         self.assertEqual(self.run_all(size=1), 1)
         self.assertEqual(sorted(self.output.splitlines()[-2:]),
                          ["FAIL: exit code 3 without a failing test, in test_dies", "FAIL: no test result, in test_ends"])
+
+    def test_with_proofs_an_unchanged_module_is_left_out_and_a_failing_one_never(self):
+        repo = self.folder
+        self.folder = repo / "tests"
+        self.folder.mkdir()
+        self.module("test_a", "from pathlib import Path\n" + PASSING.replace(
+            "pass", "self.assertTrue(Path(__file__).with_name('input.txt').read_text())"))
+        self.module("test_b", PASSING.replace("pass", "self.fail()"))
+        (self.folder / "input.txt").write_text("1", encoding="utf-8")
+        git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+
+        def commit():
+            git_fixture.run([*git, "add", "-A"], check=True, capture_output=True)
+            git_fixture.run([*git, "commit", "-qm", "x"], check=True, capture_output=True)
+
+        git_fixture.run([*git, "init", "-q"], check=True, capture_output=True)
+        commit()
+        store = tempfile.TemporaryDirectory()
+        self.addCleanup(store.cleanup)
+        options = {"keep": Path(store.name), "skip": True}
+        with mock.patch.object(run_tests, "REPO", repo):
+            self.assertEqual(self.run_all(**options), 1)
+            self.assertIn("Ran 2 tests of 2 modules", self.output)
+            self.assertEqual(self.run_all(**options), 1)
+            self.assertIn("1 modules left out: each passed before with the same inputs: test_a", self.output)
+            self.assertIn("Ran 1 tests of 1 modules", self.output)
+            self.assertEqual(self.run_all(keep=options["keep"]), 1)
+            self.assertIn("Ran 2 tests of 2 modules", self.output)
+            (self.folder / "input.txt").write_text("2", encoding="utf-8")
+            commit()
+            self.assertEqual(self.run_all(**options), 1)
+            self.assertRegex(self.output, "run test_a: .*input.txt changed")
 
     def test_an_empty_folder_or_one_with_packages_is_refused(self):
         with self.assertRaises(ValueError):

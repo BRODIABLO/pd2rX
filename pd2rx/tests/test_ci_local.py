@@ -22,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import ci_local  # noqa: E402
 
+# what the gates and the hook these tests start read here (pd2rx/tools/proofs.py)
+CHILD_READS = ("pd2rx/hooks/pre-push", "pd2rx/tools/ci_local.py", "pd2rx/tools/plugin_needed.py")
+
 
 def path(*parts: str) -> str:
     """A repo path built from parts: the layout ratchet reads a quoted path literal as a reference to a real file."""
@@ -98,10 +101,11 @@ class StepsMatchWorkflow(unittest.TestCase):
         self.assertNotEqual(self.gate_names(self.named() + [{"name": "Something new"}]), [s.name for s in ci_local.STEPS])
 
     def test_a_step_only_ci_local_has_is_detected(self):
-        self.assertNotEqual(self.gate_names(self.named()[:-1]), [s.name for s in ci_local.STEPS])
+        steps = [s for s in self.named() if s["name"] != ci_local.STEPS[-1].name]
+        self.assertNotEqual(self.gate_names(steps), [s.name for s in ci_local.STEPS])
 
     def test_a_reordered_step_is_detected(self):
-        steps = self.named()
+        steps = [s for s in self.named() if s["name"] not in ci_local.SETUP_STEPS]
         steps[-2], steps[-1] = steps[-1], steps[-2]
         self.assertNotEqual(self.gate_names(steps), [s.name for s in ci_local.STEPS])
 
@@ -127,7 +131,14 @@ class PluginSelection(unittest.TestCase):
         self.assertIn("python pd2rx/tools/plugin_needed.py --base", steps["Plugin inputs"]["run"])
         self.assertEqual(steps["Plugin inputs"]["id"], "plugin")
         self.assertEqual(steps["Plugin build and tests"]["if"], "steps.plugin.outputs.needed != 'false'")
-        self.assertEqual([name for name, s in steps.items() if name and "if" in s], ["Plugin build and tests"])
+        self.assertEqual([name for name, s in steps.items() if name and "if" in s],
+                         ["Last plugin build", "Plugin build and tests", "Keep the plugin build"])
+
+    def test_only_a_pull_request_leaves_out_tests_or_starts_from_a_kept_build(self):
+        job = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))["jobs"]["ci"]
+        self.assertEqual(job["env"]["PD2RX_SKIP_UNCHANGED"], "${{ github.event_name == 'pull_request' }}")
+        restore = next(s for s in job["steps"] if s.get("name") == "Last plugin build")
+        self.assertTrue(restore["if"].endswith("&& github.event_name == 'pull_request'"))
 
     def test_full_selects_it_always(self):
         self.assertTrue(ci_local.plugin_needed([], full=True))

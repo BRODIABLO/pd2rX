@@ -153,29 +153,32 @@ to bound a normal run: the four `pd2rx` runners share one PC with the lanes' bui
 | Customization register | 3.5 to 6 min | up to 19 min |
 | Plugin build and tests | 7 to 11 min | up to 25 min, cancelled unfinished |
 
-These are the times before the three changes below.
+These are the times before the changes below.
 
-**What keeps it short** (BRODIABLO/Diablo#2148). Most of a busy run was Git process starts, 0.3 to 0.6 s each at 100%
-CPU, not checking:
+**What keeps it short** (BRODIABLO/Diablo#2148). A pull request runs what its changes can affect; a push to `main` and a
+manual run always run everything and build from nothing.
 
+- **A test module is left out when nothing it read has changed since it passed** (`pd2rx/tools/run_tests.py
+  --skip-unchanged`). Each passing module leaves a proof on the PC, in `%ProgramData%\pd2rx-ci\proofs`, for all runners:
+  the files it opened, the folders it listed, the paths it looked for, its imports, with their state
+  (`pd2rx/tools/proofs.py`). Nothing is listed by hand. The log says for each module that runs which input changed.
+- **A module marked `always runs` in the log** did something a proof cannot follow, mostly starting a program inside the
+  repository. Start it in a temporary folder (`cwd=`), or name what it reads in `CHILD_READS`; `proofs.py` says how.
 - **The plugin build is skipped on a pull request that cannot affect it.** `pd2rx/tools/plugin_needed.py` lists what the
   build and its checks never read (the wiki, docs, changelog fragments, the register, test and tool code of `pd2rx/`);
-  any other changed path, known or not, runs the build. A push to `main` and a manual run always build.
-  `pd2rx/tests/test_plugin_needed.py` fails when a check starts to read a listed path.
-- **Test modules run side by side, two processes a job** (`pd2rx/tools/run_tests.py`). The reason for two is in the
-  file. A failing part prints its whole output, and the step ends with one `FAIL` or `ERROR` line for each failing test.
-- **Many files of one commit are read with one `git cat-file --batch`** (`pd2rx/tools/git_blobs.py`), and a test that
-  needs a Git repository copies one made once (`seeded` in `pd2rx/tests/git_fixture.py`). Use both in new code: a
-  `git show` for each file, or a `git init` for each test, is what made CI slow.
+  any other changed path, known or not, runs the build. `pd2rx/tests/test_plugin_needed.py` fails when a check starts to
+  read a listed path.
+- **A plugin build starts from the runner's last one** (`pd2rx/tools/kept_build.py`), so MSBuild compiles only what
+  changed. A change to the build files, a generator, the toolkit pin or the compiler starts from nothing. Every check runs.
+- **Two at once in a job:** test processes, plugin projects and ctest checks. The reason for two is in `run_tests.py`.
+- **One process reads many files of a commit:** `git cat-file --batch` (`pd2rx/tools/git_blobs.py`), and a test that needs a
+  Git repository copies one made once (`seeded` in `pd2rx/tests/git_fixture.py`). A process start costs 0.3 to 0.6 s at
+  100% CPU, so use both in new code.
 
 **No step is skipped because the pre-push gate ran.** A branch push runs only the gate's quick checks, so a pull request's
 CI run is the only full one. Nor does a full gate run stand in for CI after a push to `main`: its record of passed trees
 stays in the pushing clone; a `--no-verify` push or a commit made on GitHub never meets the gate; and the gate skips the
 plugin step when the push changes nothing the build reads.
-
-**The compile and ctest run one project and one test at a time** (`hosted.yml` sets `CMAKE_BUILD_PARALLEL_LEVEL` and
-`PD2R_MSVC_MP`; `pd2rx-ci` does not). A parallel compile needs more memory on a PC that is short of it when CI is slow,
-and it was not measured, so it is left as it is.
 
 **A timeout reports `cancelled`, and no workflow reports that:** `merge-on-green.yml` acts only on a successful run. For a
 marked PR the orchestrator's merge wait covers it: the wait ends by itself after about 113 minutes, longer than one job,
