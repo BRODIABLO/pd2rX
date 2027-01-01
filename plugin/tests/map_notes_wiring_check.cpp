@@ -421,12 +421,12 @@ static void Experience() {
 	check("worked example 1", has(NotesOf(Item("m01", Magic, first)), "1.49x Experience"));
 	check("worked example 2", has(NotesOf(Item("m07", Rare, {{"map_glob_density", 100}, {"map_glob_monsterrarity", 55},
 	                                                       {"map_play_addexperience", 20}, {"map_glob_add_mon_souls", 935}})),
-	                              "2.15x Experience"));
+	                              "2.11x Experience"));
 	// BRODIABLO/Diablo#2051: density and rarity weigh by the map's own pack share; m12 has the lowest (.38), m15 the
 	// highest (.59), a dungeon has no clear data and keeps .56
 	const std::string dungeon = CodeOf(maps::Kind::Dungeon);
 	for (const auto& [code, dense, rare] : std::initializer_list<std::tuple<std::string, const char*, const char*>> {
-	         {"m12", "1.31x", "1.19x"}, {"m15", "1.20x", "1.30x"}, {"m28", "1.29x", "1.21x"}, {dungeon, "1.22x", "1.28x"}}) {
+	         {"m12", "1.31x", "1.19x"}, {"m15", "1.21x", "1.29x"}, {"m28", "1.29x", "1.21x"}, {dungeon, "1.22x", "1.28x"}}) {
 		check(code + " own share, density",
 		      has(NotesOf(Item(code.c_str(), Rare, {{"map_glob_density", 50}})), std::string(dense) + " Experience"));
 		check(code + " own share, rarity",
@@ -517,14 +517,14 @@ static void ValueLine() {
 	check("29 T1-T3 maps in the average", tier == 29 && maps::MapClears.size() == 29);
 	check("own experience stat row", g_stat["item_addexperience"] == maps::AddExperienceStat);
 
-	// every T1-T3 map but m26, whose value is more than 20% from the loot filter's (map-notes.md)
+	// every T1-T3 map but m14 and m26, whose values are more than 20% from the loot filter's (map-notes.md)
 	std::set<std::string> shown;
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
-		if (maps::IsTierMap(map.kind) && code != "m26") {
+		if (maps::IsTierMap(map.kind) && code != "m14" && code != "m26") {
 			shown.insert(code);
 		}
 	}
-	check("28 shown maps", shown.size() == 28);
+	check("27 shown maps", shown.size() == 27);
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
 		for (const int quality : {Normal, Magic, Rare}) {
 			for (const int level : {80, 98}) {
@@ -537,7 +537,7 @@ static void ValueLine() {
 
 	// the written calculation on the committed tables, one map of each tier, worked outside this code as well
 	for (const auto& [code, at90, at98] : std::initializer_list<std::tuple<const char*, const char*, const char*>> {
-	         {"m20", "0.8", "0.5"}, {"m28", "1.2", "0.9"}, {"m12", "0.8", "1.0"}, {"m07", "1.0", "1.5"}, {"m25", "1.0", "0.8"}}) {
+	         {"m20", "0.8", "0.6"}, {"m28", "1.3", "1.0"}, {"m12", "0.8", "1.1"}, {"m07", "1.0", "1.5"}, {"m25", "1.0", "0.9"}}) {
 		const Facts f = Item(code, Normal, {});
 		check(std::string(code) + " at 90", LevelLineOf(f, 90) == "~" + std::string(at90) + "x at Level 90");
 		check(std::string(code) + " at 98", LevelLineOf(f, 98) == "~" + std::string(at98) + "x at Level 98");
@@ -545,8 +545,8 @@ static void ValueLine() {
 	// the map's experience roll, diluted by the character's own
 	const Facts white = Item("m28", Normal, {});
 	const Facts xp = Item("m28", Rare, {{"map_play_addexperience", 50}});
-	check("map experience", LevelLineOf(xp, 90) == "~1.8x at Level 90");
-	check("own experience dilutes the map's", LevelLineOf(xp, 90, 100) == "~1.5x at Level 90");
+	check("map experience", LevelLineOf(xp, 90) == "~1.9x at Level 90");
+	check("own experience dilutes the map's", LevelLineOf(xp, 90, 100) == "~1.6x at Level 90");
 	check("own experience alone cancels", LevelLineOf(white, 90) == LevelLineOf(white, 90, 100));
 	check("outside 80 to 98", LevelLineOf(white, 79).empty() && LevelLineOf(white, 99).empty());
 	Facts unidentified = Item("m28", Rare, {});

@@ -354,6 +354,27 @@ static void Value() {
 	check("missing T1-T3 data", !LevelValue(t, clears, "m01", none, viewer));
 }
 
+// BRODIABLO/Diablo#2087: the mean experience counts each member's own minion party, as the populator makes it
+static void Parties() {
+	const MapTables t = ParseMapTables(
+	    "code\ttype\tlen\nm01\tt1m\t10\nm02\tt2m\t11\n",
+	    "Id\tMonLvlEx(H)\tnmon1\tnmon2\n10\t87\tshaman\ta\n11\t87\ta\tfallen\n",
+	    "Id\tBaseId\tExp(H)\tRarity\tMinGrp\tMaxGrp\tPartyMin\tPartyMax\tminion1\tminion2\n"
+	    "a\ta\t100\t1\t2\t2\t\t\t\t\n"
+	    "shaman\tshaman\t200\t1\t1\t1\t2\t4\tfallen\t\n"
+	    "fallen\tfallen1\t40\t1\t3\t5\t1\t3\tfallen\tbig\n"
+	    "big\tbig\t60\t1\t1\t1\t\t\t\t\n",
+	    "Level\tL-XP(H)\n87\t1000\n", "Level\tExpRatio\n87\t1024\n");
+	// m01: a shaman with 3 fallen (200 + 3 * 40 in 4 monsters) and a group of 2 plain ones (200 in 2)
+	// m02: the plain group, and one fallen leader (3 to 5 ignored) with 2 minions, half of each kind (40 + 2 * 50 in 3)
+	const ClearData clear {.monsters = 100, .pathTiles = 10};
+	const Viewer viewer {87, 0};
+	check("parties in the mean experience",
+	      near(PerTile(t, t.maps.at("m01"), clear, Rolls {}, viewer), 10 * (520.0 / 6) / 100 * 1000));
+	check("one fallen leader, both minion kinds",
+	      near(PerTile(t, t.maps.at("m02"), clear, Rolls {}, viewer), 10 * (340.0 / 5) / 100 * 1000));
+}
+
 static auto Read(const std::string& path) -> std::string {
 	std::ifstream in(path, std::ios::binary);
 	std::ostringstream out;
@@ -382,6 +403,7 @@ int main(int argc, char** argv) {
 	CharacterLimits();
 	Boss();
 	Value();
+	Parties();
 	if (argc > 1) {
 		Real(argv[1]);
 	}
