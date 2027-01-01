@@ -244,6 +244,17 @@ class Site(unittest.TestCase):
         self.assertNotIn(".toc{display:none}", site_prose.key(front + other))
 
 
+class ItemFiltering(unittest.TestCase):
+    def test_the_main_page_entry_opens_the_loot_filter_page_on_the_website_and_in_game(self):
+        front = TOPIC["pages"][0]
+        self.assertIn('<a href="Loot_Filter.html">Item Filtering</a>', html(front["entries"]))
+        column = game_prose.page(font.load(ROOT), TOPIC, front)[3]
+        opened = [n["fields"]["onClickMessage"] for child in column.children for n in walk(child)
+                  if n["type"] == "ButtonWidget"
+                  and "Item Filtering" in (n["fields"].get("textString"), n["fields"].get("text"))]
+        self.assertEqual(opened, ["PanelManager:OpenPanel:pd2rx-wiki/LootFilter"])
+
+
 class Game(unittest.TestCase):
     def test_buttons_only_to_built_pages_and_text_without_markup(self):
         title, entries = sample()

@@ -1,0 +1,1382 @@
+[
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Cold Arrow",
+    "wiki_sha": "8ef056112ca88f0e",
+    "find": "* '''Range''': 13.33 Yards",
+    "text": "Range: 15.81 Yards",
+    "why": "missiles.txt coldarrow Vel 22, Range 23 (original PD2 the same row): 22 x 23 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 13.33."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Cold Arrow",
+    "wiki_sha": "8ef056112ca88f0e",
+    "checked": [
+      "Cold Length",
+      "50% Weapon Damage",
+      "Number of Arrows can be increased"
+    ],
+    "why": "missiles.txt; skills.txt ELen 100, SrcDam 64; uniqueitems.txt Frozen Sorrow."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Exploding Arrow",
+    "wiki_sha": "c018dd158ac9930b",
+    "find": "Exploding Arrow's primary explosion creates a number of 2-Yard secondary explosions up to 6.66 Yards from the impact location 0.08 seconds (2 frames) after the previous explosion.",
+    "text": "Exploding Arrow's primary explosion creates a number of 2-Yard secondary explosions up to 6.6 Yards from the impact location 0.08 seconds (2 frames) after the previous explosion.",
+    "why": "skills.txt Param3 10 subtiles, Param5 2; the game cuts the second decimal."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
+    "find": "Fire Arrow's Burning Damage is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "Burning Damage rows are per second. This is \"Burning\" damage, which works like a damage-over-time effect.",
+    "why": "The per-second rows already count every frame; the per-frame tables are not shown."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
+    "find": "* '''Range''': 12 Yards",
+    "text": "Range: 14.06 Yards",
+    "why": "missiles.txt firearrow Vel 30, Range 15 (original PD2 the same row): 30 x 15 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 12."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
+    "checked": [
+      "Burning Duration",
+      "50% Weapon Damage"
+    ],
+    "why": "missiles.txt Vel and Range, firewall Range 50; skills.txt SrcDam 64."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Freezing Arrow",
+    "wiki_sha": "93613161b228126a",
+    "checked": [
+      "Freeze Length"
+    ],
+    "why": "skills.txt ELen 12."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Guided Arrow",
+    "wiki_sha": "02e139d75e6347b2",
+    "find": "* '''Range''': 25.33 Yards",
+    "text": "Range: 30 Yards",
+    "why": "missiles.txt guidedarrow Vel 24, Range 40 (original PD2 the same row): 24 x 40 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 25.33."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Guided Arrow",
+    "wiki_sha": "02e139d75e6347b2",
+    "checked": [
+      "Deals 50% of Weapon Damage",
+      "Magic Arrow: +1% Magic Damage Conversion per Two Levels"
+    ],
+    "why": "missiles.txt Vel 24 Range 40; skills.txt SrcDam 64; tooltip blvl/2."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Ice Arrow",
+    "wiki_sha": "75eff19e6385f1e1",
+    "find": "* '''Range''': 12.66 Yards",
+    "text": "Range: 15 Yards",
+    "why": "missiles.txt icearrow Vel 40, Range 12 (original PD2 the same row): 40 x 12 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 12.66."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Ice Arrow",
+    "wiki_sha": "75eff19e6385f1e1",
+    "checked": [
+      "Freeze Length",
+      "Mana Cost",
+      "Cold Arrow: +5% Freeze Length per Level (0.05 seconds / 1.25 frames per level rounded down)",
+      "Freezing Arrow: +5% Freeze Length per Level (0.05 seconds / 1.25 frames per level rounded down)"
+    ],
+    "why": "missiles.txt; skills.txt ELen 25, par5, par7, mana 3."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Immolation Arrow",
+    "wiki_sha": "5fd85d4ddb7d8f56",
+    "find": "Immolation Arrow's Burning Damage is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "Burning Damage rows are per second. This is \"Burning\" damage, which works like a damage-over-time effect.",
+    "why": "The per-second rows already count every frame; the per-frame tables are not shown."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Immolation Arrow",
+    "wiki_sha": "5fd85d4ddb7d8f56",
+    "find": "* '''Explosion Radius''': 2.66 Yards",
+    "text": "* '''Explosion Radius''': 2.6 Yards",
+    "why": "4 subtiles; the game cuts the second decimal."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Immolation Arrow",
+    "wiki_sha": "5fd85d4ddb7d8f56",
+    "checked": [
+      "Burning Ground Radius"
+    ],
+    "why": "skills.txt calc1: 3 subtiles."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Magic Arrow",
+    "wiki_sha": "dd9e3de152695a5b",
+    "checked": [
+      "75% Weapon Damage",
+      "Magic Arrow always Pierces."
+    ],
+    "why": "skills.txt SrcDam 96, tooltip; missiles.txt magicarrow CollideKill empty."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Multiple Shot",
+    "wiki_sha": "d0c587a16f9982bb",
+    "find": "* '''Range''': 17.33 Yards",
+    "text": "Range: 20.25 Yards",
+    "why": "missiles.txt multipleshotarrow Vel 24, Range 27 (original PD2 the same row): 24 x 27 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 17.33."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Multiple Shot",
+    "wiki_sha": "d0c587a16f9982bb",
+    "checked": [
+      "Multiple Shot projectiles deal"
+    ],
+    "why": "missiles.txt Vel 24, Range 27; amazon.cpp PierceDamagePercent, floor 20."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Strafe",
+    "wiki_sha": "2968f54ff5ee1b79",
+    "checked": [
+      "Range",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Strafe Param5, mana 11."
+  },
+  {
+    "page": "Combat Masteries",
+    "section": "Increased Speed",
+    "wiki_sha": "137e950d4dcffcf4",
+    "checked": [
+      "Increased Speed's passive Increased Attack Speed"
+    ],
+    "why": "skills.txt Increased Speed passivestat2=item_fasterattackrate."
+  },
+  {
+    "page": "Combat Masteries",
+    "section": "One Handed Weapon Mastery",
+    "wiki_sha": "4cbfd7d7abeaa7b2",
+    "checked": [
+      "Melee Splash Radius has no effect"
+    ],
+    "why": "PD2 ProjectDiablo.dll 0x10381720 divides the summed radius by 20; docs/deviations/07 \"Melee splash\"."
+  },
+  {
+    "page": "Combat Masteries",
+    "section": "Two Handed Weapon Mastery",
+    "wiki_sha": "307617534a4832a0",
+    "checked": [
+      "Melee Splash Radius has no effect"
+    ],
+    "why": "PD2 ProjectDiablo.dll 0x10381720 divides the summed radius by 20; docs/deviations/07 \"Melee splash\"."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Bash",
+    "wiki_sha": "c8bc7e055512b354",
+    "find": "* '''Knockback Chance''': 75%",
+    "text": "* '''Knockback Chance''': 50%",
+    "why": "plugin/core-rules/skill/find_bash.cpp line 121 (below 50 of 100); PD2 ProjectDiablo.dll 0x103b1c10 rand%100<50."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Berserk",
+    "wiki_sha": "b5a607e6f088fc77",
+    "checked": [
+      "Melee Splash Radius",
+      "Defense Penalty",
+      "Penalties Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Berserk."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Concentrate",
+    "wiki_sha": "92fce3f3aaef6447",
+    "checked": [
+      "Melee Splash Radius",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Concentrate inc_splash_radius 20."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Double Throw",
+    "wiki_sha": "f35b57633c3bb790",
+    "checked": [
+      "Bounce Range"
+    ],
+    "why": "skills.txt Double Throw aurarangecalc 15."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Frenzy",
+    "wiki_sha": "0454fe0756d2c43f",
+    "find": "Attack Speed +%, Frenzy Melee Splash Radius +%, and Movement Speed +% above are the values at each Level when Maximum Charges are reached (5). See below for values at all 5 Charge levels:",
+    "text": "Attack Speed +%, Frenzy Melee Splash Radius +%, and Movement Speed +% above are the values at each Level when Maximum Charges are reached (5).",
+    "why": "The charge table is not on this page."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Frenzy",
+    "wiki_sha": "0454fe0756d2c43f",
+    "checked": [
+      "Maximum Charges",
+      "Melee Splash Radius has no effects"
+    ],
+    "why": "skills.txt Frenzy calc4; splash / 20."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Leap",
+    "wiki_sha": "7428a5a01d6ac8f5",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Leap mana."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Leap Attack",
+    "wiki_sha": "1fea9a695149c4de",
+    "checked": [
+      "Damage Radius"
+    ],
+    "why": "skills.txt Leap Attack calc3."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Stun",
+    "wiki_sha": "59c021d4be91c2db",
+    "checked": [
+      "Adds 25% Weapon Damage",
+      "Stun Radius",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Stun SrcDam 32, aurarangecalc 5."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Whirlwind",
+    "wiki_sha": "25ceb025922d66ef",
+    "checked": [
+      "Whirlwind hits once every"
+    ],
+    "why": "skills.txt par3 6; plugin/core-rules/skill/whirlwind.cpp."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Charged Strike",
+    "wiki_sha": "cb0dd75e00b184f6",
+    "checked": [
+      "Charged Bolts Pierce enemies."
+    ],
+    "why": "missiles.txt chargedstrikebolt CollideKill empty."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Fend",
+    "wiki_sha": "49c68c7b10bde4e4",
+    "checked": [
+      "Mana Cost",
+      "Attacks",
+      "Melee Splash Radius for Attacks 1/2/3"
+    ],
+    "why": "skills.txt Fend mana, calc1 3; fend_splash.cpp adds 20 inc_splash_radius per hit."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Jab",
+    "wiki_sha": "a587655176d31675",
+    "checked": [
+      "Attacks One Target 3 Times"
+    ],
+    "why": "The Jab sequence hits on 3 event frames; srvdo 7 hits one target."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Bolt",
+    "wiki_sha": "54d83e26fdab383a",
+    "checked": [
+      "100% Weapon Damage added"
+    ],
+    "why": "skills.txt SrcDam 128; tooltip converts 100%."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Fury",
+    "wiki_sha": "cb514ae2524a0a15",
+    "checked": [
+      "100% Weapon Damage added to primary Bolt",
+      "Lightning Fury releases one secondary Bolt",
+      "Lightning Fury's primary projectile"
+    ],
+    "why": "skills.txt SrcDam 128; missiles.txt furylightning SrcDamage -1; hit function 20 (0x45ec20)."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Lightning Strike",
+    "wiki_sha": "245215904a79a920",
+    "find": "* '''Chain Distance''': 10.66 Yards",
+    "text": "* '''Chain Distance''': 10.6 Yards",
+    "why": "16 subtiles; the game cuts the second decimal."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Plague Javelin",
+    "wiki_sha": "4099ef6fc33fac89",
+    "checked": [
+      "Poison Length",
+      "Cooldown"
+    ],
+    "why": "skills.txt ELen 75, localdelay 25."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Poison Javelin",
+    "wiki_sha": "3755982a49c98855",
+    "checked": [
+      "Poison Length"
+    ],
+    "why": "skills.txt Poison Javelin ELen 25 frames."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Power Strike",
+    "wiki_sha": "6b54c8d7d07320bc",
+    "checked": [
+      "Lightning Strike: +25% Nova Lightning Damage per Level",
+      "Lightning Bolt: +25% Nova Lightning Damage per Level"
+    ],
+    "why": "missiles.txt powerstrikenova2 EDmgSymPerCalc: 25 per level of both."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Blades of Ice",
+    "wiki_sha": "48def50a6349062c",
+    "find": "* '''Charge 3:''' Shoots 10 Ice Bolts outward around the target in a spiral pattern",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Blades of Ice",
+    "wiki_sha": "48def50a6349062c",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Cold/Freeze Length",
+      "Mana Cost",
+      "Charge 1",
+      "Charge 2",
+      "Knockback Chance",
+      "Charge 3"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "find": "* ?",
+    "text": "",
+    "why": "An empty placeholder line."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "find": "* '''Charge 3''': Target is struck by Lightning, releasing 16 Charged Bolts around the target. Any enemy hit by a Bolt is also struck by Lightning",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Mana Cost",
+      "Charge 1",
+      "Charge 2",
+      "Charge 3"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "find": "* '''Charge 1''': Shoots 7 Poison Bolts in a ~120 degree frontal arc",
+    "text": "* '''Charge 1''': Shoots 7 Poison Bolts",
+    "why": "The arc is not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "find": "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 1 second duration, rounded down.",
+    "why": "missiles.txt cobrastrikepoisonbolt and cobrastrikepoisoncloud EMin x 25 frames, cut; the per-frame tables are not shown."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Poison Length",
+      "Mana Cost",
+      "Charge 2",
+      "Charge 3",
+      "All components of Cobra Strike, including the Bolts and Cloud, add your weapon's Poison Damage, including Venom.",
+      "Range: 12.25 Yards"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). missiles.txt cobra bolt Vel 14 x Range 28 / 32."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Claw",
+    "wiki_sha": "3d333b110769ca71",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Flight",
+    "wiki_sha": "2f426618b0c9e262",
+    "find": "* Now has it’s cooldown reduced with soft points going from 2 seconds (base) to 1 second (at level 24)",
+    "text": "* Now has its cooldown reduced with soft points going from 2 seconds (base) to 1 second (at level 26)",
+    "why": "skills.txt: max(51 - lvl, 25) frames."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Flight",
+    "wiki_sha": "2f426618b0c9e262",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Tail",
+    "wiki_sha": "42ab54f53555a44d",
+    "checked": [
+      "Radius",
+      "Attack Speed Penalty",
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Talon",
+    "wiki_sha": "b6c508230729fa6a",
+    "find": "* ?",
+    "text": "",
+    "why": "An empty placeholder line."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Talon",
+    "wiki_sha": "b6c508230729fa6a",
+    "find": "* Enhanced damage per level increased to 25% to 30%",
+    "text": "* Enhanced damage per level increased from 25% to 30%",
+    "why": "skills.txt Dragon Talon Param2 30."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "** '''Meteor Radii''': 2.33 Yards",
+    "text": "** '''Meteor Radii''': 4.66 Yards",
+    "why": "missiles.txt fofmeteor sHitPar1 7 subtiles."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "** '''Burning Duration''': 1 Second",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "Charge 3: The first Meteor drops at the feet of the Assassin (not the target), and the next two drop 0.2/0.4 Seconds (5/10 frames) later approx. 2/4 yards farther away.",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "checked": [
+      "Physical Damage Converted to Fire %",
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Charge 1",
+      "Explosion Radius",
+      "Burning Duration",
+      "Charge 2",
+      "Charge 3",
+      "Meteor Radii: 4.66 Yards"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). Burning Damage rows are per second for a target in the middle of the burning ground, missiles.txt fistsoffirefirewall x75. Measured in game (run 20270101-2070-measure): at level 19 three stacked flames dealt 230 in 2.52 seconds, about 90 per second (77-105 expected); the skill tooltip's x50 (51-70) is too low."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "find": "Charge 1: Meteor's Ground Damage is \"Burning\" Damage, which is applied every frame (x3 times due to how Burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+    "text": "",
+    "why": "Not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "find": "* '''Charge 3''': 24 Ice Bolts circle outward around target, and then back inward",
+    "text": "* '''Charge 3''': 24 Ice Bolts",
+    "why": "The path is not proven."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "checked": [
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Mana Cost",
+      "Charge 1",
+      "Radius",
+      "Burning Duration",
+      "Cold Length",
+      "Charge 2 + 3",
+      "Fists of Fire: +10% Meteor Damage per Level"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). missiles.txt royalstrikemeteor EDmgSymPerCalc: skill('Fists of Fire'.blvl) * 10."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Tiger Strike",
+    "wiki_sha": "dbb36f5a2609167a",
+    "find": "* ?",
+    "text": "",
+    "why": "An empty placeholder line."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Tiger Strike",
+    "wiki_sha": "dbb36f5a2609167a",
+    "checked": [
+      "Tiger Strike Melee Splash Radius +%",
+      "Finishing Move Attack Rating +%",
+      "Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Decoy",
+    "wiki_sha": "39d0b705f2d7a21a",
+    "checked": [
+      "Duration",
+      "Critical Strike",
+      "Pierce",
+      "Penetrate",
+      "Note: Decoys are given"
+    ],
+    "why": "skills.txt Dopplezon auralencalc 750, sumskill2 to 4."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Dodge",
+    "wiki_sha": "cb9ebf3f09f0ebec",
+    "checked": [
+      "Dodge combines",
+      "Internal Cooldown"
+    ],
+    "why": "skills.txt Dodge passivestat1 and 2; holy_sword_parry.cpp 4-frame cooldown."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Evade",
+    "wiki_sha": "24fb655f5f62aa42",
+    "checked": [
+      "Internal Cooldown"
+    ],
+    "why": "holy_sword_parry.cpp: 4 frames shared by every avoid roll."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Inner Sight",
+    "wiki_sha": "5003751bb340e607",
+    "checked": [
+      "Mana Cost",
+      "On Casting Sources"
+    ],
+    "why": "skills.txt mana; uniqueitems.txt cast-skill."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Penetrate",
+    "wiki_sha": "9ff59a4c8934ff96",
+    "find": "Penetrate does not break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+    "text": "Penetrate does not break Physical Immunity.",
+    "why": "Pierce does nothing to a resistance of 100 or more (#2071, core 0x476a49)."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Slow Movement",
+    "wiki_sha": "6a5ab9048dc56210",
+    "checked": [
+      "Mana Cost",
+      "Slow Movement slows",
+      "When Struck Sources",
+      "On Casting Sources"
+    ],
+    "why": "skills.txt aurastats; runes.txt Peace; uniqueitems.txt Chromatic Ire."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Valkyrie",
+    "wiki_sha": "a97e1bd7e3c519f8",
+    "find": "*Decoy: +20 Strength per Level ''(results in 15% Enhanced Damage per Level from Spear Strength scaling)''",
+    "text": "*Decoy: +20 Strength per Level",
+    "why": "skills.txt Valkyrie aurastatcalc1; the damage figure in parentheses is not proven."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Valkyrie",
+    "wiki_sha": "a97e1bd7e3c519f8",
+    "checked": [
+      "Cooldown",
+      "Number of Valkyries can be increased",
+      "Pierce: +2% Lightning Resistance Pierce per Level",
+      "Power Strike: +20% Lightning (& Nova) Damage per Level",
+      "Critical Strike",
+      "Note: Valkyries are given"
+    ],
+    "why": "monstats.txt valkyrie; skills.txt Valkyrie localdelay, calcs and sumskills; runes.txt Peace; missiles.txt powerstrikenova2valk."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Burst of Speed",
+    "wiki_sha": "19deb00b4b989def",
+    "checked": [
+      "Mana Cost",
+      "Other Sources"
+    ],
+    "why": "skills.txt Quickness mana; runes.txt Hustle."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Cloak of Shadows",
+    "wiki_sha": "0b0d3bba7bd43240",
+    "checked": [
+      "Range",
+      "Duration",
+      "Cooldown",
+      "Mana Cost"
+    ],
+    "why": "skills.txt aurarangecalc 30, auralencalc 125, localdelay 125, mana 13."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Fade",
+    "wiki_sha": "e076a83b7435e8ef",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Fade mana 10."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Mind Blast",
+    "wiki_sha": "82bd63051e5452da",
+    "checked": [
+      "Mana Cost",
+      "The \"Consecutive Casts\" Extra Radius",
+      "For stacks of the \"Consecutive Casts\"",
+      "When Struck Sources"
+    ],
+    "why": "skills.txt mana 9, auralencalc 20; runes.txt; core-rules counts the current cast (docs/deviations)."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Psychic Hammer",
+    "wiki_sha": "e4318144bc20c879",
+    "checked": [
+      "Bounce Radius",
+      "Psychic Hammer deals 20% reduced"
+    ],
+    "why": "skills.txt par1 8 subtiles, calc2 20."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Master",
+    "wiki_sha": "6a77380f26114023",
+    "checked": [
+      "Cooldown",
+      "Maximum Number of Shadows",
+      "Number of Shadows can be increased",
+      "Shadow Masters equip"
+    ],
+    "why": "skills.txt localdelay 50, petmax; pd2rx/customizations/shadow-inspect.toml."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Warrior",
+    "wiki_sha": "14e194341f3db254",
+    "checked": [
+      "Cooldown",
+      "Maximum Number of Shadows",
+      "Shadow Warrior uses the two Skills",
+      "Number of Shadows can be increased",
+      "Shadow Warriors equip"
+    ],
+    "why": "skills.txt localdelay 50, petmax; core-rules summons; pd2rx/customizations/shadow-inspect.toml."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Venom",
+    "wiki_sha": "dacfc098c6906bc5",
+    "find": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage, but not Skill-based sources. For more information on calculating Poison Damage/Length, see [https://www.purediablo.com/strategy/diablo-2-guide-calculating-poison-damage-v1-10 here].",
+    "text": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage.",
+    "why": "What skill-based poison length does is not proven."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Venom",
+    "wiki_sha": "dacfc098c6906bc5",
+    "find": "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 1 second duration, rounded down.",
+    "why": "skills.txt Venom EMin, ELen 25: the listed totals are cut, not rounded; the per-frame tables are not shown."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Venom",
+    "wiki_sha": "dacfc098c6906bc5",
+    "checked": [
+      "Poison Length",
+      "Mana Cost",
+      "To prevent"
+    ],
+    "why": "skills.txt Venom ELen 25, mana 12."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Weapon Block",
+    "wiki_sha": "f2264b1de9cb9a06",
+    "checked": [
+      "Internal Cooldown",
+      "Parry Chance is improved",
+      "Maximum Parry Chance",
+      "Dexterity has no effect",
+      "Weapon Block's Faster Block Rate"
+    ],
+    "why": "skills.txt Weapon Block; plugin/common/parry_roll.h cap 75; 4-frame parry window."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Feral Rage",
+    "wiki_sha": "94555b073bab4f41",
+    "find": "'''Other Sources:''' [[Wolfhowl]] (level 3-5)",
+    "text": "Other Sources: Wolfhowl (level 4-6)",
+    "why": "uniqueitems Wolfhowl oskill 4-6; PD2 uniqueitems has the same row."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Feral Rage",
+    "wiki_sha": "94555b073bab4f41",
+    "checked": [
+      "Duration"
+    ],
+    "why": "skills.txt Feral Rage Param1 750."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Fire Claws",
+    "wiki_sha": "8907c8d1f45ead90",
+    "find": "While Fire Claws' Fire Tendril damage is \"Burning\" Damage, it behaves differently to other burning effects due to a 0.2 second (5 frame) next hit delay. Values above are per-second (5x the game file data), see below for \"per-tick\" Burning Damage:",
+    "text": "While Fire Claws' Fire Tendril damage is \"Burning\" Damage, it behaves differently to other burning effects due to a 0.2 second (5 frame) next hit delay. Values above are per-second (5x the game file data).",
+    "why": "missiles.txt clawfirestorm NextDelay 5; the per-frame tables are not shown."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Fire Claws",
+    "wiki_sha": "8907c8d1f45ead90",
+    "checked": [
+      "Burning Duration",
+      "Tendril Range"
+    ],
+    "why": "missiles clawfirestorm Range 12, NextDelay 5. missiles.txt clawfirestormmaker Vel 30 x Range 25 / 32."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Fury",
+    "wiki_sha": "e3bd5aa9bc9e7757",
+    "checked": [
+      "Attacks",
+      "Melee Splash Radius for Attacks 1/2/3"
+    ],
+    "why": "skills.txt Fury calc1 min(3+lvl-1,3) and tooltip lines."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Hunger",
+    "wiki_sha": "1ae7274c115d3536",
+    "checked": [
+      "Other Sources"
+    ],
+    "why": "runes Beast."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Maul",
+    "wiki_sha": "691e5bf4d8587b12",
+    "checked": [
+      "Duration",
+      "Other Sources"
+    ],
+    "why": "skills.txt Maul Param4 500; runes Beast."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Rabies",
+    "wiki_sha": "0ea08ce743c39923",
+    "find": "Listed Poison Damage is the rounded total over the 5 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 5 second duration, rounded down.",
+    "why": "skills.txt Rabies EMin, ELen 125: the listed totals are cut, not rounded."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Rabies",
+    "wiki_sha": "0ea08ce743c39923",
+    "checked": [
+      "Poison Duration",
+      "Spread Distance"
+    ],
+    "why": "skills.txt Rabies ELen 125; missiles rabiesplague Param2 7."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Shock Wave",
+    "wiki_sha": "4844c21af8b5be8c",
+    "find": "* '''Range''': 12 Yards",
+    "text": "Range: 14 Yards",
+    "why": "missiles.txt shockwave Vel 28, Range 16 (original PD2 the same row): 28 x 16 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 12."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Shock Wave",
+    "wiki_sha": "4844c21af8b5be8c",
+    "checked": [
+      "Stun Length"
+    ],
+    "why": "skills.txt Shock Wave Param1 6, Param2 0."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Werebear",
+    "wiki_sha": "355f238d97ed22e7",
+    "checked": [
+      "Life",
+      "Melee Splash Radius",
+      "Cooldown",
+      "Mana Cost",
+      "Lycanthropy (Soft Level Bonuses)",
+      "Other Sources"
+    ],
+    "why": "skills.txt Wearbear par5, aurastatcalc5, localdelay, mana; runes Beast."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Werewolf",
+    "wiki_sha": "96f0462f3a74fe18",
+    "find": "'''Other Sources:''' [[Wolfhowl]] (level 3-5)",
+    "text": "Other Sources: Wolfhowl (level 4-6)",
+    "why": "uniqueitems Wolfhowl oskill 4-6; PD2 uniqueitems has the same row."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Werewolf",
+    "wiki_sha": "96f0462f3a74fe18",
+    "checked": [
+      "Mana Cost",
+      "Cooldown",
+      "Lycanthropy (Soft Level Bonuses)"
+    ],
+    "why": "skills.txt Wearwolf mana 15, localdelay 18, aurastatcalc ln of Shape Shifting."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Carrion Vine",
+    "wiki_sha": "8b9bf762badbec4a",
+    "checked": [
+      "Mana Cost",
+      "Cooldown",
+      "Oak Sage: +2-4 Life Healed per Level",
+      "Solar Creeper: +2-4 Life Healed per Level"
+    ],
+    "why": "skills.txt CorpseCycler mana 10, localdelay 25, par8 4."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Heart of Wolverine",
+    "wiki_sha": "048f97dddc9b2913",
+    "checked": [
+      "Maximum Number of Spirits",
+      "Number of Spirits can be increased",
+      "Charges sources"
+    ],
+    "why": "skills.txt pettype totem, petmax; uniqueitems Spirit Keeper, Wisp Projector; runes Oath, Passion."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Oak Sage",
+    "wiki_sha": "5391935fa6be778b",
+    "checked": [
+      "Maximum Number of Spirits",
+      "Number of Spirits can be increased",
+      "Carrion Vine: +12 Life Replenish per Level",
+      "Solar Creeper: +12 Life Replenish per Level",
+      "Charges sources"
+    ],
+    "why": "skills.txt Oak Sage aurastatcalc2 *12, petmax; runes Heart of the Oak; uniqueitems Spirit Keeper, Nature's Peace."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "find": "Listed Poison Damage is the rounded total over the 4 second duration. See Below for \"per-frame\" unrounded damage numbers:",
+    "text": "Listed Poison Damage is the total over the 4 second duration, rounded down.",
+    "why": "skills.txt Plague Poppy EMin, ELen 100: the listed totals are cut, not rounded."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "checked": [
+      "Poison Duration",
+      "Enemy Poison Resistance is reduced for",
+      "Mana Cost",
+      "Charges sources"
+    ],
+    "why": "skills.txt Plague Poppy ELen 100, mana 8; uniqueitems Carrion Wind 11."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Solar Creeper",
+    "wiki_sha": "bf9bf05f5b47153a",
+    "checked": [
+      "Cooldown",
+      "Oak Sage: +1-3 Mana Recovered per Level",
+      "Carrion Vine: +1-3 Mana Recovered per Level"
+    ],
+    "why": "skills.txt VineCycler localdelay 25, par8 3."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Spirit of Barbs",
+    "wiki_sha": "7bf4ed801221359a",
+    "checked": [
+      "Maximum Number of Spirits",
+      "Number of Spirits can be increased",
+      "Charges sources"
+    ],
+    "why": "skills.txt pettype totem, petmax; uniqueitems Spirit Keeper, Wisp Projector; runes Bramble."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Dire Wolf",
+    "wiki_sha": "0b09df3f7b5b0c10",
+    "checked": [
+      "Mana Cost",
+      "Dire Wolves will eat corpses",
+      "Summon Grizzly: +25% Damage at Level 1, +10% Enhanced Damage per Level after"
+    ],
+    "why": "skills.txt Dire Wolf mana 20, passivecalc3; fenris rage Param1 500, Param2 100."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Grizzly",
+    "wiki_sha": "3abae4aba062b7ee",
+    "find": "Grizzlies choose between normal Attacks (85%) and a [[Bash]]-like Skill (15%) that has Knockback and a 0.6 second (15 frame) Stun. ",
+    "text": "Grizzlies also use a Bash-like Skill that has Knockback and a 0.6 second stun.",
+    "why": "skills.txt BearSmite Param1 15, ResultFlags 8; the split between the two attacks is not proven."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Grizzly",
+    "wiki_sha": "3abae4aba062b7ee",
+    "checked": [
+      "Mana Cost",
+      "Cooldown",
+      "Number of Bears can be increased"
+    ],
+    "why": "skills.txt Summon Grizzly mana 40, localdelay 50; uniqueitems extra-grizzly."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Ravens",
+    "wiki_sha": "b0034cd6653b86fe",
+    "checked": [
+      "Each Raven hits 5 times",
+      "Cold Length",
+      "+% Cold Skill Damage/Mastery"
+    ],
+    "why": "skills.txt Raven ln56 5, ELen 100, aurastatcalc passive_cold_mastery."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Spirit Wolf",
+    "wiki_sha": "dc523b40e435ea99",
+    "checked": [
+      "Mana Cost",
+      "Number of Wolves can be increased",
+      "Summon Grizzly: +25% Damage at Level 1, +10% Enhanced Damage per Level after"
+    ],
+    "why": "skills.txt Spirit Wolf mana 15, passivecalc3; uniqueitems extra-spiritwolf."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "find": "Blades last 1.12 seconds (28 frames). Each Blade splits into 3 Blades when it hits a wall or other terrain (100% chance to split), or an enemy (50% chance), 3 splits maximum. Every time a blade splits it loses 0.08 seconds (2 frames) from its remaining duration.",
+    "text": "Blades last 1.12 seconds (28 frames). A Blade splits into 3 when it hits a wall or other terrain, and has a 50% chance to split into 2 when it hits an enemy, 3 splits maximum. Every time a Blade splits it loses 0.08 seconds (2 frames) from its remaining duration.",
+    "why": "A unit hit makes 2, not 3: original PD2 ProjectDiablo.dll 0x103a7c70 and core-rules SrvHitBladeFragment (docs/research/skills/w32-blade-fury.md)."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "find": "Life and Mana Leech work at 75% effectiveness on all Blades; Chance to Cast effects are reduced by 80% on split Blades.",
+    "text": "Life and Mana Leech work at 75% effectiveness on all Blades; split Blades lose their Leech 80% of the time.",
+    "why": "Split Blades' leech is dropped: original PD2 ProjectDiablo.dll 0x103a7130 and core-rules SrvDmgBladeFragment. Which Blades lose Chance to Cast is not proven, so that part is left off."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "checked": [
+      "75% Weapon Damage",
+      "Blade Fury uses your Main Hand",
+      "Range"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070). missiles.txt bladefragment1 Vel 34 x Range 28 / 32."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Sentinel",
+    "wiki_sha": "eb5cb6076af86d39",
+    "find": "Blade Sentinel is classified as a summoned creature. It travels back and forth between the point it was cast from and the target location. It travels 24 Yards per second and deals damage for 2 seconds, although startup and death animations make it appear to last longer. Its collision radius is 2 Yards. ",
+    "text": "Blade Sentinel is classified as a summoned creature. It travels back and forth between the point it was cast from and the target location. It deals damage for 2 seconds, although startup and death animations make it appear to last longer.",
+    "why": "Speed and collision radius are not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Sentinel",
+    "wiki_sha": "eb5cb6076af86d39",
+    "find": "When Blade Sentinel changes direction, it explodes, doing 75% weapon damage in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. There is no animation for this explosion. Blade Sentinel's explosion  benefits fully from all forms of Resistance Pierce -% at full effect, but does not deal Blade Sentinel's skill damage or receive the flat Attack Rating (it will receive the Attack Rating +%).",
+    "text": "When Blade Sentinel changes direction, it explodes, doing 75% weapon damage in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. There is no animation for this explosion.",
+    "why": "What else the explosion's damage takes is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Sentinel",
+    "wiki_sha": "eb5cb6076af86d39",
+    "checked": [
+      "100% Weapon Damage added",
+      "Hits Once Every",
+      "Explosion Radius",
+      "Mana Cost",
+      "50% of your Physical Resistance Pierce"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Shield",
+    "wiki_sha": "786bb08ac68b3b64",
+    "checked": [
+      "25% Weapon Damage",
+      "Radius",
+      "Other Sources"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Chain Lightning Sentry",
+    "wiki_sha": "b3a292682100d407",
+    "find": "* '''Lightning Chain Distance''': 13.33 Yards",
+    "text": "* '''Lightning Chain Distance''': 13.3 Yards",
+    "why": "20 subtiles; the game cuts the second decimal."
+  },
+  {
+    "page": "Traps",
+    "section": "Chain Lightning Sentry",
+    "wiki_sha": "b3a292682100d407",
+    "find": "||9||10||11||12||13||14||15||16||18||20||22||24||26||28||30||32||35||38||41||44||47||50||54||58||62||66||70||74||79||84||89||94||99||104||109||114||119||124||129||134||139||144||149||154||159||164||169||174||179||184||189||194||199||204||209||214||219||224||229||234",
+    "text": "|9||10||11||12||13||14||15||16||18||20||22||24||26||28||30||32||35||38||41||44||47||50||54||58||62||66||70||74||79||84||89||94||99||104||109||114||119||124||129||134||139||144||149||154||159||164||169||174||179||184||189||194||199||204||209||214||219||224||229||234",
+    "why": "A stray character in the wiki row."
+  },
+  {
+    "page": "Traps",
+    "section": "Chain Lightning Sentry",
+    "wiki_sha": "b3a292682100d407",
+    "checked": [
+      "Fires 7 Shots",
+      "Firing (AI) Delay",
+      "Lightning Chains",
+      "+% Lightning Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Charged Bolt Sentry",
+    "wiki_sha": "1b875d860769dd7d",
+    "checked": [
+      "Charged Bolts Pierce",
+      "+% Lightning Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Death Sentry",
+    "wiki_sha": "fd83408f197e63f8",
+    "find": "Additional Damage: 3-5% of Corpse's Max Life (50% Physical, 50% Fire Damage) ",
+    "text": "Additional Damage: 3-5% of Corpse's Max Life",
+    "why": "The physical and fire split is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Death Sentry",
+    "wiki_sha": "fd83408f197e63f8",
+    "checked": [
+      "Fires 500 Shots",
+      "+% Fire Skill Damage/Mastery (Fire Damage Only)"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Fire Blast",
+    "wiki_sha": "55718dafb65a6010",
+    "find": "Fire Blast's Bombs scatter randomly near the selected target, landing up to ~3.33 Yards away. They have no Next Hit Delay.",
+    "text": "Fire Blast's Bombs have no Next Hit Delay.",
+    "why": "bomb on ground NextHit blank; the scatter distance is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Fire Blast",
+    "wiki_sha": "55718dafb65a6010",
+    "checked": [
+      "Bomb Radius",
+      "Fire Blast is not considered"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Lightning Sentry",
+    "wiki_sha": "8827e4b44462fc27",
+    "checked": [
+      "Fires 7 Shots",
+      "Firing (AI) Delay",
+      "+% Lightning Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Shock Web",
+    "wiki_sha": "81731ea4047b1a33",
+    "find": "Shock Web's Spikes scatter randomly near the selected target, landing up to ~3.33 Yards away. Enemies can take damage from multiple Spikes at one time. ",
+    "text": "Enemies can take damage from multiple Shock Web Spikes at one time.",
+    "why": "shock field on ground NextHit blank; the scatter distance is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Shock Web",
+    "wiki_sha": "81731ea4047b1a33",
+    "find": "Shock Web's damage is applied every frame to enemies in its Radius. Values above are per second (25x the game file data) and rounded. See below for unrounded per-frame data: ",
+    "text": "Shock Web's damage is applied every frame to enemies in its Radius. Values above are per second.",
+    "why": "The per-frame tables are not shown."
+  },
+  {
+    "page": "Traps",
+    "section": "Shock Web",
+    "wiki_sha": "81731ea4047b1a33",
+    "checked": [
+      "Duration",
+      "Cooldown",
+      "Mana Cost",
+      "Shock Web is not considered"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Fire",
+    "wiki_sha": "e1ffb23bf8cb6125",
+    "checked": [
+      "Fires 5 Shots",
+      "+% Fire Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Inferno",
+    "wiki_sha": "4d88ca6bb24f34d2",
+    "find": "Wake of Inferno's damage is applied every frame. Values above are per second (25x the game file data), rounded, and assuming every frame of damage hits an enemy. See below for unrounded per-frame data:",
+    "text": "Values above are per second, assuming every hit lands on an enemy.",
+    "why": "The rate is the skill tooltip's, skilldesc.txt enms*25/768. Measured in game (run 2026-12-31-35): one hit of 3.8-6.2 per 3 frames at level 1, so 31-52 per second; the wiki's 25x is three times too high."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Inferno",
+    "wiki_sha": "4d88ca6bb24f34d2",
+    "checked": [
+      "Fires 5 Shots",
+      "Shot Length",
+      "+% Fire Skill Damage/Mastery"
+    ],
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Traps fact sheet of #2070)."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Command",
+    "wiki_sha": "4488666848c0785a",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "OSkill Sources"
+    ],
+    "why": "skills.txt BattleCommand; runes.txt."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Cry",
+    "wiki_sha": "caaa210b47967408",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "OSkill Sources",
+      "On Striking Sources",
+      "On Casting Sources",
+      "Other Sources"
+    ],
+    "why": "skills.txt Battle Cry; runes.txt, uniqueitems, hireling.txt."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Orders",
+    "wiki_sha": "01a51ef6e75f5c56",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "OSkill Sources"
+    ],
+    "why": "skills.txt BattleOrders; runes.txt Call to Arms."
+  },
+  {
+    "page": "Warcries",
+    "section": "Find Item",
+    "wiki_sha": "f2afc8a20e39b42b",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Find Item mana."
+  },
+  {
+    "page": "Warcries",
+    "section": "Find Potion",
+    "wiki_sha": "b12cf0154b01e463",
+    "checked": [
+      "Mana Cost"
+    ],
+    "why": "skills.txt Find Potion mana."
+  },
+  {
+    "page": "Warcries",
+    "section": "Grim Ward",
+    "wiki_sha": "70ef3ef9a042a5bd",
+    "checked": [
+      "Duration",
+      "Mana Cost",
+      "Charges sources"
+    ],
+    "why": "skills.txt Grim Ward; uniqueitems Blackhand Key."
+  },
+  {
+    "page": "Warcries",
+    "section": "Howl",
+    "wiki_sha": "4c53df79ea2ee971",
+    "checked": [
+      "Enemy Flee Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Howl calc3 75 frames, mana 4."
+  },
+  {
+    "page": "Warcries",
+    "section": "Shout",
+    "wiki_sha": "f348619b1d0a317b",
+    "checked": [
+      "Duration",
+      "Mana Cost"
+    ],
+    "why": "skills.txt Shout auralencalc 7500, mana."
+  },
+  {
+    "page": "Warcries",
+    "section": "Taunt",
+    "wiki_sha": "a006708bff337c64",
+    "checked": [
+      "Radius",
+      "Mana Cost",
+      "On Striking Sources"
+    ],
+    "why": "skills.txt aurarangecalc 16, mana; runes.txt hit-skill."
+  },
+  {
+    "page": "Warcries",
+    "section": "War Cry",
+    "wiki_sha": "fcbf2aee7bbfc7ca",
+    "find": "* Range caps max radius at level 28",
+    "text": "* Range caps max radius at level 32",
+    "why": "pd2rX skills.txt War Cry calc1 min(lvl/4,8); PD2 skilldesc 'war cry' desccalca2 min(8+(lvl/4),16)."
+  }
+]

@@ -7,7 +7,7 @@ pd2rX is alpha software. Back up your characters before you update. <!-- README.
 Talk about the mod on the [https://discord.com/invite/KWGqVxmpDR Project Resurrected Discord]. <!-- README.md Discord link; server name read 2026-12-31 -->
 
 ## Info
-[[FAQ]] - [[Patch Notes]] - [[Links|Links & Guides]] - [[Customization]] - [[Item Filtering]] - [[Credits]]
+[[FAQ]] - [[Patch Notes]] - [[Links|Links & Guides]] - [[Customization]] - [[Loot Filter|Item Filtering]] - [[Credits]]
 
 ## pd2rX
 [[New pd2rX Items]] - [[Compendium]] - [[Item Notes]] - [[Loot Filter]] - [[Maps and MapSense]] - [[Quality of Life]] - [[Stash and Inventory]] - [[Right-click Crafting]] - [[Drops]] - [[pd2rX Maps]] - [[Soul Shards and Beacon]] - [[Splash Tiers]] - [[pd2rX Mercenaries]] - [[Companions]] - [[Multiplayer]] - [[Campaign Changes]] - [[Skill Previews]] - [[Skill Controls]] - [[Appearance and Sound]] - [[Changes from PD2]]
