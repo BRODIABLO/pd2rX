@@ -57,3 +57,11 @@ file = "docs/features/core-rules/server-rules-2.md"
 contains = ["| Resistance limits: players and mercenaries stop at 90"]
 why = "The hook list names the rule, its services and what it does not cover."
 verify = "The row names the three services."
+
+[[change]]
+id = "resistance-rules-entry-uses"
+kind = "file"
+file = "plugin/core-rules/entry_uses.inc"
+contains = ['PD2R_USES("rule", "InstallResistanceRules", &sig::FindUnit, &sig::MissileOwner)']
+why = "The generated table lists the two engine entries that the owner lookup needs."
+verify = "ctest entry_uses_check; regenerate with tools/entry_uses.py."
