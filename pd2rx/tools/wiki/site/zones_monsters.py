@@ -15,9 +15,24 @@ def key(entries):
     return prose.key(entries) + NARROW
 
 
+def nested_list(block, links):
+    out, depth = "", 0
+    for item, level in zip(block["items"], block["levels"]):
+        if level > depth:
+            out += "<ul>" * (level - depth)
+        else:
+            out += "</li>" + "</ul></li>" * (depth - level)
+        out += f"<li>{prose.inline(item, links)}"
+        depth = level
+    return out + "</li></ul>" * depth
+
+
 def render(page, entry, picture):
     page.heading(entry["level"], entry["title"], entry=True)
     for block in entry["blocks"]:
+        if block.get("levels"):
+            page.add(nested_list(block, entry.get("links", {})))
+            continue
         table = "table" if block["type"] == "grid" else block["type"]
         wide = table == "table" and len(block["rows"][0]) >= WIDE
         if wide:

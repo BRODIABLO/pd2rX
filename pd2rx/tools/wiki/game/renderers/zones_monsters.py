@@ -96,6 +96,15 @@ def name_table(column, rows):
     column.y += 14
 
 
+def nested_list(column, block):
+    """A list whose sub-items stand further in than the line they belong to."""
+    for item, level in zip(block["items"], block["levels"]):
+        x = 40 * level
+        column.y += column.block(x, column.y, pages.TEXT_WIDTH + 10 - x, [f"- {prose.words(item)}"], pages.WHITE,
+                                 prose.SIZE) + 4
+    column.y += 14
+
+
 def page(font, topic, page):
     column = pages.Column(font)
     for entry in page["entries"]:
@@ -111,6 +120,8 @@ def page(font, topic, page):
                 grid(column, block["rows"])
             elif block.get("names"):
                 name_table(column, block["rows"])
+            elif block.get("levels"):
+                nested_list(column, block)
             else:
                 if block["type"] == "h3" and page["id"] in SUBSECTIONS:
                     column.marks.append((SHORT.get(block["text"], block["text"]), column.y))

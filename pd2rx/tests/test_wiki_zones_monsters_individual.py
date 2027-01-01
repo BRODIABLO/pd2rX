@@ -1,6 +1,7 @@
 """The "Individual Maps" half of the Maps page (BRODIABLO/Diablo#2076)."""
 
 import csv
+import json
 import re
 import unittest
 
@@ -46,6 +47,13 @@ class IndividualMapTests(unittest.TestCase):
         items = next(b["items"] for b in reversed(self.entries["City of Ureh"]["blocks"]) if b["type"] == "ul")
         self.assertIn("Monsters have [10-20]% Chance of Open Wounds", items)
         self.assertNotIn("Monsters have [15-25]% Increased Maximum Life", items)
+
+
+class ReviewTests(unittest.TestCase):
+    @unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+    def test_the_unsettled_urn_minions_are_off(self):
+        page = zones_monsters.build(context(CHECKOUT))["pages"]
+        self.assertNotIn("Evil Urns", json.dumps(page))
 
 
 if __name__ == "__main__":

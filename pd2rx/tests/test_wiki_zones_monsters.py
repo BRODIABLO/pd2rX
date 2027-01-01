@@ -104,5 +104,12 @@ class WikiTextTests(unittest.TestCase):
             self.assertNotIn(text, said)
 
 
+@unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+class ReviewTests(unittest.TestCase):
+    def test_the_denser_zones_are_counted_from_levels_txt(self):
+        page = zones_monsters.build(context(CHECKOUT))["pages"][0]
+        self.assertIn("higher monster density than PD2 in 46 zones", json.dumps(page))
+
+
 if __name__ == "__main__":
     unittest.main()

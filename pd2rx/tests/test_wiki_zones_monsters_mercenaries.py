@@ -2,8 +2,12 @@
 
 import json
 import unittest
+from types import SimpleNamespace
 
 from test_wiki_zones_monsters import CHECKOUT, CORRECTIONS, HAS_TEXT, context
+from wiki.game.renderers import zones_monsters as game
+from wiki.site import zones_monsters as site
+from wiki.topics import _zones_monsters_maps as maps
 from wiki.topics import _zones_monsters_mercenaries as mercenaries
 
 OURS = [e for e in json.loads(CORRECTIONS.read_text(encoding="utf-8")) if e["page"] == mercenaries.PAGE]
@@ -58,6 +62,30 @@ class TextTests(unittest.TestCase):
                      "further reduced", "MercAuras", "exiledagain", "regardless of which difficulty they're",
                      "Def: 18 "):
             self.assertNotIn(gone.lower(), self.shown.lower())
+
+
+class NestedListTests(unittest.TestCase):
+    BLOCK = maps.text_blocks("* Parent\n** Child\n* Next")
+
+    def test_a_sub_item_keeps_its_level(self):
+        self.assertEqual(self.BLOCK, [{"type": "ul", "items": ["Parent", "Child", "Next"], "levels": [1, 2, 1]}])
+        self.assertEqual(maps.text_blocks("* A\n* B"), [{"type": "ul", "items": ["A", "B"]}])
+
+    def test_the_site_nests_it(self):
+        added = []
+        page = SimpleNamespace(add=added.append, heading=lambda *a, **k: None)
+        site.render(page, {"level": 2, "title": "T", "blocks": self.BLOCK}, None)
+        self.assertIn("<ul><li>Parent<ul><li>Child</li></ul></li><li>Next</li></ul>", "".join(added))
+
+    def test_the_game_indents_it(self):
+        widest = SimpleNamespace(width=lambda text, size: len(text) * size // 2, wrap=lambda text, width, size: [text],
+                                 fit=lambda text, width, size: size)
+        _menu, _label, _title, column = game.page(widest, {"title": "M"}, {"id": "M", "label": "M", "title": "M",
+            "entries": [{"level": 2, "title": "T", "blocks": self.BLOCK}]})
+        left = {w["fields"]["text"]: w["fields"]["rect"]["x"] for w in column.children
+                if w.get("fields", {}).get("text", "").startswith("- ")}
+        self.assertGreater(left["- Child"], left["- Parent"])
+        self.assertEqual(left["- Next"], left["- Parent"])
 
 
 if __name__ == "__main__":

@@ -62,5 +62,45 @@ class TextTests(unittest.TestCase):
             self.assertIn(kept, shown)
 
 
+@unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+class ReviewTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = {e["name"]: e for page in monsters.pages(context(CHECKOUT)) for e in page["entries"]}
+        cls.shown = " ".join(text(e) for e in cls.entries.values())
+
+    def tables(self, name):
+        return [b["rows"] for b in self.entries[name]["blocks"] if b["type"] == "table"]
+
+    def test_uber_tristram_is_opened_by_the_organs(self):
+        self.assertNotIn("Pandemonium Talisman", self.shown)
+        self.assertIn("cubing Diablo's Horn, Baal's Eye and Mephisto's Brain", self.shown)
+
+    def test_our_own_text_does_not_contradict_itself(self):
+        headings = [b["text"] for e in self.entries.values() for b in e["blocks"] if b["type"] == "h3"]
+        self.assertNotIn("The transition novas deal cold damage.", headings)
+        self.assertIn("Void Knights can also cast curses.", self.shown)
+        self.assertNotIn("curses, notably", self.shown)
+
+    def test_wording_seen_in_game(self):
+        self.assertNotIn("which deal deadly", self.shown)
+        self.assertNotIn("after sometime", self.shown)
+
+    def test_a_list_in_a_cell_reads_as_one_sentence(self):
+        cells = [c for e in self.entries for rows in self.tables(e) for row in rows for c in row]
+        self.assertEqual([c for c in cells if "\u2022" in c or ":;" in c], [])
+        joined = " ".join(cells)
+        self.assertIn("one of: Overlord's Helm, Dark Abyss,", joined)
+        self.assertIn("Tier 0: 1 in 50, Tier 1: 1 in 44, Tier 2: 1 in 38. A unique item", joined)
+        self.assertIn("alternating with: 1. Mendeln alone, 2. Rathma alone, 3. Both together", joined)
+
+    def test_an_encounter_overview_keeps_entry_out_of_its_head(self):
+        overviews = [rows for name in self.entries for rows in self.tables(name)
+                     if any(row[0] == "Entry" for row in rows)]
+        self.assertEqual(len(overviews), 3)
+        for rows in overviews:
+            self.assertEqual(rows[0], ["Topic", "Details"])
+
+
 if __name__ == "__main__":
     unittest.main()

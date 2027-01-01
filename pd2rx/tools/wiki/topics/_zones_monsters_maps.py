@@ -165,11 +165,30 @@ def added_monsters(context):
     return found
 
 
+LISTED = re.compile(r"(\u2022|\d\.)\s")  # a part of a cell that is an item of a list
+
+
+def join(parts):
+    """A cell's lines as one: ";" between them, and a list reads as "of: this, that, the other. Next"."""
+    out, listed = "", False
+    for part in parts:
+        item = LISTED.match(part)
+        if item:
+            part = part.removeprefix("\u2022").strip()
+            mark = " " if out.endswith(":") else ", "
+        else:
+            mark = (" " if out.endswith((".", ":")) else ". ") if listed else "; "
+        out += (mark if out else "") + part
+        listed = bool(item)
+    return out
+
+
 def cell(text):
     """One cell of a wiki table as plain text; its line breaks become ";"."""
     text = re.sub(r"^\s*[\w-]+=[^|\[]*\|", "", text)  # rowspan="2" | and style="..." |
-    parts = [markup.plain(part) for part in re.split(r"(?:<br\s*/?>\s*)+", text)]
-    joined = "; ".join(part for part in parts if part).replace("\xa0", " ")
+    parts = [html.unescape(markup.plain(part)).replace("\xa0", " ").strip()
+             for part in re.split(r"(?:<br\s*/?>\s*)+", text)]
+    joined = join(part for part in parts if part)
     return joined.replace(".;", ".")
 
 
@@ -188,7 +207,8 @@ def wiki_tables(body):
 
 
 def text_blocks(body):
-    """Paragraphs and lists of a section without its tables; a ":" line finishes the list item above it."""
+    """Paragraphs and lists of a section without its tables; a ":" line finishes the list item above it. A list
+    with "**" sub-items also says each item's level."""
     found = []
     for line in re.sub(r"^\{\|.*?^\|\}", "", body, flags=re.M | re.S).split("\n"):
         line = line.strip()
@@ -203,10 +223,14 @@ def text_blocks(body):
             found[-1]["items"][-1] += f" - {text}"
         elif bullet:
             if not (found and found[-1]["type"] == "ul"):
-                found.append({"type": "ul", "items": []})
+                found.append({"type": "ul", "items": [], "levels": []})
             found[-1]["items"].append(text)
+            found[-1]["levels"].append(len(line) - len(line.lstrip("*")))
         else:
             found.append({"type": "p", "text": text})
+    for block in found:
+        if set(block.get("levels", ())) == {1}:
+            del block["levels"]
     return found
 
 

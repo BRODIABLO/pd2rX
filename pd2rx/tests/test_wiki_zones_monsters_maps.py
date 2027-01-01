@@ -97,7 +97,7 @@ class MapsTextTests(unittest.TestCase):
 
     def test_statements_a_check_still_decides_stay_off(self):
         for text in ("Average rare map", "often incorrect", "15-20 super chests", "transform into their",
-                     "Shrieking Terrors", "Shrieking Terror", "+100% Increased Health", "Act 5 Nightmare",
+                     "Shrieking Terrors", "Shrieking Terror", "Act 5 Nightmare",
                      "New map"):
             self.assertNotIn(text, self.said)
 
@@ -109,7 +109,7 @@ class MapsTextTests(unittest.TestCase):
         rows = [block["rows"] for block in self.entries["Map Modification"]["blocks"] if block["type"] == "table"]
         orbs, ears, recipes = rows
         self.assertEqual([len(row) for row in orbs], [4] * len(orbs))
-        self.assertEqual([len(row) for row in ears], [3] * 8)
+        self.assertEqual([len(row) for row in ears], [3] * 9)
         by_name = {row[0]: row for row in orbs}
         self.assertEqual(by_name["Infused Arcane Orb"][2], by_name["Arcane Orb"][2])
         self.assertIn("Deal +40% Damage (+20% on magic maps)", by_name["Orb of Fortification"][2])
@@ -131,6 +131,35 @@ class MapsTextTests(unittest.TestCase):
         chart = {row[0]: row[1:] for row in grid["rows"][1:]}
         self.assertEqual(chart["Ruins of Viz-Jun"], ["T1", "115", "-", "-", "-", "120", "-"])
         self.assertEqual(chart["Ashen Plains"][-2], "120")
+
+
+@unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+class ReviewTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.blocks = maps_page(context(CHECKOUT))["Map Modification"]["blocks"]
+        cls.shown = json.dumps(cls.blocks)
+
+    def test_the_orb_says_one_thing_about_rarity(self):
+        self.assertNotIn("lowest rarity", self.shown)
+        self.assertIn("always a Normal map", self.shown)
+
+    def test_the_ears_are_the_cube_rows(self):
+        [ears] = [b["rows"] for b in self.blocks if b["type"] == "table" and len(b["rows"][0]) == 3]
+        with open(EXCEL / "cubemain.txt", encoding="latin-1", newline="") as table:
+            rows = [r for r in csv.DictReader(table, delimiter="\t")
+                    if r["enabled"] == "1" and r["description"].startswith("map + ear ")]
+        self.assertEqual(len(ears) - 1, len(rows))
+        rarity = {r["description"].rsplit(" ", 1)[1]: "map-glob-monsterrarity" in r.values() for r in rows}
+        self.assertEqual([name for name, has in rarity.items() if has], ["warlock"])
+        [warlock] = [row for row in ears if "Warlock" in row[0]]
+        self.assertIn("{pd2rX}", warlock[0])
+        for line in ("+10% Monster Rarity", "+8% of Physical Damage as extra Magic Damage",
+                     "-10% Attack and Cast Speed"):
+            self.assertIn(line, warlock[2])
+        [shared] = [b["text"] for b in self.blocks if b.get("text", "").startswith("Shared by all ears")]
+        self.assertNotIn("Monster Rarity", shared)
+        self.assertIn("+100% Increased Health", shared)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@
     "section": "General",
     "wiki_sha": "c1d7f5584385c393",
     "find": "* The 3 red portal zones in Act 5 (Abaddon, Pit of Acheron, Infernal Pit) have had their density increased by 40-50%, and Mausoleum & Crypt have had their density increased by 9%",
-    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 45 zones, the Secret Cow Level included.{pd2rX}",
+    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 46 zones, the Secret Cow Level included.{pd2rX}",
     "why": "levels.txt MonDen(H): 1.13c 800/800/700 and 1056, pd2rX 2000 and 1884; customizations/balanced-density.toml."
   },
   {
@@ -316,7 +316,7 @@
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
     "find": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used, but the output map will match the lowest rarity of the 3 input maps. || Purchased from Anya.",
-    "text": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used, but the output map will match the lowest rarity of the 3 input maps. || Purchased from Anya. The result is always a Normal map of the next tier.",
+    "text": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used. || Purchased from Anya. The result is always a Normal map of the next tier.",
     "why": "cubemain.txt upmp rows output a normal map."
   },
   {
@@ -339,9 +339,9 @@
     "page": "Maps",
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
-    "find": "<br>Monsters have +100% Increased Health</span>",
-    "text": "</span>",
-    "why": "The ears' +100% health is not proven."
+    "find": "+10% Monster Rarity<br> ",
+    "text": "",
+    "why": "Only the Warlock's ear rolls it (cubemain.txt map + ear rows)."
   },
   {
     "page": "Maps",
@@ -550,6 +550,22 @@
     "find": "in this map have",
     "text": "in this map has",
     "why": "Agreement."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>",
+    "text": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>\n|-\n| [[File:Map_Ear.png]] || Corrupted Warlock's Ear{pd2rX} || Magic/Rare Map or Dungeon || <span class=d2-gold>+10% Monster Rarity<br>Monsters have +8% of Physical Damage as extra Magic Damage<br>Players have -10% Attack and Cast Speed</span>",
+    "why": "cubemain.txt map + ear warlock; pd2rX#1712."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Ancestral Trial",
+    "wiki_sha": "b28cd7783437178a",
+    "find": "<div style=\"max-width:fit-content\">* Minions of Destruction can spawn from the \"Evil Urns\" at low chance.</div>\n",
+    "text": "",
+    "why": "A game check still decides it: left off."
   },
   {
     "page": "Monsters",
@@ -958,6 +974,46 @@
     "find": "|| 60% || 1 in 50",
     "text": "|| 60%",
     "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "Uber Tristram is now accessed with [[Pandemonium Talisman]]",
+    "text": "Uber Tristram is opened by cubing Diablo's Horn, Baal's Eye and Mephisto's Brain.",
+    "why": "cubemain.txt Pandemonium Finale row; the ubtm key is cut (deviations 01)."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": ", notably [[Amplify Damage]] and [[Lower Resist]]",
+    "text": "",
+    "why": "Which curses they pick is not proven."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "'''The transition novas deal cold damage.'''\n",
+    "text": "",
+    "why": "Said in the sentence above it."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "which deal deadly",
+    "text": "which deals deadly",
+    "why": "Agreement."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "after sometime becomes",
+    "text": "after some time becomes",
+    "why": "Spelling."
   },
   {
     "page": "Mercenaries",

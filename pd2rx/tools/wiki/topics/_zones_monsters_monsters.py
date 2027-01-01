@@ -173,9 +173,16 @@ HEALTH = {"{bloodraven}": "bloodraven", "{summoner}": "summoner", "{nihlathak}":
 HEADING = re.compile(r"(?:={3,}\s*(.*?)\s*={3,}|'''((?:(?!''').)+)'''|<h4[^>]*>(.*?)</h[34]>)$")
 
 
+# a table whose first column is its head: "! Entry" over "| value"
+SIDE_HEAD = re.compile(r"\{\|[^\n]*\n![^\n!]*\n\|(?!-)")
+SIDE_NAMES = ["Topic", "Details"]
+
+
 def wiki_table(text):
     [rows] = maps.wiki_tables(text)
     rows = [[html.unescape(maps.cell(c)) for c in row] for row in rows]
+    if SIDE_HEAD.match(text):
+        rows.insert(0, SIDE_NAMES)
     width = max(map(len, rows))
     return {"type": "table", "rows": [row + [""] * (width - len(row)) for row in rows]}
 
