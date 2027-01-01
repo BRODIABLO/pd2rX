@@ -120,7 +120,12 @@ def mark_entry(entry, old):
             row["released"] = None
         elif values != row["values"]:
             row["released"] = [None if a == b else a for a, b in zip(values, row["values"])]
-    gone += [f"{label} (row)" for label in rows]
+    fixed = {row["label"]: row["value"] for row in old.get("fixed", [])}
+    for row in entry.get("fixed", []):
+        value = fixed.pop(row["label"], None)
+        if value != row["value"]:
+            row["released"] = value
+    gone += [f"{label} (row)" for label in [*rows, *fixed]]
     gone += mark_synergies(entry.get("synergies", []), old.get("synergies", []))
     if was:
         entry["released_facts"] = was

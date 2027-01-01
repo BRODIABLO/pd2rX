@@ -1,4 +1,22 @@
 [
-  {"group": "pd2rX", "target": "What pd2rX Adds", "label": "What pd2rX Adds"},
-  {"group": "pd2rX", "target": "Differences from PD2", "label": "Differences from PD2"}
+  {"group": "pd2rX", "target": "New pd2rX Items", "label": "New pd2rX Items"},
+  {"group": "pd2rX", "target": "Compendium", "label": "Compendium"},
+  {"group": "pd2rX", "target": "Item Notes", "label": "Item Notes"},
+  {"group": "pd2rX", "target": "Loot Filter", "label": "Loot Filter"},
+  {"group": "pd2rX", "target": "Maps and MapSense", "label": "Maps and MapSense"},
+  {"group": "pd2rX", "target": "Quality of Life", "label": "Quality of Life"},
+  {"group": "pd2rX", "target": "Stash and Inventory", "label": "Stash and Inventory"},
+  {"group": "pd2rX", "target": "Right-click Crafting", "label": "Right-click Crafting"},
+  {"group": "pd2rX", "target": "Drops", "label": "Drops"},
+  {"group": "pd2rX", "target": "pd2rX Maps", "label": "pd2rX Maps"},
+  {"group": "pd2rX", "target": "Soul Shards and Beacon", "label": "Soul Shards and Beacon"},
+  {"group": "pd2rX", "target": "Splash Tiers", "label": "Splash Tiers"},
+  {"group": "pd2rX", "target": "pd2rX Mercenaries", "label": "pd2rX Mercenaries"},
+  {"group": "pd2rX", "target": "Companions", "label": "Companions"},
+  {"group": "pd2rX", "target": "Multiplayer", "label": "Multiplayer"},
+  {"group": "pd2rX", "target": "Campaign Changes", "label": "Campaign Changes"},
+  {"group": "pd2rX", "target": "Skill Previews", "label": "Skill Previews"},
+  {"group": "pd2rX", "target": "Skill Controls", "label": "Skill Controls"},
+  {"group": "pd2rX", "target": "Appearance and Sound", "label": "Appearance and Sound"},
+  {"group": "pd2rX", "target": "Changes from PD2", "label": "Changes from PD2"}
 ]

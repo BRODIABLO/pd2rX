@@ -29,6 +29,12 @@ class ItemTexts(unittest.TestCase):
             self.assertEqual(len(texts), 26, stat)
             self.assertTrue(all(t.count("%d") == 1 for t in texts), stat)
 
+    def test_the_charge_refill_line_has_no_second_ending(self):
+        # descfunc 19 prints descstrpos and then descstr2 (BRODIABLO/Diablo#2192)
+        stats = {r["Stat"]: r for r in data_tables.rows("itemstatcost")}
+        self.assertEqual(stats["item_replenish_charges"]["descstr2"], "")
+        self.assertEqual(stats["item_replenish_charges"]["dgrp"], "")
+
     def test_the_fortify_orb_names_the_damage_the_monsters_get(self):
         code = (ROOT / "plugin/core-events/maps/native_stats.cpp").read_text("utf-8")
         damage = re.search(r"\{MaxHpPercent, 100\}, \{25, (\d+)\}", code).group(1)
