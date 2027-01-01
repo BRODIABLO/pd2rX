@@ -142,6 +142,12 @@ class Pages(unittest.TestCase):
         topic = next(t for t in built["topics"] if t["id"] == "sorceress-fire")
         self.assertEqual((topic["pages"], "icons" in topic), ([], False))
 
+    def test_item_skills_take_their_level_from_the_items(self):
+        entries = {e["name"]: e for e in page("Item Skills")["entries"]}
+        self.assertEqual(entries["Blade Dance"]["required_level"], 57)  # the Ohm rune of Chaos
+        self.assertEqual(entries["Blink"]["required_level"], "39 (Spellsteel), 65 (Enigma), 78 (Naj's Puzzler)")
+        self.assertEqual(values("Item Skills", "Lesser Fade", "Reduces Curse Duration by %")[:2], ["10", "12"])
+
 
 if __name__ == "__main__":
     unittest.main()

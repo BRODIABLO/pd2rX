@@ -1834,5 +1834,129 @@
    "Cooldown"
   ],
   "why": "skills.txt Holy Nova localdelay 100"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blade Dance",
+  "wiki_sha": "383fdbf95cdec77d",
+  "checked": [
+   "Required Items: Chaos runeword",
+   "Blade Dance is a modified version of Whirlwind. It hits once every 0.24 seconds (6 frames) when using a single weapon or twice every 0.24 seconds when dual-wielding."
+  ],
+  "why": "skills.txt Blade Dance Param3 6; runes.txt, uniqueitems.txt and setitems.txt give these skills"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blade Dance",
+  "wiki_sha": "383fdbf95cdec77d",
+  "find": "Blade Dance is categorized as an Assassin [[Martial Arts]] skill; in addition to ''\"+X to All Skills''\", it also benefits from \"''+X to Assassin Skills''\" and \"''+X to Martial Arts (Assassin Only)''\" affixes.",
+  "text": "Blade Dance is an Assassin skill: +X to All Skills and +X to Assassin Skills raise it.",
+  "why": "skills.txt charclass ass; whether +Martial Arts applies is unproven (skilldesc SkillPage 0)"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blink",
+  "wiki_sha": "fac343a24364053b",
+  "checked": [
+   "Required Items: Spellsteel, Enigma runeword, or Naj's Puzzler",
+   "Blink is identical to Teleport, except it does not cause the spell damage penalty added in Project Diablo 2."
+  ],
+  "why": "skills.txt Blink has no aurastate, Teleport has teleportdebuff; runes.txt, uniqueitems.txt and setitems.txt give these skills"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blink",
+  "wiki_sha": "fac343a24364053b",
+  "find": "*<b>Mana Cost:</b> 0",
+  "text": "",
+  "why": "left off: whether a cast from charges takes no mana needs a live cast"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Bone Nova",
+  "wiki_sha": "4853196a4a2ad0cd",
+  "checked": [
+   "Required Items: The Third Eye",
+   "Item Effect: 12% Chance to Cast Level 25 Bone Nova on Casting"
+  ],
+  "why": "uniqueitems The Third Eye cast-skill 12/25"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Bone Nova",
+  "wiki_sha": "4853196a4a2ad0cd",
+  "find": "Bone Nova sends [[Teeth]]-like projectiles in all directions.",
+  "text": "",
+  "why": "the same words are the entry's description"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Lesser Fade",
+  "wiki_sha": "87d17e2cf8aeb22c",
+  "checked": [
+   "Required Items: Spirit Ward",
+   "Item Effect: 35% Chance to Cast Level 10 Lesser Fade when Struck",
+   "Duration: 30 Seconds",
+   "Lesser Fade does not stack with Fade or Burst of Speed, and will override them.",
+   "Because this skill is cast automatically by Spirit Ward, it will always be level 10."
+  ],
+  "why": "uniqueitems Spirit Ward gethit-skill 35/10; skills.txt Lesser Fade Param5 750, aurastate fade"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Vampire Form",
+  "wiki_sha": "64f4ef56fa2df19c",
+  "checked": [
+   "Required Items: Trang-Oul's Avatar (complete set)",
+   "Vampire Form in Project Diablo 2 is an active, castable transformation like Werewolf or other shapeshifting skills.",
+   "This skill changes your character's physical appearance into a Vampire, and grants the following while transformed:"
+  ],
+  "why": "sets.txt oskill; skills.txt Vampire Form"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Vampire Form",
+  "wiki_sha": "64f4ef56fa2df19c",
+  "find": "Vampire Form has different (slower) [[Breakpoints]] for Faster Cast Rate:",
+  "text": "",
+  "why": "left off: the cast breakpoints need the animation data or a live count"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Delirium Form",
+  "wiki_sha": "6a9d9fa95e4a469a",
+  "checked": [
+   "Required Items: Delirium Runeword",
+   "Delirium Form in Project Diablo 2 is an active, castable transformation like Werewolf or other shapeshifting skills.",
+   "Players cannot use abilities while in Delirium Form."
+  ],
+  "why": "runes.txt Delirium oskill; states delerium restrict"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Delirium Form",
+  "wiki_sha": "6a9d9fa95e4a469a",
+  "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act3-bonefetish.shtml Bone Fetish], and grants the following while transformed:",
+  "text": "While transformed, you gain the following:",
+  "why": "the model the form takes needs a look in game (states gfxclass)"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Cow Form",
+  "wiki_sha": "28e07a25684b13e9",
+  "checked": [
+   "Required Items: Cow King's Leathers (complete set)",
+   "Cow Form in Project Diablo 2 is an active, castable transformation like Werewolf or other shapeshifting skills.",
+   "Players cannot use abilities while in Cow Form."
+  ],
+  "why": "sets.txt oskill; states cowset restrict"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Cow Form",
+  "wiki_sha": "28e07a25684b13e9",
+  "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act1-cow.shtml Hell Bovine], and grants the following while transformed:",
+  "text": "While transformed, you gain the following:",
+  "why": "the model the form takes needs a look in game (states gfxclass)"
  }
 ]
