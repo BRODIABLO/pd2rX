@@ -140,5 +140,6 @@ verify = "tools/tests/test_layout.py passes."
 [[wiki]]
 page = "Corruptions"
 section = "Equipment Corruptions"
-mark = "new"
+mark = "changed"
 text = "Right-click a Worldstone Shard in the inventory, then click an item to corrupt it without the Cube. A Tainted Worldstone Shard works the same way, on Annihilus only."
+pd2r = "you corrupt the item in the Horadric Cube"

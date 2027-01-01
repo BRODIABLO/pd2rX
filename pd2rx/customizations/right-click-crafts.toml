@@ -44,11 +44,13 @@ verify = "Read it."
 [[wiki]]
 page = "Crafting"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Right-click a craft infusion, then click a magic or rare item to craft it without the Cube. The jewel, rune and gem crafts still need the Cube."
+pd2r = "you craft with the infusion in the Horadric Cube"
 
 [[wiki]]
 page = "Right-click Crafting"
 section = ""
-mark = "new"
+mark = "changed"
 text = "You can use these materials by right-click, without the Cube."
+pd2r = "you use these materials in the Horadric Cube"

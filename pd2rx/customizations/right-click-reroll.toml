@@ -44,5 +44,6 @@ verify = "Read it."
 [[wiki]]
 page = "Recipes"
 section = "Other Modification Recipes"
-mark = "new"
+mark = "changed"
 text = "Right-click a Demonic Cube, then click a unique or set item to reroll it without the Cube."
+pd2r = "you reroll with a Demonic Cube in the Horadric Cube"

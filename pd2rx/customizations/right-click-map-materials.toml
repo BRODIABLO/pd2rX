@@ -28,5 +28,6 @@ verify = "Read it."
 [[wiki]]
 page = "Maps and MapSense"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Right-click an Orb of Fortification or a Catalyst Shard, then click a map to use it without the Cube."
+pd2r = "you apply them to a map in the Horadric Cube"

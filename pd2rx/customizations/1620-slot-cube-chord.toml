@@ -31,8 +31,4 @@ why = "The chord reads StackCount on the UI thread, so its contract names that t
 verify = "plugin/build.ps1 builds core-ui."
 
 [[wiki]]
-page = "Stash and Inventory"
-section = ""
-mark = "changed"
-text = "With a controller, LB + RB + A on a Maps or Bossing slot sends its stack to the Cube."
-pd2r = "the chord works on stash and stack tab items, not on Maps or Bossing slots"
+skip = "PD2R has the same chord; pd2rX keeps it working under its slot buttons"

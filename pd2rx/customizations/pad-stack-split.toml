@@ -89,4 +89,8 @@ why = "Says how the pad split and D2R's LB tab switch share the button."
 verify = "Read the section."
 
 [[wiki]]
-skip = "PD2R has the same LB + A split; pd2rX keeps it working without Controller QOL Updates"
+page = "Multiplayer"
+section = ""
+mark = "changed"
+text = "TCP/IP guests can split a held stack with LB + A."
+pd2r = "guests cannot split with a controller"

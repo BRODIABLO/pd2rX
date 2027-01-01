@@ -60,5 +60,6 @@ verify = "plugin/build.ps1 -Tests runs hidden_facts_check and it passes."
 [[wiki]]
 page = "Recipes"
 section = "Socketing Recipes"
-mark = "new"
+mark = "changed"
 text = "Right-click a Puzzlebox, a Puzzlepiece or Larzuk's Malus, then click an item to add sockets without the Cube."
+pd2r = "you add these sockets in the Horadric Cube"
