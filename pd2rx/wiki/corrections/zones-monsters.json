@@ -232,6 +232,206 @@
     "why": "pd2rX has D2R's Terror Zones instead; that text is built from desecratedzones.json."
   },
   {
+    "page": "Mercenaries",
+    "section": "General",
+    "wiki_sha": "9a1bdfd0c92973f1",
+    "find": "* Mercenaries inherit the player's Magic and Gold Find when they kill enemies (e.g. if the player has 200% MF and the merc has 100% MF, the merc's total MF will be 300%)\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "General",
+    "wiki_sha": "9a1bdfd0c92973f1",
+    "find": "* <span class=\"nmod\">Mercenaries have improved AI</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "General",
+    "wiki_sha": "9a1bdfd0c92973f1",
+    "find": "* <span class=\"nmod\">Mercenaries can no longer proc summon skills (this prevents crashes)</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. ",
+    "text": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. \n* Mercenaries can also wear an amulet and two rings. {pd2rX}",
+    "why": "pd2rX's inventory.txt gives hired mercenaries an amulet and two ring slots."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.",
+    "text": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.\n* A Rogue can use either kind of quiver with a bow or a crossbow. {pd2rX}",
+    "why": "pd2rX change: PD2 needs the matching quiver."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": ", & Barbarian helms",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* Mercenaries can get set bonuses when equipping multiple set items.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* When Desert Guards or Barbarian mercenaries use 1-handed weapons, their weapon damage is doubled - this makes 1-handed and 2-handed weapons more comparable.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Skill Changes",
+    "wiki_sha": "18d29559c33e68c0",
+    "find": "**<span class=\"omod\">Dual-Wielding Frenzy/Taunt Act 5 Mercenary from Diablo 2: Resurrected is not implemented into Project Diablo 2.</span>",
+    "text": "* The dual-wielding Frenzy and Taunt Act 5 mercenary from Diablo 2: Resurrected cannot be hired in pd2rX.",
+    "why": "pd2rX keeps D2R's rows out of the hiring lists."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "* <span class=\"nmod\">Mercenaries have the same stats regardless of which difficulty they're hired from</span>",
+    "text": "* Mercenaries of level {same_level} or above have the same stats whatever difficulty they were hired in",
+    "why": "True only from the highest level threshold of hireling.txt on."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "* <span class=\"nmod\">Mercenary stats have been adjusted:</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "** <span class=\"nmod\">Stat scaling has been improved to be more consistent throughout the game</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "** <span class=\"nmod\">Desert Guards and Barbarian mercenaries now gain slightly less damage per level</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "* Attack Rating always shows up on the advanced character stats page as 0. This is likely just an issue with the advanced stats page (all other stats show up correctly)\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": NM: HP: 900  Def: 744  Resist: 121",
+    "text": ": NM: {nm67}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": Hell: HP: 900  Def: 744  Resist: 121",
+    "text": ": Hell: {hell67}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": NM: HP: 882  Def: 729  Resist: <span class=\"d2-red\">118</span>",
+    "text": ": NM: {nm66}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": Hell: HP: <span class=\"d2-red\">870</span>  Def: <span class=\"d2-red\">722</span>  Resist: 120",
+    "text": ": Hell: {hell66}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": NM: HP: 342  Def: 279  Resist: <span class=\"d2-red\">66</span>",
+    "text": ": NM: {nm36}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": Hell: HP: <span class=\"d2-red\">40</span>  Def: <span class=\"d2-red\">18</span>  Resist: 80",
+    "text": ": Hell: {hell36}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* <span class=\"nmod\">Act 1 mercenaries (Rogue Scouts) now have a baseline 66% pierce chance.",
+    "text": "* Act 1 mercenaries (Rogue Scouts) now have a baseline {pierce}% pierce chance.",
+    "why": "Read from skills.txt."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* <span class=\"nmod\">Open Wounds now deals ¼ damage to mercenaries and pets, and can be further reduced by Physical Damage Reduction</span>.",
+    "text": "* Open Wounds now deals ¼ damage to mercenaries and pets.",
+    "why": "The further reduction by Physical Damage Reduction is not proven."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* Mercenaries only have Strength and Dexterity, so items with Vitality or Energy will have no effect. They do have life (of course) but do not have mana - they ignore mana costs when using their skills.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* Mercenaries use the same [[Breakpoints#Attack_Speed|breakpoints]] for all weapon types. For example, Rogue Scouts will attack at the same speed with bows and crossbows (assuming they have the same WSM and IAS) whereas characters usually attack much slower with crossbows.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Sources",
+    "wiki_sha": "c630d07feee92039",
+    "find": "See PD2's data files [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel] for updated info when game changes are made. General mercenary info is in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel/Hireling.txt Hireling.txt] and merc-specific skills are alongside other skills in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s12/global/excel/Skills.txt Skills.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet.\n\nIf the files in these locations are not up to date, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.",
+    "text": "The numbers on this page are read from pd2rX's hireling.txt and skills.txt, in files/data/global/excel.",
+    "why": "The wiki pointed at PD2's data files."
+  },
+  {
     "page": "Maps",
     "section": "General Info",
     "wiki_sha": "8462ff3b119430cd",
@@ -332,8 +532,8 @@
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
     "find": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Any Map or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || Drops from the [[Monsters#Uber_Ancients|Uber Ancients]] encounter.",
-    "text": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Magic, Rare or Unique Map, or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || Drops from the [[Monsters#Uber_Ancients|Uber Ancients]] encounter.",
-    "why": "Normal maps are refused (map-recipes.md)."
+    "text": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Magic, Rare or Unique Map, or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || -",
+    "why": "Normal maps are refused (map-recipes.md); the Uber Ancients that drop it are cut and no other source is proven."
   },
   {
     "page": "Maps",
@@ -548,7 +748,7 @@
     "section": "Prime Evils",
     "wiki_sha": "be536189aa75827a",
     "find": "Immune to slow effects (cold damage, Decrepify, Holy Freeze, Slows Target by X%, etc.)",
-    "text": "Immune to Slows Target, Slow Missiles and Clay Golem slow. Cold and Holy Freeze slow them by no more than the boss's own cold value: in Hell 10% for Mephisto and Diablo, 15% for Baal, and not at all for the Uber Ancients, Rathma, Lucion and many map bosses.",
+    "text": "Immune to Slows Target, Slow Missiles and Clay Golem slow. Cold and Holy Freeze slow them by no more than the boss's own cold value: in Hell 10% for Mephisto and Diablo, 15% for Baal, and not at all for Rathma, Lucion and many map bosses.",
     "why": "Read from the slow code; Decrepify is a filed bug."
   },
   {
@@ -699,41 +899,9 @@
     "page": "Monsters",
     "section": "Uber Ancients",
     "wiki_sha": "c522ba602ad90db9",
-    "find": " Choose which Ancients to fight before starting the encounter.",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Monsters",
-    "section": "Uber Ancients",
-    "wiki_sha": "c522ba602ad90db9",
-    "find": "|-\n! Fight selection\n| Toggle the statues before starting to select one, two or all three Ancients. The selected Ancients fight together.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Monsters",
-    "section": "Uber Ancients",
-    "wiki_sha": "c522ba602ad90db9",
-    "find": "|-\n! Reward\n| Defeat all selected Ancients to receive one [[Standard of Heroes]] per Ancient fought.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Monsters",
-    "section": "Uber Ancients",
-    "wiki_sha": "c522ba602ad90db9",
-    "find": ", and his Battle Cry reduces physical resistance by 17%",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Monsters",
-    "section": "Uber Ancients",
-    "wiki_sha": "c522ba602ad90db9",
-    "find": "==== Rewards ====\n\nCompleting the selected fight awards one [[Standard of Heroes]] for each Ancient fought: one for a single Ancient, two for a pair, or three for all three.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "find": "Uber Ancients is an encounter against enhanced versions of Talic, Madawc and Korlic, accessed with a [[Relic of the Ancients]]. Choose which Ancients to fight before starting the encounter.\n\n==== Encounter overview ====\n\n{| class=\"wikitable\" style=\"width:100%;\"\n! Entry item\n| [[Relic of the Ancients]]\n|-\n! Fight selection\n| Toggle the statues before starting to select one, two or all three Ancients. The selected Ancients fight together.\n|-\n! Main hazards\n| Whirlwind, burning ground, meteors, lightning storms, cursed axes, life-draining axes, Leap Attack and stuns.\n|-\n! Reward\n| Defeat all selected Ancients to receive one [[Standard of Heroes]] per Ancient fought.\n|}\n\n==== Auras, skills and attacks ====\n\n{| class=\"wikitable\" style=\"width:100%;\"\n! Ancient\n! Fixed aura\n! Skills and attacks\n! Main danger\n|-\n| Talic\n| Level 22 Vigor\n| Whirlwind, a Smite-based melee attack with knockback and Blaze. A separate Meteor skill creates a target-marker effect but has no configured damaging impact.\n| Fast movement, physical and fire attacks, and burning ground.\n|-\n| Madawc\n| \n| Double Throw, Lightning Storm, cursed axes, life-draining axes and [[Battle Orders]]\n| Ranged pressure and lightning storms. His cursed axe lowers physical resistance by 15%; his life-draining axe applies a separate life-drain effect.\n|-\n| Korlic\n| Custom Holy Freeze\n| Leap Attack, a stunning melee attack, [[Battle Command]] and [[Battle Cry]].\n| Leap attacks and stuns, supported by cold damage and warcries. His Holy Freeze applies a 20% movement-speed penalty, and his Battle Cry reduces physical resistance by 17%.\n|}\n\n==== Monster statistics ====\n\n{| class=\"wikitable\"\n! Monster !! Base level !! Type !! Phys !! Magic !! Fire !! Light !! Cold !! Poison\n|-\n| Talic || 90 ||  || <span style=\"color:#c4b16f;\">20</span> || <span style=\"color:orange;\">20</span> || <span style=\"color:#ff4040;\">50</span> || <span style=\"color:#ffff40;\">50</span> || <span style=\"color:#6464ff;\">50</span> || <span style=\"color:#00ff00;\">50</span>\n|-\n| Madawc || 90 ||  || <span style=\"color:#c4b16f;\">20</span> || <span style=\"color:orange;\">20</span> || <span style=\"color:#ff4040;\">50</span> || <span style=\"color:#ffff40;\">50</span> || <span style=\"color:#6464ff;\">50</span> || <span style=\"color:#00ff00;\">50</span>\n|-\n| Korlic || 90 ||  || <span style=\"color:#c4b16f;\">20</span> || <span style=\"color:orange;\">20</span> || <span style=\"color:#ff4040;\">50</span> || <span style=\"color:#ffff40;\">50</span> || <span style=\"color:#6464ff;\">50</span> || <span style=\"color:#00ff00;\">50</span>\n|}\n\n==== Rewards ====\n\nCompleting the selected fight awards one [[Standard of Heroes]] for each Ancient fought: one for a single Ancient, two for a pair, or three for all three.",
+    "text": "pd2rX does not include PD2's Uber Ancients encounter: D2R's own Ancients encounter (Colossal Ancients) stays. The Relic of the Ancients, the Sigils of Madawc, Talic and Korlic, and Ancient Bone Fragments cannot be obtained.",
+    "why": "Cut in pd2rX: docs/deviations/01-features-cut.md."
   },
   {
     "page": "Pinnacle Bosses",
@@ -950,205 +1118,5 @@
     "find": "|| 60% || 1 in 50",
     "text": "|| 60%",
     "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "General",
-    "wiki_sha": "9a1bdfd0c92973f1",
-    "find": "* Mercenaries inherit the player's Magic and Gold Find when they kill enemies (e.g. if the player has 200% MF and the merc has 100% MF, the merc's total MF will be 300%)\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "General",
-    "wiki_sha": "9a1bdfd0c92973f1",
-    "find": "* <span class=\"nmod\">Mercenaries have improved AI</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "General",
-    "wiki_sha": "9a1bdfd0c92973f1",
-    "find": "* <span class=\"nmod\">Mercenaries can no longer proc summon skills (this prevents crashes)</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
-    "find": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. ",
-    "text": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. \n* Mercenaries can also wear an amulet and two rings. {pd2rX}",
-    "why": "pd2rX's inventory.txt gives hired mercenaries an amulet and two ring slots."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
-    "find": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.",
-    "text": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.\n* A Rogue can use either kind of quiver with a bow or a crossbow. {pd2rX}",
-    "why": "pd2rX change: PD2 needs the matching quiver."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
-    "find": ", & Barbarian helms",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
-    "find": "* Mercenaries can get set bonuses when equipping multiple set items.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
-    "find": "* When Desert Guards or Barbarian mercenaries use 1-handed weapons, their weapon damage is doubled - this makes 1-handed and 2-handed weapons more comparable.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Skill Changes",
-    "wiki_sha": "18d29559c33e68c0",
-    "find": "**<span class=\"omod\">Dual-Wielding Frenzy/Taunt Act 5 Mercenary from Diablo 2: Resurrected is not implemented into Project Diablo 2.</span>",
-    "text": "* The dual-wielding Frenzy and Taunt Act 5 mercenary from Diablo 2: Resurrected cannot be hired in pd2rX.",
-    "why": "pd2rX keeps D2R's rows out of the hiring lists."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": "* <span class=\"nmod\">Mercenaries have the same stats regardless of which difficulty they're hired from</span>",
-    "text": "* Mercenaries of level {same_level} or above have the same stats whatever difficulty they were hired in",
-    "why": "True only from the highest level threshold of hireling.txt on."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": "* <span class=\"nmod\">Mercenary stats have been adjusted:</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": "** <span class=\"nmod\">Stat scaling has been improved to be more consistent throughout the game</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": "** <span class=\"nmod\">Desert Guards and Barbarian mercenaries now gain slightly less damage per level</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": "* Attack Rating always shows up on the advanced character stats page as 0. This is likely just an issue with the advanced stats page (all other stats show up correctly)\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": ": NM: HP: 900  Def: 744  Resist: 121",
-    "text": ": NM: {nm67}",
-    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": ": Hell: HP: 900  Def: 744  Resist: 121",
-    "text": ": Hell: {hell67}",
-    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": ": NM: HP: 882  Def: 729  Resist: <span class=\"d2-red\">118</span>",
-    "text": ": NM: {nm66}",
-    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": ": Hell: HP: <span class=\"d2-red\">870</span>  Def: <span class=\"d2-red\">722</span>  Resist: 120",
-    "text": ": Hell: {hell66}",
-    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": ": NM: HP: 342  Def: 279  Resist: <span class=\"d2-red\">66</span>",
-    "text": ": NM: {nm36}",
-    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
-    "find": ": Hell: HP: <span class=\"d2-red\">40</span>  Def: <span class=\"d2-red\">18</span>  Resist: 80",
-    "text": ": Hell: {hell36}",
-    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Other Info",
-    "wiki_sha": "24bf8942a6a52374",
-    "find": "* <span class=\"nmod\">Act 1 mercenaries (Rogue Scouts) now have a baseline 66% pierce chance.",
-    "text": "* Act 1 mercenaries (Rogue Scouts) now have a baseline {pierce}% pierce chance.",
-    "why": "Read from skills.txt."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Other Info",
-    "wiki_sha": "24bf8942a6a52374",
-    "find": "* <span class=\"nmod\">Open Wounds now deals ¼ damage to mercenaries and pets, and can be further reduced by Physical Damage Reduction</span>.",
-    "text": "* Open Wounds now deals ¼ damage to mercenaries and pets.",
-    "why": "The further reduction by Physical Damage Reduction is not proven."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Other Info",
-    "wiki_sha": "24bf8942a6a52374",
-    "find": "* Mercenaries only have Strength and Dexterity, so items with Vitality or Energy will have no effect. They do have life (of course) but do not have mana - they ignore mana costs when using their skills.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Other Info",
-    "wiki_sha": "24bf8942a6a52374",
-    "find": "* Mercenaries use the same [[Breakpoints#Attack_Speed|breakpoints]] for all weapon types. For example, Rogue Scouts will attack at the same speed with bows and crossbows (assuming they have the same WSM and IAS) whereas characters usually attack much slower with crossbows.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Sources",
-    "wiki_sha": "c630d07feee92039",
-    "find": "See PD2's data files [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel] for updated info when game changes are made. General mercenary info is in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel/Hireling.txt Hireling.txt] and merc-specific skills are alongside other skills in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s12/global/excel/Skills.txt Skills.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet.\n\nIf the files in these locations are not up to date, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.",
-    "text": "The numbers on this page are read from pd2rX's hireling.txt and skills.txt, in files/data/global/excel.",
-    "why": "The wiki pointed at PD2's data files."
   }
 ]

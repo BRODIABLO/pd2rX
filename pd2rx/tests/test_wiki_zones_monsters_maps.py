@@ -98,6 +98,10 @@ class MapsTextTests(unittest.TestCase):
                      "New map"):
             self.assertNotIn(text, self.said)
 
+    def test_the_standard_of_heroes_has_no_source(self):
+        self.assertIn("Standard of Heroes", self.said)
+        self.assertNotIn("Uber Ancients", self.said)
+
     def test_the_recipe_tables_keep_their_shared_cells(self):
         rows = [block["rows"] for block in self.entries["Map Modification"]["blocks"] if block["type"] == "table"]
         orbs, ears, recipes = rows

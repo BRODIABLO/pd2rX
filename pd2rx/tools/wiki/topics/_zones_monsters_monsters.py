@@ -26,7 +26,6 @@ UBERS = (("Uber Andariel", "uberandariel"), ("Uber Duriel", "uberduriel"), ("Ube
          ("Uber Mephisto", "ubermephisto"), ("Uber Diablo", "uberdiablo"), ("Uber Baal", "uberbaal"),
          ("Diablo-Clone", "uberdiablonew"), ("Rathma", "rathmaBone"), ("Mendeln", "rathmaPoison"),
          ("Lucion", "Lucion"))
-ANCIENTS = (("Talic", "uberancientbarb1"), ("Madawc", "uberancientbarb2"), ("Korlic", "uberancientbarb3"))
 CLONE = (("Diablo-Clone", "uberdiablonew"), ("Bone Warriors", "dcloneskele"),
          ("Skeleton Archers", "dcloneskelearcher"), ("Skeleton Mages (fire)", "dcloneskmage_fire"),
          ("Skeleton Mages (lightning)", "dcloneskmage_ltng"), ("Skeleton Mages (cold)", "dcloneskmage_cold"),
@@ -166,7 +165,6 @@ def curse_table(context):
 BUILT = {("Regular Monsters", 0): aura_tables, ("Regular Monsters", 1): curse_table,
          ("Key Holders", 0): holder_table,
          ("Ubers", 0): lambda c: stat_tables(c, UBERS, defense=True),
-         ("Uber Ancients", 2): lambda c: stat_tables(c, ANCIENTS),
          ("Diablo-Clone", 1): lambda c: stat_tables(c, CLONE),
          ("Rathma and Mendeln", 1): lambda c: stat_tables(c, RATHMA),
          ("Lucion", 1): lambda c: stat_tables(c, LUCION)}

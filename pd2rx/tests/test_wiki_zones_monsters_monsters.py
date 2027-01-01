@@ -44,6 +44,14 @@ class TextTests(unittest.TestCase):
         applied = [x for x in self.context.report["applied"] if x.startswith(("Monsters /", "Pinnacle"))]
         self.assertEqual(len(applied), len(OURS))
 
+    def test_the_cut_uber_ancients_encounter_is_off(self):
+        entry = self.entries["Uber Ancients"]
+        self.assertEqual([block["type"] for block in entry["blocks"]], ["p"])
+        self.assertIn("pd2rX does not include PD2's Uber Ancients encounter", entry["blocks"][0]["text"])
+        shown = " ".join(map(text, self.entries.values()))
+        for gone in ("for each Ancient", "Custom Holy Freeze", "Fight selection", "for the Uber Ancients", "one, two or all three"):
+            self.assertNotIn(gone, shown)
+
     def test_open_statements_and_held_back_rates_are_off(self):
         shown = " ".join(map(text, self.entries.values()))
         for gone in ("sub level 20", "Dolls", "Terror, Confuse", "Sanctuary", "closer to Mephisto", "19,770",
