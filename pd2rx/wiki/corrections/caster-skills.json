@@ -403,7 +403,6 @@
   "checked": [
    "On Casting Sources",
    "On Striking Sources (level 27)",
-   "On Striking Sources (other levels)",
    "When Struck Sources"
   ],
   "why": "proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt (compared with PD2)"
@@ -507,15 +506,6 @@
   "page": "Curses",
   "section": "Life Tap",
   "wiki_sha": "6fb1938ee08e9732",
-  "checked": [
-   "On Striking Sources"
-  ],
-  "why": "skills.txt and skilldesc.txt: calc1; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
- },
- {
-  "page": "Curses",
-  "section": "Life Tap",
-  "wiki_sha": "6fb1938ee08e9732",
   "find": "Life Tap's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Life Tap Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>7.33</center>\n|-\n! scope=\"row\" | Life Steal +%\n|<center>8 + Soft Level</center>\n|}",
   "text": "Items that cast it use a fixed version: radius 7.3 yd, life steal (8 + cast level)%, no synergies or Curse Mastery.",
   "why": "skills.txt: the item version is the Life Tap Proc row; uniqueitems.txt and runes.txt: which version each item casts"
@@ -551,8 +541,7 @@
   "wiki_sha": "914342d7a07aa5c8",
   "checked": [
    "Duration",
-   "Radius",
-   "When Struck Sources"
+   "Radius"
   ],
   "why": "skills.txt and skilldesc.txt: par1, par2 and aurastatcalc1; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
  },
