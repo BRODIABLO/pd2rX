@@ -212,7 +212,8 @@ class Recorder:
             if event != "ctypes.dlopen" or (args[0] and os.path.dirname(str(args[0]))):
                 self.note(self.opened, args[0], "reads")
         elif event in ("os.symlink", "os.link", "_winapi.CreateJunction", "os.rename"):
-            if self.place(args[0]) is not None:
+            at = self.place(args[0])
+            if at is not None and "__pycache__" not in at:  # Python renames each .pyc it writes into place
                 self.unsure(f"{event} {args[0]}")
         elif event in ("os.system", "os.startfile", "os.exec", "os.spawn", "os.posix_spawn"):
             self.unsure(f"{event} {str(args[0])[:80]}")
