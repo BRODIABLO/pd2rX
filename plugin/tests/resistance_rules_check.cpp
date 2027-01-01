@@ -189,6 +189,22 @@ auto Frames(combat::Origin origin, D2RL::UnitHandle source, D2RL::UnitHandle tar
 	return event.duration;
 }
 
+// The same for a mercenary hit by a monster. The game takes the difficulty penalty off and has a maximum: 75 for the poison
+// length, which has no maximum stat, and 75 + the stat (held at 15) for cold and freeze.
+auto MercenaryFrames(combat::Origin origin, int32_t full, int32_t own, int32_t penalty) -> int32_t {
+	const bool poison = origin == combat::Origin::Poison;
+	const int32_t used = std::min(std::max(own - penalty, -100), poison ? 75 : 90);
+	g_answer = {.structSize = combat::ResistanceInfoSize, .resistance = poison ? 40 - penalty : used, .baseResistance = poison ? 40 : own,
+	            .maximum = 90, .pierce = 0};
+	g_lengthResist = poison ? own : 0;
+	combat::TimedStateEvent event {.structSize = combat::TimedStateEventSize, .origin = origin};
+	event.source = event.sourceRootOwner = Identity(Zombie);
+	event.target = Identity(Mercenary);
+	event.duration = full * (100 - used) / 100;
+	g_state.callback(&Context, &event, g_state.userData);
+	return event.duration;
+}
+
 }  // namespace
 
 int main() {
@@ -335,6 +351,14 @@ int main() {
 		Check("length: a Druid's wolf at 95 gets a tenth", Frames(origin, Zombie, Wolf, 200, 95, 0), 20);
 		Check("length: a monster at 95 stays", Frames(origin, Player, Zombie, 200, 95, 0), 10);
 		Check("length: a player's own is left alone", Frames(origin, Zombie, Player, 200, 0, 50), 300);
+	}
+	Check("length: a mercenary's poison at 95 keeps the game's 75", MercenaryFrames(combat::Origin::Poison, 420, 95, 0), 105);
+	Check("length: a mercenary's poison at 99 keeps the game's 75", MercenaryFrames(combat::Origin::Poison, 420, 99, 0), 105);
+	Check("length: a mercenary's poison at 95 with a penalty of 100 keeps its -5", MercenaryFrames(combat::Origin::Poison, 420, 95, 100), 441);
+	Check("length: a mercenary's poison below 0 is not halved", MercenaryFrames(combat::Origin::Poison, 200, 40, 100), 320);
+	for (const auto origin : {combat::Origin::Chill, combat::Origin::Freeze}) {
+		Check("length: a mercenary's cold at 99 keeps 90", MercenaryFrames(origin, 200, 99, 0), 20);
+		Check("length: a mercenary's cold below 0 is not halved", MercenaryFrames(origin, 200, 40, 100), 320);
 	}
 	Check("length: a burn is left alone", Frames(combat::Origin::Burn, Player, Zombie, 200, 0, 50), 300);
 

@@ -6,7 +6,10 @@
 //   - a stat rule holds each maximum resistance stat at 15 when the game computes it, so every reader gets 75 + 15;
 //   - the mitigation listener sets a hit's resistance;
 //   - the timed state listener corrects the poison, cold and freeze length, which have no mitigation event. Against a
-//     length resistance of 100 the game has no state to apply, so a summon that is immune keeps no effect.
+//     length resistance of 100 the game has no state to apply, so a summon that is immune keeps no effect. A mercenary's
+//     lengths are left alone: both games take the difficulty penalty off, then stop at 75 for poison, which has no maximum
+//     stat (PD2's row with stat 110 at D2Game.dll 0x102be8, D2RCore 1.4.2 0x477243). The stat rule already holds cold and
+//     freeze at 90.
 // A hit on a player is left alone: only PvP gives one a player as its attacker, and PvP is cut (docs/deviations/01-features-cut.md).
 #include "common.h"
 #include "registry.h"
@@ -117,13 +120,18 @@ void __cdecl Mitigation(const D2RL::PluginContext* context, combat::MitigationEv
 	}
 }
 
-// The resistance that the game used for a length, before the floor; false when the loader does not say
+// The resistance that the game used for a length on a monster, before the floor; false when the loader does not say.
+// `mercenary` is set instead for a mercenary, whose penalty and maximum are not in it.
 auto LengthResistance(const D2RL::PluginContext* context, D2RL::UnitHandle source, D2RL::UnitHandle target, bool poison,
-                      int32_t& resistance) noexcept -> bool {
+                      int32_t& resistance, bool& mercenary) noexcept -> bool {
 	combat::ResistanceInfo info {.structSize = combat::ResistanceInfoSize};
 	if (g_combat->getEffectiveResistance(context, source, target, poison ? combat::DamageType::Poison : combat::DamageType::Cold,
 	                                     &info) != combat::Result::Success) {
 		return false;
+	}
+	mercenary = info.maximum < 100;  // the SDK gives 100 for every other monster
+	if (mercenary) {
+		return true;
 	}
 	if (!poison) {
 		resistance = pd2::resist::BeforeFloor(info.resistance, info.baseResistance - info.pierce);
@@ -149,10 +157,18 @@ void __cdecl TimedState(const D2RL::PluginContext* context, combat::TimedStateEv
 	}
 	D2RL::UnitHandle source = D2RL::InvalidUnitHandle, target = D2RL::InvalidUnitHandle;
 	int32_t before = 0;
+	bool mercenary = false;
 	if (g_units->handleFromIdentity(context, &event->source, &source) != D2RL::Units::Result::Success ||
 	    g_units->handleFromIdentity(context, &event->target, &target) != D2RL::Units::Result::Success ||
-	    !LengthResistance(context, source, target, poison, before)) {
+	    !LengthResistance(context, source, target, poison, before, mercenary)) {
 		Unread("the resistance of a length");
+		return;
+	}
+	if (mercenary) {
+		if (g_trace.load(std::memory_order_relaxed)) {
+			plog::Info("resist-trace: %s length on a mercenary, %d frames, left alone",
+			           poison ? "poison" : event->origin == combat::Origin::Freeze ? "freeze" : "cold", event->duration);
+		}
 		return;
 	}
 	const bool byPlayer = before < 0 && event->sourceRootOwner.type == UnitType::Player;

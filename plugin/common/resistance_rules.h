@@ -3,7 +3,8 @@
 //
 // PD2 (ProjectDiablo.dll 0x10302f30, its pierce step 0x10302260), for each damage type and for the cold, freeze and poison
 // lengths: resist - pierce; below 0 and the attacker's root owner a player, half of it, toward 0; then the floor of -100.
-// A player's or mercenary's maximum is min(75 + stat, 90); a player's summon stops at 90.
+// A player's or mercenary's maximum is min(75 + stat, 90); a player's summon stops at 90. The poison length has no maximum
+// stat: a player's or mercenary's stops at 75 in both games.
 // D2RCore 1.4.2 (0x476860, 0x477211): no half, min(75 + stat, 95), no maximum for a summon. Physical stops at 50 in both.
 #pragma once
 
