@@ -1,6 +1,12 @@
 // PD2's resistance limits (BRODIABLO/Diablo#2178): the maximum of 90, half of a resistance below 0 with its rounding, the
 // floor of -100, the summon's 90, and the same on poison, cold and freeze length.
 #include "../core-rules/skill/resistance_rules.cpp"
+#include "sentry_pierce.h"
+
+// The trap rule, whose listener runs first. Both files use the same local names; every header it needs is included above.
+namespace trap_rule {
+#include "../core-rules/skill/sentry_pierce.cpp"
+}
 
 #include <algorithm>
 #include <cstdlib>
@@ -139,8 +145,6 @@ auto Frames(combat::Origin origin, D2RL::UnitHandle source, D2RL::UnitHandle tar
 
 }  // namespace
 
-auto InstallSentryPierce(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool;
-
 int main() {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);  // a crash keeps the lines before it
 	g_combatService.serviceSize = D2RL::CombatServiceSize;
@@ -257,7 +261,7 @@ int main() {
 	};
 	d2r::sig::MissileOwner.state = sigscan::State::Ok;
 	const combat::MitigationListener limits = g_mitigation;
-	Check("the trap rule installs", InstallSentryPierce(&Context, report, sizeof(report)) ? 1 : 0, 1);
+	Check("the trap rule installs", trap_rule::InstallSentryPierce(&Context, report, sizeof(report)) ? 1 : 0, 1);
 	g_chain = {limits, g_mitigation};
 	std::stable_sort(g_chain.begin(), g_chain.end(), [](const auto& a, const auto& b) { return a.priority > b.priority; });
 	Check("trap: -150 with pierce 50 is -75", TrapHit(-150, 50), -75);
