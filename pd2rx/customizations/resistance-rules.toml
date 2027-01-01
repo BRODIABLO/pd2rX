@@ -5,9 +5,9 @@
 id = "resistance-rules-listeners"
 kind = "file"
 file = "plugin/core-rules/skill/resistance_rules.cpp"
-contains = ["g_stats->registerStatRule(context, &rule, &handle)", "g_combat->registerMitigationListener(context, &mitigation, &handle)", "g_combat->registerTimedStateListener(context, &state, &handle)", "pd2::lan::PlayerOwner(reinterpret_cast<d2r::Game*>(game), identity)", "PD2R_RULE(InstallResistanceRules, 10210)"]
+contains = ["g_stats->registerStatRule(context, &rule, &handle)", "g_combat->registerMitigationListener(context, &mitigation, &handle)", "g_combat->registerTimedStateListener(context, &state, &handle)", "pd2::lan::PlayerOwner(reinterpret_cast<d2r::Game*>(game), question.unit)", "PD2R_RULE(InstallResistanceRules, 10210)"]
 excludes = ["PatchBytes(", "RedirectCall("]
-why = "PD2 stops a player's, a mercenary's and a summon's resistance at 90 and halves a monster's resistance below 0 against a player and what they own. D2R stops at 95, does not cap a summon and halves nothing. PluginSDK services, no patch; the owner is read natively because UnitInfo::owner names none for a mercenary or a summon (D2RLoader/D2RLoader#272)."
+why = "PD2 stops a player's, a mercenary's and a summon's resistance at 90 and halves a monster's resistance below 0 against a player and what they own. D2R stops at 95, does not cap a summon and halves nothing. PluginSDK services, no patch; the owner is read natively because UnitInfo::owner names none for a mercenary or a summon (D2RLoader/D2RLoader#272), and through any unit of the hit because withNativeUnit refuses a mercenary that kept the game's hidden flag (D2RLoader/D2RLoader#281)."
 verify = "Core-rules logs 'resistance: PD2's maximum of 90 and half below 0 on' at load. With `resist-trace on`, a hit at -60 logs 'resistance -60 -> -30'."
 
 [[change]]
@@ -22,7 +22,7 @@ verify = "plugin/tests/resistance_rules_check.cpp."
 id = "resistance-rules-check"
 kind = "file"
 file = "plugin/tests/resistance_rules_check.cpp"
-contains = ["half comes before the floor: -150 is -75", "summon: 190 is 90", "half: a Druid's wolf", "a monster above 99 stays immune", "trap: -150 with pierce 50 is -75"]
+contains = ["half comes before the floor: -150 is -75", "summon: 190 is 90", "half: a Druid's wolf", "half: a mercenary that withNativeUnit refuses", "a monster above 99 stays immune", "trap: -150 with pierce 50 is -75"]
 why = "Host check of the maximum, the half, the floor, the summon's 90, the lengths and a trap's hit through both listeners."
 verify = "plugin/build.ps1 -Tests runs resistance_rules_check."
 

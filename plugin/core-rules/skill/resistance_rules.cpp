@@ -22,6 +22,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 #include <string_view>
 
 namespace {
@@ -38,6 +39,7 @@ const D2RL::UnitService* g_units = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 std::atomic<bool> g_trace {false};  // `resist-trace on`, a test aid, off at start
 std::atomic<bool> g_unreadLogged {false};
+std::atomic<bool> g_refusedLogged {false};
 
 void Unread(const char* what) noexcept {
 	if (!g_unreadLogged.exchange(true, std::memory_order_relaxed)) {
@@ -49,23 +51,48 @@ void __cdecl LimitMaximum(const D2RL::PluginContext*, D2RL::Stats::StatRuleEvent
 	event->value = pd2::resist::MaximumStat(event->value);
 }
 
-void __cdecl ReadPlayerOwned(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* nativeUnit, void* out) noexcept {
-	const auto* unit = reinterpret_cast<const d2r::Unit*>(nativeUnit);
-	const D2RL::Lifecycle::UnitIdentity identity {static_cast<UnitType>(d2r::At<int32_t>(unit, d2r::rva::UnitType)),
-	                                              d2r::At<uint32_t>(unit, d2r::rva::UnitIdField), 0, 0};
-	*static_cast<bool*>(out) = pd2::lan::PlayerOwner(reinterpret_cast<d2r::Game*>(game), identity) != nullptr;
+struct OwnerQuestion {
+	D2RL::Lifecycle::UnitIdentity unit;
+	bool playerOwned;
+};
+
+// Only the game is used: the unit that led here can be another unit of the same hit
+void __cdecl ReadPlayerOwned(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit*, void* out) noexcept {
+	auto& question = *static_cast<OwnerQuestion*>(out);
+	question.playerOwned = pd2::lan::PlayerOwner(reinterpret_cast<d2r::Game*>(game), question.unit) != nullptr;
 }
 
 // Whether the unit is a player, or a missile, summon or mercenary of one: PD2's owner rule (0x10374a60), at most two steps.
-// Native, because UnitInfo::owner names no player for a mercenary or a summon (D2RLoader/D2RLoader#272).
-auto PlayerOwned(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
-	bool owned = false;
-	if (unit != D2RL::InvalidUnitHandle &&
-	    g_units->withNativeUnit(context, unit, ReadPlayerOwned, &owned) != D2RL::Units::Result::Success) {
-		Unread("a unit's owner");
+// Native, because UnitInfo::owner names no player for a mercenary or a summon (D2RLoader/D2RLoader#272). withNativeUnit
+// refuses a mercenary that kept the game's hidden flag 0x100 (D2RLoader/D2RLoader#281), and the game's own lookup does not.
+// So any unit of the hit may give the game, and the game finds `unit` in it.
+auto PlayerOwned(const D2RL::PluginContext* context, D2RL::UnitHandle unit, std::initializer_list<D2RL::UnitHandle> others) noexcept -> bool {
+	if (unit == D2RL::InvalidUnitHandle) {
 		return false;
 	}
-	return owned;
+	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
+	if (g_units->getUnitInfo(context, unit, &info) != D2RL::Units::Result::Success) {
+		Unread("a unit");
+		return false;
+	}
+	OwnerQuestion question {.unit = info.identity, .playerOwned = false};
+	const auto direct = g_units->withNativeUnit(context, unit, ReadPlayerOwned, &question);
+	if (direct == D2RL::Units::Result::Success) {
+		return question.playerOwned;
+	}
+	if (!g_refusedLogged.exchange(true, std::memory_order_relaxed)) {
+		plog::Info("resistance: withNativeUnit refuses %s %u with result %u, its owner is read through the hit's other units; logged once",
+		           info.identity.type == UnitType::Player ? "player" : info.identity.type == UnitType::Monster ? "monster" : "missile",
+		           info.identity.id, static_cast<unsigned>(direct));
+	}
+	for (const D2RL::UnitHandle other : others) {
+		if (other != D2RL::InvalidUnitHandle &&
+		    g_units->withNativeUnit(context, other, ReadPlayerOwned, &question) == D2RL::Units::Result::Success) {
+			return question.playerOwned;
+		}
+	}
+	Unread("a unit's owner");
+	return false;
 }
 
 auto IsMonster(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
@@ -80,8 +107,8 @@ void __cdecl Mitigation(const D2RL::PluginContext* context, combat::MitigationEv
 	}
 	const int32_t before = pd2::resist::BeforeFloor(
 	    event->resistance, pd2::resist::t_unpierced.set ? pd2::resist::t_unpierced.beforeFloor : event->beforeFloor);
-	const bool byPlayer = before < 0 && PlayerOwned(context, event->hit.attacker);
-	const bool summon = before > 0 && PlayerOwned(context, event->hit.target);
+	const bool byPlayer = before < 0 && PlayerOwned(context, event->hit.attacker, {event->hit.target, event->hit.source});
+	const bool summon = before > 0 && PlayerOwned(context, event->hit.target, {event->hit.attacker, event->hit.source});
 	const int32_t stock = event->resistance;
 	event->resistance = pd2::resist::Monster(before, byPlayer, summon);
 	if (g_trace.load(std::memory_order_relaxed)) {
@@ -129,7 +156,7 @@ void __cdecl TimedState(const D2RL::PluginContext* context, combat::TimedStateEv
 		return;
 	}
 	const bool byPlayer = before < 0 && event->sourceRootOwner.type == UnitType::Player;
-	const bool summon = before > pd2::resist::HighestMaximum && PlayerOwned(context, target);
+	const bool summon = before > pd2::resist::HighestMaximum && PlayerOwned(context, target, {source});
 	const int32_t from = std::max(before, pd2::resist::Floor), to = pd2::resist::Monster(before, byPlayer, summon);
 	const int32_t stock = event->duration;
 	event->duration = pd2::resist::Length(stock, from, to);

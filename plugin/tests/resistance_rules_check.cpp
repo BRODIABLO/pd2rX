@@ -33,6 +33,8 @@ combat::TimedStateListener g_state {};
 combat::ResistanceInfo g_answer {};
 int32_t g_lengthResist = 0;
 bool g_stateAccepted = true;
+D2RL::UnitHandle g_hidden = D2RL::InvalidUnitHandle;  // withNativeUnit refuses it, getUnitInfo does not
+bool g_allHidden = false;
 
 void Check(const char* what, int32_t got, int32_t want) {
 	std::printf("%s: %s (%d, want %d)\n", got == want ? "ok" : "FAIL", what, got, want);
@@ -238,7 +240,7 @@ int main() {
 	d2r::sig::MissileOwner.address = reinterpret_cast<uint64_t>(&NativeMissileOwner);
 	d2r::sig::FindUnit.state = d2r::sig::MissileOwner.state = sigscan::State::Ok;
 	g_unitService.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle unit, D2RL::Units::NativeUnitCallback callback, void* userData) noexcept {
-		if (unit == Gone) {
+		if (unit == Gone || unit == g_hidden || g_allHidden) {
 			return D2RL::Units::Result::NotFound;
 		}
 		callback(context, reinterpret_cast<D2RL::Native::Game*>(g_game.data()), reinterpret_cast<D2RL::Native::Unit*>(Native(unit)), userData);
@@ -291,6 +293,26 @@ int main() {
 	Check("no half: a monster's hit keeps the floor", Hit(Zombie, Golem, -150), -100);
 	Check("no half: a player as the target", Hit(Player, Player, -60), -60);
 	Check("no half: an attacker that is gone", Hit(Gone, Zombie, -60), -60);
+	// D2RLoader/D2RLoader#281: withNativeUnit refuses a unit that kept the game's hidden flag, as a mercenary can
+	g_log.clear();
+	g_hidden = Mercenary;
+	Check("half: a mercenary that withNativeUnit refuses", Hit(Mercenary, Zombie, -60), -30);
+	Check("half: its missile", Hit(MercenaryBolt, Zombie, -60), -30);
+	Check("the refusal is logged with its result", g_log.find("monster 6") != std::string::npos && g_log.find("result 5") != std::string::npos ? 1 : 0, 1);
+	g_log.clear();
+	Hit(Mercenary, Zombie, -60);
+	Check("but once", static_cast<int32_t>(g_log.size()), 0);
+	g_hidden = Fallen;
+	Check("no half: a monster's minion that withNativeUnit refuses", Hit(Fallen, Golem, -60), -60);
+	g_hidden = Wolf;
+	Check("summon: one that withNativeUnit refuses, 95 is 90", Hit(Zombie, Wolf, 95), 90);
+	Check("length: a summon that withNativeUnit refuses, 95 gets a tenth", Frames(combat::Origin::Chill, Zombie, Wolf, 200, 95, 0), 20);
+	g_allHidden = true;
+	g_unreadLogged = false;
+	Check("no half: no unit of the hit can be read", Hit(Mercenary, Zombie, -60), -60);
+	Check("and that is logged", g_log.find("owner not read") != std::string::npos ? 1 : 0, 1);
+	g_allHidden = false;
+	g_hidden = D2RL::InvalidUnitHandle;
 	Check("0 stays", Hit(Player, Zombie, 0), 0);
 
 	Check("summon: 190 is 90", Hit(Zombie, Golem, 190), 90);
