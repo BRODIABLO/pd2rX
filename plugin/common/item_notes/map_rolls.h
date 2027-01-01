@@ -103,7 +103,12 @@ inline auto IsTierMap(Kind kind) -> bool { return kind == Kind::Tier1 || kind ==
 
 struct Monster {
 	int exp = 0, rarity = 0;
-	double group = 1;  // mean of MinGrp and MaxGrp
+	double group = 1;  // mean of MinGrp and MaxGrp; 1 for a fallen1 or scarab1, whose columns the populator ignores
+	double party = 0, minionExp = 0;  // each member's own minions: mean of PartyMin and PartyMax, and their Exp(H)
+
+	// the monsters of one pack, and their experience
+	auto Members() const -> double { return group * (1 + party); }
+	auto PackExp() const -> double { return group * (exp + party * minionExp); }
 };
 
 struct Map {
@@ -130,13 +135,25 @@ inline auto ParseMapTables(std::string_view misc, std::string_view levels, std::
 	{
 		const lines::Table t = lines::ParseTable(monstats);
 		const int id = t.Column("Id"), exp = t.Column("Exp(H)"), rarity = t.Column("Rarity"), min = t.Column("MinGrp"),
-		          max = t.Column("MaxGrp");
+		          max = t.Column("MaxGrp"), base = t.Column("BaseId"), partyMin = t.Column("PartyMin"),
+		          partyMax = t.Column("PartyMax"), minion1 = t.Column("minion1"), minion2 = t.Column("minion2");
+		std::map<std::string_view, int> expById;  // a minion's row may come after its leader's
+		for (const auto& row : t.rows) {
+			expById.emplace(lines::Table::Cell(row, id), number(row, exp));
+		}
 		for (const auto& row : t.rows) {
 			if (lines::Table::Cell(row, id) == "Expansion") {
 				continue;
 			}
 			Monster m {number(row, exp), number(row, rarity), (number(row, min) + number(row, max)) / 2.0};
-			m.group = m.group > 0 ? m.group : 1;
+			const auto leader = lines::Table::Cell(row, base);
+			m.group = m.group > 0 && leader != "fallen1" && leader != "scarab1" ? m.group : 1;
+			// the game makes a party only with a minion1, and takes turns with minion2 where there is one
+			if (const auto first = expById.find(lines::Table::Cell(row, minion1)); first != expById.end()) {
+				const auto second = expById.find(lines::Table::Cell(row, minion2));
+				m.party = (number(row, partyMin) + number(row, partyMax)) / 2.0;
+				m.minionExp = second != expById.end() ? (first->second + second->second) / 2.0 : first->second;
+			}
 			out.byRow.push_back(m);
 			byId.emplace(lines::Table::Cell(row, id), m);
 		}
