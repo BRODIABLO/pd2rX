@@ -2,6 +2,7 @@
 #include "corruption_lines.h"
 #include "shard_odds.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -43,7 +44,10 @@ struct Item {
 	std::set<std::string> types;  // its item types and code, or the unique's name
 	std::string quality;
 	bool sockets;
+	bool ethereal = false;
 };
+
+static const uint8_t g_makesEthereal = 0;  // the `record` of a row whose output says `eth`
 
 // "t2me": an item type, not a code
 static auto IsMapType(const std::string& name) -> bool { return name.size() == 4 && name[0] == 't' && name.substr(2) == "me"; }
@@ -61,6 +65,7 @@ static auto RowsFor(const lines::Table& t, const Item& item, const char* shard, 
 		for (size_t i = 1; i < in.size(); ++i) {
 			if (in[i] == "sock") ok = ok && item.sockets;
 			else if (in[i] == "nos") ok = ok && !item.sockets;
+			else if (in[i] == "eth") ok = ok && item.ethereal;
 			else if (qualities.count(in[i]) != 0) ok = ok && in[i] == item.quality;
 			else *known = false;  // a qualifier the plugin does not test
 		}
@@ -80,6 +85,7 @@ static auto RowsFor(const lines::Table& t, const Item& item, const char* shard, 
 		} else {
 			const uint8_t type = out[0] == "usetype" ? 0xff : IsMapType(out[0]) ? 0xfd : 0xfc;
 			row.kind = KindOfOutput(type, out[1] == "mag" ? 4 : out[1] == "set" ? 5 : out[1] == "rar" ? 6 : out[1] == "uni" ? 7 : 0);
+			row.record = std::count(out.begin(), out.end(), "eth") != 0 ? &g_makesEthereal : nullptr;
 		}
 		rows.push_back(row);
 	}
@@ -134,6 +140,21 @@ int main(int, char** argv) {
 	    {"rare amulet", "wss", {{"amul"}, "rar", false}, -1, 0},
 	    {"Annihilus", "cwss", {{"Annihilus", "cm1"}, "uni", false}, 200, 0},
 	};
+	// An ethereal weapon or armor stays ethereal when it becomes a rare, and nothing else becomes ethereal (BRODIABLO/Diablo#2181)
+	for (const Case& c : cases) {
+		Item kept = c.item;
+		kept.ethereal = true;
+		const auto plain = RowsFor(table, c.item, c.shard, &known), ethereal = RowsFor(table, kept, c.shard, &known);
+		const bool gear = c.item.types.count("weap") != 0 || c.item.types.count("armo") != 0;
+		bool right = true, sameOdds = true;
+		for (int roll = 1; roll <= 1000; ++roll) {
+			const Row *a = Pick(plain, roll), *b = Pick(ethereal, roll);
+			sameOdds = sameOdds && a != nullptr && b != nullptr && a->kind == b->kind;
+			right = right && sameOdds && a->record == nullptr && (b->record == &g_makesEthereal) == (gear && b->kind == Kind::Rare);
+		}
+		Check(sameOdds, std::string(c.name) + ": an ethereal one has the same odds");
+		Check(right, std::string(c.name) + ": only an ethereal weapon or armor becomes an ethereal rare");
+	}
 	for (const Case& c : cases) {
 		const auto found = RowsFor(table, c.item, c.shard, &known);
 		const Plan p = MakePlan(found, false);

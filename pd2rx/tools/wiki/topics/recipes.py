@@ -688,7 +688,9 @@ def corruption_entries(context, rows):
         table = chance_table(title, "Modifier or sockets", with_one, total)
         if table["rows"]:
             added.append(table)
-        used |= {r.line for state in states_of(types) for _, r in odds(gear_rows, types, state)}
+        # an ethereal item reaches the `eth` rows; the odds shown are the same
+        used |= {r.line for state in states_of(types) for s in (state, (*state, "eth"))
+                 for _, r in odds(gear_rows, types, s)}
     anni = [r for r in shard if r.codes[0] == "Annihilus" or "Annihilus" in r.description]
     stray = [r.line for r in gear_rows if r.line not in used]
     if stray:

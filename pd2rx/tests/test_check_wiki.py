@@ -232,6 +232,18 @@ class Replay(unittest.TestCase):
         self.assertEqual(self.check()[0], 1)
 
 
+class PagedRecipes(unittest.TestCase):
+    def test_a_recipe_that_a_page_entry_covers_has_a_page_and_another_has_none(self):
+        # BRODIABLO/Diablo#2181: the Cube pages group many recipes under one entry name.
+        entry = {"name": "Equipment Corruptions", "covers": ["weapon -> destroyed (ethereal rare) (25%)"]}
+        built = {"topics": [{"title": "Cube", "pages": [{"id": "corruptions", "entries": [entry]}]}]}
+        new = {("recipe", name): name for name in ("Weapon -> Destroyed (ethereal rare) (25%)", "no such recipe")}
+        failures, notes = check_wiki.uncovered(ROOT, built, new)
+        self.assertEqual(len(failures), 1, failures)
+        self.assertIn("new recipe 'no such recipe' has no wiki page", failures[0])
+        self.assertEqual(notes, [])
+
+
 class BrokenLinks(unittest.TestCase):
     def test_a_missing_page_anchor_or_picture_is_named(self):
         files = {"a.html": b'<h2 id="x">X</h2><a href="#x">1</a><a href="#y">2</a><a href="b.html">3</a>'
