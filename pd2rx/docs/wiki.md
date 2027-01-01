@@ -197,7 +197,8 @@ files named after it, with no list to edit; a kind without them stops the build:
 A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
 
 - An entry without `imported` shows its `corrections[].text` as paragraphs on the website, never in game.
-- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1.
+- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1. A row that
+  counts something other than levels carries `head` instead: what it counts, then its columns (`["Charges", "1", "2"]`).
 - `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
   kind's own `key(entries)`.
 - `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.

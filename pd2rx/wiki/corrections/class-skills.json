@@ -5,7 +5,7 @@
     "wiki_sha": "8ef056112ca88f0e",
     "find": "* '''Range''': 13.33 Yards",
     "text": "Range: 15.81 Yards",
-    "why": "missiles.txt coldarrow Vel 22, Range 23 (original PD2 the same row): 22 x 23 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 13.33."
+    "why": "missiles.txt coldarrow Vel 22, Range 23 (original PD2 the same row): 22 x 23 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 13.33."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -40,7 +40,7 @@
     "wiki_sha": "e0346c3118529783",
     "find": "* '''Range''': 12 Yards",
     "text": "Range: 14.06 Yards",
-    "why": "missiles.txt firearrow Vel 30, Range 15 (original PD2 the same row): 30 x 15 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 12."
+    "why": "missiles.txt firearrow Vel 30, Range 15 (original PD2 the same row): 30 x 15 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 12."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -67,7 +67,7 @@
     "wiki_sha": "02e139d75e6347b2",
     "find": "* '''Range''': 25.33 Yards",
     "text": "Range: 30 Yards",
-    "why": "missiles.txt guidedarrow Vel 24, Range 40 (original PD2 the same row): 24 x 40 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 25.33."
+    "why": "missiles.txt guidedarrow Vel 24, Range 40 (original PD2 the same row): 24 x 40 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 25.33."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -85,7 +85,7 @@
     "wiki_sha": "75eff19e6385f1e1",
     "find": "* '''Range''': 12.66 Yards",
     "text": "Range: 15 Yards",
-    "why": "missiles.txt icearrow Vel 40, Range 12 (original PD2 the same row): 40 x 12 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 12.66."
+    "why": "missiles.txt icearrow Vel 40, Range 12 (original PD2 the same row): 40 x 12 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 12.66."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -140,7 +140,7 @@
     "wiki_sha": "d0c587a16f9982bb",
     "find": "* '''Range''': 17.33 Yards",
     "text": "Range: 20.25 Yards",
-    "why": "missiles.txt multipleshotarrow Vel 24, Range 27 (original PD2 the same row): 24 x 27 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 17.33."
+    "why": "missiles.txt multipleshotarrow Vel 24, Range 27 (original PD2 the same row): 24 x 27 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 17.33."
   },
   {
     "page": "Bow and Crossbow Skills",
@@ -435,6 +435,14 @@
     "page": "Martial Arts",
     "section": "Cobra Strike",
     "wiki_sha": "c3d04c1feb42ad91",
+    "find": "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 1 second duration, rounded down.",
+    "why": "missiles.txt cobrastrikepoisonbolt and cobrastrikepoisoncloud EMin x 25 frames, cut; the per-frame tables are not shown."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
     "checked": [
       "Finishing Move Attack Rating +%",
       "Duration",
@@ -443,7 +451,6 @@
       "Charge 2",
       "Charge 3",
       "All components of Cobra Strike, including the Bolts and Cloud, add your weapon's Poison Damage, including Venom.",
-      "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
       "Range: 12.25 Yards"
     ],
     "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). missiles.txt cobra bolt Vel 14 x Range 28 / 32."
@@ -570,9 +577,10 @@
       "Radius",
       "Burning Duration",
       "Cold Length",
-      "Charge 2 + 3"
+      "Charge 2 + 3",
+      "Fists of Fire: +10% Meteor Damage per Level"
     ],
-    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). missiles.txt royalstrikemeteor EDmgSymPerCalc: skill('Fists of Fire'.blvl) * 10."
   },
   {
     "page": "Martial Arts",
@@ -768,11 +776,18 @@
     "page": "Shadow Disciplines",
     "section": "Venom",
     "wiki_sha": "dacfc098c6906bc5",
+    "find": "Listed Poison Damage is the rounded total over the 1 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 1 second duration, rounded down.",
+    "why": "skills.txt Venom EMin, ELen 25: the listed totals are cut, not rounded; the per-frame tables are not shown."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Venom",
+    "wiki_sha": "dacfc098c6906bc5",
     "checked": [
       "Poison Length",
       "Mana Cost",
-      "To prevent",
-      "Listed Poison Damage"
+      "To prevent"
     ],
     "why": "skills.txt Venom ELen 25, mana 12."
   },
@@ -810,9 +825,16 @@
     "page": "Shape Shifting Skills",
     "section": "Fire Claws",
     "wiki_sha": "8907c8d1f45ead90",
+    "find": "While Fire Claws' Fire Tendril damage is \"Burning\" Damage, it behaves differently to other burning effects due to a 0.2 second (5 frame) next hit delay. Values above are per-second (5x the game file data), see below for \"per-tick\" Burning Damage:",
+    "text": "While Fire Claws' Fire Tendril damage is \"Burning\" Damage, it behaves differently to other burning effects due to a 0.2 second (5 frame) next hit delay. Values above are per-second (5x the game file data).",
+    "why": "missiles.txt clawfirestorm NextDelay 5; the per-frame tables are not shown."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Fire Claws",
+    "wiki_sha": "8907c8d1f45ead90",
     "checked": [
       "Burning Duration",
-      "While Fire Claws' Fire Tendril damage",
       "Tendril Range"
     ],
     "why": "missiles clawfirestorm Range 12, NextDelay 5. missiles.txt clawfirestormmaker Vel 30 x Range 25 / 32."
@@ -851,7 +873,7 @@
     "section": "Rabies",
     "wiki_sha": "0ea08ce743c39923",
     "find": "Listed Poison Damage is the rounded total over the 5 second duration. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
-    "text": "Listed Poison Damage is the total over the 5 second duration, rounded down. For calculating total character Poison Damage, the below \"per frame\" unrounded numbers may be useful:",
+    "text": "Listed Poison Damage is the total over the 5 second duration, rounded down.",
     "why": "skills.txt Rabies EMin, ELen 125: the listed totals are cut, not rounded."
   },
   {
@@ -870,7 +892,7 @@
     "wiki_sha": "4844c21af8b5be8c",
     "find": "* '''Range''': 12 Yards",
     "text": "Range: 14 Yards",
-    "why": "missiles.txt shockwave Vel 28, Range 16 (original PD2 the same row): 28 x 16 / 32, the rule settled in game (#2070 live check); the PD2 wiki says 12."
+    "why": "missiles.txt shockwave Vel 28, Range 16 (original PD2 the same row): 28 x 16 / 32, the rule measured in game on one missile, Fire Bolt (#2070 live check); the PD2 wiki says 12."
   },
   {
     "page": "Shape Shifting Skills",

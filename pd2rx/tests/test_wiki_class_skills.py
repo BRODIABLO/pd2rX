@@ -3,11 +3,14 @@
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx/tools"))
 
 from wiki import content  # noqa: E402
+from wiki.game import pages  # noqa: E402
+from wiki.site import skills  # noqa: E402
 from wiki.topics import (  # noqa: E402
     _class_skills,
     class_skills,
@@ -145,6 +148,9 @@ class DruidSummoningPage(unittest.TestCase):
         page = class_skills_dru_summon.build(content.Context(ROOT, [], None, None))["pages"][0]
         self.assertEqual((page["id"], page["wiki_page"]), ("Summoning Skills", "Summoning Skills (Druid)"))
         self.assertEqual(len(page["entries"]), 10)
+        wolf = next(e for e in page["entries"] if e["name"] == "Summon Spirit Wolf")
+        # passivecalc2 is the skill's bonus; the wolf has its own rating beside it
+        self.assertEqual(next(r["values"][0] for r in wolf["rows"] if r["label"] == "Attack Rating +"), "50")
         rows = {r["label"]: r["values"] for r in next(e for e in page["entries"] if e["name"] == "Oak Sage")["rows"]}
         self.assertEqual(rows["Radius (yards)"][:2], ["20", "21.3"])  # the aura the spirit casts
 
@@ -167,7 +173,7 @@ class ShapeShiftingPage(unittest.TestCase):
         page = class_skills_dru_shape.build(content.Context(ROOT, [], None, None))["pages"][0]
         rows = {(e["name"], r["label"]): r["values"] for e in page["entries"] for r in e["rows"]}
         self.assertEqual(len(page["entries"]), 10)
-        self.assertEqual(rows["Maul", "Stun Length (seconds)"][:2], ["1.2", "1"])
+        self.assertEqual(rows["Maul", "Stun Length (seconds)"][:2], ["1.4", "1.2"])
         self.assertEqual(rows["Maul", "Stun Length (seconds)"][-1], "0.2")
         self.assertEqual(rows["Feral Rage", "Life Steal +% at Maximum Charges"][0], "4")
         self.assertEqual(rows["Feral Rage", "Life Steal +% at Maximum Charges"][-1], "10")
@@ -200,7 +206,95 @@ class WikiSection(unittest.TestCase):
             "Life Regen": "1.2% per second", "AI Delay": "0.24 seconds (6 frames)"})
 
 
+def table(head, label, values):
+    """A wiki table of one row, as the PD2 wiki writes it."""
+    name, *columns = head
+    cells = ' !! '.join(f'scope="col" | {column}' for column in columns)
+    return (f'{{| class="wikitable"\n! scope="col" | {name}\n! {cells}\n|-\n! scope="row" | {label}\n'
+            f"| {' || '.join(values)}\n|}}\n")
+
+
+HARD = ["Hard Level", *map(str, range(21))]
+
+
+class RowsByHardLevel(unittest.TestCase):
+    """A formula that counts only base points (`blvl`) has one row, by hard level 0 to 20 (pd2rX#449 review)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.context = content.Context(ROOT, [], None, None)
+        cls.tables = _class_skills.read_tables(cls.context)
+        cls.rows = {(e["name"], r["label"]): (r, _class_skills.Formulas(cls.tables, row, desc, 30), spec)
+                    for page in _class_skills.PAGES.values()
+                    for e, row, desc in _class_skills.records(cls.context, cls.tables, page)
+                    for r in e["rows"] for spec in [page["rows"][e["name"]][r["label"]]]}
+
+    def test_a_row_by_hard_level_stops_at_20(self):
+        last = {key: self.rows[key][0]["values"][-1] for key in (
+            ("Decoy", "Number of Decoys"), ("Penetrate", "Physical Resistance Pierce %"),
+            ("Battle Command", "All Skills +"), ("Concentrate", "Physical Damage Converted to Magic %"),
+            ("Charged Bolt Sentry", "Number of Bolts"), ("Burst of Speed", "Attack Speed +%"),
+            ("Frenzy", "Duration (seconds)"), ("Leap", "Knockback Radius (yards)"),
+            ("Maul", "Stun Length (seconds)"), ("Mind Blast", "Base Radius (yards)"))}
+        self.assertEqual(list(last.values()), ["3", "-10", "3", "70", "9", "53", "55", "10", "0.2", "4.6"])
+        for key in last:
+            self.assertEqual((self.rows[key][0]["start"], len(self.rows[key][0]["values"])), (0, 21), key)
+
+    def test_no_row_by_total_level_counts_base_points(self):
+        for key, (row, formulas, spec) in self.rows.items():
+            formulas.value(_class_skills.in_units(spec)[0])
+            self.assertEqual("start" in row, "hard" in formulas.reads, key)
+
+    def test_a_formula_with_both_levels_stops_counting_base_points_at_20(self):
+        formulas = _class_skills.Formulas(self.tables, self.tables["skills"]["Jab"], {}, 30)
+        self.assertEqual(formulas.value("lvl*100+blvl"), 3020)
+
+    def test_the_wikis_table_by_hard_level_is_not_a_second_row(self):
+        same = [str(1 + level // 10) for level in range(21)]
+        context, got = imported("Passive and Magic Skills", "Decoy", table(HARD, "Number of Decoys", same))
+        self.assertEqual((got["rows"], context.report["differences"]), ([], []))
+        _, got = imported("Passive and Magic Skills", "Decoy", table(HARD, "Number of Decoys", ["9"] * 21))
+        self.assertEqual([r["replaced_by_pd2rx"] for r in got["rows"]], [True])
+
+
+class TablesThatDoNotCountLevels(unittest.TestCase):
+    def test_the_wikis_columns_are_kept(self):
+        head = ["Consecutive Casts", "1", "2", "3+"]
+        _, got = imported("Shadow Disciplines", "Mind Blast", table(head, "Extra Radius (yards)", ["1.3", "2.6", "4"]))
+        [row] = got["rows"]
+        self.assertEqual((row["head"], row["values"], row["corrected"]), (head, ["1.3", "2.6", "4"], False))
+
+    def test_both_renderers_show_what_is_counted(self):
+        entry = {"rows": [{"label": "A", "values": ["7", "8", "9"], "head": ["Charges", "1", "2", "3"]},
+                          {"label": "B", "values": ["1"] * 21, "start": 0}, {"label": "C", "values": ["1"] * 60}]}
+        html = skills.tables(entry)
+        self.assertIn("<th>Charges</th><th>1</th><th>2</th><th>3</th></tr>", html)
+        self.assertIn("<th>Hard Level</th><th>0</th>", html)
+        self.assertIn("<th>Level</th><th>1</th>", html)
+        drawn = []
+        column = SimpleNamespace(y=0, box=lambda *_: None, line=lambda x, y, width, text, *_: drawn.append(text))
+        pages.skill_tables(column, entry)
+        self.assertEqual(drawn[:8], ["Charges", "1", "2", "3", "A", "7", "8", "9"])
+        self.assertEqual(drawn[8:15], ["Hard Level", "0", "1", "5", "10", "15", "20"])
+
+    def test_a_row_by_another_skills_level_is_not_compared_with_ours(self):
+        body = table(["''Valk Power Strike'' Level", "1", "2"], "Attack Rating +%", ["20", "32"])
+        context, got = imported("Passive and Magic Skills", "Valkyrie", body)
+        self.assertEqual(got["rows"], [])
+        self.assertIn("counts by Valk Power Strike Level", context.report["differences"][0])
+
+
 class OnlyProvenStatements(unittest.TestCase):
+    def test_the_tables_we_do_not_read_are_reported(self):
+        body = '{| class="non-table"\n|\n{| class="wikitable"\n! scope="row" | Wolf cLvl\n| colspan="3" | 1\n|}\n|}\n'
+        context, _ = imported("Summoning Skills", "Summon Dire Wolf", body)
+        self.assertIn("left off, not proven: Wolf cLvl", context.report["differences"][0])
+
+    def test_the_meteor_synergy_is_not_taken_for_the_burning_one(self):
+        line = "<b>Phoenix Strike Receives Bonuses From:</b>\n*Fists of Fire: +10% Meteor Damage per Level\n"
+        context, _ = imported("Martial Arts", "Phoenix Strike", line)
+        self.assertIn("Meteor Damage", context.report["differences"][0])
+
     def test_an_unproven_statement_is_left_off_and_reported(self):
         context, got = imported("Javelin and Spear Skills", "Jab", "* '''Attacks One Target 3 Times'''\n")
         self.assertEqual(got["notes"], [])

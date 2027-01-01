@@ -12,7 +12,7 @@ import item_database as db
 
 from .. import markup, source
 from ..properties import num
-from .druid_elemental import BOUNDS, PER_FRAME, described, scaled, synergies, wiki_tables
+from .druid_elemental import BOUNDS, PER_FRAME, described, headed_tables, scaled, synergies
 
 SPRITE = "files/data/hd/global/ui/spells/{0}/{1}skillicon.sprite"
 CLASSES = {
@@ -27,6 +27,7 @@ CLASSES = {
 }
 # the Decoy's attack rating by level is not proven, and monstats holds only its level-1 value
 UNPROVEN = {("dopplezonnew", "Base Attack Rating")}
+HARD_CAP = 20  # `blvl` counts base points, which stop here; `lvl` is the total level
 FRACTIONAL = ("Mana Cost", "Radius (yards)", "Duration (seconds)", "Cooldown (seconds)", "Damage Frequency (seconds)",
               "Stun Length (seconds)")
 
@@ -60,7 +61,7 @@ def burning(missile):
     return {f"Burning Damage ({end})": f"miss:{missile}:{column}*75" for end, column in (("min", "EMin"), ("max", "EMax"))}
 
 
-RADIUS = {"Radius (yards)": "aurarangecalc*2/3"}
+RADIUS = {"Radius (yards)": "yards:aurarangecalc"}
 TIMED = RADIUS | {"Duration (seconds)": "auralencalc/25"}
 CHARGED = damage("Lightning") | {"Mana Cost": "mana"}
 
@@ -168,8 +169,8 @@ PAGES = {
         "Blade Fury": damage("Physical") | {"Attack Rating +%": "toht", "Mana Cost": "mana"},
         "Blade Shield": damage("Physical") | {
             "Attack Rating +%": "toht", "Duration (seconds)": "auralencalc/25", "Mana Cost": "mana",
-            # perdelay; hard levels stop at 20
-            "Damage Frequency (seconds)": "(par3-min(blvl,20)/2)/25"},
+            # perdelay
+            "Damage Frequency (seconds)": "(par3-blvl/2)/25"},
         "Lightning Sentry": damage("Lightning") | {"Mana Cost": "mana"},
         "Wake of Inferno": damage("Fire", "*25") | {"Mana Cost": "mana"},
         "Chain Lightning Sentry": damage("Lightning") | {"Mana Cost": "mana"},
@@ -177,7 +178,7 @@ PAGES = {
     }},
     # "own_tables": rows the wiki counts by something other than the level, so they have no level column
     "Shadow Disciplines": {"class": "Assassin", "tab_of": "Claw and Dagger Mastery",
-                           "own_tables": ("Base Radius (yards)", "Extra Radius (yards)"), "rows": {
+                           "own_tables": ("Extra Radius (yards)",), "rows": {
         "Claw and Dagger Mastery": {"Damage +%": "ln34", "Attack Rating +%": "ln12", "Critical Strike +%": "dm56"},
         "Psychic Hammer": damage("Magic", "") | {"Number of Hits": "calc1", "Mana Cost": "mana"},
         "Burst of Speed": {"Movement Speed +%": "aurastatcalc1", "Attack Speed +%": "aurastatcalc2",
@@ -185,8 +186,8 @@ PAGES = {
         "Weapon Block": {"Parry Chance %": "dm12", "Faster Block Rate +%": "passivecalc2"},
         "Cloak of Shadows": {"Defense +%": "passivecalc1", "Enemy Defense %": "aurastatcalc1"},
         "Mind Blast": damage("Physical", "") | {
-            # by hard level, then by stacks of the consecutive-cast bonus
-            "Base Radius (yards)": "aurarangecalc*", "Extra Radius (yards)": "yards:min(lvl,par6)*par5"},
+            # the second by stacks of the consecutive-cast bonus
+            "Base Radius (yards)": "yards:aurarangecalc", "Extra Radius (yards)": "yards:min(lvl,par6)*par5"},
         "Fade": {"All Resistances +%": "aurastatcalc1", "Physical Damage Reduction %": "desc:desccalca4",
                  "Curse Duration %": "0-min(ln34,30)", "Duration (seconds)": "auralencalc/25"},
         "Shadow Warrior": shadow("shadowwarrior", "aurastatcalc3", "dm78") | {
@@ -220,7 +221,7 @@ PAGES = {
         "Battle Cry": {"Enemy Defense %": "aurastatcalc1"}}},
     "Combat Skills (Barbarian)": {"class": "Barbarian", "tab_of": "Bash", "rows": {
         "Bash": {"Damage +%": "calc1", "Damage +": "calc2", "Attack Rating +%": "toht", "Mana Cost": "mana"},
-        "Leap": {"Leap Distance (yards)": "yards:dm12", "Knockback Radius (yards)": "yards:min(par3+lvl*par4,15)"},
+        "Leap": {"Leap Distance (yards)": "yards:dm12", "Knockback Radius (yards)": "yards:calc3"},
         "Double Swing": strike("calc1"),
         "Stun": damage("Physical") | {"Attack Rating +%": "40+lvl*15", "Stun Length (seconds)": "min(250,edln)/25"},
         "Double Throw": strike("calc1") | {"Number of Bounces": "calc2"},
@@ -229,7 +230,7 @@ PAGES = {
                         "Physical Damage Converted to Magic %": "calc4"},
         "Frenzy": strike("calc1") | {"Frenzy Melee Splash Radius +%": "calc2", "Attack Speed +%": "dm56",
                                      "Movement Speed +%": "aurastatcalc1",
-                                     "Duration (seconds)": "375+25*(lvl*2)/25"},
+                                     "Duration (seconds)": "auralencalc/25"},
         "Whirlwind": strike("calc1") | {"Whirlwind Velocity +%": "aurastatcalc1"},
         "Berserk": {"Damage +%": "calc1", "Physical Resistance Pierce %": "0-min(ln56,45)", "Attack Rating +%": "toht",
                     "Physical Resistance Penalty %": "aurastatcalc1"},
@@ -241,7 +242,7 @@ PAGES = {
                            "Enemy Poison Resistance %": "aurastatcalc1", "Total Creepers": "1+blvl/10"},
         "Heart of Wolverine": {"Damage +%": "ln34", "Attack Rating +%": "ln56"} | {"Radius (yards)": "yards:of:Wolverine Aura:ln12"} | {"Mana Cost": "mana"},
         "Summon Spirit Wolf": {"Physical Damage (min)": "pdmn", "Physical Damage (max)": "pdmx",
-                               "Attack Rating": "passivecalc2", "Life +%": "calc1", "Defense +%": "passivecalc1",
+                               "Attack Rating +": "passivecalc2", "Life +%": "calc1", "Defense +%": "passivecalc1",
                                "Resistances +%": "aurastatcalc1", "Number of Wolves": "min(lvl,6)"},
         "Carrion Vine": {"Heals (min)": "calc3", "Heals (max)": "calc4", "Life +%": "calc1"},
         "Spirit of Barbs": {"Damage Returned": "desc:desccalca3", "Deadly Strike +%": "7+lvl",
@@ -269,7 +270,7 @@ PAGES = {
                        "Mana Cost": "mana"},
         "Maul": {"Attack Rating +%": "toht", "Maximum Charges": "calc2",
                  "Damage +% at Maximum Charges": "par3*calc2",
-                 "Stun Length (seconds)": "max(par6,par5-(lvl-1)*par6)/25", "Mana Cost": "mana"},
+                 "Stun Length (seconds)": "max(par6,par5-(blvl-1)*par6)/25", "Mana Cost": "mana"},
         "Rabies": {"Poison Damage (min)": "edmn*125", "Poison Damage (max)": "edmx*125", "Attack Rating +%": "toht",
                    "Mana Cost": "mana"},
         "Fire Claws": {"Fire Attack Damage (min)": "edmn", "Fire Attack Damage (max)": "edmx",
@@ -287,11 +288,26 @@ PAGES = {
 }
 
 
+# what `Formulas` computes from the total level, beside `lnXY` and `dmXY`
+LEVELED = ("lvl", "edmn", "edmx", "pdmn", "pdmx", "edln", "toht", "mana")
+
+
 class Formulas:
-    """A skill's formulas at one level, hard and total alike, with no synergy and no other bonus."""
+    """A skill's formulas at one level, with no synergy and no other bonus. `reads` collects the levels they count."""
 
     def __init__(self, tables, row, desc, level):
-        self.tables, self.row, self.desc, self.level = tables, row, desc, level
+        self.tables, self.row, self.desc, self.total, self.reads = tables, row, desc, level, set()
+
+    @property
+    def level(self):
+        self.reads.add("total")
+        return self.total
+
+    @property
+    def hard(self):
+        """All the points a skill at this level can have from base points."""
+        self.reads.add("hard")
+        return min(self.total, HARD_CAP)
 
     def value(self, formula):
         if formula.startswith("of:"):
@@ -323,11 +339,20 @@ class Formulas:
         return self.level
 
     def __getitem__(self, name):
-        row, level = self.row, self.level
-        if name in ("lvl", "blvl"):
-            return level
+        row = self.row
+        if name == "blvl":
+            return self.hard
+        if name in ("min", "max"):
+            raise KeyError(name)  # the builtins of the formula's globals
         if found := re.fullmatch(r"par(\d+)", name):
             return db.number(row[f"Param{found[1]}"])
+        if name not in LEVELED and not re.fullmatch(r"(ln|dm)\d\d", name):
+            if row.get(name):
+                return self.value(row[name])
+            raise SystemExit(f"class skills: {row['skill']} has no formula {name!r}")
+        level = self.level
+        if name == "lvl":
+            return level
         if found := re.fullmatch(r"(ln|dm)(\d)(\d)", name):
             first, second = self[f"par{found[2]}"], self[f"par{found[3]}"]
             if found[1] == "ln":
@@ -343,25 +368,31 @@ class Formulas:
                 db.number(row[f"ELevLen{i}"]) * max(0, min(level, last) - first + 1) for (first, last), i in steps)
         if name == "toht":
             return db.number(row["ToHit"]) + db.number(row["LevToHit"]) * (level - 1)
-        if name == "mana":
-            cost = (db.number(row["mana"]) + db.number(row["lvlmana"]) * (level - 1))
-            return max(db.number(row["minmana"]), cost * 2 ** (db.number(row["manashift"]) - 8))
-        if name in ("min", "max"):
-            raise KeyError(name)  # the builtins of the formula's globals
-        if name in row and row[name]:
-            return self.value(row[name])
-        raise SystemExit(f"class skills: {row['skill']} has no formula {name!r}")
+        cost = (db.number(row["mana"]) + db.number(row["lvlmana"]) * (level - 1))
+        return max(db.number(row["minmana"]), cost * 2 ** (db.number(row["manashift"]) - 8))
+
+
+def in_units(formula):
+    """The formula in the game's units, and the factor to the page's."""
+    if formula.startswith("yards:"):  # subtiles to yards
+        return formula.removeprefix("yards:"), 2 / 3
+    if formula.endswith("/25"):  # frames to seconds
+        return formula.removesuffix("/25"), 1 / 25
+    return formula, 1
+
+
+def own_row(tables, row, desc, label, formula):
+    """A row of ours: by hard level when its formula counts nothing else, by total level otherwise."""
+    at_one = Formulas(tables, row, desc, 1)
+    at_one.value(in_units(formula)[0])
+    levels, start = (range(HARD_CAP + 1), {"start": 0}) if at_one.reads == {"hard"} else (range(1, 61), {})
+    return {"label": label, **start, "source": "pd2rx",
+            "values": formula_values(tables, row, desc, label, formula, levels)}
 
 
 def formula_values(tables, row, desc, label, formula, levels):
     """The row's values at `levels`, as the wiki writes them."""
-    times = 1
-    if formula.startswith("yards:"):  # subtiles to yards
-        formula, times = formula.removeprefix("yards:"), 2 / 3
-    elif formula.startswith("aurarangecalc*"):
-        formula, times = "aurarangecalc", 2 / 3
-    elif formula.endswith("/25"):  # frames to seconds
-        formula, times = formula.removesuffix("/25"), 1 / 25
+    formula, times = in_units(formula)
     out = []
     for level in levels:
         value = Formulas(tables, row, desc, level).value(formula) * times
@@ -435,8 +466,7 @@ def records(context, tables, page):
             "name": name, "skill_id": int(row["*Id"]), "icon_frame": db.number(desc["IconCel"]),
             "description": described(context.gen.tr(desc["str long"], "")),
             "required_level": db.number(row["reqlevel"]), "source": "pd2rx",
-            "rows": [{"label": label, "source": "pd2rx",
-                      "values": formula_values(tables, row, desc, label, formula, range(1, 61))}
+            "rows": [own_row(tables, row, desc, label, formula)
                      for label, formula in rows.items() if label not in page.get("own_tables", ())],
             "synergies": synergies(context, row, desc)}, row, desc))
     return out
@@ -472,20 +502,30 @@ def imported(context, tables, title, entry, row, desc, body):
                                                  f"wiki {values[level - 1]}, pd2rX {right[level - 1]}")
         return bool(level)
 
-    for start, label, values in wiki_tables(body):
-        label = plain_label(label)
+    for head, label, values in headed_tables(body):
+        label, start = plain_label(label), 0 if head[0] == "Hard Level" else 1
+        by_level = head[0] in ("Level", "Hard Level")
+        counts = {"start": start} if by_level else {"start": start, "head": head}
         if label == "Base Life":  # by difficulty, not by level
             result["facts"].append(base_life(context, row["summon"], values))
-        elif start == 1 and label in ours:
-            if differs(label, values, ours[label]["values"], 1):
-                result["rows"].append({"label": label, "start": 1, "values": values, "replaced_by_pd2rx": True})
-        elif label in spec:  # a table by hard level: our numbers, under the wiki's levels
+        elif label in ours and not by_level:
+            context.report["differences"].append(f"{title} / {name}: {label}: the wiki counts by {head[0]}, we by level")
+        elif label in spec:  # our numbers, compared at what the wiki counts
             right = formula_values(tables, row, desc, label, spec[label], range(start, start + len(values)))
-            result["rows"].append({"label": label, "start": start, "values": right, "checked": True,
-                                   "corrected": differs(label, values, right, start)})
+            different = differs(label, values, right, start)
+            if label not in ours:
+                result["rows"].append({"label": label, **counts, "values": right, "checked": True,
+                                       "corrected": different})
+            elif different:
+                result["rows"].append({"label": label, **counts, "values": values, "replaced_by_pd2rx": True})
         else:
-            keep("rows", {"label": label, "start": start, "values": values,
+            keep("rows", {"label": label, **counts, "values": values,
                           **context.value_marks(title, name, label, f"{label} {' '.join(values)}")}, label)
+    known = {f["label"] for f in result["facts"]} | set(ours)
+    for table in body.split('{| class="non-table')[1:]:  # the wiki's "Other Attributes", which we do not read
+        for label in map(markup.plain, re.findall(r'scope="row" *\| *([^\n|]+)\n\|', table)):
+            if label not in known and "per frame" not in label:
+                context.report["differences"].append(f"{title} / {name}: left off, not proven: {label}")
     required = required_skills(context, tables, row)
     in_synergies = False
     values = {(s["skill"], s["value"]) for s in entry["synergies"]}
@@ -515,7 +555,7 @@ def imported(context, tables, title, entry, row, desc, body):
         elif in_synergies and raw.startswith("*"):
             skill, _, rest = text.partition(":")
             said = re.search(r"\+(\d+)", rest)
-            same = said and (skill, said[1]) in values and "Nova" not in rest and "Freeze" not in rest
+            same = said and (skill, said[1]) in values and not re.search("Nova|Freeze|Meteor", rest)
             if not same:
                 keep("synergies", {"text": text, **context.value_marks(title, name, text, text)}, text)
         else:
