@@ -8,13 +8,13 @@ here, so they reach neither the content file nor a page.
 import re
 from pathlib import Path
 
-from .. import pd2r, source
+from .. import source
 
 ORDER = 800
 FOLDER = Path(__file__).resolve().parents[3] / "wiki" / "pages" / "pd2rx-features"
 MAIN = "mainpage"  # the menu's "Main Page" entry, in game and on the site
 FRONT = "Main_Page"
-NEW_ITEMS = "New_pd2rX_Items"  # the items of its sections that pd2rX added have the mark
+NEW_ITEMS = "New_pd2rX_Items"  # the items of its sections that pd2rX added get the mark
 ALL_ID = "All pd2rX Pages"
 LINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]")
 ITEM = re.compile(r"(-|\d+\.) +(.*)")
@@ -58,15 +58,6 @@ def added(text):
     """The "##" headings of the New pd2rX Items page whose comment says pd2rX added them, and not PD2R."""
     sections = re.split(r"(?m)^## +", text.replace("\r\n", "\n"))[1:]
     return {part.split("\n", 1)[0].strip() for part in sections if "<!-- added by: pd2rX" in part}
-
-
-def marked(entry):
-    """The entry with the "new" mark after each item's name: a list item's bold lead, a table row's first cell."""
-    for block in entry["blocks"]:
-        if block["type"] == "ul":
-            block["items"] = [re.sub(r"^(\*\*[^*]+\*\*)", lambda m: m[1] + pd2r.NEW, item) for item in block["items"]]
-        for row in block.get("rows", ())[1:]:
-            row[0] += pd2r.NEW
 
 
 def texts(entry):
@@ -116,7 +107,7 @@ def build(context):
         for entry in entries:
             entry["links"], entry["corrections"] = linked(entry, built), []
             if entry["name"] in ours:
-                marked(entry)
+                entry["ours"] = True  # `pd2r.apply` marks its items
         # the builder wants a wiki page for every page: the one of the same name, which this page replaces
         for entry in entries:
             entry["front"] = stem == FRONT

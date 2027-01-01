@@ -74,7 +74,8 @@ class Tables(unittest.TestCase):
     def test_a_changed_value_shows_pd2rs_and_a_value_set_back_shows_nothing(self):
         changed = self.runes.replace(b"str\t5\t9", b"str\t6\t9")
         self.assertIn("+[7-10] to Strength{{pd2r:+[6-10] to Strength}}", db.dump(self.runewords(changed)))
-        self.assertNotIn("{{", db.dump(self.build(self.runes)))
+        back = self.build(self.runes)["topics"]  # a written page's own marks follow no table
+        self.assertNotIn("{{", db.dump([topic for topic in back if topic["kind"] != "prose"]))
 
     def test_a_new_row_is_marked_on_the_entry_and_not_in_its_name(self):
         row = self.runes.splitlines(keepends=True)[1].replace(b"Sample", b"Another")

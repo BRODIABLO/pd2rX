@@ -230,7 +230,21 @@ def compare(built, theirs):
     return built
 
 
+def mark_items(entry):
+    """The "new" mark after each item's name in a written section: a list item's bold lead, a table row's first cell."""
+    for block in entry["blocks"]:
+        if block["type"] == "ul":
+            block["items"] = [re.sub(r"^(\*\*[^*]+\*\*)", lambda m: m[1] + NEW, item) for item in block["items"]]
+        for row in block.get("rows", ())[1:]:
+            row[0] += NEW
+
+
 def apply(built, root):
     if MARKS and (Path(root) / REGISTER).is_file():  # a tree without the register names no PD2R commit
         compare(built, reference(root))
+        for topic in built["topics"]:  # a written page says itself which of its sections pd2rX added
+            for page in topic["pages"]:
+                for entry in page["entries"]:
+                    if entry.get("ours"):
+                        mark_items(entry)
     return built
