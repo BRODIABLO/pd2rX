@@ -306,8 +306,8 @@ on m09 six flying monsters were still alive.
 - A tour of an emptied map is not a clear: nothing blocks the way and nothing draws the character back.
 
 **`ClearTable` is filled** (`MapClears`) with the monsters, their kinds and the path tiles of all 29 T1-T3 maps: the
-average needs every one. The value line does not follow the expected error above: it shows on every T1-T3 map but m26
-([map notes](map-notes.md#which-maps-show-it)). Each value is a
+average needs every one. The value line does not follow the expected error above: it shows on every T1-T3 map but m14 and
+m26 ([map notes](map-notes.md#which-maps-show-it)). Each value is a
 mean over a map's layouts: the layout D2R picks is not known from the item. What a player sees in the value line (`x`,
 this map's experience per tile against the plain T1-T3 mean):
 
@@ -321,8 +321,9 @@ this map's experience per tile against the plain T1-T3 mean):
   roughly `1.0x` to `1.4x`; about 31% on a 30% map and 46% on a 45% map, where `~1.2x` does not tell whether the map is
   better or worse than the mean.
 
-So on its own the model ranks maps that differ by a quarter or more, among the 15% maps. The 30% maps show the line
-because a second, independent model (the filter's) agrees within 20%, which makes a large error unlikely and proves none.
+So on its own the model ranks maps that differ by a quarter or more, among the 15% maps. A 30% map that shows the line
+does so because a second, independent model (the filter's) agrees within 20%, which makes a large error unlikely and
+proves none; m14 does not agree and shows none.
 
 - Counts: with a party for each group member and the two refusal rules the four clears above read m01 0%, m10 -3%,
   m11 +9% and m24 +6%. Still open: whether m11 and m24 hold fewer packs than the model by chance or by a rule not yet
@@ -378,7 +379,7 @@ m40 show no line.
 | m11 | 0.9 | 1.3 | 97 |
 | m12 | 0.8 | 1.0 to 1.1 | 93, 98 |
 | m13 | 1.1 to 1.0 | 0.7 to 0.6 | 80-93, 95-96, 98 |
-| m14 | 1.1 | 1.7 | 92, 94 |
+| m14 | 1.1 to no line | 1.7 to no line | 80-98 |
 | m15 | 1.3 to 1.2 | 1.4 to 1.3 | 80-92, 94-95, 97-98 |
 | m18 | 1.1 to 1.0 | 1.6 to 1.5 | 80-92, 96-98 |
 | m20 | 0.8 | 0.5 to 0.6 | 98 |

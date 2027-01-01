@@ -517,14 +517,14 @@ static void ValueLine() {
 	check("29 T1-T3 maps in the average", tier == 29 && maps::MapClears.size() == 29);
 	check("own experience stat row", g_stat["item_addexperience"] == maps::AddExperienceStat);
 
-	// every T1-T3 map but m26, whose value is more than 20% from the loot filter's (map-notes.md)
+	// every T1-T3 map but m14 and m26, whose values are more than 20% from the loot filter's (map-notes.md)
 	std::set<std::string> shown;
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
-		if (maps::IsTierMap(map.kind) && code != "m26") {
+		if (maps::IsTierMap(map.kind) && code != "m14" && code != "m26") {
 			shown.insert(code);
 		}
 	}
-	check("28 shown maps", shown.size() == 28);
+	check("27 shown maps", shown.size() == 27);
 	for (const auto& [code, map] : g_data.maps.tables.maps) {
 		for (const int quality : {Normal, Magic, Rare}) {
 			for (const int level : {80, 98}) {

@@ -208,7 +208,7 @@ Worked examples (printed by the host check from the real tables):
 
 ### Second line: against an average plain map, for the hovering character
 
-On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden one
+On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden ones
 ([which maps show it](#which-maps-show-it)). It shows at `~1.0x` too: that is an average map.
 
 ```
@@ -256,8 +256,8 @@ Two sources, which agree:
 
 Assumed: the champions, uniques and minions of each map come from the [monster model](map-clear-sizes.md#monster-model),
 and boss monsters are of the map's mean class (in the clears their class gave 1.01 to 1.18 times the normal mean). If all
-of their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at level 98, and
-the same maps would show the line.
+of their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at level 98. At
+20% lower, m14 would read 20% from the loot filter, at the limit; no other map would change sides.
 
 ##### Share of the packs
 
@@ -286,12 +286,11 @@ permission), and also m25, by its test clear. By the comments in that file its n
 offline model of a full clear of PD2's maps, so it is a second opinion, not a measurement. Our numbers are not fitted to
 it: they decide only what is shown.
 
-- **Hidden:** m26 (+31%), `NoLevelLineMaps` in `map_clears.h`. Its full test clear did not bear our value out
+- **Hidden:** m14 (+21%) and m26 (+31%), `NoLevelLineMaps` in `map_clears.h`. m14 has no full test clear; it was within
+  the limit before BRODIABLO/Diablo#2087. m26's full test clear did not bear our value out
   ([test clears](map-clear-sizes.md)).
-- **Shown:** the other 28. m25 is -19% from the filter, and its full test clear gave 1.07 at level 90 against our 0.99
+- **Shown:** the other 27. m25 is -19% from the filter, and its full test clear gave 1.07 at level 90 against our 0.99
   and the filter's 1.22 (Vincent, 2026-12-30). m08, m09, m17 and m25 are 15% to 19% apart, near the limit.
-- **Over the limit:** m14 (+21%). It was within it before BRODIABLO/Diablo#2087 and still shows the line; it has no full
-  test clear, and whether it stays shown is not decided.
 - **Within 20% at level 90 but not at 98:** m25 (-27%). It shows the line at every level.
 - **Later:** m30 to m40.
 
