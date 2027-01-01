@@ -8,6 +8,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Wiki
 
+- The wiki has the skill pages of the Amazon, Assassin, Barbarian and Druid, on the website and in game.
 - The wiki has the Warlock: all 31 skills in three trees, with numbers, synergies and explanations.
 - New pages: weapon and armor bases, item prefixes, suffixes and jewel affixes, runes and gems, new items.
 - New World pages in the wiki: zones, maps, monsters, pinnacle bosses and mercenaries.
@@ -38,12 +39,15 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Bug Fixes
 
+- Wiki: "Item Filtering" on the Main Page now opens the Loot Filter page.
+- Mephisto's three council members now stand near him, as in Project Diablo 2.
 - An ethereal weapon or armor that corrupts into a random rare stays ethereal.
 - Skill cooldowns no longer block casting in town, except for Werewolf, Werebear and Vampire Form.
 - Items that refill their charges no longer print the end of that line twice.
 
 #### Skills
 
+- Decrepify no longer affects Mephisto, Diablo, Baal and the other prime evils, and Life Tap no longer affects six map bosses, as in PD2.
 - You can cast Teleport, Hurricane and Armageddon in town.
 - Twister, Tornado and Shock Wave can now deal critical and deadly strikes, and missiles roll them on each hit as in PD2.
 
