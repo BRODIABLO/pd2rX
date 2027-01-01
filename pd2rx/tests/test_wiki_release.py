@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
 from wiki import release  # noqa: E402
-from wiki.site import runewords  # noqa: E402
+from wiki.site import items, removed_note, runewords, tables  # noqa: E402
 from wiki.site.page import Page  # noqa: E402
 
 FIXTURES = ROOT / "pd2rx/tests/fixtures/wiki"
@@ -163,6 +163,78 @@ class Marks(unittest.TestCase):
         page = Page("Weapon Runewords", ["RWWeapons"])
         runewords.render(page, entry, None)
         self.assertIn('<p class="next">next release: the Axes version is removed.</p>', "".join(page.parts))
+
+
+class ItemAndTableMarks(unittest.TestCase):
+    """The unique, set and table pages (BRODIABLO/Diablo#2248)."""
+
+    def built(self, *entries):
+        return {"topics": [{"id": "t", "pages": [{"id": "P", "entries": list(entries)}]}]}
+
+    def html(self, renderer, now, then):
+        removed = release.mark(now, then)
+        page = Page("P", ["P"])
+        for entry in now["topics"][0]["pages"][0]["entries"]:
+            renderer.render(page, entry, None)
+        removed_note(page, {"id": "P"}, {"removed": removed})
+        return "".join(page.parts)
+
+    def item(self, name, *blocks):
+        return {"name": name, "corrections": [], "blocks": list(blocks)}
+
+    def box(self, title, level, *lines, bonuses=()):
+        return {"title": title, "level": level, "meta": ["Ring", f"Required Level: {level}"], "lines": list(lines),
+                "bonuses": list(bonuses)}
+
+    def test_an_item_page_marks_changed_lines_and_new_and_removed_items(self):
+        now = self.built(
+            self.item("Kept", self.box("Kept", 9, "+2 to Mana", "+1 to Life", bonuses=["+5 to Energy (2 items)"]),
+                      self.box("Added Piece", 1, "+1 to Mana")),
+            self.item("Fresh", self.box("Fresh", 1, "+1 to Mana")))
+        then = self.built(
+            self.item("Kept", self.box("Kept", 7, "+3 to Mana", "Knockback", bonuses=["+4 to Energy (2 items)"]),
+                      self.box("Lost Piece", 1, "+1 to Mana")),
+            self.item("Gone", self.box("Gone", 1, "+1 to Mana")))
+        html = self.html(items, now, then)
+        for found in ('Required Level: 9 <span class="next">next release, released: Required Level: 7</span>',
+                      '<li>+2 to Mana <span class="next">next release, released: +3 to Mana</span></li>',
+                      '<li>+1 to Life <span class="next">next release, not in it</span></li>',
+                      '+5 to Energy (2 items) <span class="next">next release, released: +4 to Energy (2 items)</span>',
+                      '<p class="next">next release: &quot;Knockback&quot; is removed.</p>',
+                      '<p class="next">next release: this item is new.</p>',
+                      '<p class="next">next release: Lost Piece is removed.</p>',
+                      '<p class="next">next release: Fresh is new.</p>',
+                      '<p class="next">next release: Gone is removed.</p>'):
+            with self.subTest(found):
+                self.assertIn(found, html)
+
+    def test_unchanged_items_of_one_name_are_not_marked(self):
+        def built(*lines):
+            return self.built(*(self.item("Twin", self.box("Twin", 1, line)) for line in lines))
+
+        html = self.html(items, built("+1 to Mana", "+1 to Life"), built("+1 to Life", "+1 to Mana"))
+        self.assertNotIn('class="next"', html)
+
+    def rows(self, *found):
+        entries = [{"name": cells[0], "group": "G", "row": list(cells), "corrections": []} for cells in found]
+        entries[0].update(first=True, head=[["Name", 2], ["Level", 1]], notes=[])
+        entries[-1]["last"] = True
+        return self.built(*entries)
+
+    def test_a_table_page_marks_changed_new_and_removed_rows(self):
+        now = self.rows(("Sturdy", "Armor", "4"), ("Sturdy", "Belt", "9"), ("Fresh", "Ring", "1"))
+        then = self.rows(("Sturdy", "Belt", "9"), ("Sturdy", "Armor", "3"), ("Gone", "Ring", "2"))
+        html = self.html(tables, now, then)
+        self.assertIn('<tr><td>Sturdy</td><td>Armor</td><td>4 <span class="next">next release, released: 3</span>'
+                      '</td></tr><tr><td>Sturdy</td><td>Belt</td><td>9</td></tr>', html)
+        self.assertIn('<td>Fresh <p class="next">next release: new.</p></td>', html)
+        self.assertIn('<p class="next">next release: Gone | Ring | 2 is removed.</p>', html)
+
+    def test_a_removed_row_of_a_shared_name_says_which_one(self):
+        html = self.html(tables, self.rows(("Sturdy", "Armor", "4")),
+                         self.rows(("Sturdy", "Armor", "4"), ("Sturdy", "Belt", "9")))
+        self.assertIn('next release: Sturdy | Belt | 9 is removed.', html)
+        self.assertNotIn("<td>Sturdy <", html)
 
 
 class Latest(unittest.TestCase):
