@@ -1,0 +1,34 @@
+# --- BRODIABLO/Diablo#2166: a monster that dies under Arctic Blast fires its ice nova, at the tooltip's 6x (PD2's code deals 1x).
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "arctic-death-nova-rule"
+kind = "file"
+file = "plugin/core-rules/missile/death_ring.cpp"
+contains = ["registerUnitKilledListener(", "PD2R_RULE(InstallDeathRing, 711)", "int64_t {rolled} * param6 / 128"]
+why = "PD2 0x103796c0 fires the ring in a debuffed monster's death; PD2R fires none (BRODIABLO/Diablo#2166)."
+verify = "Kill a monster under Arctic Blast's debuff: core-rules logs 'death ring: 32 of missile ...'."
+
+[[change]]
+id = "arctic-death-nova-check"
+kind = "file"
+file = "plugin/tests/death_ring_check.cpp"
+contains = ["#include \"../core-rules/missile/death_ring.cpp\""]
+why = "Host check of the ring: who fires it, its missiles, damage and cast id (BRODIABLO/Diablo#2166)."
+verify = "plugin/build.ps1 -Tests runs death_ring_check."
+
+[[change]]
+id = "arctic-death-nova-research"
+kind = "file"
+file = "docs/research/skills/druid-w21.md"
+contains = ["## The ice nova on death"]
+why = "The record of PD2's death ring (BRODIABLO/Diablo#2166)."
+verify = "Read the section."
+
+[[change]]
+id = "arctic-death-nova-deviation"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["| Arctic Blast's ice nova on death | approximated |"]
+why = "The 6x and the gaps are differences from PD2 (BRODIABLO/Diablo#2166)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_deviation_tables.py"

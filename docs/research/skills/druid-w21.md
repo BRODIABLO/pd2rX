@@ -76,3 +76,21 @@ not uninterruptable; everything else goes to D2R's code. The skill id comes from
   the channel did not go on; sent to D2R's gate instead, every re-request came back 4 (buffered) and the Assassin
   stayed in the channel. A Blade Fury of another row is still refused. An Attack swapped in mid-Blade Fury did not
   show in the log. No blades show yet: the fragment missile is [W32](https://github.com/synpoox/pd2-resurrected/issues/107)'s.
+
+## The ice nova on death (pd2rX, BRODIABLO/Diablo#2166)
+
+Read statically on 2027-01-01, not measured in game. PD2 side: the installed `ProjectDiablo.dll` (base 0x10000000).
+
+- The monster death function `0x1037a3a0` calls `0x103796c0` before the stock death function. It skips the step for
+  some bosses (switch `0x10378df0`; which classes skip is not read).
+- `0x103796c0` is an either / or. A monster with state `poison_strike` takes the poison ring only
+  ([BRODIABLO/Diablo#2269](https://github.com/BRODIABLO/Diablo/issues/2269)); else one with `arcticblast_debuff` fires
+  skill 230's `srvmissileb` (`arcticblastexplode`), `Param4` (32) of them on every other of 64 directions, from the
+  debuff's source at the debuff's level. The killer is not tested.
+- 6x: PD2 rolls the skill's cold and takes `Param6 / 128` (768 / 128), as its tooltip states, but the ring
+  `0x1036d2c0` never reads that value, so its missiles roll the skill's 1x. pd2rX deals the 6x (Vincent, 2027-01-01).
+- Cast id: D2R keeps the next-hit delay by cast id, and a missile made through the SDK takes its owner's current one,
+  which Arctic Blast's own missiles carry too. `plugin/core-rules/missile/death_ring.cpp` gives each ring a new id
+  with D2RCore's `GenerateUnitCastId` and `SetUnitCastId`, so the skill's own hits do not shield a neighbour.
+- Death signal: PluginSDK's unit-killed notice, which comes while the states are still on the monster. A timed state's
+  end notice comes too late to tell the two debuffs apart.

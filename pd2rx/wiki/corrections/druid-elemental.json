@@ -151,14 +151,6 @@
     "page": "Elemental Skills",
     "section": "Arctic Blast",
     "wiki_sha": "98ea4507d233ddf9",
-    "find": "* '''Enemies killed by Arctic Blast Shatter into a Frost Nova",
-    "text": "",
-    "why": "Left out: no proof yet that a kill always releases the nova in pd2rX."
-  },
-  {
-    "page": "Elemental Skills",
-    "section": "Arctic Blast",
-    "wiki_sha": "98ea4507d233ddf9",
     "find": "'''Other Sources:''' [[Frostwind]] (level 2-3)",
     "text": "Other Sources: Frostwind (level 2)",
     "why": "uniqueitems.txt Frostwind oskill Arctic Blast is 2 to 2."
