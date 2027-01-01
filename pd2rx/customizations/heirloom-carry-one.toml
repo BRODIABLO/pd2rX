@@ -1,0 +1,74 @@
+# --- BRODIABLO/Diablo#2188: a player who owns a Kadala's Heirloom cannot pick a second one up, as in PD2. The cell stays
+# as PD2R has it: a carry1 group in uniqueitems destroys the extra Heirloom of an owner of two, and a mercenary's, on load.
+
+[[change]]
+id = "heirloom-carry-one-rule"
+kind = "file"
+file = "plugin/core-events/generic/heirloom_carry.cpp"
+contains = ["AddPickupRefusal(context, HolderPickup)", "g_inventory->forEachInventoryItem(", "items::ItemContainer::SharedStash", "item.qualityRecordId == HeirloomUniqueId"]
+why = "PD2 sets carry1 on uniqueitems Nethercrow alone of the uniques without a charm rule. The pickup from the ground is refused for a player who owns one (equipped, inventory, Cube, personal stash, cursor); nothing owned is touched."
+verify = "Wearing a Heirloom, click a second one on the ground: it stays there, and the core-events status line 'heirloom carry:' counts a refused pickup."
+
+[[change]]
+id = "heirloom-carry-one-header"
+kind = "file"
+file = "plugin/core-events/generic/heirloom_carry.h"
+contains = ["HeirloomUniqueId = 352"]
+why = "The Heirloom's unique row, checked against uniqueitems.txt by the host check."
+verify = "plugin/tests/heirloom_carry_check.cpp passes."
+
+[[change]]
+id = "heirloom-carry-one-part"
+kind = "file"
+file = "plugin/core-events/generic/heirloom_carry_part.cpp"
+contains = ['parts::PartReg r63(63, "heirloom"', "parts::CountersReg c59(59, HeirloomCarryCounters)"]
+why = "Registers the Heirloom part and its counters in core-events."
+verify = "core-events status lists 'heirloom' and its pickup counters."
+
+[[change]]
+id = "heirloom-carry-one-pickup-wrap"
+kind = "file"
+file = "plugin/core-events/generic/pickup_block.cpp"
+contains = ["network->wrapClientCommand(context, &wrap, &handle)", ".opcode = beacon::PickupOpcode"]
+why = "D2RLoader allows a plugin one wrapper per client command, so the Beacon of Hope's pickup block (#913) and the Heirloom's share this one of command 0x16."
+verify = "plugin/tests/heirloom_carry_check.cpp: one wrapper, both rules refuse through it."
+
+[[change]]
+id = "heirloom-carry-one-pickup-wrap-header"
+kind = "file"
+file = "plugin/core-events/generic/pickup_block.h"
+contains = ["AddPickupRefusal"]
+why = "The interface of the shared 0x16 wrapper."
+verify = "core-events builds."
+
+[[change]]
+id = "heirloom-carry-one-check"
+kind = "file"
+file = "plugin/tests/heirloom_carry_check.cpp"
+contains = ["with one wrapper of command 0x16 for both", "an owner of two is refused a third", "a Beacon holder is still refused a second Beacon"]
+why = "Host check of both pickup rules through the shared wrapper (#2188)."
+verify = "plugin/build.ps1 -Tests runs heirloom_carry_check."
+
+[[change]]
+id = "heirloom-carry-one-cmake"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["PD2R_CHECK_EXTRA_heirloom_carry_check", "target_compile_definitions(heirloom_carry_check"]
+why = "The host check compiles both rules and the shared wrapper, and reads uniqueitems.txt."
+verify = "plugin/build.ps1 -Tests runs heirloom_carry_check."
+
+[[change]]
+id = "heirloom-carry-one-doc-item-rules"
+kind = "file"
+file = "docs/features/item-rules.md"
+contains = ["it keeps `carry1` only on Kadala's Heirloom"]
+why = "The document said PD2 empties carry1 on every row; it does not on Nethercrow."
+verify = "Read the vendor bullet."
+
+[[change]]
+id = "heirloom-carry-one-doc-inventory"
+kind = "file"
+file = "docs/features/core-rules-inventory.md"
+contains = ["Kadala's Heirloom (row `Nethercrow`, flagged by a space in the text cell"]
+why = "The same correction in the core rules inventory."
+verify = "Read the charm rule bullet."
