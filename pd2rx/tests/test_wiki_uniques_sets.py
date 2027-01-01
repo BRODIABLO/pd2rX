@@ -62,6 +62,13 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertEqual(bad, [])
         self.assertEqual(sorted(self.context.properties.unknown), [])
 
+    def test_damage_and_defense_are_labelled_as_the_base_items(self):
+        meta = [m for b in self.blocks for m in b["meta"]]
+        self.assertEqual([m for m in meta if re.match(r"(?!Base )[^:]*(Damage|Defense):", m)], [])
+        labels = {m.split(":")[0] for m in meta}
+        for label in ("Defense", "Damage", "Two-Hand Damage", "Throw Damage", "Smite Damage", "Kick Damage"):
+            self.assertIn(f"Base {label}", labels)
+
     def test_the_box_shows_the_item_not_its_plain_base(self):
         blocks = {b["title"]: b for b in self.blocks}
         meta = {title: b["meta"] for title, b in blocks.items()}
@@ -69,7 +76,7 @@ class UniquesSetsTest(unittest.TestCase):
         self.assertIn("Required Strength: 167", meta["Dark Abyss"])
         self.assertIn("Required Strength: 55", meta["Ghostflame"])  # ethereal: 10 less
         self.assertIn("Required Dexterity: 57", meta["Ghostflame"])
-        self.assertIn("Defense: 463-525", meta["Spectral Plate"])  # ethereal: a quarter more
+        self.assertIn("Base Defense: 463-525", meta["Spectral Plate"])  # ethereal: a quarter more
         self.assertEqual([m for m in meta["Spectral Plate"] if m.startswith("Durability")], [])
         self.assertIn("+[150-250]% Damage to Undead", blocks["Immortal King's Stone Crusher"]["lines"])  # blunt: 50 more
         self.assertEqual([x for x in blocks["Ursa's Nightmare"]["lines"] if "Splash" in x], [])  # the game applies none

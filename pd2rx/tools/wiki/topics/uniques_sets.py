@@ -227,6 +227,11 @@ def blunt(gen, base, row):
     return out
 
 
+def base_label(detail):
+    """A damage or defense number is the base item's (with the ethereal bonus): the item's own modifiers are not in it."""
+    return f"Base {detail}" if detail.split(":")[0].endswith(("Damage", "Defense")) else detail
+
+
 def block(context, row, code):
     """One item: its name, its base and requirements, and its stat lines."""
     gen = context.gen
@@ -235,7 +240,7 @@ def block(context, row, code):
     level = int(max(numbers.get("required_level", 0), db.number(row["lvl req"])))
     meta = [clean(gen.base_name(base))] if base else []
     meta += [f"Required Level: {level}"] if level else []  # quest items have none
-    meta += [clean(d) for d in details if d.split(":")[0] not in
+    meta += [base_label(clean(d)) for d in details if d.split(":")[0] not in
              ("Required Level", "Base weapon speed", "Base socket caps (through ilvl 25, through 40, above)")
              and not d.startswith("Base socket")]
     name = name_of(gen, row)
