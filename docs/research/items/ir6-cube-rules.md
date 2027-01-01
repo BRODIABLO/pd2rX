@@ -22,9 +22,15 @@ what happens next:
 - `2` (a corruption roll row): if `0x364960` holds (the cube has no Worldstone Shard, `wss` or `cwss`, still carrying
   stat 360), the walk resets the player's +0x25fc frame stamp and runs again: the outcome row fires in the same press.
 - `3` (a "destroyed" outcome): each item in the cube that fails `0x10309c60(item, 0x68)`, carried the `0x1030cc40`
-  flag before the row and has neither stat 360 nor that flag now gets `0x1030cca0`. Which flag that is was not traced
-  (op 31 reads it as a choice between two item-make modes); [P9](https://github.com/synpoox/pd2-resurrected/issues/56)'s merged rows already mark these items.
+  flag before the row and has neither stat 360 nor that flag now gets `0x1030cca0`. The flag is ethereal
+  (BRODIABLO/Diablo#2181), below; [P9](https://github.com/synpoox/pd2-resurrected/issues/56)'s merged rows already mark these items.
 - Outcome rows (`ladder` 1 and 3) are only candidates while `0x364960` holds.
+
+**The flag of a "destroyed" outcome is ethereal** (BRODIABLO/Diablo#2181). In the ProjectDiablo.dll read on 2026-12-31 the walk
+is at `0x366fb0`. Before the row, `0x3671a9` calls D2Common #10225, which tests item flag `0x400000` (ethereal). After a
+`ladder` 3 row, `0x367275` calls D2Common #10890, which makes the new item ethereal. Stat 360 is `corrupted`. So an ethereal
+item that corrupts into a rare stays ethereal in PD2, and a plain one never becomes ethereal. D2R does not read `ladder`:
+in pd2rX a row with input `eth` and output `usetype,rar,eth` stands right before each such row of weapons and armor.
 
 Last, every stackable in the cube (a fixed list of item types) whose quantity (stat 70) is outside its `minstack` to
 `maxstack` is deleted, except arrows and bolts (`aqv`, `cqv`). `0x365b50` limits presses to one per 10 frames.
@@ -49,6 +55,9 @@ PD2's split is Ctrl+left-click with a stack held, one item per click (owner); it
 - The cubemain output parser (`0x3e5e60`) knows `qty`, `pre`, `suf`, `nor`, `hiq`, `mag`, `set`, `rar`, `uni`, `crf`,
   `tmp`, `eth`, `sock`, `mod`, `uns`, `rem`, `reg` (flag 0x40, keeps quality), `exc`, `eli`, `rep`, `rch`, `lvl`.
   `reg` is the remake (below).
+- The input parser (qualifier loop `0x3e5970`-`0x3e5d37` in the mapped D2RLoader 1.4.2 image) reads qualifiers until the
+  cell ends, with no limit on their number, and adds each one's flag: `nos` 4, `sock` 8, `eth` 0x10, `noe` 0x20. So
+  `weap,nos,nor,eth` is valid.
 - The `uniques` cheat (`0x411340`) makes an item through `0x43cd50(game, &params, 0)`: a 0xb8-byte block with the
   player (+0), the game (+0x10), the item level (+0x18), the item id (+0x20), the room (+0x30), the quality (+0x40, 7)
   and the unique row (+0x50, zero-based), two seeds (+0x58, +0x5c). It drops the item on the ground.
