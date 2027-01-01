@@ -264,6 +264,8 @@ class SplitPages(unittest.TestCase):
         self.assertEqual([title for title, _ in pages],
                          ["Breakpoints", "Wereform", "OSkill Wereform", "OSkill Wereform 2", "Thresholds"])
         self.assertEqual([e["name"] for e in pages[0][1] if e["level"]], ["Faster Cast Rate"])
+        self.assertEqual(pages[0][1][0]["imported"]["blocks"][-1]["text"],
+                         "[[Wereform]] - [[OSkill Wereform]] - [[OSkill Wereform 2]] - [[Thresholds]]")
         self.assertEqual(pages[2][1][0]["imported"]["blocks"], oskill[:2])
         self.assertEqual(pages[3][1][0]["imported"]["blocks"][1:], oskill[2:])
         self.assertEqual([e["name"] for e in pages[4][1]], ["Attack Speed Thresholds", "Magic Find Thresholds"])

@@ -113,6 +113,12 @@ def split(title, found):
         names.append(name)
         rest = tail
     parts.append(rest)
+    if len(names) > 1:  # the website's menu lists the first page only: it links the others
+        first = parts[0][0]
+        links = {"type": "p", "text": " - ".join(f"[[{name}]]" for name in names[1:])}
+        blocks = [*first.get("imported", {}).get("blocks", []), links]
+        parts[0] = [{**first, "imported": {"blocks": blocks},
+                     "links": {**first.get("links", {}), **{name: [name, name] for name in names[1:]}}}, *parts[0][1:]]
     # the builder looks for a correction's section under the wiki page's own title: the first page keeps the names of
     # the sections that moved, as entries that draw nothing
     kept = {entry["name"] for entry in parts[0]}
