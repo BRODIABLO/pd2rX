@@ -117,7 +117,7 @@ PAGES = {
             "Attack Rating +": "ToHitCalc", "Life +%": "calc1", "Defense +%": "passivecalc1",
             "All Resistances %": "aurastatcalc3", "Number of Valkyries": "petmax", "Mana Cost": "mana",
             "Lightning Damage (min)": "of:Valk Power Strike:edmn", "Lightning Damage (max)": "of:Valk Power Strike:edmx",
-            "Nova Damage (min)": "miss:powerstrikenova2valk:EMin", "Nova Damage (max)": "miss:powerstrikenova2valk:EMax",
+            "Nova Damage (min)": "of:Valk Power Strike:miss:powerstrikenova2valk:EMin", "Nova Damage (max)": "of:Valk Power Strike:miss:powerstrikenova2valk:EMax",
             "Attack Rating +%": "of:Valk Power Strike:toht", "Equipment Item Level": "calc2"},
     }},
     "Bow and Crossbow Skills": {"class": "Amazon", "tab_of": "Magic Arrow", "rows": {
@@ -290,8 +290,8 @@ class Formulas:
 
     def value(self, formula):
         if formula.startswith("of:"):
-            _, name, inner = formula.split(":")
-            return Formulas(self.tables, self.tables["skills"][name], {}, self.level).value(inner)
+            _, name, inner = formula.split(":", 2)
+            return Formulas(self.tables, self.tables["skills"][name], {}, self.level_of(name)).value(inner)
         if formula.startswith("life:"):  # a summon that gains par1 percent of its monstats life per level
             _, name, *column = formula.split(":")
             monster = self.tables["monstats"][name]
@@ -309,6 +309,13 @@ class Formulas:
         text = re.sub(r"(skill|stat)\('[^']*'(\.\w+)?\)", "0", formula.strip().strip('"'))
         text = re.sub(r"\((\([^()]*\)|[^?:()]+)\?(\w+):(\w+)\)", r"(\2 if \1 else \3)", text)
         return eval(text.replace("/", "//"), {"__builtins__": {}, "min": min, "max": max}, self)
+
+    def level_of(self, skill):
+        """The level this skill gives `skill` to its summon or aura (`sumskill` columns), else its own."""
+        for i in range(1, 6):
+            if self.row.get(f"sumskill{i}") == skill:
+                return self.value(self.row[f"sumsk{i}calc"])
+        return self.level
 
     def __getitem__(self, name):
         row, level = self.row, self.level

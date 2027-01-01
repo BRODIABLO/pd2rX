@@ -52,6 +52,14 @@ class AmazonPages(unittest.TestCase):
         values = self.row("Passive and Magic Skills", "Inner Sight", "Radius (yards)")
         self.assertEqual(values[0], "6.6")  # 10 subtiles, not 6.7
 
+    def test_a_summons_attack_rows_use_the_level_the_summon_has_it_at(self):
+        # Valkyrie level 1 has Valk Power Strike level 5 (sumsk1calc 5+(lvl/2))
+        first = {label: self.row("Passive and Magic Skills", "Valkyrie", label)[0]
+                 for label in ("Valk Power Strike Level", "Lightning Damage (max)", "Nova Damage (max)",
+                               "Attack Rating +%")}
+        self.assertEqual(first, {"Valk Power Strike Level": "5", "Lightning Damage (max)": "9",
+                                 "Nova Damage (max)": "19", "Attack Rating +%": "68"})
+
     def test_names_every_required_skill(self):
         skill = self.pages["Javelin and Spear Skills"]["Lightning Bolt"]
         context = content.Context(ROOT, [], None, None)
