@@ -186,8 +186,9 @@ def entries(context, text):
               for title, body in bodies.items()}
     found = []
 
-    def add(name, content, title=None, level=2):
-        found.append({"name": name, "title": title or name, "level": level, "blocks": content,
+    def add(name, content, title=None, level=2, covers=()):
+        # `covers`: the zones its tables show, so check_wiki.py knows that they have a page
+        found.append({"name": name, "title": title or name, "level": level, "blocks": content, "covers": list(covers),
                       "corrections": context.corrections("Zones", name)})
 
     if "General" in bodies:
@@ -196,7 +197,7 @@ def entries(context, text):
     for group, rows in level_tables(context).items():
         head = ACT_HEAD if group.startswith("Act") else AREA_HEAD
         note = [] if group.startswith("Act") else [{"type": "p", "text": AREA_NOTE}]
-        add(group, [*note, {"type": "grid", "rows": [head, *rows]}], level=3)
+        add(group, [*note, {"type": "grid", "rows": [head, *rows]}], level=3, covers=[row[0] for row in rows])
     body = bodies.get("Level 85 Zone Info")
     content = blocks(body) if body else []
     content += [{"type": "h3", "text": "Level 85 Zones"}, {"type": "ul", "items": level_85(context)}]

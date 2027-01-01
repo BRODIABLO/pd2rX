@@ -924,8 +924,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " Their curses can compound other encounter hazards.",
-    "text": "",
-    "why": "Which curses they pick is not proven."
+    "text": " They cast Amplify Damage, Weaken, Lower Resist or Decrepify, one picked at random. Their curses can compound other encounter hazards.",
+    "why": "monster_curse.cpp: srvdo 112 picks one of the four Mon curse rows evenly (Oblivion Knights, void knights)."
   },
   {
     "page": "Pinnacle Bosses",
@@ -988,8 +988,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": ", notably [[Amplify Damage]] and [[Lower Resist]]",
-    "text": "",
-    "why": "Which curses they pick is not proven."
+    "text": ": Amplify Damage, Weaken, Lower Resist or Decrepify, one picked at random",
+    "why": "monster_curse.cpp: srvdo 112 picks one of the four Mon curse rows evenly (Oblivion Knights, void knights)."
   },
   {
     "page": "Pinnacle Bosses",
@@ -1014,6 +1014,30 @@
     "find": "after sometime becomes",
     "text": "after some time becomes",
     "why": "Spelling."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Each of these boss fights have",
+    "text": "Each of these boss fights has",
+    "why": "Agreement."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "uses slow, weaker wave",
+    "text": "uses a slow, weaker wave",
+    "why": "Grammar."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "Unlike Diablo-Clone and Rathma/Mendeln, Lucion is never visible and invulnerable. The only time he cannot take damage is when he disappears.",
+    "text": "Unlike in the Diablo-Clone and Rathma/Mendeln fights, other monsters do not make Lucion invulnerable. He cannot take damage while he disappears.",
+    "why": "lucion_ai.cpp: no add check before SetImmune; it is on while he is hidden (states 4-6)."
   },
   {
     "page": "Mercenaries",

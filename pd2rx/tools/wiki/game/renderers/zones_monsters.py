@@ -96,6 +96,26 @@ def name_table(column, rows):
     column.y += 14
 
 
+def line_table(column, rows):
+    """A prose table whose cells keep their own lines; each column is as wide as its longest line needs."""
+    longest = [[max(cell.split("\n"), key=lambda line: column.font.width(pages.plain(line), prose.CELL_SIZE))
+                for cell in row] for row in rows]
+    spans = prose.widths(column.font, longest)
+    for number, row in enumerate(rows):
+        at, x, height = len(column.children), 10, 0
+        if number % 2 == 0:
+            column.box(10, column.y, sum(spans), 1, pages.STRIPE if number else pages.HEAD)
+        for cell, span in zip(row, spans):
+            height = max(height, column.block(x + pages.MIN_GAP, column.y + 4, span - 2 * pages.MIN_GAP,
+                                              [prose.words(line) for line in cell.split("\n")],
+                                              pages.WHITE if number else pages.GOLD, prose.CELL_SIZE))
+            x += span
+        if number % 2 == 0:
+            column.children[at]["fields"]["rect"]["height"] = round(height + 8)
+        column.y += height + 8
+    column.y += 14
+
+
 def nested_list(column, block):
     """A list whose sub-items stand further in than the line they belong to."""
     for item, level in zip(block["items"], block["levels"]):
@@ -118,6 +138,8 @@ def page(font, topic, page):
         for block in entry["blocks"]:
             if block["type"] == "grid":
                 grid(column, block["rows"])
+            elif block.get("lines"):
+                line_table(column, block["rows"])
             elif block.get("names"):
                 name_table(column, block["rows"])
             elif block.get("levels"):

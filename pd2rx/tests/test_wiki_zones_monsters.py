@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx/tools"))
 
+import check_wiki  # noqa: E402
 from wiki import content  # noqa: E402
 from wiki.topics import zones_monsters  # noqa: E402
 
@@ -109,6 +110,14 @@ class ReviewTests(unittest.TestCase):
     def test_the_denser_zones_are_counted_from_levels_txt(self):
         page = zones_monsters.build(context(CHECKOUT))["pages"][0]
         self.assertIn("higher monster density than PD2 in 46 zones", json.dumps(page))
+
+
+class CoverageTests(unittest.TestCase):
+    def test_a_zone_of_a_generated_table_counts_as_covered(self):
+        built = zones_monsters.build(context())
+        new = {("zone", name): name for name in ("Blood Moor", "Tristram")}
+        failures, _notes = check_wiki.uncovered(ROOT, {"topics": [built]}, new)
+        self.assertEqual(failures, [])
 
 
 if __name__ == "__main__":

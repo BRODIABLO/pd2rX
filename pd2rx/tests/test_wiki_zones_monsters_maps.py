@@ -162,5 +162,15 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("+100% Increased Health", shared)
 
 
+@unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+class EventLineTests(unittest.TestCase):
+    def test_a_map_events_description_stands_on_its_own_indented_line(self):
+        block = next(b for b in maps_page(context(CHECKOUT))["Map Events"]["blocks"] if b["type"] == "ul")
+        at = next(i for i, item in enumerate(block["items"]) if item.startswith("Darkness itself"))
+        self.assertTrue(block["items"][at].endswith("these lands..."))
+        self.assertTrue(block["items"][at + 1].startswith("A Dark Wanderer"), block["items"][at + 1])
+        self.assertEqual(block["levels"][at:at + 2], [1, 2])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -33,6 +33,9 @@ def render(page, entry, picture):
         if block.get("levels"):
             page.add(nested_list(block, entry.get("links", {})))
             continue
+        if block.get("lines"):
+            page.add(prose.table(block["rows"], entry.get("links", {})).replace("\n", "<br>"))
+            continue
         table = "table" if block["type"] == "grid" else block["type"]
         wide = table == "table" and len(block["rows"][0]) >= WIDE
         if wide:

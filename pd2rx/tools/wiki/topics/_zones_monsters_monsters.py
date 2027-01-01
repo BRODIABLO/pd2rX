@@ -22,7 +22,7 @@ PARENTS = ("Special Monsters", "Ubers", PINNACLE)  # "==="-level sections are en
 RES_HEAD = ["Monster", "Phys", "Magic", "Fire", "Light", "Cold", "Pois"]
 AURA_LEVELS = range(1, 14)  # one per 7 monster levels
 # wiki label: monstats Id
-UBERS = (("Uber Andariel", "uberandariel"), ("Uber Duriel", "uberduriel"), ("Uber Izual", "uberizual"),
+UBERS = (("Uber Andariel (Lilith)", "uberandariel"), ("Uber Duriel", "uberduriel"), ("Uber Izual", "uberizual"),
          ("Uber Mephisto", "ubermephisto"), ("Uber Diablo", "uberdiablo"), ("Uber Baal", "uberbaal"),
          ("Diablo-Clone", "uberdiablonew"), ("Rathma", "rathmaBone"), ("Mendeln", "rathmaPoison"),
          ("Lucion", "Lucion"))
@@ -30,7 +30,7 @@ CLONE = (("Diablo-Clone", "uberdiablonew"), ("Bone Warriors", "dcloneskele"),
          ("Skeleton Archers", "dcloneskelearcher"), ("Skeleton Mages (fire)", "dcloneskmage_fire"),
          ("Skeleton Mages (lightning)", "dcloneskmage_ltng"), ("Skeleton Mages (cold)", "dcloneskmage_cold"),
          ("Skeleton Mages (poison)", "dcloneskmage_pois"))
-RATHMA = (("Rathma", "rathmaBone"), ("Mendeln", "rathmaPoison"), ("Void Knights", "rathmaVoidGolem"),
+RATHMA = (("Rathma", "rathmaBone"), ("Mendeln", "rathmaPoison"), ("Void Knights", "voidKnightCold"),
           ("Conjured Souls", "rathmaTotem"), ("Sanguine Bearers", "rathmaBloodGolem"))
 LUCION = (("Lucion", "Lucion"), ("Shivering Children", "LucionSpawn"),
           ("Smouldering Defilers", "LucionSpawnRanged"), ("Anguished Mothers", "LucionSpawnTank"),
@@ -178,13 +178,15 @@ SIDE_HEAD = re.compile(r"\{\|[^\n]*\n![^\n!]*\n\|(?!-)")
 SIDE_NAMES = ["Topic", "Details"]
 
 
-def wiki_table(text):
+def wiki_table(text, lines=False):
+    """The wiki's table as a block; `lines` keeps each line of a cell on its own line."""
     [rows] = maps.wiki_tables(text)
-    rows = [[html.unescape(maps.cell(c)) for c in row] for row in rows]
+    rows = [[html.unescape(maps.cell(c, lines)) for c in row] for row in rows]
     if SIDE_HEAD.match(text):
         rows.insert(0, SIDE_NAMES)
     width = max(map(len, rows))
-    return {"type": "table", "rows": [row + [""] * (width - len(row)) for row in rows]}
+    block = {"type": "table", "rows": [row + [""] * (width - len(row)) for row in rows]}
+    return {**block, "lines": True} if lines else block
 
 
 def blocks(context, name, body):
@@ -203,7 +205,7 @@ def blocks(context, name, body):
         if part.startswith("{|"):
             flush()
             built = BUILT.get((name, tables))
-            found += built(context) if built else [wiki_table(part)]
+            found += built(context) if built else [wiki_table(part, lines=name == PINNACLE)]
             tables += 1
             continue
         for line in part.split("\n"):

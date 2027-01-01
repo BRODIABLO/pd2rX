@@ -183,11 +183,13 @@ def join(parts):
     return out
 
 
-def cell(text):
-    """One cell of a wiki table as plain text; its line breaks become ";"."""
+def cell(text, lines=False):
+    """One cell of a wiki table as plain text; its line breaks become ";", or stay with `lines`."""
     text = re.sub(r"^\s*[\w-]+=[^|\[]*\|", "", text)  # rowspan="2" | and style="..." |
     parts = [html.unescape(markup.plain(part)).replace("\xa0", " ").strip()
              for part in re.split(r"(?:<br\s*/?>\s*)+", text)]
+    if lines:
+        return "\n".join(re.sub("^\u2022 *", "- ", part) for part in parts if part)
     joined = join(part for part in parts if part)
     return joined.replace(".;", ".")
 
@@ -207,9 +209,9 @@ def wiki_tables(body):
 
 
 def text_blocks(body):
-    """Paragraphs and lists of a section without its tables; a ":" line finishes the list item above it. A list
-    with "**" sub-items also says each item's level."""
-    found = []
+    """Paragraphs and lists of a section without its tables; a ":" line stands one level under the list item above
+    it. A list with sub-items also says each item's level."""
+    found, depth = [], 0
     for line in re.sub(r"^\{\|.*?^\|\}", "", body, flags=re.M | re.S).split("\n"):
         line = line.strip()
         after = line.startswith(":")
@@ -220,12 +222,14 @@ def text_blocks(body):
         if not text or line.startswith("="):
             continue
         if after and found and found[-1]["type"] == "ul":
-            found[-1]["items"][-1] += f" - {text}"
+            found[-1]["items"].append(text)
+            found[-1]["levels"].append(depth + 1)
         elif bullet:
             if not (found and found[-1]["type"] == "ul"):
                 found.append({"type": "ul", "items": [], "levels": []})
+            depth = len(line) - len(line.lstrip("*"))
             found[-1]["items"].append(text)
-            found[-1]["levels"].append(len(line) - len(line.lstrip("*")))
+            found[-1]["levels"].append(depth)
         else:
             found.append({"type": "p", "text": text})
     for block in found:
