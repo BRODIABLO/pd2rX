@@ -22,6 +22,15 @@ Potions work while you use Whirlwind and similar skills. Use them from your belt
 
 Left-click buys an item without a Yes/No window. <!-- register faster-buying: vendorpanellayouthd.json zero-delay TimerWidget -->
 
+## Iron Golem item
+
+The item you made an Iron Golem from always comes back to you: when you unsummon the golem, when you make a new one, when the golem dies and when you die. <!-- plugin/core-rules/skill/iron_golem_item.h Moment; register iron-golem-item (#2054) -->
+
+- It goes to your inventory. With no room there, it drops on the ground by the golem, or by you. <!-- iron_golem_item.h MakePlan -->
+- It is the same item, with its stats and its socketed items. <!-- unsummon.cpp ItemCopy -->
+- A chat line names the item and says where it went. <!-- iron_golem_item.h ChatLine -->
+- Save and Exit keeps the golem. You get nothing back then. <!-- unsummon.cpp, "Save and Exit gives nothing back" -->
+
 ## Damage numbers
 
 - Damage numbers pop up over the monsters you hit, colored by damage type. Guests in your game see them too. <!-- FACTS 3 "Damage numbers": register floating-damage; changelog 359 -->
