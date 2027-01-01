@@ -76,3 +76,9 @@ kind = "file"
 file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/clone_orm.texture"
 why = "Keep the crown, casting hands and embroidery visible in the dark arena."
 verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Mendeln's double has silver regalia and a broken crown."

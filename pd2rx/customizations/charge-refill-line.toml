@@ -33,3 +33,6 @@ file = "docs/deviations/03-features-approximated-1.md"
 contains = ["The charge refill row has no `descstr2`"]
 why = "Says why the cell is empty."
 verify = "Read the row 'Stat display: the charge refill and the life steal cap print their own number'."
+
+[[wiki]]
+skip = "a display fix: the charge refill line printed its ending twice"

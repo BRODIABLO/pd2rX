@@ -78,3 +78,9 @@ contains = [
 ]
 why = "Lilith uses five textures at new paths. Register their formats, sizes and thumbnail mipmaps."
 verify = "Compare the five descriptors and their thumbnails with the texture files, then check Lilith in Hell."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Uber Lilith has her own look, with wings and a long dress."
