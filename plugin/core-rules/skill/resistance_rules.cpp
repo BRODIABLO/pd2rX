@@ -2,7 +2,7 @@
 // resistance below 0 against a player and what they own, and at most 90 for a player's summon. The rules and the addresses
 // on both sides are in common/resistance_rules.h.
 //
-// PluginSDK services only, nothing in the game is patched:
+// PluginSDK services, and nothing in the game is patched; only a unit's owner is read natively (common/kill_owner.h):
 //   - a stat rule holds each maximum resistance stat at 15 when the game computes it, so every reader gets 75 + 15;
 //   - the mitigation listener sets a hit's resistance;
 //   - the timed state listener corrects the poison, cold and freeze length, which have no mitigation event. Against a
@@ -10,6 +10,7 @@
 // A hit on a player is left alone: only PvP gives one a player as its attacker, and PvP is cut (docs/deviations/01-features-cut.md).
 #include "common.h"
 #include "registry.h"
+#include "kill_owner.h"
 #include "log.h"
 #include "resistance_rules.h"
 
@@ -48,20 +49,23 @@ void __cdecl LimitMaximum(const D2RL::PluginContext*, D2RL::Stats::StatRuleEvent
 	event->value = pd2::resist::MaximumStat(event->value);
 }
 
-// Whether the unit is a player, or a missile, summon or mercenary whose last owner is one
+void __cdecl ReadPlayerOwned(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* nativeUnit, void* out) noexcept {
+	const auto* unit = reinterpret_cast<const d2r::Unit*>(nativeUnit);
+	const D2RL::Lifecycle::UnitIdentity identity {static_cast<UnitType>(d2r::At<int32_t>(unit, d2r::rva::UnitType)),
+	                                              d2r::At<uint32_t>(unit, d2r::rva::UnitIdField), 0, 0};
+	*static_cast<bool*>(out) = pd2::lan::PlayerOwner(reinterpret_cast<d2r::Game*>(game), identity) != nullptr;
+}
+
+// Whether the unit is a player, or a missile, summon or mercenary of one: PD2's owner rule (0x10374a60), at most two steps.
+// Native, because UnitInfo::owner names no player for a mercenary or a summon (D2RLoader/D2RLoader#272).
 auto PlayerOwned(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
-	for (int depth = 0; unit != D2RL::InvalidUnitHandle && depth < 16; ++depth) {
-		D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
-		if (g_units->getUnitInfo(context, unit, &info) != D2RL::Units::Result::Success) {
-			Unread("a unit's owner");
-			return false;
-		}
-		if (info.identity.type == UnitType::Player) {
-			return true;
-		}
-		unit = info.owner;
+	bool owned = false;
+	if (unit != D2RL::InvalidUnitHandle &&
+	    g_units->withNativeUnit(context, unit, ReadPlayerOwned, &owned) != D2RL::Units::Result::Success) {
+		Unread("a unit's owner");
+		return false;
 	}
-	return false;
+	return owned;
 }
 
 auto IsMonster(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
@@ -157,8 +161,12 @@ auto Register(const D2RL::PluginContext* context) noexcept -> const char* {
 	}
 	if (context->QueryService(&g_units) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceHandleFromIdentityFieldEnd) ||
-	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd)) {
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceGetUnitInfoFieldEnd) ||
+	    !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
 		return "no unit service";
+	}
+	if (d2r::sig::FindUnit.state != sigscan::State::Ok || d2r::sig::MissileOwner.state != sigscan::State::Ok) {
+		return "unit owner signatures";
 	}
 	if (context->QueryService(&g_combat) != D2RL::ServiceQueryResult::Success ||
 	    !D2RL::HasCombatServiceField(g_combat, D2RL::CombatServiceGetEffectiveResistanceFieldEnd)) {

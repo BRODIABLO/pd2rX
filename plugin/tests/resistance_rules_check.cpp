@@ -1,6 +1,7 @@
 // PD2's resistance limits (BRODIABLO/Diablo#2178): the maximum of 90, half of a resistance below 0 with its rounding, the
 // floor of -100, the summon's 90, and the same on poison, cold and freeze length.
 #include "../core-rules/skill/resistance_rules.cpp"
+#include "kill_owner.h"
 #include "sentry_pierce.h"
 
 // The trap rule, whose listener runs first. Both files use the same local names; every header it needs is included above.
@@ -9,13 +10,15 @@ namespace trap_rule {
 }
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <string>
 #include <vector>
 
 namespace {
 
-constexpr D2RL::UnitHandle Player = 1, Golem = 2, GolemBolt = 3, Zombie = 4, ZombieBolt = 5, Mercenary = 6, Gone = 7, Trap = 8;
+constexpr D2RL::UnitHandle Player = 1, Golem = 2, GolemBolt = 3, Zombie = 4, ZombieBolt = 5, Mercenary = 6, Gone = 7, Trap = 8,
+                           Wolf = 9, MercenaryBolt = 10, Fallen = 11;
 
 int g_failures = 0;
 std::string g_log;
@@ -39,15 +42,18 @@ void Check(const char* what, int32_t got, int32_t want) {
 void __cdecl Log(const D2RL::PluginContext*, const char* line) noexcept { g_log += line; }
 
 auto TypeOf(D2RL::UnitHandle unit) -> UnitType {
-	return unit == Player ? UnitType::Player : unit == GolemBolt || unit == ZombieBolt ? UnitType::Missile : UnitType::Monster;
+	return unit == Player ? UnitType::Player : unit == GolemBolt || unit == ZombieBolt || unit == MercenaryBolt ? UnitType::Missile : UnitType::Monster;
 }
 
 auto Owner(D2RL::UnitHandle unit) -> D2RL::UnitHandle {
 	switch (unit) {
 		case Golem:
 		case Trap:
+		case Wolf:
 		case Mercenary: return Player;
 		case GolemBolt: return Golem;
+		case MercenaryBolt: return Mercenary;
+		case Fallen: return Zombie;
 		case ZombieBolt: return Zombie;
 		default: return D2RL::InvalidUnitHandle;
 	}
@@ -58,6 +64,44 @@ auto Identity(D2RL::UnitHandle unit) -> D2RL::Lifecycle::UnitIdentity {
 	identity.type = TypeOf(unit);
 	identity.id = static_cast<uint32_t>(unit);
 	return identity;
+}
+
+// The units as the game holds them: a monster's AI block names its owner, and a missile's owner comes from MissileOwner
+struct NativeUnit {
+	std::array<uint8_t, 0x200> unit {}, data {}, ai {};
+};
+std::array<NativeUnit, 16> g_native;
+std::array<uint8_t, 16> g_game {};
+
+template <class T>
+void Put(std::array<uint8_t, 0x200>& at, int offset, T value) {
+	std::memcpy(at.data() + offset, &value, sizeof(value));
+}
+
+auto Native(D2RL::UnitHandle unit) -> d2r::Unit* { return reinterpret_cast<d2r::Unit*>(g_native[unit].unit.data()); }
+
+void MakeNative() {
+	for (D2RL::UnitHandle unit = Player; unit <= Fallen; ++unit) {
+		NativeUnit& made = g_native[unit];
+		const bool owned = TypeOf(unit) == UnitType::Monster && Owner(unit) != D2RL::InvalidUnitHandle;
+		Put(made.unit, d2r::rva::UnitType, static_cast<int32_t>(TypeOf(unit)));
+		Put(made.unit, d2r::rva::UnitClassId, unit == Trap ? 412 : 0);  // lightningsentry
+		Put(made.unit, d2r::rva::UnitIdField, static_cast<uint32_t>(unit));
+		Put(made.unit, d2r::rva::UnitData, made.data.data());
+		Put(made.data, 0x30, made.ai.data());
+		Put(made.ai, 0x60, g_game.data());
+		Put(made.ai, 0x68, owned ? static_cast<uint32_t>(Owner(unit)) : UINT32_MAX);
+		Put(made.ai, 0x6c, owned ? static_cast<int32_t>(TypeOf(Owner(unit))) : 1);
+	}
+}
+
+auto FindNative(d2r::Game*, int32_t type, uint32_t id) noexcept -> d2r::Unit* {
+	return id >= Player && id <= Fallen && id != Gone && static_cast<int32_t>(TypeOf(id)) == type ? Native(id) : nullptr;
+}
+
+auto NativeMissileOwner(d2r::Game*, d2r::Unit* unit) noexcept -> d2r::Unit* {
+	const auto id = d2r::At<uint32_t>(unit, d2r::rva::UnitIdField);
+	return TypeOf(id) == UnitType::Missile ? Native(Owner(id)) : nullptr;
 }
 
 auto __cdecl Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
@@ -181,11 +225,27 @@ int main() {
 			return D2RL::Units::Result::NotFound;
 		}
 		info->identity = Identity(unit);
-		info->owner = Owner(unit);
+		// PluginSDK 0.6.0 names no owner for a mercenary or a summon (D2RLoader/D2RLoader#272)
+		info->owner = TypeOf(unit) == UnitType::Missile ? Owner(unit) : D2RL::InvalidUnitHandle;
 		return D2RL::Units::Result::Success;
 	};
 	g_unitService.handleFromIdentity = [](const D2RL::PluginContext*, const D2RL::Lifecycle::UnitIdentity* identity, D2RL::UnitHandle* unit) noexcept {
 		*unit = identity->id;
+		return D2RL::Units::Result::Success;
+	};
+	MakeNative();
+	d2r::sig::FindUnit.address = reinterpret_cast<uint64_t>(&FindNative);
+	d2r::sig::MissileOwner.address = reinterpret_cast<uint64_t>(&NativeMissileOwner);
+	d2r::sig::FindUnit.state = d2r::sig::MissileOwner.state = sigscan::State::Ok;
+	g_unitService.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle unit, D2RL::Units::NativeUnitCallback callback, void* userData) noexcept {
+		if (unit == Gone) {
+			return D2RL::Units::Result::NotFound;
+		}
+		callback(context, reinterpret_cast<D2RL::Native::Game*>(g_game.data()), reinterpret_cast<D2RL::Native::Unit*>(Native(unit)), userData);
+		return D2RL::Units::Result::Success;
+	};
+	g_unitService.handleFromNative = [](const D2RL::PluginContext*, const D2RL::Native::Unit* unit, D2RL::UnitHandle* handle) noexcept {
+		*handle = d2r::At<uint32_t>(reinterpret_cast<const d2r::Unit*>(unit), d2r::rva::UnitIdField);
 		return D2RL::Units::Result::Success;
 	};
 	plog::Init(&Context, "core-rules");
@@ -195,6 +255,10 @@ int main() {
 	Check("a refused listener is reported", InstallResistanceRules(&Context, report, sizeof(report)) ? 1 : 0, 0);
 	Check("with its reason", std::string(report).find("FAILED (timed state listener refused)") != std::string::npos ? 1 : 0, 1);
 	g_stateAccepted = true;
+	d2r::sig::FindUnit.state = sigscan::State::NotFound;
+	report[0] = '\0';
+	Check("a missing owner lookup is reported", InstallResistanceRules(&Context, report, sizeof(report)) ? 1 : 0, 0);
+	d2r::sig::FindUnit.state = sigscan::State::Ok;
 	g_rules.clear();
 	report[0] = '\0';
 	Check("installs", InstallResistanceRules(&Context, report, sizeof(report)) ? 1 : 0, 1);
@@ -219,6 +283,9 @@ int main() {
 	Check("floor: -260 is -100", Hit(Player, Zombie, -260), -100);
 	Check("half: a summon's missile", Hit(GolemBolt, Zombie, -60), -30);
 	Check("half: a mercenary", Hit(Mercenary, Zombie, -60), -30);
+	Check("half: a mercenary's missile", Hit(MercenaryBolt, Zombie, -60), -30);
+	Check("half: a Druid's wolf", Hit(Wolf, Zombie, -60), -30);
+	Check("no half: a monster's minion", Hit(Fallen, Golem, -60), -60);
 	Check("half: physical too", Hit(Player, Zombie, -60, combat::DamageType::Physical), -30);
 	Check("no half: a monster's missile", Hit(ZombieBolt, Golem, -60), -60);
 	Check("no half: a monster's hit keeps the floor", Hit(Zombie, Golem, -150), -100);
@@ -227,6 +294,8 @@ int main() {
 	Check("0 stays", Hit(Player, Zombie, 0), 0);
 
 	Check("summon: 190 is 90", Hit(Zombie, Golem, 190), 90);
+	Check("summon: a Druid's wolf at 95 is 90", Hit(Zombie, Wolf, 95), 90);
+	Check("a monster's minion at 95 stays", Hit(Player, Fallen, 95), 95);
 	Check("summon: 95 is 90", Hit(Zombie, Golem, 95), 90);
 	Check("summon: 90 stays", Hit(Zombie, Golem, 90), 90);
 	Check("summon: 40 stays", Hit(Zombie, Golem, 40), 40);
@@ -241,25 +310,13 @@ int main() {
 		Check("length: a monster's own stays +50%", Frames(origin, Zombie, Golem, 200, 0, 50), 300);
 		Check("length: 30 stays", Frames(origin, Player, Zombie, 200, 30, 0), 140);
 		Check("length: a summon at 95 gets a tenth", Frames(origin, Zombie, Golem, 200, 95, 0), 20);
+		Check("length: a Druid's wolf at 95 gets a tenth", Frames(origin, Zombie, Wolf, 200, 95, 0), 20);
 		Check("length: a monster at 95 stays", Frames(origin, Player, Zombie, 200, 95, 0), 10);
 		Check("length: a player's own is left alone", Frames(origin, Zombie, Player, 200, 0, 50), 300);
 	}
 	Check("length: a burn is left alone", Frames(combat::Origin::Burn, Player, Zombie, 200, 0, 50), 300);
 
 	// A trap's hit: sentry_pierce.cpp takes the caster's pierce out first, then the half counts the trap's own value
-	g_unitService.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle, D2RL::Units::NativeUnitCallback callback, void* userData) noexcept {
-		static struct {
-			int32_t type = 1, classId = 412;  // lightningsentry
-			uint8_t rest[0x200] {};
-		} trap;
-		callback(context, reinterpret_cast<D2RL::Native::Game*>(&trap), reinterpret_cast<D2RL::Native::Unit*>(&trap), userData);
-		return D2RL::Units::Result::Success;
-	};
-	g_unitService.handleFromNative = [](const D2RL::PluginContext*, const D2RL::Native::Unit*, D2RL::UnitHandle* unit) noexcept {
-		*unit = Trap;
-		return D2RL::Units::Result::Success;
-	};
-	d2r::sig::MissileOwner.state = sigscan::State::Ok;
 	const combat::MitigationListener limits = g_mitigation;
 	Check("the trap rule installs", trap_rule::InstallSentryPierce(&Context, report, sizeof(report)) ? 1 : 0, 1);
 	g_chain = {limits, g_mitigation};
