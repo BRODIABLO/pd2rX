@@ -199,7 +199,7 @@ def value(name, ours, theirs, removed):
     if isinstance(ours, dict):
         return record(ours, theirs or {}, removed)
     theirs = theirs or []
-    if name == "values":  # one value a level
+    if name in ("values", "row"):  # one value a level, or a column
         return [text(x, theirs[i] if i < len(theirs) else None) for i, x in enumerate(ours)]
     if name == "variants":
         return variants(ours, theirs, removed)

@@ -344,6 +344,10 @@ class Entries(unittest.TestCase):
         self.assertEqual((radius["values"], radius["pd2r_new"]), (["2"], True))
         self.assertEqual(found["synergies"][0]["effect"], "+5% Damage{{pd2r:+4% Damage}}")
 
+    def test_the_cells_of_one_row_pair_by_their_column(self):
+        [found] = compared([{"name": "S", "row": ["S", "20", "10"]}], [{"name": "S", "row": ["S", "25", "20"]}])
+        self.assertEqual(found["row"], ["S", "20{{pd2r:25}}", "10{{pd2r:20}}"])
+
     def test_table_cells_new_rows_and_removed_rows(self):
         def recipes(*rows):
             return {"name": "R", "covers": [], "lines": ["7"],
