@@ -49,6 +49,16 @@ static std::string lookup(const Context* ctx, const char* key) {
     return text;
 }
 
+static bool showDrop(const Context* ctx) noexcept {
+    if(!chatLines) return false;
+    try {
+        const auto text = dropMessage();
+        return chatLines->postLocalLine(ctx, text.c_str()) == chat::Result::Success;
+    } catch(...) {
+        return false;
+    }
+}
+
 static bool show(const Context* ctx, unsigned category, unsigned identity) noexcept {
     if(!chatLines) return false;
     try {

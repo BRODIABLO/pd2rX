@@ -31,6 +31,7 @@ void CheckKeys(std::span<const char* const> keys, const char* what) {
 
 int main() {
 	using discovery_feedback::message;
+	Check(discovery_feedback::dropMessage(), "\xEE\x81\xBE" "9Holy Grail Item Discovered", "the drop line names no item");
 	Check(message("Discovered", "Pelta Lunata"), "\xEE\x81\xBE" "9Holy Grail New Item Discovered: Pelta Lunata", "the English line is yellow");
 	Check(message("", "Pelta Lunata"), "\xEE\x81\xBE" "9Holy Grail New Item Discovered: Pelta Lunata", "so is the line without a label");
 	Check(message("Entdeckt", "Pelta Lunata"), "\xEE\x81\xBE" "9Entdeckt: Pelta Lunata", "so is a translated line");

@@ -223,6 +223,22 @@ class InGame(unittest.TestCase):
         self.assertIn(f"<b>New Ring</b>{pd2r.NEW}", html)
         self.assertEqual(html.count(pd2r.NEW), 3)
 
+    def test_an_item_box_and_a_table_row_keep_both_the_pd2r_mark_and_the_next_release_mark(self):
+        from wiki.site import items, tables
+        block = {"title": "Ring", "meta": [], "lines": ["+2 Line"], "bonuses": [], "pd2r_new": True,
+                 "released": {"lines": [[0, "+1 Line"]]}}
+        shown = site.Page("Made Up", [])
+        items.render(shown, {"name": "Set", "blocks": [block]}, "icon.png")
+        html = "".join(shown.parts)
+        self.assertIn(f"<b>Ring</b>{pd2r.NEW}", html)
+        self.assertIn("released: +1 Line", html)
+        row = {"group": "G", "row": ["Orb", "5"], "released_row": [None, "4"], "pd2r_new": True}
+        shown = site.Page("Made Up", [])
+        tables.render(shown, row, "icon.png")
+        html = "".join(shown.parts)
+        self.assertIn(f"<td>Orb{pd2r.NEW}</td>", html)
+        self.assertIn('released: 4</span></td>', html)
+
     def test_a_new_fixed_line_of_a_skill_is_marked(self):
         source = copy.deepcopy(self.content)
         topic = next(t for t in source["topics"] if t["kind"] == "skills")

@@ -1,0 +1,37 @@
+# --- BRODIABLO/Diablo#2052: a unique or set item missing from the Holy Grail announces itself when it drops.
+
+[[change]]
+id = "discovery-drop-sound"
+kind = "file"
+file = "plugin/core-events/maps/discovery.inc"
+contains = ["if(result==DropResult::Registered)", "DropMessage,&notice,sizeof notice", "announcesDrop(type,record,rowOf,"]
+why = "An unidentified unique or set drop that the player's Grail misses plays the discovery sound and posts 'Holy Grail Item Discovered' (Vincent, 2026-12-29). The host tells each player in the drop's act and each client decides from its own Grail; nothing is saved."
+verify = "Drop an unidentified unique that the Grail misses: the Cairn Stones sound and the yellow line, with no item name. Drop one the Grail holds: silence."
+
+[[change]]
+id = "discovery-drop-sound-rule"
+kind = "file"
+file = "plugin/core-events/maps/discovery_drop.h"
+why = "The spoiler rule: a drop stays silent when its base can be two or more Grail items of that quality and only the dropped one is missing. Rarity 0 rows do not count."
+verify = "plugin/tests/discovery_drop_check.cpp passes."
+
+[[change]]
+id = "discovery-drop-sound-check"
+kind = "file"
+file = "plugin/tests/discovery_drop_check.cpp"
+why = "Runs the drop spoiler rule on the committed uniqueitems and setitems tables."
+verify = "The check runs in plugin/build.ps1 -Tests."
+
+[[change]]
+id = "discovery-drop-sound-rows"
+kind = "file"
+file = "plugin/core-events/maps/discovery_rows.h"
+why = "Reads the unique and set rows for the drop rule through the DataTable service: both columns are looked up once per drop, and a code column that is not a Code keeps the drop silent."
+verify = "plugin/tests/discovery_rows_check.cpp passes."
+
+[[change]]
+id = "discovery-drop-sound-rows-check"
+kind = "file"
+file = "plugin/tests/discovery_rows_check.cpp"
+why = "Checks the row reads against a stand-in DataTable service: one column lookup per drop, and a code column of another type is refused."
+verify = "The check runs in plugin/build.ps1 -Tests."
