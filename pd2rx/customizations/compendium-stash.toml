@@ -23384,3 +23384,6 @@ kind = "file"
 file = "files/data/hd/global/ui/compendium/owned0_339.sprite"
 why = "Armageddon's Blade secret card (core-rules imbue at Charsi): the Phase Blade HD inventory sprite on the Compendium card frame, composed like the other unique cards."
 verify = "Run core-rules armageddon in game, identify the blade and open Uniques > Swords: the card shows the sword in colour once owned."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

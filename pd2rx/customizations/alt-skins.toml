@@ -83,3 +83,6 @@ file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_alt_the_grandfather_rem
 id = "alt-skins-pd2rx-alt-the-grandfather-remodded"
 kind = "file"
 file = "files/data/hd/global/ui/items/weapon/sword/pd2rx_alt_the_grandfather_remodded.sprite"
+
+[[wiki]]
+skip = "art or files covered by the text of alt-skins-rule"

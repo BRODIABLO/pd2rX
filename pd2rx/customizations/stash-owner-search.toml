@@ -42,3 +42,6 @@ file = "plugin/tests/stash_stack_check.cpp"
 contains = ["the advanced stash is found after 1000 Shared pages", "a list that loops still ends"]
 why = "The searches on a list as read in game: 1000 Shared pages, then the advanced stash; and on a list that loops."
 verify = "stash_stack_check prints 'all passed'."
+
+[[wiki]]
+skip = "fault fix"
