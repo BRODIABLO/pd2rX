@@ -19,6 +19,7 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <utility>
 
 using namespace pd2rx::item_notes;
@@ -420,13 +421,25 @@ static void Experience() {
 	check("worked example 1", has(NotesOf(Item("m01", Magic, first)), "1.49x Experience"));
 	check("worked example 2", has(NotesOf(Item("m07", Rare, {{"map_glob_density", 100}, {"map_glob_monsterrarity", 55},
 	                                                       {"map_play_addexperience", 20}, {"map_glob_add_mon_souls", 935}})),
-	                              "2.14x Experience"));
+	                              "2.15x Experience"));
+	// BRODIABLO/Diablo#2051: density and rarity weigh by the map's own pack share; m12 has the lowest (.38), m15 the
+	// highest (.59), a dungeon has no clear data and keeps .56
+	const std::string dungeon = CodeOf(maps::Kind::Dungeon);
+	for (const auto& [code, dense, rare] : std::initializer_list<std::tuple<std::string, const char*, const char*>> {
+	         {"m12", "1.31x", "1.19x"}, {"m15", "1.20x", "1.30x"}, {"m28", "1.29x", "1.21x"}, {dungeon, "1.22x", "1.28x"}}) {
+		check(code + " own share, density",
+		      has(NotesOf(Item(code.c_str(), Rare, {{"map_glob_density", 50}})), std::string(dense) + " Experience"));
+		check(code + " own share, rarity",
+		      has(NotesOf(Item(code.c_str(), Rare, {{"map_glob_monsterrarity", 50}})), std::string(rare) + " Experience"));
+	}
 	for (const maps::Kind kind : {maps::Kind::Tier1, maps::Kind::Tier2, maps::Kind::Tier3, maps::Kind::Dungeon}) {
 		const std::string code = CodeOf(kind);
+		// a roll of 100 reads 2 - share for density and 1 + share for rarity
+		const double share = maps::PackShareOf(maps::MapClears, code);
 		for (const int quality : {Normal, Magic, Rare}) {
-			check(code + " density", has(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}})), "1.44x Experience"));
+			check(code + " density", has(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}})), maps::RollsLine(2.0 - share)));
 			check(code + " rarity",
-			      has(NotesOf(Item(code.c_str(), quality, {{"map_glob_monsterrarity", 100}})), "1.56x Experience"));
+			      has(NotesOf(Item(code.c_str(), quality, {{"map_glob_monsterrarity", 100}})), maps::RollsLine(1.0 + share)));
 			check(code + " no roll", !any(NotesOf(Item(code.c_str(), quality, {{"map_mon_crushingblow", 20}}))));
 			check(code + " corrupted",
 			      !any(NotesOf(Item(code.c_str(), quality, {{"map_glob_density", 100}, {"corrupted", 80}}))));
