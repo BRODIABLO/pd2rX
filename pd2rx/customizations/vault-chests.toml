@@ -6,7 +6,7 @@ id = "vault-chests-preset"
 kind = "row"
 file = "files/data/global/excel/objpreset.txt"
 key = { "Index" = "142", "Act" = "2" }
-cells = { "ObjectClass" = "LucionChest", "*Notes" = "PD2R" }
+cells = { "ObjectClass" = "LucionChest", "*Notes" = "PD2R", "*eol" = "0" }
 why = "The act 2 preset row bitterdepths.ds1's LucionChests are translated to."
 verify = "tools/tests/test_map_objects.py passes."
 
