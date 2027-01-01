@@ -211,7 +211,9 @@ def build(context):
                       "entries": entries(context, context.page("Zones"))})
     if (context.gen.tables.root / "files/data/global/excel/magicprefix.txt").exists():
         pages.append(maps.page(context))
-        pages.append(individual.page(context))
+        each = individual.page(context)
+        if each["entries"]:  # all of it is imported text
+            pages.append(each)
     every = {"id": "All World Pages", "title": "All World Pages", "wiki_page": "Zones" if pages else "Main Page",
              "sections": ["Zones", "Maps", "Monsters", "Mercenaries"]}
     return {"id": "zones-monsters", "title": "World", "kind": "zones_monsters", "all_page": every, "pages": pages}
