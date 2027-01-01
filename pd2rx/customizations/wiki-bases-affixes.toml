@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2074: item base, affix, rune, gem and new item pages.
+
+[[change]]
+id = "wiki-bases-affixes-pages"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/bases_affixes.py"
+contains = ["def rows(gen, file):"]
+why = "The wiki has pages for item bases, affixes, runes, gems and new items, with numbers from the tables."
+verify = "pd2rx/tests/test_wiki_bases_affixes.py passes."

@@ -79,7 +79,7 @@ auto DyeDrawHooked() noexcept -> bool;
 auto EquipAuraTick(Game* game, Unit* unit, int32_t key, int32_t skill, int32_t stateKey) noexcept -> void;
 auto FindZeroChargeSkills(const D2RL::PluginContext* context) noexcept -> bool;
 // Critical and deadly strike: the roll and the melee block in strikes.cpp, missiles and the trace in missile_strikes.cpp
-constexpr uint32_t StatDeadlyStrike = 141;  // item_deadlystrike; on a missile, its strike: the hit doubles when it is set
+constexpr uint32_t StatDeadlyStrike = 141;  // item_deadlystrike; on a missile, its roll at creation (D2R doubles on it)
 constexpr int32_t StrikeCap = 75;
 struct Strike {
 	int kind = 0;  // 0 none, 1 critical strike, 2 deadly strike
@@ -108,6 +108,9 @@ auto PickStrike(int32_t crit, int32_t deadly, int32_t maxDeadly, Draw roll) noex
 }
 auto RollStrike(Unit* unit, Unit* weapon) noexcept -> Strike;
 auto CountStrike(const Strike& s) noexcept -> void;
+auto StrikePercent(Unit* unit, const Strike& s) noexcept -> int32_t;
+auto ApplyStrike(uint8_t* damage, int32_t percent) noexcept -> void;
+auto MissileHitStrike(Unit* missile, uint8_t* damage) noexcept -> void;
 auto MissileStrike(Unit* unit, Unit* weapon) noexcept -> uint64_t;
 auto TraceWeaponStrike(Unit* attacker, Unit* weapon, const Strike& s, uint32_t before, uint32_t after, int32_t multiplier) noexcept
     -> void;

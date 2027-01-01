@@ -125,6 +125,22 @@ class Marks(unittest.TestCase):
         variant = kept["variants"][0]
         self.assertEqual((variant["lines"][0]["released"], variant["released_only"]), (None, ["+2 to Life"]))
 
+    def test_two_bonuses_from_one_skill_are_compared_one_by_one(self):
+        def engorge(*effects):
+            return self.built(self.entry("Engorge", synergies=[{"skill": "Blood Oath", "effect": x} for x in effects]))
+
+        def marks(now, then):
+            release.mark(now, then)
+            entry = now["topics"][0]["pages"][0]["entries"][0]
+            return [x.get("released", "same") for x in entry["synergies"]], entry.get("released_only")
+
+        defense, life = "+25 Defense per Level", "+5 Replenish Life per Level"
+        self.assertEqual(marks(engorge(defense, life), engorge(defense, life)), (["same", "same"], None))
+        self.assertEqual(marks(engorge(defense, life), engorge(life, "+10 Defense per Level")),
+                         (["+10 Defense per Level", "same"], None))
+        self.assertEqual(marks(engorge(life, defense), engorge(defense)), ([None, "same"], None))
+        self.assertEqual(marks(engorge(life), engorge(defense, life)), (["same"], [f"Blood Oath: {defense}"]))
+
     def test_item_classes_that_became_one_show_what_each_had(self):
         def variant(kinds, mana):
             return {"types": kinds, "excluded": [], "lines": [{"text": f"+{mana} to Mana"}]}

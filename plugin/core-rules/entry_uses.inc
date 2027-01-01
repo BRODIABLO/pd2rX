@@ -19,7 +19,7 @@ PD2R_USES("item", "InstallItemLifeStealCap", &sig::AddLife, &sig::UnitMaxLife, &
 PD2R_USES("item", "InstallItemListCurses", &sig::CurseStatValue, &sig::ListStatValue, &sig::NewStateList, &sig::SetListStat, &sig::SetUnitStat, &sig::StateIsCurse, &sig::UnitHasState, &sig::UnitStat, &sig::UnitStateList)
 PD2R_USES("item", "InstallItemMagicMaps", &sig::ItemIsType, &sig::ItemQuality)
 PD2R_USES("item", "InstallItemMapStacking", &sig::ItemIsType, &sig::ItemQuality, &sig::UnitItemData, &sig::UnitStatEntries)
-PD2R_USES("item", "InstallItemMissileStrike", &sig::MasteryBonus, &sig::UnitSeed, &sig::UnitStat)
+PD2R_USES("item", "InstallItemMissileStrike", &sig::DataTables, &sig::DualWieldClass, &sig::InventoryBodyItem, &sig::ItemIsType, &sig::MasteryBonus, &sig::MissileOwner, &sig::MissileSkill, &sig::UnitDataFlag, &sig::UnitInventory, &sig::UnitSeed, &sig::UnitStat, &sig::UnitWeapon)
 PD2R_USES("item", "InstallItemOrmus", &sig::DataTables, &sig::GetSkillRecord, &sig::ItemRandom, &sig::PropertyFuncTable, &sig::PropertySetStat)
 PD2R_USES("item", "InstallItemPierceCap", &sig::DataTables, &sig::DualWieldClass, &sig::InventoryBodyItem, &sig::ItemIsType, &sig::MissileRecord, &sig::MissileSkill, &sig::SetUnitStat, &sig::UnitBaseStat, &sig::UnitDataFlag, &sig::UnitInventory, &sig::UnitStat, &sig::UnitStatNoParam, &sig::UnitWeapon)
 PD2R_USES("item", "InstallItemReplenish", &sig::AddUnitEvent, &sig::ChargedSkillList, &sig::DataTables, &sig::FindUnit, &sig::ItemOwnerId, &sig::ListStatValue, &sig::PlayerClient, &sig::ReplenishEvent, &sig::ScheduleReplenish, &sig::SendUnitStat, &sig::SetListStatOf, &sig::UnitEventFrame, &sig::UnitHasState, &sig::UnitStat, &sig::UnitStatEntries)

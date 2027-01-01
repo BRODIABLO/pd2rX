@@ -3,6 +3,7 @@
 // SDK only but for the owner: a host frame callback looks for Souls and reads each new one from the live unit. It does not
 // wait for the SDK's monster spawned notice, which misses spawns in pd2rX (BRODIABLO/Diablo#1428), so with the
 // trace on, no line means no Soul. UnitInfo::owner does not lead to a summon's player either (#1428); PlayerOwner does.
+// Her Inner Sight does no damage, so no hit line shows it: a timed state listener writes one line per monster she reaches.
 #include "part_registry.h"
 
 #include "kill_owner.h"
@@ -10,6 +11,7 @@
 #include "soul_trace.h"
 
 #include <D2RLPlugin/api.h>
+#include <D2RLPlugin/combat.h>
 #include <D2RLPlugin/skills.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
@@ -23,6 +25,7 @@
 
 namespace {
 
+namespace combat = D2RL::Combat;
 namespace trace = pd2rx::soul_trace;
 namespace skills = D2RL::Skills;
 namespace stats = D2RL::Stats;
@@ -52,6 +55,14 @@ void OwnerOf(const D2RL::PluginContext* context, D2RL::Native::Game* game, D2RL:
 	}
 }
 
+// The name of the player who owns this Soul, null when it is not found; `player` holds the text.
+auto OwnerName(const D2RL::PluginContext* context, D2RL::UnitHandle soul, units::PlayerInfo& player) noexcept -> const char* {
+	D2RL::UnitHandle owner = D2RL::InvalidUnitHandle;
+	(void)g_units->withNativeUnit(context, soul, OwnerOf, &owner);
+	return owner != D2RL::InvalidUnitHandle && g_units->getPlayerInfo(context, owner, &player) == units::Result::Success ? player.name
+	                                                                                                                      : nullptr;
+}
+
 auto Visit(const D2RL::PluginContext* context, const units::UnitInfo* info, void*) noexcept -> units::Visit {
 	if (trace::TierOf(info->identity.classId) == 0) {
 		return units::Visit::Continue;
@@ -61,12 +72,8 @@ auto Visit(const D2RL::PluginContext* context, const units::UnitInfo* info, void
 		return units::Visit::Continue;
 	}
 	trace::Reading reading {.classId = info->identity.classId, .unit = info->identity.id};
-	D2RL::UnitHandle owner = D2RL::InvalidUnitHandle;
-	(void)g_units->withNativeUnit(context, soul, OwnerOf, &owner);
 	units::PlayerInfo player {.structSize = units::PlayerInfoSize};
-	if (owner != D2RL::InvalidUnitHandle && g_units->getPlayerInfo(context, owner, &player) == units::Result::Success) {
-		reading.owner = player.name;
-	}
+	reading.owner = OwnerName(context, soul, player);
 	reading.level = Level(context, soul, skills::LevelKind::Effective);
 	reading.baseLevel = Level(context, soul, skills::LevelKind::Base);
 	int32_t value = 0;
@@ -91,6 +98,41 @@ void HostFrame(const D2RL::PluginContext* context, const threads::HostFrameEvent
 	g_reported.BeginScan();
 	(void)g_units->forEachUnit(context, &monsters, Visit, nullptr, nullptr);
 	g_reported.EndScan();
+}
+
+// Host game thread, before the state lands. It only reads, and runs after every other listener (the lowest priority); a
+// listener that rejects the state stops the ones after it, so a line means none did. The game's own rule for a state already
+// there runs later: a monster with a higher-level Inner Sight keeps it, and still gets a line.
+void OnInnerSight(const D2RL::PluginContext* context, combat::TimedStateEvent* event, void*) noexcept {
+	using D2RL::Lifecycle::UnitType;
+	if (!trace::IsMark(event->stateId, event->source.type == UnitType::Monster, event->source.classId,
+	                   event->target.type == UnitType::Monster)) {
+		return;
+	}
+	units::PlayerInfo player {.structSize = units::PlayerInfoSize};
+	D2RL::UnitHandle soul = D2RL::InvalidUnitHandle;
+	const bool found = g_units->handleFromIdentity(context, &event->source, &soul) == units::Result::Success;
+	const trace::Mark mark {.soulClass = event->source.classId, .soul = event->source.id,
+	                        .owner = found ? OwnerName(context, soul, player) : nullptr,
+	                        .skill = event->skillId, .level = event->level,
+	                        .targetClass = event->target.classId, .target = event->target.id,
+	                        .stat = event->statId, .value = event->value, .frames = event->duration};
+	char line[320];
+	trace::Format(mark, line, sizeof(line));
+	plog::Info("%s", line);
+}
+
+auto ListenForInnerSight(const D2RL::PluginContext* context) noexcept -> bool {
+	const D2RL::CombatService* service = nullptr;
+	if (context->QueryService(&service) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasCombatServiceField(service, D2RL::CombatServiceRequiredSize)) {
+		return false;
+	}
+	const combat::TimedStateListener listener {.structSize = combat::TimedStateListenerSize,
+	                                           .priority = INT32_MIN, .stateId = trace::InnerSightState,
+	                                           .callback = OnInnerSight};
+	combat::ListenerHandle handle = combat::InvalidHandle;
+	return service->registerTimedStateListener(context, &listener, &handle) == combat::Result::Success;
 }
 
 void InstallSoulTrace(const D2RL::PluginContext* context, char* report, size_t size) noexcept {
@@ -120,7 +162,8 @@ void InstallSoulTrace(const D2RL::PluginContext* context, char* report, size_t s
 		std::snprintf(report, size, "off: host frame callback refused (%u)", static_cast<unsigned>(result));
 		return;
 	}
-	std::snprintf(report, size, "on: a line for each Amazon Soul summoned");
+	std::snprintf(report, size, "on: a line for each Amazon Soul summoned%s",
+	              ListenForInnerSight(context) ? " and each monster her Inner Sight reaches" : "; Inner Sight lines FAILED (no timed state listener)");
 }
 
 parts::PartReg r410(410, "soultrace", InstallSoulTrace);
