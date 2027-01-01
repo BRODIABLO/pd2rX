@@ -16,7 +16,7 @@ id = "merc-belt-policy"
 kind = "file"
 file = "plugin/merc-belt/policy.hpp"
 contains = ['inline constexpr Potion Potions[] = {', 'inline constexpr auto FreeCell(', 'inline constexpr auto NextMove(', 'struct GuestTable {']
-why = "Merc Belt's pure rules: open rows, which potion to drink, its healing, where a potion falls, the settings file, and the host's list of guests."
+why = "Merc Belt's pure rules: open rows, which potion to drink, its healing (a rejuvenation potion at most 2000 life, as in PD2: BRODIABLO/Diablo#2185), where a potion falls, the settings file, and the host's list of guests."
 verify = "plugin/build.ps1 -Tests runs merc_belt_check."
 
 [[change]]
