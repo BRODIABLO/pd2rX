@@ -3,17 +3,19 @@
   "page": "Cold Spells",
   "section": "Glacial Spike",
   "wiki_sha": "20bbd085cdc53d38",
-  "find": "* '''Range''': 15 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Cold Spells",
   "section": "Ice Bolt",
   "wiki_sha": "75e1851b292ced6c",
-  "find": "* '''Range''': 16.88 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Cold Spells",
@@ -46,17 +48,19 @@
   "page": "Cold Spells",
   "section": "Frost Nova",
   "wiki_sha": "13e52e72d29ccf54",
-  "find": "* '''Radius''': 6.13 Yards",
-  "text": "",
-  "why": "left off: the distance of a slowing missile is not proven"
+  "why": "measured in game: 10 subtiles centre to centre at level 1 (Diablo#2070)",
+  "checked": [
+   "Radius"
+  ]
  },
  {
   "page": "Cold Spells",
   "section": "Ice Blast",
   "wiki_sha": "e9b0eff21d884ad1",
-  "find": "* '''Range''': 19.69 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Cold Spells",
@@ -99,9 +103,10 @@
   "page": "Cold Spells",
   "section": "Ice Barrage",
   "wiki_sha": "954b5aa371b15163",
-  "find": "* '''Range''': 16.5 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Cold Spells",
@@ -268,9 +273,10 @@
   "page": "Lightning Spells",
   "section": "Lightning",
   "wiki_sha": "0af1abfb791710f1",
-  "find": "* '''Range''': 23.44 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Lightning Spells",
@@ -294,9 +300,10 @@
   "page": "Lightning Spells",
   "section": "Chain Lightning",
   "wiki_sha": "995a7194447540df",
-  "find": "* '''Range''': 23.44 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Lightning Spells",
@@ -630,9 +637,10 @@
   "page": "Poison and Bone Spells",
   "section": "Teeth",
   "wiki_sha": "6b5484bfaa3bfc10",
-  "find": "* '''Range''': 25 yards",
-  "text": "",
-  "why": "left off: a range worked out from missile speed and life is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Poison and Bone Spells",
@@ -797,9 +805,10 @@
   "page": "Poison and Bone Spells",
   "section": "Bone Spear",
   "wiki_sha": "3af29e23bb93c720",
-  "find": "* '''Range''': 30 Yards",
-  "text": "",
-  "why": "left off: a range worked out from missile speed and life is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Poison and Bone Spells",
@@ -825,9 +834,10 @@
   "page": "Poison and Bone Spells",
   "section": "Poison Nova",
   "wiki_sha": "7e008c8d67bdf801",
-  "find": "* '''Range''': 11.25 yards",
-  "text": "",
-  "why": "left off: a range worked out from missile speed and life is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Poison and Bone Spells",
@@ -1928,9 +1938,10 @@
   "page": "Fire Spells",
   "section": "Fire Bolt",
   "wiki_sha": "5cd957bd66484188",
-  "find": "* '''Range''': 18.75 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Fire Spells",
@@ -2037,17 +2048,18 @@
   "page": "Fire Spells",
   "section": "Fire Ball",
   "wiki_sha": "73549b00cba3a513",
-  "find": "* '''Range''': 31.25 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Fire Spells",
   "section": "Lesser Hydra",
   "wiki_sha": "85f235095f71ca8e",
   "find": "* '''Fire Bolt Range''': 15 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "text": "* '''Fire Bolt Range''': 15.62 Yards",
+  "why": "missiles.txt hydra: Vel 20 x Range 25 / 32, a formula measured in game (Diablo#2070)"
  },
  {
   "page": "Fire Spells",
@@ -2098,9 +2110,10 @@
   "page": "Fire Spells",
   "section": "Combustion",
   "wiki_sha": "b38dc77a050244c1",
-  "find": "* '''Range''': 23.75 Yards",
-  "text": "",
-  "why": "left off: a range computed as Vel x Range / 32 is not proven"
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
  },
  {
   "page": "Fire Spells",
