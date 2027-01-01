@@ -230,6 +230,8 @@ text = "..."          # short player words, a plain "-", never an em dash
 pd2r = "..."          # PD2R's behavior, only and always with "changed"
 ```
 
+`"new"` is only for what PD2R has nothing like: if PD2R does it another way, the mark is `"changed"`.
+
 A change no page has to mention has one table with only `skip = "why"`: tools, CI, a fix players do not see, or numbers
 the table marks already show. A rule without a page of its own goes to its topic page among the "pd2rX Features" pages (the file name in
 `pd2rx/wiki/pages/pd2rx-features/` with spaces, as `Quality of Life`), section `""`.

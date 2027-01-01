@@ -11,5 +11,6 @@ verify = "Left-click an item at a vendor: it is bought with no Buy Yes/No popup 
 [[wiki]]
 page = "Quality of Life"
 section = ""
-mark = "new"
+mark = "changed"
 text = "A left click buys from a vendor at once, without the Yes or No question."
+pd2r = "buying asks Yes or No"

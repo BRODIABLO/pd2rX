@@ -43,5 +43,6 @@ verify = "socket_stack_check prints 'all passed'."
 [[wiki]]
 page = "Stash and Inventory"
 section = ""
-mark = "new"
+mark = "changed"
 text = "The rest of a held rune or gem stack goes back to its stash tab after socketing one."
+pd2r = "the rest of the stack goes to your inventory"

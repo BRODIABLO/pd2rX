@@ -191,5 +191,6 @@ verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."
 [[wiki]]
 page = "Quality of Life"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Revived monsters stay close to you and catch up when they fall behind."
+pd2r = "they can scatter and fall far behind"

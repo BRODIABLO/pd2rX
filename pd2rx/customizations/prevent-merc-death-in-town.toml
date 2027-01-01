@@ -22,5 +22,6 @@ verify = "plugin/build.ps1 -Tests runs merc_town_check."
 [[wiki]]
 page = "Quality of Life"
 section = ""
-mark = "new"
+mark = "changed"
 text = "In town, poison and other lingering damage leaves your mercenary at 1 life instead of killing it."
+pd2r = "lingering damage can kill it in town"

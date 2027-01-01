@@ -171,5 +171,6 @@ verify = "Read the row."
 [[wiki]]
 page = "Multiplayer"
 section = ""
-mark = "new"
+mark = "changed"
 text = "TCP/IP guests keep /set-home, cosmetics and kill statistics on their own machine."
+pd2r = "they are not kept on the guest's machine"

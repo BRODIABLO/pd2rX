@@ -59,5 +59,6 @@ verify = "plugin/build.ps1 -Tests runs it and it passes."
 [[wiki]]
 page = "Stash and Inventory"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Without a Horadric Cube, no quick move or stack split sends an item into the Cube."
+pd2r = "they can send items into a Cube you do not have"

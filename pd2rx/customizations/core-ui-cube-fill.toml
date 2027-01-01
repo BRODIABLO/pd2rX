@@ -36,5 +36,6 @@ verify = "plugin/build.ps1 builds core-ui and its status lists cubefill."
 [[wiki]]
 page = "Stash and Inventory"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Items the game moves into the Cube fill it from the bottom right."
+pd2r = "they fill it from the top left"

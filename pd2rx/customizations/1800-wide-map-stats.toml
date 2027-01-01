@@ -148,5 +148,6 @@ verify = "plugin/tests passes."
 [[wiki]]
 page = "Maps and MapSense"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Large player penalties on newly rolled maps no longer show or act as bonuses."
+pd2r = "a large penalty can wrap around into a bonus"

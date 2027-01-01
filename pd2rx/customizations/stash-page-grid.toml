@@ -86,5 +86,6 @@ verify = "In a packaged release, the manifest lists d2rloader/config/stash-page-
 [[wiki]]
 page = "Stash and Inventory"
 section = ""
-mark = "new"
+mark = "changed"
 text = "The Shared stash has a grid of all its pages, with page notes, page colors and an item search."
+pd2r = "Pyre Stash Search searches the stash, without page notes or page colors"

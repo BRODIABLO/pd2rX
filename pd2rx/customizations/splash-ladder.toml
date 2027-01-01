@@ -70,5 +70,6 @@ verify = "python -m unittest discover -s tools/tests -p test_itemstatcost_rows.p
 [[wiki]]
 page = "Splash Tiers"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Your melee splash grows with your Splash Tier, from 0 to 9, saved with the character."
+pd2r = "melee splash has no Splash Tiers"

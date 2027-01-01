@@ -59,4 +59,22 @@ why = "The critical strike row names the new mechanism."
 verify = "The critical strike row says the missile roll is wrapped."
 
 [[wiki]]
-skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"
+page = "Elemental Skills"
+section = "Twister"
+mark = "changed"
+text = "Each hit rolls critical and deadly strike."
+pd2r = "it cannot deal critical or deadly strikes"
+
+[[wiki]]
+page = "Elemental Skills"
+section = "Tornado"
+mark = "changed"
+text = "Each hit rolls critical and deadly strike."
+pd2r = "it cannot deal critical or deadly strikes"
+
+[[wiki]]
+page = "Shape Shifting Skills"
+section = "Shock Wave"
+mark = "changed"
+text = "Each hit rolls critical and deadly strike."
+pd2r = "it cannot deal critical or deadly strikes"

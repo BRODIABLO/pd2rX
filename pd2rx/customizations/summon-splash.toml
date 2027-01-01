@@ -29,5 +29,6 @@ verify = "cmake --build plugin/build --config Release --target splash_ladder_che
 [[wiki]]
 page = "Splash Tiers"
 section = ""
-mark = "new"
+mark = "changed"
 text = "Your summons' melee splash follows your Splash Tier, with a radius cap of 5 for golems, the Grizzly and Revives and 3 for skeletons and wolves."
+pd2r = "summon splash has no Splash Tiers"

@@ -25,5 +25,6 @@ verify = "plugin/build.ps1 builds core-ui with stat_point_buttons.cpp."
 [[wiki]]
 page = "Quality of Life"
 section = ""
-mark = "new"
+mark = "changed"
 text = "The + buttons of the Character screen hide when you have no stat points left."
+pd2r = "they stay shown with no points left"

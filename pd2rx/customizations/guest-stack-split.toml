@@ -59,5 +59,6 @@ verify = "Read the section."
 [[wiki]]
 page = "Multiplayer"
 section = ""
-mark = "new"
-text = "TCP/IP guests can split stacks too."
+mark = "changed"
+text = "TCP/IP guests can also split maps, and stacks onto special grids or occupied shared stash cells."
+pd2r = "guests split only onto empty cells and matching stacks"
