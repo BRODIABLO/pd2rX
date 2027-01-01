@@ -30,7 +30,7 @@ verify = "Run tools/tests/test_map_objects.py."
 id = "vault-chests-tier"
 kind = "file"
 file = "plugin/core-events/lucion_chests.cpp"
-contains = ["static_assert(ChestTier(228, 228, 2) == 2 && ChestTier(220, 228, 2) == 0", 'placements::LevelOf("temple")']
+contains = ["static_assert(ChestTier(1, 1, 2) == 2 && ChestTier(2, 1, 2) == 0", 'placements::LevelOf("temple")']
 why = "PD2's Tomb event resets the uber tier (ProjectDiablo.dll 0x1037071d), so a vault chest drops at tier 0; only the Temple's chests take the game's tier."
 verify = "Core-events builds; a vault chest logs 'temple: chest 623 opened, tier 0'."
 

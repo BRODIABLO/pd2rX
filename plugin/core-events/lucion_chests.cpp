@@ -36,7 +36,7 @@ constexpr int LowMax = 3;
 constexpr auto ChestTier(int32_t level, int32_t temple, int32_t counter) noexcept -> int32_t {
 	return level == temple ? counter : 0;
 }
-static_assert(ChestTier(228, 228, 2) == 2 && ChestTier(220, 228, 2) == 0 && ChestTier(220, 228, 1) == 0);
+static_assert(ChestTier(1, 1, 2) == 2 && ChestTier(2, 1, 2) == 0 && ChestTier(2, 1, 1) == 0);
 
 // PD2: the High TC's cap is 3 at tier 1, 4 at tier 2, else 2
 constexpr auto HighMax(int32_t tier) noexcept -> int {
