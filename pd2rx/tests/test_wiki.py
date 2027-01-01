@@ -122,6 +122,10 @@ class Matching(unittest.TestCase):
         self.assertEqual(runewords.for_types([("old", "+3 to Nova (Non-Staves Only)")], ["Staff"], ["Sword"]),
                          [["old", "Removed"]])
 
+    def test_a_doubled_leading_bar_is_not_part_of_the_old_value(self):
+        body = "{|\n|-\n| | +1 to Luck || +2 to Luck\n|-\n| || +3 to Mana\n|}"
+        self.assertEqual(runewords.wiki_rows(body), [("+1 to Luck", "+2 to Luck"), ("", "+3 to Mana")])
+
     def test_a_skill_row_names_the_first_level_that_differs(self):
         self.assertEqual(druid_elemental.differing_level("Cold Damage (max)", ["50", "54"], ["50", "57"]), 2)
         self.assertIsNone(druid_elemental.differing_level("Cold Damage (max)", ["50", "54"], ["50", "55"]))
