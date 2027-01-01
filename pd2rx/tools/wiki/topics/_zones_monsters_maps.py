@@ -49,7 +49,7 @@ ATTRIBUTES = {
     "map-mon-abs-cold%": "Monsters have X% Cold Absorb",
     "map-mon-abs-ltng%": "Monsters have X% Lightning Absorb",
     "map-mon-abs-mag%": "Monsters have X% Magic Absorb",
-    "map-mon-splash": "Monsters Melee Attacks Deal Splash Damage",
+    "map-mon-splash": "Monster Melee Attacks Deal Splash Damage",
     "map-mon-dropweapons": "Monsters have X% chance to drop additional weapons",
     "map-mon-droparmor": "Monsters have X% chance to drop additional armor",
     "map-mon-dropcrafting": "Monsters have X% chance to drop additional jewelry & charms",
