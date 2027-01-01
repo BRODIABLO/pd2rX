@@ -22,7 +22,7 @@ MENU = (
     ("Topics", _same("General Changes", "Game Mechanics",
                      "Game Mechanics 2", "Breakpoints", "Wereform", "OSkill Wereform",
                      "OSkill Wereform 2", "Thresholds", "Recipes", "Crafting", "Corruptions",
-                     "Item Bases", "Item Affixes", "Zones", "Maps", "Individual Maps", "Monsters",
+                     "Item Bases", "Armor Bases", "Item Affixes", "Zones", "Maps", "Individual Maps", "Monsters",
                      "Pinnacle Bosses", "Mercenaries")),
     ("Skills", (("Skill Changes", "Skill Overview"), *zip(CLASS_PAGES, CLASSES),
                 ("Mercenary Skills", "Mercenary Skills"), ("Item Skills", "Item-Only Skills"))),
