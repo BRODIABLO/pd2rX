@@ -27,11 +27,12 @@ CODE_PORTALS = {
     170: ("Other zones", "Horadric Cube portal"),  # the Uber Map item stores the retired arena 145
     198: ("Maps", "Zhar's Sanctum"), 199: ("Maps", "Zhar's Sanctum"), 200: ("Maps", "Zhar's Sanctum"),
     205: ("Maps", "Portal after Rakanoth dies"), 212: ("Maps", "Portal after Kamyr dies"),
-    220: ("Maps", "Gold portal in the Tomb map event"), 225: ("Other zones", "Portal in the Rathma fight"),
+    220: ("Maps", "Tomb map event's gold portal"), 225: ("Other zones", "Portal in the Rathma fight"),
     226: ("Other zones", "Portal in the Rathma fight"), 228: ("Other zones", "Portal after Lucion dies"),
 }
 ACT_HEAD = ["Zone", "Normal", "NM", "Hell", "WP", "Hell density"]  # short, so a phone shows every column
-AREA_HEAD = ["Zone", "Level (Hell)", "Density (Hell)", "Entered from"]
+AREA_HEAD = ["Zone", "Level", "Density", "Entered from"]
+AREA_NOTE = "Level and density are the Hell values."
 CUBE = "Horadric Cube portal"
 
 
@@ -194,12 +195,13 @@ def entries(context, text):
     add("Zone Levels", [])
     for group, rows in level_tables(context).items():
         head = ACT_HEAD if group.startswith("Act") else AREA_HEAD
-        add(group, [{"type": "grid", "rows": [head, *rows]}], level=3)
+        note = [] if group.startswith("Act") else [{"type": "p", "text": AREA_NOTE}]
+        add(group, [*note, {"type": "grid", "rows": [head, *rows]}], level=3)
     body = bodies.get("Level 85 Zone Info")
     content = blocks(body) if body else []
     content += [{"type": "h3", "text": "Level 85 Zones"}, {"type": "ul", "items": level_85(context)}]
     if body:
-        content += [{"type": "h3", "text": "Immunities"}, {"type": "table", "rows": immunity_rows(body)}]
+        content += [{"type": "h3", "text": "Immunities"}, {"type": "table", "rows": immunity_rows(body), "names": True}]
     add("Level 85 Zone Info", content)
     if zones := terror(context):
         add("Corrupted Zones", zones, title="Terror Zones")

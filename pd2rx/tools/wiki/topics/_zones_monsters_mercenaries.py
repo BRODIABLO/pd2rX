@@ -118,7 +118,7 @@ def page(context):
     stats = bodies["Stats"]
     add("Stats", maps.text_blocks(stats.partition("<li>")[0]))
     for act, name in ACTS:
-        add(name, [{"type": "grid", "share": 0.12, "rows": [HEAD, *stat_rows(context, act)]}], 3)
+        add(name, [{"type": "grid", "rows": [HEAD, *stat_rows(context, act)]}], 3)
     add("Notes", notes(stats), 3)
     add("Other Info", maps.text_blocks(bodies["Other Info"]))
     add("pd2rX Changes", [{"type": "p", "text": f"[[{OWN_PAGE}]]"}], 2)
