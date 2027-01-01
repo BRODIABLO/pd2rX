@@ -57,6 +57,10 @@ class Replay(unittest.TestCase):
 
         shutil.copytree(ROOT / "pd2rx/tools", cls.repo / "pd2rx/tools", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(FIXTURES / "root/files", cls.repo / "files")
+        # The missing-group tests need a group of their own: a real one goes when its pages land.
+        groups = cls.repo / check_wiki.NOT_COVERED
+        (groups / "warlock-skills.toml").unlink(missing_ok=True)
+        put(groups / "test-group.toml", 'ticket = 1\ntitle = "Test skills"\ncovers = ["skill:war"]\n')
         for real in (font.FONT, art.BACKGROUND):
             (cls.repo / real).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / real, cls.repo / real)
@@ -128,22 +132,22 @@ class Replay(unittest.TestCase):
         self.assertIn("Elemental Skills / Gale: new", said)
         self.assertNotIn("not covered yet", said)
 
-    def amazon_skill(self):
-        self.add_line(SKILLS, "Volley\t6\tama\tvolley\t1\t8\t\t\t\t\t\t\t\t\t\t\t\t")
+    def warlock_skill(self):
+        self.add_line(SKILLS, "Volley\t6\twar\tvolley\t1\t8\t\t\t\t\t\t\t\t\t\t\t\t")
         self.add_line(DESCS, "volley\t1\t1\tVolleyName\tVolleyLong\t\t\t\t")
 
     def test_a_new_skill_of_a_missing_page_group_is_not_covered_yet(self):
-        self.amazon_skill()
+        self.warlock_skill()
         code, said = self.check()
         self.assertEqual(code, 0, said)
-        self.assertIn("not covered yet (BRODIABLO/Diablo#2070): new skill:ama 'Volley'", said)
+        self.assertIn("not covered yet (BRODIABLO/Diablo#1): new skill:war 'Volley'", said)
 
     def test_a_new_skill_with_no_page_and_no_missing_group_fails(self):
-        self.edit("pd2rx/tools/wiki/not_covered/class-skills.toml", '"skill:ama", ', "")
-        self.amazon_skill()
+        self.edit("pd2rx/tools/wiki/not_covered/test-group.toml", '"skill:war"', "")
+        self.warlock_skill()
         code, said = self.check("add Volley\n\nWiki: none - no reason excuses a missing page")
         self.assertEqual(code, 1, said)
-        self.assertIn("new skill:ama 'Volley' has no wiki page", said)
+        self.assertIn("new skill:war 'Volley' has no wiki page", said)
 
     def test_player_facing_plugin_code_needs_the_wiki_line_or_wiki_text(self):
         self.edit(RULE, "rule", "another rule")

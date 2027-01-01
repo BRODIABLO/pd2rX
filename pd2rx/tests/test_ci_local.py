@@ -796,9 +796,9 @@ class QuickChecks(PushedCommitFixture):
         quick = ci_local.Step("Quick", (("python", "check.py"),), ())
         self.enterContext(mock.patch.object(ci_local, "QUICK_STEPS", (quick,)))
 
-    def push(self, head):
+    def push(self, head, *flags):
         with contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
-            code = ci_local.main(["--head", head])
+            code = ci_local.main(["--head", head, *flags])
             out.flush()
             self.output = out.buffer.getvalue().decode("utf-8")
         return code
@@ -861,11 +861,43 @@ class QuickChecks(PushedCommitFixture):
             self.assertEqual(self.push(head), 0, self.output)
         self.assertIn("skip Build: another run passed", self.output)
 
+    def branch_steps(self):
+        """Stand-ins for the full steps, and for a branch push's with --quick."""
+        branch = (ci_local.Step("Branch", (("python", "check.py"),), ()),)
+        self.enterContext(mock.patch.object(ci_local, "STEPS", self.plugin_steps()))
+        self.enterContext(mock.patch.object(ci_local, "BRANCH_STEPS", branch))
+
+    def test_a_branch_push_of_a_plugin_change_runs_only_its_steps_and_never_waits(self):
+        self.branch_steps()
+        (self.repo / "toolkit.version").write_text("x", encoding="utf-8")
+        head = self.commit("good")
+        with ci_local.single_gate(self.lock, "another lane's plugin build"):
+            self.assertEqual(self.push(head, "--quick"), 0, self.output)
+        self.assertEqual(re.findall(r"^ok   (\w+)", self.output, re.M), ["Branch"])
+        self.assertNotIn("Gate busy", self.output)
+
+    def test_a_failing_branch_push_is_refused(self):
+        self.branch_steps()
+        self.assertEqual(self.push(self.commit("bad"), "--quick"), 1)
+        self.assertIn("FAIL Branch", self.output)
+
+    def test_a_quick_pass_does_not_count_for_a_push_of_the_same_tree_to_main(self):
+        self.branch_steps()
+        self.assertEqual(self.push(self.head, "--quick"), 0, self.output)
+        self.assertEqual(ci_local.passed_keys(self.repo), set())
+        self.assertEqual(self.push(self.head), 0, self.output)
+        self.assertIn("ok   Marker", self.output)
+        self.assertNotIn("already passed", self.output)
+
 
 class QuickStepList(unittest.TestCase):
+    def test_a_branch_push_runs_the_quick_checks_ruff_and_the_wiki_check(self):
+        self.assertEqual([s.name for s in ci_local.BRANCH_STEPS],
+                         ["Layout", "Rule registry", "Player changelog", "Ruff", "Wiki"])
+
     def test_every_quick_check_exists_and_is_also_in_the_full_steps(self):
         full = [argv for step in ci_local.STEPS for argv in step.commands]
-        for step in ci_local.QUICK_STEPS:
+        for step in ci_local.BRANCH_STEPS:
             for argv in step.commands:
                 if argv[1:3] == ("-m", "unittest"):
                     self.assertTrue((ROOT / argv[3]).is_file(), argv[3])
@@ -912,6 +944,14 @@ class PrePushHook(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(calls), 1)
         self.assertIn("ci_local.py --base " + "b" * 40 + " --head " + "a" * 40, calls[0])
+
+    def test_only_a_push_to_main_runs_the_full_gate(self):
+        for remote, quick in (("main", False), ("ticket/1-x", True), ("x/main", True), ("main-x", True)):
+            with self.subTest(remote):
+                self.log.unlink(missing_ok=True)
+                result, calls = self.push(f"refs/heads/main {'a' * 40} refs/heads/{remote} {'b' * 40}\n")
+                self.assertEqual((result.returncode, len(calls)), (0, 1), result.stderr)
+                self.assertEqual("--quick" in calls[0].split(), quick)
 
     def test_failure_refuses_the_push(self):
         result, calls = self.push(f"refs/heads/t {'a' * 40} refs/heads/t {'b' * 40}\n", exit_code=1)

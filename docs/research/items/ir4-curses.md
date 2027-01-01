@@ -17,6 +17,15 @@ PD2 replaces 1.13c D2Game's state list creator (seven call sites, `+0x3acf9` ...
 necromancer curse function among them) with `0x1036d7d0`. It takes the same request D2R's `NewStateList` takes
 (caster, target, skill, level, frames, stat, value, state, callback).
 
+- **Two refusals first** (BRODIABLO/Diablo#2186, installed `ProjectDiablo.dll`, where the function is `0x1036d840`). On a
+  monster target, before the curse gate and the slot walk, so no other curse on the target changes:
+  - Decrepify (state 60, `0x1036d90b`) is refused when D2Common #10278 is true: monstats `primeevil`. Mephisto, Diablo and
+    Baal refuse it; Andariel and Duriel are not flagged and take it.
+  - Life Tap (state 58, `0x1036d91e`) is refused on six map boss classes, whatever `primeevil` says: the sets `0x105de9d8`
+    (747, 1000, 1103) and `0x105de9b0` (743, 1104, 1105), filled by `0x101910b0` and `0x10191110`. Here they are 764, 1017,
+    1120, 760, 1121 and 1122: `MaterialBossesD` and `DungeonMidBosses` in `plugin/common/boss_sets.h`. Every other prime
+    evil takes Life Tap.
+
 - **Curse resistance.** `curse_effectiveness` is read on the **cursed unit**, not the caster: PD2's strings call it
   Curse Resistance, and the items that carry it are defensive (Wraithskin, Templar's Might, The Spirit Shroud; Overlord's
   Helm has -20). On a curse state:
@@ -81,6 +90,11 @@ Its entry is D2R's own. core-rules hooks it (`item_rules.cpp`):
   value comes from `TargetStatValue` (D2R's own per-stat helper `0x55bfb0`, with PD2's half in place of its fifth of a
   resist cut on an immune monster, #3919), so the order is PD2's: the immunity cut, then resistance. aurastat1 is
   resisted only on a new list, as PD2 does it before the refresh check.
+
+The two refusals are not in this hook: the timed state listener of `plugin/core-rules/skill/slow_prime_evil.cpp` rejects
+both states inside `NewStateList`, whichever skill, item or monster casts them. That is after the slot walk, so a refused
+curse can still set a smaller `curse_slots` on the target to 0, which PD2 leaves alone. It shows only when casters with
+different max curses curse the same target.
 
 PD2's gate ([#264](https://github.com/synpoox/pd2-resurrected/issues/264)), before the slot walk: a curse whose aurastat1 resists to 0 (the cap above) is cancelled;
 stat 109 cuts the frames to `frames * (100 - r) / 100`, r at most 75 on a player, and 0 frames cancel it. D2R's
