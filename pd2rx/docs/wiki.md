@@ -57,11 +57,14 @@ with `pages.icon_file`. A
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
-PD2R marks (BRODIABLO/Diablo#2221): `site` runs the builder on the tables of the merged PD2R commit too
+PD2R marks (BRODIABLO/Diablo#2221): `site` and `game` run the builder on the tables of the merged PD2R commit too
 (`upstream` in `pd2rx/customizations.toml`; a tree without that file gets no marks) and marks what differs as new or
 changed, with PD2R's value (`pd2r.py`). A renderer prints `{{pd2r..}}` tokens as they are (`new_mark` and `fact_mark`
-in `site/page.py`), and the page shell turns them into words and explains them once. A topic's names must not depend on
-strings pd2rX renames, or the two builds do not pair. The in-game pages have no marks yet.
+in `site/page.py` and `game/pages.py`). The website's page shell and the in-game `plain` turn them into words; an
+in-game cell too narrow for words shows `*` with a footnote (`footnotes`). Each marked page explains the mark once; in
+game that block at the top also holds the register's words and "PD2R also has" (`headnotes`). The pages of our own
+(kind `prose`) are not compared. A topic's names must not depend on strings pd2rX renames, or the two builds do not
+pair.
 
 Pages of our own (BRODIABLO/Diablo#2214):
 
@@ -212,7 +215,8 @@ A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
 
 What differs from PD2R in the tables needs nothing from a page group. Set `entry["key"]` where an entry's name is not
 unique or is a string pd2rX renames, and in a renderer print `new_mark` and `fact_mark` where the comparison sets
-`pd2r_new` and `pd2r_facts`. The heading's mark, "PD2R also has" and `rules` are drawn for every kind.
+`pd2r_new` and `pd2r_facts`. The website's heading mark, "PD2R also has" and `rules` are drawn for every kind; in game a renderer prints its
+heading's `new_mark`, and the rest is drawn for it.
 
 A change the tables do not show (a plugin rule, a right click) is written by its own register file, one `[[wiki]]`
 table per page that has to say it (`pd2rx/tools/wiki/rules.py`):
@@ -231,8 +235,7 @@ the table marks already show. A rule without a page of its own goes to its topic
 `pd2rx/wiki/pages/pd2rx-features/` with spaces, as `Quality of Life`), section `""`.
 
 A section that an existing page lacks stops the site build. A page that is not built yet is listed in `report.json` under
-`unbuilt_rules`. `rules.problems` also names a changed register file without `[[wiki]]`, for the pull request check. The
-in-game pages print no rules yet.
+`unbuilt_rules`. `rules.problems` also names a changed register file without `[[wiki]]`, for the pull request check.
 
 ## Add a correction
 

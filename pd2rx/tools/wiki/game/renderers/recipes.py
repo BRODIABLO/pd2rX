@@ -40,11 +40,15 @@ def page(font, topic, page):
     pages.explanations(column, page.get("imported_intro", []))
     for entry in page["entries"]:
         column.marks.append((entry["name"], column.y))
-        column.y += column.line(LEFT, column.y, WIDTH, entry["name"], pages.GOLD, 38) + 8
+        name = entry["name"] + pages.new_mark(entry)
+        column.y += column.line(LEFT, column.y, WIDTH, name, pages.GOLD, 38) + 8
         for table in entry["tables"]:
+            head, new = table["head"], pages.new_mark(table)
             if table["title"]:
-                column.y += column.line(LEFT, column.y, WIDTH, table["title"], pages.ORANGE, 30) + 4
-            rows(column, [table["head"]], pages.GOLD)
+                column.y += column.line(LEFT, column.y, WIDTH, table["title"] + new, pages.ORANGE, 30) + 4
+            elif new:  # no title to say it after
+                head = [head[0] + new, *head[1:]]
+            rows(column, [head], pages.GOLD)
             fixed = table.get("fixed", {})
             for start in range(0, len(table["rows"]), CHUNK):
                 chunk = enumerate(table["rows"][start:start + CHUNK], start)

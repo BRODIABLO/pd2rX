@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
 import item_database as db  # noqa: E402
-from wiki import content, pd2r, rules, site  # noqa: E402
+from wiki import content, game, pd2r, rules, site  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
 from wiki.topics import recipes  # noqa: E402
 
 FIXTURE = ROOT / "pd2rx/tests/fixtures/wiki/root"
@@ -128,11 +129,81 @@ class Website(unittest.TestCase):
         self.assertEqual(found["Marked.html"].count("compare this page with PD2R"), 1)
         self.assertNotIn("compare this page with PD2R", found["Plain.html"])
 
-    def test_the_in_game_pages_get_no_marks_yet(self):
+    def test_the_in_game_pages_are_marked_too(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(pd2r, "apply") as apply, \
                 mock.patch.object(build_wiki.game, "write", return_value={"p": 1}):
             build_wiki.main(["game", f"{folder}/out", "--root", str(FIXTURE), "--into", f"{folder}/data"])
-        apply.assert_not_called()
+        apply.assert_called_once()
+
+
+class InGame(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.font = font.load(ROOT)
+        cls.content = content.build(FIXTURE, [])[0]
+
+    def panel(self, source, page_id):
+        """(the page's panel, every text on it)"""
+        every = pages.pages(source, self.font)
+        index = next(i for i, page in enumerate(every) if page.target == page_id)
+        panel = pages.panel(self.font, every, index, None)
+        texts, todo = [], [panel]
+        while todo:
+            node = todo.pop()
+            todo += node.get("children", [])
+            texts += [node["fields"][k] for k in ("text", "textString") if node.get("fields", {}).get(k)]
+        return panel, texts
+
+    def marked(self):
+        """The fixture's content with marks on its first skill; (content, page id, entry, row)."""
+        source = copy.deepcopy(self.content)
+        topic = next(t for t in source["topics"] if t["kind"] == "skills")
+        page = topic["pages"][0]
+        entry = page["entries"][0]
+        row = next(r for r in entry["rows"] if r.get("start", 1) == 1)
+        row["values"] = [value + pd2r.was("99") for value in row["values"]]
+        row["pd2r_changed"] = True
+        entry.update(pd2r_new=True, pd2r_removed=["Old Line"], rules=["Lasts longer." + pd2r.NEW])
+        page["rules"] = ["Page rule." + pd2r.was("none")]
+        return source, page["id"], entry, row
+
+    def test_a_marked_cell_is_a_star_with_a_footnote_and_costs_at_most_two_widgets(self):
+        source, page_id, entry, row = self.marked()
+        plain = game.widgets(self.panel(self.content, page_id)[0])
+        panel, texts = self.panel(source, page_id)
+        said = "\n".join(texts).replace("\n", " ")
+        value = pd2r.plain(row["values"][0])
+        self.assertIn(f"{value}*", texts)
+        self.assertIn(f"{row['label']}*", texts)
+        self.assertIn(f"* {row['label']} - PD2R: level 1: 99", said)
+        self.assertIn(f"{entry['name']} [New in pd2rX]", said)
+        self.assertIn("Lasts longer. [New in pd2rX]", said)
+        self.assertIn("Old Line", said)
+        self.assertIn("Page rule. [Changed in pd2rX - PD2R: none]", said)
+        self.assertLessEqual(game.widgets(panel) - plain, 2)
+        self.assertNotIn("{{", said)
+
+    def test_a_page_explains_the_mark_once_and_one_without_marks_not_at_all(self):
+        source, page_id, _, _ = self.marked()
+        self.assertEqual("\n".join(self.panel(source, page_id)[1]).count("compared with PD2R"), 1)
+        self.assertNotIn("compared with PD2R", "\n".join(self.panel(self.content, page_id)[1]))
+
+    def test_recipe_cells_and_runeword_facts_are_said_in_words(self):
+        source = copy.deepcopy(self.content)
+        topic = next(t for t in source["topics"] if t["kind"] == "runewords")
+        page = topic["pages"][0]
+        page["entries"][0]["pd2r_facts"] = {"required_level": 7}
+        page["entries"][0]["variants"][0]["pd2r_new"] = True
+        said = " ".join(self.panel(source, page["id"])[1]).replace("\n", " ")
+        self.assertIn("[Changed in pd2rX - PD2R: 7]", said)
+        self.assertIn("[New in pd2rX]", said)
+        found = {"name": "R", "tables": [{"title": "", "head": ["Item", "Result"], "pd2r_new": True,
+                                          "rows": [["Gem" + pd2r.NEW, ["a", "b" + pd2r.was("c")]]]}]}
+        source["topics"] = [{"id": "recipes", "title": "Recipes", "kind": "recipes", "pages": [
+            {"id": "Recipes", "title": "Recipes", "label": "Recipes", "entries": [found]}]}]
+        said = " ".join(self.panel(source, "Recipes")[1]).replace("\n", " ")
+        for words_ in ("Item [New in pd2rX]", "Gem [New in pd2rX]", "b [Changed in pd2rX - PD2R: c]"):
+            self.assertIn(words_, said)
 
 
 class PotionNames(unittest.TestCase):
@@ -147,6 +218,12 @@ class Entries(unittest.TestCase):
         ours = [{"name": "A", "variants": [variant("Increases Speed 5%")]}]
         theirs = [{"name": "A", "variants": [variant("Increases Speed by 5%")]}]
         self.assertEqual(compared(ours, theirs), ours)
+
+    def test_our_own_written_pages_are_not_compared(self):
+        entry = {"name": "", "level": 0, "links": {}, "blocks": [{"type": "ul", "items": ["a"]}]}
+        content_ = {"topics": [{"id": "t", "kind": "prose", "pages": [{"id": "P", "entries": [entry]}]}]}
+        found = pd2r.compare(copy.deepcopy(content_), copy.deepcopy(content_))
+        self.assertEqual(found, content_)
 
     def test_an_added_line_is_new_and_a_line_only_pd2r_has_is_listed(self):
         both = variant("+5 to Strength", "Cannot Be Frozen")

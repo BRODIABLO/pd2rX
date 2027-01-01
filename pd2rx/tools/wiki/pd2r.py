@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import content, markup, snapshot
 
-# The website's switch. The in-game pages do not draw the tokens yet, so `build_wiki.py` calls `apply` for `site` only.
+# The switch of the marks, on the website and in game.
 MARKS = True
 REGISTER = "pd2rx/customizations.toml"
 NEW = "{{pd2rx:new}}"
@@ -204,6 +204,8 @@ def entries(built):
     """{(topic, page, the entry's "key" or name, which of that name): (entries list, index)}"""
     found = {}
     for topic in built["topics"]:
+        if topic.get("kind") == "prose":  # pages written for pd2rX alone: PD2R has nothing to compare them with
+            continue
         for page in topic["pages"]:
             seen = {}
             for i, entry in enumerate(page["entries"]):
