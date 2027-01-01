@@ -15,11 +15,19 @@
 // the flag for the call (nested hits from its event dispatch keep their own), and HitEvents' one call to the leech
 // (0x44d038, its only caller) is redirected to the rule. Not a hook on the leech's entry: Cartographer hooks that
 // entry (part LeechStep, map life steal), so its bytes are a jmp in the live image; the call chains through it (#2061).
+//
+// PD2's Blade Shield leeches a quarter (BRODIABLO/Diablo#2179). Its area hit's callback 0x103038f0 (installed) clears the
+// damage block without hit flag 2 ("weapon damage already in"), so the attacker's leech is added twice (0x1031b4b0 and
+// again in 1.13c's +0xddde0), then divides both leeches by 4 (0x103039a1) and hits with the flag set, which halves them.
+// D2R's callback (0x56e360) goes through the shared hit apply, which calls HitEvents with flag 0 and a damage block that
+// does not name the skill. So the callback's own call to the hit apply (0x56e438) is redirected to mark its one HitEvents.
+// SDK gap: no PluginSDK 0.6.0 event gives or changes a hit's leech; requested in D2RLoader/PluginSDK#171.
 // Leech runs on the server only; life and mana sync to clients as stats.
 #include "common.h"
 #include "../item_rules.h"
 #include "registry.h"
 
+#include "blade_shield_leech.h"
 #include "log.h"
 #include "pd2_engine.h"
 #include "sig_hook.h"
@@ -47,11 +55,20 @@ constexpr const char* LeechCallPattern =
     "b9 fd ff 00 00 66 21 4f 04 e9 ?? ?? ?? ?? 4c 8b cf 4c 8b c6 49 8b d6 49 8b cf e8 ?? ?? ?? ?? 41 83 fd 01";
 constexpr uint32_t LeechCallAt = 26;
 constexpr uint32_t LeapLifeDivisor = 3;
+// Blade Shield's callback, its call to the hit apply 0x44b2b0 (game, attacker, target, range, weapon wear): mov rdx,[rbx+8]
+// / mov r9d,ebp / mov rcx,[rbx] / mov r8,rsi / mov byte [rsp+0x20],1 / call / test byte [rsp+0x198],1 (one match in
+// 93847, 0x56e426). The 1 is free here: weapon_durability.cpp makes it 0.
+constexpr const char* ShieldCallPattern =
+    "48 8b 53 08 44 8b cd 48 8b 0b 4c 8b c6 c6 44 24 20 ?? e8 ?? ?? ?? ?? f6 84 24 98 01 00 00 01";
+constexpr uint32_t ShieldCallAt = 18;
 
 using HitEventsFn = void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept;
+using HitApplyFn = uint8_t (*)(Game*, Unit*, Unit*, int32_t, uint8_t) noexcept;
 using LeechFn = void (*)(Game*, Unit*, Unit*, uint8_t*) noexcept;
 HitEventsFn g_hitEvents = nullptr;
+HitApplyFn g_shieldHit = nullptr;
 LeechFn g_leech = nullptr;
+thread_local pd2::blade_shield::Hits t_shield;
 thread_local int32_t t_missile = 0;          // the flag of the innermost HitEvents on this thread
 thread_local Unit* t_leapUnit = nullptr;     // the Leap Attack hit in progress (LeapAttackLeech)
 thread_local Unit* t_leapVictim = nullptr;
@@ -63,9 +80,18 @@ auto Field(uint8_t* damage, int offset) noexcept -> uint32_t& {
 
 auto HitEvents(Game* game, Unit* unit, Unit* target, int32_t missile, void* damage) noexcept -> void {
 	const int32_t outer = t_missile;
+	const bool outerShield = t_shield.BeginEvents();
 	t_missile = missile;
 	g_hitEvents(game, unit, target, missile, damage);
 	t_missile = outer;
+	t_shield.EndEvents(outerShield);
+}
+
+auto ShieldHit(Game* game, Unit* unit, Unit* target, int32_t range, uint8_t wear) noexcept -> uint8_t {
+	const bool outer = t_shield.BeginApply();
+	const uint8_t hit = g_shieldHit(game, unit, target, range, wear);
+	t_shield.EndApply(outer);
+	return hit;
 }
 
 auto Leech(Game* game, Unit* unit, Unit* target, uint8_t* damage) noexcept -> void {
@@ -78,6 +104,8 @@ auto Leech(Game* game, Unit* unit, Unit* target, uint8_t* damage) noexcept -> vo
 			life >>= 1;
 			mana >>= 1;
 		}
+		life = pd2::blade_shield::Leech(life, t_shield.Current());
+		mana = pd2::blade_shield::Leech(mana, t_shield.Current());
 		if (unit != nullptr && unit == t_leapUnit && target == t_leapVictim && life != 0) {
 			const uint32_t lifeIn = life;
 			life = std::max(life / LeapLifeDivisor, 1u);
@@ -94,13 +122,15 @@ auto LeapAttackLeech(Unit* unit, Unit* victim) noexcept -> void {
 }
 
 auto InstallLeech(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
-	// The leech call first: until both are in, the HitEvents hook only keeps the flag
-	const bool on = RedirectCall(context, LeechCallPattern, LeechCallAt, reinterpret_cast<uint64_t>(&Leech),
+	// The calls first: until all are in, the HitEvents hook only keeps the flag and Blade Shield's mark
+	const bool on = RedirectCall(context, ShieldCallPattern, ShieldCallAt, reinterpret_cast<uint64_t>(&ShieldHit),
+	                             reinterpret_cast<uint64_t*>(&g_shieldHit)) &&
+	                RedirectCall(context, LeechCallPattern, LeechCallAt, reinterpret_cast<uint64_t>(&Leech),
 	                             reinterpret_cast<uint64_t*>(&g_leech)) &&
 	                sigscan::HookBySignature(context, "HitEvents", HitEventsPattern, 0, HitEventsEntry,
 	                                         sizeof(HitEventsEntry), reinterpret_cast<void*>(&HitEvents),
 	                                         reinterpret_cast<void**>(&g_hitEvents));
-	plog::Info("leech: pd2 reductions %s", on ? "on" : "FAILED (leech call or HitEvents signature or bytes)");
+	plog::Info("leech: pd2 reductions %s", on ? "on" : "FAILED (Blade Shield call, leech call or HitEvents signature or bytes)");
 	const size_t used = std::strlen(report);
 	if (used < reportSize) {
 		std::snprintf(report + used, reportSize - used, "; leech reductions%s", on ? "" : " FAILED");
