@@ -22,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import ci_local  # noqa: E402
 
+# what the gates and the hook these tests start read here (pd2rx/tools/proofs.py)
+CHILD_READS = ("pd2rx/hooks/pre-push", "pd2rx/tools/ci_local.py", "pd2rx/tools/plugin_needed.py")
+
 
 def path(*parts: str) -> str:
     """A repo path built from parts: the layout ratchet reads a quoted path literal as a reference to a real file."""
@@ -98,10 +101,11 @@ class StepsMatchWorkflow(unittest.TestCase):
         self.assertNotEqual(self.gate_names(self.named() + [{"name": "Something new"}]), [s.name for s in ci_local.STEPS])
 
     def test_a_step_only_ci_local_has_is_detected(self):
-        self.assertNotEqual(self.gate_names(self.named()[:-1]), [s.name for s in ci_local.STEPS])
+        steps = [s for s in self.named() if s["name"] != ci_local.STEPS[-1].name]
+        self.assertNotEqual(self.gate_names(steps), [s.name for s in ci_local.STEPS])
 
     def test_a_reordered_step_is_detected(self):
-        steps = self.named()
+        steps = [s for s in self.named() if s["name"] not in ci_local.SETUP_STEPS]
         steps[-2], steps[-1] = steps[-1], steps[-2]
         self.assertNotEqual(self.gate_names(steps), [s.name for s in ci_local.STEPS])
 
@@ -120,7 +124,21 @@ class PluginSelection(unittest.TestCase):
         self.assertTrue(ci_local.plugin_needed(["toolkit.version"]))
 
     def test_other_changes_skip_the_build(self):
-        self.assertFalse(ci_local.plugin_needed(["pd2rx/tools/ci_local.py", path("tools", "x.py"), path("files", "data", "a.txt"), "plugins.txt"]))
+        self.assertFalse(ci_local.plugin_needed(["pd2rx/tools/ci_local.py", "pd2rx/README.md", path("docs", "x.md")]))
+
+    def test_the_workflow_asks_the_same_rule_and_skips_only_on_a_plain_no(self):
+        steps = {s.get("name"): s for s in workflow_steps()}
+        self.assertIn("python pd2rx/tools/plugin_needed.py --base", steps["Plugin inputs"]["run"])
+        self.assertEqual(steps["Plugin inputs"]["id"], "plugin")
+        self.assertEqual(steps["Plugin build and tests"]["if"], "steps.plugin.outputs.needed != 'false'")
+        self.assertEqual([name for name, s in steps.items() if name and "if" in s],
+                         ["Last plugin build", "Plugin build and tests", "Keep the plugin build"])
+
+    def test_only_a_pull_request_leaves_out_tests_or_starts_from_a_kept_build(self):
+        job = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))["jobs"]["ci"]
+        self.assertEqual(job["env"]["PD2RX_SKIP_UNCHANGED"], "${{ github.event_name == 'pull_request' }}")
+        restore = next(s for s in job["steps"] if s.get("name") == "Last plugin build")
+        self.assertTrue(restore["if"].endswith("&& github.event_name == 'pull_request'"))
 
     def test_full_selects_it_always(self):
         self.assertTrue(ci_local.plugin_needed([], full=True))
@@ -497,13 +515,17 @@ class ChangedPaths(unittest.TestCase):
     def setUp(self):
         git_fixture.isolate_tool(self, ci_local)
         self.tmp = tempfile.TemporaryDirectory()
-        self.repo = Path(self.tmp.name)
+        home = Path(self.tmp.name)
+        git_fixture.seeded("changed_paths", self.start, home)
+        self.repo = home
+
+    def start(self, folder):
+        self.repo = folder
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "t@t")
         self.git("config", "user.name", "t")
         self.commit("base.txt")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        self.main = self.git("rev-parse", "HEAD")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -540,16 +562,10 @@ class PushedCommitFixture(unittest.TestCase):
     def setUp(self):
         git_fixture.isolate_tool(self, ci_local)
         self.tmp = tempfile.TemporaryDirectory()
-        self.repo = Path(self.tmp.name) / "repo"
         self.parent = Path(self.tmp.name) / "gates"
-        self.repo.mkdir()
-        self.git("init", "-q", "-b", "main")
-        self.git("config", "user.email", "t@t")
-        self.git("config", "user.name", "t")
-        (self.repo / "check.py").write_text("import sys\nsys.exit(open('marker.txt').read().strip() != 'good')\n",
-                                            encoding="utf-8")
-        self.head = self.commit("good")
-        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        home = Path(self.tmp.name) / "repo"
+        self.head = git_fixture.seeded("pushed_commit", self.start, home)
+        self.repo = home
         step = ci_local.Step("Marker", (("python", "check.py"),), ("python check.py",))
         self.trees = []
         self.during_first_run = None  # an edit a test makes while the first run is going
@@ -563,6 +579,17 @@ class PushedCommitFixture(unittest.TestCase):
                             ("plugin_tool_problems", lambda env: []),
                             ("ascii_temp", lambda env, repo: self.parent)):
             self.enterContext(mock.patch.object(ci_local, name, value))
+
+    def start(self, folder):
+        self.repo = folder
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t")
+        self.git("config", "user.name", "t")
+        (self.repo / "check.py").write_text("import sys\nsys.exit(open('marker.txt').read().strip() != 'good')\n",
+                                            encoding="utf-8")
+        head = self.commit("good")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        return head
 
     def tearDown(self):
         self.tmp.cleanup()

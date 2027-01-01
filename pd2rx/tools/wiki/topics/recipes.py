@@ -1,5 +1,6 @@
 """The Horadric Cube pages: every enabled cubemain row in one player-facing group, or left out with a reason."""
 
+import functools
 import itertools
 import re
 
@@ -732,6 +733,7 @@ def matcher(gen):
     types = {r["Code"]: r for r in gen.tables.table("itemtypes")}
     uniques = {r["index"]: r["code"] for r in gen.tables.table("uniqueitems")}
 
+    @functools.cache  # the same few thousand questions, millions of times
     def ancestors(code):
         found, todo = set(), [code]
         while todo:
@@ -741,6 +743,7 @@ def matcher(gen):
                 todo += [types.get(kind, {}).get("Equiv1"), types.get(kind, {}).get("Equiv2")]
         return found
 
+    @functools.cache
     def is_a(kind, code):
         base = uniques.get(code, code)
         if kind in (code, base, "any"):
@@ -750,6 +753,7 @@ def matcher(gen):
             return kind in ancestors(item.get("type")) | ancestors(item.get("type2"))
         return base in types and kind in ancestors(base)
 
+    @functools.cache
     def covers(earlier, later):
         (code, count, flags), (other, needed, asked) = earlier, later
         if count != needed or not is_a(code, other) or not flags - {"upg"} <= asked:

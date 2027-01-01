@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiki_updates  # noqa: E402
-from git_fixture import isolate_tool, run  # noqa: E402
+from git_fixture import isolate_tool, run, seeded  # noqa: E402
 from wiki import corrections, source  # noqa: E402
 
 FIXTURES = ROOT / "pd2rx/tests/fixtures"
@@ -57,6 +57,7 @@ def repository(folder, name, files):
     git(work, "commit", "-q", "-m", "start")
     git(work, "push", "-q", "origin", "HEAD:main")
     git(work, "branch", "-q", "--set-upstream-to=origin/main")
+    git(work, "remote", "set-url", "origin", f"../{name}.git")  # no absolute path: git_fixture.seeded copies both
     return bare, work
 
 
@@ -163,7 +164,6 @@ class Job(unittest.TestCase):
             entry["file"] = f"pages/{title.replace(':', '__').replace(' ', '_')}.wiki"
             files[entry["file"]] = pages.setdefault(title, "")
         files["index.json"] = json.dumps(index)
-        self.wiki_bare, self.wiki = repository(self.folder, "wiki", files)
 
         body = source.sections(ELEMENTAL, 2)["Hurricane"]
         self.entry = {"page": "Elemental Skills", "section": "Hurricane", "wiki_sha": corrections.fingerprint(body),
@@ -171,11 +171,18 @@ class Job(unittest.TestCase):
         self.settings = json.loads((ROOT / "pd2rx/wiki/updates.json").read_text(encoding="utf-8"))
         self.settings.update(enabled=True, wiki=HOST, sitemap=f"{HOST}/sitemap-index.xml", api=f"{HOST}/w/api.php",
                              baseline={"season": 14, "patch": 2, "dll_sha256": "a" * 64})
-        self.pin = git(self.wiki, "rev-parse", "HEAD")
-        self.root_bare, self.root = repository(self.folder, "pd2rX", {
-            "pd2rx/wiki/pin.txt": self.pin + "\n", "pd2rx/wiki/corrections/druid-elemental.json": json.dumps([self.entry]),
-            "pd2rx/wiki/updates.json": json.dumps(self.settings),
-            "pd2-baseline.json": json.dumps({"dlls": {"ProjectDiablo.dll": "a" * 64}})})
+
+        def start(folder):
+            pin = git(repository(folder, "wiki", files)[1], "rev-parse", "HEAD")
+            repository(folder, "pd2rX", {
+                "pd2rx/wiki/pin.txt": pin + "\n", "pd2rx/wiki/corrections/druid-elemental.json": json.dumps([self.entry]),
+                "pd2rx/wiki/updates.json": json.dumps(self.settings),
+                "pd2-baseline.json": json.dumps({"dlls": {"ProjectDiablo.dll": "a" * 64}})})
+            return pin
+
+        self.pin = seeded("wiki_updates", start, self.folder)
+        self.wiki_bare, self.wiki = self.folder / "wiki.git", self.folder / "wiki"
+        self.root_bare, self.root = self.folder / "pd2rX.git", self.folder / "pd2rX"
         self.site = FakeWiki({title: text or f"{title}.\n" for title, text in pages.items()})
         self.hub, self.waits = FakeGitHub(self.folder), []
         # The sample tables, plus the icon sheet the website reads (as in test_wiki.py).
@@ -482,7 +489,7 @@ class Switch(Job):
         with tempfile.TemporaryDirectory() as folder:
             output = Path(folder) / "output"
             output.touch()  # the runner makes the file before the step
-            run(["powershell", "-NoProfile", "-Command", f"$state = 'on=true'; {line}"], check=True,
+            run(["powershell", "-NoProfile", "-Command", f"$state = 'on=true'; {line}"], check=True, cwd=folder,
                 capture_output=True, env={**os.environ, "GITHUB_OUTPUT": str(output)})
             self.assertEqual(output.read_bytes().removeprefix(codecs.BOM_UTF8).splitlines(), [b"on=true"])
 
