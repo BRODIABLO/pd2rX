@@ -35,7 +35,8 @@ def link(match):
 
 def inline(text):
     text = re.sub(r"'''(.+?)'''", r"**\1**", text)
-    text = re.sub(r"<br\s*/?>|</?[a-z][^<>]*>|__[A-Z]+__", " ", text.replace("''", ""))
+    text = re.sub(r"</?span\b[^<>]*>", "", text.replace("''", ""))  # colour only: it adds no space
+    text = re.sub(r"<br\s*/?>|</?[a-z][^<>]*>|__[A-Z]+__", " ", text)
     text = re.sub(r"\{\{[^{}]*\}\}", "", LINK.sub(link, text))
     return " ".join(text.replace("&nbsp;", " ").split())
 
@@ -81,8 +82,23 @@ def table(lines):
 def blocks(body):
     body = re.sub(r"(?s)<!--.*?-->|</?noinclude>", "", body)
     out, last, held = [], None, None  # held: the lines of the table being read
+    boxed = False  # inside a "non-table": a collapsed box the wiki builds from a table; its content draws as text
     for line in body.split("\n"):
         line = line.strip()
+        if held is None:
+            if line.startswith("{|") and "non-table" in line:
+                boxed, last = True, None
+                continue
+            if boxed and line in ("|}", "|-", "|"):
+                boxed, last = line != "|}", None
+                continue
+            if boxed and line.startswith("|+"):
+                out.append({"type": "h3", "text": inline(line[2:])})
+                last = None
+                continue
+        indented = line.startswith((":", ";"))
+        if indented and ITEM.fullmatch(line.lstrip(":; ")):
+            line, indented = line.lstrip(":; "), False
         if held is not None or line.startswith("{|"):
             held = (held or []) + [line]
             if line.startswith("|}"):
@@ -106,9 +122,11 @@ def blocks(body):
             text = inline(line.lstrip(":;"))
             if not text:
                 continue
-            if last and last["type"] == "p" and not line.startswith((":", ";")):
+            if last and last["type"] == "p" and not indented and not last.get("indented"):
                 last["text"] += f" {text}"
             else:
-                last = {"type": "p", "text": text}
+                last = {"type": "p", "text": text, **({"indented": True} if indented else {})}
                 out.append(last)
+    for block in out:
+        block.pop("indented", None)
     return out

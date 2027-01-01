@@ -15,6 +15,10 @@ from wiki.topics import mechanics  # noqa: E402
 PAGE = (Path(__file__).parent / "test_wiki_mechanics_general.wiki").read_text(encoding="utf-8")
 # the lines of PAGES-READY.md's "General Changes" corrections table, one number per row
 ROWS = (12, 39, 40, 41, 42, 50, 59, 60, 62, 64, 65, 84, 90, 91, 98, 107, 107, 122, 131, 135, 137, 139, 171, 231, 234)
+# the same for its "Game Mechanics" table; 135 and 170 and 371 and 481 are more than one change
+GAME_PAGE = (Path(__file__).parent / "test_wiki_mechanics_game.wiki").read_text(encoding="utf-8")
+GAME_ROWS = (8, 9, 31, 39, 81, 85, 90, 135, 135, 170, 170, 294, 298, 300, 334, 371, 371, 382, 392, 401, 426,
+             467, 477, 479, 481, 481, 481, 481, 518, 520, 574, 630)
 
 
 def context(tree=None):
@@ -55,6 +59,27 @@ class Wikitext(unittest.TestCase):
         self.assertEqual(wikitext.blocks(body), [{"type": "table", "rows": [
             ["Level", "Damage", "Damage"], ["1", "[[A|a]]", "3"], ["1", "4", "5"]]}])
 
+    def test_a_collapsed_box_draws_as_its_content(self):
+        body = ('{| class="non-table mw-collapsible"\n|+ Example\n|-\n|\n* One\n\nText.\n{| class="wikitable"\n'
+                "! A\n|-\n| 1\n|}\n|}\nAfter.\n")
+        self.assertEqual(wikitext.blocks(body), [
+            {"type": "h3", "text": "Example"},
+            {"type": "ul", "items": ["One"], "depth": 0},
+            {"type": "p", "text": "Text."},
+            {"type": "table", "rows": [["A"], ["1"]]},
+            {"type": "p", "text": "After."}])
+
+    def test_indented_lines_are_lists_or_paragraphs_of_their_own(self):
+        self.assertEqual(wikitext.blocks(":CC = chance\nTotal\n:* One\n:: Two\n"), [
+            {"type": "p", "text": "CC = chance"},
+            {"type": "p", "text": "Total"},
+            {"type": "ul", "items": ["One"], "depth": 0},
+            {"type": "p", "text": "Two"}])
+
+    def test_a_coloured_word_keeps_its_neighbours(self):
+        body = '[<span class="a">Life</span>/<span class="b">Mana</span>] one<br />two'
+        self.assertEqual(wikitext.inline(body), "[Life/Mana] one two")
+
     def test_sections_end_at_the_next_heading(self):
         found = wikitext.sections("intro\n== A ==\na\n=== B ===\nb\n==== C ====\nc\n")
         self.assertEqual([(level, name) for level, name, _ in found], [(0, None), (2, "A"), (3, "B")])
@@ -62,17 +87,19 @@ class Wikitext(unittest.TestCase):
 
 
 class GeneralChangesCorrections(unittest.TestCase):
+    TITLE, TEXT, SHEET = "General Changes", PAGE, ROWS
+
     def setUp(self):
         path = ROOT / "pd2rx/wiki/corrections/mechanics.json"
-        self.entries = [e for e in json.loads(path.read_text(encoding="utf-8")) if e["page"] == "General Changes"]
+        self.entries = [e for e in json.loads(path.read_text(encoding="utf-8")) if e["page"] == self.TITLE]
 
     def test_every_row_of_the_fact_sheet_has_its_correction(self):
         found = (re.match(r"PAGES-READY line (\d+):", e["why"]) for e in self.entries)
-        self.assertEqual(Counter(int(m[1]) for m in found if m), Counter(ROWS))
+        self.assertEqual(Counter(int(m[1]) for m in found if m), Counter(self.SHEET))
 
     def test_each_correction_applies_once_to_the_page(self):
         left = list(self.entries)
-        for _level, name, body in wikitext.sections(PAGE):
+        for _level, name, body in wikitext.sections(self.TEXT):
             mine = [e for e in left if e["section"] == (name or mechanics.INTRO)]
             text, applied, flagged = corrections.apply(body, mine)
             self.assertEqual((flagged, len(applied)), ([], len(mine)), name)
@@ -82,6 +109,41 @@ class GeneralChangesCorrections(unittest.TestCase):
                     self.assertNotIn(entry["find"], text, entry["why"])
                     self.assertIn(entry["text"], text, entry["why"])
         self.assertEqual(left, [])
+
+
+class GameMechanicsCorrections(GeneralChangesCorrections):
+    TITLE, TEXT, SHEET = "Game Mechanics", GAME_PAGE, GAME_ROWS
+
+    def page_blocks(self):
+        found = []
+        for _level, name, body in wikitext.sections(self.TEXT):
+            mine = [e for e in self.entries if e["section"] == (name or mechanics.INTRO)]
+            found += wikitext.blocks(corrections.apply(body, mine)[0])
+        return found
+
+    def test_the_splash_tiers_are_drawn(self):
+        drawn = json.dumps(self.page_blocks())
+        for text in ("Your splash tier sets the base splash radius", "You and your mercenary have no limit"):
+            self.assertIn(text, drawn)
+
+    def test_no_markup_the_pages_cannot_draw_is_left(self):
+        drawn = json.dumps(self.page_blocks())
+        for markup in ("frac{", "lfloor", "{|", "|}", "omod", "theamazonbasin", "discord"):
+            self.assertNotIn(markup, drawn)
+
+
+class SplitPages(unittest.TestCase):
+    def test_game_mechanics_splits_at_a_section_of_the_wiki(self):
+        entries = [{"name": name} for name in ("Introduction", "Crushing Blow", mechanics.SPLIT_AT, "Distance")]
+        first, second = mechanics.split("Game Mechanics", entries)
+        self.assertEqual(first[0], "Game Mechanics")
+        self.assertEqual([(e["name"], e.get("level")) for e in first[1]],
+                         [("Introduction", None), ("Crushing Blow", None), (mechanics.SPLIT_AT, 0), ("Distance", 0)])
+        self.assertEqual((second[0], [e["name"] for e in second[1]]), (mechanics.SECOND, ["Open Wounds", "Distance"]))
+
+    def test_a_page_without_that_section_stays_whole(self):
+        entries = [{"name": "General Balancing"}]
+        self.assertEqual(mechanics.split("General Changes", entries), [("General Changes", entries)])
 
 
 if __name__ == "__main__":

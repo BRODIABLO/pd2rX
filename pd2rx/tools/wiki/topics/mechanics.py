@@ -9,9 +9,11 @@ from . import pd2rx_features
 
 ORDER = 700  # place among the topics
 ALL_PAGE = {"id": "All Mechanics", "title": "All Mechanics pages", "wiki_page": "General Changes",
-            "sections": ["General Changes"]}
+            "sections": ["General Changes", "Game Mechanics"]}
 INTRO = "Introduction"  # the name corrections use for the text before the first heading
 ZONES = ("Abaddon", "Pit of Acheron", "Infernal Pit")
+# Game Mechanics passes the 1,000 widgets an in-game page may hold: it splits at one of the wiki's own sections
+SPLIT_AT, SECOND = "Open Wounds", "Game Mechanics: Wounds to Movement"
 
 
 def density(context):
@@ -26,8 +28,10 @@ def links_built(context):
 
     The pd2rX pages come from their file names: building that topic here would build this one again, without end."""
     from .. import content  # content reads this folder while it is imported
-    found = {path.stem.replace("_", " "): [path.stem.replace("_", " ")] * 2
-             for path in pd2rx_features.FOLDER.glob("*.md")}
+    own = ("General Changes", "Game Mechanics")  # this topic's own pages, not built here: that would be a loop
+    found = {name: [name, name] for name in own}
+    found.update({path.stem.replace("_", " "): [path.stem.replace("_", " ")] * 2
+                  for path in pd2rx_features.FOLDER.glob("*.md")})
     for module in content.topic_list():
         if module.__name__ in (__name__, pd2rx_features.__name__):
             continue
@@ -57,13 +61,26 @@ def entries(context, title, tables):
     return out
 
 
+def split(title, found):
+    """[(page title, its entries)]: the wiki page as the pages we make of it."""
+    at = next((i for i, entry in enumerate(found) if title == "Game Mechanics" and entry["name"] == SPLIT_AT), 0)
+    if not at:
+        return [(title, found)]
+    # the builder looks for a correction's section under the wiki page's own title: the first page keeps the names of
+    # the sections that moved, as entries that draw nothing
+    stubs = [{"name": entry["name"], "level": 0, "blocks": [], "links": {}, "corrections": []} for entry in found[at:]]
+    return [(title, found[:at] + stubs), (SECOND, found[at:])]
+
+
 def build(context):
     pages = []
     # a tree without the table (the builder's own test repositories hold few) has no pages
     if (context.gen.tables.root / "files/data/global/excel/levels.txt").is_file():
-        title = "General Changes"
-        found = entries(context, title, {"General Balancing": [density(context)]})
-        pages.append({"id": title, "title": title, "label": title, "wiki_page": title, "entries": found})
+        for title, tables in (("General Changes", {"General Balancing": [density(context)]}), ("Game Mechanics", {})):
+            found = entries(context, title, tables)
+            if found:  # a page of wiki text only has nothing to show in a build without it
+                pages += [{"id": name, "title": name, "label": name, "wiki_page": title, "entries": part}
+                          for name, part in split(title, found)]
     # without pages, name a wiki page every checkout has: the builder lists all_page's source either way
     all_page = ALL_PAGE if pages else {**ALL_PAGE, "wiki_page": "MediaWiki:Sidebar"}
     return {"id": "mechanics", "title": "Mechanics", "kind": "mechanics", "all_page": all_page, "pages": pages}

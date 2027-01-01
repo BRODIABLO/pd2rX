@@ -526,5 +526,661 @@
     "find": "* Fixed a bug that prevented champion/boss monsters from being blue & purple\n",
     "text": "",
     "why": "left off: waits for a game check"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Numbers (Rounding)",
+    "wiki_sha": "33956aeb2e612562",
+    "find": " To maintain synchronization and performance on late 1990s-era computers, the game rounds down most calculations to keep computational and memory overhead low.",
+    "text": "",
+    "why": "left off: history"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Numbers (Rounding)",
+    "wiki_sha": "33956aeb2e612562",
+    "find": "* \"Instant\" Damage \n** Physical Attacks and Spells, Instant Elemental Attacks and Spells excluding Poison damage, Percent-Based Damage (Static Field and Crushing Blow) \n",
+    "text": "",
+    "why": "PAGES-READY line 9: Code-9f: removed with line 8"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Numbers (Rounding)",
+    "wiki_sha": "33956aeb2e612562",
+    "find": "* \"Per-Frame\" Damage",
+    "text": "* Damage, instant damage too, is tracked in 256ths of a point like life; each step drops what is smaller than 1/256.\n* \"Per-Frame\" Damage",
+    "why": "PAGES-READY line 8: the same statement, in the list it belongs to"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Numbers (Rounding)",
+    "wiki_sha": "33956aeb2e612562",
+    "find": "* Projectile Speed",
+    "text": "* Projectile Speed (the speed a missile gains per skill level is rounded down to a whole unit first)",
+    "why": "PAGES-READY line 31: Code-9f optional note"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Melee Splash",
+    "wiki_sha": "f8444bdd3a5e366b",
+    "find": "An attack's splash damage is rolled once and applied according to each enemy's resistances, but effects",
+    "text": "Each splashed enemy gets its own damage roll, then its resistances apply. Effects",
+    "why": "PAGES-READY line 39: SplashOne"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Melee Splash",
+    "wiki_sha": "f8444bdd3a5e366b",
+    "find": "* Stun\n* Knockback\n",
+    "text": "",
+    "why": "left off: a game check still decides (C10)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Melee Splash",
+    "wiki_sha": "f8444bdd3a5e366b",
+    "find": "The total splash damage would be 1001-15000 damage.",
+    "text": "The splash damage, before your splash tier's percent, would be 1001-15000.",
+    "why": "wording: splashed enemies take the splash tier's percent"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Melee Splash",
+    "wiki_sha": "f8444bdd3a5e366b",
+    "find": "And if they crit then",
+    "text": "And with a Deadly Strike",
+    "why": "wording: a Critical Strike doubles, not 1.5x"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Splash Radius",
+    "wiki_sha": "f7e2e6c0ba163dba",
+    "find": "{| class=\"wikitable\"\n|+ Base Splash Radius\n! scope=\"col\" | Splash Distance (Tiles)\n! scope=\"col\" | 2 !! scope=\"col\" | 3 !! scope=\"col\" | 4 !! scope=\"col\" | 5 !! scope=\"col\" | 6 !! scope=\"col\" | 7 !! scope=\"col\" | 8 !! scope=\"col\" | 9 !! scope=\"col | 10\n|-\n! scope=\"row\" | Radius (yards)\n|1.33||2||2.66||3.33||4||4.66||5.33||6||6.66\n|-\n! scope=\"row\" | Creatures/Items\n|Ravens||Skeletons<br />Wolves||Normal Weapons<br />Fire Golem||Exceptional Weapons<br />Elite Weapons<br />Grizzlies<br />Clay/Blood/Iron Golems<br />\"Splashing\" Map Affix <br /> || || || || ||\n|}<!--This data is verified from gamefiles - skills.txt, monprop.txt, missiles.txt, and the discord mod support channel -->",
+    "text": "Your splash tier sets the base splash radius (tier 0: 0.66 yards; tiers 1-3: 1.33; tiers 4-6: 2; tiers 7-8: 2.66; tier 9: 3.33). Each +20% increased splash radius adds 0.66 yards. Summons use their owner's tier. Splashed enemies take 20, 30, 40, 50, 60, 70, 80, 90, 100 and 100% of the damage at tiers 0 to 9.\n",
+    "why": "PAGES-READY line 81: splash_ladder.h"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Splash Radius",
+    "wiki_sha": "f7e2e6c0ba163dba",
+    "find": "There is no upper limit of Splash Radius.",
+    "text": "You and your mercenary have no limit on the base radius. The base radius stops at 2 yards for Skeletons, Spirit Wolves and Dire Wolves, and at 3.33 yards for Clay, Blood and Fire Golems, Grizzlies and revived monsters. Increased splash radius adds on top.",
+    "why": "PAGES-READY line 85: splash_ladder.h"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Melee splash and ranged weapons",
+    "wiki_sha": "643fc0da66e57075",
+    "find": "The specific base Splash Radius will match the Item Tier of the Weapon, not the gloves (e.g., Hand of Broc with a Demon Crossbow will have a 5-tile splash, whereas Steelrend with a Short Bow will have a 4-tile splash).",
+    "text": "The base splash radius comes from your splash tier, not from the weapon.",
+    "why": "PAGES-READY line 90: splash_ladder.h"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Attack Speed",
+    "wiki_sha": "1a1f28b3ae24f049",
+    "find": "Project Diablo 2 uses",
+    "text": "pd2rX uses",
+    "why": "wording: this page is about pd2rX"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Attack Speed",
+    "wiki_sha": "1a1f28b3ae24f049",
+    "find": " This is a formalization of the Lord of Destruction \"WSM bug\" as an official mechanic.",
+    "text": "",
+    "why": "left off: history"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Local and Global Affixes",
+    "wiki_sha": "881323262f212757",
+    "find": "This only applies to ''Attacks'' when dual wielding. Non-Attack skills, even physical ones such as Mind Blast, will benefit from all affixes on both weapons.\n",
+    "text": "",
+    "why": "left off: a game check still decides (H6)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Local and Global Affixes",
+    "wiki_sha": "881323262f212757",
+    "find": "* Attacker Takes Damage\n",
+    "text": "",
+    "why": "left off: a game check still decides (C9)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Local and Global Affixes",
+    "wiki_sha": "881323262f212757",
+    "find": "* -% to Enemy Physical Resistance\n",
+    "text": "",
+    "why": "PAGES-READY line 135: phys pierce is global in pd2rX (#3610)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Local and Global Affixes",
+    "wiki_sha": "881323262f212757",
+    "find": "* -% to Enemy (Non-Physical Element) Resistance",
+    "text": "* -% to Enemy (Non-Physical Element) Resistance\n* -% to Enemy Physical Resistance",
+    "why": "PAGES-READY line 135: the same line, in the Global list"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Local and Global Affixes",
+    "wiki_sha": "881323262f212757",
+    "find": "<b>Affixes without 100% confirmation on global/local status</b>\n*% Critical/Deadly Strike Multiplier (probably local) \n",
+    "text": "*% Critical/Deadly Strike Multiplier\n",
+    "why": "proven local: both stats are damagerelated in itemstatcost (FACTS 101-102)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Critical Damage",
+    "wiki_sha": "8084283ef677d7d4",
+    "find": "Critical damage has been balanced to improve itemization by making the power of Deadly Strike more comparable to other item stats.\n",
+    "text": "",
+    "why": "left off: design intent"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Critical Damage",
+    "wiki_sha": "8084283ef677d7d4",
+    "find": "[[Insight]])",
+    "text": "[[Insight]], [[Stalker's Cull]], [[Warshrike]], [[Deception]])",
+    "why": "PAGES-READY line 170: item_crit_chance rows"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Critical Damage",
+    "wiki_sha": "8084283ef677d7d4",
+    "find": "[[Joust]]) ",
+    "text": "[[Joust]]) \n* Items with Critical Damage Multiplier: [[Stalker's Cull]], [[Warshrike]], [[Deathbit]], [[Deception]] and throwing knives (built-in bonus)\n\nArrows, bolts and thrown weapons always deal double damage on a critical; Critical Multiplier bonuses do not apply to them.",
+    "why": "PAGES-READY line 170: Code-11e 3"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Critical Damage",
+    "wiki_sha": "8084283ef677d7d4",
+    "find": "consider an Amazon with:",
+    "text": "consider an Amazon attacking in melee, with:",
+    "why": "wording: Critical Multiplier applies to melee only"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Reductions",
+    "wiki_sha": "2fb2f8772ed191f4",
+    "find": "* ''Blade Shield:'' 1/2 [<span class=\"d2-red\">Life</span>/<span class=\"d2-blue\">Mana</span>]\n",
+    "text": "",
+    "why": "left off: bugs #2178/#2179 (PD2 takes 1/4 of Blade Shield's leech, pd2rX all of it)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Reductions",
+    "wiki_sha": "2fb2f8772ed191f4",
+    "find": "'''Zone leech reduction'''\n* ''PvP maps:'' set leech to 0% [<span class=\"d2-red\">Life</span>/<span class=\"d2-blue\">Mana</span>]\n\n",
+    "text": "",
+    "why": "left off: PvP is cut"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Reductions",
+    "wiki_sha": "2fb2f8772ed191f4",
+    "find": "in Project Diablo 2",
+    "text": "in pd2rX",
+    "why": "wording: this page is about pd2rX"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Reductions",
+    "wiki_sha": "2fb2f8772ed191f4",
+    "find": "** If not listed on the above page, it is ''probably''  unchanged from LoD. LoD Drain Effectiveness numbers can be found elsewhere, such as [https://www.theamazonbasin.com/wiki/index.php/Drain_effectiveness The Amazon Basin.]\n",
+    "text": "",
+    "why": "left off: speculation and an external link"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "<math>\\color{Tan} \n\\text{leeched life or mana} = \\lfloor \\lfloor \\lfloor \\text{leech} \\cdot \\text{attack reduction} \\cdot \\text{skill reduction} \\rfloor \\cdot 64 \\cdot \\text{difficulty reduction} \\rfloor \\cdot \\text{physical damage} \\cdot \\text{drain effectiveness} \\div 64 \\div 100 \\rfloor\n</math>",
+    "text": "Leeched life or mana = leech x attack reduction x skill reduction (rounded down), x 64 x difficulty reduction (rounded down), x physical damage x drain effectiveness / 64 / 100 (rounded down).",
+    "why": "left off: colour markup; the formula as text"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "''Note: Bracketed values are rounded down''\n",
+    "text": "",
+    "why": "left off: the formula as text has no brackets"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "The Cow Queen:",
+    "text": "a Hell Bovine (Hell difficulty):",
+    "why": "PAGES-READY line 294: no Cow Queen in monstats"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "<math>\\color{Tan}\n\\begin{aligned}\n& \\lfloor \\lfloor \\lfloor 7 \\cdot \\frac{1}{2} \\cdot \\frac{1}{3} \\rfloor \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 5000 \\cdot 0.2 \\div 64 \\div 100 \\rfloor \\\\\n& \\lfloor \\lfloor 1 \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 5000 \\cdot 0.2 \\div 64 \\div 100 \\rfloor \\\\",
+    "text": ": 7 x 1/2 x 1/3, rounded down = 1\n: 1 x 64 x 1/3, rounded down = 21",
+    "why": "PAGES-READY line 298: the formula as text; drain 0.66 replaces 0.2"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "& \\lfloor 21 \\cdot 5000 \\cdot 0.2 \\div 64 \\div 100 \\rfloor = 3\\text{ hp leeched}\n\\end{aligned}\n</math>",
+    "text": ": 21 x 5000 x 0.66 / 64 / 100, rounded down = 10 hp leeched",
+    "why": "PAGES-READY line 300: floor(21*5000*0.66/6400)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "<math>\\color{Tan}\n\\begin{aligned}\n& \\lfloor \\lfloor \\lfloor 9 \\cdot \\frac{1}{2} \\rfloor \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 3000 \\cdot 0.5 \\div 64 \\div 100 \\rfloor \\\\\n& \\lfloor \\lfloor 4 \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 3000 \\cdot 0.5 \\div 64 \\div 100 \\rfloor \\\\\n& \\lfloor 85 \\cdot 3000 \\cdot 0.5 \\div 64 \\div 100 \\rfloor = 19\\text{ hp leeched}\n\\end{aligned}\n</math>",
+    "text": ": 9 x 1/2, rounded down = 4\n: 4 x 64 x 1/3, rounded down = 85\n: 85 x 3000 x 0.5 / 64 / 100, rounded down = 19 hp leeched",
+    "why": "the formula as text"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "| 80*",
+    "text": "| 70*",
+    "why": "PAGES-READY line 334: PrimeEvilBlowDivisor"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "1/80*",
+    "text": "1/70*",
+    "why": "PAGES-READY line 371: PrimeEvilBlowDivisor"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "1/120*",
+    "text": "1/105*",
+    "why": "PAGES-READY line 371: PrimeEvilBlowDivisor"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"col\" | Divisor (PD2) !! scope=\"col\" | <span class=\"omod\">Divisor (LoD)</span>",
+    "text": "! scope=\"col\" | Divisor",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Most Enemies\n| 8 || <span class=\"omod\">4</span>",
+    "text": "! scope=\"row\" | Most Enemies\n| 8",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Superuniques\n| 8 || <span class=\"omod\">8</span>",
+    "text": "! scope=\"row\" | Superuniques\n| 8",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Prime Evils*\n| 70* || <span class=\"omod\">8</span>",
+    "text": "! scope=\"row\" | Prime Evils*\n| 70*",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Map Bosses\n| 30 || <span class=\"omod\">N/A</span>",
+    "text": "! scope=\"row\" | Map Bosses\n| 30",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Players and Mercenaries\n| 10 || <span class=\"omod\">10</span>",
+    "text": "! scope=\"row\" | Players and Mercenaries\n| 10",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"col\" | Multiplier (PD2) !! scope=\"col\" | Multiplier (LoD)",
+    "text": "! scope=\"col\" | Multiplier",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Melee \n| 1 || <span class=\"omod\">1</span>",
+    "text": "! scope=\"row\" | Melee \n| 1",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Ranged \n| 1.5 || <span class=\"omod\">2</span>",
+    "text": "! scope=\"row\" | Ranged \n| 1.5",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"col\" | Melee<br />(PD2) !! scope=\"col\" | Ranged<br />(PD2) !! scope=\"col\" | Melee<br />(LoD) !! scope=\"col\" | Ranged<br />(LoD)",
+    "text": "! scope=\"col\" | Melee !! scope=\"col\" | Ranged",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Most Enemies\n| <span class=\"nmod\">1/8</span> || <span class=\"nmod\">1/12</span> || <span class=\"omod\">1/4</span> || <span class=\"omod\">1/8</span>",
+    "text": "! scope=\"row\" | Most Enemies\n| <span class=\"nmod\">1/8</span> || <span class=\"nmod\">1/12</span>",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Superuniques\n| <span class=\"nmod\">1/8</span> || <span class=\"nmod\">1/12</span> || <span class=\"omod\">1/8</span> || <span class=\"omod\">1/16</span>",
+    "text": "! scope=\"row\" | Superuniques\n| <span class=\"nmod\">1/8</span> || <span class=\"nmod\">1/12</span>",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Prime Evils*\n| <span class=\"nmod\">1/70*</span> ||<span class=\"nmod\">1/105*</span> || <span class=\"omod\">1/8</span> || <span class=\"omod\">1/16</span>",
+    "text": "! scope=\"row\" | Prime Evils*\n| <span class=\"nmod\">1/70*</span> ||<span class=\"nmod\">1/105*</span>",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Map Bosses\n| <span class=\"nmod\">1/30</span> ||<span class=\"nmod\">1/45</span> || <span class=\"omod\">N/A</span> || <span class=\"omod\">N/A</span>",
+    "text": "! scope=\"row\" | Map Bosses\n| <span class=\"nmod\">1/30</span> ||<span class=\"nmod\">1/45</span>",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "! scope=\"row\" | Players and Mercenaries\n| <span class=\"nmod\">1/10</span> || <span class=\"nmod\">1/15</span> || <span class=\"omod\">1/10</span> || <span class=\"omod\">1/20</span>",
+    "text": "! scope=\"row\" | Players and Mercenaries\n| <span class=\"nmod\">1/10</span> || <span class=\"nmod\">1/15</span>",
+    "why": "left off: LoD column, no table or code of ours proves it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow",
+    "wiki_sha": "a51821003aa8bad3",
+    "find": "<math>\\color{Tan} \\text{CBDamage} = \\frac{1}{(8 + \\text{missing hp}\\%)\\ \\cdot 10}</math>.",
+    "text": "On Prime Evils each Crushing Blow removes 1 / (70 + 10 x missing life %) of their current life (1/70 melee, 1/105 ranged at full life).",
+    "why": "PAGES-READY line 382: boss_sets.h"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Player Count Scaling",
+    "wiki_sha": "8134358ea931bda3",
+    "find": "<math>\\color{Tan} \\text{CBDamage} = \\frac{1}{divisor + \\left( \\frac{\\text{pCount} \\cdot 70}{50} \\right)} \\text{  or  } \\frac{1}{divisor + (1.4 \\cdot \\text{pCount})}</math>",
+    "text": "Each player after the first adds 1.4 to the divisor (up to 8 players).",
+    "why": "PAGES-READY line 392: BlowDivisor"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Player Count Scaling",
+    "wiki_sha": "8134358ea931bda3",
+    "find": "| <math>\\color{tan}{\\frac{1}{8}}</math> <br /> or 12.5% || <math>\\color{Tan} \\frac{5}{54}</math> <br /> or 9.26% || <math>\\color{Tan} \\frac{5}{61}</math> <br /> or 8.20% || <math>\\color{Tan} \\frac{5}{68}</math><br /> or 7.35% || <math>\\color{Tan} \\frac{1}{15}</math><br /> or 6.67% || <math>\\color{Tan} \\frac{5}{82}</math><br />or 6.10%||  <math>\\color{Tan} \\frac{5}{89}</math><br /> or 5.62% ||  <math>\\color{Tan} \\frac{5}{96}</math><br /> or 5.21%",
+    "text": "| 1/8 (12.5%) || 5/47 (10.64%) || 5/54 (9.26%) || 5/61 (8.20%) || 5/68 (7.35%) || 1/15 (6.67%) || 5/82 (6.10%) || 5/89 (5.62%)",
+    "why": "PAGES-READY line 401: same formula"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow Efficiency",
+    "wiki_sha": "4df2fde3b7448772",
+    "find": "<math>\\color{tan}\\text{CBDamage} = \\frac{1 + \\frac{CBE}{100}}{divisor}</math>",
+    "text": "CBDamage = (1 + CBE / 100) / divisor",
+    "why": "the formula as text"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Crushing Blow Efficiency",
+    "wiki_sha": "4df2fde3b7448772",
+    "find": "| <math>\\color{tan}{\\frac{1}{8}}</math> <br /> or 12.5% || <math>\\color{tan}\\frac{1.1}{8}</math> <br /> or 13.75% || <math>\\color{tan}\\frac{1.25}{8}</math> <br /> or 15.625% || <math>\\color{tan}\\frac{1.5}{8}</math> <br /> or 18.75% || <math>\\color{tan}\\frac{2}{8}</math> <br /> or 25%",
+    "text": "| 1/8 (12.5%) || 1.1/8 (13.75%) || 1.25/8 (15.625%) || 1.5/8 (18.75%) || 2/8 (25%)",
+    "why": "the formula as text"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Open Wounds",
+    "wiki_sha": "351dc0b24b5eafde",
+    "find": "** The damage is <span class=\"nmod\">now affected by \"+X Open Wounds Damage per Second\"</span> which is a new attribute that often accompanies \"X% Chance of Open Wounds\"",
+    "text": "** The damage is <span class=\"nmod\">now affected by \"+X Open Wounds Damage per Second\"</span> which is a new attribute that often accompanies \"X% Chance of Open Wounds\"; each point adds about 0.49 damage per second per stack (the item line shows the raw number)",
+    "why": "PAGES-READY line 426: FACTS-Code 3"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Open Wounds",
+    "wiki_sha": "351dc0b24b5eafde",
+    "find": "{| class=\"wikitable mw-collapsible\"\n|+ Open Wounds Damage per Second\n|-\n! scope=\"col\" | Character Level\n! scope=\"col\" | 1 !! scope=\"col\" | 2 !! scope=\"col\" | 3 !! scope=\"col\" | 4 !! scope=\"col\" | 5 !! scope=\"col\" | 6 !! scope=\"col\" | 7 !! scope=\"col\" | 8 !! scope=\"col\" | 9 !! scope=\"col\" | 10 !! scope=\"col\" | 11 !! scope=\"col\" | 12 !! scope=\"col\" | 13 !! scope=\"col\" | 14 !! scope=\"col\" | 15 !! scope=\"col\" | 16 !! scope=\"col\" | 17 !! scope=\"col\" | 18 !! scope=\"col\" | 19 !! scope=\"col\" | 20 !! scope=\"col\" | 21 !! scope=\"col\" | 22 !! scope=\"col\" | 23 !! scope=\"col\" | 24 !! scope=\"col\" | 25\n|-\n! scope=\"row\" | Damage&nbsp;per&nbsp;Second\n|3||4||5||6||7||8||9||10||10||11||12||13||14||15||16||17||19||21||23||25||26||28||30||32||33\n|-\n| class=\"mid-column\" colspan=\"26\" |\n|-\n! scope=\"col\" | Character Level\n! scope=\"col\" | 26 !! scope=\"col\" | 27 !! scope=\"col\" | 28 !! scope=\"col\" | 29 !! scope=\"col\" | 30 !! scope=\"col\" | 31 !! scope=\"col\" | 32 !! scope=\"col\" | 33 !! scope=\"col\" | 34 !! scope=\"col\" | 35 !! scope=\"col\" | 36 !! scope=\"col\" | 37 !! scope=\"col\" | 38 !! scope=\"col\" | 39 !! scope=\"col\" | 40 !! scope=\"col\" | 41 !! scope=\"col\" | 42 !! scope=\"col\" | 43 !! scope=\"col\" | 44 !! scope=\"col\" | 45 !! scope=\"col\" | 46 !! scope=\"col\" | 47 !! scope=\"col\" | 48 !! scope=\"col\" | 49 !! scope=\"col\" | 50\n|-\n! scope=\"row\" | Damage&nbsp;per&nbsp;Second\n|35||37||39||40||42||45||47||50||53||55||58||61||63||66||68||71||74||76||79||82||85||89||92||96||99\n|-\n| class=\"mid-column\" colspan=\"26\" |\n|-\n! scope=\"col\" | Character Level\n! scope=\"col\" | 51 !! scope=\"col\" | 52 !! scope=\"col\" | 53 !! scope=\"col\" | 54 !! scope=\"col\" | 55 !! scope=\"col\" | 56 !! scope=\"col\" | 57 !! scope=\"col\" | 58 !! scope=\"col\" | 59 !! scope=\"col\" | 60 !! scope=\"col\" | 61 !! scope=\"col\" | 62 !! scope=\"col\" | 63 !! scope=\"col\" | 64 !! scope=\"col\" | 65 !! scope=\"col\" | 66 !! scope=\"col\" | 67 !! scope=\"col\" | 68 !! scope=\"col\" | 69 !! scope=\"col\" | 70 !! scope=\"col\" | 71 !! scope=\"col\" | 72 !! scope=\"col\" | 73 !! scope=\"col\" | 74 !! scope=\"col\" | 75\n|-\n! scope=\"row\" | Damage&nbsp;per&nbsp;Second\n|103||106||110||113||117||120||124||127||131||134||139||143||148||152||156||161||165||170||174||178||183||187||191||196||200\n|-\n| class=\"mid-column\" colspan=\"26\" |\n|-\n! scope=\"col\" | Character Level\n! scope=\"col\" | 76 !! scope=\"col\" | 77 !! scope=\"col\" | 78 !! scope=\"col\" | 79 !! scope=\"col\" | 80 !! scope=\"col\" | 81 !! scope=\"col\" | 82 !! scope=\"col\" | 83 !! scope=\"col\" | 84 !! scope=\"col\" | 85 !! scope=\"col\" | 86 !! scope=\"col\" | 87 !! scope=\"col\" | 88 !! scope=\"col\" | 89 !! scope=\"col\" | 90 !! scope=\"col\" | 91 !! scope=\"col\" | 92 !! scope=\"col\" | 93 !! scope=\"col\" | 94 !! scope=\"col\" | 95 !! scope=\"col\" | 96 !! scope=\"col\" | 97 !! scope=\"col\" | 98 !! scope=\"col\" | 99 !! scope=\"col\" | \n|-\n! scope=\"row\" | Damage&nbsp;per&nbsp;Second\n|205||209||213||218||222||227||231||235||240||244||249||253||257||262||266||271||275||279||284||288||293||297||301||306||\n|}",
+    "text": "{| class=\"wikitable\"\n|+ Open Wounds Damage per Second\n|-\n! Level !! Damage !! Level !! Damage !! Level !! Damage !! Level !! Damage !! Level !! Damage\n|-\n| 1 || 3 || 21 || 26 || 41 || 71 || 61 || 139 || 81 || 227\n|-\n| 2 || 4 || 22 || 28 || 42 || 74 || 62 || 143 || 82 || 231\n|-\n| 3 || 5 || 23 || 30 || 43 || 76 || 63 || 148 || 83 || 235\n|-\n| 4 || 6 || 24 || 32 || 44 || 79 || 64 || 152 || 84 || 240\n|-\n| 5 || 7 || 25 || 33 || 45 || 82 || 65 || 156 || 85 || 244\n|-\n| 6 || 8 || 26 || 35 || 46 || 85 || 66 || 161 || 86 || 249\n|-\n| 7 || 9 || 27 || 37 || 47 || 89 || 67 || 165 || 87 || 253\n|-\n| 8 || 10 || 28 || 39 || 48 || 92 || 68 || 170 || 88 || 257\n|-\n| 9 || 10 || 29 || 40 || 49 || 96 || 69 || 174 || 89 || 262\n|-\n| 10 || 11 || 30 || 42 || 50 || 99 || 70 || 178 || 90 || 266\n|-\n| 11 || 12 || 31 || 45 || 51 || 103 || 71 || 183 || 91 || 271\n|-\n| 12 || 13 || 32 || 47 || 52 || 106 || 72 || 187 || 92 || 275\n|-\n| 13 || 14 || 33 || 50 || 53 || 110 || 73 || 191 || 93 || 279\n|-\n| 14 || 15 || 34 || 53 || 54 || 113 || 74 || 196 || 94 || 284\n|-\n| 15 || 16 || 35 || 55 || 55 || 117 || 75 || 200 || 95 || 288\n|-\n| 16 || 17 || 36 || 58 || 56 || 120 || 76 || 205 || 96 || 293\n|-\n| 17 || 19 || 37 || 61 || 57 || 124 || 77 || 209 || 97 || 297\n|-\n| 18 || 21 || 38 || 63 || 58 || 127 || 78 || 213 || 98 || 301\n|-\n| 19 || 23 || 39 || 66 || 59 || 131 || 79 || 218 || 99 || 306\n|-\n| 20 || 25 || 40 || 68 || 60 || 134 || 80 || 222 ||  || \n|}",
+    "why": "the same 99 values in five columns: 26 columns do not fit the page"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Open Wounds",
+    "wiki_sha": "351dc0b24b5eafde",
+    "find": "Also see: [https://www.theamazonbasin.com/wiki/index.php/Open_Wounds Vanilla Info about Open Wounds], [[Deep Wounds]]",
+    "text": "Also see: [[Deep Wounds]]",
+    "why": "PAGES-READY line 467: the external link is left off"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Curse Duration / Resistance",
+    "wiki_sha": "8b297121f94e34f9",
+    "find": "[[Crown of Ages]] (50%)",
+    "text": "[[Crown of Ages]] (50%), [[Bannerlord's Call]] (20-30%)",
+    "why": "PAGES-READY line 477: uniqueitems"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Curse Duration / Resistance",
+    "wiki_sha": "8b297121f94e34f9",
+    "find": "[[The Gavel of Pain]] & [[Bonehew]] (10-20%)",
+    "text": "[[The Gavel of Pain]] (20%), [[Bonehew]] (30-40%)",
+    "why": "PAGES-READY line 479: tables"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Curse Duration / Resistance",
+    "wiki_sha": "8b297121f94e34f9",
+    "find": "[[Wraithskin]] (40-50%)",
+    "text": "[[Wraithskin]] (30-40%)",
+    "why": "PAGES-READY line 481: tables"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Curse Duration / Resistance",
+    "wiki_sha": "8b297121f94e34f9",
+    "find": "[[Templar's Might]], ",
+    "text": "[[Templar's Might]] (20%), ",
+    "why": "PAGES-READY line 481: tables"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Curse Duration / Resistance",
+    "wiki_sha": "8b297121f94e34f9",
+    "find": "[[Shadow Dancer]] & [[RWChests#Gloom|Gloom]] (20%)",
+    "text": "[[Shadow Dancer]] (20%), [[RWChests#Gloom|Gloom]] (30-40%)",
+    "why": "PAGES-READY line 481: tables"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Curse Duration / Resistance",
+    "wiki_sha": "8b297121f94e34f9",
+    "find": "[[Spirit Shroud]], [[Moser's Blessed Circle]]",
+    "text": "[[Spirit Shroud]] (20-30%), [[Tombsong]] (20%), [[Moser's Blessed Circle]]",
+    "why": "PAGES-READY line 481: tables"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Resistances",
+    "wiki_sha": "55ff0495250aa8bc",
+    "find": " cap at <span class=\"nmod\">90%</span> (down from <span class=\"omod\">95%</span> in Lord of Destruction).",
+    "text": ":",
+    "why": "left off: maximum resistance 90, bugs #2178/#2179"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Resistances",
+    "wiki_sha": "55ff0495250aa8bc",
+    "find": " up to 90%.",
+    "text": ".",
+    "why": "left off: maximum resistance 90, bugs #2178/#2179"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Reducing Resistances",
+    "wiki_sha": "cda2fc1b5e81abd7",
+    "find": " or below 0%",
+    "text": "",
+    "why": "left off: negative resistance halved, bugs #2178/#2179"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Reducing Resistances",
+    "wiki_sha": "cda2fc1b5e81abd7",
+    "find": " Negative resistances caused by monsters (e.g. Conviction, Amplify Damage) are always applied at full effectiveness.",
+    "text": "",
+    "why": "left off: negative resistance halved, bugs #2178/#2179"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Effectiveness vs Immunes",
+    "wiki_sha": "8ee115ef981b0785",
+    "find": "every active reduction skill is still halved.",
+    "text": "every curse and aura is still halved. Static Field and debuffs carried by missiles check the current resistance, so once the immunity is broken they apply in full.",
+    "why": "PAGES-READY line 518: common.h ImmuneHalved"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Effectiveness vs Immunes",
+    "wiki_sha": "8ee115ef981b0785",
+    "find": "Level 11 Lower Resist",
+    "text": "Level 2 Lower Resist",
+    "why": "PAGES-READY line 520: Lower Resist 19+1*lvl"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Effectiveness vs Negative Resistance",
+    "wiki_sha": "461a77ba44ae7c57",
+    "find": "When taking an enemy below 0% resistance, the effectiveness penalty only applies to whatever portion becomes negative. Everything applies at full effectiveness and then afterward, if the enemy's resistance is negative, it gets halved.\n\n: As an example let's take an enemy with <span class=\"d2-blue\">25%</span> cold resistance, and apply Lower Resist and Conviction from before as well as an extra \"-12% to Enemy Cold Resistance\":\n:* <span class=\"d2-blue\">25</span> <span class=\"d2-white\">- 30 = -5</span>  &emsp;[Lower Resist]\n:* <span class=\"d2-white\">-5 - 30 = -35</span>  &emsp;[Conviction]\n:* <span class=\"d2-white\">-35 - 12 = -47</span>  &emsp;[-Enemy Resist]\n:* <span class=\"d2-white\">-47 / 2 = -23</span>  &emsp;[apply the 1/2 penalty to get the final enemy cold resist]\n",
+    "text": "",
+    "why": "left off: negative resistance halved, bugs #2178/#2179"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Poison Length Reduced",
+    "wiki_sha": "39f25c415d884b15",
+    "find": " Like resistance below 0%, the effect of -enemy poison resistance below 0% is applied at half effectiveness: for example, -50% effective PLR increases poison duration by 25%.",
+    "text": "",
+    "why": "left off: negative resistance halved, bugs #2178/#2179"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Poison Length Reduced",
+    "wiki_sha": "39f25c415d884b15",
+    "find": "Most monsters in Project Diablo 2",
+    "text": "Most monsters in pd2rX",
+    "why": "wording: this page is about pd2rX"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Poison Length Reduced",
+    "wiki_sha": "39f25c415d884b15",
+    "find": ", and the Ancients in Act 5 can spawn with items that give them poison length reduced.",
+    "text": ".",
+    "why": "left off: no row gives the Ancients poison length items"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "What's different in PD2?",
+    "wiki_sha": "be71b9fc28415850",
+    "find": "[https://discord.com/channels/701658302085595158/739761245074489355/829461448509358111 rune drop rates are the same]",
+    "text": "rune drop rates are the same",
+    "why": "PAGES-READY line 574: the Discord link is left off"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "What's different in PD2?",
+    "wiki_sha": "be71b9fc28415850",
+    "find": " Miniscule differences may exist in some cases due to new valuable items such as [[Larzuk's Puzzlebox]] being able to drop.",
+    "text": "",
+    "why": "left off: speculation (sheet line 397)"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "What's different in PD2?",
+    "wiki_sha": "be71b9fc28415850",
+    "find": "The baseline drop rate in PD2 is roughly equivalent to vanilla's p5/5 (5 partied players in a game) for solo play, and scales up per player until it's slightly above the equivalent of vanilla's p8/8 when there is a full game of 8 players. This means that overall NoDrop for all TCs is significantly lower, and it becomes easier to reach a NoDrop of 0 with fewer players.",
+    "text": "The baseline drop rate in pd2rX is roughly equivalent to vanilla's p5/5 (5 partied players in a game) for solo play, and scales up per player until it's slightly above the equivalent of vanilla's p8/8 when there is a full game of 8 players. This means that overall NoDrop for all TCs is significantly lower, and it becomes easier to reach a NoDrop of 0 with fewer players.",
+    "why": "wording: this page is about pd2rX"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "How does PD2 compare to LoD?",
+    "wiki_sha": "0717609a525776ba",
+    "find": "It's hard to directly compare the two since there are hundreds of TCs, and PD2 has even more than LoD (mostly because of maps). But we can compare a TC from LoD to a TC from PD2 and see how the NoDrop chance has changed.",
+    "text": "It's hard to directly compare the two since there are hundreds of TCs, and pd2rX has even more than LoD (mostly because of maps). But we can compare a TC from LoD to a TC from pd2rX and see how the NoDrop chance has changed.",
+    "why": "wording: this page is about pd2rX"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "How does PD2 compare to LoD?",
+    "wiki_sha": "0717609a525776ba",
+    "find": "{| class=\"wikitable\"\n! scope=\"col\" | Treasure Class\n! scope=\"col\" | LoD !! scope=\"col\" | PD2\n|-\n! scope=\"row\" | Swarm 2 (H)\n|\n* p1/1, p2/1 = <span class=\"omod\">83.33%</span>\n* p2/2, p3/1, p3/2, p4/1 = <span class=\"omod\">69.14%</span>\n* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class=\"omod\">57.63%</span>\n* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class=\"omod\">47.92%</span>\n* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class=\"omod\">39.02%</span>\n* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class=\"omod\">32.43%</span>\n* p7/7, p8/6, p8/7 = <span class=\"omod\">26.47%</span>\n* p8/8 = <span class=\"omod\">21.88%</span>\n|\n* p1/1, p2/1 = <span class=\"nmod\">40.85%</span>\n* p2/2, p3/1, p3/2, p4/1 = <span class=\"nmod\">16.64%</span>\n* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class=\"nmod\">6.68%</span>\n* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class=\"nmod\">2.75%</span>\n* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class=\"nmod\">0.99%</span>\n* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class=\"nmod\">0.33%</span>\n* p7/7, p8/6, p8/7 = <span class=\"nmod\">0.17%</span>\n* p8/8 = <span class=\"nmod\">0%</span>\n|-\n! scope=\"row\" | Act 2 (H) H2H A\n|\n* p1/1, p2/1 = <span class=\"omod\">62.50%</span>\n* p2/2, p3/1, p3/2, p4/1 = <span class=\"omod\">38.78%</span>\n* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class=\"omod\">24.05%</span>\n* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class=\"omod\">14.29%</span>\n* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class=\"omod\">9.09%</span>\n* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class=\"omod\">4.76%</span>\n* p7/7, p8/6, p8/7 = <span class=\"omod\">3.23%</span>\n* p8/8 = <span class=\"omod\">1.64%</span>\n|\n* p1/1, p2/1 = <span class=\"nmod\">9.52%</span>\n* p2/2, p3/1, p3/2, p4/1 = <span class=\"nmod\">0.88%</span>\n* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class=\"nmod\">0%</span>\n* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class=\"nmod\">0%</span>\n* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class=\"nmod\">0%</span>\n* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class=\"nmod\">0%</span>\n* p7/7, p8/6, p8/7 = <span class=\"nmod\">0%</span>\n* p8/8 = <span class=\"nmod\">0%</span>\n|}",
+    "text": "{| class=\"wikitable\"\n|-\n! Players / party !! Swarm 2 (H) LoD !! Swarm 2 (H) pd2rX !! Act 2 (H) H2H A LoD !! Act 2 (H) H2H A pd2rX\n|-\n| p1/1, p2/1 || 83.33% || 40.85% || 62.50% || 9.52%\n|-\n| p2/2, p3/1, p3/2, p4/1 || 69.14% || 16.64% || 38.78% || 0.88%\n|-\n| p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 || 57.63% || 6.68% || 24.05% || 0%\n|-\n| p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 || 47.92% || 2.75% || 14.29% || 0%\n|-\n| p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 || 39.02% || 0.99% || 9.09% || 0%\n|-\n| p6/6, p7/5, p7/6, p8/4, p8/5 || 32.43% || 0.33% || 4.76% || 0%\n|-\n| p7/7, p8/6, p8/7 || 26.47% || 0.17% || 3.23% || 0%\n|-\n| p8/8 || 21.88% || 0% || 1.64% || 0%\n|}",
+    "why": "the same values, one row per player count: a list in a cell does not draw"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Key drop rates",
+    "wiki_sha": "f817164ee24610df",
+    "find": "{| class=\"wikitable\"\n! scope=\"col\" | Players\n! scope=\"col\" | 1 !! scope=\"col\" | 2 !! scope=\"col\" | 3 !! scope=\"col\" | 4 !! scope=\"col\" | 5 !! scope=\"col\" | 6 !! scope=\"col\" | 7 !! scope=\"col\" | 8\n|-\n! scope=\"row\" | Blood Raven\n|12.127%||12.161%||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>\n|-\n! scope=\"row\" | Countess\n|7.350%||6.274%||5.906%||<span class=\"omod\">5.906%</span>||<span class=\"omod\">5.906%</span>||<span class=\"omod\">5.906%</span>||<span class=\"omod\">5.906%</span>||<span class=\"omod\">5.906%</span>\n|-\n! scope=\"row\" | Bloodwitch\n|12.127%||12.161%||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>\n|-\n! scope=\"row\" | Summoner\n|13.541%||13.595%||<span class=\"omod\">13.595%</span>||<span class=\"omod\">13.595%</span>||<span class=\"omod\">13.595%</span>||<span class=\"omod\">13.595%</span>||<span class=\"omod\">13.595%</span>||<span class=\"omod\">13.595%</span>\n|-\n! scope=\"row\" | Izual\n|12.127%||12.161%||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>||<span class=\"omod\">12.161%</span>\n|-\n! scope=\"row\" | Nihlathak\n|12.618%||12.645%||<span class=\"omod\">12.645%</span>||<span class=\"omod\">12.645%</span>||<span class=\"omod\">12.645%</span>||<span class=\"omod\">12.645%</span>||<span class=\"omod\">12.645%</span>||<span class=\"omod\">12.645%</span>\n|-\n! colspan=\"9\"|\n|-\n! scope=\"row\" | Countess (LoD)\n|7.353%||9.434%||10.000%||10.204%||<span class=\"omod\">10.204%</span>||<span class=\"omod\">10.204%</span>||<span class=\"omod\">10.204%</span>||<span class=\"omod\">10.204%</span>\n|-\n! scope=\"row\" | Summoner&nbsp;(LoD)\n|8.929%||12.195%||13.158%||13.514%||<span class=\"omod\">13.514%</span>||<span class=\"omod\">13.514%</span>||<span class=\"omod\">13.514%</span>||<span class=\"omod\">13.514%</span>\n|-\n! scope=\"row\" | Nihlathak (LoD)\n|8.197%||10.870%||11.628%||11.905%||<span class=\"omod\">11.905%</span>||<span class=\"omod\">11.905%</span>||<span class=\"omod\">11.905%</span>||<span class=\"omod\">11.905%</span>\n|}",
+    "text": "",
+    "why": "PAGES-READY line 630: left off: today's key drop rates are left out (#837 changes them), so the label has no table; the LoD rows go with it"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Distance",
+    "wiki_sha": "c24ba9084dbfb478",
+    "find": "{| class=\"wikitable scroll\"\n|-\n! Tiles !! 1 !! 2 !! 3 !! 4 !! 5 !! 6 !! 7 !! 8 !! 9 !! 10 !! 11 !! 12 !! 13 !! 14 !! 15 !! 16 !! 17 !! 18 !! 19 !! 20 !! 21 !! 22 !! 23 !! 24 !! 25 !! 26 !! 27 !! 28 !! 29 !! 30\n|-\n! Yards \n| 0.66 || 1.33 || 2 || 2.66 || 3.33 || 4 || 4.66 || 5.33 || 6 || 6.66 || 7.33 || 8 || 8.66 || 9.33 || 10 || 10.66 || 11.33 || 12 || 12.66 || 13.33 || 14 || 14.66 || 15.33 || 16 || 16.66 || 17.33 || 18 || 18.66 || 19.33 || 20\n|}",
+    "text": "{| class=\"wikitable\"\n|-\n! Tiles !! 1 !! 2 !! 3 !! 4 !! 5 !! 6 !! 7 !! 8 !! 9 !! 10\n|-\n| Yards || 0.66 || 1.33 || 2 || 2.66 || 3.33 || 4 || 4.66 || 5.33 || 6 || 6.66\n|-\n| Tiles || 11 || 12 || 13 || 14 || 15 || 16 || 17 || 18 || 19 || 20\n|-\n| Yards || 7.33 || 8 || 8.66 || 9.33 || 10 || 10.66 || 11.33 || 12 || 12.66 || 13.33\n|-\n| Tiles || 21 || 22 || 23 || 24 || 25 || 26 || 27 || 28 || 29 || 30\n|-\n| Yards || 14 || 14.66 || 15.33 || 16 || 16.66 || 17.33 || 18 || 18.66 || 19.33 || 20\n|}",
+    "why": "the same 30 pairs in three blocks: 31 columns do not fit the page"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Distance",
+    "wiki_sha": "c24ba9084dbfb478",
+    "find": "; Approximate distances to screen edges from player (PD2 expanded widescreen resolution, 1068x600):\n: Top: 18 Yards\n: Bottom: 15 Yards\n: Left and Right: 16.33 Yards\n: Top Corners: 23 Yards\n: Bottom Corners: 20 Yards\n\n; Visual Representations of distance:\n: LoD (4:3): https://www.theamazonbasin.com/wiki/index.php/Radius\n: D2R (16:9): https://maxroll.gg/d2/resources/run-walk-mechanics\n",
+    "text": "",
+    "why": "left off: screen distances and links measured on PD2's client"
   }
 ]
