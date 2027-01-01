@@ -10,7 +10,7 @@ import item_database as db
 
 from .. import markup, source
 from ..properties import num
-from .druid_elemental import PER_FRAME, described, differing_level, scaled, synergies, wiki_tables
+from .druid_elemental import PER_FRAME, described, differing_level, MISSILE_LEVELS, same_bonus, scaled, synergies, wiki_tables
 
 ROUNDING = {
     "floor": lambda v: int(v + 1e-9 if v >= 0 else v - 1e-9),
@@ -183,9 +183,9 @@ def missile_row(label, missile, column, times=1):
     return (label, "floor", lambda s, n: s.missile_damage(missile, column, n, times(s, missile) if callable(times) else times))
 
 
-def mage_row(label, missile, column, times=1):
-    """A missile of a Skeletal Mage, which casts it at `mage_level`, not at the summoning skill's level."""
-    label, rounding, function = missile_row(label, missile, column, times)
+def at_mage_level(row):
+    """A missile's row by the summoning skill's level: a Skeletal Mage casts it at `mage_level`."""
+    label, rounding, function = row
     return (label, rounding, lambda s, n: function(s, mage_level(s, n)))
 
 
@@ -204,6 +204,15 @@ def golem_velocity():
 def warp_cooldown(skill, n):
     return max(150 - n * 5, 0) / 25
 
+
+# by missile level
+MAGE_MISSILES = [
+    missile_row("Fire Damage (min)", "necromage3", "EMin"), missile_row("Fire Damage (max)", "necromage3", "EMax"),
+    missile_row("Lightning Damage (min)", "necromage4", "EMin"),
+    missile_row("Lightning Damage (max)", "necromage4", "EMax"),
+    missile_row("Cold Damage (min)", "necromage2", "EMin"), missile_row("Cold Damage (max)", "necromage2", "EMax"),
+    ("Cold Length (seconds)", "dec", lambda s, n: s.missile_length("necromage2", n)),
+    missile_row("Poison Damage", "necromage1", "EMin", missile_frames)]
 
 SUMMONING_ROWS = {
     "Raise Skeleton Warrior": [
@@ -229,12 +238,7 @@ SUMMONING_ROWS = {
     "Raise Skeletal Mage": [
         ("Necromage Missile Level", "floor", mage_level),
         per_minus(2), param_row("Base Defense +", 5), MANA,
-        mage_row("Fire Damage (min)", "necromage3", "EMin"), mage_row("Fire Damage (max)", "necromage3", "EMax"),
-        mage_row("Lightning Damage (min)", "necromage4", "EMin"),
-        mage_row("Lightning Damage (max)", "necromage4", "EMax"),
-        mage_row("Cold Damage (min)", "necromage2", "EMin"), mage_row("Cold Damage (max)", "necromage2", "EMax"),
-        ("Cold Length (seconds)", "dec", lambda s, n: s.missile_length("necromage2", mage_level(s, n))),
-        mage_row("Poison Damage", "necromage1", "EMin", missile_frames)],
+        *(at_mage_level(row) for row in MAGE_MISSILES)],
     "Golem Mastery": [
         ("Life +%", "floor", lambda s, n: s.ln(1, n)), ("Attack Rating +", "floor", lambda s, n: s.ln(5, n)),
         golem_velocity()],
@@ -261,6 +265,8 @@ SUMMONING_ROWS = {
     "Revive": [
         param_row("Elemental Damage +%", 6), param_row("Physical Damage +%", 2)],
 }
+
+MISSILE_TABLES = {"Raise Skeletal Mage": MAGE_MISSILES}
 
 # what a level of 0, with the skill from an item only, gives is not proven
 UNPROVEN_AT_0 = ("Number of Magi", "Number of Archers")
@@ -385,7 +391,7 @@ DEFENSIVE_HARD = {
     "Meditation": [("Passive Mana after Each Kill", "floor", lambda s, n: n // 2)],
 }
 
-DEFENSIVE_FIXED = {"Redemption": {"Radius": lambda s: f"{yards(s.value('Param1'))} yards"}}
+DEFENSIVE_FIXED = {"Redemption": {"Radius": lambda s: f"{num(ROUNDING['cut'](yards(s.value('Param1'))))} yards"}}
 
 def effect(label, value, rounding="floor"):
     return (label, rounding, value)
@@ -688,6 +694,9 @@ def records(context, page):
             "hard": {label: hard_row(name, label, skill) for label, _r, _f in spec.get("hard", {}).get(name, [])},
             "fixed": {label: function(skill) for label, function in spec.get("fixed", {}).get(name, {}).items()},
             "synergies": resolved(context, row, synergies(context, row, desc))})
+        if name in MISSILE_TABLES:
+            entries[-1]["missile"] = {label: computed(skill, rounding, function, range(1, 61))
+                                      for label, rounding, function in MISSILE_TABLES[name]}
     return entries
 
 
@@ -713,6 +722,14 @@ def imported(context, page, entry, body):
             if value is not None:
                 result["facts"].append({"label": label, "value": value, "checked": True, "corrected": differs})
             continue
+        if start == MISSILE_LEVELS:  # only compared: ours are shown by the summoning skill's level
+            ours_by_missile = entry["missile"][label]
+            level = differing_level(label, values, ours_by_missile)
+            if level:
+                context.report["differences"].append(
+                    f"{page} / {name}: {label} at missile level {level}: wiki {values[level - 1]}, "
+                    f"pd2rX {ours_by_missile[level - 1]}")
+            continue
         hard = entry["hard"].get(label) if start == 0 else None
         row = ours.get(label) if start == 1 and len(values) > 1 else None  # one value: cast by an item
         table = hard or (row and row["values"])
@@ -729,7 +746,6 @@ def imported(context, page, entry, body):
             result["rows"].append({"label": label, "start": start, "values": values, "replaced_by_pd2rx": True})
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
-    bonus = {s["skill"]: s["value"] for s in entry["synergies"]}
     for line in main.split("\n"):
         raw, text = line.strip(), markup.plain(line).lstrip("*: ")
         if not text or raw.startswith(("{", "|", "!", "}")):
@@ -760,12 +776,12 @@ def imported(context, page, entry, body):
                                         **context.value_marks(page, name, label, f"{label}: {value}")})
         elif in_synergies and raw.startswith("*"):
             skill, _, rest = text.partition(":")
-            said = re.search(r"\+(\d+)", rest)
-            if skill not in bonus:
+            known, exact = same_bonus(entry["synergies"], skill, rest)
+            if not known:
                 result["synergies"].append({"text": text, **context.value_marks(page, name, text, text)})
-            if not said or bonus.get(skill) != said[1]:
+            if not exact:
                 context.report["differences"].append(
-                    f"{page} / {name}: wiki synergy {text}, pd2rX {bonus.get(skill, 'none')}")
+                    f"{page} / {name}: wiki synergy {text}, pd2rX {', '.join(known) or 'none'}")
         else:
             in_synergies = False
             result["notes"] += context.notes(page, name, [PER_FRAME.sub("", text)])
@@ -781,6 +797,7 @@ def publish(entry, own=()):
     entry["fixed"] = [{"label": label, "value": value} for label, value in [*entry["fixed"].items(), *own]
                       if value is not None]
     del entry["required_skills"]
+    entry.pop("missile", None)
 
 
 def build(context, page):

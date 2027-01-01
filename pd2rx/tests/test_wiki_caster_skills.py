@@ -62,6 +62,18 @@ class Pages(unittest.TestCase):
         self.assertIn("Crushing Blow", [f["label"] for f in entries["Clay Golem"]["fixed"]])
         self.assertTrue(entries["Bone Nova"]["fixed"] or entries["Bone Nova"]["rows"])
 
+    def test_curse_and_wall_synergies_ship_without_the_wiki_text(self):
+        bare = content.build(ROOT, content.load_corrections(ROOT / "pd2rx/wiki/corrections"), checkout=None)[0]
+        entries = {e["name"]: e for t in bare["topics"] for p in t["pages"] for e in p["entries"] if "rows" in e}
+        for skill, effect in (("Amplify Damage", "+0.6 yd Radius per Three Levels"),
+                              ("Bone Wall", "+5% Life and Damage per Level"),
+                              ("Dark Pact", "+0.6 yd Radius per Three Levels"),
+                              ("Static Field", "+0.2 seconds increased duration")):
+            with self.subTest(skill=skill):
+                self.assertIn(effect, [s["effect"] for s in entries[skill]["synergies"]])
+        labels = [f["value"] for f in entries["Redemption"]["fixed"] if f["label"] == "Radius"]
+        self.assertEqual(labels, ["10.6 yards"])
+
     def test_burning_rates_are_the_tooltips(self):
         self.assertEqual(values("Iron Wolf Skills", "Meteor (Mercenary-Only)", "Burning Damage (min)")[0], "4")
 
