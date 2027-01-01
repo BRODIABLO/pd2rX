@@ -214,8 +214,12 @@ int main() {
 	locked = false;
 	with(Make(50, items::MakeItemCode("r01"), C::AdvancedStash), 0);
 	Check(Line(50).empty(), "a Runes tab's stack has no line");
+	with(Make(50, items::MakeItemCode("r01"), C::SharedStash), 0);
+	bag.back().sharedStashPage = UINT32_MAX;
+	Check(Line(50).empty(), "nor has one the client reads as a shared stash item of no known page");
 	Check(Line(CubeId).empty(), "the Cube has no line to itself");
-	const ItemInteractions::ItemInteractionEvent event {.structSize = sizeof event, .player = Player, .item = 50, .action = ItemInteractions::Action::Activate,
+	with(Make(50, Cap, C::Inventory, 2, 1), 0);
+	const ItemInteractions::ItemInteractionEvent event {.structSize = sizeof event, .player = Player, .item = Handle(bag.back()), .action = ItemInteractions::Action::Activate,
 	    .inputSource = ItemInteractions::InputSource::KeyboardMouse, .modifiers = CtrlShift, .container = C::Inventory};
 	asked = 0;
 	Check(activate(nullptr, &event, nullptr) == ItemInteractions::Decision::Continue && asked == 0, "D2R's item event does not run the Cube bind a second time");
