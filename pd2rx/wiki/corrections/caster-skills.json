@@ -207,6 +207,25 @@
  },
  {
   "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "find": "'''On Striking Sources:''' [[Stormspire]] (60% cast level 35)",
+  "text": "On Striking Sources: Stormspire (60% cast level 35), Stormrider (30% cast level 27), Stormspike (25% cast level 32), Chaos (18% cast level 40), Rare Item Suffix (20% cast level 18/24/30)\n\nWhen Struck Sources: Sacred Totem (66% cast level 50), Stormrider (25% cast level 25), Immortal King's Forge (12% cast level 24), Rare Item Suffix (10/12/14% cast level 3/4/5)\n\nOn Attack Sources: Tancred's Crowbill (33% cast level 12, and 20% cast level 12 as a set bonus)\n\nOn Casting Sources: Rare Item Suffix (18% cast level 18/24/30)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "When Struck Sources",
+   "On Attack Sources",
+   "On Casting Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Lightning Spells",
   "section": "Telekinesis",
   "wiki_sha": "bd53f62e34123326",
   "find": "* '''Range''': 16.66 Yards",
@@ -423,6 +442,14 @@
  },
  {
   "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "'''On Striking Sources (other levels):''' [[The Cranium Basher]] (14% cast level 29), [[Atma's Scarab]] (8% cast level 11), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 11/19/27)",
+  "text": "On Striking Sources (other levels): The Cranium Basher (14% cast level 29), Atma's Scarab (8% cast level 11), Dreadfang (33% cast level 3), Rare Item Suffix (8/10/12% cast level 11/19/27)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
   "section": "Dim Vision",
   "wiki_sha": "e5539f028568a372",
   "checked": [
@@ -512,6 +539,14 @@
  },
  {
   "page": "Curses",
+  "section": "Life Tap",
+  "wiki_sha": "6fb1938ee08e9732",
+  "find": "'''On Striking Sources:''' [[Last Wish]] (10% cast level 11), [[Madness]] Runeword <span class=\"omod\">''(Removed from [[Dracul's Grasp]], [[Exile]], and other items)''</span>",
+  "text": "On Striking Sources: Last Wish (10% cast level 11), Madness (8% cast level 11)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
   "section": "Terror",
   "wiki_sha": "914342d7a07aa5c8",
   "checked": [
@@ -520,6 +555,14 @@
    "When Struck Sources"
   ],
   "why": "skills.txt and skilldesc.txt: par1, par2 and aurastatcalc1; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Terror",
+  "wiki_sha": "914342d7a07aa5c8",
+  "find": "'''When Struck Sources:''' [[Delirium]] (14% cast level 13), [[Boneflame]] (5% cast level 3)",
+  "text": "When Struck Sources: Delirium (14% cast level 13), Boneflame (5% cast level 3), Ars Al'Diabolos (15% cast level 1)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
  },
  {
   "page": "Curses",
@@ -596,6 +639,23 @@
   "find": "Decrepify can break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
   "text": "",
   "why": "left off: whether a curse breaks an immunity is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "find": "'''On Striking Sources:''' [[Exile]] (25% cast level 14), [[Lawbringer]] (20% cast level 11), [[The Fetid Sprinkler]] (15% cast level 6)",
+  "text": "On Striking Sources: Exile (25% cast level 14), Lawbringer (20% cast level 11), The Fetid Sprinkler (15% cast level 6)\n\nWhen Struck Sources: Ars Tor'Baalos (15% cast level 1)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "checked": [
+   "When Struck Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
  },
  {
   "page": "Curses",
@@ -2102,6 +2162,23 @@
    "When Struck Sources"
   ],
   "why": "skills.txt Param1 7500 and aurastatcalc; uniqueitems.txt, setitems.txt and runes.txt for the sources"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Enchant Fire",
+  "wiki_sha": "89f7d99a816a9b6d",
+  "find": "<b>On Striking Sources:</b>  [[Lava Gout]] (2% cast level 10)",
+  "text": "On Striking Sources: Lava Gout (2% cast level 10)\n\nOther Sources: Horazon's Splendor set bonus (level 18)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Enchant Fire",
+  "wiki_sha": "89f7d99a816a9b6d",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
  },
  {
   "page": "Fire Spells",
