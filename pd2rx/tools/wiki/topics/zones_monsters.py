@@ -11,6 +11,7 @@ import item_database as db
 from .. import markup, source
 from . import _zones_monsters_individual as individual
 from . import _zones_monsters_maps as maps
+from . import _zones_monsters_monsters as monsters
 
 ORDER = 600
 TABLE = "files/data/global/excel/levels.txt"
@@ -214,6 +215,7 @@ def build(context):
         each = individual.page(context)
         if each["entries"]:  # all of it is imported text
             pages.append(each)
+        pages += monsters.pages(context)
     every = {"id": "All World Pages", "title": "All World Pages", "wiki_page": "Zones" if pages else "Main Page",
              "sections": ["Zones", "Maps", "Monsters", "Mercenaries"]}
     return {"id": "zones-monsters", "title": "World", "kind": "zones_monsters", "all_page": every, "pages": pages}

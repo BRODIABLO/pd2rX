@@ -510,5 +510,445 @@
     "find": "<noinclude>See PD2's [https://github.com/BetweenWalls/PD2-Singleplayer/tree/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official text files] for updated info when game changes are made. Map affixes are in [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MagicPrefix.txt MagicPrefix.txt] and [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MagicSuffix.txt MagicSuffix.txt], and map monster info can be determined from [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/Levels.txt Levels.txt] and [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MonStats.txt MonStats.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet. For convenience, many of the game's text files are also saved on Google Drive: [https://drive.google.com/drive/folders/1kLTpnQ6NWD9G-9dki-4X8T_2ClGDik4o D2 Text File Tables].</noinclude>\n\n<noinclude>If the files in these locations are not updated by others, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.</noinclude>",
     "text": "The tables this page reads are in files/data/global/excel of BRODIABLO/pd2rX. Map affixes are in magicprefix.txt and magicsuffix.txt, and map monsters come from levels.txt and monstats.txt.",
     "why": "The wiki points at PD2's files."
+  },
+  {
+    "page": "Monsters",
+    "section": "Regular Monsters",
+    "wiki_sha": "5deb9d9074cc9295",
+    "find": " (sub level 20)",
+    "text": "",
+    "why": "The aura level is the monster level divided by 7, never 20."
+  },
+  {
+    "page": "Monsters",
+    "section": "Regular Monsters",
+    "wiki_sha": "5deb9d9074cc9295",
+    "find": "* Dolls have a small delay before exploding when killed, their explosion has a smaller radius, and it deals less damage\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "All act bosses, classic bosses and classic ubers",
+    "text": "Mephisto, Diablo, Baal and the classic ubers",
+    "why": "monstats.txt marks no other act boss a prime evil."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "200% damage to minions and mercenaries",
+    "text": "300% damage to summons and normal damage to mercenaries",
+    "why": "Read from PD2's and pd2rX's damage code."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "Immune to slow effects (cold damage, Decrepify, Holy Freeze, Slows Target by X%, etc.)",
+    "text": "Immune to Slows Target, Slow Missiles and Clay Golem slow. Cold and Holy Freeze slow them by no more than the boss's own cold value: in Hell 10% for Mephisto and Diablo, 15% for Baal, and not at all for the Uber Ancients, Rathma, Lucion and many map bosses.",
+    "why": "Read from the slow code; Decrepify is a filed bug."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "Immune to Dim Vision, Terror, Confuse, and Attract",
+    "text": "Immune to Dim Vision",
+    "why": "Dim Vision checked in game; the other three are untested."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "* Immune to Sanctuary's physical resistance removal\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Andariel",
+    "wiki_sha": "1ad6e883ccb43c55",
+    "find": "melee attack damage has been increased by 10%",
+    "text": "base melee damage is 10% higher; with her higher level she deals about 25% more",
+    "why": "monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Andariel",
+    "wiki_sha": "1ad6e883ccb43c55",
+    "find": "health has been increased by roughly 23%",
+    "text": "health has been increased by roughly 51%",
+    "why": "Her level rises too."
+  },
+  {
+    "page": "Monsters",
+    "section": "Mephisto",
+    "wiki_sha": "e8c0b94a3ed545e5",
+    "find": "* The Council Members in Durance of Hate are now closer to Mephisto.\n",
+    "text": "",
+    "why": "pd2rX keeps the original places: a filed bug."
+  },
+  {
+    "page": "Monsters",
+    "section": "Mephisto",
+    "wiki_sha": "e8c0b94a3ed545e5",
+    "find": "** The Council Members are",
+    "text": "* The Council Members are",
+    "why": "Its parent line is left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": " (19,770 - 32,952)",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "(115,658)",
+    "text": "({bloodraven})",
+    "why": "Computed from monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "(49,336 - 62,792)",
+    "text": "({summoner})",
+    "why": "Computed from monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": " (63,036 - 105,066)",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "(40,035)",
+    "text": "({nihlathak})",
+    "why": "Computed from monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "The Countess' Special \"Rune\" loot tables are unchanged in Project Diablo 2 (Up to Ral/Io/Ist in Normal/Nightmare/Hell).",
+    "text": "The Countess' special rune drops still go up to Ral, Io and Ist in Normal, Nightmare and Hell, but she is more likely to drop no rune than in the original game, and her Hell rune odds differ.",
+    "why": "treasureclassex.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Ubers",
+    "wiki_sha": "1dc8dd851d6f07a8",
+    "find": " Monsters do not regenerate life while being damaged, so continuous damage such as Poison Damage or Open Wounds will halt their regeneration entirely. Prevent Monster Heal does not affect ubers. Note that ubers' immunities are not shown beneath their name like they are for other monsters.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": ": When the final prime evil is defeated, they drop a [[Hellfire Torch]] and a [[Black Soulstone]].\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "* All pre-buffs are removed when characters enter Uber Tristram\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "* Players can no longer freely re-enter Uber Tristram while enemies remain within - when first entering the area, three single-use silver portals are created in town and the area may only be re-entered by using them (players get their original attempt plus three extra attempts)\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "* Uber Mephisto, Diablo, and Baal now have 10% more health and 25% less defense\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "lasts about 25 seconds",
+    "text": "lasts about 20 seconds",
+    "why": "500 frames."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Ancients",
+    "wiki_sha": "c522ba602ad90db9",
+    "find": " Choose which Ancients to fight before starting the encounter.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Ancients",
+    "wiki_sha": "c522ba602ad90db9",
+    "find": "|-\n! Fight selection\n| Toggle the statues before starting to select one, two or all three Ancients. The selected Ancients fight together.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Ancients",
+    "wiki_sha": "c522ba602ad90db9",
+    "find": "|-\n! Reward\n| Defeat all selected Ancients to receive one [[Standard of Heroes]] per Ancient fought.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Ancients",
+    "wiki_sha": "c522ba602ad90db9",
+    "find": ", and his Battle Cry reduces physical resistance by 17%",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Ancients",
+    "wiki_sha": "c522ba602ad90db9",
+    "find": "==== Rewards ====\n\nCompleting the selected fight awards one [[Standard of Heroes]] for each Ancient fought: one for a single Ancient, two for a pair, or three for all three.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Pinnacle Bosses",
+    "wiki_sha": "d2ec3bb57c1d52d4",
+    "find": " Returning grants temporary invulnerability to recover your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Pinnacle Bosses",
+    "wiki_sha": "d2ec3bb57c1d52d4",
+    "find": "1 in 75 chance for a [[Demonic Cube]].",
+    "text": "A chance for a [[Demonic Cube]].",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": " Entering a Tier 0 portal grants temporary invulnerability while you get your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* [[Static Field]] does not damage Diablo-Clone or skeletons.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "Firestorm and Lightning hose are both blockable, but do not proc \"on blocking\" events.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "Diablo-Clone becomes immune to damage when no player is within approximately 10 yards of him.",
+    "text": "Diablo-Clone becomes immune to damage while any player in the arena is farther than about 13 yards from him.",
+    "why": "Read from the fight code."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": " When in this state the [[Salvation|Salvation]] aura graphic appears at his feet.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "Cold novas and pillar positioning",
+    "text": "Cold novas",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* Diablo-Clone will gain the [[Salvation|Salvation]] aura visual and accompanying sound, and move toward the centre before casting. This is your cue to seek cover. If blocked, he will teleport to the centre. ",
+    "text": "* Diablo-Clone will move toward the centre before casting. If blocked, he will teleport to the centre.",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* The novas consist of outward-moving projectiles that pillars (or bodies) can intercept.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* Cold resistance helps against cold damage, but hiding behind a pillar is the intended way to avoid these projectiles.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " Entering grants temporary invulnerability while you recover your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Burning Souls, Stygian Dolls and Zombies",
+    "text": "Unravelers, Undead Soul Killers, Cadavers, Gloams, Burning Dead Mages and Hell Whips",
+    "why": "levels.txt."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Burning Souls, Stygian Dolls and Zombies",
+    "text": "Unravelers, Undead Soul Killers, Cadavers, Gloams, Burning Dead Mages and Hell Whips",
+    "why": "levels.txt."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Decayed Highlands",
+    "text": "The Void",
+    "why": "The level's own name."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " As of S13 your poison length is also halved, which means poison builds will deal less damage than non-poison builds.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "After the first death of the two, the remaining boss still only receives 50% of the damage, as if life is shared. Furthermore, the dying boss casts \"RathmaDeath\" which, in theory gives +20% poison and cold skill damage, and 10% magic skill damage to the survivor. However, at this time only the 20% poison damage is given (possible bug).",
+    "text": "After the first death of the two, your direct attacks do full damage to the remaining boss (only Open Wounds stays halved). The survivor casts \"RathmaDeath\" on itself.",
+    "why": "Read from the shared-life code."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " This skill is unparryable by [[Weapon Block]] and [[Holy Sword]], and unavoidable by [[Evade]] and [[Dodge]].",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Magic; damaging ground ring",
+    "text": "Magic",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Releases a nova that creates a damaging ring at its outer radius.",
+    "text": "Releases a nova.",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " Their curses can compound other encounter hazards.",
+    "text": "",
+    "why": "Which curses they pick is not proven."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": " Entering grants temporary invulnerability while you recover your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "* During Lucion's dash, which ends with a small red nova, some projectiles and ground effects can pass through him without dealing damage. This can also prevent skills like [[Poison Nova]] from applying or refreshing poison. Poison, or presumably other dot applied to the target like [[Open Wounds]] already applied continues to deal damage. This does not mean he cannot be damaged by other sources e.g. physical hits (untested). \n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "\n! Demonic Cube chance",
+    "text": "",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "|| 50% || Cannot drop",
+    "text": "|| 50%",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "|| 60% || 1 in 75",
+    "text": "|| 60%",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "|| 60% || 1 in 50",
+    "text": "|| 60%",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
   }
 ]
