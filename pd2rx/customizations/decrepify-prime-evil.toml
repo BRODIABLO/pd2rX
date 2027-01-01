@@ -1,0 +1,52 @@
+# --- BRODIABLO/Diablo#2186: PD2 refuses Decrepify on prime evils and Life Tap on six map bosses. PD2R misses both.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "decrepify-prime-evil-decision"
+kind = "file"
+file = "plugin/common/slow_immunity.h"
+contains = ["state == DecrepifyState", "constexpr auto LifeTapImmune(uint32_t classId)"]
+excludes = ["or a curse still slows a prime evil"]
+why = "ProjectDiablo.dll 0x1036d840 refuses state 60 on a monster with monstats `primeevil`, and state 58 on the classes of two map boss sets (BRODIABLO/Diablo#2186)."
+verify = "plugin/tests/slow_prime_evil_check.cpp."
+
+[[change]]
+id = "decrepify-prime-evil-rule"
+kind = "file"
+file = "plugin/core-rules/skill/slow_prime_evil.cpp"
+contains = ["pd2::slow::LifeTapImmune(event->target.classId)", "RuleLog {\"Decrepify\", g_decrepifyLogged}"]
+why = "The timed state listener that keeps item slow and Slow Missiles off prime evils rejects the two curses too, so no game code is patched."
+verify = "With `slow-trace on` in Hell, Decrepify logs 'rejected' on Mephisto and 'applied' on a zombie, and Life Tap logs 'applied' on Mephisto."
+
+[[change]]
+id = "decrepify-prime-evil-check"
+kind = "file"
+file = "plugin/tests/slow_prime_evil_check.cpp"
+contains = ["Decrepify is kept off a prime evil", "Life Tap is kept off PD2's six map bosses, by class", "Life Tap still works on a prime evil and on other monsters"]
+why = "Host check of both curses, replacing PD2R's assertion that a curse still slows a prime evil."
+verify = "plugin/build.ps1 -Tests runs slow_prime_evil_check."
+
+[[change]]
+id = "decrepify-prime-evil-doc-curses"
+kind = "file"
+file = "docs/research/items/ir4-curses.md"
+contains = ["**Two refusals first**"]
+why = "The research page described PD2's function without these two tests."
+verify = "The page names states 60 and 58 and the six classes."
+
+[[change]]
+id = "decrepify-prime-evil-doc-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["| Decrepify (state 60) skips the prime evils, Life Tap (state 58) six map bosses |"]
+excludes = ["from another slow (a curse, Inner Sight)"]
+why = "The rule's row, and the slow row no longer says that a curse slows a prime evil."
+verify = "Both rows name slow_prime_evil.cpp."
+
+[[change]]
+id = "decrepify-prime-evil-doc-warlock"
+kind = "file"
+file = "docs/features/warlock.md"
+contains = ["slows bosses that are not prime evils (Andariel, Duriel); the Sigil slows prime evils too"]
+why = "Sigil Lethargy's reason said that PD2's Decrepify slows bosses without the prime evil exception."
+verify = "The Sigil Lethargy row."
