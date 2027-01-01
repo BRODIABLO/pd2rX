@@ -24,7 +24,7 @@ Shift + right click a stack in the Gems, Materials or Runes tab to make one Cube
 - Gems and skulls: 3 make the next quality.
 - Small rejuvenation potions: 3 make a full one.
 
-It uses up nothing else, no gem and no key. You need one of the next item in its stash cell first. Nothing happens when you have too few, or when that cell is full. Ctrl + click still takes these items out. <!-- stash_upgrade.h Check -->
+It uses up nothing else, no gem and no key. Nothing happens when you have too few, or when the cell of the next item is full. The first time you make an item that was never in your stash, you need one free cell in your backpack or Horadric Cube. Ctrl + click still takes these items out. <!-- stash_upgrade.h Check; stash_upgrade.cpp Make -->
 
 ## Deposit button
 

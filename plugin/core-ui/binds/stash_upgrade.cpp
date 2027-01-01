@@ -1,6 +1,7 @@
 // The quick upgrade of a stash tab's stack (binds/stash_upgrade.h).
 #include "stash_upgrade.h"
 
+#include "cube_owner.h"
 #include "cube_recipes.h"
 #include "item_moves.h"
 #include "log.h"
@@ -83,16 +84,45 @@ auto Entry(D2RL::UnitHandle unit, uint32_t classId, inv::AdvancedStashEntry* ent
 	return g_inventory->getAdvancedStashEntry(g_context, unit, classId, entry) == inv::Result::Success ? entry : nullptr;
 }
 
+// Reads both counts. Only Unavailable says that the target has no entry; no other error may start a made item.
+auto Look(D2RL::UnitHandle unit, const Upgrade& u, inv::AdvancedStashEntry* from, inv::AdvancedStashEntry* to) noexcept -> State {
+	const auto* source = Entry(unit, u.from, from);
+	*to = {.structSize = inv::AdvancedStashEntrySize};
+	const auto read = g_inventory->getAdvancedStashEntry(g_context, unit, u.to, to);
+	if (read != inv::Result::Success && read != inv::Result::Unavailable) return State::Closed;
+	return Check(source, read == inv::Result::Success ? to : nullptr, u.cost);
+}
+
+auto Code(dt::Bank bank, uint32_t classId, uint32_t* code) noexcept -> bool {
+	dt::RowView row {.structSize = dt::RowViewSize};
+	if (g_tables->getRow(g_context, bank, dt::TableId::Items, classId, &row) != dt::Result::Success || row.row == nullptr) return false;
+	std::memcpy(code, static_cast<const uint8_t*>(row.row) + d2r::rva::ItCode, sizeof *code);
+	return true;
+}
+
+// One item of this code in the backpack, else in the player's Cube. Only Conflict (no room) tries the Cube.
+auto Make(D2RL::PlayerHandle player, uint32_t code, D2RL::ItemHandle* made) noexcept -> items::Result {
+	items::ItemCreateSpec spec {.structSize = items::ItemCreateSpecSize, .code = code, .quality = items::Quality::Normal,
+	                            .qualityRecordId = items::RandomQualityRecord, .itemLevel = 99, .quantity = items::DefaultValue,
+	                            .durability = items::DefaultValue, .stateFlags = items::ItemStateIdentified,
+	                            .destination = {.structSize = items::ItemDestinationSize, .container = items::ItemContainer::Inventory,
+	                                            .placement = items::Placement::Automatic}};
+	const auto status = g_items->createItem(g_context, player, &spec, made);
+	if (status != items::Result::Conflict || !pd2::cube_owner::Owned(g_context, g_inventory, player)) return status;
+	spec.destination.container = items::ItemContainer::Cube;
+	return g_items->createItem(g_context, player, &spec, made);
+}
+
 auto Local(D2RL::PlayerHandle* player, D2RL::UnitHandle* unit) noexcept -> bool {
 	return !g_off && g_inventory->getLocalPlayer(g_context, player) == inv::Result::Success &&
 	       g_units->handleFromPlayer(g_context, *player, unit) == D2RL::Units::Result::Success;
 }
 
 auto Name(dt::Bank bank, uint32_t classId) -> std::string {
-	dt::RowView row {.structSize = dt::RowViewSize};
-	if (g_tables->getRow(g_context, bank, dt::TableId::Items, classId, &row) != dt::Result::Success || row.row == nullptr) return {};
+	uint32_t packed = 0;
+	if (!Code(bank, classId, &packed)) return {};
 	char code[5] = "";
-	std::memcpy(code, static_cast<const uint8_t*>(row.row) + d2r::rva::ItCode, 4);
+	std::memcpy(code, &packed, sizeof packed);
 	for (char& c : code) c = c == ' ' ? '\0' : c;
 	// pd2rX names these two by what they heal, "35%" and "65%"
 	if (std::strcmp(code, "rvs") == 0) return "Rejuvenation";
@@ -135,9 +165,8 @@ bool Run(D2RL::PlayerHandle player, uint32_t classId) noexcept {
 	dt::Bank bank {};
 	if (g_off || g_units->handleFromPlayer(g_context, player, &unit) != D2RL::Units::Result::Success || !Find(unit, classId, &u, &bank)) return false;
 	inv::AdvancedStashEntry from {}, to {}, fromAfter {}, toAfter {};
-	const auto* source = Entry(unit, u.from, &from);
-	const auto* target = Entry(unit, u.to, &to);
-	if (const State state = Check(source, target, u.cost); state != State::Ready) {
+	const State state = Look(unit, u, &from, &to);
+	if (state != State::Ready && state != State::First) {
 		if (item_moves::MayLog()) plog::Info("stash upgrade: class %u to %u x%u: nothing done (state %u)", u.from, u.to, u.cost, static_cast<unsigned>(state));
 		return false;
 	}
@@ -145,13 +174,31 @@ bool Run(D2RL::PlayerHandle player, uint32_t classId) noexcept {
 	for (auto& op : ops) op = {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::AdvancedStashChange};
 	ops[0].stashChange = {.classId = u.from, .delta = -static_cast<int32_t>(u.cost)};
 	ops[1].stashChange = {.classId = u.to, .delta = 1};
+	if (state == State::First) {  // as item_moves::Deposit: the Place makes the entry, with a count of 1
+		uint32_t code = 0;
+		D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+		const auto status = Code(bank, u.to, &code) ? Make(player, code, &made) : items::Result::Unavailable;
+		if (status != items::Result::Success) {
+			if (item_moves::MayLog()) plog::Info("stash upgrade: class %u to %u: no first item made (result %u)", u.from, u.to, static_cast<unsigned>(status));
+			return false;
+		}
+		ops[1] = {.structSize = items::ExistingItemOperationSize, .kind = items::ExistingItemOperationKind::Place, .item = made};
+		ops[1].place = {.structSize = items::ItemPlaceSize, .owner = unit, .container = items::ItemContainer::AdvancedStash, .placement = items::Placement::Automatic};
+	}
 	const items::ExistingItemTransaction transaction {.structSize = items::ExistingItemTransactionSize, .player = player, .operationCount = 2, .operations = ops};
 	items::ExistingItemTransactionResult result {.structSize = items::ExistingItemTransactionResultSize};
 	const auto status = g_items->executeExistingItemTransaction(g_context, &transaction, &result);
 	const bool done = status == items::Result::Success;
+	if (!done && state == State::First) {
+		if (const auto gone = g_items->destroyItem(g_context, player, ops[1].item, items::SocketedItemPolicy::RejectIfNotEmpty); gone != items::Result::Success) {
+			g_off = true;
+			plog::Error("stash upgrade: off until the next start. Result %u, and the made item of class %u could not be removed (result %u)",
+			            static_cast<unsigned>(status), u.to, static_cast<unsigned>(gone));
+		}
+	}
 	// The counts must say the same as the answer. If they ever do not, no further click may lose or make items.
-	source = Entry(unit, u.from, &fromAfter);
-	target = Entry(unit, u.to, &toAfter);
+	const auto* source = Entry(unit, u.from, &fromAfter);
+	const auto* target = Entry(unit, u.to, &toAfter);
 	const uint32_t left = source != nullptr ? source->count : 0, now = target != nullptr ? target->count : 0;
 	if (left != from.count - (done ? u.cost : 0) || now != to.count + (done ? 1 : 0)) {
 		g_off = true;
@@ -163,13 +210,20 @@ bool Run(D2RL::PlayerHandle player, uint32_t classId) noexcept {
 	return done;
 }
 
-auto What(uint32_t classId) -> std::string {
+auto What(const items::ItemInfo& stack) -> std::string {
 	D2RL::PlayerHandle player {};
 	D2RL::UnitHandle unit {};
 	Upgrade u {};
 	dt::Bank bank {};
 	inv::AdvancedStashEntry from {}, to {};
-	if (!Local(&player, &unit) || !Find(unit, classId, &u, &bank) || Check(Entry(unit, u.from, &from), Entry(unit, u.to, &to), u.cost) != State::Ready) return {};
+	if (!Local(&player, &unit) || !Find(unit, stack.classId, &u, &bank)) return {};
+	const State state = Look(unit, u, &from, &to);
+	// a first one needs a cell for a moment; every item with an upgrade is 1x1, so the stack itself tells whether there is one
+	const auto room = [&] {
+		return item_moves::Fits(stack, items::ItemContainer::Inventory) ||
+		       (pd2::cube_owner::Owned(g_context, g_inventory, player) && item_moves::Fits(stack, items::ItemContainer::Cube));
+	};
+	if (state != State::Ready && (state != State::First || !room())) return {};
 	return "Upgrade (" + std::to_string(u.cost) + " " + Name(bank, u.from) + " - 1 " + Name(bank, u.to) + ")";
 }
 

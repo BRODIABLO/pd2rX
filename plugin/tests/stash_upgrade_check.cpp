@@ -140,6 +140,14 @@ void Load(const std::vector<uint8_t>& rows) {
 std::map<uint32_t, Entry> tab;
 int asked = 0;
 bool holding = false, refuse = false, half = false;
+// A target that was never stored: the one item made for it, and where there is room for that
+constexpr ItemHandle Made = 77;
+bool bagRoom = true, cubeRoom = true, ownsCube = true, stuck = false, uncounted = false;
+auto unreadable = Inventory::Result::Success;
+int created = 0, destroyed = 0;
+C madeIn = C::Unknown;
+uint32_t madeClass = 0;
+auto Loose() -> int { return created - destroyed; }  // made items that are not in the tab
 void Set(const char* code, uint32_t count, uint32_t flags = Inventory::AdvancedStashTabAvailable) {
 	tab[classes[code]] = {.structSize = Inventory::AdvancedStashEntrySize, .flags = flags, .classId = classes[code], .count = count, .capacity = Cap};
 }
@@ -154,8 +162,16 @@ auto __cdecl Transact(const PluginContext*, const items::ExistingItemTransaction
 	++asked;
 	if (refuse) return items::Result::Conflict;
 	auto next = tab;
+	bool placed = false;
 	for (uint32_t i = 0; i < t->operationCount; ++i) {
 		const auto& op = t->operations[i];
+		if (op.kind == items::ExistingItemOperationKind::Place) {
+			if (op.item != Made || Loose() != 1 || op.place.container != C::AdvancedStash || op.place.placement != items::Placement::Automatic || op.place.owner != 21) return items::Result::InvalidArgument;
+			auto& entry = next.try_emplace(madeClass, Entry {.structSize = Inventory::AdvancedStashEntrySize, .flags = Inventory::AdvancedStashTabAvailable, .classId = madeClass, .capacity = Cap}).first->second;
+			if (!uncounted) ++entry.count;
+			placed = true;
+			continue;
+		}
 		if (op.kind != items::ExistingItemOperationKind::AdvancedStashChange || op.item != InvalidItemHandle) return items::Result::InvalidArgument;
 		const auto at = next.find(op.stashChange.classId);
 		if (at == next.end()) return items::Result::Unavailable;
@@ -166,7 +182,27 @@ auto __cdecl Transact(const PluginContext*, const items::ExistingItemTransaction
 		if (half && i == 0) tab = next;
 	}
 	if (half) return items::Result::Conflict;
+	if (placed) ++destroyed;  // it is in the tab now
 	tab = next;
+	return items::Result::Success;
+}
+
+auto __cdecl Create(const PluginContext*, PlayerHandle player, const items::ItemCreateSpec* spec, ItemHandle* out) noexcept -> items::Result {
+	const C where = spec->destination.container;
+	if (player != 21 || spec->structSize != items::ItemCreateSpecSize || spec->qualityRecordId != items::RandomQualityRecord || spec->itemLevel == 0 ||
+	    spec->destination.structSize != items::ItemDestinationSize || spec->destination.placement != items::Placement::Automatic) return items::Result::InvalidArgument;
+	if (where != C::Inventory && where != C::Cube) return items::Result::Unsupported;
+	if (!(where == C::Inventory ? bagRoom : cubeRoom)) return items::Result::Conflict;
+	std::string code(reinterpret_cast<const char*>(&spec->code), 4);
+	while (code.ends_with(' ')) code.pop_back();
+	madeClass = classes.at(code), madeIn = where, ++created;
+	*out = Made;
+	return items::Result::Success;
+}
+auto __cdecl Destroy(const PluginContext*, PlayerHandle player, ItemHandle item, items::SocketedItemPolicy) noexcept -> items::Result {
+	if (player != 21 || item != Made || Loose() != 1) return items::Result::StaleHandle;
+	if (stuck) return items::Result::Unavailable;
+	++destroyed;
 	return items::Result::Success;
 }
 
@@ -199,13 +235,21 @@ int main(int, char** argv) {
 	inventory.getLocalPlayer = [](const PluginContext*, PlayerHandle* out) noexcept { *out = 21; return Inventory::Result::Success; };
 	inventory.getCursorItem = [](const PluginContext*, PlayerHandle, ItemHandle*) noexcept { return holding ? Inventory::Result::Success : Inventory::Result::NotFound; };
 	inventory.getAdvancedStashEntry = [](const PluginContext*, UnitHandle, uint32_t classId, Entry* out) noexcept {
-		if (!tab.contains(classId)) return Inventory::Result::Unavailable;
+		if (!tab.contains(classId)) return unreadable != Inventory::Result::Success ? unreadable : Inventory::Result::Unavailable;
 		*out = tab[classId];
 		return Inventory::Result::Success;
 	};
 	static ItemService service {.serviceSize = ItemServiceSize, .serviceVersion = ItemService::AbiVersion};
 	service.getItemInfo = [](const PluginContext*, ItemHandle, items::ItemInfo* out) noexcept { *out = hovered; return items::Result::Success; };
 	service.executeExistingItemTransaction = Transact;
+	service.createItem = Create;
+	service.destroyItem = Destroy;
+	inventory.forEachInventoryItem = [](const PluginContext* context, PlayerHandle, const Inventory::ItemFilter*, Inventory::ItemCallback visit, void* user) noexcept {
+		const items::ItemInfo cube {.structSize = items::ItemInfoSize, .code = items::MakeItemCode('b', 'o', 'x', ' '), .container = C::PersonalStash};
+		if (ownsCube) visit(context, &cube, user);
+		return Inventory::Result::Success;
+	};
+	g_fits = [](const items::ItemInfo&, C where) { return where == C::Cube ? cubeRoom : bagRoom; };
 	service.isItemClassOfType = [](const PluginContext*, uint32_t classId, Inventory::ItemTypeFourCC type, bool* yes) noexcept {
 		*yes = IsA(types.at(classId), std::string(type.value, strnlen(type.value, 4)));
 		return items::Result::Success;
@@ -283,7 +327,7 @@ int main(int, char** argv) {
 	const auto reset = [] {
 		tab.clear();
 		for (const auto& code : codes) if (code.size() == 3) Set(code.c_str(), 9);
-		asked = 0;
+		asked = created = destroyed = 0;
 	};
 	const struct {
 		const char *from, *to, *line;
@@ -306,7 +350,7 @@ int main(int, char** argv) {
 	const auto nothing = [&](const char* code, const char* what) {
 		const auto before = Sum();
 		asked = 0;
-		Check(Tip(code).empty() && up::Click(classes[code]) && Sum() == before && asked == 0, what);
+		Check(Tip(code).empty() && up::Click(classes[code]) && Sum() == before && asked == 0 && created == 0, what);
 	};
 	reset(), Set("r07", 2);
 	nothing("r07", "too few: no line, and the click changes nothing");
@@ -317,8 +361,31 @@ int main(int, char** argv) {
 	nothing("r07", "a full target cell: no line, and the click changes nothing");
 	reset(), Set("r08", Cap - 1);
 	Check(!Tip("r07").empty() && up::Click(classes["r07"]) && Has("r08") == Cap, "room for one: it goes in");
-	reset(), tab.erase(classes["r08"]);
-	nothing("r07", "a target that was never stored: no line, and the click changes nothing");
+	// ---- a target that was never stored ----
+	const auto never = [&](const char* target) { reset(), tab.erase(classes[target]); };
+	for (const auto& step : steps) {
+		never(step.to);
+		Check(Tip(step.from) == step.line, "a target that was never stored: the same line");
+		Check(up::Click(classes[step.from]) && Has(step.from) == 9 - step.cost && Has(step.to) == 1 && asked == 1, "the click pays the cost and the tab has its first one");
+		Check(created == 1 && madeIn == C::Inventory && Loose() == 0, "and no item is left in the backpack");
+	}
+	Check(up::Click(classes["rvs"]) && Has("rvs") == 3 && Has("rvl") == 2 && created == 1, "the next click needs no new item");
+	never("r08"), bagRoom = false;
+	Check(!Tip("r07").empty() && up::Click(classes["r07"]) && Has("r08") == 1 && madeIn == C::Cube && Loose() == 0, "a full backpack: it is made in the Cube");
+	never("r08"), cubeRoom = false;
+	nothing("r07", "no room in the backpack or the Cube: no line, and the click changes nothing");
+	never("r08"), cubeRoom = true, ownsCube = false;
+	nothing("r07", "no room and no Cube owned: no line, and the click changes nothing");
+	bagRoom = ownsCube = true;
+	never("r08"), Set("r07", 2);
+	nothing("r07", "too few for a target that was never stored: no line, and nothing is made");
+	never("r08"), unreadable = Inventory::Result::StaleHandle;
+	nothing("r07", "a target that cannot be read for another reason: no line, and nothing is made");
+	unreadable = Inventory::Result::Success;
+	never("r08"), refuse = true;
+	Check(up::Click(classes["r07"]) && asked == 1 && Has("r07") == 9 && !tab.contains(classes["r08"]) && created == 1 && Loose() == 0 && up::Has(classes["r07"]),
+	      "a refused first upgrade: the cost stays and the made item is gone");
+	refuse = false;
 	reset(), Set("r07", 9, Inventory::AdvancedStashTabAvailable | Inventory::AdvancedStashRemoveOnly);
 	nothing("r07", "a remove-only tab: no line, and the click changes nothing");
 	reset(), refuse = true;
@@ -372,6 +439,17 @@ int main(int, char** argv) {
 	up::Click(classes["r07"]);
 	half = false;
 	Check(!up::Has(classes["r07"]) && !up::Click(classes["r07"]), "counts that do not match the answer switch the upgrade off");
+
+	Check(up::Install(&context, &inventory, &service), "on again");
+	never("r08"), refuse = stuck = true;
+	up::Click(classes["r07"]);
+	refuse = stuck = false;
+	Check(Loose() == 1 && Has("r07") == 9 && !up::Has(classes["r07"]) && !up::Click(classes["r07"]), "a made item that cannot be removed switches the upgrade off");
+	Check(up::Install(&context, &inventory, &service), "on again");
+	never("r08"), uncounted = true;
+	up::Click(classes["r07"]);
+	uncounted = false;
+	Check(!up::Has(classes["r07"]), "a first one that the tab does not count switches the upgrade off");
 
 	std::printf(failures == 0 ? "all passed\n" : "%d failed\n", failures);
 	return failures == 0 ? 0 : 1;

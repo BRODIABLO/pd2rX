@@ -28,9 +28,9 @@ verify = "plugin/build.ps1 -Tests runs stash_upgrade_check, which lists the 61 u
 id = "2055-stash-upgrade-code"
 kind = "file"
 file = "plugin/core-ui/binds/stash_upgrade.cpp"
-contains = ["ExistingItemOperationKind::AdvancedStashChange", ".operationCount = 2"]
-why = "Shift + right click on a stash tab's stack makes one Cube upgrade, in one host transaction, for a TCP/IP guest too."
-verify = "In game, with a Ral in the Runes tab, Shift + right click on 3 Tal leaves 0 Tal and one more Ral."
+contains = ["ExistingItemOperationKind::AdvancedStashChange", "ExistingItemOperationKind::Place", ".operationCount = 2"]
+why = "Shift + right click on a stash tab's stack makes one Cube upgrade, in one host transaction, for a TCP/IP guest too. A next item that was never stored is made first and placed by that transaction."
+verify = "In game, Shift + right click on 3 Tal leaves 0 Tal and one more Ral, also when no Ral was ever stored; no Ral is left in the backpack."
 
 [[change]]
 id = "2055-cube-clicks-check"

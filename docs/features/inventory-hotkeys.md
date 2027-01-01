@@ -82,10 +82,12 @@ an enabled recipe for everybody, with one ingredient of 2 or more of an item cod
 skulls, or both rejuvenation potions. Recipes with a gem or key next to the stack are never used. The committed table gives 61 upgrades
 (runes El to Lem 3, Pul to Cham 2, gems and skulls 3, small rejuvenation potions 3); `stash_upgrade_check` lists them.
 
-- One click is one transaction on the host with two `AdvancedStashChange` operations: both counts change or neither.
+- One click is one transaction on the host: both counts change or neither. It has two `AdvancedStashChange` operations.
 - Too few items, a full target cell or a remove-only tab: no line, and the click does nothing.
-- A target that was never stored has no entry in the tab, and the loader (1.4.2) refuses to add to it: no line, no upgrade, until one
-  has been put in the tab.
+- A target that was never stored has no entry in the tab (the SDK answers `Unavailable`), and the loader (1.4.2) refuses to add to its
+  count. The host then makes one target item in the backpack, or in the player's Cube when the backpack is full. The same transaction
+  that takes the cost puts that item in the tab (`Place`), which makes the entry. If the transaction is refused, the item is
+  destroyed; if that fails too, the upgrade stays off until the next start. Without a free cell there is no line, and the click does nothing.
 - The plugin reads both counts again after the click. If they do not match the answer it logs a warning and stays off until the next start.
 - Stacks without an upgrade (the top of a chain, materials) keep the old Shift + right click, which takes up to 50 out. Ctrl + left
   click takes out every stack.

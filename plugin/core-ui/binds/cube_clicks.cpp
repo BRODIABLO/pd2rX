@@ -81,7 +81,7 @@ void __cdecl AddLine(const D2RL::PluginContext* context, shared::ItemTooltipEven
 	try {
 		std::string line;
 		if (item_moves::InTab(item)) {
-			const std::string what = stash_upgrade::What(item.classId);
+			const std::string what = stash_upgrade::What(item);
 			if (!what.empty()) line = Line("Shift + Right Click", what);
 		} else if (IsCube(item) && CanEmpty(player)) line = Line("Shift + Right Click", "Empty");
 		else if (WouldGoIn(player, item)) line = Line(g_bind.chord, "Move to Cube");

@@ -55,16 +55,17 @@ inline auto ReadRow(const uint8_t* row, bool classic, Upgrade* out) noexcept -> 
 	return true;
 }
 
-enum class State : uint8_t { Ready, Short, Full, Closed };
+enum class State : uint8_t { Ready, Short, Full, Closed, First };  // First: ready, but the target needs a made item
 
-// from, to: the tab's entries, null when the SDK gives none. A target that was never stored has no entry, and the loader then
-// refuses to add to it (Skorbis' finding on 1.4.2), so nothing is asked.
+// from, to: the tab's entries, null when there is none. A target that was never stored has no entry, and the loader then
+// refuses to add to its count (Skorbis' finding on 1.4.2): only an item put in the tab makes the entry.
 constexpr auto Check(const inv::AdvancedStashEntry* from, const inv::AdvancedStashEntry* to, uint32_t cost) noexcept -> State {
 	constexpr uint32_t Old = inv::AdvancedStashRemoveOnly | inv::AdvancedStashPreviousSeason;
 	const auto open = [](const inv::AdvancedStashEntry* e) noexcept { return (e->flags & inv::AdvancedStashTabAvailable) != 0 && (e->flags & Old) == 0; };
 	if (from == nullptr) return State::Short;
-	if (to == nullptr || !open(from) || !open(to)) return State::Closed;
+	if (!open(from) || (to != nullptr && !open(to))) return State::Closed;
 	if (from->count < cost) return State::Short;
+	if (to == nullptr) return State::First;
 	return to->count >= to->capacity ? State::Full : State::Ready;
 }
 
@@ -93,6 +94,6 @@ bool Has(uint32_t classId) noexcept;
 bool Click(uint32_t classId) noexcept;
 // Host game thread. Reads recipe and counts itself, and changes both counts or neither.
 bool Run(D2RL::PlayerHandle player, uint32_t classId) noexcept;
-// UI thread. "Upgrade (3 Tal - 1 Ral)", or empty when the click would change nothing.
-auto What(uint32_t classId) -> std::string;
+// UI thread. "Upgrade (3 Tal - 1 Ral)" for this tab stack, or empty when the click would change nothing.
+auto What(const D2RL::Items::ItemInfo& stack) -> std::string;
 }  // namespace hotkeys::stash_upgrade
