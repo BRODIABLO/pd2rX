@@ -36,7 +36,8 @@ class Pages(unittest.TestCase):
         for skill, label, level, value in (
                 ("Fire Bolt", "Fire Damage (min)", 20, "141"), ("Fire Bolt", "Mana Cost", 1, "2.25"),
                 ("Inferno", "Fire Damage (min)", 2, "13"), ("Inferno", "Enemy Fire Resistance %", 23, "-26"),
-                ("Blaze", "Explosion Damage (max)", 20, "29"), ("Blaze", "Trail Damage (min)", 20, "42"),
+                ("Blaze", "Explosion Damage (min)", 19, "1.938"), ("Blaze", "Explosion Damage (max)", 20, "3.062"),
+                ("Blaze", "Trail Damage (min)", 20, "42"),
                 ("Fire Wall", "Burning Damage (min)", 1, "14"), ("Meteor", "Burning Damage (min)", 1, "17"),
                 ("Fire Mastery", "Fire Resistance Pierce %", 60, "-30")):
             with self.subTest(skill=skill, label=label, level=level):

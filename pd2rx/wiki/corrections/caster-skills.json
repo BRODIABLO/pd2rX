@@ -2021,8 +2021,8 @@
   "section": "Blaze",
   "wiki_sha": "ca4da36cb1f9aa11",
   "find": "Blaze's damage is \"Burning\" Damage, which is applied every frame (x3 times due to how burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
-  "text": "The trail's damage is \"Burning\" damage, shown per second. The explosion's damage is the value of the skill's tooltip.",
-  "why": "skills.txt and missiles.txt: skilldesc.txt Blaze desccalca4 (enms*25*3/256) and desccalca5 (100*enms/675)"
+  "text": "The trail's damage is \"Burning\" damage, shown per second. The explosion hits once, for far less than the skill's tooltip says.",
+  "why": "skills.txt and missiles.txt: skilldesc.txt Blaze desccalca4 (enms*25*3/256); the explosion is one hit of missiles.txt blaze2ignite, measured in game at levels 1 and 19 (Diablo#2070)"
  },
  {
   "page": "Fire Spells",
@@ -2030,7 +2030,7 @@
   "wiki_sha": "ca4da36cb1f9aa11",
   "find": "Despite the in-game skill description, both components of Blaze are per-second Burning damage.",
   "text": "",
-  "why": "left off: the explosion's damage path is not proven"
+  "why": "left off: the explosion is one hit, not burning damage (measured in game, Diablo#2070)"
  },
  {
   "page": "Fire Spells",
