@@ -1,6 +1,6 @@
 // The real input of the player at this PC (BRODIABLO/Diablo#2057): the game sends some walk commands by itself, for
-// example after a door, so a walk counts only while the player presses something, and D2RLoader picks up gold by itself, so a
-// pickup or an object counts only right after a press. And a command of the first frames may be from before the arrival,
+// example after a door, and D2RLoader picks up gold by itself, so a walk, a pickup or an object counts only right after a
+// press or while one is held. And a command of the first frames may be from before the arrival,
 // so it counts only after a press since. Reads only, through InputService; takes nothing away
 // from the game. From Skorbis' QoL Bundle (MIT; notice: pd2rx/docs/safe-arrival.md), player_input.cpp.
 #pragma once
@@ -56,7 +56,7 @@ public:
 	[[nodiscard]] auto SeesAll() const noexcept -> bool { return any_; }
 	// Any key or button since `arrival`
 	[[nodiscard]] auto Touched(uint64_t arrival) const noexcept -> bool { return touched_ > arrival; }
-	// A key or button just now and since `arrival`, or one still held: for a pickup or an object within reach
+	// A key or button just now and since `arrival`, or one still held: for a walk, a pickup or an object
 	[[nodiscard]] auto JustPressed(uint64_t arrival, uint64_t now) const noexcept -> bool {
 		const uint64_t last = button_;
 		return (last > arrival && now - last <= Moment) || Pressed(arrival, now);

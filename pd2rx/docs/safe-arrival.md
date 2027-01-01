@@ -7,11 +7,12 @@ pd2rX rule, no PD2 source ([BRODIABLO/Diablo#2057](https://github.com/BRODIABLO/
   player is in another area more than 100 subtiles away one frame later (an NPC's ride, a map portal, a boss script). Walking over a border
   and Teleport reach less far.
 - **Ends** with the player's first command to move, attack, cast, change a skill, or use an item or object, or after 60 seconds of game time. The
-  game sends some walks by itself, so at the host's PC a walk counts only while the player presses something; a guest's counts one second after
-  the arrival.
+  game sends some walks by itself, so at the host's PC a walk counts only with a press, like a pickup (next point). This includes the walk to an
+  item or a chest after a click on its name or a pad button. A guest's walk counts one second after the arrival.
 - **Pickups and objects:** D2RLoader picks up gold near the player by itself (`[d2rcore.gold]`, also while standing) with the same command as a click
-  (`16h`). At the host's PC a pickup or an object (`41h`) counts only within 0.4 seconds of a key, mouse or pad button, or while one is held; Tab, Enter,
-  Shift, Ctrl, Alt, Caps, Esc, Print and Windows do not count. A guest's press is not known, so their pickup counts only when the item can still be
+  (`16h`). At the host's PC a walk, a pickup or an object (`41h`) counts only within 0.4 seconds of a key, mouse or pad button, or while a key, a mouse
+  button or the left stick is held; a held pad button or a held click on an item's name counts for the 0.4 seconds only. Tab, Enter, Shift, Ctrl,
+  Alt, Caps, Esc, Print and Windows do not count. A guest's press is not known, so their pickup counts only when the item can still be
   read after it and is not gold. Not covered: a guest who clicks gold within reach, or an item within reach that goes into a stack, stays safe until
   the next act. A pickup farther away starts with a walk, which counts.
 - **The first 10 frames:** a command may still be from before the arrival. At the host's PC one counts at once when the player pressed any key,

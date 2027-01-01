@@ -511,6 +511,21 @@ void Automatic() {
 		Send(Host, opcode, Gold);
 		Check(Hits(Host), ("automatic: a key ends it" + which).c_str());
 	}
+	// The walk to an item or a chest out of reach
+	arrive(Host, Late);
+	Send(Host, cmd::RunIdOpcode);
+	Check(!Hits(Host), "automatic: a walk to a target without a press does not end it");
+	Press(InputDevice::Mouse, 0, true);
+	Sleep(600);
+	Send(Host, cmd::RunIdOpcode);
+	Check(!Hits(Host), "automatic: a click long before is not for the walk to a target");
+	Press(InputDevice::Mouse, 0, true);
+	Send(Host, cmd::RunIdOpcode);
+	Check(Hits(Host), "automatic: the walk to an item whose name he clicked ends it");
+	arrive(Host, Late);
+	Press(InputDevice::Controller, 1);
+	Send(Host, cmd::RunIdOpcode);
+	Check(Hits(Host), "automatic: the walk to a target by a pad button ends it");
 	// A guest: his press is not known, what he picked up is
 	for (const int32_t frames : {1, Late}) {
 		const std::string when = ", frame " + std::to_string(frames);

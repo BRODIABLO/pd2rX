@@ -14,7 +14,7 @@ id = "safe-arrival-input"
 kind = "file"
 file = "plugin/core-rules/skill/safe_arrival_input.h"
 contains = ["in::InputStage::Unhandled", "in::InputStage::First", "auto JustPressed("]
-why = "The game sends some walk commands by itself, so the local player's walk counts only while they press something, a pickup or an object only right after a press (D2RLoader picks up gold by itself), and a command of the first 10 frames only after a press since the arrival. Reads only."
+why = "The game sends some walk commands by itself, and D2RLoader picks up gold by itself, so the local player's walk, pickup or object counts only right after a press or while one is held, and a command of the first 10 frames only after a press since the arrival. Reads only."
 verify = "With `safe-arrival-trace on`, after a door, and with gold beside the arrival, the log has no 'safe arrival: over' line until the player presses something."
 
 [[change]]

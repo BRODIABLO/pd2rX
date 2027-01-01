@@ -238,7 +238,7 @@ void __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	if (g_units->handleFromPlayer(context, event->player, &player) != units::Result::Success) {
 		return;
 	}
-	// A walk needs a press that moves him, a pickup or an object a press just now, another act any press since the arrival
+	// A walk, a pickup or an object needs a press just now or one still held, another act any press since the arrival
 	const bool walk = arrival::ActOf(event->opcode) == arrival::Act::Walk;
 	const bool pickup = arrival::Pickup(event->opcode);
 	const bool local = (walk ? g_input.On() : g_input.SeesAll()) && g_units->getLocalPlayer(context, &here) == units::Result::Success && here == player;
@@ -250,9 +250,7 @@ void __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	bool pressed = false;
 	if (!local) {
 		pressed = pickup && NotGold(context, *event);
-	} else if (walk) {
-		pressed = g_input.Pressed(at, now);
-	} else if (pickup || event->opcode == D2RL::ClientCommands::OperateObjectOpcode) {
+	} else if (walk || pickup || event->opcode == D2RL::ClientCommands::OperateObjectOpcode) {
 		pressed = g_input.JustPressed(at, now);
 	} else {
 		pressed = g_input.Touched(at);
