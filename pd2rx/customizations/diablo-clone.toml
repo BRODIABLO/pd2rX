@@ -113,13 +113,6 @@ why = "Restore native death material targets on all four Clone LODs. Use glowing
 verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
 
 [[change]]
-id = "dclone-changelog"
-kind = "file"
-file = "changelog.d/2201-diablo-clone.md"
-why = "Describe the new Clone appearance."
-verify = "Check the Clone changelog entry."
-
-[[change]]
 id = "dclone-shard"
 kind = "file"
 file = "files/data/hd/character/enemy/pd2rx_dclone/shard.texture"
