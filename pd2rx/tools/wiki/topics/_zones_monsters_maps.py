@@ -59,6 +59,7 @@ ATTRIBUTES = {
 NO_VALUE = ("map-mon-splash", "map-glob-extra-boss")  # their min and max are a skill level or a count of one
 RESISTANCES = ("ResDm(H)", "ResMa(H)", "ResFi(H)", "ResLi(H)", "ResCo(H)", "ResPo(H)")
 GRID_HEAD = ["Affix", "Maps", "X", "Density", "Exp", "MF/GF"]
+MONSTER_HEAD = ["Monster", "Phys", "Magic", "Fire", "Light", "Cold", "Pois", "Type", "Drain"]
 IMMUNE_HEAD = ["Map", "Tier", "Phys", "Magic", "Fire", "Light", "Cold", "Pois"]
 
 
@@ -148,18 +149,19 @@ def grid_rows(context, rare):
     return found
 
 
+def monster_row(context, row):
+    kind = "Demon" if row["demon"] == "1" else "Undead" if "1" in (row["lUndead"], row["hUndead"]) else ""
+    return [re.sub("\xffc.", "", context.gen.tr(row["NameStr"], row["NameStr"])),
+            *(str(db.number(row[key]) or "-") for key in RESISTANCES), kind or "-", str(db.number(row["Drain(H)"]))]
+
+
 def added_monsters(context):
     """Resistances of the monsters the affixes add; the row's value counts monstats rows without "Expansion"."""
     monsters = [row for row in context.gen.tables.table("monstats") if row["Id"] != "Expansion"]
-    found = [["Monster", "Phys", "Magic", "Fire", "Light", "Cold", "Pois", "Type", "Drain"]]
+    found = [MONSTER_HEAD]
     for _letter, _name, code, rows in families(context):
-        if not code.startswith(ADD_MONSTER):
-            continue
-        row = monsters[mods(rows[0])[code][0]]
-        kind = "Demon" if row["demon"] == "1" else "Undead" if "1" in (row["lUndead"], row["hUndead"]) else ""
-        found.append([context.gen.tr(row["NameStr"], row["NameStr"]),
-                      *(str(db.number(row[key]) or "") for key in RESISTANCES), kind,
-                      str(db.number(row["Drain(H)"]) or "")])
+        if code.startswith(ADD_MONSTER):
+            found.append(monster_row(context, monsters[mods(rows[0])[code][0]]))
     return found
 
 

@@ -9,6 +9,7 @@ import json
 import item_database as db
 
 from .. import markup, source
+from . import _zones_monsters_individual as individual
 from . import _zones_monsters_maps as maps
 
 ORDER = 600
@@ -210,6 +211,7 @@ def build(context):
                       "entries": entries(context, context.page("Zones"))})
     if (context.gen.tables.root / "files/data/global/excel/magicprefix.txt").exists():
         pages.append(maps.page(context))
+        pages.append(individual.page(context))
     every = {"id": "All World Pages", "title": "All World Pages", "wiki_page": "Zones" if pages else "Main Page",
              "sections": ["Zones", "Maps", "Monsters", "Mercenaries"]}
     return {"id": "zones-monsters", "title": "World", "kind": "zones_monsters", "all_page": every, "pages": pages}

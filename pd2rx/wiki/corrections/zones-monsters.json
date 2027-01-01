@@ -422,5 +422,85 @@
     "find": "New map with no monster immunities",
     "text": "Map with no monster immunities",
     "why": "No season wording."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Tier 4 (Dungeons)",
+    "wiki_sha": "f3f15aaee55fe35d",
+    "find": "Dungeon monsters grant 200% more experience, have 75% curse-length reduction, and are treated as prime evils.",
+    "text": "Dungeon monsters grant about double experience, most have 75% curse-length reduction, and all are treated as prime evils.",
+    "why": "monstats.txt: Exp(H) is doubled, not tripled; batdemon3dungeon has no curse reduction."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Tier 4 (Dungeons)",
+    "wiki_sha": "f3f15aaee55fe35d",
+    "find": "approximately 3x the loot",
+    "text": "far more than 3x the loot",
+    "why": "The final boss drops 6 picks and 60 more items."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Plains of Torment",
+    "wiki_sha": "6cd61774abcf008f",
+    "find": "* Canight the Corrupted is in a separate zone within the dungeon called the Pit of Despair",
+    "text": "* Canight the Corrupted is the first boss of the dungeon, in the Plains of Torment. The final boss, The Synthetic One, is in the Pit of Despair.",
+    "why": "The Pit of Despair holds the final boss."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Unique Maps",
+    "wiki_sha": "f4d2d3d68d4320c3",
+    "find": "No monsters within unique maps are inherently immune to any damage types.",
+    "text": "Unique maps can have inherently immune monsters (for example in City of Ureh and Djinn's Domain).",
+    "why": "monstats.txt holds immune monsters in these maps."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Unique Maps",
+    "wiki_sha": "f4d2d3d68d4320c3",
+    "find": "Unique maps cannot be corrupted, nor use a Catalyst Shard, you can only use a Standard of Heroes or orb of Fortification on them.",
+    "text": "Unique maps cannot be corrupted and refuse Catalyst Shards, orbs and ears, but you can use a Standard of Heroes, an Orb of Fortification, or the gem and skull block recipes on them.",
+    "why": "pd2rX map recipes."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Imperial Palace",
+    "wiki_sha": "6452b80eb2c31299",
+    "find": "* Map Boss will always drop a Larzuk’s Puzzlebox \n* Map Mini Boss will always drop a Larzuk’s Puzzlepiece",
+    "text": "",
+    "why": "Today's Puzzlebox and Puzzlepiece drops change with #837."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Outer Void",
+    "wiki_sha": "2f0f4c292da2c7d3",
+    "find": "* Three random Map Bosses will always drop one of the three materials at random<br> for Diablo Clone, Lucion, or Rathma",
+    "text": "* The map bosses drop uber keys and key parts for Diablo Clone, Lucion or Rathma.",
+    "why": "Nine keys and parts, not three; the rate is left off."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Warlord of Blood",
+    "wiki_sha": "0a3f2e0f09a8a3ca",
+    "find": "1-3 Corrupted Uniques",
+    "text": "2-3 Corrupted Uniques",
+    "why": "pd2rX drops two or three."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Zhar's Sanctum",
+    "wiki_sha": "0ed381f575b577a3",
+    "find": "Heirophants",
+    "text": "Hierophants",
+    "why": "The monster's name."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Source of Information on this Page",
+    "wiki_sha": "2f9578cd5932d1e1",
+    "find": "<noinclude>See PD2's [https://github.com/BetweenWalls/PD2-Singleplayer/tree/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official text files] for updated info when game changes are made. Map affixes are in [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MagicPrefix.txt MagicPrefix.txt] and [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MagicSuffix.txt MagicSuffix.txt], and map monster info can be determined from [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/Levels.txt Levels.txt] and [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MonStats.txt MonStats.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet. For convenience, many of the game's text files are also saved on Google Drive: [https://drive.google.com/drive/folders/1kLTpnQ6NWD9G-9dki-4X8T_2ClGDik4o D2 Text File Tables].</noinclude>\n\n<noinclude>If the files in these locations are not updated by others, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.</noinclude>",
+    "text": "The tables this page reads are in files/data/global/excel of BRODIABLO/pd2rX. Map affixes are in magicprefix.txt and magicsuffix.txt, and map monsters come from levels.txt and monstats.txt.",
+    "why": "The wiki points at PD2's files."
   }
 ]
