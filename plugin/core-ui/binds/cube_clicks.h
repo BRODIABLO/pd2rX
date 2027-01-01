@@ -3,6 +3,7 @@
 // plugin/tests/cube_clicks_check.cpp runs them on the host. Emptying is ours, written after the idea in Skorbis' suite (MIT).
 #pragma once
 
+#include "identify.h"
 #include "item_moves.h"
 #include "../../merc-belt/policy.hpp"
 
@@ -33,7 +34,7 @@ constexpr bool IsCube(const items::ItemInfo& item) noexcept {
 // The fixed click that empties it
 constexpr bool IsEmptyClick(uint32_t mods, bool right) noexcept { return right && mods == ModifierBit(Modifier::Shift); }
 
-// Merc Belt's fixed click. Its listener and core-ui's share one priority, so neither may rely on running first.
+// Merc Belt's fixed click, which is D2R's own to the Cube too. Its listener and core-ui's share one priority, so neither may rely on running first.
 constexpr bool IsBeltClick(uint32_t mods, bool right) noexcept {
 	return !right && mods == (ModifierBit(Modifier::Control) | ModifierBit(Modifier::Shift));
 }
@@ -52,6 +53,37 @@ constexpr bool CanGoIn(const items::ItemInfo& item) noexcept {
 // U+E07E and a code character is the tooltip's colour marker: 9 is yellow.
 inline auto Line(std::string_view chord, std::string_view what) -> std::string {
 	return "\xEE\x81\xBE" "9" + std::string(chord) + " to " + std::string(what);
+}
+
+// D2R's own line to the Cube, by its string ("%s to Move to Cube"): that text around any click
+inline auto IsCubeLine(std::string_view line, std::string_view format) -> bool {
+	const std::string text = identify::Plain(line), own = identify::Plain(format);
+	const size_t click = own.find("%s");
+	if (click == std::string::npos || own.size() == 2) return false;
+	const std::string_view before = std::string_view(own).substr(0, click), after = std::string_view(own).substr(click + 2);
+	return text.starts_with(before) && text.find(after, before.size()) != std::string::npos;
+}
+
+// The footer with one line to the Cube at most: ours when it is there, else the first. keep false: with none. The other lines
+// keep their bytes.
+inline auto OneCubeLine(std::string_view footer, std::string_view format, std::string_view ours, bool keep) -> std::string {
+	const bool added = !ours.empty() && footer.find(ours) != std::string_view::npos;
+	std::string out;
+	bool first = true;
+	for (size_t at = 0; at <= footer.size();) {
+		const size_t end = footer.find('\n', at) == std::string_view::npos ? footer.size() : footer.find('\n', at);
+		const std::string_view line = footer.substr(at, end - at);
+		at = end + 1;
+		const bool mine = added && line.find(ours) != std::string_view::npos;
+		if (mine || IsCubeLine(line, format)) {
+			if (!keep || (added && !mine)) continue;
+			keep = false;
+		}
+		if (!first) out += '\n';
+		out += line;
+		first = false;
+	}
+	return out;
 }
 
 // ---- cube_clicks.cpp ----

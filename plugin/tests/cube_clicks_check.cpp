@@ -25,6 +25,10 @@ unsigned generation = 0; // a move makes every older handle stale
 int asked = 0, failures = 0;
 bool holding = false, locked = false, cubePanel = false, stashPanel = false;
 SharedEvents::ItemTooltipCallback tooltip = nullptr;
+SharedEvents::ItemTooltipEditCallback editor = nullptr;
+// D2R writes its own line to the Cube with a Gems, Materials or Runes tab open, and none with the Cube itself open
+bool stackTab = false, drops = true;  // drops: its line to drop the item is there too
+const std::string OwnLine = "\xC3\xBF" "c5Ctrl + Shift + Left Click to Move to Cube", Drop = "\xC3\xBF" "c5Ctrl + Right Click to Drop";
 
 void Check(bool ok, const char* name) {
 	std::printf("%s  %s\n", ok ? "PASS" : "FAIL", name);
@@ -69,6 +73,35 @@ auto Line(uint32_t id) -> std::string {
 	for (const auto& item : bag) if (item.runtimeId == id) event.item = Handle(item);
 	tooltip(hotkeys::g_context, &event, nullptr);
 	return hotkeys::identify::Plain(std::string_view(text, event.length));
+}
+
+// The whole footer the player sees: the plugin's line, D2R's own ones, then the edit of the two together
+auto Footer(uint32_t id) -> std::string {
+	static char buffer[65536];
+	SharedEvents::ItemTooltipEvent add {.structSize = SharedEvents::ItemTooltipEventSize, .item = 0, .text = buffer, .capacity = sizeof buffer};
+	for (const auto& item : bag) if (item.runtimeId == id) add.item = Handle(item);
+	tooltip(hotkeys::g_context, &add, nullptr);
+	std::string footer(buffer, add.length);
+	for (const auto& own : {stackTab ? OwnLine : std::string(), drops ? Drop : std::string()}) {
+		if (!own.empty()) footer += (footer.empty() ? "" : "\n") + own;
+	}
+	if (editor == nullptr) return footer;
+	SharedEvents::ItemTooltipEditEvent edit {.structSize = SharedEvents::ItemTooltipEditEventSize, .part = SharedEvents::ItemTooltipEditPart::ActionFooter, .item = add.item,
+	    .text = footer.c_str(), .length = static_cast<uint32_t>(footer.size()), .replacement = buffer, .replacementCapacity = sizeof buffer};
+	editor(hotkeys::g_context, &edit, nullptr);
+	return edit.remove != 0 ? std::string() : edit.replacementLength != 0 ? std::string(buffer, edit.replacementLength) : footer;
+}
+
+auto Times(const std::string& text, std::string_view part) -> int {
+	int times = 0;
+	for (size_t at = 0; (at = text.find(part, at)) != std::string::npos; at += part.size()) ++times;
+	return times;
+}
+
+// How many lines to the Cube the player sees; -1 when another line of the footer was lost
+auto CubeLines(uint32_t id) -> int {
+	const std::string footer = Footer(id);
+	return footer.ends_with(Drop) ? Times(footer, "to Move to Cube") : -1;
 }
 
 auto Where(uint32_t id) -> C {
@@ -137,7 +170,18 @@ int main() {
 		tooltip = listener->callback;
 		return SharedEvents::Result::Success;
 	};
-	static const std::pair<ServiceId, const void*> services[] = {{InventoryService::Id, &inventory}, {ItemService::Id, &service}, {ThreadService::Id, &threads},
+	events.registerItemTooltipEditListener = [](const PluginContext*, const SharedEvents::ItemTooltipEditListener* listener, SharedEvents::ListenerHandle*) noexcept {
+		if ((listener->flags & SharedEvents::ItemTooltipEditIncludeNamedParts) == 0) return SharedEvents::Result::InvalidArgument;
+		editor = listener->callback;
+		return SharedEvents::Result::Success;
+	};
+	static LocalizationService strings {.serviceSize = sizeof(LocalizationService), .serviceVersion = LocalizationService::AbiVersion};
+	strings.getStringByKey = [](const PluginContext*, const char* key, char* out, uint32_t size, uint32_t*) noexcept {
+		if (std::string_view(key) != "d2r:InventoryItemTooltipAppenderMoveCube") return Localization::Result::NotFound;
+		strcpy_s(out, size, "%s to Move to Cube");  // as the committed ui.json writes it
+		return Localization::Result::Success;
+	};
+	static const std::pair<ServiceId, const void*> services[] = {{LocalizationService::Id, &strings}, {InventoryService::Id, &inventory}, {ItemService::Id, &service}, {ThreadService::Id, &threads},
 	    {LifecycleService::Id, &lifecycle}, {ItemInteractionService::Id, &interactions}, {SharedEventService::Id, &events}};
 	PluginApi api {.apiSize = PluginApiSize};
 	api.queryService = [](const PluginContext*, ServiceId id, uint32_t, const void** out) noexcept {
@@ -200,9 +244,36 @@ int main() {
 	with(Make(50, Cap, C::Inventory, 2, 1), 0);
 	Check(!Click(50, CtrlShift, true) && asked == 0, "the right-click version is gone");
 	cubePanel = true;
-	Check(Line(50).empty(), "an open Cube: D2R writes its own line");
+	Check(CubeLines(50) == 1, "an open Cube, where D2R writes no line: one line");
 	Check(Click(50, CtrlShift, false) && Where(50) == C::Cube, "the click works with the Cube open");
 	cubePanel = false;
+	for (const C where : {C::Inventory, C::PersonalStash, C::SharedStash}) {
+		for (const bool tab : {false, true}) {
+			stackTab = tab;
+			with(Make(50, Cap, where, 2, 1), 0);
+			Check(CubeLines(50) == 1 && Footer(50).starts_with("\xEE\x81\xBE" "9Ctrl + Shift + Left Click to Move to Cube\n"), tab ? "D2R writes its own line: one line, and it is ours" : "D2R writes none: one line");
+		}
+	}
+	Check(hotkeys::cube_clicks::OneCubeLine(OwnLine + "\n" + Drop, "%s to Move to Cube", "x", true) == OwnLine + "\n" + Drop, "D2R's line is kept when it is the only one");
+	Check(hotkeys::cube_clicks::OneCubeLine(OwnLine, "%s to Move to Cube", "x", false).empty(), "a footer of D2R's line alone can go whole");
+	Check(hotkeys::cube_clicks::OneCubeLine("Strg, um im Kubus\nx", "%s, um im Kubus", "", false) == "x" && hotkeys::cube_clicks::OneCubeLine("In den Kubus: Strg\nx", "In den Kubus: %s", "", false) == "x",
+	      "another language's line is found by its own text");
+	Check(hotkeys::cube_clicks::OneCubeLine("a\nb", "%s", "", false) == "a\nb" && hotkeys::cube_clicks::OneCubeLine("a\nb", "", "", false) == "a\nb", "a string without text of its own matches no line");
+	Check(hotkeys::cube_clicks::OneCubeLine("Mit Strg fallen lassen\nx", "In den Kubus: %s", "", false) == "Mit Strg fallen lassen\nx", "a line that starts otherwise is another line");
+	Check(hotkeys::cube_clicks::OneCubeLine(OwnLine + "\n" + OwnLine, "%s to Move to Cube", "x", true) == OwnLine, "two lines of D2R's: one stays");
+	with(Make(50, Cap, C::Inventory, 2, 1), 16);
+	Check(CubeLines(50) == 0, "a full Cube: the click does nothing, so D2R's line goes too");
+	drops = false;
+	Check(Footer(50).empty(), "and the footer with it when that was its only line");
+	drops = true;
+	hotkeys::cube_clicks::g_bind.on = false;
+	Check(CubeLines(50) == 1, "with the bind switched off that click is D2R's, and its line stays");
+	hotkeys::cube_clicks::g_bind.on = true;
+	with(Make(50, Cap, C::Equipment), 0);
+	Check(CubeLines(50) == 1, "a worn item is not ours: D2R's line stays");
+	with(Make(50, items::MakeItemCode("r01"), C::AdvancedStash), 0);
+	Check(CubeLines(50) == 1, "nor is a Runes tab's stack, whose click is D2R's");
+	stackTab = false;
 	with(Make(50, Cap, C::Inventory, 2, 1), 16);
 	Check(Line(50).empty() && Click(50, CtrlShift, false) && Where(50) == C::Inventory, "a full Cube: no line, and the item stays");
 	with(Make(50, Cap, C::Inventory, 2, 1), 0);
@@ -238,6 +309,9 @@ int main() {
 	for (const C where : {C::Inventory, C::PersonalStash, C::SharedStash, C::CustomPage}) {
 		for (const auto& potion : merc_belt::Potions) {
 			with(Make(50, potion.code, where), 0);
+			stackTab = true;
+			if (CubeLines(50) != 0) Check(false, "D2R's line to the Cube goes from a potion of the belt");
+			stackTab = false;
 			if (!Line(50).empty() || Click(50, CtrlShift, false) || asked != 0) Check(false, "a potion of the belt is left to Merc Belt, without a line");
 		}
 	}
@@ -250,6 +324,17 @@ int main() {
 	hotkeys::cube_clicks::Install(&context, &inventory, &service, {own.mods, own.right, own.on, hotkeys::Chord(own)});
 	with(Make(50, Healing, C::Inventory), 0);
 	Check(Line(50) == "Alt + Left Click to Move to Cube" && Click(50, ModifierBit(Modifier::Alt), false) && Where(50) == C::Cube, "another bind takes the potion, and the line names it");
+	stackTab = true;
+	with(Make(50, Cap, C::Inventory, 2, 1), 0);
+	Check(CubeLines(50) == 1 && Times(Footer(50), "Alt + Left Click") == 1, "another bind and D2R's line: one line, with the player's own bind");
+	with(Make(50, Cap, C::Inventory, 2, 1), 16);
+	Check(CubeLines(50) == 1, "another bind that does nothing now: D2R's click is its own, and so is its line");
+	with(Make(50, Healing, C::Inventory), 16);
+	Check(CubeLines(50) == 0, "but the belt takes that click on a potion");
+	hotkeys::cube_clicks::g_bind.on = false;
+	with(Make(50, Cap, C::Inventory, 2, 1), 0);
+	Check(CubeLines(50) == 1 && Times(Footer(50), OwnLine) == 1, "the bind switched off: D2R's line stays");
+	stackTab = false;
 	hotkeys::Parse("ctrl+shift+left", &hotkeys::g_binds[static_cast<int>(hotkeys::Act::Cube)]);
 	hotkeys::cube_clicks::Install(&context, &inventory, &service, {own.mods, own.right, own.on, hotkeys::Chord(own)});
 	FreeLibrary(belt);

@@ -70,8 +70,13 @@ An item it can identify now shows a yellow "Ctrl + Right Click to Identify" abov
 Each click has a yellow tooltip line, shown only when the click would change something. Mouse and keyboard only.
 
 **Send to the Cube.** The `cube` bind, Ctrl + Shift + left click by default. Its line names the player's own bind. It is hidden
-while the Cube is open (D2R writes its own), with no Cube, with a full one, and on a charm behind the padlock. With Merc Belt loaded and
+with no Cube, with a full one, and on a charm behind the padlock. With Merc Belt loaded and
 the default bind, the potions the mercenary's belt takes are left to Merc Belt and have no Cube line; a potion in the Cube comes out.
+D2R writes its own "to Move to Cube" line by rules of its own: with a Gems, Materials or Runes tab open, not with the Cube open. So
+the footer's text decides, not the open panel: an edit of the whole footer (`KeepOne` in `binds/cube_clicks.cpp`) finds D2R's line by its string
+`InventoryItemTooltipAppenderMoveCube` and takes it out beside ours. It goes too where Ctrl + Shift + left click is ours or Merc Belt's and
+does not move the item. With another bind, or the bind off, it stays where ours is not shown, because that click is D2R's then.
+
 The left click goes through the input listener, as the right ones, so a cell behind the stash search list is covered.
 
 **Empty the Cube.** On a Cube in the backpack or personal stash, with the stash open or shut. Each item is one transaction to an
@@ -81,6 +86,8 @@ automatic backpack cell, so what does not fit stays inside. An empty Cube has no
 an enabled recipe for everybody, with one ingredient of 2 or more of an item code and one plain output by code, both runes, both gems or
 skulls, or both rejuvenation potions. Recipes with a gem or key next to the stack are never used. The committed table gives 61 upgrades
 (runes El to Lem 3, Pul to Cham 2, gems and skulls 3, small rejuvenation potions 3); `stash_upgrade_check` lists them.
+The gem type is asked as `"gem "`, with a blank: `isItemClassOfType` and `isItemOfType` of D2RLoader 1.4.2 compare the four bytes
+with the loaded ItemTypes row as they are, and that row is filled with blanks. The SDK header names zero bytes, which match no row.
 
 - One click is one transaction on the host: both counts change or neither. It has two `AdvancedStashChange` operations.
 - Too few items, a full target cell or a remove-only tab: no line, and the click does nothing.

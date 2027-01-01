@@ -1,7 +1,6 @@
 // Emptying the Horadric Cube on the host, and the tooltip lines of the Cube's shortcuts (binds/cube_clicks.h).
 #include "cube_clicks.h"
 
-#include "shard_corrupt.h"
 #include "stash_upgrade.h"
 #include "../inventory_lock.h"
 #include "cube_owner.h"
@@ -9,6 +8,7 @@
 #include "pd2_engine.h"
 #include "receipt.h"
 
+#include <D2RLPlugin/localization.h>
 #include <D2RLPlugin/shared_events.h>
 
 #include <windows.h>
@@ -20,11 +20,11 @@ namespace hotkeys::cube_clicks {
 namespace {
 namespace inv = D2RL::Inventory;
 namespace shared = D2RL::SharedEvents;
-constexpr int PanelCube = 0x19;
 
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ItemService* g_items = nullptr;
+const D2RL::LocalizationService* g_strings = nullptr;
 Bind g_bind {};
 
 // The Cube's grid has 16 cells, so it never holds more items
@@ -64,10 +64,9 @@ auto Fresh(D2RL::PlayerHandle player, uint32_t id, C where, items::ItemInfo* out
 	return g_inventory != nullptr && g_inventory->forEachInventoryItem(g_context, player, &filter, visit, &want) == inv::Result::Success && want.found;
 }
 
-// The Cube bind would move this item now. D2R writes its own "to Move to Cube" line while the Cube is open.
+// The Cube bind would move this item now
 auto WouldGoIn(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept -> bool {
 	if (!g_bind.on || !CanGoIn(item) || BeltTakes(item, g_bind.mods, g_bind.right, BeltLoaded())) return false;
-	if (const auto panel = Ui().panel; panel != nullptr && panel(PanelCube) != 0) return false;
 	if (item.container == C::Inventory && item.y >= d2r::CharmFirstRow && inventory_lock::IsLocked() && !item_moves::MayDropLocked(item)) return false;
 	if (item.container != C::Inventory && item_moves::Guest() && !binds::CanStage(item)) return false;
 	return pd2::cube_owner::Owned(g_context, g_inventory, player) && item_moves::Fits(item, C::Cube);
@@ -88,6 +87,34 @@ void __cdecl AddLine(const D2RL::PluginContext* context, shared::ItemTooltipEven
 		if (line.empty() || line.size() + 1 > event->capacity) return;
 		std::memcpy(event->text, line.c_str(), line.size() + 1);
 		event->length = static_cast<uint32_t>(line.size());
+	} catch (...) {
+	}
+}
+
+// D2R writes its own "to Move to Cube" line by rules of its own: with a Gems, Materials or Runes tab open, not with the Cube open.
+// The edit sees the whole footer, ours included, so the text tells which lines are there. Where Ctrl + Shift + left click is ours
+// or Merc Belt's and does not move the item to the Cube, D2R's line goes too.
+void __cdecl KeepOne(const D2RL::PluginContext* context, shared::ItemTooltipEditEvent* event, void*) noexcept {
+	items::ItemInfo item {.structSize = items::ItemInfoSize};
+	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+	if (event == nullptr || event->part != shared::ItemTooltipEditPart::ActionFooter ||
+	    g_items->getItemInfo(context, event->item, &item) != items::Result::Success || !CanGoIn(item) ||
+	    g_inventory->getLocalPlayer(context, &player) != inv::Result::Success) return;
+	constexpr uint32_t CtrlShift = ModifierBit(Modifier::Control) | ModifierBit(Modifier::Shift);
+	const bool works = WouldGoIn(player, item);
+	if (!works && !(g_bind.on && IsBeltClick(g_bind.mods, g_bind.right)) && !BeltTakes(item, CtrlShift, false, BeltLoaded())) return;
+	char format[256] {};
+	if (g_strings->getStringByKey(context, "d2r:InventoryItemTooltipAppenderMoveCube", format, sizeof format, nullptr) != D2RL::Localization::Result::Success) return;
+	try {
+		const std::string_view before {event->text, event->length};
+		const std::string after = OneCubeLine(before, format, Line(g_bind.chord, "Move to Cube"), works);
+		if (after.size() == before.size()) return;
+		if (after.empty()) {
+			event->remove = 1;
+		} else if (after.size() + 1 <= event->replacementCapacity) {
+			std::memcpy(event->replacement, after.c_str(), after.size() + 1);
+			event->replacementLength = static_cast<uint32_t>(after.size());
+		}
 	} catch (...) {
 	}
 }
@@ -133,6 +160,14 @@ bool Install(const D2RL::PluginContext* context, const D2RL::InventoryService* i
 	const shared::ItemTooltipListener add {.structSize = shared::ItemTooltipListenerSize, .region = shared::ItemTooltipRegion::ActionFooter,
 	                                       .position = shared::ItemTooltipPosition::Bottom, .callback = AddLine};
 	shared::ListenerHandle handle = shared::InvalidHandle;
-	return events->registerItemTooltipListener(context, &add, &handle) == shared::Result::Success;
+	if (events->registerItemTooltipListener(context, &add, &handle) != shared::Result::Success) return false;
+	const shared::ItemTooltipEditListener edit {.structSize = shared::ItemTooltipEditListenerSize,
+	                                            .flags = shared::ItemTooltipEditIncludeNamedParts, .callback = KeepOne};
+	if (context->QueryService(&g_strings) != D2RL::ServiceQueryResult::Success ||
+	    !D2RL::HasLocalizationServiceField(g_strings, D2RL::LocalizationServiceRequiredSize) ||
+	    events->registerItemTooltipEditListener(context, &edit, &handle) != shared::Result::Success) {
+		plog::Warn("hotkeys: D2R's own line to the Cube stays beside ours (no tooltip edit or string service)");
+	}
+	return true;
 }
 }  // namespace hotkeys::cube_clicks

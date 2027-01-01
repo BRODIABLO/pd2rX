@@ -12,8 +12,8 @@ verify = "plugin/build.ps1 -Tests runs cube_clicks_check."
 id = "2055-cube-clicks-code"
 kind = "file"
 file = "plugin/core-ui/binds/cube_clicks.cpp"
-contains = ["int Empty(D2RL::PlayerHandle player", "ItemTooltipRegion::ActionFooter"]
-why = "Empties the Cube on the host, one transaction an item, and writes the tooltip lines of the Cube and upgrade clicks."
+contains = ["int Empty(D2RL::PlayerHandle player", "ItemTooltipRegion::ActionFooter", "ItemTooltipEditPart::ActionFooter"]
+why = "Empties the Cube on the host, one transaction an item, and writes the tooltip lines of the Cube and upgrade clicks. D2R's own line to the Cube is taken out beside ours."
 verify = "In game, Shift + right click on a full Cube moves its items to the backpack; with little room the rest stays inside."
 
 [[change]]
@@ -28,7 +28,7 @@ verify = "plugin/build.ps1 -Tests runs stash_upgrade_check, which lists the 61 u
 id = "2055-stash-upgrade-code"
 kind = "file"
 file = "plugin/core-ui/binds/stash_upgrade.cpp"
-contains = ["ExistingItemOperationKind::AdvancedStashChange", "ExistingItemOperationKind::Place", ".operationCount = 2"]
+contains = ["ExistingItemOperationKind::AdvancedStashChange", "ExistingItemOperationKind::Place", ".operationCount = 2", "MakeItemTypeFourCC(\"gem \")"]
 why = "Shift + right click on a stash tab's stack makes one Cube upgrade, in one host transaction, for a TCP/IP guest too. A next item that was never stored is made first and placed by that transaction."
 verify = "In game, Shift + right click on 3 Tal leaves 0 Tal and one more Ral, also when no Ral was ever stored; no Ral is left in the backpack."
 

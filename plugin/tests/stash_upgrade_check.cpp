@@ -54,6 +54,7 @@ void ReadItems() {
 	const std::string text = Text("itemtypes.txt");
 	const Table t = lines::ParseTable(text);
 	for (const auto& row : t.rows) {
+		parents[std::string(Table::Cell(row, t.Column("Code")))];  // a type without a wider one is a type too
 		for (const char* column : {"Equiv1", "Equiv2"}) {
 			if (const auto wider = Table::Cell(row, t.Column(column)); !wider.empty()) parents[std::string(Table::Cell(row, t.Column("Code")))].emplace_back(wider);
 		}
@@ -140,6 +141,7 @@ void Load(const std::vector<uint8_t>& rows) {
 std::map<uint32_t, Entry> tab;
 int asked = 0;
 bool holding = false, refuse = false, half = false;
+char pad = ' ';  // what fills a type code of under four characters in the loaded table
 // A target that was never stored: the one item made for it, and where there is room for that
 constexpr ItemHandle Made = 77;
 bool bagRoom = true, cubeRoom = true, ownsCube = true, stuck = false, uncounted = false;
@@ -251,7 +253,14 @@ int main(int, char** argv) {
 	};
 	g_fits = [](const items::ItemInfo&, C where) { return where == C::Cube ? cubeRoom : bagRoom; };
 	service.isItemClassOfType = [](const PluginContext*, uint32_t classId, Inventory::ItemTypeFourCC type, bool* yes) noexcept {
-		*yes = IsA(types.at(classId), std::string(type.value, strnlen(type.value, 4)));
+		// D2RLoader 1.4.2 compares the four bytes as they are with the table's own, which D2R fills with blanks: "gem" and a zero
+		// byte is no type at all. An unknown code is Success and false.
+		*yes = false;
+		for (const auto& entry : parents) {
+			std::string code = entry.first;
+			code.resize(4, pad);
+			if (std::memcmp(code.data(), type.value, 4) == 0) *yes = IsA(types.at(classId), entry.first);
+		}
 		return items::Result::Success;
 	};
 	static UnitService units {.serviceSize = sizeof(UnitService), .serviceVersion = UnitService::AbiVersion};
@@ -408,6 +417,13 @@ int main(int, char** argv) {
 	request.id = 0xffffff;
 	hotkeys::binds::ExecuteUpgrade(21, request);
 	Check(asked == 1, "a class without an upgrade: nothing is asked");
+
+	// ---- the other padding, as the SDK header describes it ----
+	pad = '\0';
+	Load(committed);
+	reset();
+	Check(Tip("glr") == "Shift + Right Click to Upgrade (3 Flawless Ruby - 1 Perfect Ruby)" && up::Has(classes["gcr"]) && up::Has(classes["r07"]), "a loader that wants zero bytes gives the gems too");
+	pad = ' ';
 
 	// ---- a changed recipe ----
 	const auto change = [&](std::string_view from, std::string_view to) {

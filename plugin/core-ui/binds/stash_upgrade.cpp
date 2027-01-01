@@ -42,7 +42,10 @@ Book g_book;
 // Both runes, both gems (a skull is a gem type) or both rejuvenation potions. False when the game cannot say.
 auto SameFamily(const Upgrade& u, bool* same) noexcept -> bool {
 	*same = false;
-	for (const auto type : {inv::MakeItemTypeFourCC("rune"), inv::MakeItemTypeFourCC("gem"), inv::MakeItemTypeFourCC("rpot")}) {
+	// D2RLoader 1.4.2 compares the four bytes with the loaded ItemTypes row as they are, and D2R fills a short code there with
+	// blanks: "gem " is the gem type, and "gem" with the zero byte of the SDK's header matches nothing. Both are asked, so a loader
+	// that does as the header says works too.
+	for (const auto type : {inv::MakeItemTypeFourCC("rune"), inv::MakeItemTypeFourCC("gem "), inv::MakeItemTypeFourCC("gem"), inv::MakeItemTypeFourCC("rpot")}) {
 		bool from = false, to = false;
 		if (g_items->isItemClassOfType(g_context, u.from, type, &from) != items::Result::Success ||
 		    g_items->isItemClassOfType(g_context, u.to, type, &to) != items::Result::Success) return false;
