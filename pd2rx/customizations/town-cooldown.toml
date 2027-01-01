@@ -1,0 +1,44 @@
+# --- BRODIABLO/Diablo#2184: a skill cooldown does not block a cast in town, as in PD2, except for the three shapeshift forms.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "town-cooldown"
+kind = "file"
+file = "plugin/core-rules/skill/town_cooldown.cpp"
+contains = ["service->registerSkillCooldownListener(context, &listener, &handle)", "event->frames = town::Frames(event->skillId, (info.flags & units::UnitInTown) != 0, frames);", "PD2R_RULE(InstallTownCooldown, 10190)"]
+excludes = ["HookBySignature", "sigscan::", "d2r::sig::", "d2r::rva::"]
+why = "PD2's usable test (ProjectDiablo.dll 0x102fc290) skips the cooldown in town; D2R's does not. The loader asks before each side sets a cooldown, so setting none in town frees the cast and the icon without a hook."
+verify = "Core-rules logs 'town-cooldown: no cooldowns in town on (skill cooldown listener)' at load. In town, a second Bone Armor 0.8 s after the first is cast; in the Blood Moor it is refused."
+
+[[change]]
+id = "town-cooldown-rule"
+kind = "file"
+file = "plugin/common/town_cooldown.h"
+contains = ["constexpr uint32_t Werewolf = 223, Werebear = 228, VampireForm = 460;", "return inTown && !KeepsCooldown(skillId) ? 0 : frames;"]
+why = "The rule and PD2's three exceptions, without engine types (BRODIABLO/Diablo#2184)."
+verify = "plugin/tests/town_cooldown_check.cpp."
+
+[[change]]
+id = "town-cooldown-check"
+kind = "file"
+file = "plugin/tests/town_cooldown_check.cpp"
+contains = ["Bone Armor gets no cooldown in town on the client", "Vampire Form keeps its cooldown in town", "outside town the client's cooldown stays"]
+why = "Host check of town and not town, the three exceptions and both sides (BRODIABLO/Diablo#2184)."
+verify = "plugin/build.ps1 -Tests runs town_cooldown_check."
+
+[[change]]
+id = "town-cooldown-hook-list"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["(c) fixed ([BRODIABLO/Diablo#2184]"]
+excludes = ["looks like in town; unproven"]
+why = "The hook list said the town rule was unproven and missing (BRODIABLO/Diablo#2184)."
+verify = "Read the 'Skill cooldowns per skill for class skills' row."
+
+[[change]]
+id = "town-cooldown-deviation"
+kind = "file"
+file = "docs/deviations/08-engine-approximated-2.md"
+contains = ["| Skill cooldowns in town | approximated |"]
+why = "What stays different from PD2: a cooldown carried into or out of town (BRODIABLO/Diablo#2184)."
+verify = "Read the row."

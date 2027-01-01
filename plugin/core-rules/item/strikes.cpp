@@ -42,6 +42,23 @@ auto CountStrike(const Strike& s) noexcept -> void {
 	}
 }
 
+// PD2's multiplier (0x103047f0): 200 + item_crit_multiplier or 150 + item_ds_multiplier percent, each plus the stat's
+// per-hand sum; 100 without a strike
+auto StrikePercent(Unit* unit, const Strike& s) noexcept -> int32_t {
+	if (s.kind == 0) {
+		return 100;
+	}
+	const uint32_t stat = s.kind == 1 ? StatCritMultiplier : StatDsMultiplier;
+	return (s.kind == 1 ? 200 : 150) + Stat(unit, stat) + HandStatSum(unit, stat);
+}
+
+// The strike on a built damage block: its physical part (+0x18) times `percent`, and result flag 0x2000
+auto ApplyStrike(uint8_t* damage, int32_t percent) noexcept -> void {
+	const int64_t raised = static_cast<int64_t>(At<uint32_t>(damage, 0x18)) * (percent > 0 ? percent : 0) / 100;
+	*reinterpret_cast<uint32_t*>(damage + 0x18) = static_cast<uint32_t>(raised < 0x7fffffff ? raised : 0x7fffffff);
+	*reinterpret_cast<uint16_t*>(damage + 4) |= 0x2000;
+}
+
 // Called from WeaponDamage's patched roll block (WeaponCritBlock) in place of D2R's: PD2's roll, then the physical
 // part (damage +0x18) times 200 + item_crit_multiplier or 150 + item_ds_multiplier percent, each plus the stat's
 // per-hand sum (0x103047f0: Javelin and Spear Mastery's crit multiplier sits on the spea layer), flag 0x2000.
@@ -54,13 +71,9 @@ auto WeaponStrike(Unit* attacker, uint8_t* damage, int32_t a5) noexcept -> void 
 	Unit* weapon = a5 == 0 ? d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(attacker) : nullptr;
 	const Strike s = RollStrike(attacker, weapon);
 	const uint32_t before = At<uint32_t>(damage, 0x18);
-	int32_t multiplier = 100;
+	const int32_t multiplier = StrikePercent(attacker, s);
 	if (s.kind != 0) {
-		const uint32_t stat = s.kind == 1 ? StatCritMultiplier : StatDsMultiplier;
-		multiplier = (s.kind == 1 ? 200 : 150) + Stat(attacker, stat) + HandStatSum(attacker, stat);
-		const int64_t raised = static_cast<int64_t>(before) * (multiplier > 0 ? multiplier : 0) / 100;
-		*reinterpret_cast<uint32_t*>(damage + 0x18) = static_cast<uint32_t>(raised < 0x7fffffff ? raised : 0x7fffffff);
-		*reinterpret_cast<uint16_t*>(damage + 4) |= 0x2000;
+		ApplyStrike(damage, multiplier);
 	}
 	CountStrike(s);
 	TraceWeaponStrike(attacker, weapon, s, before, At<uint32_t>(damage, 0x18), multiplier);

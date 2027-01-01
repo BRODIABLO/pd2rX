@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2072: the Warlock skill pages of both wikis.
+
+[[change]]
+id = "wiki-warlock-skills"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/warlock_skills.py"
+contains = ["ORDER = 230", "All Warlock Skills"]
+why = "pd2rX's website and in-game wiki have a page per Warlock tree, with table numbers, synergies and our explanations. (BRODIABLO/Diablo#2072)"
+verify = "pd2rx/tests/test_wiki_warlock_skills.py passes."
