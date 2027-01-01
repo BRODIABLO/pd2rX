@@ -49,3 +49,10 @@ file = "tools/tests/layout_baseline.json"
 contains = ["docs/features/core-rules/server-rules-1.md: 3c33ca49af2e"]
 why = "The baseline names a long table row by its hash; the leech row's text changed (BRODIABLO/Diablo#2179)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[wiki]]
+page = "Traps"
+section = "Blade Shield"
+mark = "changed"
+text = "Blade Shield hits leech a quarter of your life and mana steal."
+pd2r = "its hits leech in full"
