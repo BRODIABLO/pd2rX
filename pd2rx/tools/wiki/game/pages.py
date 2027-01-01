@@ -81,7 +81,7 @@ def headnotes(topic, page):
     that a page at the widget limit keeps its room."""
     if not MARKED.search(json.dumps(page)) and not page.get("rules"):
         return []
-    out = [EXPLAINED + (" * = see the note." if topic["kind"] == "skills" else ""), *page.get("rules", [])]
+    out = [EXPLAINED + (" * = see the note." if topic["kind"] in ("skills", "zones_monsters") else ""), *page.get("rules", [])]
     for entry in page["entries"]:
         name = entry["name"] or page["title"]
         out += [f"{name}: {rule}" for rule in entry.get("rules", [])]

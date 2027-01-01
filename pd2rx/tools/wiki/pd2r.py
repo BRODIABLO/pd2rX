@@ -24,7 +24,7 @@ NEW = "{{pd2rx:new}}"
 TOKEN = re.compile(r"\{\{(?:pd2rx:new|pd2r:(.*?))\}\}", re.DOTALL)
 # fields that say which thing this is, that no table gives (see `marks.numbers`) or that no page shows
 SAME = {"name", "title", "label", "heading", "skill", "key", "head", "source", "covers", "value", "depth",
-        "compared", "imported", "corrections", "icon_frame", "skill_id", "checking"}
+        "compared", "imported", "corrections", "icon_frame", "skill_id", "checking", "links"}
 FACTS = {"runes"}  # lists of words that are no lines of text
 
 
@@ -41,8 +41,9 @@ def ref(root):
     return tomllib.loads((Path(root) / REGISTER).read_text(encoding="utf-8"))["upstream"]
 
 
-def reference(root):
-    """The content file of PD2R's tables, built by this builder with our wiki files and no corrections."""
+def reference(root, checkout=None):
+    """The content file of PD2R's tables, built by this builder with our wiki files. `checkout` is the imported text,
+    with our corrections as in our build, so that only what comes from the tables differs."""
     root = Path(root)
     with tempfile.TemporaryDirectory(prefix="pd2rx-pd2r-") as folder:
         folder = snapshot.unpack(root, ref(root), Path(folder))
@@ -52,7 +53,10 @@ def reference(root):
             elif ours.name.startswith("customizations"):
                 (folder / "pd2rx").mkdir(exist_ok=True)
                 (shutil.copytree if ours.is_dir() else shutil.copy)(ours, folder / "pd2rx" / ours.name)
-        return content.build(folder, [])[0]
+        if checkout is None:
+            return content.build(folder, [])[0]
+        pin = (folder / "pd2rx/wiki/pin.txt").read_text(encoding="utf-8").strip()
+        return content.build(folder, content.load_corrections(folder / "pd2rx/wiki/corrections"), checkout, pin)[0]
 
 
 def paired(ours, theirs, *keys):
@@ -160,6 +164,34 @@ def table(ours, theirs, head, their_head, removed):
     return out
 
 
+def blocks(ours, theirs, removed):
+    """An entry's blocks of text, lists and tables: paired by kind, the heading above and the table's head row."""
+    def headed(found):
+        heading, out = "", []
+        for block in found:
+            heading = block["text"] if block["type"] == "h3" else heading
+            out.append((block["type"], heading, block.get("rows", [None])[0], block))
+        return out
+
+    old = headed(theirs)
+    found, free = paired(headed(ours), old, lambda x: json.dumps(x[3]), lambda x: json.dumps(x[:3]),
+                         lambda x: json.dumps([x[0], x[2]]))
+    removed += [" / ".join(old[j][2]) for j in free if old[j][2]]
+    out = []
+    for block, j in zip(ours, found):
+        before = {} if j is None else old[j][3]
+        if "rows" in block:
+            head, their_head = block["rows"][0], before.get("rows", [[]])[0]
+            block = {**block, "rows": [head, *table(block["rows"][1:], before.get("rows", [[]])[1:], head, their_head,
+                                                    removed)]}
+        elif "items" in block:
+            block = {**block, "items": lines(block["items"], before.get("items", []), removed)}
+        elif block["type"] != "h3":  # a heading is a title
+            block = {**block, "text": text(block["text"], before.get("text"))}
+        out.append(block)
+    return out
+
+
 def value(name, ours, theirs, removed):
     """`ours` with its tokens; `theirs` is PD2R's value of the same field."""
     if isinstance(ours, str):
@@ -171,6 +203,8 @@ def value(name, ours, theirs, removed):
         return [text(x, theirs[i] if i < len(theirs) else None) for i, x in enumerate(ours)]
     if name == "variants":
         return variants(ours, theirs, removed)
+    if name == "blocks" and any("type" in x for x in ours):  # written and table pages; item cards have no "type"
+        return blocks(ours, theirs, removed)
     if ours + theirs and all(isinstance(x, dict) and "text" not in x for x in ours + theirs):
         return things(ours, theirs, removed)
     return lines(ours, theirs, removed)
@@ -204,8 +238,7 @@ def entries(built):
     """{(topic, page, the entry's "key" or name, which of that name): (entries list, index)}"""
     found = {}
     for topic in built["topics"]:
-        # prose pages are pd2rX's alone; a zones_monsters entry is blocks of text and grids, which no mark reads yet
-        if topic.get("kind") in ("prose", "zones_monsters"):
+        if topic.get("kind") == "prose":  # pages written for pd2rX alone: PD2R has nothing to compare them with
             continue
         for page in topic["pages"]:
             seen = {}
@@ -240,9 +273,10 @@ def mark_items(entry):
             row[0] += NEW
 
 
-def apply(built, root):
+def apply(built, root, checkout=None):
+    """`checkout` is the one `built` was built with."""
     if MARKS and (Path(root) / REGISTER).is_file():  # a tree without the register names no PD2R commit
-        compare(built, reference(root))
+        compare(built, reference(root, checkout))
         for topic in built["topics"]:  # a written page says itself which of its sections pd2rX added
             for page in topic["pages"]:
                 for entry in page["entries"]:

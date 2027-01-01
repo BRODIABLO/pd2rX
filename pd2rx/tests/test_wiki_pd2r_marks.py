@@ -239,11 +239,27 @@ class InGame(unittest.TestCase):
         self.assertIn(f"<td>Orb{pd2r.NEW}</td>", html)
         self.assertIn('released: 4</span></td>', html)
 
-    def test_blocks_of_text_and_grids_are_not_compared(self):
-        entry = {"name": "Zone", "blocks": [{"type": "p", "text": "One"}, {"type": "grid", "rows": [["A", "1"]]}]}
-        source = built(entry)
-        source["topics"][0]["kind"] = "zones_monsters"
-        self.assertEqual(pd2r.compare(copy.deepcopy(source), copy.deepcopy(source)), source)
+    def test_blocks_of_text_lists_and_grids_are_compared(self):
+        def entry(density, count, *more):
+            grid = {"type": "grid", "rows": [["Zone", "Density"], ["Moor", density], ["Cave", "3"], *more]}
+            blocks = [{"type": "p", "text": "Fixed."}, {"type": "h3", "text": "Zones"}, grid,
+                      {"type": "ul", "items": [f"There are {count} groups.", "Deep [[Cave]]"], "levels": [1, 2]}]
+            return {"name": "Act 1", "title": "Act 1", "level": 2, "blocks": blocks, "links": {"Cave": ["P", "Cave"]}}
+
+        theirs = entry("520", "4")
+        self.assertEqual(compared([theirs], [theirs]), [theirs])
+        [ours] = compared([entry("598", "5", ["Den", "7"])], [theirs])
+        grid, items = ours["blocks"][2], ours["blocks"][3]["items"]
+        self.assertEqual(grid["rows"][1:], [["Moor", "598" + pd2r.was("520")], ["Cave", "3"], ["Den" + pd2r.NEW, "7"]])
+        self.assertEqual(items, ["There are 5 groups." + pd2r.was("There are 4 groups."), "Deep [[Cave]]"])
+        self.assertEqual((ours["blocks"][0], ours["links"]), (theirs["blocks"][0], theirs["links"]))
+
+    def test_a_marked_grid_cell_is_a_star_in_game_with_one_note(self):
+        from wiki.game.renderers import zones_monsters
+        rows, note = zones_monsters.starred([["Zone", "Density"], ["Moor", "598" + pd2r.was("520")],
+                                             ["Den" + pd2r.NEW, "7"]])
+        self.assertEqual(rows[1:], [["Moor", "598*"], ["Den*", "7"]])
+        self.assertEqual(note, "* Moor: Density in PD2R: 520; Den: new in pd2rX")
 
     def test_a_new_fixed_line_of_a_skill_is_marked(self):
         source = copy.deepcopy(self.content)

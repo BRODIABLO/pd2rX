@@ -58,7 +58,7 @@ def main(argv=None):
         tag = release.latest() if args.release == "auto" else None if args.release == "none" else args.release
         release.add(built, args.root, tag)
     if args.command != "content":  # check_wiki.py diffs `content` builds, which take no marks
-        pd2r.apply(built, args.root)
+        pd2r.apply(built, args.root, checkout)
         report["unbuilt_rules"] = rules.apply(built, args.root)  # register texts for pages not built yet
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in (("content.json", built), ("report.json", report)):

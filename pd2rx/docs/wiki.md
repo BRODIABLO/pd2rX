@@ -63,7 +63,8 @@ changed, with PD2R's value (`pd2r.py`). A renderer prints `{{pd2r..}}` tokens as
 in `site/page.py` and `game/pages.py`). The website's page shell and the in-game `plain` turn them into words; an
 in-game cell too narrow for words shows `*` with a footnote (`footnotes`). Each marked page explains the mark once; in
 game that block at the top also holds the register's words and "PD2R also has" (`headnotes`). The pages of our own
-(kind `prose`) are not compared. A topic's names must not depend on strings pd2rX renames, or the two builds do not
+(kind `prose`) are not compared. The reference holds the same imported text and
+corrections as our build, so on the zone and monster pages only what comes from the tables gets a mark. A topic's names must not depend on strings pd2rX renames, or the two builds do not
 pair.
 
 Pages of our own (BRODIABLO/Diablo#2214):

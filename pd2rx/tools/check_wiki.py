@@ -184,7 +184,7 @@ def build_head(repo, checkout, work):
     pin = (repo / WIKI_TEXT / "pin.txt").read_text(encoding="utf-8").strip()
     built, report = content.build(repo, content.load_corrections(repo / WIKI_TEXT / "corrections"), checkout, pin)
     # what is rendered carries the marks; `built` stays bare, for the comparison with the base
-    shown = pd2r.apply(copy.deepcopy(built), repo)
+    shown = pd2r.apply(copy.deepcopy(built), repo, checkout)
     rules.place(shown, repo)  # `rules.problems` names what is wrong with them
     into = work / "game"
     game.write(shown, repo, into)
