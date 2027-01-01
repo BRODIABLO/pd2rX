@@ -1,0 +1,34 @@
+# --- BRODIABLO/Diablo#2057: no damage after a loading screen until the player acts. From Skorbis' QoL Bundle (MIT).
+
+[[change]]
+id = "safe-arrival-rule"
+kind = "file"
+file = "plugin/core-rules/skill/safe_arrival.cpp"
+contains = ["PD2R_RULE(InstallSafeArrival, 10200)", ".priority = INT32_MIN + 1, .callback = OnBlow", "event->amount = 0;", "safe_loading.enabled"]
+excludes = ["HookBySignature", "RedirectCall", "LifeTickAction::Skip"]
+why = "A player who joins or arrives through a loading screen takes no damage and no curse until they act, 60 seconds at most. PluginSDK listeners only; the crushing blow listener runs after core-rules' own, which writes the amount."
+verify = "Core-rules logs 'safe arrival: no damage after a loading screen on (SDK listeners)' at load, 'is safe in area' on an arrival and 'safe arrival: over, command' on the first act."
+
+[[change]]
+id = "safe-arrival-input"
+kind = "file"
+file = "plugin/core-rules/skill/safe_arrival_input.h"
+contains = ["in::InputStage::Unhandled"]
+why = "The game sends some walk commands by itself, so the local player's walk counts only while they press something. Reads only."
+verify = "After a door, the log has no 'safe arrival: over' line until the player presses something."
+
+[[change]]
+id = "safe-arrival-rules-header"
+kind = "file"
+file = "plugin/core-rules/skill/safe_arrival.h"
+contains = ["inline constexpr int32_t Longest = 60 * 25;", "constexpr auto Harmful("]
+why = "When the protection starts and ends and which states it keeps off, without engine types."
+verify = "plugin/tests/safe_arrival_check.cpp."
+
+[[change]]
+id = "safe-arrival-check"
+kind = "file"
+file = "plugin/tests/safe_arrival_check.cpp"
+contains = ["void StartRules()", "void EndRules()"]
+why = "Host test of the start and end rules and of what is stopped."
+verify = "ctest runs safe_arrival_check."

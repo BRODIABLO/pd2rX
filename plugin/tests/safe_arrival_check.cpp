@@ -1,0 +1,390 @@
+// No damage after a loading screen until the player acts (BRODIABLO/Diablo#2057): when it starts, what ends it, what it
+// stops, and that core-rules' own crushing blow, open wounds and debuffs do not get around it.
+#include "../core-rules/skill/safe_arrival.cpp"
+
+#include <map>
+#include <string>
+
+namespace {
+
+namespace cmd = D2RL::ClientCommands;
+using combat::Origin;
+using life::UnitType;
+
+constexpr uint32_t OpenWounds = 62, Decrepify = 60;
+static_assert(arrival::Harmful(Origin::Native, OpenWounds, true));    // core-rules' open wounds on a monster's hit
+static_assert(arrival::Harmful(Origin::Plugin, Decrepify, true));     // target_debuff.cpp
+static_assert(!arrival::Harmful(Origin::Native, Decrepify, false));   // his own, a shrine's or the map's state
+static_assert(!arrival::Harmful(Origin::Native, arrival::DisableTeleport, true));
+static_assert(arrival::Harmful(Origin::Poison, 2, false) && arrival::Harmful(Origin::Chill, 11, false));
+static_assert(arrival::ActOf(cmd::WalkXYOpcode) == arrival::Act::Walk && arrival::ActOf(cmd::MoveInDirectionOpcode) == arrival::Act::Walk);
+static_assert(arrival::ActOf(cmd::LeftSkillXYOpcode) == arrival::Act::Other && arrival::ActOf(cmd::AttackSkillIdOpcode) == arrival::Act::Other);
+static_assert(arrival::ActOf(cmd::UseItemOpcode) == arrival::Act::Other && arrival::ActOf(cmd::OperateObjectOpcode) == arrival::Act::Other);
+static_assert(arrival::ActOf(cmd::SetSkillOpcode) == arrival::Act::Other && arrival::ActOf(cmd::LootCorpseOpcode) == arrival::Act::None);
+
+constexpr uint64_t Host = 1, Guest = 2, Monster = 10, Summon = 11, Merc = 12, SummonMissile = 13;
+int g_failures = 0;
+std::map<uint64_t, units::UnitInfo> g_world;
+bool g_configOn = true;
+D2RL::CombatService g_combatService {};
+D2RL::UnitService g_unitService {};
+D2RL::LifecycleService g_lifecycleService {};
+D2RL::NetworkService g_networkService {};
+D2RL::ThreadService g_threadService {};
+D2RL::WorldService g_worldService {};
+combat::HitListener g_hit {};
+combat::CrushingBlowListener g_blow {};
+combat::LifeTickListener g_tick {};
+combat::TimedStateListener g_state {};
+net::ClientCommandObserverRegistration g_command {};
+D2RL::Threads::HostFrameCallbackRegistration g_frame {};
+world::LevelEntryListenerRegistration g_entry {};
+life::HostPlayerListener g_player {};
+D2RL::Config::ConfigChangedListener g_config {};
+
+void Check(bool ok, const char* what) {
+	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what);
+	g_failures += ok ? 0 : 1;
+}
+
+void Log(const D2RL::PluginContext*, const char*) noexcept {}
+
+// No input service: every player is treated as a guest, whose own input is not known
+auto Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
+	*service = id == D2RL::ServiceId::Combat      ? static_cast<const void*>(&g_combatService)
+	           : id == D2RL::UnitService::Id      ? &g_unitService
+	           : id == D2RL::LifecycleService::Id ? &g_lifecycleService
+	           : id == D2RL::NetworkService::Id   ? &g_networkService
+	           : id == D2RL::ThreadService::Id    ? &g_threadService
+	           : id == D2RL::WorldService::Id     ? static_cast<const void*>(&g_worldService)
+	                                              : nullptr;
+	return *service != nullptr ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::UnknownService;
+}
+
+auto MakeApi() -> D2RL::PluginApi {
+	D2RL::PluginApi api {.apiSize = sizeof(D2RL::PluginApi), .logInfo = Log, .logWarn = Log, .logError = Log, .queryService = Query};
+	api.ensureConfig = [](const D2RL::PluginContext*, const char*) noexcept { return true; };
+	api.readConfigValue = [](const D2RL::PluginContext*, const char* key, D2RL::Config::ValueType, D2RL::Config::Value* value) noexcept {
+		value->boolean = g_configOn ? 1 : 0;
+		return std::strcmp(key, "safe_loading.enabled") == 0 ? D2RL::Config::Result::Success : D2RL::Config::Result::NotFound;
+	};
+	api.registerConfigChangedListener = [](const D2RL::PluginContext*, const D2RL::Config::ConfigChangedListener* listener,
+	                                       D2RL::Config::ListenerHandle*) noexcept {
+		g_config = *listener;
+		return D2RL::Config::Result::Success;
+	};
+	return api;
+}
+const D2RL::PluginApi Api = MakeApi();
+const D2RL::PluginContext Context {.contextSize = D2RL::PluginContextSize, .api = &Api};
+
+template <typename Service>
+void Ready(Service& service, uint32_t size) {
+	service.serviceSize = size;
+	service.serviceVersion = Service::AbiVersion;
+}
+
+void Add(uint64_t unit, UnitType type, uint64_t owner, uint32_t level, uint32_t x) {
+	units::UnitInfo info {};
+	info.structSize = units::UnitInfoSize;
+	info.identity = {type, static_cast<uint32_t>(unit), 0, 0};
+	info.owner = owner;
+	info.levelId = level;
+	info.x = info.y = x;
+	info.mode = 1;
+	g_world[unit] = info;
+}
+
+void Frames(uint32_t count = 1) {
+	D2RL::Threads::HostFrameEvent event {.structSize = sizeof(event), .generation = 1, .framesSinceLast = count};
+	g_frame.callback(&Context, &event, g_frame.userData);
+}
+
+void Move(uint64_t unit, uint32_t level, uint32_t x) {
+	g_world[unit].levelId = level;
+	g_world[unit].x = g_world[unit].y = x;
+	Frames();
+}
+
+void Join(uint64_t unit) {
+	life::HostPlayerEvent event {.structSize = sizeof(event), .kind = life::HostEventKind::PlayerJoined, .generation = 1, .unit = unit};
+	g_player.callback(&Context, &event, g_player.userData);
+	Frames();
+}
+
+void Enter(uint64_t unit, uint32_t to, uint32_t x) {
+	const world::LevelEntryEvent event {
+		.structSize = sizeof(event), .source = world::LevelEntrySource::Waypoint, .player = unit, .fromLevel = g_world[unit].levelId, .toLevel = to};
+	world::LevelEntryDecision decision {.structSize = sizeof(decision), .action = world::LevelEntryAction::Native};
+	g_entry.callback(&Context, &event, &decision, g_entry.userData);
+	Move(unit, to, x);
+}
+
+void Send(uint64_t unit, uint8_t opcode) {
+	net::ClientCommandEvent event {};
+	event.structSize = sizeof(event);
+	event.opcode = opcode;
+	event.player = unit;
+	g_command.callback(&Context, &event, g_command.userData);
+}
+
+auto Hits(uint64_t target, uint64_t attacker = Monster) -> bool {
+	combat::HitEvent event {};
+	event.structSize = combat::HitEventSize;
+	event.hit.attacker = event.hit.source = attacker;
+	event.hit.target = target;
+	event.total = 2560;
+	g_hit.callback(&Context, &event, g_hit.userData);
+	return event.action == combat::HitAction::Native;
+}
+
+auto Blow(uint64_t target) -> int32_t {
+	combat::CrushingBlowEvent event {};
+	event.structSize = combat::CrushingBlowEventSize;
+	event.target = g_world[target].identity;
+	event.damage = 999;
+	g_blow.callback(&Context, &event, g_blow.userData);
+	return event.damage;
+}
+
+auto Tick(uint64_t target) -> int32_t {
+	combat::LifeTickEvent event {};
+	event.structSize = combat::LifeTickEventSize;
+	event.unit = target;
+	event.amount = 300;
+	g_tick.callback(&Context, &event, g_tick.userData);
+	Check(event.action == combat::LifeTickAction::Native, "a tick is never skipped, only its amount goes");
+	return event.amount;
+}
+
+auto State(uint64_t target, Origin origin, uint32_t state, uint64_t source) -> bool {
+	combat::TimedStateEvent event {};
+	event.structSize = combat::TimedStateEventSize;
+	event.origin = origin;
+	event.stateId = state;
+	event.source = event.sourceRootOwner = g_world[source].identity;
+	event.target = g_world[target].identity;
+	g_state.callback(&Context, &event, g_state.userData);
+	return event.action != combat::StateAction::Reject;
+}
+
+void Fresh(bool two = false) {
+	g_guards.Clear();
+	g_world.clear();
+	Add(Host, UnitType::Player, 0, 1, 1000);
+	if (two) {
+		Add(Guest, UnitType::Player, 0, 1, 1000);
+	}
+	Add(Monster, UnitType::Monster, 0, 5, 5000);
+	Add(Summon, UnitType::Monster, Host, 5, 5000);
+	Add(Merc, UnitType::Monster, 0, 5, 5000);
+	Add(SummonMissile, UnitType::Missile, Summon, 5, 5000);
+	Frames();
+}
+
+void WireServices() {
+	Ready(g_combatService, D2RL::CombatServiceSize);
+	Ready(g_unitService, D2RL::UnitServiceSize);
+	Ready(g_lifecycleService, D2RL::LifecycleServiceSize);
+	Ready(g_networkService, D2RL::NetworkServiceSize);
+	Ready(g_threadService, D2RL::ThreadServiceSize);
+	Ready(g_worldService, D2RL::WorldServiceSize);
+	g_combatService.registerHitListener = [](const D2RL::PluginContext*, const combat::HitListener* l, combat::ListenerHandle*) noexcept {
+		g_hit = *l;
+		return combat::Result::Success;
+	};
+	g_combatService.registerCrushingBlowListener = [](const D2RL::PluginContext*, const combat::CrushingBlowListener* l, combat::ListenerHandle*) noexcept {
+		g_blow = *l;
+		return combat::Result::Success;
+	};
+	g_combatService.registerLifeTickListener = [](const D2RL::PluginContext*, const combat::LifeTickListener* l, combat::ListenerHandle*) noexcept {
+		g_tick = *l;
+		return combat::Result::Success;
+	};
+	g_combatService.registerTimedStateListener = [](const D2RL::PluginContext*, const combat::TimedStateListener* l, combat::ListenerHandle*) noexcept {
+		g_state = *l;
+		return combat::Result::Success;
+	};
+	g_networkService.observeClientCommands = [](const D2RL::PluginContext*, const net::ClientCommandObserverRegistration* r, net::ClientCommandObserverHandle*) noexcept {
+		g_command = *r;
+		return net::Result::Success;
+	};
+	g_threadService.registerHostFrameCallback = [](const D2RL::PluginContext*, const D2RL::Threads::HostFrameCallbackRegistration* r, D2RL::Threads::CallbackHandle*) noexcept {
+		g_frame = *r;
+		return D2RL::Threads::Result::Success;
+	};
+	g_worldService.registerLevelEntryListener = [](const D2RL::PluginContext*, const world::LevelEntryListenerRegistration* r, world::ListenerHandle*) noexcept {
+		g_entry = *r;
+		return world::Result::Success;
+	};
+	g_lifecycleService.registerHostPlayerListener = [](const D2RL::PluginContext*, const life::HostPlayerListener* l, life::ListenerHandle*) noexcept {
+		g_player = *l;
+		return life::Result::Success;
+	};
+	g_unitService.getUnitInfo = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, units::UnitInfo* info) noexcept {
+		const auto it = g_world.find(unit);
+		if (it == g_world.end()) {
+			return units::Result::NotFound;
+		}
+		*info = it->second;
+		return units::Result::Success;
+	};
+	g_unitService.getMonsterInfo = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, units::MonsterInfo* info) noexcept {
+		info->hirelingAct = unit == Merc ? 2 : 0;
+		return units::Result::Success;
+	};
+	g_unitService.handleFromIdentity = [](const D2RL::PluginContext*, const life::UnitIdentity* who, D2RL::UnitHandle* unit) noexcept {
+		*unit = who->id;
+		return units::Result::Success;
+	};
+	g_unitService.handleFromPlayer = [](const D2RL::PluginContext*, D2RL::PlayerHandle player, D2RL::UnitHandle* unit) noexcept {
+		*unit = player;
+		return units::Result::Success;
+	};
+	g_unitService.forEachPlayer = [](const D2RL::PluginContext* context, units::PlayerCallback visit, void* user, uint32_t* count) noexcept {
+		uint32_t n = 0;
+		for (const uint64_t unit : {Host, Guest}) {
+			if (g_world.contains(unit)) {
+				units::PlayerInfo info {.structSize = units::PlayerInfoSize, .flags = units::PlayerHasUnit, .unit = unit};
+				(void)visit(context, &info, user);
+				++n;
+			}
+		}
+		if (count != nullptr) {
+			*count = n;
+		}
+		return units::Result::Success;
+	};
+}
+
+void StartRules() {
+	Fresh();
+	Check(Hits(Host), "without a loading screen a hit hurts");
+	Join(Host);
+	Check(!Hits(Host), "joining a game protects");
+	Fresh();
+	Enter(Host, 5, 5000);
+	Check(!Hits(Host), "a waypoint, portal or stairs protects");
+	Fresh();
+	Move(Host, 5, 5000);
+	Check(!Hits(Host), "another area far away within one frame protects (an NPC's ride, a boss script)");
+	Fresh();
+	Move(Host, 2, 1003);
+	Check(Hits(Host), "walking over an area border does not protect");
+	Fresh();
+	Move(Host, 2, 1030);
+	Check(Hits(Host), "a Teleport over a border does not protect");
+	Move(Host, 2, 1300);
+	Check(Hits(Host), "a jump inside one area does not protect");
+}
+
+void EndRules() {
+	for (const uint8_t opcode : {cmd::LeftSkillXYOpcode, cmd::RightSkillXYOpcode, cmd::AttackSkillIdOpcode, cmd::UseItemOpcode,
+	                             cmd::OperateItemOpcode, cmd::SetSkillOpcode, cmd::OperateObjectOpcode, cmd::RunXYOpcode}) {
+		Fresh();
+		Join(Host);
+		Frames(arrival::GuestWalk + 1);
+		Check(!Hits(Host) && (g_command.opcodes.words[opcode / 64] >> (opcode % 64) & 1) != 0, "safe before the act, and the act is observed");
+		Send(Host, opcode);
+		Check(Hits(Host), ("the next hit hurts after command " + std::to_string(opcode)).c_str());
+	}
+	Fresh();
+	Join(Host);
+	Frames(20);
+	Send(Host, cmd::WalkXYOpcode);
+	Check(!Hits(Host), "the game's own walk within a second of the arrival does not end it");
+	Fresh();
+	Join(Host);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	Frames(arrival::Settle + 1);
+	Check(!Hits(Host), "a command from before the arrival that came to nothing does not end it");
+	Fresh();
+	Join(Host);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	g_world[Host].mode = 10;
+	Frames(arrival::Settle + 1);
+	Check(Hits(Host), "a cast in the first frames ends it");
+	Fresh();
+	Enter(Host, 5, 5000);
+	Frames(arrival::Longest - 1);
+	Check(!Hits(Host), "safe just before 60 seconds");
+	Frames();
+	Check(Hits(Host), "over after 60 seconds");
+
+	// The player at this PC: the game's own walks never count, his do at once
+	arrival::Guards guards;
+	guards.Start(Host, 1, 0);
+	guards.Frame(500, [](uint64_t) { return 1u; });
+	Check(!guards.Command(Host, cmd::RunXYOpcode, true, false) && guards.Safe(Host, Host), "a walk he did not press does not end it");
+	Check(guards.Command(Host, cmd::RunXYOpcode, true, true) && !guards.Safe(Host, Host), "his own walk ends it");
+}
+
+void WhatIsStopped() {
+	Fresh();
+	Enter(Host, 5, 5000);
+	Check(Blow(Host) == 0 && g_blow.priority < 0 && g_blow.priority > INT32_MIN,
+	      "no crushing blow, set after core-rules' amount and before the meter");
+	Check(Tick(Host) == 0, "poison from before the loading screen does no damage");
+	Check(!State(Host, Origin::Native, OpenWounds, Monster), "no open wounds from core-rules");
+	Check(!State(Host, Origin::Native, Decrepify, Monster) && !State(Host, Origin::Plugin, Decrepify, Monster), "no curse");
+	Check(!State(Host, Origin::Poison, 2, Monster) && !State(Host, Origin::Chill, 11, Monster), "no poison, no cold");
+	Check((g_state.flags & combat::ListenerIncludeCold) != 0, "the cold of a hit is listened to");
+	Check(State(Host, Origin::Native, Decrepify, Host), "his own state stays");
+	Check(State(Host, Origin::Native, arrival::DisableTeleport, Monster), "Rathma's prison keeps its lock");
+	Check(Hits(Monster, Host) && Blow(Monster) == 999 && Tick(Monster) == 300 && State(Monster, Origin::Poison, 2, Host),
+	      "a monster is not protected");
+	Send(Host, cmd::LeftSkillXYOpcode);
+	Frames(arrival::Settle + 1);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	Check(Blow(Host) == 999 && Tick(Host) == 300 && State(Host, Origin::Native, Decrepify, Monster), "all of it is back after the act");
+}
+
+void HelpersAndGuests() {
+	Fresh();
+	Enter(Host, 5, 5000);
+	Check(!Hits(Summon) && !Hits(Merc), "the summon and, with one player, the mercenary are safe");
+	Check(Hits(Monster, SummonMissile) && Hits(Summon), "a summon that hit something is not safe any more");
+	Check(!Hits(Merc) && !Hits(Host), "the others stay safe");
+
+	Fresh(true);
+	Enter(Host, 5, 5000);
+	Check(!Hits(Host) && Hits(Guest), "the host's arrival does not protect the guest");
+	Enter(Guest, 5, 5000);
+	Check(!Hits(Guest) && Hits(Merc), "with two players the mercenary's owner is not known");
+	Frames(arrival::GuestWalk + 1);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	Check(Hits(Host) && !Hits(Guest), "the host's act does not end the guest's protection");
+	Send(Guest, cmd::RunXYOpcode);
+	Check(Hits(Guest), "the guest's own walk does");
+}
+
+void Switch() {
+	Fresh();
+	Join(Host);
+	g_configOn = false;
+	g_config.callback(&Context, nullptr, g_config.userData);
+	Check(Hits(Host) && Tick(Host) == 300, "the switch turns it off at once");
+	Enter(Host, 5, 5000);
+	Check(Hits(Host), "and no arrival protects");
+	g_configOn = true;
+	g_config.callback(&Context, nullptr, g_config.userData);
+	Enter(Host, 1, 1000);
+	Check(!Hits(Host), "on again, the next arrival protects");
+}
+
+}  // namespace
+
+int main() {
+	std::setvbuf(stdout, nullptr, _IONBF, 0);  // a crash keeps the lines before it
+	plog::Init(&Context, "core-rules");
+	WireServices();
+	char report[256] {};
+	Check(InstallSafeArrival(&Context, report, sizeof(report)), "installs");
+	StartRules();
+	EndRules();
+	WhatIsStopped();
+	HelpersAndGuests();
+	Switch();
+	std::printf("%d failures\n", g_failures);
+	return g_failures == 0 ? 0 : 1;
+}

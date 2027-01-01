@@ -9,7 +9,7 @@ pd2rX and this wiki use the work of many people. <!-- source: FACTS-Credits.md (
 
 ## Wiki
 - Project Diablo 2 wiki contributors: the wiki text (CC BY-SA 4.0). What is built from it has the same license. <!-- pd2rX-wiki README.md, LICENSE -->
-- Skorbis: Skorbis Ingame Wiki, the in-game wiki. <!-- NOTICE.md "Skorbis Ingame Wiki" -->
+- Skorbis: Skorbis Ingame Wiki, the in-game wiki, and the protection after a loading screen, from the Skorbis QoL Bundle. <!-- NOTICE.md "Skorbis Ingame Wiki"; pd2rx/docs/safe-arrival.md -->
 
 ## Plugins
 - PyreFly: Ruff Loot Filter base, Pyre Stash Search code in Stash Page Grid, Buff HUD. <!-- NOTICE.md -->
