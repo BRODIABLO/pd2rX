@@ -302,7 +302,7 @@ def skill_page(font, page, icons, color_key=True):
         about = [entry["description"][:1].upper() + entry["description"][1:],
                  f"Required Level: {entry['required_level']}{fact_mark(entry, 'required_level')}",
                  *(f"{f['label']}: {f['value']}" for f in facts if f["label"] == "Required Skills")]
-        rest = [f"{f['label']}: {f['value']}" for f in [*fixed, *facts] if f["label"] != "Required Skills"]
+        rest = [f"{f['label']}: {f['value']}{new_mark(f)}" for f in [*fixed, *facts] if f["label"] != "Required Skills"]
         notes = footnotes(entry)  # in a block the entry has anyway: they cost no widget
         if rest:
             rest += notes

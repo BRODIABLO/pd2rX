@@ -80,7 +80,7 @@ def render(page, entry, icon):
              line.format("", "Required Level", f'{entry["required_level"]}{was.get("required_level", "")}{fact_mark(entry, "required_level")}'),
              *first, "</ul></div>")
     rest = [line.format("", escape(f["label"]), escape(f["value"])
-                        + (next_release(f["released"]) if "released" in f else "")) for f in fixed] + rest
+                        + (next_release(f["released"]) if "released" in f else "") + new_mark(f)) for f in fixed] + rest
     if rest:
         page.add("<ul>", *rest, "</ul>")
     page.add(tables(entry), notes(entry))

@@ -2,7 +2,7 @@
 
 from html import escape
 
-from .page import notes
+from .page import new_mark, notes
 
 HEADING = 2
 
@@ -19,7 +19,7 @@ def order(entries):
 def render(page, entry, picture):
     page.heading(HEADING, entry["name"], entry=True)
     for block in entry["blocks"]:
-        title = f"<p><b>{escape(block['title'])}</b></p>" if block["title"] != entry["name"] else ""
+        title = f"<p><b>{escape(block['title'])}</b>{new_mark(block)}</p>" if block["title"] != entry["name"] else ""
         meta = "".join(f"<br>{escape(m)}" for m in block["meta"])[4:]
         stats = "".join(f"<li>{escape(x)}</li>" for x in block["lines"])
         stats += "".join(f'<li class="fix">{escape(x)}</li>' for x in block["bonuses"])

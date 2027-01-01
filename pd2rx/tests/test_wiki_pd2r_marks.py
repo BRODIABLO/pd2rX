@@ -202,6 +202,40 @@ class InGame(unittest.TestCase):
         self.assertIn(f"<td>Amulet{pd2r.NEW}</td>", html)
         self.assertIn('<h3 id="Group">Group</h3>', html)
 
+    def test_a_new_item_and_a_new_item_of_a_set_are_marked_on_their_cards(self):
+        def block(title, **more):
+            return {"title": title, "meta": [], "lines": ["+1 Line"], "bonuses": [], **more}
+
+        entries = [{"name": "Beacon", "blocks": [block("Beacon")], "pd2r_new": True},
+                   {"name": "Set", "blocks": [block("Old Ring"), block("New Ring", pd2r_new=True)]},
+                   {"name": "New Set", "blocks": [block("Cap"), block("Belt")], "pd2r_new": True}]
+        topic = {"id": "Items", "title": "Made Up", "kind": "items",
+                 "pages": [{"id": "Helms", "title": "Made Up", "label": "Made Up", "entries": entries}]}
+        said = self.panel({**self.content, "topics": [topic]}, "Helms")[1]
+        for name in ("Beacon", "New Ring", "New Set"):
+            self.assertIn(f"{name} [New in pd2rX]", said)
+        for name in ("Old Ring", "Set", "Cap", "Belt"):
+            self.assertIn(name, said)
+        from wiki.site import items
+        page = site.Page("Made Up", [])
+        site.entries(page, items, topic["pages"][0], {})
+        html = "".join(page.parts)
+        self.assertIn(f"<b>New Ring</b>{pd2r.NEW}", html)
+        self.assertEqual(html.count(pd2r.NEW), 3)
+
+    def test_a_new_fixed_line_of_a_skill_is_marked(self):
+        source = copy.deepcopy(self.content)
+        topic = next(t for t in source["topics"] if t["kind"] == "skills")
+        page = topic["pages"][0]
+        entry = page["entries"][0]
+        entry["fixed"] = [{"label": "Made Up", "value": "5", "pd2r_new": True}]
+        said = "\n".join(self.panel(source, page["id"])[1]).replace("\n", " ")
+        self.assertIn("Made Up: 5 [New in pd2rX]", said)
+        from wiki.site import skills
+        shown = site.Page("Made Up", [])
+        skills.render(shown, entry, "icon.png")
+        self.assertIn(f"<li><b>Made Up:</b> 5{pd2r.NEW}</li>", "".join(shown.parts))
+
     def test_a_page_explains_the_mark_once_and_one_without_marks_not_at_all(self):
         source, page_id, _, _ = self.marked()
         self.assertEqual("\n".join(self.panel(source, page_id)[1]).count("compared with PD2R"), 1)
