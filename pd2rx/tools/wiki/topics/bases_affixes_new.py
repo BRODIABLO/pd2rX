@@ -1,4 +1,4 @@
-"""New items: what the wiki names as new to PD2, as far as our tables hold it, and more it cannot name."""
+"""New items: what is new to PD2, as the wiki lists it and as far as our tables hold it, and more it cannot name."""
 
 import re
 
@@ -9,6 +9,38 @@ from ._bases_affixes import empty, hyphenated, item_name, missing, type_name, un
 
 ORDER = 403
 HEAD = [["Item", 3], ["Kind", 2], ["Base", 2], ["Req Level", 1]]
+# The wiki's New Items, as plain facts: its headings and the names under them that our tables hold, in its order. A
+# build without the wiki's text lists them too; one with it reports where its page and this list differ.
+SELECTION = {
+    "Equipment": (
+        "Pattern", "Plague", "Neophyte", "Purity", "Rampage", "Loyalty", "Rapture", "Dominion", "Asylum", "Zenith",
+        "Unbending Will", "Mist", "Obsession", "Ferocity", "Wisdom", "Flickering Flame", "Shattered Wall", "Epiphany",
+        "Hustle", "Innocence", "Bul-Kathos' Death Band", "Cyclopean Roar", "Quetzalcoatl", "Kalan's Legacy",
+        "Sankekur's Fall", "True Silver", "Mage Slayer", "Tempest", "Purgatory", "Occultist", "Merman's Sprocket",
+        "Raekor's Virtue", "Ursa's Nightmare", "Martyrdom", "Zerae's Resolve", "Stalker's Cull", "Akarat's Devotion",
+        "Brimstone Rain", "Odium", "Uldyssian's Awakening", "Leoric's Mithril Bane", "Titan's Grip", "Wraithskin",
+        "Twilight's Reflection", "Denmother", "Ebonbane", "Shatterblade", "Constricting Loop", "Skorn",
+        "Whispering Mirage", "Skywarden", "Fenris", "Wildspeaker", "Achilles Strike", "Siggard's Staunch",
+        "Sacred Totem", "Skyfall", "Giant Maimer", "Ephemeral", "Nethercrux", "Sage's Defiance", "Overlord's Helm",
+        "Dark Abyss", "Itherael's Path", "Hadriel's Hand", "Aidan's Scar", "The Third Eye", "Band of Skulls",
+        "Cage of the Unsullied", "Kadala's Heirloom",
+    ),
+    "Non-Equipment": (
+        "Worldstone Shard", "Larzuk's Puzzlebox", "Larzuk's Puzzlepiece", "Larzuk's Malus", "Jewel Fragments",
+        "Chilling Potion", "Frost Potion", "Freezing Potion", "Charged Potion", "Static Potion", "Shock Potion",
+        "Blood Craft Infusion", "Caster Craft Infusion", "Hitpower Craft Infusion", "Safety Craft Infusion",
+        "Vampiric Craft Infusion", "Bountiful Craft Infusion", "Brilliant Craft Infusion", "Demonic Cube",
+        "Tainted Worldstone Shard", "Horadric Navigator", "Horadric Almanac", "Skeleton Key", "Vial of Lightsong",
+        "Lilith's Mirror", "Vision of Terror", "Prime Evil Soul", "Black Soulstone", "Pure Demonic Essence",
+        "Voidstone", "Splinter of the Void", "Trang-Oul's Jawbone", "Hellfire Ashes", "Shadow of Hatred",
+        "Demonic Insignia", "Talisman of Transgression", "Flesh of Malic",
+    ),
+    "Mapping": (
+        "Horadrim Orb", "Infused Horadrim Orb", "Angelic Orb", "Infused Angelic Orb", "Zakarum Orb",
+        "Infused Zakarum Orb", "Arcane Orb", "Infused Arcane Orb", "Orb of Destruction", "Orb of Fortification",
+        "Cartographer's Orb", "Horadrim Scarab", "Catalyst Shard",
+    ),
+}
 # misc.txt codes of the items cut from pd2rX, which its tables still hold: PD2's Uber Ancients and Uber Tristram
 # items and the PvP potion. `spawnable` cannot tell them apart, as live items have 0 too.
 CUT = ("uba", "ubaa", "ubab", "ubac", "ubtm", "pvpp")
@@ -100,23 +132,37 @@ def maps(gen):
     return out
 
 
+def differences(names, map_names, text):
+    """Where the wiki's page and SELECTION name different items; the maps of both are listed from the tables."""
+    ours = {name.casefold(): name for listed in SELECTION.values() for name in listed}
+    theirs = {}
+    for name in (name for listed in wiki_names(text).values() for name in listed):
+        key = ALIASES.get(name.casefold(), name.casefold())
+        if key not in map_names and f"{key} map" not in map_names:
+            theirs.setdefault(key, name)
+    out = []
+    for key, name in theirs.items():
+        if key not in ours:
+            lacking = "our list" if key in names else "pd2rX's tables"
+            out.append(f"New Items: on the wiki, not in {lacking}: {name}")
+    return out + [f"New Items: in our list, not on the wiki: {name}" for key, name in ours.items() if key not in theirs]
+
+
 def listing(gen, text, report):
-    """The page's entries: the wiki's names that our tables hold, under its headings, then the maps and more."""
-    names, entries, used = known(gen), [], set()
+    """The page's entries: SELECTION's names that our tables hold, under its headings, then the maps and more. `text`,
+    the wiki's page or None without its checkout, adds no entry and only reports differences."""
+    names, entries = known(gen), []
     mapped = maps(gen)
-    map_names = {cells[0].casefold() for _, cells in mapped}
-    for title, listed in wiki_names(text).items():
+    if text is not None:
+        report += differences(names, {cells[0].casefold() for _, cells in mapped}, text)
+    for title, listed in SELECTION.items():
         found = []
         for name in listed:
-            key = ALIASES.get(name.casefold(), name.casefold())
-            if key in map_names or f"{key} map" in map_names:
-                continue  # listed from the tables below
-            cells = names.get(key)
-            if not cells:
-                report.append(f"New Items: on the wiki, not in pd2rX's tables: {name}")
-            elif key not in used:
-                used.add(key)
+            cells = names.get(name.casefold())
+            if cells:
                 found.append(cells)
+            else:
+                report.append(f"New Items: in our list, not in pd2rX's tables: {name}")
         entries += table(title, found)
     for group, members in db.group_by(mapped, lambda pair: pair[0]).items():
         entries += table(group, [cells for _, cells in members])
@@ -129,7 +175,7 @@ def listing(gen, text, report):
 def build(context):
     if missing(context, "uniqueitems", "setitems", "runes", "misc") or unlisted(context, "New Items"):
         return empty("new-items", "New Items")
-    entries = listing(context.gen, context.page("New Items") or "", context.report["differences"])
+    entries = listing(context.gen, context.page("New Items"), context.report["differences"])
     page = {"id": "New Items", "title": "New Items", "label": "New Items", "wiki_page": "New Items", "entries": entries}
     return hyphenated({"id": "new-items", "title": "New Items", "kind": "tables", "pages": [page],
                        "all_page": {"id": "All New Items", "title": "All New Items", "wiki_page": "New Items",

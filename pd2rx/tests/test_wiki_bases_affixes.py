@@ -75,7 +75,7 @@ class Pages(unittest.TestCase):
                 head = entry.get("head", head)
                 checked.append((page, head, entry["row"]))
         gen = content.Context(ROOT, [], None, None).gen
-        # the built New Items lists only our own items without the wiki's text; any item we name can stand there
+        # any item we name can stand on New Items
         checked += [("New Items", bases_affixes_new.HEAD, row) for row in bases_affixes_new.known(gen).values()]
         broken = set()
         for page, head, row in checked:
@@ -228,7 +228,15 @@ class Pages(unittest.TestCase):
         self.assertRegex(notes["Knife"], r"by base: Cinquedeas, Fanged Knife: one of, by item level: .* / .*; "
                          r"others: Melee Attacks Deal Splash Damage, \+20% Deadly Strike$")
 
-    def test_new_items_lists_what_the_wiki_does_not_link(self):
+    def test_new_items_is_the_same_page_without_the_wiki_text(self):
+        # self.pages is a build without a wiki checkout, which is how a release builds
+        self.assertTrue({"Pattern", "Skeleton Key", "Kadala's Heirloom", "Cartographer's Orb", "Titan's Grip"}
+                        <= self.names("New Items"))
+        gen = content.Context(ROOT, [], None, None).gen
+        text = "= Equipment =\n* [[Titan's Grip]]"
+        self.assertEqual(bases_affixes_new.listing(gen, text, []), bases_affixes_new.listing(gen, None, []))
+
+    def test_new_items_reports_where_the_wiki_and_our_list_differ(self):
         gen = content.Context(ROOT, [], None, None).gen
         text = "\n".join(["= Equipment =", "* ''Unique Items''", "*** [[Kadala's Heirloom]] (ring)",
                           "= Non-Equipment =", "** <span>Horadrim Navigator</span> (drops)", "** Skeleton Key (drops)",
@@ -236,7 +244,17 @@ class Pages(unittest.TestCase):
                           "*** Stygian Caverns ''(unique)''", "* ''Map Modification''",
                           "** Horadrim Orb (and Infused Horadrim Orb)", "** Cartographer's Orb"])
         report = []
-        entries = bases_affixes_new.listing(gen, text, report)
+        bases_affixes_new.listing(gen, text + "\n** Tome of Town Portal (drops)\n** No Such Item (drops)", report)
+        self.assertIn("New Items: on the wiki, not in our list: Tome of Town Portal", report)
+        self.assertIn("New Items: on the wiki, not in pd2rX's tables: No Such Item", report)
+        self.assertIn("New Items: in our list, not on the wiki: Titan's Grip", report)
+        # a name the wiki writes otherwise, a map and one both hold are no difference
+        for name in ("Horadric Navigator", "Horadrim Navigator", "Ruins of Viz-Jun", "Skeleton Key"):
+            self.assertEqual([line for line in report if line.endswith(": " + name)], [], name)
+
+    def test_new_items_lists_the_maps_and_kadala(self):
+        report = []
+        entries = bases_affixes_new.listing(content.Context(ROOT, [], None, None).gen, None, report)
         rows = {e["name"]: (e["group"], e["row"]) for e in entries}
         for name in ("Horadric Navigator", "Skeleton Key", "Horadrim Orb", "Infused Horadrim Orb",
                      "Cartographer's Orb"):
