@@ -1,0 +1,51 @@
+# --- BRODIABLO/Diablo#2193: a two-handed sword in a wereform takes its one-handed (1HS) attack row, as in PD2.
+# D2R hands the rate setter the 2handedwclass (2HS) row; 1.13c D2Common +0x2686a looks up by wclass.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "wereform-swords-row"
+kind = "file"
+file = "plugin/common/shapeshift_rate.h"
+contains = ["inline auto OneHandedRow(const uint8_t* row, uint32_t wclass, char (&out)[9]) noexcept -> bool {"]
+why = "PD2's name of the attack row whose frames a wereform takes, without engine types (BRODIABLO/Diablo#2193). The weapon's own wclass decides, so the 2H Phase Blade (wclass 2hs) keeps its 2HS row."
+verify = "plugin/tests/shapeshift_rate_check.cpp."
+
+[[change]]
+id = "wereform-swords-check"
+kind = "file"
+file = "plugin/tests/shapeshift_rate_check.cpp"
+contains = ['rowName("DZA12HS", Class("1hs "), "DZA11HS");', 'rowName("DZA12HS", Class("2hs "), "DZA12HS");']
+why = "Host check of the weapons whose attack row changes and of those that keep it (BRODIABLO/Diablo#2193)."
+verify = "plugin/build.ps1 -Tests runs shapeshift_rate_check."
+
+[[change]]
+id = "wereform-swords-lookup"
+kind = "file"
+file = "plugin/core-rules/item/shapeshift_rate.cpp"
+contains = ["attack = PD2AttackRow(unit, weapon, attack);", "return found != nullptr ? found : row;"]
+why = "The rate's weapon part takes the one-handed row of a two-handed sword, and D2R's row when none is found (BRODIABLO/Diablo#2193). No new hook or byte patch: D2R's own animdata lookup is called."
+verify = "A Druid's Werebear attacks equally fast with a Two-Handed Sword and a Broad Sword."
+
+[[change]]
+id = "wereform-swords-signature"
+kind = "file"
+file = "plugin/common/pd2r_signatures.inc"
+contains = ["PD2R_SIG(AnimDataRow, Code, -15, 0,"]
+why = "D2R's animdata lookup by name; the toolkit has no entry for it (BRODIABLO/Diablo#2193)."
+verify = "Core-rules installs 'shapeshift rate' at load."
+
+[[change]]
+id = "wereform-swords-entry-uses"
+kind = "file"
+file = "plugin/core-rules/entry_uses.inc"
+contains = ["&sig::AnimDataRow"]
+why = "The install gate turns the wereform rate off when the lookup does not resolve (BRODIABLO/Diablo#2193)."
+verify = "tools/entry_uses.py --check passes after a build."
+
+[[change]]
+id = "wereform-swords-hook-row"
+kind = "file"
+file = "docs/features/core-rules/skill-functions-shared.md"
+contains = ["a two-handed sword taking its `wclass` (1HS) row as in PD2"]
+why = "The hook list states the wereform rate (BRODIABLO/Diablo#2193)."
+verify = "The 'Werewolf and Werebear attack rate' row names BRODIABLO/Diablo#2193."

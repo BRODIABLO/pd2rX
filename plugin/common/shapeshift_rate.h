@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 
 namespace pd2::shapeshift {
 
@@ -22,6 +23,20 @@ constexpr auto WeaponFrames(int32_t frames, int32_t speed, int32_t weaponRate) n
 constexpr auto AttackRate(int32_t neutralFrames, int32_t weaponFrames, int32_t formSpeed, int32_t rate) noexcept -> int32_t {
 	const int32_t base = weaponFrames > 0 ? (neutralFrames << 8) / weaponFrames : 0;
 	return (base != 0 ? base : formSpeed) * std::clamp(rate, RateMin, RateMax) / 100;
+}
+
+// 1.13c +0x2686a looks the weapon's row up by its wclass alone; D2R's lookup takes 2handedwclass for a sword held in both
+// hands. `row`: the 8 byte name an animdata row starts with; `wclass`: the weapon's items record +0xc8. True with `out` the
+// name to look up instead. Not for a weapon whose own wclass is 2hs (the 2H Phase Blade).
+inline auto OneHandedRow(const uint8_t* row, uint32_t wclass, char (&out)[9]) noexcept -> bool {
+	constexpr uint32_t OneHandedSword = 0x20736831;  // "1hs "
+	if (wclass != OneHandedSword || std::memcmp(row + 4, "2HS", 3) != 0) {
+		return false;
+	}
+	std::memcpy(out, row, 8);
+	out[8] = 0;
+	out[4] = '1';
+	return true;
 }
 
 }  // namespace pd2::shapeshift

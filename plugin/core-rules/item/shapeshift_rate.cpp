@@ -13,6 +13,8 @@
 // - the dual wield block's class test loses D2R's extra `restrict` state test (0x3484e0 -> 0x348510), which 1.13c lacks: a
 //   shapeshifted Barbarian's or Assassin's two weapons count as in human form (patches.cpp, #1867, patches other bytes there).
 // The neutral count is always used. 1.13c would take the attack's own count when something refreshes the rate mid-swing.
+// The human attack row is D2R's own, except for a two-handed sword held in both hands: D2R hands over its 2handedwclass (2HS)
+// row, 1.13c (+0x2686a) looks up its wclass (1HS) one, so ShapeshiftRate looks that one up itself (BRODIABLO/Diablo#2193).
 #include "shared.h"
 #include "shapeshift_rate.h"
 
@@ -21,6 +23,7 @@ namespace {
 constexpr int UnitAnimData = 0x70;                       // the current mode's animdata row
 constexpr int AnimDataFrames = 0x8, AnimDataSpeed = 0xc;  // int32 each
 constexpr int InventoryMainWeapon = 0x38;                // uint32 unit id of the main weapon (D2R's getter 0x387690)
+constexpr int ItemsWClass = 0xc8;                         // fourcc, weapons.txt wclass in the items record
 constexpr int32_t ItemTypeWeapon = 45, ArmRight = 4, ArmLeft = 5, ItemAttackRate = 68, ItemFasterAttack = 93;
 
 // 1.13c +0x31b90 for a skill of weapsel 0, all a form can use: the main weapon of two, else the one worn. D2R's getter takes
@@ -41,11 +44,25 @@ auto FormWeapon(Unit* unit) noexcept -> Unit* {
 	return worn;
 }
 
+// The human attack row PD2 takes for `weapon`; `row`, D2R's own, for every other weapon or when none is found
+auto PD2AttackRow(Unit* unit, Unit* weapon, const uint8_t* row) noexcept -> const uint8_t* {
+	const uint8_t flag = d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(unit);
+	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ItemRecord)(
+		flag, At<int32_t>(weapon, d2r::rva::UnitClassId));
+	char name[9] {};
+	if (record == nullptr || !pd2::shapeshift::OneHandedRow(row, At<uint32_t>(record, ItemsWClass), name)) {
+		return row;
+	}
+	const auto* found = d2r::Engine<const uint8_t* (*)(uint8_t, char*) noexcept>(d2r::sig::AnimDataRow)(flag, name);
+	return found != nullptr ? found : row;
+}
+
 auto ShapeshiftRate(Unit* unit, const uint8_t* neutral, const uint8_t* attack, int32_t rate) noexcept -> int32_t {
 	using namespace pd2::shapeshift;
 	int32_t frames = NoWeaponFrames;
 	if (Unit* weapon = FormWeapon(unit); weapon != nullptr) {
 		const auto stat = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat);
+		attack = PD2AttackRow(unit, weapon, attack);
 		frames = WeaponFrames(At<int32_t>(attack, AnimDataFrames), At<int32_t>(attack, AnimDataSpeed),
 		                      stat(weapon, ItemAttackRate, 0) + stat(weapon, ItemFasterAttack, 0));
 	}

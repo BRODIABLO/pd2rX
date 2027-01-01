@@ -4,6 +4,7 @@
 #include "shapeshift_rate.h"
 
 #include <cstdio>
+#include <cstring>
 
 namespace {
 
@@ -25,6 +26,18 @@ constexpr auto Frames(const Form& form, int32_t speed, int32_t weaponIas, int32_
 	const int32_t r = AttackRate(form.neutral, WeaponFrames(17, 256, weaponIas - speed), form.speed,
 	                             UnitRate(speed, weaponIas, gearIas, skillIas));
 	return (256 * form.attack + r - 1) / r - 1;
+}
+
+// The speed-0 frames of a form whose weapon row has `human` frames
+constexpr auto HumanFrames(const Form& form, int32_t human) -> int32_t {
+	const int32_t r = AttackRate(form.neutral, WeaponFrames(human, 256, 0), form.speed, 100);
+	return (256 * form.attack + r - 1) / r - 1;
+}
+
+// A fourcc as weapons.txt's wclass sits in the items record
+constexpr auto Class(const char (&code)[5]) -> uint32_t {
+	return static_cast<uint32_t>(code[0]) | static_cast<uint32_t>(code[1]) << 8 | static_cast<uint32_t>(code[2]) << 16 |
+	       static_cast<uint32_t>(code[3]) << 24;
 }
 
 }  // namespace
@@ -50,6 +63,32 @@ int main() {
 	check("rate floor 15", AttackRate(9, 17, 256, -40), 135 * 15 / 100);
 	check("no weapon: 19 frames", AttackRate(9, NoWeaponFrames, 256, 100), 121);
 	check("a weapon rate of 0 takes the form's own speed", AttackRate(10, WeaponFrames(17, 256, -100), 224, 100), 224);
+	// #2193: the row whose frames the form takes. `row`: the animdata name D2R looked up, `wclass`: the weapon's; PD2 reads
+	// wclass alone, so a sword held in both hands takes its 1HS row
+	const auto rowName = [&](const char (&row)[8], uint32_t wclass, const char* want) {
+		char out[9] {};
+		const char* got = OneHandedRow(reinterpret_cast<const uint8_t*>(row), wclass, out) ? out : row;
+		const bool ok = std::strcmp(got, want) == 0;
+		std::printf("%s  row %s: %s (want %s)\n", ok ? "PASS" : "FAIL", row, got, want);
+		fail += ok ? 0 : 1;
+	};
+	rowName("DZA12HS", Class("1hs "), "DZA11HS");
+	rowName("BAA12HS", Class("1hs "), "BAA11HS");
+	rowName("AIA12HS", Class("1hs "), "AIA11HS");
+	rowName("DZA12HS", Class("2hs "), "DZA12HS");  // the 2H Phase Blade's wclass is 2hs
+	rowName("DZA12HT", Class("2ht "), "DZA12HT");
+	rowName("DZA1STF", Class("stf "), "DZA1STF");
+	rowName("DZA1BOW", Class("bow "), "DZA1BOW");
+	rowName("DZA1XBW", Class("xbw "), "DZA1XBW");
+	rowName("DZA11HS", Class("1hs "), "DZA11HS");
+	rowName("BAA11SS", Class("1hs "), "BAA11SS");
+	rowName("AIA1HT2", Class("ht1 "), "AIA1HT2");
+	rowName("DZA1HTH", Class("hth "), "DZA1HTH");
+	// the Druid's frames with a two-handed sword of speed 0: 2HS 21, 1HS 19
+	check("wolf, 1HS 19 frames", HumanFrames(Wolf, 19), 27);
+	check("wolf, 2HS 21 frames", HumanFrames(Wolf, 21), 30);
+	check("bear, 1HS 19 frames", HumanFrames(Bear, 19), 22);
+	check("bear, 2HS 21 frames", HumanFrames(Bear, 21), 25);
 	std::printf(fail == 0 ? "all passed\n" : "%d failed\n", fail);
 	return fail == 0 ? 0 : 1;
 }

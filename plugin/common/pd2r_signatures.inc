@@ -32,6 +32,7 @@ PD2R_SIG(DualWieldClassCall, Code, 8, 0, "eb 03 49 8b de 48 8b ce e8 ?? ?? ?? ??
 PD2R_SIG(DualWieldClass, Rip, 10, 14, "40 53 48 83 ec 20 48 8b d9 e8 ?? ?? ?? ?? 85 c0 74 14 48 8b cb e8")  // 0x348510: (unit) -> 1 for a Barbarian, an Assassin or a monster with two weapons (#3615)
 PD2R_SIG(MissileStoredToHit, Code, 0, 0, "8b c7 4d 85 f6 74 0e 45 33 c0 8d 57 13 49 8b ce e8 ?? ?? ?? ?? 48 8b 4c 24 40 41 b9 01 00 00 00 44 8b c0 49 8b d7 e8")  // 0x463c39: missile collision reads the missile's stat 19 for its to-hit roll (missile/attack_rating.cpp)
 PD2R_SIG(HirelingClass, Code, -41, 0, "83 39 01 75 34 f7 81 24 01 00 00 00 02 00 00 74 28 0f b6 89 bd 01 00 00 33 d2 44 8b 40 04")  // 0x3473d0: (unit) -> a hireling's hireling.txt EquivalentCharClass, 8 = none
+PD2R_SIG(AnimDataRow, Code, -15, 0, "44 0f b6 02 48 8b fa 4c 8b ca 45 84 c0 74 1e")  // 0x3e3ad0: (data flag, 8 byte name, upper-cased in place) -> its animdata row, or null (#2193)
 // pd2rX's own (BRODIABLO/Diablo#1552): each matches once on the 1.4.2 image
 PD2R_SIG(ServerGame, Code, 0, 0, "48 83 ec 28 48 8b 15 ?? ?? ?? ?? 33 c9 48 8d 42 01 48 83 f8 01 48 0f 47 ca e8 ?? ?? ?? ?? 48 89 05 ?? ?? ?? ?? 48 83 c4 28 c3")  // 0x405790: () -> the in-process server game, or null
 PD2R_SIG(UnitStatListEx, Code, -33, 0, "48 8b 83 88 00 00 00 48 83 c4 20 5b c3 48 8b 81 88 00 00 00 48 83 c4 20 5b c3")  // 0x34b870: (unit) -> its StatListEx
