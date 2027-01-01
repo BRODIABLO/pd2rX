@@ -131,7 +131,7 @@ def wiki_rows(body):
             for line in row.split("\n"):
                 if line.startswith("|") and not line.startswith(("|}", "|+")):
                     before, after = line[1:].split("||", 1) if "||" in line else ("", line[1:])
-                    rows.append((markup.plain(before), markup.plain(after)))
+                    rows.append((markup.plain(before.lstrip(" |")), markup.plain(after)))  # the wiki has a "| | x"
     return rows
 
 

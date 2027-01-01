@@ -20,6 +20,7 @@ class Font:
         count = struct.unpack_from(">H", tables[b"hhea"], 34)[0]
         self.advances = [struct.unpack_from(">H", tables[b"hmtx"], 4 * i)[0] for i in range(count)]
         self.glyphs = _cmap(tables[b"cmap"])
+        self.pens, self.wrapped = {}, {}  # {character: what it adds to a line}, {(text, width, size): lines}
 
     def advance(self, char):
         """In font units; a character the font lacks counts as wide as an "n"."""
@@ -28,7 +29,10 @@ class Font:
 
     def width(self, text, size):
         """The pixels the game needs for one line at `size`."""
-        pen = sum(self.advance(c) / self.units * EM + TRACKING + (SPACE if c == " " else 0) for c in text)
+        pens = self.pens
+        for c in set(text).difference(pens):
+            pens[c] = self.advance(c) / self.units * EM + TRACKING + (SPACE if c == " " else 0)
+        pen = sum(map(pens.__getitem__, text))
         return pen * size / SIZE / NARROW
 
     def fit(self, text, width, size):
@@ -39,6 +43,12 @@ class Font:
 
     def wrap(self, text, width, size):
         """Lines that fit in `width`; a word wider than a line is cut."""
+        known = self.wrapped.get((text, width, size))
+        if known is None:
+            known = self.wrapped[text, width, size] = self._wrap(text, width, size)
+        return list(known)
+
+    def _wrap(self, text, width, size):
         lines = [""]
         for word in text.split():
             joined = f"{lines[-1]} {word}".strip()
