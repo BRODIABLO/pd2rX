@@ -8,8 +8,7 @@
 //
 // The command names the unit that drinks: the player, or the player's mercenary (0x4f4862, 0x4f4da8). The Almanac holds
 // this plugin's one single registration of 0x26, so this rule uses a set.
-#include "common.h"
-#include "registry.h"
+#include "shared.h"
 
 #include "log.h"
 #include "rejuvenation_cap.h"
@@ -29,7 +28,7 @@ namespace rejuvenation {
 
 // Client command 0x26: the drinking unit's id at +2, the used item's id at +0xa.
 inline constexpr uint32_t TargetIdAt = 2, ItemIdAt = 0xa, UseItemSize = 0x24;
-inline constexpr uint32_t StatLife = 6, StatMana = 8;
+inline constexpr uint32_t LifeStat = 6, ManaStat = 8;
 
 constexpr auto IsPotion(uint32_t code) noexcept -> bool {
 	return code == D2RL::Items::MakeItemCode("rvs") || code == D2RL::Items::MakeItemCode("rvl");
@@ -102,8 +101,8 @@ auto OnUsePotion(const D2RL::PluginContext* context, const net::ClientCommandReq
 		return net::ClientCommandOutcome::Rejected;  // PassThrough would run the handler now, without the limit
 	}
 	if (ReadVitals(context, unit, &given)) {
-		TakeBack(context, unit, StatLife, before.life, given.life);
-		TakeBack(context, unit, StatMana, before.mana, given.mana);
+		TakeBack(context, unit, LifeStat, before.life, given.life);
+		TakeBack(context, unit, ManaStat, before.mana, given.mana);
 		if (g_potionTrace.load(std::memory_order_relaxed) && ReadVitals(context, unit, &after)) {
 			plog::Info("rejuvenation-cap: %.3s by unit %u, life %d -> %d -> %d of %d, mana %d -> %d -> %d of %d (1/256 points)",
 			           reinterpret_cast<const char*>(&item.code), targetId, before.life, given.life, after.life,
@@ -154,21 +153,14 @@ auto WrapPotionUse(const D2RL::PluginContext* context) noexcept -> const char* {
 
 }  // namespace
 
-auto InstallRejuvenationCap(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool {
+void InstallRejuvenationCap(const D2RL::PluginContext* context, pd2r::ItemReport& report) noexcept {
 	const char* why = WrapPotionUse(context);
-	char line[128];
-	std::snprintf(line, sizeof(line), "rejuvenation-cap: pd2 2000 life and mana %s%s", why == nullptr ? "on" : "FAILED: ",
-	              why == nullptr ? "" : why);
-	plog::Info("%s", line);
-	const size_t used = std::strlen(report);
-	if (used < reportSize) {
-		std::snprintf(report + used, reportSize - used, "; %s", line);
-	}
+	plog::Info("rejuvenation-cap: pd2 2000 life and mana %s%s", why == nullptr ? "on" : "FAILED: ", why == nullptr ? "" : why);
+	report(why == nullptr, "rejuvenation potion limit", " FAILED");
 	if (!context->RegisterConsoleCommand("rejuvenation-trace", TracePotion,
 	                                     "`rejuvenation-trace on|off` (dev) logs life and mana around each rejuvenation potion.")) {
 		plog::Warn("rejuvenation-trace: the console command is not registered");
 	}
-	return why == nullptr;
 }
 
-PD2R_RULE(InstallRejuvenationCap, 50)
+PD2R_ITEM_RULE(InstallRejuvenationCap, 10040)

@@ -25,7 +25,7 @@ bool g_refuse = false;
 
 auto Of(D2RL::UnitHandle unit) noexcept -> Body* { return unit == PlayerUnit ? &g_player : unit == MercenaryUnit ? &g_mercenary : nullptr; }
 
-auto __cdecl FromIdentity(const D2RL::PluginContext*, const units::UnitIdentity* identity, D2RL::UnitHandle* out) noexcept -> units::Result {
+auto __cdecl FromIdentity(const D2RL::PluginContext*, const D2RL::Lifecycle::UnitIdentity* identity, D2RL::UnitHandle* out) noexcept -> units::Result {
 	using T = UnitType;
 	*out = identity->type == T::Item && identity->id == PotionId          ? PotionUnit
 	       : identity->type == T::Player && identity->id == PlayerId      ? PlayerUnit
@@ -71,7 +71,7 @@ struct Gain {
 	auto operator==(const Gain&) const -> bool = default;
 };
 auto Drink(const char* code, uint32_t target, Body points) noexcept -> Gain {
-	g_code = D2RL::Items::MakeItemCode(code), g_target = target, g_runs = g_writes = 0;
+	g_code = D2RL::Items::MakeItemCode(code[0], code[1], code[2], ' '), g_target = target, g_runs = g_writes = 0;
 	Body& b = target == PlayerId ? g_player : g_mercenary;
 	b = {points.life * P, points.maxLife * P, points.mana * P, points.maxMana * P};
 	uint8_t bytes[rejuvenation::UseItemSize] {D2RL::ClientCommands::UseItemOpcode};
