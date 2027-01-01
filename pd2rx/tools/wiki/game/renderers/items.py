@@ -1,5 +1,6 @@
 """The in-game pages of the `items` kind: two columns of cards."""
 
+from ... import marks
 from .. import pages
 
 CARD = 890
@@ -21,10 +22,17 @@ def page(font, topic, page):
         column.box(x, top, CARD, 1, pages.CARD)
         column.box(x, top, CARD, 3, pages.CRIMSON)
         y = top + 14
+        warn = bool(entry.get("checking"))  # once, on its own line under the name
         if len(entry["blocks"]) > 1:
             y += column.line(x + 22, y, inner, entry["name"], pages.GOLD, 42)
+            if warn:
+                y += column.line(x + 22, y, inner, marks.LABEL, pages.RED, 26)
+                warn = False
         for block in entry["blocks"]:
             y += column.line(x + 22, y + 6, inner, block["title"], pages.GOLD, 38) + 6
+            if warn:  # a one-item card: the block title is the name
+                y += column.line(x + 22, y, inner, marks.LABEL, pages.RED, 26)
+                warn = False
             for lines, color in ((block["meta"], pages.LIGHT), (block["lines"], pages.BLUE),
                                  (block["bonuses"], pages.GREEN)):
                 if lines:

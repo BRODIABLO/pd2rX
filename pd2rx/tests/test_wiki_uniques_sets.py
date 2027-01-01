@@ -6,7 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 
-from wiki import content, corrections  # noqa: E402
+from wiki import content, corrections, marks  # noqa: E402
+from wiki.game import font, pages  # noqa: E402
+from wiki.game.renderers import items  # noqa: E402
 from wiki.site import page as site_page  # noqa: E402
 from wiki.topics import uniques_sets, uniques_sets_armor, uniques_sets_sets  # noqa: E402
 
@@ -196,6 +198,33 @@ class UniquesSetsTest(unittest.TestCase):
                 "'''Note''': [[Item_Skills#Cow_Form|Cow Form]] turns you into a cow.\n")
         self.assertEqual(uniques_sets_sets.set_notes(body),
                          ["Only Hell Bovines drop this set.", "Cow Form turns you into a cow."])
+
+    def test_a_marked_card_says_so_once_under_the_name(self):
+        block = {"title": "Block", "meta": ["Required Level: 1"], "lines": ["+1 to All Skills"], "bonuses": []}
+        metrics = font.load(ROOT)
+
+        def card(blocks, checking):
+            entry = {"name": "Card", "blocks": [block] * blocks, "checking": checking}
+            drawn = items.page(metrics, {"title": "T"}, {"label": "L", "title": "P", "entries": [entry]})[3]
+            return [w["fields"] for w in drawn.children]
+
+        for blocks, above in ((1, 1), (2, 1)):  # the widgets above the warning: the name, as title or heading
+            with self.subTest(blocks=blocks):
+                plain, marked = card(blocks, False), card(blocks, True)
+                found = [i for i, w in enumerate(marked) if w.get("text") == marks.LABEL]
+                self.assertEqual(found, [2 + above])  # after the card's background and bar
+                warning = marked.pop(found[0])
+                rect, frame = warning["rect"], marked[0]["rect"]
+                self.assertEqual((warning["style"]["fontColor"], warning["style"]["pointSize"]), (pages.RED, 26))
+                self.assertLessEqual(metrics.width(marks.LABEL, 26), rect["width"])
+                self.assertLessEqual(rect["x"] + rect["width"], frame["x"] + frame["width"])
+                self.assertGreaterEqual(rect["y"], marked[found[0] - 1]["rect"]["y"]
+                                        + marked[found[0] - 1]["rect"]["height"])
+                self.assertLessEqual(rect["y"] + rect["height"], marked[found[0]]["rect"]["y"])
+                down = rect["height"]
+                self.assertEqual(frame["height"], plain[0]["rect"]["height"] + down)
+                for i, (before, after) in enumerate(zip(plain[2:], marked[2:]), 2):
+                    self.assertEqual(after["rect"]["y"], before["rect"]["y"] + (down if i >= found[0] else 0))
 
     def test_the_pages(self):
         ids = [p["id"] for t in self.topics for p in t["pages"]]
