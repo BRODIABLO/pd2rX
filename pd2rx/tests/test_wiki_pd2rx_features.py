@@ -49,6 +49,11 @@ def setUpModule():
     TOPIC = next(topic for topic in CONTENT["topics"] if topic["id"] == "pd2rx-features")
 
 
+def sizes(widget):
+    fields = widget["fields"]
+    return fields.get("text/style", fields.get("style"))["pointSize"]
+
+
 def sample():
     title, entries = prose_topic.parse(PAGE)
     links = {"Other Page": ["Other Page", "Other Page"]}
@@ -118,7 +123,35 @@ class AddedItems(unittest.TestCase):
         self.assertEqual([key for key, reason in excluded.items() if key not in keys or not reason], [])
 
 
+# Every action pd2rX lists in Options > Controls. The last six are registered by prebuilt DLLs, so no source
+# here names them: Stash Page Grid, Floating Damage, Auto Pickup and MapSense (three).
+CONTROLS = ("A Darker Atmosphere: on / off", "Inspect pet", "Deposit Materials", "Toggle Floating Damage",
+            "Auto Pickup Settings", "Toggle Reveal Map", "Toggle MapSense Settings", "MapSense Toggle Hide/Show Menu")
+
+
 class Customization(unittest.TestCase):
+    def test_the_page_names_every_controls_action_pd2rx_adds(self):
+        text = re.sub(r"<!--.*?-->", "", (prose_topic.FOLDER / "Customization.md").read_text(encoding="utf-8"),
+                      flags=re.DOTALL)
+        section = text.split("## Options > Controls")[1].split("\n## ")[0]
+        self.assertEqual([name for name in CONTROLS if name not in section], [])
+        sources = [path.read_text(encoding="utf-8", errors="ignore") for path in (ROOT / "plugin").rglob("*.cpp") if "_deps" not in path.parts]
+        registered = {name for source in sources if "ActionRegistration" in source
+                      for name in re.findall(r'\.displayName\s*=\s*"([^"]+)"', source)}
+        self.assertTrue(registered)
+        self.assertEqual(sorted(registered - set(CONTROLS)), [])
+
+    def test_the_mapsense_keys_are_the_ones_the_game_shows(self):
+        def read(name):
+            return (prose_topic.FOLDER / name).read_text(encoding="utf-8")
+
+        cells = [re.sub(r"<!--.*?-->", "", line).split("|") for line in read("Customization.md").splitlines()
+                 if line.startswith("|")]
+        keys = {name: [row[3].strip() for row in cells if name in row[1]] for name in CONTROLS[-3:]}
+        self.assertEqual(keys, {"Toggle Reveal Map": ["F11"], "Toggle MapSense Settings": ["None"],
+                                "MapSense Toggle Hide/Show Menu": ["None"]})
+        self.assertIn("Toggle Reveal Map is on F11", read("Maps_and_MapSense.md"))
+
     def test_the_page_names_every_settings_row_pd2rx_adds_and_is_linked(self):
         path = prose_topic.FOLDER / "Customization.md"
         self.assertTrue(path.exists())
@@ -136,6 +169,44 @@ class Customization(unittest.TestCase):
             for entry in page["entries"]:
                 links.update(entry["links"])
             self.assertEqual(links.get("Customization"), ["Customization", "Customization"], page["label"])
+
+
+class LinkLists(unittest.TestCase):
+    def draw(self, text, links):
+        column = pages.Column(font.load(ROOT))
+        game_prose.link_grid(column, text, links)
+        return column.font, column.children
+
+    def test_every_label_fits_at_one_size_in_three_or_four_columns_over_the_page(self):
+        for name in ("Main Page", "New pd2rX Items"):
+            page = next(page for page in TOPIC["pages"] if page["label"] == name)
+            lists = [(block["text"], entry["links"]) for entry in page["entries"] for block in entry["blocks"]
+                     if block["type"] == "p" and game_prose.LINKS_ONLY.fullmatch(block["text"])]
+            self.assertTrue(lists, name)
+            for text, links in lists:
+                face, children = self.draw(text, links)
+                size = min(face.fit(target.rpartition("|")[2], pages.TEXT_WIDTH // 3 - 40, game_prose.SIZE)
+                           for target in re.findall(r"\[\[([^\]]*)\]\]", text))
+                self.assertEqual({sizes(child) for child in children}, {size}, text)  # full unless a label cannot be
+                self.assertGreaterEqual(size, 27, text)
+                rects = [child["fields"]["rect"] for child in children]
+                columns = sorted({rect["x"] for rect in rects})
+                self.assertLessEqual(len(columns), 4, text)
+                for child, rect in zip(children, rects):
+                    self.assertIn(rect["width"], (pages.TEXT_WIDTH // 3 - 20, pages.TEXT_WIDTH // 4 - 20))
+                    self.assertLessEqual(rect["x"] + rect["width"], pages.TEXT_WIDTH + 10)
+                    label = child["fields"].get("textString", child["fields"].get("text"))
+                    self.assertLessEqual(face.width(label, size), rect["width"] - 20, label)
+
+    def test_a_label_too_long_sets_one_size_for_its_list_down_to_a_floor(self):
+        long = "All Unique Non-Weapons Here"
+        face, children = self.draw(f"[[Short]] - [[{long}]]", {})
+        used = {sizes(child) for child in children}
+        self.assertEqual(len(used), 1)
+        self.assertEqual(used.pop(), face.fit(long, pages.TEXT_WIDTH // 3 - 40, game_prose.SIZE))
+        self.assertLess(face.fit(long, pages.TEXT_WIDTH // 3 - 40, game_prose.SIZE), game_prose.SIZE)
+        _face, children = self.draw(f"[[Short]] - [[{long * 3}]]", {})
+        self.assertEqual({sizes(child) for child in children}, {game_prose.LINK_FLOOR})
 
 
 class Mark(unittest.TestCase):

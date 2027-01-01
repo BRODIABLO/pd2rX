@@ -15,13 +15,15 @@ import item_database as db  # noqa: E402
 import upstream_sync  # noqa: E402
 from wiki import content, marks, site, snapshot  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
-from wiki.topics import druid_elemental as skill_rows  # noqa: E402
+from wiki.topics import druid_elemental as skill_rows, runewords  # noqa: E402
 
 SYNC = "a3651e94b6b5520b5d9e891b4fb23c4aa68af1c9"  # merged PD2R 5641c016: changed skills.txt, added two runewords
 NEW = {("RWChests", "Authority"), ("RWWeapons", "Void")}
 # the sync changed these skills' synergy numbers; Penetrate is the unchanged control
 CHANGED = {("Test Skills", name) for name in ("Summon Goatman", "Summon Tainted", "Valkyrie")}
-SKILLS = sorted([name for _page, name in CHANGED] + ["Penetrate"])
+# it also reworded the charge refill line these runewords print (BRODIABLO/Diablo#2192)
+CHANGED |= {("RWChests", "Stone"), ("RWChests", "Enigma"), ("RWWeapons", "Oath")}
+SKILLS = sorted([name for page, name in CHANGED if page == "Test Skills"] + ["Penetrate"])
 
 
 def test_topic(context):
@@ -59,7 +61,7 @@ class Replay(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        topic = mock.patch.object(content, "TOPICS", (*content.TOPICS, SimpleNamespace(build=test_topic)))
+        topic = mock.patch.object(content, "TOPICS", (runewords, SimpleNamespace(build=test_topic)))
         topic.start()
         cls.addClassCleanup(topic.stop)
         cls.before = snapshot.unpack(ROOT, f"{SYNC}^1", Path(temp.name) / "before")

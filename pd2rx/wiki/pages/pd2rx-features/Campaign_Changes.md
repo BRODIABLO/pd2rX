@@ -11,7 +11,7 @@
 
 This works as in PD2. A player of level 20 to 24 gets less experience from much stronger monsters: <!-- FACTS 3 "Low-level XP as PD2": plugin/core-rules/skill/level_xp.cpp (#2026); changelog 227 -->
 - Full experience up to 2 levels above you.
-- Three quarters from 3 to 8 levels above.
+- Three quarters from 3 to 8 levels above, and at levels 23 and 24 also 9 levels above.
 - About 5% from 9 levels above at levels 20 to 22, and from 10 levels above at levels 23 and 24. <!-- plugin/common/level_xp.h Factor: clamp((3p/(p+5d))*256-64, 13, 256), integer division (read 7f) -->
 
 Mercenaries are not affected. <!-- same: "hirelings none" -->
