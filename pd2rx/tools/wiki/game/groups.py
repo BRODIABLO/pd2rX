@@ -20,7 +20,7 @@ MENU = (
                    "Campaign Changes", "Skill Previews", "Skill Controls", "Appearance and Sound",
                    "Changes from PD2")),
     ("Topics", _same("General Changes", "Game Mechanics",
-                     "Game Mechanics: Wounds to Movement", "Breakpoints", "Recipes", "Crafting", "Corruptions",
+                     "Game Mechanics 2", "Breakpoints", "Recipes", "Crafting", "Corruptions",
                      "Item Bases", "Item Affixes", "Zones", "Maps", "Monsters", "Mercenaries")),
     ("Skills", (("Skill Changes", "Skill Overview"), *zip(CLASS_PAGES, CLASSES),
                 ("Mercenary Skills", "Mercenary Skills"), ("Item Skills", "Item-Only Skills"))),

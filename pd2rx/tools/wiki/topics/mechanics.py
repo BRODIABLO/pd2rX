@@ -13,7 +13,7 @@ ALL_PAGE = {"id": "All Mechanics", "title": "All Mechanics pages", "wiki_page": 
 INTRO = "Introduction"  # the name corrections use for the text before the first heading
 ZONES = ("Abaddon", "Pit of Acheron", "Infernal Pit")
 # Game Mechanics passes the 1,000 widgets an in-game page may hold: it splits at one of the wiki's own sections
-SPLIT_AT, SECOND = "Open Wounds", "Game Mechanics: Wounds to Movement"
+SPLIT_AT, SECOND = "Open Wounds", "Game Mechanics 2"
 
 
 def density(context):
