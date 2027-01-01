@@ -3,7 +3,12 @@
 Usage:
     python pd2rx/tools/ci_local.py                       # the working tree, the branch against origin/main
     python pd2rx/tools/ci_local.py --full                # also build the plugins and run their tests
-    python pd2rx/tools/ci_local.py --base <sha> --head <sha>   # a pushed range, as pd2rx/hooks/pre-push passes it
+    python pd2rx/tools/ci_local.py --base <sha> --head <sha>   # a range pushed to main, as pd2rx/hooks/pre-push passes it
+    python pd2rx/tools/ci_local.py --quick --base <sha> --head <sha>   # the same for any other branch
+
+With --quick only BRANCH_STEPS run: the layout ratchet, the rule registry, the player changelog, ruff and the wiki check.
+GitHub CI runs every step before a pull request merges, so a branch push does not repeat them; a push to main meets CI
+only after the code is in, so it runs them all here. A --quick run never takes the build lock and records no pass.
 
 With --head the gate tests that commit, so an uncommitted edit to the files the steps test, even one made during the
 run, can neither fail nor pass a push (BRODIABLO/Diablo#1156). A clean checkout at that commit runs in place, and a
@@ -17,10 +22,10 @@ toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/tes
 differ. The plugin build runs only when the range changes plugin/ or toolkit.version, or with --full. The run stops at
 the first failing step, prints its name and output, and exits 1.
 
-With --head a pass is recorded under the pushed commit's tree ID, whether the plugin step ran, and a hash of this file,
-in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the same tree (a
-rebase or amend that changes no content, the same commit under another branch name, a retry after a failed upload)
-prints `pre-push: tree <id> already passed, skipping` and exits 0 without running a step; GitHub CI still runs
+With --head a pass of the full steps is recorded under the pushed commit's tree ID, whether the plugin step ran, and a
+hash of this file, in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the
+same tree (a rebase or amend that changes no content, the same commit under another branch name, a retry after a failed
+upload) prints `pre-push: tree <id> already passed, skipping` and exits 0 without running a step; GitHub CI still runs
 everything. Any content change is a new tree and runs every step. A failed or interrupted run records nothing.
 
 One plugin build runs per machine at a time (BRODIABLO/Diablo#965, #1862): the compiler is the one heavy resource the
@@ -29,7 +34,7 @@ checkout and run at once with any other run, and a range that needs no plugin bu
 lock while another holds it waits its turn, first come first served (BRODIABLO/Diablo#1569): it says who holds it and
 how many runs are ahead, and gives up with exit 75 after an hour (PD2RX_CI_WAIT sets the limit in seconds).
 
-First a run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the same
+First a full run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the same
 commit. The full steps run them again, so the gate stays `pd2rx-ci`'s job.
 
 The Wiki step reads the imported wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki checkout.
@@ -102,13 +107,16 @@ STEPS = (
          ("powershell -NoProfile -ExecutionPolicy Bypass -File plugin\\build.ps1 -Tests",), plugin=True),
 )
 
-# Run before the run joins the queue, so a failure that takes seconds is not found after the wait and the build
+# Run before a full run joins the queue, so a failure that takes seconds is not found after the wait and the build
 # (BRODIABLO/Diablo#1569). STEPS runs them all again.
 QUICK_STEPS = (
     Step("Layout", (("python", "-m", "unittest", "tools/tests/test_layout.py"),), ()),
     Step("Rule registry", (("python", "-m", "unittest", "tools/tests/test_rule_registry.py"),), ()),
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),), ()),
 )
+
+# All that a push to a branch other than main runs (--quick): CI runs STEPS before the merge.
+BRANCH_STEPS = (*QUICK_STEPS, *(step for step in STEPS if step.name in ("Ruff", "Wiki")))
 
 
 # git exports these to a hook so its own helpers find the pushed repository; here they would point every other
@@ -480,7 +488,9 @@ def run_step(step: Step, repo: Path, env: dict, tools: dict, runner) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--full", action="store_true", help="also run the plugin build and tests")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--full", action="store_true", help="also run the plugin build and tests")
+    scope.add_argument("--quick", action="store_true", help="run only the quick checks of a push to a branch")
     parser.add_argument("--base", help="the remote's current commit for the pushed ref (zeros: a new branch)")
     parser.add_argument("--head", help="the commit being pushed: the steps run on a temporary checkout of it, not on "
                                        "the working tree (default: the working tree, compared at HEAD)")
@@ -492,6 +502,8 @@ def main(argv: list[str] | None = None) -> int:
     if key and key in passed_keys(REPO):
         print(f"pre-push: tree {key[0][:12]} already passed, skipping", flush=True)
         return 0
+    if args.quick:  # not recorded: a later push of this tree to main runs every step
+        return on_pushed_commit(args, lambda tree: run_in(tree, False, BRANCH_STEPS), QUICK_CHECKOUT)
     code = quick_checks(args)
     if code:
         return code

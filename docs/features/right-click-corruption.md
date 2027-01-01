@@ -49,7 +49,7 @@ software cursor the hand stays. If the tables are not found, the log says so and
 
 | Line | Outcome |
 |---|---|
-| Replaced by a random rare | a rare of the same base; the old item and everything in its sockets are gone |
+| Replaced by a random rare | a rare of the same base, ethereal if the old weapon or armor was; the old item and everything in its sockets are gone |
 | Replaced by a magic item | Annihilus only: a magic small charm |
 | Replaced by a unique map | tier 1 to 3 maps, 1% |
 | Adds sockets | items without sockets that can have them |
@@ -88,6 +88,11 @@ or above the roll. D2R's own matcher passes `roll <= value` (read at `0x52a275` 
 value of 250 is exactly 25%. If the rows leave a gap, or make something this part does not know, it refuses before it uses
 a shard.
 
+An ethereal weapon or armor that becomes a rare stays ethereal, as in PD2 (BRODIABLO/Diablo#2181). The table says so: right before
+each `usetype,rar` row of that gear stands a copy with input `eth`, output `usetype,rar,eth` and the same value. The first row
+that matches wins, so the odds do not change and a plain item takes the row it always had. The Cube reads the output's `eth`
+itself; the right click reads it from the compiled row (`common/ethereal_corruption.h`) and asks the SDK for an ethereal item.
+
 The host does the work on its game thread. A replaced item is one SDK transaction: the item and one shard for the new item,
 all or nothing. A unique map is made from its own uniqueitems row, so one already found this game can still come up. Any other outcome takes the shard first, then applies the roll and the row's mods to the item and sends it
 to its player.
@@ -112,7 +117,8 @@ roll and refusal; every log line starts with `shard:`.
 
 ## Checks
 
-`shard_odds_check` covers the odds on the committed cubemain.txt, and `shard_channel_check` covers the guest channel.
+`shard_odds_check` covers the odds on the committed cubemain.txt, ethereal items included, and `shard_channel_check` covers the
+guest channel. `ethereal_corruption_check` covers the row's `eth` flag.
 
 Checked in single player on D2RLoader 1.4.2 (2026-12-22): replaced, sockets and bonus results, tier 1 to 3 maps, throwing
 weapons, the refusals, and the saved items and shard counts after a rejoin. A corrupted Annihilus applies its new stats

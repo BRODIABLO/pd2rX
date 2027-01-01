@@ -37,6 +37,7 @@ class CubePages(unittest.TestCase):
         cls.rows = recipes.cube_rows(context)
         cls.left_out = recipes.left_out(context.gen, cls.rows)
         cls.topic = recipes.build(context)
+        cls.warnings = context.gen.warnings
         cls.entries = [entry for page in cls.topic["pages"] for entry in page["entries"]]
 
     def test_every_enabled_recipe_is_in_one_group_or_left_out_with_a_reason(self):
@@ -45,6 +46,10 @@ class CubePages(unittest.TestCase):
         self.assertEqual({*shown} | {*self.left_out}, {row.line for row in self.rows})
         self.assertFalse({*shown} & {*self.left_out})
         self.assertTrue(all(self.left_out.values()))
+
+    def test_an_ethereal_item_reaches_the_ethereal_corruption_rows(self):
+        # BRODIABLO/Diablo#2181: the `eth` rows stand before the plain ones and take ethereal items only.
+        self.assertEqual(self.warnings.get("corruption rows no item reaches", []), [])
 
     def test_a_recipe_that_never_matches_is_left_out(self):
         # The +5/+7 required level upgrades take the ingredients of an earlier row, which wins.
@@ -58,8 +63,8 @@ class CubePages(unittest.TestCase):
         return next(e for e in self.entries if e["name"] == name)
 
     def test_a_row_that_an_earlier_row_always_matches_is_left_out(self):
-        # 2123: D2R's crafts, behind PD2R's ethereal and non-ethereal rows together. 2182: a Puzzle of fewer sockets.
-        shadowed = {86, 2004, 2108, *range(2123, 2159), 2182, 2184, 2185, 2196, 2197}
+        # 2146: D2R's crafts, behind PD2R's ethereal and non-ethereal rows together. 2205: a Puzzle of fewer sockets.
+        shadowed = {86, 2027, 2131, *range(2146, 2182), 2205, 2207, 2208, 2219, 2220}
         self.assertEqual(shadowed - {*self.left_out}, set())
         # Rows behind a row with a condition stay: it does not always match.
         conditional = {row.line for row in self.rows if row.op in ("16", "18")}
@@ -110,7 +115,7 @@ class CubePages(unittest.TestCase):
     def test_no_set_quiver_is_offered(self):
         heads = [h for t in self.entry("Equipment Corruptions")["tables"] if t["title"] == "Quivers" for h in t["head"]]
         self.assertNotIn("Set, with sockets", heads)
-        self.assertIn(626, self.left_out)
+        self.assertIn(649, self.left_out)
 
     def test_socket_counts_have_their_odds(self):
         tables = self.entry("Equipment Corruption Modifiers")["tables"]
