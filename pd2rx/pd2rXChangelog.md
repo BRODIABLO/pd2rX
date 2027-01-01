@@ -24,6 +24,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Monsters
 
+- Diablo Clone is 20% larger, with black obsidian skin, glowing cracks and fiery fists.
 - Mendeln’s double now wears a split crown and silver-trimmed robes in the paired fight.
 - Lilith now has her own horned, winged model and a long black dress.
 - The Shadow of Mendeln now wears spectral turquoise robes and a bone crown in maps.
