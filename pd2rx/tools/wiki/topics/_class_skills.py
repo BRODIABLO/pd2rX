@@ -57,8 +57,8 @@ def mastery(rows):
     return {"Damage +%": "ln34", "Attack Rating +%": "ln12"} | rows
 
 
-def burning(missile, per_second=75):
-    return {f"Burning Damage ({end})": f"miss:{missile}:{column}*{per_second}" for end, column in (("min", "EMin"), ("max", "EMax"))}
+def burning(missile):
+    return {f"Burning Damage ({end})": f"miss:{missile}:{column}*75" for end, column in (("min", "EMin"), ("max", "EMax"))}
 
 
 RADIUS = {"Radius (yards)": "yards:aurarangecalc"}
@@ -143,7 +143,7 @@ PAGES = {
         "Dragon Talon": {"Kick Damage +%": "calc2", "Number of Kicks": "calc1", "Attack Rating +%": "toht",
                          "Mana Cost": "mana"},
         "Dragon Claw": {"Damage +%": "calc1", "Attack Rating +%": "toht"},
-        "Fists of Fire": damage("Fire") | burning("fistsoffirefirewall", 50) | missile("fistsoffirenova", "Fire Nova Damage")
+        "Fists of Fire": damage("Fire") | burning("fistsoffirefirewall") | missile("fistsoffirenova", "Fire Nova Damage")
         | missile("fofmeteor", "Meteor Physical Damage", "") | missile("fofmeteor", "Meteor Fire Damage")
         | {"Fists of Fire Attack Rating +%": "toht", "Mana Cost": "mana"},
         "Cobra Strike": per_second("cobrastrikepoisonbolt", "Poison Bolt Damage")

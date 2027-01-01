@@ -547,7 +547,7 @@
       "Charge 3",
       "Meteor Radii: 4.66 Yards"
     ],
-    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). Burning Damage rows use the skill tooltip's rate, skilldesc.txt m1eo*50; it is not measured."
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). Burning Damage rows are per second for a target in the middle of the burning ground, missiles.txt fistsoffirefirewall x75. Measured in game (run 20270101-2070-measure): at level 19 three stacked flames dealt 230 in 2.52 seconds, about 90 per second (77-105 expected); the skill tooltip's x50 (51-70) is too low."
   },
   {
     "page": "Martial Arts",

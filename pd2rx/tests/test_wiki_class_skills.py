@@ -191,13 +191,13 @@ class ShapeShiftingPage(unittest.TestCase):
 
 
 class DamageRates(unittest.TestCase):
-    def test_wake_of_inferno_and_fists_of_fire_burning_use_the_tooltips_rate(self):
+    def test_wake_of_inferno_uses_its_tooltips_rate_and_fists_of_fire_burning_the_measured_one(self):
         context = content.Context(ROOT, [], None, None)
         rows = {(e["name"], r["label"]): r["values"]
                 for module in (class_skills_ass_martial, class_skills_ass_traps)
                 for page in module.build(context)["pages"] for e in page["entries"] for r in e["rows"]}
         self.assertEqual([rows["Wake of Inferno", f"Fire Damage ({end})"][0] for end in ("min", "max")], ["31", "52"])
-        self.assertEqual(rows["Fists of Fire", "Burning Damage (min)"][-1], "353")
+        self.assertEqual(rows["Fists of Fire", "Burning Damage (min)"][-1], "530")
 
 
 class WikiSection(unittest.TestCase):
