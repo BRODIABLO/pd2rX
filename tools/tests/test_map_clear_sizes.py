@@ -1,6 +1,7 @@
 """tools/map_clear_sizes.py on a made-up layout: no game install needed (BRODIABLO/Diablo#1798)."""
 import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,12 +9,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import map_clear_sizes as sizes   # noqa: E402
 
 
-def ds1(width: int, height: int, drawn, wall=lambda x, y: False, style=lambda x, y: 0) -> bytes:
+def ds1(width: int, height: int, drawn, wall=lambda x, y: False, style=lambda x, y: 0, act: int = 0) -> bytes:
     """A version 18 DS1 with one wall layer (a straight wall on every cell `wall` accepts) and a floor tile of
     `style` on every cell `drawn` accepts."""
     cells = width * height
     at = [(i % width, i // width) for i in range(cells)]
-    head = struct.pack("<8i", 18, width - 1, height - 1, 0, 0, 0, 1, 1)
+    head = struct.pack("<8i", 18, width - 1, height - 1, act, 0, 0, 1, 1)
     walls = struct.pack(f"<{cells}I", *[1 if wall(x, y) else 0 for x, y in at])
     orientations = struct.pack(f"<{cells}I", *[1 if wall(x, y) else 0 for x, y in at])
     floor = [1 | style(x, y) << 20 if drawn(x, y) else 0 for x, y in at]
@@ -23,10 +24,10 @@ def ds1(width: int, height: int, drawn, wall=lambda x, y: False, style=lambda x,
 BLOCKS = {(0, 0, 0): 0, (0, 30, 0): 0}   # the floors' DT1 keys, every sub-tile walkable
 
 
-def placed(width: int, height: int, objects: list) -> bytes:
+def placed(width: int, height: int, objects: list, act: int = 0) -> bytes:
     """A DS1 of blank cells with these objects [(type, id, x, y in sub-tiles)]."""
     records = b"".join(struct.pack("<5i", *o, 0) for o in objects)
-    return ds1(width, height, lambda x, y: False) + bytes(4 * width * height) + struct.pack("<i", len(objects)) + records
+    return ds1(width, height, lambda x, y: False, act=act) + bytes(4 * width * height) + struct.pack("<i", len(objects)) + records
 
 
 SIZES = {"1": {"SizeX": "1"}, "3": {"SizeX": "3"}}   # monstats2.txt
@@ -160,6 +161,16 @@ class MapClearSizes(unittest.TestCase):
         self.assertEqual(1 + 2, sizes.pack_size("fallen", monstats))
         self.assertEqual(1 + 2, sizes.pack_size("scarab", monstats))
         self.assertEqual(3, sizes.pack_size("no minion", monstats))
+
+    def test_preset_monsters_go_by_the_act_of_the_ds1_header(self):
+        # The level is in act V, the DS1 says act II: id 0 is act II's first monpreset row.
+        monstats = {"spire": mon(), "elite": mon(), "boss": mon()}
+        places = {2: ["spire", "boss"], 5: ["Elite", "elite"]}
+        supers = {"Elite": {"MinGrp": "6", "MaxGrp": "6", "Stacks": "0"}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.ds1"
+            path.write_bytes(placed(24, 16, [(1, 0, 1, 1), (1, 0, 2, 2), (1, 1, 3, 3), (2, 0, 4, 4)], act=1))
+            self.assertEqual((3, 0, 0, 0), sizes.preset_monsters(path, places, monstats, supers))
 
     def test_monsters(self):
         monstats = {"a": mon(MinGrp="2", MaxGrp="4"), "b": mon(MinGrp="1", MaxGrp="1", minion1="a",

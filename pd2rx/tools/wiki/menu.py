@@ -6,6 +6,7 @@ from pathlib import Path
 LEFT_OUT = ("Guilds", "Low Level Dueling", "PvP Changes", "Support FAQ", "Bugs")  # and every ladder page
 NOT_GROUPS = ("SEARCH", "TOOLBOX", "LANGUAGES")
 OURS = "pd2rX"  # our own group, the third in the menu
+ALIASES = {"Item Filtering": "Loot Filter"}  # menu entry -> the page it opens while it has none of its own
 ADDITIONS = Path(__file__).resolve().parents[2] / "wiki" / "menu"  # one file per page group
 
 

@@ -8,13 +8,30 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Wiki
 
+- The wiki has a Main Page, FAQ, Links, Credits, patch notes and a page for each feature only pd2rX has.
+- The wiki's "Item Filtering" menu entry opens the Loot Filter page.
+- Wiki properties that showed table codes now read as the game writes them, and recipe corrections show on the table rows.
+- The in-game wiki shows a page's introduction, and a long name in its menu takes two lines.
+- The wiki has Recipes, Crafting and Corruptions pages.
+- The wiki can show pages the PD2 wiki does not have, including its own front page.
 - In-game wiki: click a Contents entry to jump to it, and the menu opens one group at a time.
 - A wiki section whose numbers a PD2R update changed now says "explanation being checked" until it is reread.
 - The Druid page again gives Molten Boulder's explosion rule and Twister's range.
 
 #### Monsters
 
+- Mendeln’s double now wears a split crown and silver-trimmed robes in the paired fight.
+- Lilith now has her own horned, winged model and a long black dress.
+- The Shadow of Mendeln now wears spectral turquoise robes and a bone crown in maps.
 - Mendeln now wears a bone crown, ivory armor and crimson robes in the Rathma encounter.
+
+#### Changes
+
+- A map's Experience line now counts density and rarity by that map's own monster packs.
+
+#### Bug Fixes
+
+- Items that refill their charges no longer print the end of that line twice.
 
 ## 0.11.0-alpha.pd2rx (2026-12-31)
 

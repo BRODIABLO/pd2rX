@@ -446,7 +446,8 @@ class Site(Samples):
                 foot = self.text(f"{name}.html").split('<div id="foot">')[1]
                 self.assertIn(f'<a href="https://wiki.example/wiki/{title}">', foot)
                 self.assertIn('<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>', foot)
-        foots = [path.read_text(encoding="utf-8").count("CC BY-SA 4.0") for path in self.site.glob("*.html")]
+        foots = [path.read_text(encoding="utf-8").split('<div id="foot">')[1].count("CC BY-SA 4.0")  # Credits names it too
+                 for path in self.site.glob("*.html")]
         self.assertEqual(set(foots), {1})
 
     def test_pictures_are_our_own_files_only(self):
@@ -465,8 +466,7 @@ class Site(Samples):
             self.assertIn('<li><a href="All_Druid_Skills.html">Druid</a></li>', menu)
             self.assertIn('<li><a href="index.html">Main Page</a></li>', menu)
             dimmed = re.findall(r'<span class="no"[^>]*>([^<]*)</span>', menu)
-            self.assertEqual(dimmed, ["FAQ", "What pd2rX Adds", "Differences from PD2", "Maps", "Warlock",
-                                      "Mercenary Skills"])
+            self.assertEqual(dimmed, ["Maps", "Warlock", "Mercenary Skills"])
         for name in self.written:
             if name.endswith((".html", ".js")):
                 for left_out in ("Guilds", "Dueling", "PvP", "Support FAQ", "Bugs", "Ladder"):

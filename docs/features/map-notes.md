@@ -176,17 +176,23 @@ On identified tier maps and dungeons that are not corrupted, with at least one r
 No line when the value rounds to `1.00x`.
 
 ```
-value = mix x fortify x (0.44 x (1 + density) + 0.56 x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
+value = mix x fortify x ((1 - share) x (1 + density) + share x (1 + rarity)) x (1 + experience) x XP(area + bonus) / XP(area)
 ```
+
+`share` is the part of a plain clear's experience that comes from champion and unique packs
+([share of the packs](#share-of-the-packs)):
+
+- **A map with clear data** (`MapClears`, the T1-T3 maps): its own share, computed from that data.
+- **A dungeon, and any map without clear data:** 0.56.
 
 | Term | Input | Error |
 | --- | --- | --- |
 | density | `map_glob_density`; the plugin scales the level's `MonDen(H)` by it | the engine may run out of spawn spots on high rolls, so the line can read high; not measured |
 | rarity | `map_glob_monsterrarity`; it scales `MonUMin`/`MonUMax` | the same limit for packs |
-| 0.56 | assumed share of a clear's experience from champion and unique packs, the [mean of five recorded clears](#share-of-the-packs) (0.51 to 0.59) | 0.51 to 0.59 moves the second example from 2.17 to 2.13 (+1%, -1%) |
+| share | a T1-T3 map's champions, uniques and minions in `MapClears`, from the [monster model](map-clear-sizes.md#monster-model); else 0.56, the mean of five recorded clears | the model puts those five maps at 0.50 to 0.55 against their recorded 0.51 to 0.59 |
 | experience | `map_play_addexperience` | exact |
 | XP(level) | `monlvl.txt` `L-XP(H)`; area level from `levels.txt`, bonus from `map_glob_arealevel` | about 2.5% a level; rank offsets ignored |
-| mix | added monsters: the level's `nmon` pool (`monstats.txt` `Exp(H)`, `Rarity`, mean group size), then the same pool plus the added row with rarity 1 | the game picks 8 of the pool; party minions ignored |
+| mix | added monsters: the level's `nmon` pool (`monstats.txt` `Exp(H)`, `Rarity`, mean group and party sizes, the minions' `Exp(H)`), then the same pool plus the added row with rarity 1 | the game picks 8 of the pool |
 | fortify | `map_glob_skirmish_mode` v: the plugin scales density and packs by v% and awards kill experience twice; 2 x v% = 1 at 50 | bosses give it once, under 2% |
 
 Not counted: an extra boss (under 2% of a clear). Monster life, damage and speed do not change experience.
@@ -195,13 +201,14 @@ Character level is not counted, so area level raises the value less than a level
 
 Worked examples (printed by the host check from the real tables):
 
-- Fall of Caldeum, T1, density 33, rarity 35, experience 11: (0.44 x 1.33 + 0.56 x 1.35) x 1.11 = `1.49x Experience`.
-- River of Blood, T3, density 100, rarity 55, experience 20, added Burning Souls: 1.022 x (0.44 x 2 + 0.56 x 1.55) x 1.2 =
-  `2.14x Experience`.
+- Fall of Caldeum, T1, share 0.57, density 33, rarity 35, experience 11: (0.43 x 1.33 + 0.57 x 1.35) x 1.11 =
+  `1.49x Experience`.
+- River of Blood, T3, share 0.54, density 100, rarity 55, experience 20, added Burning Souls:
+  1.00 x (0.46 x 2 + 0.54 x 1.55) x 1.2 = `2.11x Experience`.
 
 ### Second line: against an average plain map, for the hovering character
 
-On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden one
+On identified T1-T3 maps, corrupted ones included, for characters of level 80 to 98, except the hidden ones
 ([which maps show it](#which-maps-show-it)). It shows at `~1.0x` too: that is an average map.
 
 ```
@@ -212,6 +219,9 @@ value    = per tile of this map / mean per tile of the plain T1-T3 maps
 ```
 
 - `level` is the area level plus the map's bonus; mix and fortify are those of the first line.
+- `mean Exp(H)` is per monster of the `nmon` pool. Each member of a group brings its own minions
+  ([groups and parties](map-clear-sizes.md#groups-and-parties)): a `fallen1` or `scarab1` type is one leader, and a type
+  with two minion kinds takes their mean experience.
 - `penalty(monster level)`: from character level 25, character/monster level below the monster; 81, 62, 43, 24% at 6 to 9
   levels above it and 5% from 10 on; then `experience.txt` `ExpRatio` / 1024. These are D2's rules; D2R's own function
   applies them.
@@ -246,23 +256,27 @@ Two sources, which agree:
 
 Assumed: the champions, uniques and minions of each map come from the [monster model](map-clear-sizes.md#monster-model),
 and boss monsters are of the map's mean class (in the clears their class gave 1.01 to 1.18 times the normal mean). If all
-of their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at level 98, and
-the same maps would show the line.
+of their experience were 20% lower or 25% higher, no value would move by more than 3% at level 90 or 5% at level 98. At
+20% lower, m14 would read 20% from the loot filter, at the limit; no other map would change sides.
 
 ##### Share of the packs
 
-The first line's 0.56. It is champions, uniques and their minions' part of the experience the formula gives the kills of
+The first line's `share`. The 0.56 of a map without clear data is champions, uniques and their minions' part of the experience the formula gives the kills of
 each of the five clears, without a level penalty, as in the first line:
 
 | Clear | m09 | m10 | m11 | m24 | m20 | Mean |
 | --- | --- | --- | --- | --- | --- | --- |
 | Share of the packs | 0.51 | 0.53 | 0.57 | 0.58 | 0.59 | 0.56 |
 
-Error: the standard deviation of the five is 0.04, the standard error of their mean 0.02, and with the level penalty of
-a level 90 character no share moves by more than 0.006. One number stands for every map: by the
-[monster model](map-clear-sizes.md#monster-model) the T1-T3 maps go from 0.38 (m12) to 0.59 (m15), mean 0.51, and it
-puts the five recorded maps at 0.50 to 0.56, so a map unlike them is further off. At 0.38 the second example would read
-2.24 instead of 2.14 (+5%).
+Error of the 0.56: the standard deviation of the five is 0.04, the standard error of their mean 0.02, and with the
+level penalty of a level 90 character no share moves by more than 0.006. It stands only for dungeons and maps without
+clear data, where nothing measures it.
+
+A map with clear data uses its own share, by the [monster model](map-clear-sizes.md#monster-model):
+`PackShareOf` in `map_value.h` computes it from `MapClears`, so a changed count changes the share. With today's counts the
+T1-T3 maps go from 0.37 (m12) to 0.58 (m15), mean .502, and the model puts the five recorded maps at 0.50 to 0.55. One
+0.56 for every map was further off on a map unlike those five: with the second example's rolls, a share of 0.37 reads
+2.20 where 0.56 reads 2.10 (+5%). That +5% is these rolls' alone: one roll of 50 by itself is 8% off on m12.
 
 #### Which maps show it
 
@@ -272,46 +286,47 @@ permission), and also m25, by its test clear. By the comments in that file its n
 offline model of a full clear of PD2's maps, so it is a second opinion, not a measurement. Our numbers are not fitted to
 it: they decide only what is shown.
 
-- **Hidden:** m26 (+40%), `NoLevelLineMaps` in `map_clears.h`. Its full test clear did not bear our value out
+- **Hidden:** m14 (+21%) and m26 (+31%), `NoLevelLineMaps` in `map_clears.h`. m14 has no full test clear; it was within
+  the limit before BRODIABLO/Diablo#2087. m26's full test clear did not bear our value out
   ([test clears](map-clear-sizes.md)).
-- **Shown:** the other 28. m25 is -22% from the filter, and its full test clear gave 1.04 at level 90 against our 0.96
-  and the filter's 1.22 (Vincent, 2026-12-30). m08, m09, m14, m17 and m19 are 15% to 18% apart, near the limit.
-- **Within 20% at level 90 but not at 98:** m08 (+26%), m14 (+20.4%) and m28 (-22%). They show the line at every level.
+- **Shown:** the other 27. m25 is -19% from the filter, and its full test clear gave 1.07 at level 90 against our 0.99
+  and the filter's 1.22 (Vincent, 2026-12-30). m08, m09, m17 and m25 are 15% to 19% apart, near the limit.
+- **Within 20% at level 90 but not at 98:** m25 (-27%). It shows the line at every level.
 - **Later:** m30 to m40.
 
-Mean difference 9% at level 90 and 12% at 98. Plain maps, no own bonus experience:
+Mean difference 8% at level 90 and 10% at 98. Plain maps, no own bonus experience:
 
 | Map | Ours, 90 | Filter, 90 | Difference | Ours, 98 | Filter, 98 | Difference |
 | --- | --- | --- | --- | --- | --- | --- |
-| m01 | 1.27 | 1.31 | -3% | 0.93 | 0.94 | -2% |
-| m02 | 1.16 | 1.19 | -3% | 1.02 | 1.09 | -6% |
-| m03 | 0.93 | 1.08 | -14% | 0.60 | 0.69 | -13% |
-| m04 | 0.78 | 0.79 | -1% | 0.50 | 0.51 | -2% |
-| m05 | 0.90 | 0.94 | -4% | 0.75 | 0.84 | -11% |
-| m06 | 0.90 | 0.92 | -3% | 0.51 | 0.54 | -5% |
-| m07 | 1.01 | 0.93 | +8% | 1.54 | 1.36 | +14% |
-| m08 | 1.03 | 0.87 | +18% | 0.93 | 0.74 | +26% |
-| m09 | 0.85 | 1.03 | -17% | 1.27 | 1.51 | -16% |
-| m10 | 1.06 | 1.09 | -3% | 0.98 | 1.01 | -3% |
-| m11 | 0.87 | 0.95 | -8% | 1.31 | 1.39 | -6% |
-| m12 | 0.82 | 0.77 | +6% | 1.03 | 0.93 | +11% |
-| m13 | 1.06 | 1.02 | +4% | 0.66 | 0.61 | +8% |
-| m14 | 1.11 | 0.95 | +17% | 1.69 | 1.40 | +20% |
-| m15 | 1.29 | 1.24 | +4% | 1.38 | 1.33 | +4% |
-| m16 | 0.87 | 0.90 | -3% | 0.59 | 0.63 | -6% |
-| m17 | 0.90 | 1.07 | -16% | 0.91 | 1.06 | -14% |
-| m18 | 1.10 | 0.96 | +15% | 1.61 | 1.39 | +16% |
-| m19 | 0.97 | 1.14 | -15% | 1.46 | 1.70 | -14% |
-| m20 | 0.78 | 0.82 | -5% | 0.54 | 0.59 | -8% |
-| m21 | 1.00 | 1.00 | -0% | 1.03 | 1.03 | +0% |
-| m22 | 0.83 | 0.91 | -8% | 1.27 | 1.35 | -6% |
-| m23 | 1.01 | 0.96 | +5% | 0.64 | 0.61 | +5% |
-| m24 | 1.17 | 1.11 | +6% | 0.83 | 0.74 | +12% |
-| m25 | 0.96 | 1.22 | -22% | 0.82 | 1.16 | -29% |
-| m26 | 1.04 | 0.74 | +40% | 0.68 | 0.46 | +48% |
-| m27 | 0.98 | 0.91 | +7% | 1.48 | 1.33 | +12% |
-| m28 | 1.21 | 1.38 | -12% | 0.95 | 1.22 | -22% |
-| m29 | 1.14 | 1.13 | +1% | 1.07 | 1.07 | +0% |
+| m01 | 1.31 | 1.31 | 0% | 0.95 | 0.94 | +2% |
+| m02 | 1.12 | 1.19 | -6% | 0.99 | 1.09 | -9% |
+| m03 | 0.96 | 1.08 | -11% | 0.62 | 0.69 | -10% |
+| m04 | 0.81 | 0.79 | +3% | 0.52 | 0.51 | +2% |
+| m05 | 0.85 | 0.94 | -9% | 0.71 | 0.84 | -16% |
+| m06 | 0.89 | 0.92 | -4% | 0.51 | 0.54 | -6% |
+| m07 | 1.01 | 0.93 | +8% | 1.54 | 1.36 | +13% |
+| m08 | 1.00 | 0.87 | +15% | 0.88 | 0.74 | +19% |
+| m09 | 0.88 | 1.03 | -15% | 1.31 | 1.51 | -14% |
+| m10 | 1.08 | 1.09 | -1% | 1.00 | 1.01 | -1% |
+| m11 | 0.90 | 0.95 | -6% | 1.35 | 1.39 | -3% |
+| m12 | 0.84 | 0.77 | +9% | 1.06 | 0.93 | +14% |
+| m13 | 0.97 | 1.02 | -5% | 0.59 | 0.61 | -3% |
+| m14 | 1.15 | 0.95 | +21% | 1.74 | 1.40 | +24% |
+| m15 | 1.22 | 1.24 | -2% | 1.28 | 1.33 | -4% |
+| m16 | 0.88 | 0.90 | -3% | 0.60 | 0.63 | -5% |
+| m17 | 0.91 | 1.07 | -15% | 0.90 | 1.06 | -15% |
+| m18 | 1.04 | 0.96 | +8% | 1.51 | 1.39 | +9% |
+| m19 | 1.00 | 1.14 | -12% | 1.50 | 1.70 | -12% |
+| m20 | 0.80 | 0.82 | -2% | 0.56 | 0.59 | -6% |
+| m21 | 1.03 | 1.00 | +3% | 1.07 | 1.03 | +4% |
+| m22 | 0.87 | 0.91 | -5% | 1.32 | 1.35 | -2% |
+| m23 | 0.98 | 0.96 | +2% | 0.62 | 0.61 | +1% |
+| m24 | 1.12 | 1.11 | +1% | 0.78 | 0.74 | +6% |
+| m25 | 0.99 | 1.22 | -19% | 0.85 | 1.16 | -27% |
+| m26 | 0.97 | 0.74 | +31% | 0.63 | 0.46 | +38% |
+| m27 | 0.99 | 0.91 | +8% | 1.50 | 1.33 | +13% |
+| m28 | 1.27 | 1.38 | -8% | 0.99 | 1.22 | -19% |
+| m29 | 1.18 | 1.13 | +4% | 1.11 | 1.07 | +4% |
 
 ## In the game
 
@@ -377,7 +392,7 @@ without a death, and their AI can still run. Use these instead:
 | No other line changes | hover the same map with Item Notes off | immunity, tier and corruption lines are identical |
 | Boss line | Ctrl+hover a Throne of Insanity and a Skovos Stronghold | the line on the first, none on the second |
 | Experience line | Ctrl+hover a white map, a rare map and a unique map | only the uncorrupted rare map has it, at the value of the formula |
-| Level line | Ctrl+hover white m28, m20, m07, m25 and m26 maps at character level 90 and 98 | m28 `~1.2x` then `~0.9x`, m20 `~0.8x` then `~0.5x`, m07 `~1.0x` then `~1.5x`, m25 `~1.0x` then `~0.8x`, none on m26 |
+| Level line | Ctrl+hover white m28, m20, m07, m25 and m26 maps at character level 90 and 98 | m28 `~1.3x` then `~1.0x`, m20 `~0.8x` then `~0.6x`, m07 `~1.0x` then `~1.5x`, m25 `~1.0x` then `~0.9x`, none on m26 |
 
 The limits on both sides and all 40 boss lines are the host checks' job, not the game's.
 

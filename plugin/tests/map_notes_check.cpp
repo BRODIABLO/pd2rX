@@ -3,6 +3,7 @@
 // the two worked examples of docs/features/map-notes.md from the real tables.
 #include "item_notes/map_boss.h"
 #include "item_notes/map_character.h"
+#include "item_notes/map_clears.h"
 #include "item_notes/map_danger.h"
 #include "item_notes/map_value.h"
 
@@ -291,17 +292,26 @@ static void Value() {
 	const Rolls rolls = With({{S::Density, 50}, {S::Rarity, 25}, {S::AddXp, 10}});
 	// (0.44 * 1.5 + 0.56 * 1.25) * 1.1
 	for (const char* code : {"m01", "m02", "m03", "m30"}) {
-		check("density, rarity and xp", near(RollsValue(t, code, rolls).value_or(0), 1.496));
-		check("no experience roll", !RollsValue(t, code, With({{S::Crush, 20}})));
-		check("corrupted", !RollsValue(t, code, With({{S::Density, 50}, {S::Corrupted, 84}})));
+		check("density, rarity and xp", near(RollsValue(t, {}, code, rolls).value_or(0), 1.496));
+		check("no experience roll", !RollsValue(t, {}, code, With({{S::Crush, 20}})));
+		check("corrupted", !RollsValue(t, {}, code, With({{S::Density, 50}, {S::Corrupted, 84}})));
 	}
-	check("unique", !RollsValue(t, "m33", rolls));
-	check("area level by tier", near(*RollsValue(t, "m01", With({{S::AreaLevel, 1}})), 1.1) &&
-	                                near(*RollsValue(t, "m02", With({{S::AreaLevel, 1}})), 12.0 / 11) &&
-	                                near(*RollsValue(t, "m03", With({{S::AreaLevel, 2}})), 14.0 / 12));
+	check("unique", !RollsValue(t, {}, "m33", rolls));
+	check("area level by tier", near(*RollsValue(t, {}, "m01", With({{S::AreaLevel, 1}})), 1.1) &&
+	                                near(*RollsValue(t, {}, "m02", With({{S::AreaLevel, 1}})), 12.0 / 11) &&
+	                                near(*RollsValue(t, {}, "m03", With({{S::AreaLevel, 2}})), 14.0 / 12));
 	// pool of 100s plus a 300 (monstats row 3): (100 + 100 + 300) / 3 / 100
-	check("added monster", near(*RollsValue(t, "m01", With({{S::Horde, 3}})), 5.0 / 3));
-	check("fortify halves monsters and doubles experience", near(*RollsValue(t, "m01", With({{S::Fortify, 50}})), 1.0));
+	check("added monster", near(*RollsValue(t, {}, "m01", With({{S::Horde, 3}})), 5.0 / 3));
+	check("fortify halves monsters and doubles experience", near(*RollsValue(t, {}, "m01", With({{S::Fortify, 50}})), 1.0));
+	// BRODIABLO/Diablo#2051: the map's own pack share where it has clear data, PackShare on a dungeon and without data
+	const ClearTable shares {{"m01", {100, 10, 6, 4, 20}}, {"m02", {100, 10, 2, 1, 4}}};
+	const double high = (6 * 3 + 24 * 5) / (70 + 6 * 3 + 24 * 5.0), low = (2 * 3 + 5 * 5) / (93 + 2 * 3 + 5 * 5.0);
+	const Rolls dense = With({{S::Density, 50}}), rare = With({{S::Rarity, 50}});
+	for (const auto& [code, share] : {std::pair {"m01", high}, std::pair {"m02", low}, std::pair {"m30", PackShare},
+	                                  std::pair {"m03", PackShare}}) {
+		check(std::string(code) + " density share", near(*RollsValue(t, shares, code, dense), 1.5 - 0.5 * share));
+		check(std::string(code) + " rarity share", near(*RollsValue(t, shares, code, rare), 1.0 + 0.5 * share));
+	}
 	check("line", RollsLine(1.716) == "1.72x Experience" && LevelLine(2.5612, 98) == "~2.6x at Level 98" &&
 	                LevelLine(1.0, 80) == "~1.0x at Level 80");
 
@@ -344,6 +354,27 @@ static void Value() {
 	check("missing T1-T3 data", !LevelValue(t, clears, "m01", none, viewer));
 }
 
+// BRODIABLO/Diablo#2087: the mean experience counts each member's own minion party, as the populator makes it
+static void Parties() {
+	const MapTables t = ParseMapTables(
+	    "code\ttype\tlen\nm01\tt1m\t10\nm02\tt2m\t11\n",
+	    "Id\tMonLvlEx(H)\tnmon1\tnmon2\n10\t87\tshaman\ta\n11\t87\ta\tfallen\n",
+	    "Id\tBaseId\tExp(H)\tRarity\tMinGrp\tMaxGrp\tPartyMin\tPartyMax\tminion1\tminion2\n"
+	    "a\ta\t100\t1\t2\t2\t\t\t\t\n"
+	    "shaman\tshaman\t200\t1\t1\t1\t2\t4\tfallen\t\n"
+	    "fallen\tfallen1\t40\t1\t3\t5\t1\t3\tfallen\tbig\n"
+	    "big\tbig\t60\t1\t1\t1\t\t\t\t\n",
+	    "Level\tL-XP(H)\n87\t1000\n", "Level\tExpRatio\n87\t1024\n");
+	// m01: a shaman with 3 fallen (200 + 3 * 40 in 4 monsters) and a group of 2 plain ones (200 in 2)
+	// m02: the plain group, and one fallen leader (3 to 5 ignored) with 2 minions, half of each kind (40 + 2 * 50 in 3)
+	const ClearData clear {.monsters = 100, .pathTiles = 10};
+	const Viewer viewer {87, 0};
+	check("parties in the mean experience",
+	      near(PerTile(t, t.maps.at("m01"), clear, Rolls {}, viewer), 10 * (520.0 / 6) / 100 * 1000));
+	check("one fallen leader, both minion kinds",
+	      near(PerTile(t, t.maps.at("m02"), clear, Rolls {}, viewer), 10 * (340.0 / 5) / 100 * 1000));
+}
+
 static auto Read(const std::string& path) -> std::string {
 	std::ifstream in(path, std::ios::binary);
 	std::ostringstream out;
@@ -364,7 +395,7 @@ static void Real(const std::string& excel) {
 	}
 	const Rolls first = With({{S::Density, 33}, {S::Rarity, 35}, {S::AddXp, 11}});
 	const Rolls second = With({{S::Density, 100}, {S::Rarity, 55}, {S::AddXp, 20}, {S::Souls, 935}});
-	std::printf("m01 %.3f\nm07 %.3f\n", *RollsValue(t, "m01", first), *RollsValue(t, "m07", second));
+	std::printf("m01 %.3f\nm07 %.3f\n", *RollsValue(t, MapClears, "m01", first), *RollsValue(t, MapClears, "m07", second));
 }
 
 int main(int argc, char** argv) {
@@ -372,6 +403,7 @@ int main(int argc, char** argv) {
 	CharacterLimits();
 	Boss();
 	Value();
+	Parties();
 	if (argc > 1) {
 		Real(argv[1]);
 	}
