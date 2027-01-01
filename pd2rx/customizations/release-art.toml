@@ -48,3 +48,6 @@ file = "NOTICE.md"
 contains = ["pd2rX's releases take the finished map"]
 why = "Credits PD2 Resurrected for the map art that pd2rX ships."
 verify = "Read the OpenAI image generation entry."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

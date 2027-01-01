@@ -152,3 +152,6 @@ file = "plugin/tests/guest_stash_check.cpp"
 deleted = true
 why = "It tested guest_stash.cpp, which is gone. item_moves_check.cpp covers the requests that replace it."
 verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[wiki]]
+skip = "PD2R behavior on PluginSDK services"

@@ -26,3 +26,6 @@ contains = ['self.assertIn("GH_TOKEN: ${{ secrets.PD2RX_RELEASE_TOKEN }}", publi
 excludes = ['self.assertIn("secrets.LAUNCHER_FEED_TOKEN", publish)']
 why = "PD2R's workflow test required the feed token in publish; pd2rX's publish uses its own PD2RX_RELEASE_TOKEN instead (BRODIABLO/Diablo#1302)."
 verify = "python -m unittest tools.tests.test_release_workflows passes."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

@@ -107,3 +107,6 @@ file = "tools/tests/test_alpha_stage.py"
 contains = ['"loader_versions": ["1.4.2-beta"]']
 why = "BRODIABLO/Diablo#1411: the staged release config carries pd2rX's loader pin, D2RLoader 1.4.2-beta."
 verify = "Run tools/tests/test_alpha_stage.py."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"
