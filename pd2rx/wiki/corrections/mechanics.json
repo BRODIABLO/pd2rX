@@ -5147,7 +5147,7 @@
     "page": "Breakpoints",
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
-    "find": "\nSimilar to how breakpoints emerge due to animation frames being tied to discrete intervals of time, thresholds emerge due to formula values being rounded when those formulas have parts which increase at different rates from each other. In other words, thresholds refer to the values resulting from formulas with diminishing returns.",
+    "find": "=Diminishing Return Thresholds=\nSimilar to how breakpoints emerge due to animation frames being tied to discrete intervals of time, thresholds emerge due to formula values being rounded when those formulas have parts which increase at different rates from each other. In other words, thresholds refer to the values resulting from formulas with diminishing returns.",
     "text": "",
     "why": "moved to the Thresholds page, which it introduces"
   },
@@ -5156,7 +5156,7 @@
     "section": "Attack Speed Thresholds",
     "wiki_sha": "0c1fc49c02003e66",
     "find": "{| class=\"wikitable mw-collapsible mw-collapsed scroll\"",
-    "text": "Similar to how breakpoints emerge due to animation frames being tied to discrete intervals of time, thresholds emerge due to formula values being rounded when those formulas have parts which increase at different rates from each other. In other words, thresholds refer to the values resulting from formulas with diminishing returns.\n\n{| class=\"wikitable mw-collapsible mw-collapsed scroll\"",
+    "text": "=Diminishing Return Thresholds=\nSimilar to how breakpoints emerge due to animation frames being tied to discrete intervals of time, thresholds emerge due to formula values being rounded when those formulas have parts which increase at different rates from each other. In other words, thresholds refer to the values resulting from formulas with diminishing returns.\n\n{| class=\"wikitable mw-collapsible mw-collapsed scroll\"",
     "why": "the introduction of the thresholds stands on their page"
   },
   {

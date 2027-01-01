@@ -241,6 +241,9 @@ class BreakpointPage(unittest.TestCase):
         intro = "thresholds emerge due to formula values being rounded"
         self.assertNotIn(intro, json.dumps(self.entries["OSkill Wereform"]))
         self.assertIn(intro, json.dumps(self.entries["Attack Speed Thresholds"]))
+        title = "Diminishing Return Thresholds"
+        self.assertNotIn(title, json.dumps(self.entries["OSkill Wereform"]))
+        self.assertIn(title, json.dumps(self.entries["Attack Speed Thresholds"]))
 
     def test_a_level_one_heading_is_not_drawn_as_text(self):
         self.assertNotIn("=Changes=", json.dumps(self.entries))
