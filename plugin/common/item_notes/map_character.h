@@ -71,7 +71,7 @@ inline auto DrainSeconds(const Character& c, int roll) -> int64_t {
 // Resistance points lost to `roll`, after the cap the map's `maxRoll` lowers; resistance over that cap soaks the roll,
 // and the game stops at -100
 inline auto ResistLost(int resist, int maxBonus, int roll, int maxRoll) -> int {
-	const int cap = std::min(95, 75 + maxBonus + maxRoll);
+	const int cap = std::min(90, 75 + maxBonus + maxRoll);  // 90: common/resistance_rules.h
 	return std::max(-100, std::min(cap, resist)) - std::max(-100, std::min(cap, resist + roll));
 }
 

@@ -65,6 +65,7 @@ static void CharacterLimits() {
 	check("res: 10 lost is red on a dungeon", of(S::FireRes, -10, Kind::Dungeon) == C::Red);
 	check("res: overcap soaks the roll", ResistLost(95, 0, -20, 0) == 0 && ResistLost(95, 0, -25, 0) == 5);
 	check("res: the map's maximum lowers the cap", ResistLost(80, 0, -10, -5) == 0);
+	check("res: no cap is over 90", ResistLost(95, 30, -5, 0) == 0 && ResistLost(95, 30, -10, 0) == 5);
 	// the game stops at -100
 	check("res: -95 with -15 loses 5", ResistLost(-95, 0, -15, 0) == 5);
 	check("res: -100 loses nothing", ResistLost(-100, 0, -15, 0) == 0 && ResistLost(-130, 0, -15, 0) == 0);

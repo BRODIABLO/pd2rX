@@ -1,0 +1,43 @@
+# --- BRODIABLO/Diablo#2178: PD2's resistance limits, 90 at most and half below 0.
+# PD2R has the game's own rules (95, no half). Drop this file once PD2R carries them.
+
+[[change]]
+id = "resistance-rules-listeners"
+kind = "file"
+file = "plugin/core-rules/skill/resistance_rules.cpp"
+contains = ["g_stats->registerStatRule(context, &rule, &handle)", "g_combat->registerMitigationListener(context, &mitigation, &handle)", "g_combat->registerTimedStateListener(context, &state, &handle)", "PD2R_RULE(InstallResistanceRules, 681)"]
+excludes = ["PatchBytes(", "RedirectCall("]
+why = "PD2 stops a player's, a mercenary's and a summon's resistance at 90 and halves a monster's resistance below 0 against a player and what they own. D2R stops at 95, does not cap a summon and halves nothing. PluginSDK services only."
+verify = "Core-rules logs 'resistance: PD2's maximum of 90 and half below 0 on' at load. With `resist-trace on`, a hit at -60 logs 'resistance -60 -> -30'."
+
+[[change]]
+id = "resistance-rules-rule"
+kind = "file"
+file = "plugin/common/resistance_rules.h"
+contains = ["inline constexpr int32_t HighestMaximum = 90;", "std::max(playerAttacker ? resistance / 2 : resistance, Floor)"]
+why = "The limits, the half with its rounding and the length, without engine types."
+verify = "plugin/tests/resistance_rules_check.cpp."
+
+[[change]]
+id = "resistance-rules-check"
+kind = "file"
+file = "plugin/tests/resistance_rules_check.cpp"
+contains = ["half comes before the floor: -150 is -75", "summon: 190 is 90", "a monster above 99 stays immune"]
+why = "Host check of the maximum, the half, the floor, the summon's 90 and the lengths."
+verify = "plugin/build.ps1 -Tests runs resistance_rules_check."
+
+[[change]]
+id = "resistance-rules-map-notes"
+kind = "file"
+file = "plugin/common/item_notes/map_character.h"
+contains = ["std::min(90, 75 + maxBonus + maxRoll)"]
+why = "The map notes judge a map's resistance loss with the same maximum of 90."
+verify = "plugin/build.ps1 -Tests runs map_notes_check."
+
+[[change]]
+id = "resistance-rules-hook-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-2.md"
+contains = ["| Resistance limits: players and mercenaries stop at 90"]
+why = "The hook list names the rule, its services and what it does not cover."
+verify = "The row names the three services."
