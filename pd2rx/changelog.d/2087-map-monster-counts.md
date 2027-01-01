@@ -1,0 +1,1 @@
+- The map "at Level" line counts preset monsters and minion parties right, so some values change.

@@ -201,6 +201,7 @@ def uncovered(repo, built, new):
     """(failures, notes) for the content keys `new`, as {(kind, key): name}."""
     groups = [tomllib.loads(path.read_text(encoding="utf-8")) for path in sorted((repo / NOT_COVERED).glob("*.toml"))]
     waiting = {kind: group for group in groups for kind in group["covers"]}
+    # an entry's name, or a recipe or other row it lists as covered
     paged = {name.casefold() for entry in sections(built).values() if "name" in entry
              for name in (entry["name"], *entry.get("covers", []))}
     failures, notes = [], []

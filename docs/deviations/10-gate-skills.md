@@ -44,3 +44,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Raise Skeletal Mage keeps its missile at levels 1 to 3 without Skeleton Mastery | `skills.Raise Skeletal Mage.sumsk1calc` |
 | Skill sounds from Enhanced Effects (BRODIABLO/Diablo#1870) | `skills.Multiple Shot.dosound` `skills.Shock Wave.dosound` `skills.Shock Wave.stsound` |
 | D2Pack skill, hit and menu sounds (BRODIABLO/Diablo#1873) | `skills.Colossal Thunder Storm.stsound` |
+| Teleport, Hurricane and Armageddon can be cast in town | `skills.Teleport.InTown` `skills.Hurricane.InTown` `skills.Armageddon.InTown` |
