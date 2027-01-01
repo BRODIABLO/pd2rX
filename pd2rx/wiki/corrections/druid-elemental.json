@@ -309,6 +309,16 @@
   },
   {
     "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
+    "checked": [
+      "On Block Sources",
+      "Other Sources"
+    ],
+    "why": "uniqueitems.txt Skywarden; runes.txt Infinity oskill Cyclone Armor 3."
+  },
+  {
+    "page": "Elemental Skills",
     "section": "Fissure",
     "wiki_sha": "393f205fe1529ff3",
     "checked": [

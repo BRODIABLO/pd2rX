@@ -255,7 +255,6 @@
   "section": "Static Field",
   "wiki_sha": "6711b1f09ef36af6",
   "checked": [
-   "Lightning Mastery: +0.2 Seconds Duration per Level",
    "Reduces enemy",
    "Static Field can break",
    "When Struck Sources",
@@ -807,16 +806,6 @@
  },
  {
   "page": "Poison and Bone Spells",
-  "section": "Bone Wall",
-  "wiki_sha": "f0a694caa1e4bf50",
-  "checked": [
-   "Bone Armor: +5% Life and Damage per Level",
-   "Bone Prison: +5% Life and Damage per Level"
-  ],
-  "why": "skilldesc.txt dsc3 lines and skills.txt Param7/8"
- },
- {
-  "page": "Poison and Bone Spells",
   "section": "Desecrate",
   "wiki_sha": "da6d255eb0636cea",
   "checked": [
@@ -875,16 +864,6 @@
    "Cooldown"
   ],
   "why": "skills.txt par2 600, localdelay 125"
- },
- {
-  "page": "Poison and Bone Spells",
-  "section": "Bone Prison",
-  "wiki_sha": "212341fa67f7defb",
-  "checked": [
-   "Bone Armor: +5% Life and Damage per Level",
-   "Bone Wall: +5% Life and Damage per Level"
-  ],
-  "why": "skilldesc.txt dsc3 lines and skills.txt Param7/8"
  },
  {
   "page": "Poison and Bone Spells",
