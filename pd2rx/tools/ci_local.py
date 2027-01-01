@@ -19,8 +19,8 @@ tree, uncommitted edits included.
 
 The steps are the `ci` job's steps in .github/workflows/pd2rx-ci.yml, minus the runner setup (Environment, Pin the
 toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/test_ci_local.py fails when the two lists
-differ. The plugin build runs only when the range changes plugin/ or toolkit.version, or with --full. The run stops at
-the first failing step, prints its name and output, and exits 1.
+differ. The plugin build runs only when the range changes a file it can read (plugin_needed.py), or with --full. The run
+stops at the first failing step, prints its name and output, and exits 1.
 
 With --head a pass of the full steps is recorded under the pushed commit's tree ID, whether the plugin step ran, and a
 hash of this file, in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the
@@ -60,6 +60,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plugin_needed as plugin_inputs  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = ".github/workflows/pd2rx-ci.yml"
 ZEROS = "0" * 40
@@ -73,12 +76,11 @@ QUICK_CHECKOUT = "pd2rx-quick-"
 LIVE_SUFFIX = ".live"  # beside a temporary checkout, locked for as long as its run lives
 STALE_SECONDS = 3600  # a temporary checkout without that file is a killed run's leftover only when this old
 LOCK_NAME = "pd2rx-ci-local.lock"
-PLUGIN_TRIGGERS = ("plugin/", "toolkit.version")
 PASSES_NAME = "pd2rx-ci-passed"  # the trees whose pushes passed every step, in the git common dir
 PASSES_KEPT = 200
 
-# The workflow's runner-setup steps: the machine's job, not the gate's.
-SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages")
+# The workflow's runner-setup steps, the machine's job, and its question which plugin_needed() answers here.
+SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Plugin inputs")
 
 
 @dataclass(frozen=True)
@@ -90,12 +92,12 @@ class Step:
 
 
 STEPS = (
-    Step("Tool tests", (("python", "-m", "unittest", "discover", "-s", "tools/tests"),),
-         ("python -m unittest discover -s tools/tests",)),
+    Step("Tool tests", (("python", "pd2rx/tools/run_tests.py", "tools/tests"),),
+         ("python pd2rx/tools/run_tests.py tools/tests",)),
     Step("Ruff", (("ruff", "check", "."),), ("ruff check .",)),
     Step("Customization register",
-         (("python", "-m", "unittest", "discover", "-s", "pd2rx/tests"), ("python", "pd2rx/tools/check_customizations.py")),
-         ("python -m unittest discover -s pd2rx/tests", "python pd2rx/tools/check_customizations.py")),
+         (("python", "pd2rx/tools/run_tests.py", "pd2rx/tests"), ("python", "pd2rx/tools/check_customizations.py")),
+         ("python pd2rx/tools/run_tests.py pd2rx/tests", "python pd2rx/tools/check_customizations.py")),
     # CI passes the PR's base branch; the base is always main here.
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),),
          ("python pd2rx/tools/check_changelog.py",)),
@@ -323,7 +325,7 @@ def changed_paths(repo: Path, base: str | None, head: str) -> list[str]:
 
 
 def plugin_needed(paths: list[str], full: bool = False) -> bool:
-    return full or any(p.startswith(PLUGIN_TRIGGERS) for p in paths)
+    return full or any(map(plugin_inputs.reads, paths))
 
 
 class CheckoutFailed(Exception):
@@ -459,7 +461,7 @@ def run_steps(steps, repo: Path, env: dict, tools: dict, run_plugin: bool, runne
     plugin step runs inside `build_turn()`, the machine's lock, and is skipped when that yields true."""
     for step in steps:
         if step.plugin and not run_plugin:
-            print(f"skip {step.name}: no change under plugin/ or to toolkit.version (--full runs it)", flush=True)
+            print(f"skip {step.name}: no change the plugin build reads (--full runs it)", flush=True)
             continue
         with build_turn() if step.plugin else contextlib.nullcontext() as passed:
             if passed:
@@ -474,7 +476,8 @@ def run_step(step: Step, repo: Path, env: dict, tools: dict, runner) -> bool:
     for argv in step.commands:
         # On Windows, a test that restores os.environ can drop empty values from the native environment.
         # Git then receives GIT_CONFIG_COUNT but cannot find the matching GIT_CONFIG_VALUE.
-        child_env = fixture_environment(env) if argv[:3] == ("python", "-m", "unittest") else env
+        tests = argv[:3] == ("python", "-m", "unittest") or argv[:2] == ("python", "pd2rx/tools/run_tests.py")
+        child_env = fixture_environment(env) if tests else env
         argv = [tools.get(argv[0], argv[0]), *argv[1:]]
         result = runner(argv, cwd=repo, env=child_env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if result.returncode:

@@ -29,6 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import git_blobs
 import identities
 from identities import parse_table
 
@@ -64,7 +65,21 @@ class Report:
         return 1 if self.fails else 2 if self.needs else 0
 
 
+# What run() read from Git once, empty outside a run: PD2R's files, {(repo, ref, path): bytes or None}, and the names of
+# its strings files, {(repo, ref): names}. One `git show` a table took most of a run (BRODIABLO/Diablo#2148).
+_ahead: dict[tuple[Path, str, str], bytes | None] = {}
+_ahead_names: dict[tuple[Path, str], list[str]] = {}
+
+
+def read_ahead(repo: Path, ref: str, paths: list[str]) -> None:
+    missing = [path for path in paths if (repo, ref, path) not in _ahead]
+    for path, raw in git_blobs.read(repo, ref, missing, subprocess.run).items():
+        _ahead[repo, ref, path] = raw
+
+
 def git_show(repo: Path, ref: str, path: str) -> bytes | None:
+    if (repo, ref, path) in _ahead:
+        return _ahead[repo, ref, path]
     result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], capture_output=True)
     return result.stdout if result.returncode == 0 else None
 
@@ -86,15 +101,22 @@ def matches(record: dict, key: dict) -> bool:
     return all(record.get(col) == val for col, val in key.items())
 
 
+def string_files(repo: Path, ref: str) -> list[str]:
+    """The names of the strings JSON files at a git ref."""
+    if (repo, ref) in _ahead_names:
+        return _ahead_names[repo, ref]
+    listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", f"{ref}:{STRINGS}"],
+                             capture_output=True, text=True, check=True).stdout.split()
+    return [name for name in listing if name.endswith(".json")]
+
+
 def string_ids(repo: Path, ref: str | None) -> set[int]:
     """Every string id in the strings JSON files, in the working tree (ref None) or at a git ref."""
     ids: set[int] = set()
     if ref is None:
         files = [(p.name, p.read_bytes()) for p in sorted((repo / STRINGS).glob("*.json"))]
     else:
-        listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", f"{ref}:{STRINGS}"],
-                                 capture_output=True, text=True, check=True).stdout.split()
-        files = [(n, git_show(repo, ref, f"{STRINGS}/{n}") or b"[]") for n in listing if n.endswith(".json")]
+        files = [(n, git_show(repo, ref, f"{STRINGS}/{n}") or b"[]") for n in string_files(repo, ref)]
     for _, raw in files:
         for entry in json.loads(raw.decode("utf-8-sig")):
             if isinstance(entry, dict) and isinstance(entry.get("id"), int):
@@ -242,11 +264,8 @@ def check_custom_strings(repo: Path, upstream: str, report: Report, manifest: id
     if not own and not manifest.of("strings"):
         return
     records = []
-    listing = subprocess.run(["git", "-C", str(repo), "ls-tree", "--name-only", f"{upstream}:{STRINGS}"],
-                             capture_output=True, text=True, check=True).stdout.split()
-    for name in listing:
-        if name.endswith(".json"):
-            records.extend(parse_strings(git_show(repo, upstream, f"{STRINGS}/{name}") or b"[]"))
+    for name in string_files(repo, upstream):
+        records.extend(parse_strings(git_show(repo, upstream, f"{STRINGS}/{name}") or b"[]"))
     report.fails.extend(identities.check_strings(manifest, records, own))
     for name in manifest.tail_files():  # strings pinned at the end of a PD2R file (#913)
         path = f"{STRINGS}/{name}"
@@ -376,13 +395,15 @@ def check_unregistered(repo: Path, entries: list[dict], base: str, report: Repor
     """Fail every change to a PD2R file, against the PD2R tag `base`, that no [[change]] entry covers (#847)."""
     manifest = manifest or identities.Manifest()
     changed = changed_paths(repo, base)
+    read_ahead(repo, base, [path for _, path in changed if path.startswith(f"{EXCEL}/") and path.endswith(".txt")
+                            or path.startswith(f"{STRINGS}/") and path.endswith(".json")])
     by_file: dict[str, list[dict]] = {}
     for entry in entries:
         by_file.setdefault(entry["file"], []).append(entry)
     for done, (status, path) in enumerate(changed, 1):
         if done % 1000 == 0 or done == len(changed):
             progress(f"changed files {done}/{len(changed)}")
-        # PD2R's copy costs one Git process: only the table and strings checks below read it
+        # PD2R's copy is read only for the table and strings checks below, which read_ahead covers
         current = repo / path
         file_entries = by_file.get(path, [])
         if path == identities.CUSTOM_STRINGS:  # owned by identities.toml, validated by check_custom_strings
@@ -431,6 +452,14 @@ def load_register(register: Path, report: Report) -> tuple[str, list[dict]]:
 
 def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | None = None,
         progress: Progress = quiet) -> Report:
+    try:
+        return _run(repo, register, sync_to, manifest_path, progress)
+    finally:
+        _ahead.clear()  # a ref can move between two runs
+        _ahead_names.clear()
+
+
+def _run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | None, progress: Progress) -> Report:
     report = Report()
     try:
         manifest = identities.load(manifest_path or register.with_name("identities.toml"))
@@ -444,6 +473,11 @@ def run(repo: Path, register: Path, sync_to: str | None, manifest_path: Path | N
         if done % 1000 == 0 or done == len(entries):
             progress(f"register entries {done}/{len(entries)}")
     progress("new rows and string ids")
+    target = sync_to or upstream
+    _ahead_names[repo, target] = string_files(repo, target)
+    strings = {*string_files(repo, target), *(p.name for p in (repo / VANILLA_STRINGS).glob("*.json"))}
+    read_ahead(repo, target, [*(f"{EXCEL}/{table}.txt" for table in NUMBERED_TABLES),
+                              *(f"{STRINGS}/{name}" for name in sorted(strings))])
     check_no_new_ids(repo, sync_to or upstream, report, manifest)
     check_itemstatcost_pin(repo, manifest, report)
     progress("listing changed files")

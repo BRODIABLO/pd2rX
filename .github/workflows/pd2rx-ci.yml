@@ -80,8 +80,18 @@ jobs:
           if ($LASTEXITCODE) { throw "pip install failed" }
           "$venv\Scripts" >> $env:GITHUB_PATH
 
+      - name: Plugin inputs
+        # A pull request with no change the plugin build reads skips that step (BRODIABLO/Diablo#2148); any doubt, a push
+        # to main and a manual run do not. The rule and its reasons are in the script.
+        id: plugin
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if ($env:BASE_REF) { python pd2rx/tools/plugin_needed.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/plugin_needed.py }
+          if ($LASTEXITCODE) { throw "plugin inputs check failed" }
+
       - name: Tool tests
-        run: python -m unittest discover -s tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }
+        run: python pd2rx/tools/run_tests.py tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }
 
       - name: Ruff
         run: ruff check .; if ($LASTEXITCODE) { throw "ruff failed" }
@@ -90,7 +100,7 @@ jobs:
         env:
           SYNC: ${{ inputs.sync }}
         run: |
-          python -m unittest discover -s pd2rx/tests; if ($LASTEXITCODE) { throw "register tests failed" }
+          python pd2rx/tools/run_tests.py pd2rx/tests; if ($LASTEXITCODE) { throw "register tests failed" }
           if ($env:SYNC) { python pd2rx/tools/check_customizations.py --sync $env:SYNC } else { python pd2rx/tools/check_customizations.py }
           if ($LASTEXITCODE) { throw "register check failed" }
 
@@ -122,6 +132,7 @@ jobs:
           if ($LASTEXITCODE) { throw "wiki check failed" }
 
       - name: Plugin build and tests
+        if: steps.plugin.outputs.needed != 'false'
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File plugin\build.ps1 -Tests
           if ($LASTEXITCODE) { throw "plugin build or tests failed" }

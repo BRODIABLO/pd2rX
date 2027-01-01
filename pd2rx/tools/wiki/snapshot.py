@@ -14,7 +14,7 @@ def unpack(repo, ref, folder):
     def git(*args):
         return subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
 
-    present = [path for path in PATHS if git("cat-file", "-e", f"{ref}:{path}").returncode == 0]
+    present = git("ls-tree", "-z", "--name-only", ref, "--", *PATHS).stdout.decode("utf-8").split("\0")[:-1]
     packed = git("archive", "--format=tar", ref, "--", *present)
     if packed.returncode or not present:
         raise SystemExit(f"wiki: cannot read the tables of {ref}: {packed.stderr.decode('utf-8', 'replace').strip()}; "
