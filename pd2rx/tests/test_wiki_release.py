@@ -230,6 +230,15 @@ class ItemAndTableMarks(unittest.TestCase):
         self.assertIn('<td>Fresh <p class="next">next release: new.</p></td>', html)
         self.assertIn('<p class="next">next release: Gone | Ring | 2 is removed.</p>', html)
 
+    def test_a_changed_first_cell_shows_the_released_one(self):
+        def built(number):
+            entries = [{"name": "El", "group": "Runes", "row": [number, "El"], "corrections": [], "first": True,
+                        "last": True, "head": [["#", 1], ["Rune", 2]], "notes": []}]
+            return self.built(*entries)
+
+        self.assertIn('<tr><td>2 <span class="next">next release, released: 1</span></td><td>El</td></tr>',
+                      self.html(tables, built("2"), built("1")))
+
     def test_a_removed_row_of_a_shared_name_says_which_one(self):
         html = self.html(tables, self.rows(("Sturdy", "Armor", "4")),
                          self.rows(("Sturdy", "Armor", "4"), ("Sturdy", "Belt", "9")))
