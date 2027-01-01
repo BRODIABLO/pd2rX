@@ -9,6 +9,7 @@ import json
 import item_database as db
 
 from .. import markup, source
+from . import _zones_monsters_maps as maps
 
 ORDER = 600
 TABLE = "files/data/global/excel/levels.txt"
@@ -207,6 +208,8 @@ def build(context):
     if (context.gen.tables.root / TABLE).exists():
         pages.append({"id": "Zones", "title": "Zones", "label": "Zones", "wiki_page": "Zones",
                       "entries": entries(context, context.page("Zones"))})
+    if (context.gen.tables.root / "files/data/global/excel/magicprefix.txt").exists():
+        pages.append(maps.page(context))
     every = {"id": "All World Pages", "title": "All World Pages", "wiki_page": "Zones" if pages else "Main Page",
              "sections": ["Zones", "Maps", "Monsters", "Mercenaries"]}
     return {"id": "zones-monsters", "title": "World", "kind": "zones_monsters", "all_page": every, "pages": pages}

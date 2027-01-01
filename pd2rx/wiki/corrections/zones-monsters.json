@@ -230,5 +230,197 @@
     "find": "* If your character has killed Baal in Hell Difficulty, games made in Hell Difficulty will have Zone(s) \"corrupted\".\n* Corrupted Zone(s) will gain the following:\n** Monster Level raised to Level 85\n** Increased drop rate of [[Worldstone Shard|Worldstone Shards]] and Tier 1 [[Maps]]\n** Monster Density increased in most zones (Higher density zones such as Cow Level unchanged)\n* The Zone(s) that are corrupted are chosen somewhat randomly, changing every 15 minutes.\n** To see the current and upcoming Corrupted Zone schedule, see https://pd2.tools/tools/corrupted-zone-tracker and https://exiledagain.github.io/past-dinosaurs/\n** The corrupted Zone(s) are chosen globally and are the same for everyone, on the same schedule.\n** Unlike in Diablo 2: Resurrected, the corrupted Zone(s) do not automatically change; you must quit your game and make a new one for the next Zone to be corrupted.\n* To see all the possible Zone corruptions, see below; Zones listed together corrupt together.\n{| class=\"wikitable wikitable-2col mw-collapsible mw-collapsed\"\n! Act !! Zone \n|-\n| Act 1 || Blood Moor and Den of Evil\n|-\n| Act 1 ||  Cold Plains and The Cave\n|-\n| Act 1 ||  Stony Field and Tristram\n|-\n| Act 1 ||  Dark Wood and Underground Passage\n|-\n| Act 1 ||  Black Marsh and The Hole\n|-\n| Act 1 ||  Tamoe Highland and The Pit\n|-\n| Act 1 ||  Burial Ground and Mausoleum\n|-\n| Act 1 ||  Forgotten Tower\n|-\n| Act 1 ||  Outer Cloister and Barracks\n|-\n| Act 1 ||  Jail, Inner Cloister, and Cathedral\n|-\n| Act 1 ||  Catacombs\n|-\n| Act 1 ||  The Secret Cow Level\n|-\n| Act 2 ||  Rocky Waste and The Stony Tomb\n|-\n| Act 2 ||  Dry Hills and The Halls of the Dead\n|-\n| Act 2 ||  Far oasis and The Maggot Lair\n|-\n| Act 2 ||  Lost City, Ancient Tunnels, and Claw Viper Temple\n|-\n| Act 2 ||  Canyon of the Magi and Tal Rasha's Tomb\n|-\n| Act 2 ||  Lut Gholein Sewers and Palace Cellars\n|-\n| Act 2 ||  Arcane Sanctuary\n|-\n| Act 3 ||  Spider Forest, Arachnid Lair, and Spider Cavern\n|-\n| Act 3 ||  Great Marsh and The Swampy Pit\n|-\n| Act 3 ||  Flayer Jungle and Flayer Dungeon\n|-\n| Act 3 ||  Lower Kurast and Kurast Sewers\n|-\n| Act 3 ||  Kurast Bazaar, Ruined Temple, and Disused Fane\n|-\n| Act 3 ||  Upper Kurast, Forgotten Reliquary, and Forgotten Temple\n|-\n| Act 3 ||  Travincal, Ruined Fane, and Disused Reliquary\n|-\n| Act 3 ||  Durance of Hate\n|-\n| Act 4 ||  Outer Steppes and Plains of Despair\n|-\n| Act 4 ||  City of the Damned and River of Flame\n|-\n| Act 4 ||  Chaos Sanctuary\n|-\n| Act 5 ||  Bloody Foothills and Frigid Highlands\n|-\n| Act 5 ||  Arreat Plateau, Crystalline Passage, and Frozen River\n|-\n| Act 5 ||  Glacial Trail, Drifter Cavern, and Frozen Tundra\n|-\n| Act 5 ||  Ancients' Way and Icy Cellar\n|-\n| Act 5 ||  Nihlathak's Temple\n|-\n| Act 5 ||  Abaddon, Pit of Acheron, and Infernal Pit\n|-\n| Act 5 ||  Worldstone Keep and Throne of Destruction\n|}",
     "text": "",
     "why": "pd2rX has D2R's Terror Zones instead; that text is built from desecratedzones.json."
+  },
+  {
+    "page": "Maps",
+    "section": "General Info",
+    "wiki_sha": "8462ff3b119430cd",
+    "find": "in Hell and Act 5 Nightmare",
+    "text": "in Hell",
+    "why": "No Act 5 Nightmare treasure class reaches a map."
+  },
+  {
+    "page": "Maps",
+    "section": "General Info",
+    "wiki_sha": "8462ff3b119430cd",
+    "find": "with a regular T1 map in Hell",
+    "text": "with three random regular T1 maps in Hell",
+    "why": "Anya gives three T1 maps."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "The chance is 33% for rare maps, 22% for magic maps, and 11% for regular maps.",
+    "text": "The chance is 34% for rare and better maps, 17% for magic maps, and 11% for regular maps.",
+    "why": "map-system-dll.md section 4: rare 34%, magic 17%, normal 11%."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": ": The '''Shadow of Mendeln''' appears and summons waves of undead, with later waves having many champion/elite enemies - they have a chance to drop [[Splinter of the Void]].",
+    "text": ": The Shadow of Mendeln appears and summons waves of undead, with later waves having many champion and elite enemies. The waves cannot drop the [[Splinter of the Void]]; the Shadow itself always drops one, plus other loot, when it dies after the last wave.",
+    "why": "The waves drop no Splinter of the Void; the Shadow drops one."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "A shrieking, mischievious laughter",
+    "text": "Shrieking, mischievous laughter",
+    "why": "The game's string MapEventNotifyTreasure."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "keeps the darkness at bay",
+    "text": "keeps the dark at bay",
+    "why": "The game's string MapEventNotifyTainted."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": " The items may transform into their exceptional or elite versions when purchased.",
+    "text": "",
+    "why": "Gheed's items changing base is not proven."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "will drop a full set of rare items (One item per equipment slot) and a special '''Ear''' that can be used to add special modifiers to maps.",
+    "text": "Each invader drops items for every equipment slot (gloves, belt, boots, two rings, amulet, helm, body, weapon or shield), each rare, set or unique, and a special '''Ear''' that can be used to add special modifiers to maps.",
+    "why": "invaders.cpp ClassDrops; the Invader treasure classes roll set and unique too."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "with 15-20 super chests",
+    "text": "with super chests",
+    "why": "The number of chests needs a game check."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "Regular/Magic Map, Jewel",
+    "text": "Normal Map and a Jewel, or a Magic Map alone",
+    "why": "cubemain.txt: rerolling a magic map takes no jewel."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used, but the output map will match the lowest rarity of the 3 input maps. || Purchased from Anya.",
+    "text": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used, but the output map will match the lowest rarity of the 3 input maps. || Purchased from Anya. The result is always a Normal map of the next tier.",
+    "why": "cubemain.txt upmp rows output a normal map."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Orb_of_Fortification.png]] || Orb of Fortification || Magic/Rare/Unique Map || <span class=d2-gold>Monsters have +100% Chance to Drop Additional Items<br>Monsters Grant +100% Experience<br>-50% Base Monster Density<br>Monsters Deal +20% Damage<br>Monsters have +100% Health<br>Players have +30% Movement Speed (''unlisted'')</span> ||Purchased from Anya. <br>Orbs of Fortification are intended to alter maps to contain fewer, stronger enemies, but maintain the same overall difficulty and rewards (experience and loot). <br> Whether one is worth using depends on your playstyle and build.",
+    "text": "| [[File:Orb_of_Fortification.png]] || Orb of Fortification || Any Map || <span class=d2-gold>Monsters have +100% Chance to Drop Additional Items<br>Monsters Grant +100% Experience<br>-50% Base Monster Density<br>Monsters Deal +40% Damage (+20% on magic maps)<br>Monsters have +100% Health<br>Players have +30% Movement Speed (''unlisted'')</span> ||Purchased from Anya. <br>Orbs of Fortification are intended to alter maps to contain fewer, stronger enemies, but maintain the same overall difficulty and rewards (experience and loot). <br> Whether one is worth using depends on your playstyle and build.",
+    "why": "map-recipes.md: fort takes a normal map too, and monster damage is +40%, magic maps +20%."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Any Map or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || Drops from the [[Monsters#Uber_Ancients|Uber Ancients]] encounter.",
+    "text": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Magic, Rare or Unique Map, or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || Drops from the [[Monsters#Uber_Ancients|Uber Ancients]] encounter.",
+    "why": "Normal maps are refused (map-recipes.md)."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "<br>Monsters have +100% Increased Health</span>",
+    "text": "</span>",
+    "why": "The ears' +100% health is not proven."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "3 Maps of matching Tier (any rarity) || Random map of same Tier",
+    "text": "3 Normal Maps of the same Tier (at Tier 1, 3 separate maps of any rarity also work) || Random map of that Tier",
+    "why": "cubemain.txt: only a stack of normal maps, or three loose Tier 1 maps, give a random map."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "T1 maps can only roll the first range, while T2 maps can roll the first or second range, and T3 maps can roll the second or third range.",
+    "text": "T1 maps can only roll the first range, T2 maps can roll the first two, and T3 maps can roll all three.",
+    "why": "itemtypes.txt: a T3 map is also a T2 and a T1 item."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "* Average rare map values\n** T1: +71% density, +14% experience, +50% extra magic/gold\n** T2: +78% density, +16% experience, +75% extra magic/gold\n** T3: +85% density, +18% experience, +100% extra magic/gold\n",
+    "text": "",
+    "why": "How rare maps pick affixes is not proven, so no averages."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "* In-game attribute ranges for maps are often [[Bugs|incorrect]] since there are so many affixes with the same three attributes and ranges only show the widest range for any given attribute, rather than the range for specific affixes on the item - this is especially apparent when multiple affixes add the same attributes.\n",
+    "text": "",
+    "why": "Map tooltip ranges need a game check."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "Unique maps don't have any inherently immune monsters.",
+    "text": "Unique maps can have inherently immune monsters (for example in City of Ureh and Djinn's Domain).",
+    "why": "monstats.txt: Ureh and Djinn monsters are immune."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "Dungeons, on the other hand, all have at least one monster with 140 resistance to each damage type.",
+    "text": "Dungeons have monsters with 145 Magic, Fire, Lightning, Cold or Poison resistance, and 120 Physical resistance.",
+    "why": "monstats.txt dungeon rows."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "The Undead/Demons-columns represent the number of different monster packs per map (excluding the map boss).",
+    "text": "",
+    "why": "The chart has no such columns."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "| T1 || [[Maps#Ruins_of_Viz-Jun|Ruins of Viz-Jun]] || <span class=d2-gold>115</span> ||  ||  || <span class=d2-yellow>100</span> || <span class=d2-blue>120</span> || ",
+    "text": "| T1 || [[Maps#Ruins_of_Viz-Jun|Ruins of Viz-Jun]] || <span class=d2-gold>115</span> ||  ||  ||  || <span class=d2-blue>120</span> || ",
+    "why": "The map spawns the Kurast Fetishes, Light 50."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "| T2 || [[Maps#Ashen_Plains|Ashen Plains]] ||  ||  || <span class=d2-red>120</span> ||  || <span class=d2-blue>130</span> || ",
+    "text": "| T2 || [[Maps#Ashen_Plains|Ashen Plains]] ||  ||  || <span class=d2-red>120</span> ||  || <span class=d2-blue>120</span> || ",
+    "why": "monstats.txt fetish3Ash Cold 120."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "New map with no monster immunities",
+    "text": "Map with no monster immunities",
+    "why": "No season wording."
   }
 ]

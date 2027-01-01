@@ -1,0 +1,102 @@
+"""The general half of the Maps page (BRODIABLO/Diablo#2076)."""
+
+import csv
+import json
+import unittest
+
+from test_wiki_zones_monsters import CHECKOUT, HAS_TEXT, ROOT, context, zones_monsters
+
+EXCEL = ROOT / "files/data/global/excel"
+
+
+def live_affixes():
+    """Every map affix row a map can roll, read straight from the two tables."""
+    for name in ("magicprefix", "magicsuffix"):
+        with open(EXCEL / f"{name}.txt", encoding="latin-1", newline="") as table:
+            for row in csv.DictReader(table, delimiter="\t"):
+                types = {row[f"itype{i}"] for i in range(1, 5)}
+                if types & {"t1m", "t2m", "t3m", "t4m"} and row["spawnable"] == "1" and int(row["frequency"] or 0):
+                    yield row
+
+
+def shown(row, code):
+    for i in (1, 2, 3):
+        if row[f"mod{i}code"] == code:
+            low, high = sorted(abs(int(row[f"mod{i}{end}"])) for end in ("min", "max"))
+            return str(low) if low == high else f"{low}-{high}"
+    return "-"
+
+
+def maps_page(built):
+    [page] = [page for page in zones_monsters.build(built)["pages"] if page["id"] == "Maps"]
+    return {entry["name"]: entry for entry in page["entries"]}
+
+
+class AffixTests(unittest.TestCase):
+    def test_every_live_map_affix_row_is_one_line_of_its_grid(self):
+        built = context()
+        blocks = maps_page(built)["Affixes"]["blocks"]
+        grids = [block["rows"][1:] for block in blocks if block["type"] == "grid"]
+        self.assertEqual(len(grids), 2)
+        for rare, grid in zip((True, False), grids):
+            wanted = []
+            for row in live_affixes():
+                if (row["rare"] == "1") != rare:
+                    continue
+                name = built.gen.tr(row["Name"], row["Name"]).removeprefix("of the ").removeprefix("of ")
+                wanted.append([shown(row, code) for code in
+                               ("map-glob-density", "map-play-addxp", "map-play-mag-gold%")] + [name])
+            self.assertGreater(len(wanted), 80)
+            # a family goes by its first band's name, so the lines are matched on their three bonuses
+            self.assertEqual(sorted(line[3:] for line in grid), sorted(line[:3] for line in wanted))
+            self.assertLessEqual({line[0] for line in grid}, {line[3] for line in wanted})
+
+    def test_every_grid_name_is_explained_and_the_added_monsters_are_the_games(self):
+        blocks = maps_page(context())["Affixes"]["blocks"]
+        key, monsters = [block["rows"] for block in blocks if block["type"] == "table"]
+        explained = {row[0]: row[2] for row in key[1:]}
+        for block in blocks:
+            if block["type"] == "grid":
+                self.assertLessEqual({line[0] for line in block["rows"][1:]}, set(explained))
+        self.assertEqual(explained["Rampant"], "Map contains Minions of Destruction")
+        self.assertEqual(explained["Tangerine"], "Monsters have X% Lightning Absorb")
+        self.assertEqual(len(monsters), 10)
+        self.assertIn("Minion of Destruction", [row[0] for row in monsters])
+
+
+@unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+class MapsTextTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = maps_page(context(CHECKOUT))
+        cls.said = json.dumps([entry["blocks"] for entry in cls.entries.values()])
+
+    def test_the_sections_of_the_general_half(self):
+        self.assertEqual(list(self.entries),
+                         ["General Info", "Map Events", "Map Modification", "Affixes", "Immunes"])
+
+    def test_statements_a_check_still_decides_stay_off(self):
+        for text in ("Average rare map", "often incorrect", "15-20 super chests", "transform into their",
+                     "Shrieking Terrors", "Shrieking Terror", "+100% Increased Health", "Act 5 Nightmare",
+                     "New map"):
+            self.assertNotIn(text, self.said)
+
+    def test_the_recipe_tables_keep_their_shared_cells(self):
+        rows = [block["rows"] for block in self.entries["Map Modification"]["blocks"] if block["type"] == "table"]
+        orbs, ears, recipes = rows
+        self.assertEqual([len(row) for row in orbs], [4] * len(orbs))
+        self.assertEqual([len(row) for row in ears], [3] * 8)
+        by_name = {row[0]: row for row in orbs}
+        self.assertEqual(by_name["Infused Arcane Orb"][2], by_name["Arcane Orb"][2])
+        self.assertIn("Deal +40% Damage (+20% on magic maps)", by_name["Orb of Fortification"][2])
+        self.assertEqual(recipes[0], ["Ingredients", "Result"])
+
+    def test_the_immunity_chart_holds_the_corrected_cells(self):
+        [grid] = [b for b in self.entries["Immunes"]["blocks"] if b["type"] == "grid"]
+        chart = {row[0]: row[1:] for row in grid["rows"][1:]}
+        self.assertEqual(chart["Ruins of Viz-Jun"], ["T1", "115", "-", "-", "-", "120", "-"])
+        self.assertEqual(chart["Ashen Plains"][-2], "120")
+
+
+if __name__ == "__main__":
+    unittest.main()

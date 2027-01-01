@@ -80,8 +80,8 @@ class WikiTextTests(unittest.TestCase):
         written = json.loads(CORRECTIONS.read_text(encoding="utf-8"))
         applied = self.context.report["applied"]
         self.assertEqual(self.context.report["flagged"], [])
-        self.assertEqual(sorted(applied), sorted(f"Zones / {e['section']}: {e['why']}" for e in written))
-        self.assertEqual(len({(e["section"], e["find"]) for e in written}), len(written))
+        self.assertEqual(sorted(applied), sorted(f"{e['page']} / {e['section']}: {e['why']}" for e in written))
+        self.assertEqual(len({(e["page"], e["section"], e["find"]) for e in written}), len(written))
 
     def test_sections_stand_in_the_wiki_order(self):
         self.assertEqual(list(self.entries), ["General", "Zone Levels", *(f"Act {n}" for n in range(1, 6)), "Maps",
