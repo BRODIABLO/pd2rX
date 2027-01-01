@@ -9,8 +9,13 @@ pd2rX rule, no PD2 source ([BRODIABLO/Diablo#2057](https://github.com/BRODIABLO/
 - **Ends** with the player's first command to move, attack, cast, change a skill, or use an item or object, or after 60 seconds of game time. The
   game sends some walks by itself, so at the host's PC a walk counts only while the player presses something; a guest's counts one second after
   the arrival.
+- **Pickups and objects:** D2RLoader picks up gold near the player by itself (`[d2rcore.gold]`, also while standing) with the same command as a click
+  (`16h`). At the host's PC a pickup or an object (`41h`) counts only within 0.4 seconds of a key, mouse or pad button, or while one is held; Tab, Enter,
+  Shift, Ctrl, Alt, Caps, Esc, Print and Windows do not count. A guest's press is not known, so their pickup counts only when the item can still be
+  read after it and is not gold. Not covered: a guest who clicks gold within reach, or an item within reach that goes into a stack, stays safe until
+  the next act. A pickup farther away starts with a walk, which counts.
 - **The first 10 frames:** a command may still be from before the arrival. At the host's PC one counts at once when the player pressed any key,
-  mouse or pad button since the arrival. A guest's input is not known: a skill change or an item counts at once, an attack, cast or object as soon as
+  mouse or pad button since the arrival. A guest's input is not known: a skill change or a used item counts at once, an attack, cast or object as soon as
   it shows in the guest's mode, also after the walk to the target. Not covered: a guest who uses an object that shows no mode (a waypoint) that early.
 - **Stops** hits, crushing blows, life ticks and every timed state a monster puts on the player. Rathma's teleport lock (`disable_tele`) stays.
 - **Summons** are safe until each hits something. The SDK names no owner for a mercenary or an Iron Golem, so both are safe only with one player in
@@ -18,6 +23,19 @@ pd2rX rule, no PD2 source ([BRODIABLO/Diablo#2057](https://github.com/BRODIABLO/
 - **Switch:** `[safe_loading] enabled` in `core-rules.toml` (`d2rloader/config`). It is on by default and works at once. The host's counts for everyone.
 - **Trace:** `safe-arrival-trace on` (dev, off at start, works at once) logs each protected arrival and each act that ends the protection. Without it only
   the counters in `core-rules` count them.
+
+## Commands sent without a press
+
+| Command | Sent by | Here |
+|---|---|---|
+| Walk (`01h` to `04h`, `42h`) | the game, for example after a door | needs a press; a guest's counts after one second |
+| Pickup (`16h`), gold only | D2RLoader on the picking player's PC, host and guest | needs a press; a guest's gold never counts |
+| Skill at a point (`05h`, `0Ch`) | `whirlwind_follow.cpp`, while the player spins | the cast ended the protection before |
+| Stash gold (`27h`), shared stash (`55h`, `63h`), cosmetics (`65h`) | core-ui, core-rules, D2RLoader | no acts, never end it |
+
+These send no client command: Auto Interact (chests and other objects) and Auto Pickup (its item pickup is off in pd2rX) call the SDK's `operateObject` and
+`pickUpGroundItem` on the host, and a guest's Auto Interact asks the host over its own channel. Auto Waypoint activates on the host's game thread. So
+nothing known sends `41h` by itself, and a guest's object command counts. No case is known of the game sending a skill change (`3Ch`) by itself.
 
 ## Core-rules' own damage
 

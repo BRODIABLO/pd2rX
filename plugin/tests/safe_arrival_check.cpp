@@ -24,8 +24,10 @@ static_assert(arrival::ActOf(cmd::UseItemOpcode) == arrival::Act::Other && arriv
 static_assert(arrival::ActOf(cmd::SetSkillOpcode) == arrival::Act::Other && arrival::ActOf(cmd::LootCorpseOpcode) == arrival::Act::None);
 
 constexpr uint64_t Host = 1, Guest = 2, Monster = 10, Summon = 11, Merc = 12, SummonMissile = 13;
+constexpr uint32_t Gold = 20, Potion = 21, Absorbed = 22;  // items picked up; the last went into a stack and is no item any more
 int g_failures = 0;
 std::map<uint64_t, units::UnitInfo> g_world;
+D2RL::ItemService g_itemService {};
 bool g_configOn = true;
 D2RL::CombatService g_combatService {};
 D2RL::UnitService g_unitService {};
@@ -65,6 +67,7 @@ auto Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void*
 	           : id == D2RL::NetworkService::Id   ? &g_networkService
 	           : id == D2RL::ThreadService::Id    ? &g_threadService
 	           : id == D2RL::InputService::Id     ? &g_inputService
+	           : id == D2RL::ItemService::Id      ? &g_itemService
 	           : id == D2RL::WorldService::Id     ? static_cast<const void*>(&g_worldService)
 	                                              : nullptr;
 	return *service != nullptr ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::UnknownService;
@@ -135,10 +138,15 @@ void Enter(uint64_t unit, uint32_t to, uint32_t x) {
 	Move(unit, to, x);
 }
 
-void Send(uint64_t unit, uint8_t opcode) {
+// `item`: what a pickup (0x16) names
+void Send(uint64_t unit, uint8_t opcode, uint32_t item = Potion) {
+	uint8_t bytes[17] {opcode};
+	std::memcpy(bytes + 1, &item, sizeof(item));
 	net::ClientCommandEvent event {};
 	event.structSize = sizeof(event);
 	event.opcode = opcode;
+	event.size = sizeof(bytes);
+	event.bytes = bytes;
 	event.player = unit;
 	g_command.callback(&Context, &event, g_command.userData);
 }
@@ -289,6 +297,11 @@ void WireServices() {
 	g_unitService.handleFromPlayer = [](const D2RL::PluginContext*, D2RL::PlayerHandle player, D2RL::UnitHandle* unit) noexcept {
 		*unit = player;
 		return units::Result::Success;
+	};
+	Ready(g_itemService, D2RL::ItemServiceSize);
+	g_itemService.getItemInfoForUnit = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Items::ItemInfo* info) noexcept {
+		info->code = D2RL::Items::MakeItemCode(unit == Gold ? "gld" : "hp1");
+		return unit == Absorbed ? D2RL::Items::Result::NotFound : D2RL::Items::Result::Success;
 	};
 	Ready(g_inputService, D2RL::InputServiceSize);
 	g_inputService.registerInputListener = [](const D2RL::PluginContext*, const D2RL::Input::InputListenerRegistration* r, D2RL::Input::ListenerHandle*) noexcept {
@@ -454,6 +467,68 @@ void EarlyActs() {
 	Check(!Hits(Host), "early: a guest's second click on a portal and the game's own walk do not end it");
 }
 
+// A pickup or an object command that came by itself ends nothing: D2RLoader sends a pickup for gold near the player
+void Automatic() {
+	using D2RL::Input::InputDevice;
+	const auto arrive = [](uint64_t here, int32_t frames) {
+		Fresh();
+		g_here = here;
+		Join(Host);
+		Frames(frames);
+	};
+	constexpr int32_t Late = arrival::GuestWalk + 1;
+	constexpr uint32_t Tab = 0x09, Key = 0x45;
+	// At this PC
+	for (const uint8_t opcode : {cmd::OperateItemOpcode, cmd::OperateObjectOpcode}) {
+		const std::string which = ", command " + std::to_string(opcode);
+		for (const int32_t frames : {1, Late}) {
+			arrive(Host, frames);
+			Send(Host, opcode, Gold);
+			Frames(2);
+			Check(!Hits(Host), ("automatic: without a press it does not end it, frame " + std::to_string(frames) + which).c_str());
+		}
+		arrive(Host, Late);
+		Press(InputDevice::Mouse, 0);
+		Sleep(600);
+		Send(Host, opcode, Gold);
+		Check(!Hits(Host), ("automatic: a click long before is not for it" + which).c_str());
+		Press(InputDevice::Keyboard, Tab);
+		Send(Host, opcode, Gold);
+		Check(!Hits(Host), ("automatic: Tab is not for it" + which).c_str());
+		Press(InputDevice::Mouse, 0);
+		Send(Host, opcode, Gold);
+		Check(Hits(Host), ("automatic: his click ends it at once" + which).c_str());
+		arrive(Host, Late);
+		Press(InputDevice::Mouse, 0, true);
+		Send(Host, opcode, Gold);
+		Check(Hits(Host), ("automatic: a click one of the game's windows takes (an item's name) ends it" + which).c_str());
+		arrive(Host, Late);
+		Press(InputDevice::Controller, 1);
+		Send(Host, opcode, Gold);
+		Check(Hits(Host), ("automatic: a pad button ends it" + which).c_str());
+		arrive(Host, Late);
+		Press(InputDevice::Keyboard, Key);
+		Send(Host, opcode, Gold);
+		Check(Hits(Host), ("automatic: a key ends it" + which).c_str());
+	}
+	// A guest: his press is not known, what he picked up is
+	for (const int32_t frames : {1, Late}) {
+		const std::string when = ", frame " + std::to_string(frames);
+		arrive(D2RL::InvalidUnitHandle, frames);
+		Send(Host, cmd::OperateItemOpcode, Gold);
+		g_world[Host].mode = 18;
+		Frames(2);
+		Check(!Hits(Host), ("automatic: gold does not end a guest's" + when).c_str());
+		Send(Host, cmd::OperateItemOpcode, Absorbed);
+		Check(!Hits(Host), ("automatic: nor does an item that cannot be read any more" + when).c_str());
+		Send(Host, cmd::OperateItemOpcode, Potion);
+		Check(Hits(Host), ("automatic: any other item is a guest's click and ends it" + when).c_str());
+	}
+	arrive(D2RL::InvalidUnitHandle, Late);
+	Send(Host, cmd::OperateObjectOpcode);
+	Check(Hits(Host), "automatic: a guest's object command ends it, nothing sends one by itself");
+}
+
 // No log line per arrival or end in normal play (AGENTS.md); `safe-arrival-trace on|off` while the game runs
 void TraceSwitch() {
 	const auto play = [] {
@@ -541,6 +616,7 @@ int main() {
 	StartRules();
 	EndRules();
 	EarlyActs();
+	Automatic();
 	TraceSwitch();
 	WhatIsStopped();
 	HelpersAndGuests();

@@ -1,6 +1,7 @@
 // The real input of the player at this PC (BRODIABLO/Diablo#2057): the game sends some walk commands by itself, for
-// example after a door, so a walk counts only while the player presses something. And a command of the first frames may be
-// from before the arrival, so it counts only after a press since. Reads only, through InputService; takes nothing away
+// example after a door, so a walk counts only while the player presses something, and D2RLoader picks up gold by itself, so a
+// pickup or an object counts only right after a press. And a command of the first frames may be from before the arrival,
+// so it counts only after a press since. Reads only, through InputService; takes nothing away
 // from the game. From Skorbis' QoL Bundle (MIT; notice: pd2rx/docs/safe-arrival.md), player_input.cpp.
 #pragma once
 
@@ -55,6 +56,11 @@ public:
 	[[nodiscard]] auto SeesAll() const noexcept -> bool { return any_; }
 	// Any key or button since `arrival`
 	[[nodiscard]] auto Touched(uint64_t arrival) const noexcept -> bool { return touched_ > arrival; }
+	// A key or button just now and since `arrival`, or one still held: for a pickup or an object within reach
+	[[nodiscard]] auto JustPressed(uint64_t arrival, uint64_t now) const noexcept -> bool {
+		const uint64_t last = button_;
+		return (last > arrival && now - last <= Moment) || Pressed(arrival, now);
+	}
 
 	// Once a frame while somebody is protected: a release over one of the game's windows does not reach the listener
 	void Look(const D2RL::PluginContext* context, uint64_t now) noexcept {
@@ -110,7 +116,7 @@ private:
 	// One place per Windows key code, then per mouse button, then the left stick
 	static constexpr size_t Mouse = 256, Stick = Mouse + 8;
 
-	// Keys nobody walks with: Tab, Enter, Shift, Ctrl, Alt, Caps, Esc, Print, Windows
+	// Keys nobody walks or picks up with: Tab, Enter, Shift, Ctrl, Alt, Caps, Esc, Print, Windows
 	static constexpr auto Quiet(uint32_t key) noexcept -> bool {
 		return key == 0x09 || key == 0x0d || (key >= 0x10 && key <= 0x12) || key == 0x14 || key == 0x1b || key == 0x2c ||
 		       key == 0x5b || key == 0x5c || (key >= 0xa0 && key <= 0xa5);
@@ -123,7 +129,12 @@ private:
 	static auto __cdecl OnAnyInput(const D2RL::PluginContext*, D2RL::Input::InputEvent* event, void* self) noexcept
 		-> D2RL::Input::InputEventResult {
 		if (event != nullptr && event->kind == D2RL::Input::InputEventKind::Down) {
-			static_cast<PlayerInput*>(self)->touched_ = GetTickCount64();
+			auto& input = *static_cast<PlayerInput*>(self);
+			const uint64_t now = GetTickCount64();
+			input.touched_ = now;
+			if (event->device != D2RL::Input::InputDevice::Keyboard || !Quiet(event->code)) {
+				input.button_ = now;
+			}
 		}
 		return D2RL::Input::InputEventResult::Native;
 	}
@@ -153,7 +164,7 @@ private:
 	const D2RL::InputService* service_ = nullptr;
 	bool on_ = false, any_ = false;
 	std::array<std::atomic<uint64_t>, Stick + 1> since_ {};  // down since, 0 = up
-	std::atomic<uint64_t> last_ {0}, touched_ {0};
+	std::atomic<uint64_t> last_ {0}, touched_ {0}, button_ {0};  // button_: touched_ without the quiet keys
 };
 
 }  // namespace pd2rx::arrival

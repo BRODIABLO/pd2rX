@@ -29,6 +29,7 @@ After a loading screen nothing hurts you until you act. <!-- plugin/core-rules/s
 - You take no damage, and monsters cannot curse, poison, chill or slow you. Poison you already had does no damage. <!-- safe_arrival.cpp OnHit, OnBlow, OnTick, OnState -->
 - A monster's hit that is stopped this way can still drain your mana. <!-- pd2rx/docs/safe-arrival.md -->
 - It ends when you move, attack, cast, change a skill, or use an item or object, and after 60 seconds at most. <!-- safe_arrival.h ActOf, Longest -->
+- Gold that is picked up by itself does not end it. <!-- safe_arrival.cpp OnCommand, NotGold -->
 - Each of your summons is safe until it hits something. So is your mercenary in single player. <!-- safe_arrival.h Fought; safe_arrival.cpp PlayerBehind -->
 - On TCP/IP each player has their own protection, and the host's setting counts for everyone. You can turn it off: see [[Customization]].
 

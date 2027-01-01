@@ -12,10 +12,12 @@
 #include "safe_arrival.h"
 #include "safe_arrival_input.h"
 
+#include "beacon.h"
 #include "log.h"
 #include "part_registry.h"
 
 #include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/item.h>
 #include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/network.h>
 #include <D2RLPlugin/plugin_files.h>
@@ -50,6 +52,7 @@ constexpr int MaxOwners = 8;
 constexpr uint32_t IronGolem = 291;  // monstats irongolem: the loader names no owner, as for a mercenary
 
 const D2RL::UnitService* g_units = nullptr;
+const D2RL::ItemService* g_items = nullptr;  // null: a guest's pickup never ends his protection
 std::atomic<bool> g_enabled {true}, g_failed {false};
 std::atomic<bool> g_trace {false};  // `safe-arrival-trace on`, a test aid, off at start
 // Host game thread only
@@ -211,6 +214,21 @@ void __cdecl OnFrame(const D2RL::PluginContext* context, const D2RL::Threads::Ho
 	(void)g_units->forEachPlayer(context, PlacePlayer, nullptr, nullptr);
 }
 
+// A pickup known to be of something other than gold. Only gold is picked up by a command nobody gave, so this was a click.
+// The command has run: gold, and an item that went into a stack, are gone and read as not known.
+auto NotGold(const D2RL::PluginContext* context, const net::ClientCommandEvent& event) noexcept -> bool {
+	uint32_t id = 0;
+	if (g_items == nullptr || !pd2rx::beacon::PickupItemId(event.bytes, event.size, &id)) {
+		return false;
+	}
+	const auto identity = units::Identity(life::UnitType::Item, id);
+	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
+	D2RL::Items::ItemInfo item {.structSize = D2RL::Items::ItemInfoSize};
+	return g_units->handleFromIdentity(context, &identity, &unit) == units::Result::Success &&
+	       g_items->getItemInfoForUnit(context, unit, &item) == D2RL::Items::Result::Success && item.code != 0 &&
+	       item.code != D2RL::Items::MakeItemCode("gld");
+}
+
 void __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientCommandEvent* event, void*) noexcept {
 	if (g_guards.Empty() || event == nullptr ||
 	    !net::HasClientCommandEventField(event, offsetof(net::ClientCommandEvent, player) + sizeof(D2RL::PlayerHandle))) {
@@ -220,14 +238,25 @@ void __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	if (g_units->handleFromPlayer(context, event->player, &player) != units::Result::Success) {
 		return;
 	}
-	// A walk needs a press that moves him, another act any press since the arrival
+	// A walk needs a press that moves him, a pickup or an object a press just now, another act any press since the arrival
 	const bool walk = arrival::ActOf(event->opcode) == arrival::Act::Walk;
+	const bool pickup = arrival::Pickup(event->opcode);
 	const bool local = (walk ? g_input.On() : g_input.SeesAll()) && g_units->getLocalPlayer(context, &here) == units::Result::Success && here == player;
 	uint64_t at = 0;
 	for (const arrival::Guard& guard : g_guards.All()) {
 		at = guard.player == player ? guard.at : at;
 	}
-	const bool pressed = local && (walk ? g_input.Pressed(at, GetTickCount64()) : g_input.Touched(at));
+	const uint64_t now = GetTickCount64();
+	bool pressed = false;
+	if (!local) {
+		pressed = pickup && NotGold(context, *event);
+	} else if (walk) {
+		pressed = g_input.Pressed(at, now);
+	} else if (pickup || event->opcode == D2RL::ClientCommands::OperateObjectOpcode) {
+		pressed = g_input.JustPressed(at, now);
+	} else {
+		pressed = g_input.Touched(at);
+	}
 	if (g_guards.Command(player, event->opcode, local, pressed)) {
 		Acted(context, player, event->opcode);
 	}
@@ -356,6 +385,11 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 	    context->QueryService(&worlds) != Query::Success ||
 	    !D2RL::HasWorldServiceField(worlds, D2RL::WorldServiceUnregisterListenerFieldEnd)) {
 		return "no lifecycle, network, thread or world service";
+	}
+
+	if (context->QueryService(&g_items) != Query::Success || !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceUnitReadsFieldEnd)) {
+		g_items = nullptr;
+		plog::Warn("safe arrival: no item service, a guest's pickup does not end their protection");
 	}
 
 	// What is stopped. Last but one in the crushing blow chain: core-rules' own listener writes PD2's amount over an

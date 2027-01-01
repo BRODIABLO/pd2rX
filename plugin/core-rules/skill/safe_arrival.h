@@ -43,11 +43,14 @@ constexpr auto ActOf(uint32_t opcode) noexcept -> Act {
 	}
 }
 
-// Acts that never show in the player's mode: a skill change, an item
+// Acts that never show in the player's mode: a skill change, an item he uses
 constexpr auto Instant(uint32_t opcode) noexcept -> bool {
 	namespace cmd = D2RL::ClientCommands;
-	return opcode == cmd::SetSkillOpcode || opcode == cmd::UseItemOpcode || opcode == cmd::OperateItemOpcode || opcode == cmd::TransmuteOpcode;
+	return opcode == cmd::SetSkillOpcode || opcode == cmd::UseItemOpcode || opcode == cmd::TransmuteOpcode;
 }
+
+// Picking something up. D2RLoader sends it by itself for gold near the player, standing too ([d2rcore.gold]).
+constexpr auto Pickup(uint32_t opcode) noexcept -> bool { return opcode == D2RL::ClientCommands::OperateItemOpcode; }
 
 // A state the protection keeps off. Core-rules puts its own open wounds and debuffs with the game's own state function or
 // with applyTimedState, so they come as Native or Plugin and not under an item origin: who put the state decides. `enemy`
@@ -145,10 +148,11 @@ public:
 		return true;
 	}
 
-	// A command of the player. `local`: his input is known, and `pressed` says whether he pressed something for it: the game
-	// sends some walks by itself, and a command of the first frames may be from before the arrival. A guest's skill change
-	// or item counts at once; what else he sends in the first frames counts when it shows in his mode (Frame). True when it
-	// ends the protection.
+	// A command of the player. `local`: his input is known, and `pressed` says whether he pressed something for it: some walks
+	// and pickups come by themselves, and a command of the first frames may be from before the arrival. For a guest's
+	// pickup, `pressed` says whether it can only be his own click; for his other commands it is not read. A guest's skill
+	// change or used item counts at once; what else he sends in the first frames counts when it shows in his mode (Frame).
+	// True when it ends the protection.
 	auto Command(uint64_t player, uint32_t opcode, bool local, bool pressed) noexcept -> bool {
 		Guard* guard = Find(player);
 		const Act act = ActOf(opcode);
@@ -156,15 +160,20 @@ public:
 			return false;
 		}
 		const int32_t since = Longest - guard->left;
-		const bool real = local ? pressed : act == Act::Other && Instant(opcode);
-		if (act == Act::Walk ? (local ? !pressed : since <= GuestWalk) : since <= Settle && !real) {
-			if (act == Act::Other) {
-				guard->early = opcode;
-			}
-			return false;
+		bool counts = false;
+		if (act == Act::Walk) {
+			counts = local ? pressed : since > GuestWalk;
+		} else if (Pickup(opcode) || (local && opcode == D2RL::ClientCommands::OperateObjectOpcode)) {
+			counts = pressed;
+		} else {
+			counts = since > Settle || (local ? pressed : Instant(opcode));
 		}
-		End(player);
-		return true;
+		if (counts) {
+			End(player);
+		} else if (act == Act::Other && !Pickup(opcode)) {
+			guard->early = opcode;
+		}
+		return counts;
 	}
 
 	// `frames` of game time passed. `mode` gives a player's mode, read only for one who sent an early command: it counts
