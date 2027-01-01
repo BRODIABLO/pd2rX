@@ -88,3 +88,10 @@ file = "plugin/tests/settings_rows_check.cpp"
 contains = ["the dropped Controller QOL Updates rows are gone"]
 why = "The host self-check no longer relies on a Controller QOL Updates row and asserts those rows are gone."
 verify = "The settings rows check prints PASS for the dropped rows."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "changed"
+text = "Controller QOL Updates is not included."
+pd2r = "it comes with the Controller QOL Updates companion"

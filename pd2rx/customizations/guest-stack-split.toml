@@ -55,3 +55,9 @@ file = "docs/research/items/stack-split.md"
 contains = ["### TCP/IP guest (BRODIABLO/Diablo#1335)"]
 why = "PD2R's note says a guest gets no split; in pd2rX it does."
 verify = "Read the section."
+
+[[wiki]]
+page = "Multiplayer"
+section = ""
+mark = "new"
+text = "TCP/IP guests can split stacks too."

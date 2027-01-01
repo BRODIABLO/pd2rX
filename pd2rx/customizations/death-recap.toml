@@ -47,3 +47,10 @@ file = "docs/process/maintainer-release.md"
 contains = ["pd2rX ships its own build of the plugin (`0.1.0-alpha.2.pd2rx.1`, BRODIABLO/Diablo#1439)"]
 why = "BRODIABLO/Diablo#1439: the release guide's Death Summary paragraph describes PD2R's binary, which pd2rX no longer ships."
 verify = "The Death Summary paragraph names pd2rX's build."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "changed"
+text = "Death Recap names every damage source, direct life loss and burn included."
+pd2r = "on D2RLoader 1.4.2, direct life loss and burn damage are left out"

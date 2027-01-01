@@ -144,3 +144,9 @@ file = "plugin/tests/map_notes_wiring_check.cpp"
 contains = ["map_play_ias_wide"]
 why = "Checks the wide speed lines colour as the old ones."
 verify = "plugin/tests passes."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "new"
+text = "Large player penalties on newly rolled maps no longer show or act as bonuses."

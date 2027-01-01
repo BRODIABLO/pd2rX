@@ -167,3 +167,9 @@ file = "docs/deviations/08-engine-approximated-2.md"
 contains = ["it is moved to the town just after it appears"]
 why = "The /set-home row no longer asks for an authenticated connection (BRODIABLO/Diablo#1674)."
 verify = "Read the row."
+
+[[wiki]]
+page = "Multiplayer"
+section = ""
+mark = "new"
+text = "TCP/IP guests keep /set-home, cosmetics and kill statistics on their own machine."
