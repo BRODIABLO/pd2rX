@@ -314,3 +314,9 @@ kind = "file"
 file = "files/data/hd/global/ui/panel/tcp_ip/tcp_ip_panelbg.sprite"
 why = "Provide the tcp_ip_panelbg artwork for the dark front end."
 verify = "Check the menu and related dialogs for missing textures at standard texture quality."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "The main menu and character screens have new art from ReMoDDeD."

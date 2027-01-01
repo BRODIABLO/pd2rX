@@ -545,3 +545,9 @@ kind = "file"
 file = "docs/deviations/04-features-approximated-2.md"
 contains = ["Landing stomps of Leap and Leap Attack"]
 why = "Lists the landing stomps on the deviation list."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Several skills have new sounds."

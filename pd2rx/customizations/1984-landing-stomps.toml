@@ -25,3 +25,9 @@ kind = "file"
 file = "tools/tests/test_lane_b_separation.py"
 contains = ["leap_stomp.h"]
 why = "The generic folder includes its own stomp rule header."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Leap and Leap Attack land with a stomp sound."

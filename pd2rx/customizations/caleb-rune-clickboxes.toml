@@ -117,3 +117,9 @@ key = { id = 20440 }
 cells = { enUS = "\n       ÿc8 Zod Rune       \n", zhTW = "\n        符文：薩德       \n", deDE = "[fs]\n        Zod-Rune       \n", esES = "\n        Runa Zod       \n", frFR = "[fs]\n        Rune Zod       \n", itIT = "[fs]\n        Runa Zod       \n", koKR = "\n        조드 룬       \n", plPL = "\n        Runa Zod       \n", esMX = "\n        Runa Zod       \n", jaJP = "\n        ゾッド・ルーン       \n", ptBR = "\n        Runa Zod       \n", ruRU = "\n        Руна Зод       \n", zhCN = "\n        佐德符文       \n" }
 why = "Larger clickbox from Caleb's Loot Filter: padding around PD2R's high rune name makes the ground label bigger and easier to click."
 verify = "Drop this rune: its ground label is larger, with blank space around the name, and picks up on a click anywhere in it."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Pul to Zod runes have a larger ground label that is easier to click."
