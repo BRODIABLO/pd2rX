@@ -1,5 +1,6 @@
 #!/bin/sh
-# pd2rX pre-push gate (BRODIABLO/Diablo#869): runs pd2rx-ci's steps on the pushed range and refuses the push on a failure.
+# pd2rX pre-push gate (BRODIABLO/Diablo#869): checks the pushed range and refuses the push on a failure. A push to
+# main runs pd2rx-ci's steps; a push to any other branch runs only the quick checks, as CI runs every step before a merge.
 # One-time setup, once per clone (every worktree shares it):  git config core.hooksPath pd2rx/hooks
 # Python: $PYTHON when set (a Python on an ASCII path with numpy, Pillow, PyYAML and the pinned ruff), else the venv
 # C:\pd2rx-venv that ci_local.py tells you to create, else `py -3`.
@@ -18,8 +19,12 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     # a deletion sends an all-zeros local sha; CI runs on branches, not tags. The local ref is "HEAD" for `git push origin HEAD`
     [ "$local_sha" = "$zero" ] && continue
     case "$remote_ref" in refs/tags/*) continue ;; esac
-    echo "pre-push: running pd2rx-ci's steps on $local_ref ($remote_ref)" >&2
-    run_py "$root/pd2rx/tools/ci_local.py" --base "$remote_sha" --head "$local_sha" >&2
+    case "$remote_ref" in
+        refs/heads/main) quick= ; what="pd2rx-ci's steps" ;;
+        *) quick=--quick ; what="the quick checks" ;;
+    esac
+    echo "pre-push: running $what on $local_ref ($remote_ref)" >&2
+    run_py "$root/pd2rx/tools/ci_local.py" --base "$remote_sha" --head "$local_sha" $quick >&2
     status=$?
     # 75: the gate's turn did not come within the wait limit (#965, #1569); it is not a failing step
     if [ "$status" -eq 75 ]; then
