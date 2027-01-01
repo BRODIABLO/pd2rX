@@ -47,3 +47,10 @@ section = ""
 mark = "changed"
 text = "Map Gheed keeps his stock for the whole game."
 pd2r = "a town restock leaves him with plain stock"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Gheed on maps"
+mark = "changed"
+text = "Map Gheed keeps his stock for the whole game."
+pd2r = "a town restock leaves him with plain stock"

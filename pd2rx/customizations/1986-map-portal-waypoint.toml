@@ -47,3 +47,10 @@ section = ""
 mark = "changed"
 text = "A map opened on the Harrogath waypoint puts its portal beside the waypoint."
 pd2r = "the portal can cover the waypoint"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Map portal"
+mark = "changed"
+text = "A map opened on the Harrogath waypoint puts its portal beside the waypoint."
+pd2r = "the portal can cover the waypoint"

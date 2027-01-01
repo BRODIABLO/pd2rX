@@ -231,3 +231,9 @@ section = ""
 mark = "changed"
 text = "The Maps tab shows every stored map of a base in its own cell, 45 a page: white, corrupted, rare, then magic."
 pd2r = "the Maps tab shows the chosen base in two rows, white maps stacked"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Maps tab"
+mark = "new"
+text = "Maps have their own tab in the stash."

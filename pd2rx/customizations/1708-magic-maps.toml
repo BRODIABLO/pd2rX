@@ -75,3 +75,10 @@ section = ""
 mark = "changed"
 text = "Maps can be magic again, as in PD2."
 pd2r = "maps are never magic"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Magic maps"
+mark = "changed"
+text = "Maps can be magic again, as in PD2."
+pd2r = "maps are never magic"

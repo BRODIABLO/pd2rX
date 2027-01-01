@@ -10,8 +10,9 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
-from wiki import content, game  # noqa: E402
+from wiki import content, game, pd2r  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
+from wiki.site import page as site_page  # noqa: E402
 from wiki.site.page import Page  # noqa: E402
 
 PAGE = """# The Title
@@ -210,18 +211,18 @@ class LinkLists(unittest.TestCase):
 
 
 class Mark(unittest.TestCase):
-    def test_every_item_of_the_new_items_page_has_the_pd2rx_mark_and_no_other_page_does(self):
+    def test_only_the_sections_pd2rx_added_to_the_new_items_page_have_the_shared_new_mark(self):
         new = next(page for page in TOPIC["pages"] if page["label"] == "New pd2rX Items")
-        out = html(new["entries"])
-        self.assertIn('<b>Beacon of Hope</b> <small class="rx">pd2rX</small>', out)
-        self.assertIn('<td>Old Book <small class="rx">pd2rX</small></td>', out)
-        self.assertNotIn("<th>Grimoire <small", out)
+        out = site_page.marked(html(new["entries"]))
+        mark = ' <span class="pd2rx">[New in pd2rX]</span>'
+        self.assertIn(f"<b>Beacon of Hope</b>{mark}", out)
+        self.assertNotIn(f"Old Book{mark}", out)  # a section PD2R added
         column = game_prose.page(font.load(ROOT), TOPIC, new)[3]
         text = " ".join(n["fields"].get("text", "") for child in column.children for n in walk(child))
-        self.assertIn("Beacon of Hope [pd2rX] - ", text)
-        self.assertNotIn("{pd2rX}", text)
+        self.assertIn("Beacon of Hope [New in pd2rX] - ", text)
+        self.assertNotIn("{{", text)
         others = [page["entries"] for page in TOPIC["pages"] if page is not new]
-        self.assertNotIn("{pd2rX}", json.dumps(others))
+        self.assertNotIn(pd2r.NEW, json.dumps(others))
 
 
 class Site(unittest.TestCase):
