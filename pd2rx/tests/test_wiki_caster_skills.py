@@ -109,6 +109,16 @@ class Pages(unittest.TestCase):
             with self.subTest(skill=skill, label=label, level=level):
                 self.assertEqual(values("Defensive Auras", skill, label)[level - 1], value)
 
+    def test_paladin_combat_numbers_come_from_the_tables(self):
+        first, second = "Combat Skills (Paladin)", "Combat Skills (Paladin) 2"
+        for title, skill, label, level, value in (
+                (first, "Sacrifice", "Damage +%", 20, "750"), (first, "Smite", "Crushing Blow Efficiency +%", 20, "41"),
+                (first, "Holy Bolt", "Heals (max)", 1, "2"), (first, "Holy Light", "Heals (min)", 2, "35"),
+                (second, "Vengeance", "Chance to Chain %", 1, "22"), (second, "Joust", "Critical Strike +%", 60, "75"),
+                (second, "Joust", "Cooldown (seconds)", 2, "3.96"), (second, "Holy Nova", "Heals", 1, "100")):
+            with self.subTest(skill=skill, label=label, level=level):
+                self.assertEqual(values(title, skill, label)[level - 1], value)
+
     def test_a_monsters_values_are_facts_and_formula_synergies_are_resolved(self):
         topic = next(t for t in CONTENT["topics"] if t["id"] == "necromancer-summoning")
         self.assertEqual([p["id"] for p in topic["pages"]], ["Summoning Spells", "Summoning Spells 2"])

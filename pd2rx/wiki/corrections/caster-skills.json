@@ -1648,5 +1648,191 @@
   "find": "* starting bonus to each elements reduced from 5% to 3%",
   "text": "",
   "why": "left out: aurastatcalc4-6 are edmx/2, so level 1 gives 1%"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Zeal",
+  "wiki_sha": "d413fb711514d2bf",
+  "checked": [
+   "Attacks",
+   "Melee Splash Radius for Attacks",
+   "Other Sources"
+  ],
+  "why": "skills.txt Zeal: calc1 min(par5+l-1, par6); splash +20 per hit (server rules #1936); runes.txt and uniqueitems.txt give these skills"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Holy Bolt",
+  "wiki_sha": "60b0cc0abc3317fa",
+  "checked": [
+   "Holy Bolts pierce enemies and allies."
+  ],
+  "why": "missiles.txt holybolt has no CollideKill"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Smite",
+  "wiki_sha": "81c3133acfa965c2",
+  "checked": [
+   "Melee Splash Radius"
+  ],
+  "why": "skills.txt Smite Param5 20; melee_splash.cpp"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Smite",
+  "wiki_sha": "81c3133acfa965c2",
+  "find": "Smite has not mechanically changed in Project Diablo 2, but many items and Skills that made Smite so powerful in Lord of Destruction (e.g., [[Grief]], [[Life Tap]]) have changed. ",
+  "text": "PD2 changed Smite's damage and added Crushing Blow and melee splash. Many items and Skills that made Smite so powerful in Lord of Destruction (e.g., Grief, Life Tap) have also changed.",
+  "why": "skills.txt Smite calc3, EMax and Param5 against 1.13c; the page's own changelog"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Smite",
+  "wiki_sha": "81c3133acfa965c2",
+  "find": "[[Game_Mechanics#Life_and_Mana_Steal|Life & Mana Steal]] work on Smite Damage in Project Diablo 2.",
+  "text": "",
+  "why": "left off: leech on Smite needs one live hit"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "checked": [
+   "Melee Splash Radius",
+   "Mana Cost"
+  ],
+  "why": "melee_splash.cpp; skills.txt Sacrifice mana 0"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "find": "* '''Damage to Self''': 3% of Maximum Life",
+  "text": "",
+  "why": "left off: whether the cost is 3% of maximum life needs a live hit (srvdo 64)"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "find": "For a detailed explanation of Sacrifice's mechanics, see below.",
+  "text": "",
+  "why": "left out: the mechanics block is not shown"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Holy Light",
+  "wiki_sha": "3b0b91b7e00a0cb5",
+  "find": "*Prayer: +5-10 Life Healed per Level",
+  "text": "",
+  "why": "left out: our tooltip synergy line says the same"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Holy Light",
+  "wiki_sha": "3b0b91b7e00a0cb5",
+  "checked": [
+   "Damage/Healing Radius",
+   "When targeting an Ally",
+   "When targeting an Enemy"
+  ],
+  "why": "aurarangecalc 6; holy_light.cpp halfHeal/halfDamage; Prayer flat heal from par6/par7"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Charge",
+  "wiki_sha": "9b914c0ca9c339be",
+  "find": "! scope=\"row\" | Melee Splash Radius +%",
+  "text": "",
+  "why": "the wiki's table is by distance, not by level"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Charge",
+  "wiki_sha": "9b914c0ca9c339be",
+  "find": "*'''Mana Cost''': 9",
+  "text": "Melee Splash Radius by distance charged: +20% from 2.66 yards, +40% from 5.33 yards, +60% from 8 yards.",
+  "why": "charge.cpp distance/4*20"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Vengeance",
+  "wiki_sha": "7966d260ace24c38",
+  "checked": [
+   "Cold Length",
+   "Damage Radius",
+   "Damage Chain Distance",
+   "Other Sources"
+  ],
+  "why": "skills.txt Vengeance: ELen 80, aurarangecalc 7, Param6 24; runes.txt and uniqueitems.txt give these skills"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Vengeance",
+  "wiki_sha": "7966d260ace24c38",
+  "find": "For a detailed explanation of Vengeance's mechanics, see below.",
+  "text": "",
+  "why": "left out: the mechanics block is not shown"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Vengeance",
+  "wiki_sha": "7966d260ace24c38",
+  "find": "* Level 1 chain chance increased from 16% to 24%",
+  "text": "* Level 1 chain chance increased from 16% to 22%",
+  "why": "skills.txt Vengeance calc4 min(ln34,95), Param3 22"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Blessed Hammer",
+  "wiki_sha": "0abc2d03d02c4c89",
+  "checked": [
+   "Blessed Hammers phase through",
+   "Blessed Hammer receives increased damage"
+  ],
+  "why": "research/skills/w20-blessed-hammer.md mask 0x180; skills.txt calc1=par1"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Joust",
+  "wiki_sha": "47b46b2d71f54f75",
+  "checked": [
+   "Movement Speed Duration",
+   "Joust minimizes its cooldown",
+   "Joust's Cooldown can be reduced",
+   "Other Sources"
+  ],
+  "why": "skills.txt Joust: auralencalc 50, localdelay max(104-l*5/2,38) less the joustreduction stats"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Fist of the Heavens",
+  "wiki_sha": "8ebfbf7f160cb0de",
+  "checked": [
+   "Fist of the Heavens strikes"
+  ],
+  "why": "skills.txt FoH: calc4 ln12 (50); the bolt has no heal"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Holy Sword",
+  "wiki_sha": "095736474f64f56b",
+  "checked": [
+   "Internal Cooldown",
+   "Parry Chance is improved",
+   "Maximum Parry Chance",
+   "Dexterity has no effect"
+  ],
+  "why": "skills.txt Conversion aurastatcalc1 dm56+toblock/5; holy_sword_parry.cpp"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Holy Nova",
+  "wiki_sha": "545bbd39a033fa9d",
+  "checked": [
+   "Cooldown"
+  ],
+  "why": "skills.txt Holy Nova localdelay 100"
  }
 ]

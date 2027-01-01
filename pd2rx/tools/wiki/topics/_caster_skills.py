@@ -381,9 +381,52 @@ DEFENSIVE_HARD = {
 
 DEFENSIVE_FIXED = {"Redemption": {"Radius": lambda s: f"{yards(s.value('Param1'))} yards"}}
 
+def effect(label, value, rounding="floor"):
+    return (label, rounding, value)
+
+
+def missile_pair(label, missile):
+    return [missile_row(f"{label} ({end})", missile, column) for end, column in (("min", "EMin"), ("max", "EMax"))]
+
+
+DAMAGE_LN = effect("Damage +%", lambda s, n: s.ln(3, n))
+
+COMBAT_ROWS = {
+    "Sacrifice": [effect("Damage +%", lambda s, n: s.ln(1, n)),
+                  effect("Explosion Radius (yards)",
+                         lambda s, n: yards(min(s.value("Param4") + n // 3, 10)), "cut"), ATTACK_RATING],
+    "Smite": [DAMAGE_LN, effect("Stun Length (seconds)", lambda s, n: min(250, s.ln(1, n)) / 25, "dec"),
+              effect("Crushing Blow Efficiency +%", lambda s, n: s.damage("EMax", n)), MANA],
+    "Holy Bolt": [*damage("Magic"),
+                  # the healing is the row's length columns, in frames
+                  effect("Heals (min)", lambda s, n: round(s.length(n) * 25)),
+                  effect("Heals (max)", lambda s, n: round(s.length(n) * 25) + 1), MANA],
+    "Holy Light": [*damage("Magic"), effect("Heals (min)", lambda s, n: s.ln(1, n)),
+                   effect("Heals (max)", lambda s, n: s.ln(3, n)), MANA],
+    "Zeal": [DAMAGE_LN, ATTACK_RATING, MANA],
+    "Charge": [DAMAGE_LN, ATTACK_RATING, MANA],
+    "Vengeance": [*FIRE, *COLD, *LIGHTNING, effect("Elemental Damage +%", lambda s, n: s.ln(1, n)),
+                  effect("Chance to Chain %", lambda s, n: min(s.ln(3, n), 95)), ATTACK_RATING, MANA],
+    "Blessed Hammer": [*damage("Magic"), MANA],
+    "Holy Shield": [*damage("Smite", columns=("MinDam", "MaxDam"), name="Smite Damage +"),
+                    effect("Defense +%", lambda s, n: s.ln(3, n)),
+                    effect("Block Chance +%", lambda s, n: s.dm(5, 6, n)),
+                    effect("Duration (seconds)", lambda s, n: s.ln(1, n) / 25, "dec"), MANA],
+    "Joust": [effect("Damage +%", lambda s, n: s.ln(1, n)), effect("Critical Strike +%", lambda s, n: min(s.ln(3, n), 75)),  # PickStrike caps at 75
+              ATTACK_RATING, effect("Movement Speed +%", lambda s, n: min(3 + 2 * n, 65)),
+              effect("Cooldown (seconds)", lambda s, n: max(104 - n * 5 // 2, 38) / 25, "dec"), MANA],
+    "Fist of the Heavens": [*LIGHTNING, *missile_pair("Bolt Magic Damage", "fistoftheheavensbolt"), MANA],
+    "Holy Sword": [effect("Damage to Demons/Undead +%", lambda s, n: s.ln(3, n)),
+                   effect("Chance to Parry % (before Block)", lambda s, n: s.dm(5, 6, n)),
+                   effect("Duration (seconds)", lambda s, n: s.ln(1, n) / 25, "dec"), MANA],
+    "Holy Nova": [*damage("Magic"), effect("Heals", lambda s, n: s.ln(1, n)), MANA],
+}
+
+COMBAT_HARD = {"Smite": [("Crushing Blow +%", "floor", lambda s, n: 5 + n)]}
+
 PALADIN = {"charclass": "pal", "class": "Paladin", "frames": 68,
            "icons": "files/data/hd/global/ui/spells/paladin/paskillicon.sprite",
-           "trees": ["Defensive Auras", "Offensive Auras", "Combat Skills (Paladin)"]}  # "All Paladin Skills"
+           "trees": ["Defensive Auras", "Offensive Auras", "Combat Skills (Paladin)", "Combat Skills (Paladin) 2"]}  # "All Paladin Skills"
 
 
 # "anchor" is a skill on the tab of the class's tree that the page lists.
@@ -395,6 +438,13 @@ PAGES = {
     "Offensive Auras": {
         "topic": "paladin-offensive-auras", "owner": PALADIN, "anchor": "Might",
         "rows": OFFENSIVE_ROWS, "hard": OFFENSIVE_HARD,
+    },
+    "Combat Skills (Paladin)": {
+        "topic": "paladin-combat", "owner": PALADIN, "anchor": "Smite",
+        "rows": COMBAT_ROWS, "hard": COMBAT_HARD,
+        # one in-game page of all thirteen is over 1,000 widgets; the second holds the wiki's last seven sections
+        "second": ("Combat Skills (Paladin) 2", ("Vengeance", "Blessed Hammer", "Holy Shield", "Joust",
+                                                 "Fist of the Heavens", "Holy Sword", "Holy Nova")),
     },
     "Summoning Spells": {
         "topic": "necromancer-summoning", "owner": NECROMANCER, "anchor": "Raise Skeleton Warrior",
