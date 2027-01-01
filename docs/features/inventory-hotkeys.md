@@ -152,9 +152,9 @@ the host can still refuse it (a full Cube, a changed item), so check the Cube. S
 
 On Personal or ordinary Shared pages, guests can Ctrl + Shift + left click any occupied cell of
 nonstacking armor, weapons, rings, amulets, jewels and charms. Quest items and containers are excluded.
-Carry the Cube, empty the cursor and leave room in it. Keep the stash open.
-Plain stacks (stacked runes and gems, keys, tomes, arrows, throwing weapons) of up to 50 on Personal move
-whole. A larger stack, a stock-tab stackable or a Shared-page stack (its count reads 0, #1820) stays put.
+Own a Cube (backpack or personal stash), empty the cursor and leave room in it. Keep the stash open.
+Plain stacks (keys, tomes, arrows, throwing weapons) of up to 50 on Personal move
+whole. A larger stack, a stock-tab stackable (runes, gems) or a Shared-page stack (its count reads 0, #1820) stays put.
 The item goes straight to the Cube by one request (#1423), with the results of the table above.
 Reserved pages and stock stack tabs are outside this shortcut.
 
