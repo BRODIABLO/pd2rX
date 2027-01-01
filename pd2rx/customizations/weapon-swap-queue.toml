@@ -44,7 +44,7 @@ why = "CelestialRayOne's MIT notice for the ported Weapon Swap Queue, which the 
 verify = "NOTICE.md lists Weapon Swap Queue with its author, license and source."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Skill Controls"
 section = ""
 mark = "new"
 text = "A weapon swap pressed during an attack or a cast runs when the animation ends."

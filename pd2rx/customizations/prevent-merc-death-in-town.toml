@@ -20,7 +20,7 @@ why = "Host check of the amount the rule leaves in and out of town, for each hir
 verify = "plugin/build.ps1 -Tests runs merc_town_check."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Quality of Life"
 section = ""
 mark = "new"
 text = "In town, poison and other lingering damage leaves your mercenary at 1 life instead of killing it."

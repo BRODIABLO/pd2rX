@@ -34,7 +34,7 @@ why = "How the feature plays and how it works."
 verify = "Read it."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Maps and MapSense"
 section = ""
 mark = "new"
 text = "Right-click a map orb, then click a map in the inventory to use it without the Cube."

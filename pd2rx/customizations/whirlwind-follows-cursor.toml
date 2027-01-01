@@ -83,7 +83,7 @@ why = "A steered Whirlwind is unlike PD2's fixed line."
 verify = "py -3 -m unittest discover -s tools/tests -p test_deviation_tables.py"
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Skill Controls"
 section = ""
 mark = "changed"
 text = "A held Whirlwind follows the cursor or the left stick and ends when you let go."

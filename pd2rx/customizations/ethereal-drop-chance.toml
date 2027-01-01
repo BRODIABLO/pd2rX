@@ -9,7 +9,7 @@ why = "A drop that can be ethereal is ethereal 7 percent of the time where D2R r
 verify = "The companion logs 'loaded: enabled=true ... chance=7%; set=allowed' at load, and a large sample of drops on eligible bases shows about 7% ethereal."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Drops"
 section = ""
 mark = "changed"
 text = "An item that can be ethereal drops ethereal 7% of the time."

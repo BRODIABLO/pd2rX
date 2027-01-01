@@ -17,7 +17,7 @@ why = "As terror-zone-chests."
 verify = "plugin/build.ps1 -Tests runs terror_zone_chests_check."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Drops"
 section = ""
 mark = "changed"
 text = "In a terrorized Hell zone, chests drop from the last act's loot table."

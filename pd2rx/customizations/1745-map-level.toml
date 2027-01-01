@@ -279,7 +279,7 @@ why = "The page said most map drops are magic (BRODIABLO/Diablo#1745)."
 verify = "Read the Maps roll normal, magic or rare bullet."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Maps and MapSense"
 section = ""
 mark = "changed"
 text = "Tier 1 to 3 maps roll their quality at item level 60, as in PD2."

@@ -44,7 +44,7 @@ why = "Meshif sails without Jerhyn: the quest log sends the player straight to M
 verify = "Take Tyrael's portal home: The Seven Tombs quest log reads \"Talk to Meshif.\""
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Campaign Changes"
 section = ""
 mark = "changed"
 text = "Meshif offers the trip east without a talk with Jerhyn first."

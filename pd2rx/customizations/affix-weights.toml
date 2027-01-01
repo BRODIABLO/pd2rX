@@ -2716,7 +2716,7 @@ why = "Pins the parity fixture whose one input digest was changed by hand. A PD2
 verify = "python tools/upstream_reference.py verify passes."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Drops"
 section = ""
 mark = "changed"
 text = "Strong magic and rare affixes roll more often and weak ones less; no affix rolls higher."

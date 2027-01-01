@@ -57,7 +57,7 @@ why = "core-ui builds the sources of the bulk_skill_points_parts folder (Bulk Sk
 verify = "plugin/build.ps1 builds core-ui with bulk_skill_points.cpp."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Quality of Life"
 section = ""
 mark = "new"
 text = "Ctrl + click on a skill spends several skill points at once."

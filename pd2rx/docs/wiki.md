@@ -217,7 +217,8 @@ pd2r = "..."          # PD2R's behavior, only and always with "changed"
 ```
 
 A change no page has to mention has one table with only `skip = "why"`: tools, CI, a fix players do not see, or numbers
-the table marks already show. A rule without a page of its own goes to `What pd2rX Adds`, section `""`.
+the table marks already show. A rule without a page of its own goes to its topic page among the "pd2rX Features" pages (the file name in
+`pd2rx/wiki/pages/pd2rx-features/` with spaces, as `Quality of Life`), section `""`.
 
 A section that an existing page lacks stops the site build. A page that is not built yet is listed in `report.json` under
 `unbuilt_rules`. `rules.problems` also names a changed register file without `[[wiki]]`, for the pull request check. The

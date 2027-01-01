@@ -912,7 +912,7 @@ why = "Elite base boost x1.25: downgrade weight 1655 -> 1324, so the class falls
 verify = "Large drop sample from a monster using Act 5 (H) Bow C: more exceptional and elite bases, fewer normal bases."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Drops"
 section = ""
 mark = "changed"
 text = "Elite weapon and armor bases drop a little more often."

@@ -70,7 +70,7 @@ why = "PD2's Orb of Fortification text has the line 'Monsters have +100% chance 
 verify = "Legacy graphics: hover the orb."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Maps and MapSense"
 section = ""
 mark = "changed"
 text = "Maps can be magic again, as in PD2."

@@ -42,7 +42,7 @@ why = "Says where the map portal opens on the waypoint."
 verify = "Read the Decisions section."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Maps and MapSense"
 section = ""
 mark = "changed"
 text = "A map opened on the Harrogath waypoint puts its portal beside the waypoint."

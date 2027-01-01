@@ -51,7 +51,7 @@ why = "MadMike's MIT notice for the ported Rack Randomizer, which the repository
 verify = "NOTICE.md lists Rack Randomizer with its author, license and source."
 
 [[wiki]]
-page = "What pd2rX Adds"
+page = "Drops"
 section = ""
 mark = "new"
 text = "Offline, weapon racks and armor stands roll a random base instead of the one the map seed fixes."
