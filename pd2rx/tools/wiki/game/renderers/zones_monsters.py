@@ -8,10 +8,10 @@ NAME_SHARE = 0.34  # of the page's width, for the first column
 ROWS = 40  # lines of one text box; a longer table goes on under a repeated head
 
 
-def grid(column, rows):
+def grid(column, rows, share=NAME_SHARE):
     """A long table as one text box per column, so it costs few widgets."""
     cells = [[pages.plain(x) for x in line] for line in rows]
-    first = pages.TEXT_WIDTH * NAME_SHARE
+    first = pages.TEXT_WIDTH * share
     count = len(cells[0]) - 1
     widths = [first] + [(pages.TEXT_WIDTH - first - 20) / count] * count
     size = min(column.font.fit(text, widths[i] - pages.MIN_GAP, SIZE)
@@ -41,7 +41,7 @@ def page(font, topic, page):
                                 40 if entry["level"] == 2 else 34) + 10
         for block in entry["blocks"]:
             if block["type"] == "grid":
-                grid(column, block["rows"])
+                grid(column, block["rows"], block.get("share", NAME_SHARE))
             else:
-                prose.draw(column, block, {})
+                prose.draw(column, block, entry.get("links", {}))
     return topic["title"], page["label"], page["title"], column

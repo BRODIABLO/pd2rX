@@ -22,6 +22,6 @@ def render(page, entry, picture):
         wide = table == "table" and len(block["rows"][0]) >= WIDE
         if wide:
             page.add('<div class="wn">')
-        prose.render(page, {**entry, "level": 0, "links": {}, "blocks": [{**block, "type": table}]}, picture)
+        prose.render(page, {**entry, "level": 0, "links": entry.get("links", {}), "blocks": [{**block, "type": table}]}, picture)
         if wide:
             page.add("</div>")
