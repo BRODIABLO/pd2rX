@@ -12,7 +12,7 @@ namespace hotkeys::binds {
 namespace {
 namespace net = D2RL::Network;
 namespace life = D2RL::Lifecycle;
-constexpr uint16_t Welcome = 1, Transfer = 2, Identify = 3, EmptyCube = 4;
+constexpr uint16_t Welcome = 1, Transfer = 2, Identify = 3, EmptyCube = 4, StashUpgrade = 5;
 constexpr uint64_t Version = 0x5044325242494e03ULL;
 const D2RL::NetworkService* network;
 const D2RL::ThreadService* threads;
@@ -32,11 +32,11 @@ struct Peer {
 	uint64_t epoch, last;
 	uintptr_t ticket;
 	Request pending;
-	uint16_t intent;  // the pending request's message: Transfer, Identify or EmptyCube
+	uint16_t intent;  // the pending request's message: Transfer, Identify, EmptyCube or StashUpgrade
 };
 
 constexpr bool ValidFor(uint16_t intent, const Request& r) noexcept {
-	return intent == Identify ? ValidIdentify(r) : intent == EmptyCube ? ValidEmpty(r) : intent == Transfer && Valid(r);
+	return intent == Identify ? ValidIdentify(r) : intent == EmptyCube ? ValidEmpty(r) : intent == StashUpgrade ? ValidUpgrade(r) : intent == Transfer && Valid(r);
 }
 std::array<Peer, 8> peers {};
 std::mutex guard;
@@ -72,6 +72,7 @@ void Dispatch(const D2RL::PluginContext* ctx, void* token) noexcept {
 	}
 	if (job.intent == Identify) ExecuteIdentify(player, job.pending);
 	else if (job.intent == EmptyCube) ExecuteEmpty(player, job.pending);
+	else if (job.intent == StashUpgrade) ExecuteUpgrade(player, job.pending);
 	else Execute(player, job.pending);
 }
 
@@ -207,6 +208,8 @@ bool Send(const items::ItemInfo& item, ConnectionId expected) noexcept { return 
 bool SendIdentify(const items::ItemInfo& item) noexcept { return Ask(Identify, item, CurrentGuest()); }
 
 bool SendEmpty(const items::ItemInfo& cube) noexcept { return Ask(EmptyCube, cube, CurrentGuest()); }
+
+bool SendUpgrade(uint32_t classId) noexcept { return Ask(StashUpgrade, {.runtimeId = classId, .container = C::AdvancedStash}, CurrentGuest()); }
 
 bool Install(const D2RL::PluginContext* ctx, const D2RL::ThreadService* service) noexcept {
 	context = ctx;

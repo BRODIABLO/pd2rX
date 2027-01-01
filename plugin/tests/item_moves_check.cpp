@@ -46,6 +46,12 @@ bool hotkeys::IsCubeLeft(uint32_t mods) noexcept {
 	using D2RL::ItemInteractions::Modifier;
 	return mods == (D2RL::ItemInteractions::ModifierBit(Modifier::Control) | D2RL::ItemInteractions::ModifierBit(Modifier::Shift));
 }
+static uint32_t g_upgradable = 0, g_upgraded = 0;  // #2055: the one class with an upgrade, and the clicks that asked for it
+bool hotkeys::stash_upgrade::Has(uint32_t classId) noexcept { return classId == g_upgradable; }
+bool hotkeys::stash_upgrade::Click(uint32_t) noexcept {
+	++g_upgraded;
+	return true;
+}
 void hotkeys::shard::PutAway() noexcept { ++g_putAway; }
 void hotkeys::DropSound(uint32_t) noexcept { ++g_sounds; }
 auto stash_affinity::ViewPage() noexcept -> uint32_t { return g_view; }
@@ -380,6 +386,58 @@ int LeftCube() {
 	return failed;
 }
 
+// #2055: Shift + right click on a tab's stack with an upgrade asks for it and takes nothing out; every other take stays.
+int g_takes = 0;
+int TabUpgrades(D2RL::InventoryService& inventory) {
+	static D2RL::WidgetService widgets {};
+	static D2RL::DataTableService tables {};
+	static D2RL::ThreadService threads {};
+	static const char* hovered;
+	widgets.getUiFocus = [](const PluginContext*, D2RL::Widgets::UiFocus* focus) noexcept {
+		std::snprintf(focus->hovered.widgetName, sizeof focus->hovered.widgetName, "%s", hovered);
+		return D2RL::Widgets::Result::Success;
+	};
+	tables.findRowByCode = [](const PluginContext*, D2RL::DataTables::Bank, D2RL::DataTables::TableId, uint32_t code, D2RL::DataTables::RowView* row) noexcept {
+		row->rowIndex = code == items::MakeItemCode("r07") ? 615 : 641;
+		return D2RL::DataTables::Result::Success;
+	};
+	threads.runOnGameThread = [](const PluginContext*, D2RL::Threads::Callback callback, void*) noexcept {
+		g_takes += callback == TakeNow;
+		return D2RL::Threads::Result::Success;
+	};
+	inventory.getCursorItem = [](const PluginContext*, D2RL::PlayerHandle, D2RL::ItemHandle*) noexcept { return inv::Result::NotFound; };
+	inventory.getAdvancedStashEntry = [](const PluginContext*, D2RL::UnitHandle, uint32_t, inv::AdvancedStashEntry* out) noexcept {
+		out->count = 9;
+		return inv::Result::Success;
+	};
+	g_widgets = &widgets;
+	g_tables = &tables;
+	g_threads = &threads;
+	g_upgradable = 615;
+	D2RL::Input::InputEvent click {};
+	click.device = D2RL::Input::InputDevice::Mouse;
+	click.kind = D2RL::Input::InputEventKind::Down;
+	const auto press = [&](D2RL::Input::MouseButton button, uint32_t held) {
+		g_takes = 0, g_upgraded = 0;
+		click.code = static_cast<uint32_t>(button);
+		click.modifiers = held;
+		return OnInput(nullptr, &click, nullptr) == D2RL::Input::InputEventResult::Consume;
+	};
+	using D2RL::Input::MouseButton;
+	int failed = 0;
+	hovered = "advancedstashrunes/r07";
+	if (!press(MouseButton::Right, 0x01) || g_upgraded != 1 || g_takes != 0) failed = 120;
+	if (!press(MouseButton::Left, 0x04) || g_upgraded != 0 || g_takes != 1) failed = 121;
+	if (press(MouseButton::Right, 0x05) || g_upgraded != 0 || g_takes != 0) failed = 122;
+	g_move.open = true;
+	if (!press(MouseButton::Right, 0x01) || g_upgraded != 0) failed = 123;  // a guest's take is still running
+	g_move.open = false;
+	hovered = "advancedstashrunes/r33";
+	if (!press(MouseButton::Right, 0x01) || g_upgraded != 0 || g_takes != 1) failed = 124;
+	g_threads = nullptr;
+	return failed;
+}
+
 // A joined client's take finds the tab's stack among all the items of its class. The places are as the SDK gave them on 1.4.2: a
 // stack put in the tab in this game, one the game was loaded with, and what must never be taken for it.
 int TabStacks(D2RL::UnitService& units, D2RL::InventoryService& inventory) {
@@ -596,6 +654,7 @@ int main() {
 	if (failed == 0) failed = MapSlots(inventory);
 	if (failed == 0) failed = GridStashBind();
 	if (failed == 0) failed = LeftCube();
+	if (failed == 0) failed = TabUpgrades(inventory);
 	if (failed == 0) failed = TabStacks(unitService, inventory);
 	if (failed == 0) failed = Installs();  // last: it replaces every service
 	if (failed != 0) std::printf("item_moves_check: case %d failed\n", failed);

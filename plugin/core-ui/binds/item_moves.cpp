@@ -11,6 +11,7 @@
 #include "shard_corrupt.h"
 #include "stock_take.h"
 #include "cube_owner.h"
+#include "stash_upgrade.h"
 #include "log.h"
 #include "map_grid.h"
 #include "map_slots.h"
@@ -365,14 +366,15 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 	bool ours = false;
 	if (uint32_t classId = 0; CellClass(entry, &classId)) {
 		const bool cube = pad && controller_split::ModifierAndRbHeld();
+		const bool upgrade = right && mods == ModifierBit(Modifier::Shift) && hotkeys::stash_upgrade::Has(classId);  // #2055: in place of the take
 		uint32_t limit = 0;
 		if (right && mods == ModifierBit(Modifier::Shift) && hotkeys::StashBindIsShiftRight()) limit = 50;  // #2180
 		if (left && mods == ModifierBit(Modifier::Control)) limit = 50;                                      // #2185
 		if (cube) limit = 50;                                                                                // #2899
 		else if (pad && controller_split::RbAloneHeld()) limit = 5;                                          // #1515
-		if (limit != 0 && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
+		if ((limit != 0 || upgrade) && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
 		inventory_lock::CancelStock();
-		ours = limit != 0 && TakeFromTab(classId, limit, cube);
+		ours = upgrade ? hotkeys::stash_upgrade::Click(classId) : limit != 0 && TakeFromTab(classId, limit, cube);
 	} else if (items::ItemInfo info {}; (bound || (pad && controller_split::ModifierAndRbHeld())) && MapSlotItem(entry, &info, pad)) {
 		// #1620: consumed, so the button under the pad focus does not also take from the slot. What the chord does not move
 		// (a single map) stays the button's, as on any stash cell

@@ -3,7 +3,8 @@
 //   Shift + right click         move it to the stash, or back to the inventory when it is in the stash or Cube
 //   Ctrl + Shift + left click   move it to the Cube (Cube open or not), or from the Cube back to the inventory; a potion that
 //                               the mercenary's belt takes is left to Merc Belt
-// Fixed: Shift + right click on the Horadric Cube empties it into the inventory (BRODIABLO/Diablo#2055, binds/cube_clicks.cpp).
+// Fixed: Shift + right click on the Horadric Cube empties it into the inventory (BRODIABLO/Diablo#2055, binds/cube_clicks.cpp),
+// and on a stash tab's stack with a Cube upgrade it makes one upgrade (binds/stash_upgrade.cpp).
 // Off by default: drop, PD2's Ctrl + right click (pd2rX gives that click to identify, BRODIABLO/Diablo#1564).
 // d2rloader\config\core-ui-hotkeys.toml (written on first run) rebinds each action as "modifiers+button", e.g. cube = "alt+right".
 //
@@ -21,6 +22,7 @@
 #include "hotkey_gate.h"
 #include "binds/guest_stash.h"
 #include "binds/cube_clicks.h"
+#include "binds/stash_upgrade.h"
 #include "binds/cube_owner.h"
 #include "binds/item_moves.h"
 #include "binds/receipt.h"
@@ -638,6 +640,10 @@ void binds::ExecuteEmpty(D2RL::PlayerHandle player, const binds::Request& reques
 	Run({.act = Act::Cube, .player = player, .code = request.code, .runtimeId = request.id, .container = request.from, .sound = 0, .empty = true});
 }
 
+void binds::ExecuteUpgrade(D2RL::PlayerHandle player, const binds::Request& request) noexcept {
+	if (binds::ValidUpgrade(request)) stash_upgrade::Run(player, request.id);
+}
+
 auto SendGuestTransfer(Act act, const items::ItemInfo& item) noexcept -> bool {
 	if (act == Act::Cube) return binds::Send(item);
 	if (act == Act::Identify) return binds::SendIdentify(item);
@@ -705,6 +711,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	if (const Bind& cube = g_binds[static_cast<int>(Act::Cube)]; right && !cube_clicks::Install(context, g_inventory, g_items, {cube.mods, cube.right, cube.on, Chord(cube)})) {
 		plog::Warn("hotkeys: the tooltip's Cube lines are off (no tooltip service)");
 	}
+	if (right && !stash_upgrade::Install(context, g_inventory, g_items)) plog::Warn("hotkeys: stash tab upgrades are off (an SDK 0.6.0 service is missing)");
 	const Bind& bind = g_binds[static_cast<int>(Act::Identify)];
 	if (identifies && bind.on && (right || !bind.right)) {
 		// D2R's drop line names Ctrl + right click, so it goes only when that click is ours and does not drop

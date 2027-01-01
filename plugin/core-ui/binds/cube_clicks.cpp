@@ -2,6 +2,7 @@
 #include "cube_clicks.h"
 
 #include "shard_corrupt.h"
+#include "stash_upgrade.h"
 #include "../inventory_lock.h"
 #include "cube_owner.h"
 #include "log.h"
@@ -79,7 +80,10 @@ void __cdecl AddLine(const D2RL::PluginContext* context, shared::ItemTooltipEven
 	    g_inventory->getLocalPlayer(context, &player) != inv::Result::Success) return;
 	try {
 		std::string line;
-		if (IsCube(item) && CanEmpty(player)) line = Line("Shift + Right Click", "Empty");
+		if (item_moves::InTab(item)) {
+			const std::string what = stash_upgrade::What(item.classId);
+			if (!what.empty()) line = Line("Shift + Right Click", what);
+		} else if (IsCube(item) && CanEmpty(player)) line = Line("Shift + Right Click", "Empty");
 		else if (WouldGoIn(player, item)) line = Line(g_bind.chord, "Move to Cube");
 		if (line.empty() || line.size() + 1 > event->capacity) return;
 		std::memcpy(event->text, line.c_str(), line.size() + 1);

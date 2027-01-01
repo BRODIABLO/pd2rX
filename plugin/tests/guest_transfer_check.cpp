@@ -6,7 +6,7 @@ namespace hotkeys::binds {
 namespace {
 void* queued;
 uint64_t welcome;
-unsigned executed, identified, emptied;
+unsigned executed, identified, emptied, upgraded;
 bool stale, busy, reassigned;
 int failures;
 void Check(bool ok, const char* label) {
@@ -30,6 +30,11 @@ void ExecuteIdentify(D2RL::PlayerHandle player, const Request& r) noexcept {
 void ExecuteEmpty(D2RL::PlayerHandle player, const Request& r) noexcept {
 	Check(player == 21 && r.id == 7 && r.code == Box && r.from == C::PersonalStash, "resolved guest and its Cube");
 	++emptied;
+}
+
+void ExecuteUpgrade(D2RL::PlayerHandle player, const Request& r) noexcept {
+	Check(player == 21 && r.id == 615, "resolved guest and its rune");
+	++upgraded;
 }
 
 int Test() {
@@ -142,6 +147,22 @@ int Test() {
 	empty();
 	Dispatch(nullptr, queued);
 	Check(emptied == 1 && identified == 1 && executed == 3, "emptying runs once, and as nothing else");
+	// An upgrade names an item class in a stash tab, and runs once.
+	const auto upgrade = [&] { Receive(nullptr, channel, 11, StashUpgrade, &r, sizeof(r), nullptr); };
+	++r.serial;
+	queued = nullptr;
+	upgrade();
+	r.code = 0;
+	r.id = 615;
+	upgrade();
+	Check(!queued, "an upgrade names no item and no other place");
+	r.from = C::AdvancedStash;
+	upgrade();
+	Dispatch(nullptr, queued);
+	upgrade();
+	Dispatch(nullptr, queued);
+	Check(upgraded == 1 && emptied == 1 && executed == 3, "an upgrade runs once, and as nothing else");
+	r.id = 7;
 	r.code = 42;
 	r.from = C::Inventory;
 	++r.serial;

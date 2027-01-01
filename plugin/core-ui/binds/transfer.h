@@ -10,7 +10,7 @@ namespace items = D2RL::Items;
 using C = items::ItemContainer;
 constexpr auto Box = items::MakeItemCode('b', 'o', 'x', ' ');
 
-// Channel 4 v3 has three intents: a Cube move, an identify and emptying the Cube, whose item is the Cube itself. The sender supplies no player, destination, handle or debit.
+// Channel 4 v3 has four intents: a Cube move, an identify, emptying the Cube, whose item is the Cube itself, and a stash upgrade. The sender supplies no player, destination, handle or debit.
 struct Request {
 	uint64_t session, serial;
 	uint32_t id, code;
@@ -39,13 +39,20 @@ constexpr bool ValidEmpty(const Request& r) noexcept {
 	return r.session && r.serial && r.id && r.code == Box && (r.from == C::Inventory || r.from == C::PersonalStash);
 }
 
+// A stash tab's upgrade names the item class only, in id. The host reads the recipe and the counts.
+constexpr bool ValidUpgrade(const Request& r) noexcept {
+	return r.session && r.serial && r.id && !r.code && r.from == C::AdvancedStash;
+}
+
 void Execute(D2RL::PlayerHandle player, const Request& request) noexcept;
 void ExecuteIdentify(D2RL::PlayerHandle player, const Request& request) noexcept;
 void ExecuteEmpty(D2RL::PlayerHandle player, const Request& request) noexcept;
+void ExecuteUpgrade(D2RL::PlayerHandle player, const Request& request) noexcept;
 bool Install(const D2RL::PluginContext* context, const D2RL::ThreadService* threads) noexcept;
 bool Send(const items::ItemInfo& item) noexcept;
 bool SendIdentify(const items::ItemInfo& item) noexcept;
 bool SendEmpty(const items::ItemInfo& cube) noexcept;
+bool SendUpgrade(uint32_t classId) noexcept;
 struct ConnectionId {
 	uintptr_t generation;
 	uint64_t epoch;

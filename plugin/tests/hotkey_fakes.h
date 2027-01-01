@@ -7,12 +7,13 @@
 #include "../core-ui/binds/transfer.h"
 #include "../core-ui/stash_affinity.h"
 #include "../core-ui/stash_tabs.h"
-// the real one: it only needs the services and the fakes below
+// the real ones: they only need the services and the fakes below
+#include "../core-ui/binds/stash_upgrade.cpp"
 #include "../core-ui/binds/cube_clicks.cpp"
 
 int g_identified = 0;
 bool g_guest = false;                       // a joined TCP/IP client
-uint32_t g_started = 0, g_sentEmpty = 0;    // the item of a guest's request to the Cube, and the Cube of one to empty it
+uint32_t g_started = 0, g_sentEmpty = 0, g_sentUpgrade = 0;  // the item of a guest's request to the Cube, the Cube of one to empty it, the class of an upgrade
 bool (*g_fits)(const D2RL::Items::ItemInfo&, D2RL::Items::ItemContainer) = nullptr;  // null: everything fits
 
 namespace stash_affinity {
@@ -62,6 +63,10 @@ bool Send(const items::ItemInfo&) noexcept { return false; }
 bool SendIdentify(const items::ItemInfo&) noexcept { return false; }
 bool SendEmpty(const items::ItemInfo& cube) noexcept {
 	g_sentEmpty = cube.runtimeId;
+	return true;
+}
+bool SendUpgrade(uint32_t classId) noexcept {
+	g_sentUpgrade = classId;
 	return true;
 }
 }  // namespace hotkeys::binds
