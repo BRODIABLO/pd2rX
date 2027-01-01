@@ -144,7 +144,8 @@ output says so.
 
 `build_wiki.py site` compares its tables with those of the latest pd2rX release (`--release auto`, the default, asks
 GitHub; `--release TAG` and `--release none` do not). A value that differs is marked "next release" and shows the
-released value. Every page names the commit and the release it was built from. While there is no release, pages say
+released value. On item and table pages this covers each detail line, stat line and cell, new and removed items and
+rows; entries of one name are paired with the release's most alike one. Every page names the commit and the release it was built from. While there is no release, pages say
 so and nothing is marked.
 
 ## A page group's lane
