@@ -28,6 +28,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <string_view>
 
 namespace {
 
@@ -50,6 +51,7 @@ constexpr uint32_t IronGolem = 291;  // monstats irongolem: the loader names no 
 
 const D2RL::UnitService* g_units = nullptr;
 std::atomic<bool> g_enabled {true}, g_failed {false};
+std::atomic<bool> g_trace {false};  // `safe-arrival-trace on`, a test aid, off at start
 // Host game thread only
 arrival::Guards g_guards;
 uint64_t g_game = 0;
@@ -58,6 +60,14 @@ std::atomic<uint32_t> g_started {0}, g_acted {0}, g_hits {0}, g_blows {0}, g_tic
 
 auto On() noexcept -> bool {
 	return g_enabled.load(std::memory_order_relaxed) && !g_failed.load(std::memory_order_relaxed);
+}
+
+// Off by default: no log line per arrival or act (AGENTS.md)
+template <typename... Args>
+void Trace(const char* format, Args... args) noexcept {
+	if (g_trace.load(std::memory_order_relaxed)) {
+		plog::Info(format, args...);
+	}
 }
 
 auto Info(const D2RL::PluginContext* context, D2RL::UnitHandle unit, units::UnitInfo& info) noexcept -> bool {
@@ -111,7 +121,7 @@ auto PlayerBehind(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noe
 void Place(D2RL::UnitHandle player, const units::UnitInfo& info) noexcept {
 	if (g_guards.At(player, info.levelId, info.x, info.y, GetTickCount64())) {
 		++g_started;
-		plog::Info("safe arrival: unit %u is safe in area %u until he acts", info.identity.id, info.levelId);
+		Trace("safe arrival: unit %u is safe in area %u until he acts", info.identity.id, info.levelId);
 	}
 }
 
@@ -149,7 +159,7 @@ void __cdecl OnPlayer(const D2RL::PluginContext* context, const life::HostPlayer
 		const uint32_t level = Info(context, event->unit, info) ? info.levelId : 0;
 		g_guards.Start(event->unit, level, GetTickCount64());
 		++g_started;
-		plog::Info("safe arrival: unit %u joined area %u and is safe until he acts", info.identity.id, level);
+		Trace("safe arrival: unit %u joined area %u and is safe until he acts", info.identity.id, level);
 	}
 }
 
@@ -169,6 +179,16 @@ auto __cdecl PlacePlayer(const D2RL::PluginContext* context, const units::Player
 	return units::Visit::Continue;
 }
 
+// The player acted: his protection is over
+void Acted(const D2RL::PluginContext* context, D2RL::UnitHandle player, uint32_t opcode) noexcept {
+	++g_acted;
+	if (g_trace.load(std::memory_order_relaxed)) {
+		units::UnitInfo info {};
+		(void)Info(context, player, info);
+		plog::Info("safe arrival: over, command %u, unit %u", opcode, info.identity.id);
+	}
+}
+
 void __cdecl OnFrame(const D2RL::PluginContext* context, const D2RL::Threads::HostFrameEvent* event, void*) noexcept {
 	if (event == nullptr) {
 		return;
@@ -186,7 +206,7 @@ void __cdecl OnFrame(const D2RL::PluginContext* context, const D2RL::Threads::Ho
 		g_guards.Frame(static_cast<int32_t>(event->framesSinceLast), [&](uint64_t player) noexcept {
 			units::UnitInfo info {};
 			return Info(context, player, info) ? info.mode : 0u;
-		});
+		}, [&](uint64_t player, uint32_t opcode) noexcept { Acted(context, player, opcode); });
 	}
 	(void)g_units->forEachPlayer(context, PlacePlayer, nullptr, nullptr);
 }
@@ -200,16 +220,16 @@ void __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	if (g_units->handleFromPlayer(context, event->player, &player) != units::Result::Success) {
 		return;
 	}
-	const bool local = g_input.On() && g_units->getLocalPlayer(context, &here) == units::Result::Success && here == player;
+	// A walk needs a press that moves him, another act any press since the arrival
+	const bool walk = arrival::ActOf(event->opcode) == arrival::Act::Walk;
+	const bool local = (walk ? g_input.On() : g_input.SeesAll()) && g_units->getLocalPlayer(context, &here) == units::Result::Success && here == player;
 	uint64_t at = 0;
 	for (const arrival::Guard& guard : g_guards.All()) {
 		at = guard.player == player ? guard.at : at;
 	}
-	if (g_guards.Command(player, event->opcode, local, local && g_input.Pressed(at, GetTickCount64()))) {
-		++g_acted;
-		units::UnitInfo info {};
-		(void)Info(context, player, info);
-		plog::Info("safe arrival: over, command %u, unit %u", static_cast<unsigned>(event->opcode), info.identity.id);
+	const bool pressed = local && (walk ? g_input.Pressed(at, GetTickCount64()) : g_input.Touched(at));
+	if (g_guards.Command(player, event->opcode, local, pressed)) {
+		Acted(context, player, event->opcode);
 	}
 }
 
@@ -259,6 +279,22 @@ void __cdecl OnState(const D2RL::PluginContext* context, combat::TimedStateEvent
 		event->action = combat::StateAction::Reject;
 		++g_states;
 	}
+}
+
+// --- the trace -----------------------------------------------------------------------------------------------------------
+
+auto TraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* command, void*) noexcept -> D2RL::ConsoleCommandResult {
+	if (command == nullptr || command->plugin == nullptr) {
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	const std::string_view args = command->args != nullptr ? std::string_view(command->args, command->argsLength) : "";
+	if (args != "on" && args != "off") {
+		command->plugin->WriteConsoleMessage("safe-arrival-trace: usage `safe-arrival-trace on|off`");
+		return D2RL::ConsoleCommandResult::Failed;
+	}
+	g_trace.store(args == "on", std::memory_order_relaxed);
+	command->plugin->WriteConsoleMessage(args == "on" ? "safe-arrival-trace: on" : "safe-arrival-trace: off");
+	return D2RL::ConsoleCommandResult::Handled;
 }
 
 // --- the switch and the install ------------------------------------------------------------------------------------------
@@ -391,7 +427,11 @@ auto InstallSafeArrival(const D2RL::PluginContext* context, char* report, size_t
 	if (why != nullptr) {
 		g_failed = true;
 	} else if (!g_input.Install(context)) {
-		plog::Warn("safe arrival: the player's own input is not known, every walk command a second after the arrival counts");
+		plog::Warn("safe arrival: the player's own input is not fully known, their first commands are judged like a guest's");
+	}
+	if (!context->RegisterConsoleCommand("safe-arrival-trace", TraceCommand,
+	                                     "`safe-arrival-trace on|off` (dev) logs each protected arrival and each act that ends the protection.")) {
+		plog::Warn("safe-arrival-trace: the console command is not registered");
 	}
 	plog::Info("safe arrival: no damage after a loading screen %s%s%s", why == nullptr ? "on (SDK listeners)" : "FAILED (",
 	           why == nullptr ? "" : why, why == nullptr ? "" : ")");

@@ -1,6 +1,7 @@
 // The real input of the player at this PC (BRODIABLO/Diablo#2057): the game sends some walk commands by itself, for
-// example after a door, so a walk counts only while the player presses something. Reads only, through InputService; takes
-// nothing away from the game. From Skorbis' QoL Bundle (MIT; notice: pd2rx/docs/safe-arrival.md), player_input.cpp.
+// example after a door, so a walk counts only while the player presses something. And a command of the first frames may be
+// from before the arrival, so it counts only after a press since. Reads only, through InputService; takes nothing away
+// from the game. From Skorbis' QoL Bundle (MIT; notice: pd2rx/docs/safe-arrival.md), player_input.cpp.
 #pragma once
 
 #include <D2RLPlugin/api.h>
@@ -40,9 +41,20 @@ public:
 		listener.userData = this;
 		in::ListenerHandle handle = in::InvalidListenerHandle;
 		on_ = service_->registerInputListener(context, &listener, &handle) == in::Result::Success;
-		return on_;
+		// Every press, also on the game's windows (an item in the inventory) and on the pad, and one another plugin takes:
+		// it may send the command itself
+		listener.priority = std::numeric_limits<int32_t>::max();
+		listener.stage = in::InputStage::First;
+		listener.devices |= static_cast<uint32_t>(in::InputDeviceMask::Controller);
+		listener.events |= static_cast<uint32_t>(in::InputEventMask::ControllerButton);
+		listener.callback = OnAnyInput;
+		any_ = service_->registerInputListener(context, &listener, &handle) == in::Result::Success;
+		return on_ && any_;
 	}
 	[[nodiscard]] auto On() const noexcept -> bool { return on_; }
+	[[nodiscard]] auto SeesAll() const noexcept -> bool { return any_; }
+	// Any key or button since `arrival`
+	[[nodiscard]] auto Touched(uint64_t arrival) const noexcept -> bool { return touched_ > arrival; }
 
 	// Once a frame while somebody is protected: a release over one of the game's windows does not reach the listener
 	void Look(const D2RL::PluginContext* context, uint64_t now) noexcept {
@@ -107,7 +119,14 @@ private:
 		since_[place] = now;
 		last_ = now;
 	}
-	// UI thread
+	// UI thread, both
+	static auto __cdecl OnAnyInput(const D2RL::PluginContext*, D2RL::Input::InputEvent* event, void* self) noexcept
+		-> D2RL::Input::InputEventResult {
+		if (event != nullptr && event->kind == D2RL::Input::InputEventKind::Down) {
+			static_cast<PlayerInput*>(self)->touched_ = GetTickCount64();
+		}
+		return D2RL::Input::InputEventResult::Native;
+	}
 	static auto __cdecl OnInput(const D2RL::PluginContext* context, D2RL::Input::InputEvent* event, void* self) noexcept
 		-> D2RL::Input::InputEventResult {
 		namespace in = D2RL::Input;
@@ -132,9 +151,9 @@ private:
 	}
 
 	const D2RL::InputService* service_ = nullptr;
-	bool on_ = false;
+	bool on_ = false, any_ = false;
 	std::array<std::atomic<uint64_t>, Stick + 1> since_ {};  // down since, 0 = up
-	std::atomic<uint64_t> last_ {0};
+	std::atomic<uint64_t> last_ {0}, touched_ {0};
 };
 
 }  // namespace pd2rx::arrival

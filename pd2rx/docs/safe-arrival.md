@@ -9,10 +9,15 @@ pd2rX rule, no PD2 source ([BRODIABLO/Diablo#2057](https://github.com/BRODIABLO/
 - **Ends** with the player's first command to move, attack, cast, change a skill, or use an item or object, or after 60 seconds of game time. The
   game sends some walks by itself, so at the host's PC a walk counts only while the player presses something; a guest's counts one second after
   the arrival.
+- **The first 10 frames:** a command may still be from before the arrival. At the host's PC one counts at once when the player pressed any key,
+  mouse or pad button since the arrival. A guest's input is not known: a skill change or an item counts at once, an attack, cast or object as soon as
+  it shows in the guest's mode, also after the walk to the target. Not covered: a guest who uses an object that shows no mode (a waypoint) that early.
 - **Stops** hits, crushing blows, life ticks and every timed state a monster puts on the player. Rathma's teleport lock (`disable_tele`) stays.
 - **Summons** are safe until each hits something. The SDK names no owner for a mercenary or an Iron Golem, so both are safe only with one player in
   the game.
 - **Switch:** `[safe_loading] enabled` in `core-rules.toml` (`d2rloader/config`). It is on by default and works at once. The host's counts for everyone.
+- **Trace:** `safe-arrival-trace on` (dev, off at start, works at once) logs each protected arrival and each act that ends the protection. Without it only
+  the counters in `core-rules` count them.
 
 ## Core-rules' own damage
 

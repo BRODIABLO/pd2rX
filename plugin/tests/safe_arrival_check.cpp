@@ -1,9 +1,10 @@
 // No damage after a loading screen until the player acts (BRODIABLO/Diablo#2057): when it starts, what ends it, what it
-// stops, and that core-rules' own crushing blow, open wounds and debuffs do not get around it.
+// stops, what it logs, and that core-rules' own crushing blow, open wounds and debuffs do not get around it.
 #include "../core-rules/skill/safe_arrival.cpp"
 
 #include <map>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -41,21 +42,29 @@ D2RL::Threads::HostFrameCallbackRegistration g_frame {};
 world::LevelEntryListenerRegistration g_entry {};
 life::HostPlayerListener g_player {};
 D2RL::Config::ConfigChangedListener g_config {};
+D2RL::InputService g_inputService {};
+std::vector<D2RL::Input::InputListenerRegistration> g_presses;
+D2RL::ConsoleCommandCallback g_traceCommand = nullptr;
+uint64_t g_here = D2RL::InvalidUnitHandle;  // the player at this PC; none = every player is a guest, whose input is not known
+int g_lines = 0;  // log lines of an arrival or of its end
 
 void Check(bool ok, const char* what) {
 	std::printf("%s: %s\n", ok ? "ok  " : "FAIL", what);
 	g_failures += ok ? 0 : 1;
 }
 
-void Log(const D2RL::PluginContext*, const char*) noexcept {}
+void Log(const D2RL::PluginContext*, const char* line) noexcept {
+	const std::string text = line;
+	g_lines += text.find("safe arrival: unit") != text.npos || text.find("safe arrival: over") != text.npos ? 1 : 0;
+}
 
-// No input service: every player is treated as a guest, whose own input is not known
 auto Query(const D2RL::PluginContext*, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
 	*service = id == D2RL::ServiceId::Combat      ? static_cast<const void*>(&g_combatService)
 	           : id == D2RL::UnitService::Id      ? &g_unitService
 	           : id == D2RL::LifecycleService::Id ? &g_lifecycleService
 	           : id == D2RL::NetworkService::Id   ? &g_networkService
 	           : id == D2RL::ThreadService::Id    ? &g_threadService
+	           : id == D2RL::InputService::Id     ? &g_inputService
 	           : id == D2RL::WorldService::Id     ? static_cast<const void*>(&g_worldService)
 	                                              : nullptr;
 	return *service != nullptr ? D2RL::ServiceQueryResult::Success : D2RL::ServiceQueryResult::UnknownService;
@@ -72,6 +81,12 @@ auto MakeApi() -> D2RL::PluginApi {
 	                                       D2RL::Config::ListenerHandle*) noexcept {
 		g_config = *listener;
 		return D2RL::Config::Result::Success;
+	};
+	api.registerConsoleCommand = [](const D2RL::PluginContext*, const D2RL::ConsoleCommandRegistration* command) noexcept {
+		if (std::strcmp(command->name, "safe-arrival-trace") == 0) {
+			g_traceCommand = command->callback;
+		}
+		return true;
 	};
 	return api;
 }
@@ -128,6 +143,39 @@ void Send(uint64_t unit, uint8_t opcode) {
 	g_command.callback(&Context, &event, g_command.userData);
 }
 
+// The player at this PC presses something. `onWindow`: one of the game's windows takes it, as a click in the inventory.
+void Press(D2RL::Input::InputDevice device, uint32_t code, bool onWindow = false) {
+	namespace in = D2RL::Input;
+	Sleep(20);  // later than the arrival on the clock the rule reads
+	for (const in::InputEventKind kind : {in::InputEventKind::Down, in::InputEventKind::Up}) {
+		for (const in::InputListenerRegistration& listener : g_presses) {
+			const uint32_t bit = device == in::InputDevice::Mouse ? static_cast<uint32_t>(in::InputDeviceMask::Mouse)
+			                     : device == in::InputDevice::Controller ? static_cast<uint32_t>(in::InputDeviceMask::Controller)
+			                                                            : static_cast<uint32_t>(in::InputDeviceMask::Keyboard);
+			if ((listener.devices & bit) == 0 || (onWindow && listener.stage == in::InputStage::Unhandled)) {
+				continue;
+			}
+			in::InputEvent event {};
+			event.structSize = in::InputEventSize;
+			event.device = device;
+			event.kind = kind;
+			event.code = code;
+			Check(listener.callback(&Context, &event, listener.userData) == in::InputEventResult::Native, "a press is only read");
+		}
+	}
+}
+
+void TraceArgs(const char* args) {
+	D2RL::ConsoleCommandContext command {};
+	command.contextSize = D2RL::ConsoleCommandContextSize;
+	command.args = args;
+	command.argsLength = static_cast<uint32_t>(std::strlen(args));
+	command.plugin = &Context;
+	if (g_traceCommand != nullptr) {
+		(void)g_traceCommand(nullptr, &command, nullptr);
+	}
+}
+
 auto Hits(uint64_t target, uint64_t attacker = Monster) -> bool {
 	combat::HitEvent event {};
 	event.structSize = combat::HitEventSize;
@@ -171,6 +219,7 @@ auto State(uint64_t target, Origin origin, uint32_t state, uint64_t source) -> b
 void Fresh(bool two = false) {
 	g_guards.Clear();
 	g_world.clear();
+	g_here = D2RL::InvalidUnitHandle;
 	Add(Host, UnitType::Player, 0, 1, 1000);
 	if (two) {
 		Add(Guest, UnitType::Player, 0, 1, 1000);
@@ -240,6 +289,19 @@ void WireServices() {
 	g_unitService.handleFromPlayer = [](const D2RL::PluginContext*, D2RL::PlayerHandle player, D2RL::UnitHandle* unit) noexcept {
 		*unit = player;
 		return units::Result::Success;
+	};
+	Ready(g_inputService, D2RL::InputServiceSize);
+	g_inputService.registerInputListener = [](const D2RL::PluginContext*, const D2RL::Input::InputListenerRegistration* r, D2RL::Input::ListenerHandle*) noexcept {
+		g_presses.push_back(*r);
+		return D2RL::Input::Result::Success;
+	};
+	g_inputService.getInputState = [](const D2RL::PluginContext*, D2RL::Input::InputState*) noexcept { return D2RL::Input::Result::Success; };
+	g_inputService.getControllerState = [](const D2RL::PluginContext*, D2RL::Input::ControllerView, D2RL::Input::ControllerState*) noexcept {
+		return D2RL::Input::Result::Success;
+	};
+	g_unitService.getLocalPlayer = [](const D2RL::PluginContext*, D2RL::UnitHandle* unit) noexcept {
+		*unit = g_here;
+		return g_here != D2RL::InvalidUnitHandle ? units::Result::Success : units::Result::NotFound;
 	};
 	g_unitService.forEachPlayer = [](const D2RL::PluginContext* context, units::PlayerCallback visit, void* user, uint32_t* count) noexcept {
 		uint32_t n = 0;
@@ -314,9 +376,105 @@ void EndRules() {
 	// The player at this PC: the game's own walks never count, his do at once
 	arrival::Guards guards;
 	guards.Start(Host, 1, 0);
-	guards.Frame(500, [](uint64_t) { return 1u; });
+	guards.Frame(500, [](uint64_t) { return 1u; }, [](uint64_t, uint32_t) {});
 	Check(!guards.Command(Host, cmd::RunXYOpcode, true, false) && guards.Safe(Host, Host), "a walk he did not press does not end it");
 	Check(guards.Command(Host, cmd::RunXYOpcode, true, true) && !guards.Safe(Host, Host), "his own walk ends it");
+}
+
+// An act in the first 10 frames ends it too (Settle)
+void EarlyActs() {
+	using D2RL::Input::InputDevice;
+	const auto arrive = [](uint64_t here) {
+		Fresh();
+		g_here = here;
+		Join(Host);
+	};
+	// At this PC
+	arrive(Host);
+	Press(InputDevice::Keyboard, 0x70);
+	Send(Host, cmd::SetSkillOpcode);
+	Check(Hits(Host), "early: his skill change ends it at once");
+	arrive(Host);
+	Press(InputDevice::Mouse, 2, true);
+	Send(Host, cmd::UseItemOpcode);
+	Check(Hits(Host), "early: an item used in the inventory ends it at once");
+	arrive(Host);
+	Press(InputDevice::Mouse, 2);
+	Send(Host, cmd::RightSkillXYOpcode);
+	Check(Hits(Host), "early: his cast ends it at once");
+	arrive(Host);
+	Press(InputDevice::Controller, 1);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	Check(Hits(Host), "early: his attack by the pad ends it at once");
+	arrive(Host);
+	Send(Host, cmd::SetSkillOpcode);
+	Send(Host, cmd::OperateObjectOpcode);
+	Send(Host, cmd::WalkXYOpcode);
+	g_world[Host].mode = 2;
+	Frames(arrival::Settle + 5);
+	g_world[Host].mode = 1;
+	Frames(5);
+	Check(!Hits(Host), "early: commands and the game's own walk without a press do not end it");
+
+	// A guest
+	for (const uint8_t opcode : {cmd::SetSkillOpcode, cmd::UseItemOpcode, cmd::OperateItemOpcode}) {
+		arrive(D2RL::InvalidUnitHandle);
+		Send(Host, opcode);
+		Check(Hits(Host), ("early: a guest's skill change or item ends it at once, command " + std::to_string(opcode)).c_str());
+	}
+	arrive(D2RL::InvalidUnitHandle);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	const uint32_t acted = g_acted;
+	g_world[Host].mode = 10;
+	Frames(3);
+	g_world[Host].mode = 1;
+	Frames(arrival::Settle);
+	Check(Hits(Host) && g_acted == acted + 1, "early: a guest's fast cast that is over within 10 frames ends it, and is counted");
+	arrive(D2RL::InvalidUnitHandle);
+	Send(Host, cmd::LeftPathSkillIdOpcode);
+	g_world[Host].mode = 3;
+	for (int i = 0; i < 15; ++i) {
+		Frames();
+	}
+	Check(!Hits(Host), "early: a guest on the way to his target is still safe");
+	g_world[Host].mode = 7;
+	Frames();
+	Check(Hits(Host), "early: a guest's attack after the way to the target ends it");
+	arrive(D2RL::InvalidUnitHandle);
+	Send(Host, cmd::OperateObjectOpcode);
+	Send(Host, cmd::WalkXYOpcode);
+	g_world[Host].mode = 2;
+	for (int i = 0; i < 15; ++i) {
+		Frames();
+	}
+	g_world[Host].mode = 1;
+	Frames();
+	g_world[Host].mode = 10;
+	Frames();
+	Check(!Hits(Host), "early: a guest's second click on a portal and the game's own walk do not end it");
+}
+
+// No log line per arrival or end in normal play (AGENTS.md); `safe-arrival-trace on|off` while the game runs
+void TraceSwitch() {
+	const auto play = [] {
+		Fresh();
+		Join(Host);
+		Enter(Host, 5, 5000);
+		Frames(arrival::GuestWalk + 1);
+		Send(Host, cmd::LeftSkillXYOpcode);
+	};
+	g_lines = 0;
+	const uint32_t started = g_started, acted = g_acted;
+	play();
+	Check(g_lines == 0, "no log line of an arrival or its end in normal play");
+	Check(g_started == started + 2 && g_acted == acted + 1, "the counters count all the same");
+	TraceArgs("on");
+	play();
+	Check(g_lines == 3, "safe-arrival-trace on: a line for the join, the arrival and the end");
+	TraceArgs("what");
+	TraceArgs("off");
+	play();
+	Check(g_lines == 3, "safe-arrival-trace off: none again");
 }
 
 void WhatIsStopped() {
@@ -382,6 +540,8 @@ int main() {
 	Check(InstallSafeArrival(&Context, report, sizeof(report)), "installs");
 	StartRules();
 	EndRules();
+	EarlyActs();
+	TraceSwitch();
 	WhatIsStopped();
 	HelpersAndGuests();
 	Switch();

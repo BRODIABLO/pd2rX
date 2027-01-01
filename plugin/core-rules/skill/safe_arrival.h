@@ -43,6 +43,12 @@ constexpr auto ActOf(uint32_t opcode) noexcept -> Act {
 	}
 }
 
+// Acts that never show in the player's mode: a skill change, an item
+constexpr auto Instant(uint32_t opcode) noexcept -> bool {
+	namespace cmd = D2RL::ClientCommands;
+	return opcode == cmd::SetSkillOpcode || opcode == cmd::UseItemOpcode || opcode == cmd::OperateItemOpcode || opcode == cmd::TransmuteOpcode;
+}
+
 // A state the protection keeps off. Core-rules puts its own open wounds and debuffs with the game's own state function or
 // with applyTimedState, so they come as Native or Plugin and not under an item origin: who put the state decides. `enemy`
 // is a source whose root owner is a monster other than the target. The prison's teleport lock hurts nobody and belongs
@@ -68,12 +74,17 @@ constexpr auto Idle(uint32_t mode) noexcept -> bool {
 	return mode <= 6 || mode == 9 || mode == 17 || mode == 19;
 }
 
+// Walking and running: on the way to what a command said
+constexpr auto Moving(uint32_t mode) noexcept -> bool {
+	return mode == 2 || mode == 3 || mode == 6;
+}
+
 struct Guard {
 	uint64_t player = 0;
 	bool here = false;   // false: on the way to `level`
 	uint32_t level = 0;
 	int32_t left = 0;    // frames
-	uint32_t early = 0;  // a command of the first frames (Settle)
+	uint32_t early = 0;  // a command of the first frames (Settle) that may be from before the arrival
 	uint64_t at = 0;     // the arrival, in the caller's milliseconds
 	std::vector<uint64_t> fought {};  // his summons that hit something
 };
@@ -134,8 +145,10 @@ public:
 		return true;
 	}
 
-	// A command of the player. `local`: he plays at this PC, and `pressed` says whether he really presses something, as the
-	// game sends some walks by itself. True when it ends the protection.
+	// A command of the player. `local`: his input is known, and `pressed` says whether he pressed something for it: the game
+	// sends some walks by itself, and a command of the first frames may be from before the arrival. A guest's skill change
+	// or item counts at once; what else he sends in the first frames counts when it shows in his mode (Frame). True when it
+	// ends the protection.
 	auto Command(uint64_t player, uint32_t opcode, bool local, bool pressed) noexcept -> bool {
 		Guard* guard = Find(player);
 		const Act act = ActOf(opcode);
@@ -143,7 +156,8 @@ public:
 			return false;
 		}
 		const int32_t since = Longest - guard->left;
-		if (act == Act::Walk ? (local ? !pressed : since <= GuestWalk) : since <= Settle) {
+		const bool real = local ? pressed : act == Act::Other && Instant(opcode);
+		if (act == Act::Walk ? (local ? !pressed : since <= GuestWalk) : since <= Settle && !real) {
 			if (act == Act::Other) {
 				guard->early = opcode;
 			}
@@ -154,19 +168,27 @@ public:
 	}
 
 	// `frames` of game time passed. `mode` gives a player's mode, read only for one who sent an early command: it counts
-	// when he still does what it said.
-	template <typename Mode>
-	void Frame(int32_t frames, Mode&& mode) {
+	// when he starts what it said, within the first frames or after the walk to the target. Then `acted` gets the player
+	// and the command.
+	template <typename Mode, typename Acted>
+	void Frame(int32_t frames, Mode&& mode, Acted&& acted) {
 		std::erase_if(guards_, [&](Guard& guard) {
 			guard.left -= frames;
 			if (guard.left <= 0) {
 				return true;
 			}
-			if (!guard.here || guard.early == 0 || Longest - guard.left <= Settle) {
+			if (!guard.here || guard.early == 0) {
 				return false;
 			}
-			guard.early = 0;
-			return !Idle(mode(guard.player));
+			const uint32_t now = mode(guard.player);
+			if (!Idle(now)) {
+				acted(guard.player, guard.early);
+				return true;
+			}
+			if (Longest - guard.left > Settle && !Moving(now)) {
+				guard.early = 0;  // it came to nothing
+			}
+			return false;
 		});
 	}
 
