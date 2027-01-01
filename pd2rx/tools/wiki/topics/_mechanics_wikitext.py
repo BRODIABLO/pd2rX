@@ -10,6 +10,8 @@ HEADING = re.compile(r"(={2,6})\s*(.+?)\s*\1\s*")
 TITLE = re.compile(r"=\s*([^=].*?)\s*=")  # a level 1 heading: the wiki opens a part of a page with it
 ITEM = re.compile(r"([*#]+)\s*(.*)")
 LINK = re.compile(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]")
+# anchors the wiki no longer has: where its reader is meant to land
+DEAD_ANCHORS = {("Game Mechanics", "behavior of -enemy resists"): "reducing resistances"}
 
 
 def sections(text):
@@ -23,6 +25,19 @@ def sections(text):
         else:
             found[-1][2].append(line)
     return [(level, name, "\n".join(lines)) for level, name, lines in found]
+
+
+def retarget(text, moved):
+    """Links to a section that stands on another of our pages than the wiki's, pointed at that page.
+
+    `moved` is {(wiki page, section name in lower case): our page}. It has to run before `link` drops the section."""
+    def to(match):
+        target, _, section = match[1].partition("#")
+        title = target.replace("_", " ").strip()
+        section = section.replace("_", " ").strip().lower()
+        page = moved.get((title, DEAD_ANCHORS.get((title, section), section)))
+        return f"[[{page}|{(match[2] or match[1]).strip()}]]" if page else match[0]
+    return LINK.sub(to, text)
 
 
 def link(match):

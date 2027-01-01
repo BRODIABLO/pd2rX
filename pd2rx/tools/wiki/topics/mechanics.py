@@ -67,16 +67,30 @@ def shown(found):
     return out
 
 
+def moved_sections(page):
+    """{(wiki page, section name in lower case): our page} of the sections `SPLITS` moves. `page` reads a wiki page."""
+    moved = {}
+    for title, splits in SPLITS.items():
+        text, ours = page(title), None
+        for _level, name, _body in wikitext.sections(text) if text else ():
+            starting = [our_page for our_page, section, _heading in splits if section == name]
+            # a section split inside stands where it starts; what follows it is on its last page
+            here, ours = (starting[0], starting[-1]) if starting else (ours, ours)
+            if here and name:
+                moved[title, name.lower()] = here
+    return moved
+
+
 def entries(context, title, tables):
     """The page's entries. `tables` is {section: [our blocks]}."""
     text = context.page(title)
     if text is None:
         return [{"name": name, "level": 3, "corrections": context.corrections(title, name), "blocks": blocks,
                  "links": {}} for name, blocks in tables.items()]
-    out, built = [], links_built(context)
+    out, built, moved = [], links_built(context), moved_sections(context.page)
     for level, name, body in wikitext.sections(text):
         name = name or INTRO
-        blocks = wikitext.blocks(context.corrected(title, name, body))
+        blocks = wikitext.blocks(wikitext.retarget(context.corrected(title, name, body), moved))
         if title == "Breakpoints":
             blocks = reshaped.compact(name, blocks)
         else:

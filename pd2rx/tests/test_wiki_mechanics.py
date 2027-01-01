@@ -148,8 +148,8 @@ class BreakpointCorrections(GeneralChangesCorrections):
         found = Counter(e["section"] for e in self.entries)
         self.assertEqual(found, Counter({
             "Introduction": 5, "Faster Hit Recovery": 3, "Faster Block Rate": 1, "Attack Speed": 4, "Standard": 56,
-            "Multi-Hit Skills": 45, "Wereform": 90, "OSkill Wereform": 279, "Attack Speed Thresholds": 2,
-            "Faster Run/Walk Thresholds": 2, "Magic Find Thresholds": 1}))
+            "Multi-Hit Skills": 44, "Wereform": 90, "OSkill Wereform": 279, "Attack Speed Thresholds": 2,
+            "Faster Run/Walk Thresholds": 2, "Magic Find Thresholds": 2}))
 
 
 class BreakpointPage(unittest.TestCase):
@@ -221,6 +221,23 @@ class BreakpointPage(unittest.TestCase):
         self.assertTrue(found["[[Traps]]"].endswith("47 (10), 61 (9)"), found["[[Traps]]"])
         self.assertEqual(found["[[Traps]]"].split(", 46")[0].split(", 47")[0], found["Bow, Thrown"].split(", 46")[0])
         self.assertIn("[[Dragon Claw]]", found)
+
+    def test_the_strafe_and_fend_rows_are_pd2rx_values(self):
+        rows = self.tables("Multi-Hit Skills")[0]
+        at = next(i for i, row in enumerate(rows) if row[1] == "[[Strafe]] (Crossbow)")
+        self.assertEqual([row[-1] for row in rows[at:at + 4]], [
+            "-10 (9), -2 (8), 13 (7), 31 (6), 57 (5)", "-10 (5), 9 (4), 46 (3)", "-10 (5), 9 (4), 46 (3)",
+            "-10 (15), -6 (14), 0 (13), 8 (12), 17 (11), 27 (10), 40 (9), 56 (8), 75 (7)"])
+        fend = next(row for row in rows if row[1] == "[[Fend]] (1H)")
+        self.assertTrue(fend[-1].endswith("41 (5), 75 (4)"), fend[-1])
+
+    def test_no_breakpoint_reason_leaves_a_shown_row_open(self):
+        for entry in json.loads((ROOT / "pd2rx/wiki/corrections/mechanics.json").read_text(encoding="utf-8")):
+            if entry["page"] == "Breakpoints" and entry["text"] and entry["section"] != "Introduction":
+                self.assertNotRegex(entry["why"], r"(?i)\bopen\b|unread|not read|live count|^left off")
+
+    def test_the_magic_find_text_has_no_joined_words(self):
+        self.assertNotIn("eachother", json.dumps(self.entries["Magic Find Thresholds"]))
 
     def test_no_run_walk_value_reaches_the_cap(self):
         rows = self.tables("Faster Run/Walk Thresholds")[0]
@@ -324,6 +341,30 @@ class SplitPages(unittest.TestCase):
     def test_a_page_without_that_section_stays_whole(self):
         entries = [{"name": "General Balancing"}]
         self.assertEqual(mechanics.split("General Changes", entries), [("General Changes", entries)])
+
+
+class MovedSections(unittest.TestCase):
+    def test_a_link_to_a_moved_section_opens_the_page_it_is_on(self):
+        texts = {"General Changes": PAGE, "Game Mechanics": GAME_PAGE, "Breakpoints": BREAKPOINT_PAGE}
+        moved = mechanics.moved_sections(texts.get)
+        link = re.compile(r"\[\[((?:Game[_ ]Mechanics|Breakpoints)#[^\]|]*)")
+        found = {target.strip(): wikitext.inline(wikitext.retarget(f"[[{target}|x]]", moved))[2:-4]
+                 for text in texts.values() for target in link.findall(text)}
+        self.assertEqual(found, {
+            "Breakpoints#Attack_Speed_Thresholds": "Thresholds",
+            "Breakpoints#Faster_Run/Walk_Thresholds": "Thresholds",
+            "Breakpoints#IAS": "Breakpoints", "Breakpoints#Multi": "Breakpoints",
+            "Breakpoints#Standard": "Breakpoints", "Breakpoints#Wereform": "Wereform",
+            "Game_Mechanics#Behavior_of_-enemy_resists": "Game Mechanics 2",
+            "Game_Mechanics#Critical_damage": "Game Mechanics", "Game_Mechanics#Melee_Splash": "Game Mechanics",
+            "Game_Mechanics#What's_different_in_PD2?": "Game Mechanics 2"})
+
+    def test_the_built_page_links_to_the_page_of_the_section(self):
+        found = context()
+        found.page = {"Game Mechanics": GAME_PAGE, "Breakpoints": BREAKPOINT_PAGE}.get
+        with unittest.mock.patch.object(mechanics, "links_built", return_value={}):
+            drawn = json.dumps(mechanics.entries(found, "Game Mechanics", {}))
+        self.assertIn("[[Thresholds|Faster Run/Walk Thresholds]]", drawn)
 
 
 class Readable(unittest.TestCase):
