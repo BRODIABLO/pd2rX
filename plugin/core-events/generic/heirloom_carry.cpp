@@ -6,10 +6,11 @@
 // empty and only the pickup is refused. Nothing already owned is touched.
 //
 // "Owns" is what PD2's test covers: the player's own items (equipped, inventory, Cube, personal stash; the cursor with
-// them), not the shared stash tabs and not the mercenary. InventoryService lists them, on the host, for the host and a
-// TCP/IP client alike; a list that fails blocks no pickup. Not covered: buying from Gheed, the shared stash, a trade,
-// and taking one off the cursor or a mercenary. D2R's own "cannot carry" message is not shown. No event logs: the
-// core-events status command prints the counters, which a game check reads.
+// them) and the shared stash tabs, which PD2 keeps in the player's own item list; not the mercenary. InventoryService
+// lists them on the host: a shared tab it does not list is not counted, and a list that fails blocks no pickup. Not
+// covered: buying from Gheed, a trade (PD2 refuses that one too), taking one out of the shared stash, and taking one off
+// the cursor or a mercenary. D2R's own "cannot carry" message is not shown. No event logs: the core-events status command
+// prints the counters, which a game check reads.
 #include "heirloom_carry.h"
 
 #include "pickup_block.h"
@@ -34,7 +35,7 @@ std::atomic<int32_t> g_lastUnread {0};
 
 struct Holdings {
 	int own = 0;     // Heirlooms outside the shared stash
-	int shared = 0;  // Heirlooms in the shared tabs, which do not count
+	int shared = 0;  // Heirlooms in the shared tabs, reported apart
 };
 
 auto IsHeirloom(const items::ItemInfo& item) noexcept -> bool {
@@ -61,7 +62,7 @@ auto HolderPickup(const D2RL::PluginContext* context, D2RL::PlayerHandle picker,
 	g_lastOwn.store(h.own, std::memory_order_relaxed);
 	g_lastShared.store(h.shared, std::memory_order_relaxed);
 	g_lastUnread.store(unread ? 1 : 0, std::memory_order_relaxed);
-	const bool refuse = h.own > 0;
+	const bool refuse = h.own + h.shared > 0;
 	(refuse ? g_refused : g_allowed).fetch_add(1, std::memory_order_relaxed);  // a client's retries count too
 	return refuse;
 }

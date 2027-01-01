@@ -194,8 +194,9 @@ int main() {
 	}
 	g_owned = {Heirloom(C::Equipment), Heirloom(C::Inventory)};
 	check("an owner of two is refused a third", !Click(Heirloom()));
-	g_owned = {Heirloom(C::SharedStash), Heirloom(C::AdvancedStash)};
-	check("the shared stash does not count", Click(Heirloom()));
+	g_owned = {OtherRing(C::Equipment), Heirloom(C::SharedStash)};
+	check("with one in the shared stash, a second stays on the ground", !Click(Heirloom()));
+	check("and another unique ring is picked up", Click(OtherRing()));
 	g_owned = {Heirloom(C::Equipment)};
 	check("another unique ring is picked up", Click(OtherRing()));
 	auto set = Heirloom();
@@ -212,7 +213,7 @@ int main() {
 
 	char counters[300] = "";
 	HeirloomCarryCounters(counters, sizeof(counters));
-	check("the status line counts refusals and allowed pickups", std::strstr(counters, "pickups 6 refused, 5 allowed") != nullptr);
+	check("the status line counts refusals and allowed pickups", std::strstr(counters, "pickups 7 refused, 4 allowed") != nullptr);
 	std::printf("%s\n", counters);
 	check("every command answered with the outcome of what was done", g_badOutcomes == 0);
 	return fail == 0 ? 0 : 1;

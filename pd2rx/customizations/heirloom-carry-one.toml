@@ -6,8 +6,8 @@ id = "heirloom-carry-one-rule"
 kind = "file"
 file = "plugin/core-events/generic/heirloom_carry.cpp"
 contains = ["AddPickupRefusal(context, HolderPickup)", "g_inventory->forEachInventoryItem(", "items::ItemContainer::SharedStash", "item.qualityRecordId == HeirloomUniqueId"]
-why = "PD2 sets carry1 on uniqueitems Nethercrow alone of the uniques without a charm rule. The pickup from the ground is refused for a player who owns one (equipped, inventory, Cube, personal stash, cursor); nothing owned is touched."
-verify = "Wearing a Heirloom, click a second one on the ground: it stays there, and the core-events status line 'heirloom carry:' counts a refused pickup."
+why = "PD2 sets carry1 on uniqueitems Nethercrow alone of the uniques without a charm rule. The pickup from the ground is refused for a player who owns one (equipped, inventory, Cube, personal stash, cursor, shared stash tabs); nothing owned is touched."
+verify = "Wearing a Heirloom, or with one only in the shared stash, click a second one on the ground: it stays there, and the core-events status line 'heirloom carry:' counts a refused pickup."
 
 [[change]]
 id = "heirloom-carry-one-header"
