@@ -1,0 +1,1242 @@
+[
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "Regular monsters have a monster level equal to the level of the zone they're found in and champion/unique monsters have a monster level that is +2/+3 higher than that. A monster's level determines which [https://diablo2.diablowiki.net/Treasure_Classes treasure classes] it can drop items from. Monsters drop items with item levels equal to their monster level, which influences the [[Item_Affixes|affixes]] and [[Item_Bases#Sockets|sockets]] those items can get. Note that super unique monsters can have monster levels which don't follow this general format.",
+    "text": "A monster's level determines which [https://diablo2.diablowiki.net/Treasure_Classes treasure classes] it can drop items from. Monsters drop items with item levels equal to their monster level, which influences the [[Item_Affixes|affixes]] and [[Item_Bases#Sockets|sockets]] those items can get.",
+    "why": "The +0/+2/+3 monster level rule is engine code: a game check still decides it."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* Many zones have had their zone level increased (shown [[Zones#Zone_Levels|below]]; included in-game next to the zone name in the upper right corner)",
+    "text": "* Many zones have had their zone level increased (shown [[Zones#Zone_Levels|below]])",
+    "why": "The in-game area level display was not checked."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* The 3 red portal zones in Act 5 (Abaddon, Pit of Acheron, Infernal Pit) have had their density increased by 40-50%, and Mausoleum & Crypt have had their density increased by 9%",
+    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 46 zones, the Secret Cow Level included.{pd2rX}",
+    "why": "levels.txt MonDen(H): 1.13c 800/800/700 and 1056, pd2rX 2000 and 1884; customizations/balanced-density.toml."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* The Maggot Lair and Arcane Sanctuary in Act 2 have wider pathways",
+    "text": "",
+    "why": "Wider pathways were not checked."
+  },
+  {
+    "page": "Zones",
+    "section": "General",
+    "wiki_sha": "c1d7f5584385c393",
+    "find": "* Lower Kurast no longer has super chests due to their mismatched risk/reward",
+    "text": "",
+    "why": "Super chests were not checked."
+  },
+  {
+    "page": "Zones",
+    "section": "Zone Levels",
+    "wiki_sha": "894f88a126a3b8bc",
+    "find": "| Swampy Pit Level 3 || 21 || 51 || 85 || A3 Flayer Jungle || || || Witch Doctor Endugu",
+    "text": "| Swampy Pit Level 3 || 21 || 51 || 85 || A3 Flayer Jungle || || || ",
+    "why": "Endugu is placed in the Flayer Dungeon's rooms, not the Swampy Pit's."
+  },
+  {
+    "page": "Zones",
+    "section": "Zone Levels",
+    "wiki_sha": "894f88a126a3b8bc",
+    "find": "| Flayer Dungeon Level 1 || 22 || 51 || 81 || A3 Flayer Jungle || || || ",
+    "text": "| Flayer Dungeon Level 1 || 22 || 51 || 85 || A3 Flayer Jungle || || || ",
+    "why": "levels.txt Id 88 MonLvlEx(H) is 85."
+  },
+  {
+    "page": "Zones",
+    "section": "Zone Levels",
+    "wiki_sha": "894f88a126a3b8bc",
+    "find": "| Flayer Dungeon Level 3 || 22 || 51 || <span class=\"nmod\">85</span> || A3 Flayer Jungle || || <span class=\"omod\">83</span> || ",
+    "text": "| Flayer Dungeon Level 3 || 22 || 51 || <span class=\"nmod\">85</span> || A3 Flayer Jungle || || <span class=\"omod\">83</span> || Witch Doctor Endugu",
+    "why": "Endugu is placed in DungRm*B.ds1 and was seen there in two games."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "Level 85 zones are the zones in which the highest level items (TC 87) can be found from both champion and unique monsters since 85+2 and 85+3 are both at least 87. This means the highest level items can also be found in level 84 zones from unique monsters.",
+    "text": "",
+    "why": "Rests on champion +2 and unique +3 levels: a game check still decides it."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "The following chart lists all level 85 zones with the amount of monster types in those zones that have immunities. Some monster types have multiple immunities and contribute toward the amounts in multiple columns. Unique monsters may still have other immunities since they have random bonuses. For example, \"2 + 1\" means there are 2 normal monster types that spawn with immunities and 1 super unique pack that spawns with immunities.",
+    "text": "The following chart lists level 85 zones with the amount of monster types in those zones that have immunities. Some monster types have multiple immunities and contribute toward the amounts in multiple columns. Unique monsters may still have other immunities since they have random bonuses. For example, \"2 + 1\" means there are 2 normal monster types that spawn with immunities and 1 super unique pack that spawns with immunities.",
+    "why": "Some level 85 zones have no proven counts."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "These immunities haven't changed in PD2 so the [https://www.theamazonbasin.com/wiki/index.php?title=Act_1_Summary_(Hell) Amazon Basin wiki] has more comprehensive color-coded resistance/immunity charts for each zone.",
+    "text": "",
+    "why": "Several zones have fewer immunes than in vanilla; the sentence is wrong."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Catacombs 3 ||  ||  || 1 || 1 || 1 ||  || A1 || 73 <!-- Ghoul (100 Fire), Afflicted (100 Lightning), The Banished (150 Cold), Gargoyle Trap (1000 Cold) -->",
+    "text": "| Catacombs 3 ||  ||  || 2 || 1 || 1 ||  || A1 || 73 <!-- Ghoul (100 Fire), Afflicted (100 Lightning), The Banished (150 Cold), Gargoyle Trap (1000 Cold) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Swampy Pit 1 ||  ||  || 1 || 2 ||  || 3 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Preserved Dead (105 Poison), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "text": "| Swampy Pit 1 ||  ||  || 1 || 4 || 1 || 4 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Preserved Dead (105 Poison), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Swampy Pit 2 ||  ||  || 2 || 2 ||  || 3 || A3 Flayer Jungle || 85 <!-- Drowned Carcass (110 Fire), Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "text": "| Swampy Pit 2 ||  ||  || 2 || 4 || 1 || 3 || A3 Flayer Jungle || 85 <!-- Drowned Carcass (110 Fire), Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison), Water Watcher (100 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Swampy Pit 3 ||  ||  || 1 || 2 ||  || 2 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison) -->",
+    "text": "| Swampy Pit 3 ||  ||  || 1 || 2 || 1 || 1 || A3 Flayer Jungle || 85 <!-- Fetish Shaman (? Fire), Fiend (110 Lightning), Gloam (100 Lightning), Undead Soul Killer (115 Poison), Undead Stygian Doll (120 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Flayer Dungeon 3 || 1 ||  || 2 + 1 || 1 || 3 || 2 || A3 Flayer Jungle || 83 <!-- Dark Shape (100 Physical), Flayer Shaman (115 Fire), Soul Killer Shaman (120 Fire), Soul Killer (110 Lightning), Flayer (100 Cold), Flayer #2 (140 Cold), Gloombat (100 Cold), Soul Killer #2 (110 Poison), Undead Flayer (110 Poison), Witch Doctor Endugu (120 Fire) -->",
+    "text": "| Flayer Dungeon 3 ||  ||  || 1 + 1 || 0 + 1 || 2 || 1 || A3 Flayer Jungle || 83 <!-- Dark Shape (100 Physical), Flayer Shaman (115 Fire), Soul Killer Shaman (120 Fire), Soul Killer (110 Lightning), Flayer (100 Cold), Flayer #2 (140 Cold), Gloombat (100 Cold), Soul Killer #2 (110 Poison), Undead Flayer (110 Poison), Witch Doctor Endugu (120 Fire) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Sewers 1 ||  || 1 ||  || 1 || 1 + 1 ||  || A3 Kurast Bazaar & Upper Kurast || 85",
+    "text": "| Sewers 1 ||  || 1 ||  || 1 || 1 + 1 || 4 || A3 Kurast Bazaar & Upper Kurast || 85",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Plains of Despair ||  ||  || 2 || 2 || 2 ||  || A4 || 83",
+    "text": "| Plains of Despair ||  ||  || 2 || 2 || 2 || 1 || A4 || 83",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Abaddon || 1 ||  || 3 || 1 || 1 || 2 || A5 Frigid Highlands || 85 <!-- Blood Lord (100 Physical), Demon Imp (110 Fire), Balrog (140 Fire), Hell Spawn (110 Fire), Strangler (100 Lightning), Hell Witch (145 Cold), Horror Archer (140 Poison), Undead Stygian Doll (105 Poison) -->",
+    "text": "| Abaddon || 1 ||  || 3 || 1 || 1 || 1 || A5 Frigid Highlands || 85 <!-- Blood Lord (100 Physical), Demon Imp (110 Fire), Balrog (140 Fire), Hell Spawn (110 Fire), Strangler (100 Lightning), Hell Witch (145 Cold), Horror Archer (140 Poison), Undead Stygian Doll (105 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Infernal Pit ||  ||  || 6 || 1 || 4 || 1 || A5 Frozen Tundra || 85 <!-- Demon Trickster (115 Fire), Fire Boar (110 Fire), Balrog (140 Fire), Salamander (115 Fire), Stygian Doll (110 Fire), Doom Knight (130 Fire), Night Lord (100 Lightning), Blood Boss (150 Cold), Hell Witch (160 Cold), Blood Lord (125 Cold), Oblivion Knight (140 Cold), Unholy Corpse (120 Poison) -->",
+    "text": "| Infernal Pit ||  ||  || 6 || 1 || 3 ||  || A5 Frozen Tundra || 85 <!-- Demon Trickster (115 Fire), Fire Boar (110 Fire), Balrog (140 Fire), Salamander (115 Fire), Stygian Doll (110 Fire), Doom Knight (130 Fire), Night Lord (100 Lightning), Blood Boss (150 Cold), Hell Witch (160 Cold), Blood Lord (125 Cold), Oblivion Knight (140 Cold), Unholy Corpse (120 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Worldstone Keep 1 ||  ||  || 4 || 2 || 5 || 2 || A5 || 85 <!-- Death Lord (120 Fire), Soul Killer Shaman (130 Fire), Soul Killer (115 Fire), Soul Killer #2 (115 Fire), Black Lancer (100 Lightning), Zealot (100 Lightning), Vile Witch (155 Cold), Invader (160 Cold), Flesh Spawner (145 Cold), Flesh Beast (145 Cold), Ghoul Lord (130 Cold), Unholy Corpse (120 Poison), Fetid Defiler (110 Poison) -->",
+    "text": "| Worldstone Keep 1 ||  ||  || 4 || 2 || 5 || 1 || A5 || 85 <!-- Death Lord (120 Fire), Soul Killer Shaman (130 Fire), Soul Killer (115 Fire), Soul Killer #2 (115 Fire), Black Lancer (100 Lightning), Zealot (100 Lightning), Vile Witch (155 Cold), Invader (160 Cold), Flesh Spawner (145 Cold), Flesh Beast (145 Cold), Ghoul Lord (130 Cold), Unholy Corpse (120 Poison), Fetid Defiler (110 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Throne of Destruction ||  || 1 + 1 || 4 + 1 || 1 || 3 + 1 || 3 + 2 || A5 || 85 <!-- Horadrim Ancient (100 Magic), Death Lord (120 Fire), Assailant (130 Fire), Pit Lord (145 Fire), Doom Knight (140 Fire), Burning Soul (100 Lightning 115 Poison), Hell Witch (160 Cold), Dark Lord (135 Cold), Oblivion Knight (145 Cold), Undead Soul Killer (110 Poison), Serpent Magus (115 Poison), Achmel the Cursed (100 Magic 125 Poison), Death Mage minions (? Cold), Ventar the Unholy (120 Poison), Lister the Tormentor (120 Fire) -->",
+    "text": "| Throne of Destruction ||  || 1 + 1 || 4 + 2 || 1 || 3 || 2 + 2 || A5 || 85 <!-- Horadrim Ancient (100 Magic), Death Lord (120 Fire), Assailant (130 Fire), Pit Lord (145 Fire), Doom Knight (140 Fire), Burning Soul (100 Lightning 115 Poison), Hell Witch (160 Cold), Dark Lord (135 Cold), Oblivion Knight (145 Cold), Undead Soul Killer (110 Poison), Serpent Magus (115 Poison), Achmel the Cursed (100 Magic 125 Poison), Death Mage minions (? Cold), Ventar the Unholy (120 Poison), Lister the Tormentor (120 Fire) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Matron's Den ||  ||  ||  || 1 || 3 || 0 + 1 || Pandemonium Event || 83 <!-- Black Lancer (100 Lightning), Vile Witch (155 Cold), Flesh Hunter (150 Cold), Dark Archer (140 Cold), Lilith (185 Poison) -->",
+    "text": "| Matron's Den ||  ||  ||  ||  ||  ||  || Pandemonium Event || 83 <!-- Black Lancer (100 Lightning), Vile Witch (155 Cold), Flesh Hunter (150 Cold), Dark Archer (140 Cold), Lilith (185 Poison) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Forgotten Sands || 1 ||  || 1 || 2 || 0 + 1 || 2 || Pandemonium Event || 83 <!-- Hell Swarm (100 Physical), Arach (120 Fire), Steel Scarab (100 Lightning), Blood Maggot (100 Lightning 105 Poison), Blood Maggot Young (105 Poison), Duriel (150 Cold) -->",
+    "text": "| Forgotten Sands ||  ||  ||  || 1 ||  || 1 || Pandemonium Event || 83 <!-- Hell Swarm (100 Physical), Arach (120 Fire), Steel Scarab (100 Lightning), Blood Maggot (100 Lightning 105 Poison), Blood Maggot Young (105 Poison), Duriel (150 Cold) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Furnace of Pain ||  || 1 || 4 || 1 || 3 + 1 || 1 || Pandemonium Event || 83 <!-- Pit Lord (145 Magic 145 Fire 145 Lightning 145 Cold 145 Poison), Hell Spawn (115 Fire), Doom Knight (140 Fire), Demon Trickster (115 Fire), Hell Whip (160 Cold), Oblivion Knight (145 Cold), Izual (185 Cold) -->",
+    "text": "| Furnace of Pain ||  ||  || 2 ||  ||  ||  || Pandemonium Event || 83 <!-- Pit Lord (145 Magic 145 Fire 145 Lightning 145 Cold 145 Poison), Hell Spawn (115 Fire), Doom Knight (140 Fire), Demon Trickster (115 Fire), Hell Whip (160 Cold), Oblivion Knight (145 Cold), Izual (185 Cold) -->",
+    "why": "pd2rX monster lists and map files (FACTS-Immunities)."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "|-\n| Stony Tomb 1 ||  ||  ||  || 3 ||  || 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Burning Dead Mage (110 Lightning), Horror (120 Lightning) -->\n",
+    "text": "",
+    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "|-\n| Stony Tomb 2 ||  ||  ||  || 2 || 0 + 1 || 0 + 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Horror (120 Lightning), Creeping Feature (108 Cold 100 Poison) and Minions (100+ Poison) -->\n",
+    "text": "",
+    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "|-\n| Halls of the Dead 3 ||  ||  || 1 || 1 || 2 + 1 || 4 || A2 Dry Hills || 82\n",
+    "text": "",
+    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+  },
+  {
+    "page": "Zones",
+    "section": "Corrupted Zones",
+    "wiki_sha": "5d2a6bf5f0d3b6da",
+    "find": "* If your character has killed Baal in Hell Difficulty, games made in Hell Difficulty will have Zone(s) \"corrupted\".\n* Corrupted Zone(s) will gain the following:\n** Monster Level raised to Level 85\n** Increased drop rate of [[Worldstone Shard|Worldstone Shards]] and Tier 1 [[Maps]]\n** Monster Density increased in most zones (Higher density zones such as Cow Level unchanged)\n* The Zone(s) that are corrupted are chosen somewhat randomly, changing every 15 minutes.\n** To see the current and upcoming Corrupted Zone schedule, see https://pd2.tools/tools/corrupted-zone-tracker and https://exiledagain.github.io/past-dinosaurs/\n** The corrupted Zone(s) are chosen globally and are the same for everyone, on the same schedule.\n** Unlike in Diablo 2: Resurrected, the corrupted Zone(s) do not automatically change; you must quit your game and make a new one for the next Zone to be corrupted.\n* To see all the possible Zone corruptions, see below; Zones listed together corrupt together.\n{| class=\"wikitable wikitable-2col mw-collapsible mw-collapsed\"\n! Act !! Zone \n|-\n| Act 1 || Blood Moor and Den of Evil\n|-\n| Act 1 ||  Cold Plains and The Cave\n|-\n| Act 1 ||  Stony Field and Tristram\n|-\n| Act 1 ||  Dark Wood and Underground Passage\n|-\n| Act 1 ||  Black Marsh and The Hole\n|-\n| Act 1 ||  Tamoe Highland and The Pit\n|-\n| Act 1 ||  Burial Ground and Mausoleum\n|-\n| Act 1 ||  Forgotten Tower\n|-\n| Act 1 ||  Outer Cloister and Barracks\n|-\n| Act 1 ||  Jail, Inner Cloister, and Cathedral\n|-\n| Act 1 ||  Catacombs\n|-\n| Act 1 ||  The Secret Cow Level\n|-\n| Act 2 ||  Rocky Waste and The Stony Tomb\n|-\n| Act 2 ||  Dry Hills and The Halls of the Dead\n|-\n| Act 2 ||  Far oasis and The Maggot Lair\n|-\n| Act 2 ||  Lost City, Ancient Tunnels, and Claw Viper Temple\n|-\n| Act 2 ||  Canyon of the Magi and Tal Rasha's Tomb\n|-\n| Act 2 ||  Lut Gholein Sewers and Palace Cellars\n|-\n| Act 2 ||  Arcane Sanctuary\n|-\n| Act 3 ||  Spider Forest, Arachnid Lair, and Spider Cavern\n|-\n| Act 3 ||  Great Marsh and The Swampy Pit\n|-\n| Act 3 ||  Flayer Jungle and Flayer Dungeon\n|-\n| Act 3 ||  Lower Kurast and Kurast Sewers\n|-\n| Act 3 ||  Kurast Bazaar, Ruined Temple, and Disused Fane\n|-\n| Act 3 ||  Upper Kurast, Forgotten Reliquary, and Forgotten Temple\n|-\n| Act 3 ||  Travincal, Ruined Fane, and Disused Reliquary\n|-\n| Act 3 ||  Durance of Hate\n|-\n| Act 4 ||  Outer Steppes and Plains of Despair\n|-\n| Act 4 ||  City of the Damned and River of Flame\n|-\n| Act 4 ||  Chaos Sanctuary\n|-\n| Act 5 ||  Bloody Foothills and Frigid Highlands\n|-\n| Act 5 ||  Arreat Plateau, Crystalline Passage, and Frozen River\n|-\n| Act 5 ||  Glacial Trail, Drifter Cavern, and Frozen Tundra\n|-\n| Act 5 ||  Ancients' Way and Icy Cellar\n|-\n| Act 5 ||  Nihlathak's Temple\n|-\n| Act 5 ||  Abaddon, Pit of Acheron, and Infernal Pit\n|-\n| Act 5 ||  Worldstone Keep and Throne of Destruction\n|}",
+    "text": "",
+    "why": "pd2rX has D2R's Terror Zones instead; that text is built from desecratedzones.json."
+  },
+  {
+    "page": "Maps",
+    "section": "General Info",
+    "wiki_sha": "8462ff3b119430cd",
+    "find": "in Hell and Act 5 Nightmare",
+    "text": "in Hell",
+    "why": "No Act 5 Nightmare treasure class reaches a map."
+  },
+  {
+    "page": "Maps",
+    "section": "General Info",
+    "wiki_sha": "8462ff3b119430cd",
+    "find": "with a regular T1 map in Hell",
+    "text": "with three random regular T1 maps in Hell",
+    "why": "Anya gives three T1 maps."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "The chance is 33% for rare maps, 22% for magic maps, and 11% for regular maps.",
+    "text": "The chance is 34% for rare and better maps, 17% for magic maps, and 11% for regular maps.",
+    "why": "map-system-dll.md section 4: rare 34%, magic 17%, normal 11%."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": ": The '''Shadow of Mendeln''' appears and summons waves of undead, with later waves having many champion/elite enemies - they have a chance to drop [[Splinter of the Void]].",
+    "text": ": The Shadow of Mendeln appears and summons waves of undead, with later waves having many champion and elite enemies. The waves cannot drop the [[Splinter of the Void]]; the Shadow itself always drops one, plus other loot, when it dies after the last wave.",
+    "why": "The waves drop no Splinter of the Void; the Shadow drops one."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "A shrieking, mischievious laughter",
+    "text": "Shrieking, mischievous laughter",
+    "why": "The game's string MapEventNotifyTreasure."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "keeps the darkness at bay",
+    "text": "keeps the dark at bay",
+    "why": "The game's string MapEventNotifyTainted."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": " The items may transform into their exceptional or elite versions when purchased.",
+    "text": "",
+    "why": "Gheed's items changing base is not proven."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "Each invader will drop a full set of rare items (One item per equipment slot) and a special '''Ear''' that can be used to add special modifiers to maps.",
+    "text": "Each invader drops items for every equipment slot (gloves, belt, boots, two rings, amulet, helm, body, weapon or shield), each rare, set or unique, and a special '''Ear''' that can be used to add special modifiers to maps.",
+    "why": "invaders.cpp ClassDrops; the Invader treasure classes roll set and unique too."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Events",
+    "wiki_sha": "d55e85192c533ba8",
+    "find": "with 15-20 super chests",
+    "text": "with super chests",
+    "why": "The number of chests needs a game check."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "Regular/Magic Map, Jewel",
+    "text": "Normal Map and a Jewel, or a Magic Map alone",
+    "why": "cubemain.txt: rerolling a magic map takes no jewel."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used, but the output map will match the lowest rarity of the 3 input maps. || Purchased from Anya.",
+    "text": "| [[File:Cartographer's_Orb.png]] || Cartographer's Orb || 3 Maps of the same Tier (1 or 2) || Combines three maps into one of the next higher Tier. Any rarity map can be used. || Purchased from Anya. The result is always a Normal map of the next tier.",
+    "why": "cubemain.txt upmp rows output a normal map."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Orb_of_Fortification.png]] || Orb of Fortification || Magic/Rare/Unique Map || <span class=d2-gold>Monsters have +100% Chance to Drop Additional Items<br>Monsters Grant +100% Experience<br>-50% Base Monster Density<br>Monsters Deal +20% Damage<br>Monsters have +100% Health<br>Players have +30% Movement Speed (''unlisted'')</span> ||Purchased from Anya. <br>Orbs of Fortification are intended to alter maps to contain fewer, stronger enemies, but maintain the same overall difficulty and rewards (experience and loot). <br> Whether one is worth using depends on your playstyle and build.",
+    "text": "| [[File:Orb_of_Fortification.png]] || Orb of Fortification || Any Map || <span class=d2-gold>Monsters have +100% Chance to Drop Additional Items<br>Monsters Grant +100% Experience<br>-50% Base Monster Density<br>Monsters Deal +40% Damage (+20% on magic maps)<br>Monsters have +100% Health<br>Players have +30% Movement Speed (''unlisted'')</span> ||Purchased from Anya. <br>Orbs of Fortification are intended to alter maps to contain fewer, stronger enemies, but maintain the same overall difficulty and rewards (experience and loot). <br> Whether one is worth using depends on your playstyle and build.",
+    "why": "map-recipes.md: fort takes a normal map too, and monster damage is +40%, magic maps +20%."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Any Map or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || Drops from the [[Monsters#Uber_Ancients|Uber Ancients]] encounter.",
+    "text": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Magic, Rare or Unique Map, or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || -",
+    "why": "Normal maps are refused (map-recipes.md); the Uber Ancients that drop it are cut and no other source is proven."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "+10% Monster Rarity<br> ",
+    "text": "",
+    "why": "Only the Warlock's ear rolls it (cubemain.txt map + ear rows)."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "3 Maps of matching Tier (any rarity) || Random map of same Tier",
+    "text": "3 Normal Maps of the same Tier (at Tier 1, 3 separate maps of any rarity also work) || Random map of that Tier",
+    "why": "cubemain.txt: only a stack of normal maps, or three loose Tier 1 maps, give a random map."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "T1 maps can only roll the first range, while T2 maps can roll the first or second range, and T3 maps can roll the second or third range.",
+    "text": "T1 maps can only roll the first range, T2 maps can roll the first two, and T3 maps can roll all three.",
+    "why": "itemtypes.txt: a T3 map is also a T2 and a T1 item."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "* Average rare map values\n** T1: +71% density, +14% experience, +50% extra magic/gold\n** T2: +78% density, +16% experience, +75% extra magic/gold\n** T3: +85% density, +18% experience, +100% extra magic/gold\n",
+    "text": "",
+    "why": "How rare maps pick affixes is not proven, so no averages."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "* In-game attribute ranges for maps are often [[Bugs|incorrect]] since there are so many affixes with the same three attributes and ranges only show the widest range for any given attribute, rather than the range for specific affixes on the item - this is especially apparent when multiple affixes add the same attributes.\n",
+    "text": "",
+    "why": "Map tooltip ranges need a game check."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "Unique maps don't have any inherently immune monsters.",
+    "text": "Unique maps can have inherently immune monsters (for example in City of Ureh and Djinn's Domain).",
+    "why": "monstats.txt: Ureh and Djinn monsters are immune."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "Dungeons, on the other hand, all have at least one monster with 140 resistance to each damage type.",
+    "text": "Dungeons have monsters with 145 Magic, Fire, Lightning, Cold or Poison resistance, and 120 Physical resistance.",
+    "why": "monstats.txt dungeon rows."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "The Undead/Demons-columns represent the number of different monster packs per map (excluding the map boss).",
+    "text": "",
+    "why": "The chart has no such columns."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "| T1 || [[Maps#Ruins_of_Viz-Jun|Ruins of Viz-Jun]] || <span class=d2-gold>115</span> ||  ||  || <span class=d2-yellow>100</span> || <span class=d2-blue>120</span> || ",
+    "text": "| T1 || [[Maps#Ruins_of_Viz-Jun|Ruins of Viz-Jun]] || <span class=d2-gold>115</span> ||  ||  ||  || <span class=d2-blue>120</span> || ",
+    "why": "The map spawns the Kurast Fetishes, Light 50."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "| T2 || [[Maps#Ashen_Plains|Ashen Plains]] ||  ||  || <span class=d2-red>120</span> ||  || <span class=d2-blue>130</span> || ",
+    "text": "| T2 || [[Maps#Ashen_Plains|Ashen Plains]] ||  ||  || <span class=d2-red>120</span> ||  || <span class=d2-blue>120</span> || ",
+    "why": "monstats.txt fetish3Ash Cold 120."
+  },
+  {
+    "page": "Maps",
+    "section": "Immunes",
+    "wiki_sha": "e3711718c8530d55",
+    "find": "New map with no monster immunities",
+    "text": "Map with no monster immunities",
+    "why": "No season wording."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Tier 4 (Dungeons)",
+    "wiki_sha": "f3f15aaee55fe35d",
+    "find": "Dungeon monsters grant 200% more experience, have 75% curse-length reduction, and are treated as prime evils.",
+    "text": "Dungeon monsters grant about double experience, most have 75% curse-length reduction, and all are treated as prime evils.",
+    "why": "monstats.txt: Exp(H) is doubled, not tripled; batdemon3dungeon has no curse reduction."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Tier 4 (Dungeons)",
+    "wiki_sha": "f3f15aaee55fe35d",
+    "find": "approximately 3x the loot",
+    "text": "far more than 3x the loot",
+    "why": "The final boss drops 6 picks and 60 more items."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Plains of Torment",
+    "wiki_sha": "6cd61774abcf008f",
+    "find": "* Canight the Corrupted is in a separate zone within the dungeon called the Pit of Despair",
+    "text": "* Canight the Corrupted is the first boss of the dungeon, in the Plains of Torment. The final boss, The Synthetic One, is in the Pit of Despair.",
+    "why": "The Pit of Despair holds the final boss."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Unique Maps",
+    "wiki_sha": "f4d2d3d68d4320c3",
+    "find": "No monsters within unique maps are inherently immune to any damage types.",
+    "text": "Unique maps can have inherently immune monsters (for example in City of Ureh and Djinn's Domain).",
+    "why": "monstats.txt holds immune monsters in these maps."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Unique Maps",
+    "wiki_sha": "f4d2d3d68d4320c3",
+    "find": "Unique maps cannot be corrupted, nor use a Catalyst Shard, you can only use a Standard of Heroes or orb of Fortification on them.",
+    "text": "Unique maps cannot be corrupted and refuse Catalyst Shards, orbs and ears, but you can use a Standard of Heroes, an Orb of Fortification, or the gem and skull block recipes on them.",
+    "why": "pd2rX map recipes."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Imperial Palace",
+    "wiki_sha": "6452b80eb2c31299",
+    "find": "* Map Boss will always drop a Larzuk’s Puzzlebox \n* Map Mini Boss will always drop a Larzuk’s Puzzlepiece",
+    "text": "",
+    "why": "Today's Puzzlebox and Puzzlepiece drops change with #837."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Outer Void",
+    "wiki_sha": "2f0f4c292da2c7d3",
+    "find": "* Three random Map Bosses will always drop one of the three materials at random<br> for Diablo Clone, Lucion, or Rathma",
+    "text": "* The map bosses drop uber keys and key parts for Diablo Clone, Lucion or Rathma.",
+    "why": "Nine keys and parts, not three; the rate is left off."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Warlord of Blood",
+    "wiki_sha": "0a3f2e0f09a8a3ca",
+    "find": "1-3 Corrupted Uniques",
+    "text": "2-3 Corrupted Uniques",
+    "why": "pd2rX drops two or three."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Zhar's Sanctum",
+    "wiki_sha": "0ed381f575b577a3",
+    "find": "Heirophants",
+    "text": "Hierophants",
+    "why": "The monster's name."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Zhar's Sanctum",
+    "wiki_sha": "0ed381f575b577a3",
+    "find": "that<br>leads",
+    "text": "that leads",
+    "why": "The line break joined two words."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Source of Information on this Page",
+    "wiki_sha": "2f9578cd5932d1e1",
+    "find": "<noinclude>See PD2's [https://github.com/BetweenWalls/PD2-Singleplayer/tree/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official text files] for updated info when game changes are made. Map affixes are in [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MagicPrefix.txt MagicPrefix.txt] and [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MagicSuffix.txt MagicSuffix.txt], and map monster info can be determined from [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/Levels.txt Levels.txt] and [https://github.com/BetweenWalls/PD2-Singleplayer/blob/main/Diablo%20II/ProjectD2/data/global/excel/modpacks/official/MonStats.txt MonStats.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet. For convenience, many of the game's text files are also saved on Google Drive: [https://drive.google.com/drive/folders/1kLTpnQ6NWD9G-9dki-4X8T_2ClGDik4o D2 Text File Tables].</noinclude>\n\n<noinclude>If the files in these locations are not updated by others, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.</noinclude>",
+    "text": "The tables this page reads are in files/data/global/excel of BRODIABLO/pd2rX. Map affixes are in magicprefix.txt and magicsuffix.txt, and map monsters come from levels.txt and monstats.txt.",
+    "why": "The wiki points at PD2's files."
+  },
+  {
+    "page": "Maps",
+    "section": "Affixes",
+    "wiki_sha": "1d9f98c52f6659e1",
+    "find": "are listed in their own sections below",
+    "text": "are listed on the Individual Maps page",
+    "why": "They moved to their own page."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Tier 4 (Dungeons)",
+    "wiki_sha": "f3f15aaee55fe35d",
+    "find": "a ~1/6",
+    "text": "a roughly 1/6",
+    "why": "Reads as \"a about\" in game."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Horazon's Memory",
+    "wiki_sha": "886b518e9b80503e",
+    "find": "those Canyon",
+    "text": "those in Canyon",
+    "why": "Missing word."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Horazon's Memory",
+    "wiki_sha": "886b518e9b80503e",
+    "find": "in this map have",
+    "text": "in this map has",
+    "why": "Agreement."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Canyon of Sescheron",
+    "wiki_sha": "58889682ad6ab027",
+    "find": "in this map have",
+    "text": "in this map has",
+    "why": "Agreement."
+  },
+  {
+    "page": "Maps",
+    "section": "Map Modification",
+    "wiki_sha": "d275a4259bb64c22",
+    "find": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>",
+    "text": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>\n|-\n| [[File:Map_Ear.png]] || Corrupted Warlock's Ear{pd2rX} || Magic/Rare Map or Dungeon || <span class=d2-gold>+10% Monster Rarity<br>Monsters have +8% of Physical Damage as extra Magic Damage<br>Players have -10% Attack and Cast Speed</span>",
+    "why": "cubemain.txt map + ear warlock; pd2rX#1712."
+  },
+  {
+    "page": "Individual Maps",
+    "section": "Ancestral Trial",
+    "wiki_sha": "b28cd7783437178a",
+    "find": "<div style=\"max-width:fit-content\">* Minions of Destruction can spawn from the \"Evil Urns\" at low chance.</div>\n",
+    "text": "",
+    "why": "A game check still decides it: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Regular Monsters",
+    "wiki_sha": "5deb9d9074cc9295",
+    "find": " (sub level 20)",
+    "text": "",
+    "why": "The aura level is the monster level divided by 7, never 20."
+  },
+  {
+    "page": "Monsters",
+    "section": "Regular Monsters",
+    "wiki_sha": "5deb9d9074cc9295",
+    "find": "* Dolls have a small delay before exploding when killed, their explosion has a smaller radius, and it deals less damage\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "All act bosses, classic bosses and classic ubers",
+    "text": "Mephisto, Diablo, Baal and the classic ubers",
+    "why": "monstats.txt marks no other act boss a prime evil."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "200% damage to minions and mercenaries",
+    "text": "300% damage to summons and normal damage to mercenaries",
+    "why": "Read from PD2's and pd2rX's damage code."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "Immune to slow effects (cold damage, Decrepify, Holy Freeze, Slows Target by X%, etc.)",
+    "text": "Immune to Slows Target, Slow Missiles and Clay Golem slow. Cold and Holy Freeze slow them by no more than the boss's own cold value: in Hell 10% for Mephisto and Diablo, 15% for Baal, and not at all for Rathma, Lucion and many map bosses.",
+    "why": "Read from the slow code; Decrepify is a filed bug."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "Immune to Dim Vision, Terror, Confuse, and Attract",
+    "text": "Immune to Dim Vision",
+    "why": "Dim Vision checked in game; the other three are untested."
+  },
+  {
+    "page": "Monsters",
+    "section": "Prime Evils",
+    "wiki_sha": "be536189aa75827a",
+    "find": "* Immune to Sanctuary's physical resistance removal\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Andariel",
+    "wiki_sha": "1ad6e883ccb43c55",
+    "find": "melee attack damage has been increased by 10%",
+    "text": "base melee damage is 10% higher; with her higher level she deals about 25% more",
+    "why": "monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Andariel",
+    "wiki_sha": "1ad6e883ccb43c55",
+    "find": "health has been increased by roughly 23%",
+    "text": "health has been increased by roughly 51%",
+    "why": "Her level rises too."
+  },
+  {
+    "page": "Monsters",
+    "section": "Mephisto",
+    "wiki_sha": "e8c0b94a3ed545e5",
+    "find": "* The Council Members in Durance of Hate are now closer to Mephisto.\n",
+    "text": "",
+    "why": "pd2rX keeps the original places: a filed bug."
+  },
+  {
+    "page": "Monsters",
+    "section": "Mephisto",
+    "wiki_sha": "e8c0b94a3ed545e5",
+    "find": "** The Council Members are",
+    "text": "* The Council Members are",
+    "why": "Its parent line is left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": " (19,770 - 32,952)",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "(115,658)",
+    "text": "({bloodraven})",
+    "why": "Computed from monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "(49,336 - 62,792)",
+    "text": "({summoner})",
+    "why": "Computed from monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": " (63,036 - 105,066)",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "(40,035)",
+    "text": "({nihlathak})",
+    "why": "Computed from monstats.txt and monlvl.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Key Holders",
+    "wiki_sha": "3d268ce5fbd95b40",
+    "find": "The Countess' Special \"Rune\" loot tables are unchanged in Project Diablo 2 (Up to Ral/Io/Ist in Normal/Nightmare/Hell).",
+    "text": "The Countess' special rune drops still go up to Ral, Io and Ist in Normal, Nightmare and Hell, but she is more likely to drop no rune than in the original game, and her Hell rune odds differ.",
+    "why": "treasureclassex.txt."
+  },
+  {
+    "page": "Monsters",
+    "section": "Ubers",
+    "wiki_sha": "1dc8dd851d6f07a8",
+    "find": " Monsters do not regenerate life while being damaged, so continuous damage such as Poison Damage or Open Wounds will halt their regeneration entirely. Prevent Monster Heal does not affect ubers. Note that ubers' immunities are not shown beneath their name like they are for other monsters.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": ": When the final prime evil is defeated, they drop a [[Hellfire Torch]] and a [[Black Soulstone]].\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "* All pre-buffs are removed when characters enter Uber Tristram\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "* Players can no longer freely re-enter Uber Tristram while enemies remain within - when first entering the area, three single-use silver portals are created in town and the area may only be re-entered by using them (players get their original attempt plus three extra attempts)\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "* Uber Mephisto, Diablo, and Baal now have 10% more health and 25% less defense\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "lasts about 25 seconds",
+    "text": "lasts about 20 seconds",
+    "why": "500 frames."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Ancients",
+    "wiki_sha": "c522ba602ad90db9",
+    "find": "Uber Ancients is an encounter against enhanced versions of Talic, Madawc and Korlic, accessed with a [[Relic of the Ancients]]. Choose which Ancients to fight before starting the encounter.\n\n==== Encounter overview ====\n\n{| class=\"wikitable\" style=\"width:100%;\"\n! Entry item\n| [[Relic of the Ancients]]\n|-\n! Fight selection\n| Toggle the statues before starting to select one, two or all three Ancients. The selected Ancients fight together.\n|-\n! Main hazards\n| Whirlwind, burning ground, meteors, lightning storms, cursed axes, life-draining axes, Leap Attack and stuns.\n|-\n! Reward\n| Defeat all selected Ancients to receive one [[Standard of Heroes]] per Ancient fought.\n|}\n\n==== Auras, skills and attacks ====\n\n{| class=\"wikitable\" style=\"width:100%;\"\n! Ancient\n! Fixed aura\n! Skills and attacks\n! Main danger\n|-\n| Talic\n| Level 22 Vigor\n| Whirlwind, a Smite-based melee attack with knockback and Blaze. A separate Meteor skill creates a target-marker effect but has no configured damaging impact.\n| Fast movement, physical and fire attacks, and burning ground.\n|-\n| Madawc\n| \n| Double Throw, Lightning Storm, cursed axes, life-draining axes and [[Battle Orders]]\n| Ranged pressure and lightning storms. His cursed axe lowers physical resistance by 15%; his life-draining axe applies a separate life-drain effect.\n|-\n| Korlic\n| Custom Holy Freeze\n| Leap Attack, a stunning melee attack, [[Battle Command]] and [[Battle Cry]].\n| Leap attacks and stuns, supported by cold damage and warcries. His Holy Freeze applies a 20% movement-speed penalty, and his Battle Cry reduces physical resistance by 17%.\n|}\n\n==== Monster statistics ====\n\n{| class=\"wikitable\"\n! Monster !! Base level !! Type !! Phys !! Magic !! Fire !! Light !! Cold !! Poison\n|-\n| Talic || 90 ||  || <span style=\"color:#c4b16f;\">20</span> || <span style=\"color:orange;\">20</span> || <span style=\"color:#ff4040;\">50</span> || <span style=\"color:#ffff40;\">50</span> || <span style=\"color:#6464ff;\">50</span> || <span style=\"color:#00ff00;\">50</span>\n|-\n| Madawc || 90 ||  || <span style=\"color:#c4b16f;\">20</span> || <span style=\"color:orange;\">20</span> || <span style=\"color:#ff4040;\">50</span> || <span style=\"color:#ffff40;\">50</span> || <span style=\"color:#6464ff;\">50</span> || <span style=\"color:#00ff00;\">50</span>\n|-\n| Korlic || 90 ||  || <span style=\"color:#c4b16f;\">20</span> || <span style=\"color:orange;\">20</span> || <span style=\"color:#ff4040;\">50</span> || <span style=\"color:#ffff40;\">50</span> || <span style=\"color:#6464ff;\">50</span> || <span style=\"color:#00ff00;\">50</span>\n|}\n\n==== Rewards ====\n\nCompleting the selected fight awards one [[Standard of Heroes]] for each Ancient fought: one for a single Ancient, two for a pair, or three for all three.",
+    "text": "pd2rX does not include PD2's Uber Ancients encounter: D2R's own Ancients encounter (Colossal Ancients) stays. The Relic of the Ancients, the Sigils of Madawc, Talic and Korlic, and Ancient Bone Fragments cannot be obtained.",
+    "why": "Cut in pd2rX: docs/deviations/01-features-cut.md."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Pinnacle Bosses",
+    "wiki_sha": "d2ec3bb57c1d52d4",
+    "find": " Returning grants temporary invulnerability to recover your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Pinnacle Bosses",
+    "wiki_sha": "d2ec3bb57c1d52d4",
+    "find": "1 in 75 chance for a [[Demonic Cube]].",
+    "text": "A chance for a [[Demonic Cube]].",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": " Entering a Tier 0 portal grants temporary invulnerability while you get your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* [[Static Field]] does not damage Diablo-Clone or skeletons.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "Firestorm and Lightning hose are both blockable, but do not proc \"on blocking\" events.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "Diablo-Clone becomes immune to damage when no player is within approximately 10 yards of him.",
+    "text": "Diablo-Clone becomes immune to damage while any player in the arena is farther than about 13 yards from him.",
+    "why": "Read from the fight code."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": " When in this state the [[Salvation|Salvation]] aura graphic appears at his feet.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "Cold novas and pillar positioning",
+    "text": "Cold novas",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* Diablo-Clone will gain the [[Salvation|Salvation]] aura visual and accompanying sound, and move toward the centre before casting. This is your cue to seek cover. If blocked, he will teleport to the centre. ",
+    "text": "* Diablo-Clone will move toward the centre before casting. If blocked, he will teleport to the centre.",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* The novas consist of outward-moving projectiles that pillars (or bodies) can intercept.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "* Cold resistance helps against cold damage, but hiding behind a pillar is the intended way to avoid these projectiles.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " Entering grants temporary invulnerability while you recover your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Burning Souls, Stygian Dolls and Zombies who will drop many needed potions. These mobs",
+    "text": "Unravelers, Undead Soul Killers, Cadavers, Gloams, Burning Dead Mages and Hell Whips who will drop many needed potions. These mobs",
+    "why": "levels.txt."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Burning Souls, Stygian Dolls and Zombies",
+    "text": "Unravelers, Undead Soul Killers, Cadavers, Gloams, Burning Dead Mages and Hell Whips",
+    "why": "levels.txt."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Decayed Highlands",
+    "text": "The Void",
+    "why": "The level's own name."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " As of S13 your poison length is also halved, which means poison builds will deal less damage than non-poison builds.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "After the first death of the two, the remaining boss still only receives 50% of the damage, as if life is shared. Furthermore, the dying boss casts \"RathmaDeath\" which, in theory gives +20% poison and cold skill damage, and 10% magic skill damage to the survivor. However, at this time only the 20% poison damage is given (possible bug).",
+    "text": "After the first death of the two, your direct attacks do full damage to the remaining boss (only Open Wounds stays halved). The survivor casts \"RathmaDeath\" on itself.",
+    "why": "Read from the shared-life code."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " This skill is unparryable by [[Weapon Block]] and [[Holy Sword]], and unavoidable by [[Evade]] and [[Dodge]].",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Magic; damaging ground ring",
+    "text": "Magic",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Releases a nova that creates a damaging ring at its outer radius.",
+    "text": "Releases a nova.",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": " Their curses can compound other encounter hazards.",
+    "text": " They cast Amplify Damage, Weaken, Lower Resist or Decrepify, one picked at random. Their curses can compound other encounter hazards.",
+    "why": "monster_curse.cpp: srvdo 112 picks one of the four Mon curse rows evenly (Oblivion Knights, void knights)."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": " Entering grants temporary invulnerability while you recover your body.",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "* During Lucion's dash, which ends with a small red nova, some projectiles and ground effects can pass through him without dealing damage. This can also prevent skills like [[Poison Nova]] from applying or refreshing poison. Poison, or presumably other dot applied to the target like [[Open Wounds]] already applied continues to deal damage. This does not mean he cannot be damaged by other sources e.g. physical hits (untested). \n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "\n! Demonic Cube chance",
+    "text": "",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "|| 50% || Cannot drop",
+    "text": "|| 50%",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "|| 60% || 1 in 75",
+    "text": "|| 60%",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "|| 60% || 1 in 50",
+    "text": "|| 60%",
+    "why": "Drop rate that changes (BRODIABLO/Diablo#837): left off."
+  },
+  {
+    "page": "Monsters",
+    "section": "Uber Tristram Prime Evils",
+    "wiki_sha": "8ce9cef579b28960",
+    "find": "Uber Tristram is now accessed with [[Pandemonium Talisman]]",
+    "text": "Uber Tristram is opened by cubing Diablo's Horn, Baal's Eye and Mephisto's Brain.",
+    "why": "cubemain.txt Pandemonium Finale row; the ubtm key is cut (deviations 01)."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": ", notably [[Amplify Damage]] and [[Lower Resist]]",
+    "text": ": Amplify Damage, Weaken, Lower Resist or Decrepify, one picked at random",
+    "why": "monster_curse.cpp: srvdo 112 picks one of the four Mon curse rows evenly (Oblivion Knights, void knights)."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "'''The transition novas deal cold damage.'''\n",
+    "text": "",
+    "why": "Said in the sentence above it."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Diablo-Clone",
+    "wiki_sha": "136a55d9dfb043ab",
+    "find": "which deal deadly",
+    "text": "which deals deadly",
+    "why": "Agreement."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "after sometime becomes",
+    "text": "after some time becomes",
+    "why": "Spelling."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Rathma and Mendeln",
+    "wiki_sha": "ffacfb571564b3b7",
+    "find": "Each of these boss fights have",
+    "text": "Each of these boss fights has",
+    "why": "Agreement."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "uses slow, weaker wave",
+    "text": "uses a slow, weaker wave",
+    "why": "Grammar."
+  },
+  {
+    "page": "Pinnacle Bosses",
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": "Unlike Diablo-Clone and Rathma/Mendeln, Lucion is never visible and invulnerable. The only time he cannot take damage is when he disappears.",
+    "text": "Unlike in the Diablo-Clone and Rathma/Mendeln fights, other monsters do not make Lucion invulnerable. He cannot take damage while he disappears.",
+    "why": "lucion_ai.cpp: no add check before SetImmune; it is on while he is hidden (states 4-6)."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "General",
+    "wiki_sha": "9a1bdfd0c92973f1",
+    "find": "* Mercenaries inherit the player's Magic and Gold Find when they kill enemies (e.g. if the player has 200% MF and the merc has 100% MF, the merc's total MF will be 300%)\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "General",
+    "wiki_sha": "9a1bdfd0c92973f1",
+    "find": "* <span class=\"nmod\">Mercenaries have improved AI</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "General",
+    "wiki_sha": "9a1bdfd0c92973f1",
+    "find": "* <span class=\"nmod\">Mercenaries can no longer proc summon skills (this prevents crashes)</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. ",
+    "text": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. \n* Mercenaries can also wear an amulet and two rings. {pd2rX}",
+    "why": "pd2rX's inventory.txt gives hired mercenaries an amulet and two ring slots."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.",
+    "text": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.\n* A Rogue can use either kind of quiver with a bow or a crossbow. {pd2rX}",
+    "why": "pd2rX change: PD2 needs the matching quiver."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": ", & Barbarian helms",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* Mercenaries can get set bonuses when equipping multiple set items.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Equipment",
+    "wiki_sha": "2c11e021cbff7c9c",
+    "find": "* When Desert Guards or Barbarian mercenaries use 1-handed weapons, their weapon damage is doubled - this makes 1-handed and 2-handed weapons more comparable.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Skill Changes",
+    "wiki_sha": "18d29559c33e68c0",
+    "find": "**<span class=\"omod\">Dual-Wielding Frenzy/Taunt Act 5 Mercenary from Diablo 2: Resurrected is not implemented into Project Diablo 2.</span>",
+    "text": "* The dual-wielding Frenzy and Taunt Act 5 mercenary from Diablo 2: Resurrected cannot be hired in pd2rX.",
+    "why": "pd2rX keeps D2R's rows out of the hiring lists."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "* <span class=\"nmod\">Mercenaries have the same stats regardless of which difficulty they're hired from</span>",
+    "text": "* Mercenaries of level {same_level} or above have the same stats whatever difficulty they were hired in",
+    "why": "True only from the highest level threshold of hireling.txt on."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "* <span class=\"nmod\">Mercenary stats have been adjusted:</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "** <span class=\"nmod\">Stat scaling has been improved to be more consistent throughout the game</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "** <span class=\"nmod\">Desert Guards and Barbarian mercenaries now gain slightly less damage per level</span>\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": "* Attack Rating always shows up on the advanced character stats page as 0. This is likely just an issue with the advanced stats page (all other stats show up correctly)\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": NM: HP: 900  Def: 744  Resist: 121",
+    "text": ": NM: {nm67}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": Hell: HP: 900  Def: 744  Resist: 121",
+    "text": ": Hell: {hell67}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": NM: HP: 882  Def: 729  Resist: <span class=\"d2-red\">118</span>",
+    "text": ": NM: {nm66}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": Hell: HP: <span class=\"d2-red\">870</span>  Def: <span class=\"d2-red\">722</span>  Resist: 120",
+    "text": ": Hell: {hell66}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": NM: HP: 342  Def: 279  Resist: <span class=\"d2-red\">66</span>",
+    "text": ": NM: {nm36}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Stats",
+    "wiki_sha": "b9cfef6dcada1b53",
+    "find": ": Hell: HP: <span class=\"d2-red\">40</span>  Def: <span class=\"d2-red\">18</span>  Resist: 80",
+    "text": ": Hell: {hell36}",
+    "why": "Read from hireling.txt; the wiki's level 36 Hell line was wrong."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* <span class=\"nmod\">Act 1 mercenaries (Rogue Scouts) now have a baseline 66% pierce chance.",
+    "text": "* Act 1 mercenaries (Rogue Scouts) now have a baseline {pierce}% pierce chance.",
+    "why": "Read from skills.txt."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* <span class=\"nmod\">Open Wounds now deals ¼ damage to mercenaries and pets, and can be further reduced by Physical Damage Reduction</span>.",
+    "text": "* Open Wounds now deals ¼ damage to mercenaries and pets.",
+    "why": "The further reduction by Physical Damage Reduction is not proven."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* Mercenaries only have Strength and Dexterity, so items with Vitality or Energy will have no effect. They do have life (of course) but do not have mana - they ignore mana costs when using their skills.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Other Info",
+    "wiki_sha": "24bf8942a6a52374",
+    "find": "* Mercenaries use the same [[Breakpoints#Attack_Speed|breakpoints]] for all weapon types. For example, Rogue Scouts will attack at the same speed with bows and crossbows (assuming they have the same WSM and IAS) whereas characters usually attack much slower with crossbows.\n",
+    "text": "",
+    "why": "Not proven yet: left off."
+  },
+  {
+    "page": "Mercenaries",
+    "section": "Sources",
+    "wiki_sha": "c630d07feee92039",
+    "find": "See PD2's data files [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel] for updated info when game changes are made. General mercenary info is in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel/Hireling.txt Hireling.txt] and merc-specific skills are alongside other skills in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s12/global/excel/Skills.txt Skills.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet.\n\nIf the files in these locations are not up to date, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.",
+    "text": "The numbers on this page are read from pd2rX's hireling.txt and skills.txt, in files/data/global/excel.",
+    "why": "The wiki pointed at PD2's data files."
+  }
+]
