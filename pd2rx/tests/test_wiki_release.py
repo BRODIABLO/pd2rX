@@ -245,6 +245,23 @@ class ItemAndTableMarks(unittest.TestCase):
         self.assertIn('next release: Sturdy | Belt | 9 is removed.', html)
         self.assertNotIn("<td>Sturdy <", html)
 
+    def skin_marks(self, *notes):
+        """The box after marking; the release, built without the wiki text, has the Alternate skin line."""
+        now = self.item("Kept", self.box("Kept", 9, "+1 to Mana"))
+        now["imported"] = {"notes": [{"text": text} for text in notes]}
+        then = self.item("Kept", self.box("Kept", 9, "+1 to Mana"))
+        then["blocks"][0]["meta"].append("May drop with an Alternate skin")
+        self.assertEqual(release.mark(self.built(now), self.built(then)), {})
+        return now["blocks"][0]
+
+    def test_a_skin_line_the_wiki_notes_replace_is_no_difference(self):
+        box = self.skin_marks("This item has a rare Alternate skin.")
+        self.assertNotIn("released_only", box)
+        self.assertNotIn("released", box)
+
+    def test_a_skin_line_nothing_replaces_is_still_a_difference(self):
+        self.assertEqual(self.skin_marks()["released_only"], ["May drop with an Alternate skin"])
+
 
 class Latest(unittest.TestCase):
     def answer(self, code, out="", error=""):

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import content, markup, snapshot
 from .site.runewords import kinds
+from .topics.uniques_sets import ALT_SKIN_LINE
 
 REPOSITORY = "BRODIABLO/pd2rX"
 FACTS = ("required_level", "sockets", "runes", "description")
@@ -155,7 +156,16 @@ def mark_row(entry, old):
         entry["released_row"] = [None if a == b else a for a, b in zip(old["row"], entry["row"])]
 
 
+def drop_unsaid(entry, old):
+    """The head leaves the Alternate skin line off an entry whose wiki notes say it. The release is built without the
+    wiki text, so its boxes have the line: it is no difference."""
+    if any("lternate skin" in note["text"] for note in entry.get("imported", {}).get("notes", [])):
+        for block in boxes(old):
+            block["meta"] = [line for line in block["meta"] if line != ALT_SKIN_LINE]
+
+
 def mark_entry(entry, old):
+    drop_unsaid(entry, old)
     was = {name: old.get(name) for name in FACTS if name in entry and entry[name] != old.get(name)}
     gone = []
     for variant in entry.get("variants", []):
