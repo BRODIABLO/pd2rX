@@ -13,7 +13,7 @@ id = "missile-strikes-hit"
 kind = "file"
 file = "plugin/core-rules/item/missile_strikes.cpp"
 contains = ["auto MissileHitRule(bool owned, bool stamped, bool learned, int32_t skill, uint8_t srcDam) noexcept -> HitRule {", "return PatchBytesTogether(context, &patch, 1);"]
-why = "BRODIABLO/Diablo#2165: PD2 rolls a missile's critical and deadly strike at each hit (0x103045b0), with the multiplier stats, for skills with SrcDam and for Twister, Shock Wave and Tornado. D2R only doubles on the roll made at creation, which those three never get. The SDK's DamageBuildEvent runs after D2R's doubling and cannot set the critical flag."
+why = "BRODIABLO/Diablo#2165: PD2 rolls a missile's critical and deadly strike at each hit (0x103045b0), with the multiplier stats, for skills with SrcDam and for Twister, Shock Wave and Tornado. D2R only doubles on the roll made at creation, which those three never get. A patch, because the SDK's DamageBuildEvent has two gaps, seen in game: Tornado's periodic burst comes as one event per target with the player as attacker and skill 0, so a listener cannot tell it is Tornado or roll once per burst; and it cannot set the critical mark (result flag 0x2000)."
 verify = "core-rules.log's items line has 'missile hit strike' without FAILED. With `strike-trace on`, a Twister hit logs a 'missile hit roll' line."
 
 [[change]]

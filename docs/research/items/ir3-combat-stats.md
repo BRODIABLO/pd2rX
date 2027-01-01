@@ -75,10 +75,12 @@ core-rules (`item/strikes.cpp`, `item/missile_strikes.cpp`):
 - Wraps `0x3ba820` with PD2's roll at creation.
 - Replaces the 21 bytes of the doubling in D2R's missile damage builder (`0x465420`, at `0x465a67`) with a call to
   `MissileHitStrike (missile, damage)`, PD2's `0x103045b0`. Tornado's periodic hit gets there too: missile srvdo 27
-  (`0x45a540`) calls `0x466ea0`, which calls the builder at `0x466ffd`. The SDK's `DamageBuildEvent` (one
-  per damage record) runs after the doubling and cannot set the critical flag; whether it can replace this patch is to be
-  checked in game. `0x465d60` keeps its doubling, as PD2
-  leaves its twin.
+  (`0x45a540`) calls `0x466ea0`, which calls the builder at `0x466ffd`. `0x465d60` keeps its doubling, as
+  PD2 leaves its twin.
+- Why a patch and not the SDK's `DamageBuildEvent` (probed in game, D2RLoader 1.4.2): a direct missile hit names its
+  missile and skill, but Tornado's periodic burst comes as one event per target, each with its own hit id, the player as
+  attacker and skill 0. A listener can neither tell that it is Tornado nor roll once for the burst. It also cannot set
+  result flag `0x2000`, the critical mark sent to the client (server message `0xAD`).
 - `HandStatSum` ports the per-hand sum (D2R's `UnitWeapon`, `ItemIsType` on each layer, bodylocs 4 and 5); the
   multipliers add it. The melee splash radius uses it too (`inc_splash_radius`), with the dual-wield 2han case of the
   1han layer (`plugin/common/hand_layers.h`).

@@ -98,6 +98,9 @@ auto StrikeTraceCommand(D2R::Game::Client*, const D2RL::ConsoleCommandContext* c
 }
 
 // --- The roll at the hit ---
+// A patch, not the SDK's DamageBuildEvent, for two gaps seen in game (BRODIABLO/Diablo#2165): Tornado's periodic burst comes
+// as one event per target that names the player and skill 0, so a listener can neither tell it is Tornado nor roll once for
+// the burst; and a listener cannot set result flag 0x2000, the critical mark the client gets with the hit.
 constexpr int32_t SkillTwister = 240, SkillShockWave = 243, SkillTornado = 245;
 constexpr int UnitSkillList = 0x100, SkillListFirst = 0x00, SkillNodeRecord = 0x00, SkillNodeNext = 0x08, SkillRecordId = 0x00;
 
@@ -206,7 +209,6 @@ auto MissileStrike(Unit* unit, Unit* weapon) noexcept -> uint64_t {
 }
 
 // In the game's missile damage builder, once per build: Tornado's periodic burst is one build for all it hits, so one roll.
-// The SDK's DamageBuildEvent runs after D2R's doubling and cannot set the critical flag.
 auto MissileHitStrike(Unit* missile, uint8_t* damage) noexcept -> void {
 	using namespace d2r::rva;
 	if (missile == nullptr || damage == nullptr) {
