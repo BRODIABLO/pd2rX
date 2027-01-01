@@ -2,7 +2,8 @@
 from, so it is written out here. A page shows once it is written; one without a place here stops the build."""
 
 CLASSES = ("Amazon", "Assassin", "Barbarian", "Druid", "Necromancer", "Paladin", "Sorceress", "Warlock")
-CLASS_PAGES = tuple(f"All {name} Skills" for name in CLASSES)  # an entry that lists its trees
+# an entry that lists its trees or, for the mercenaries, its acts
+CLASS_PAGES = (*(f"All {name} Skills" for name in CLASSES), "Mercenary Skills")
 
 
 def _same(*names):

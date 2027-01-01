@@ -148,6 +148,23 @@ class Pages(unittest.TestCase):
         self.assertEqual(entries["Blink"]["required_level"], "39 (Spellsteel), 65 (Enigma), 78 (Naj's Puzzler)")
         self.assertEqual(values("Item Skills", "Lesser Fade", "Reduces Curse Duration by %")[:2], ["10", "12"])
 
+    def test_mercenary_skill_levels_come_from_the_hireling_table(self):
+        merc_level = values("Rogue Scout Skills", "Fire Arrow (Mercenary-Only)", "Merc Level")
+        self.assertEqual(merc_level[:3], ["6", "7", "10"])  # required level 6, then 10 thirty-seconds a level
+        self.assertEqual(values("Rogue Scout Skills", "Fire Arrow (Mercenary-Only)", "Fire Damage (min)")[:2], ["2", "4"])
+        self.assertEqual(values("Barbarian Mercenary Skills", "Bash", "Merc Level")[:5], ["-", "-", "-", "28", "32"])
+
+    def test_mercenary_synergies_are_those_of_the_same_mercenary(self):
+        bash = next(e for e in page("Barbarian Mercenary Skills")["entries"] if e["name"] == "Bash")
+        self.assertEqual([(s["skill"], s["value"]) for s in bash["synergies"]], [("Concentrate", "20")])
+        thorns = next(e for e in page("Desert Guard Skills")["entries"] if e["name"] == "Thorns Aura")
+        self.assertEqual(thorns["synergies"], [])  # Defiance belongs to another mercenary
+
+    def test_mercenary_masteries_stop_at_their_own_highest_level(self):
+        mastery = values("Iron Wolf Skills", "Fire Mastery (Mercenary-Only)", "Fire Damage +%")
+        self.assertEqual((mastery[0], mastery[31], mastery[32]), ("19", "298", "303"))  # +9 to level 32, then +5
+        self.assertEqual(values("Iron Wolf Skills", "Fire Mastery (Mercenary-Only)", "Merc Level")[32], "-")
+
 
 if __name__ == "__main__":
     unittest.main()

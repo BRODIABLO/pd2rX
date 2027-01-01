@@ -1958,5 +1958,206 @@
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act1-cow.shtml Hell Bovine], and grants the following while transformed:",
   "text": "While transformed, you gain the following:",
   "why": "the model the form takes needs a look in game (states gfxclass)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Auras",
+  "wiki_sha": "6d9ee4e4af6d1c52",
+  "checked": [
+   "Most Mercenaries from all acts now have auras",
+   "The difficulty in which a Mercenary is hired"
+  ],
+  "why": "hireling.txt gives every difficulty the same aura"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Dodge",
+  "wiki_sha": "efe2fca3bda2b8e9",
+  "checked": [
+   "Rogue Scouts have Level 5 Dodge"
+  ],
+  "why": "hireling.txt Level5 5, no level growth; skills.txt reqlevel"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Evade",
+  "wiki_sha": "1df2e14a8506ba0c",
+  "checked": [
+   "Rogue Scouts have Level 5 Evade"
+  ],
+  "why": "hireling.txt Level5 5, no level growth; skills.txt reqlevel"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Fire Arrow (Mercenary-Only)",
+  "wiki_sha": "fb6d75b226398bab",
+  "checked": [
+   "Number of Arrows",
+   "Range",
+   "100% of Weapon Damage",
+   "Merc Fire Arrow does not cause Burning Ground."
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row; missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Cold Arrow (Mercenary-Only)",
+  "wiki_sha": "2cab35b1c8ee95fa",
+  "checked": [
+   "Number of Arrows",
+   "Range"
+  ],
+  "why": "missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Cold Arrow (Mercenary-Only)",
+  "wiki_sha": "2cab35b1c8ee95fa",
+  "find": "50% Weapon Damage added to Skill Damage, and 50% of Physical Damage converted to Cold Damage",
+  "text": "100% of Weapon Damage added to Skill Damage, and 50% of Physical Damage converted to Cold Damage",
+  "why": "skills.txt Merc Cold Arrow SrcDam 128, as Fire Arrow"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Cold Arrow (Mercenary-Only)",
+  "wiki_sha": "2cab35b1c8ee95fa",
+  "find": "[[Frozen Sorrow]]'s additional Arrows affix does not affect Merc Cold Arrow; the + Cold Skills does.",
+  "text": "The additional Arrows of Frozen Sorrow do not affect Merc Cold Arrow.",
+  "why": "skills.txt Merc Cold Arrow has no multiple-arrow function (srvdofunc)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Magic Arrow (Mercenary-Only)",
+  "wiki_sha": "5552b6c1be63636f",
+  "checked": [
+   "Number of Arrows",
+   "Range",
+   "75% Weapon Damage"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row; missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Fire Ball (Mercenary-Only)",
+  "wiki_sha": "093039b0eb3ea2ee",
+  "checked": [
+   "Range"
+  ],
+  "why": "missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Meteor (Mercenary-Only)",
+  "wiki_sha": "9768b5c0b0482e79",
+  "checked": [
+   "Cooldown",
+   "Radius",
+   "Fire Duration"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row: localdelay 16, Param1 6, Param3 12"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Fire Mastery (Mercenary-Only)",
+  "wiki_sha": "b4a831e16120791c",
+  "find": "Merc Fire Mastery does not break Fire Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information. ",
+  "text": "Merc Fire Mastery does not break Fire Immunity.",
+  "why": "pierce does nothing at 100 resistance or more"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Fire Mastery (Mercenary-Only)",
+  "wiki_sha": "b4a831e16120791c",
+  "checked": [
+   "Merc Fire Mastery's Fire Damage +%"
+  ],
+  "why": "skills.txt A3 Mastery Fire passivecalc1"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Ice Blast (Mercenary-Only)",
+  "wiki_sha": "39148ea1c427e23c",
+  "checked": [
+   "Range",
+   "Freeze Length"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row; missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Blizzard (Mercenary-Only)",
+  "wiki_sha": "7f83bcd7a9f9b822",
+  "checked": [
+   "Cold Length",
+   "Radius",
+   "Shard Damage Radius",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row: ELen 100, Param1 7, localdelay 25"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Cold Mastery (Mercenary-Only)",
+  "wiki_sha": "06f6295355091110",
+  "find": "Merc Cold Mastery does not break Cold Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information. ",
+  "text": "Merc Cold Mastery does not break Cold Immunity.",
+  "why": "pierce does nothing at 100 resistance or more"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Cold Mastery (Mercenary-Only)",
+  "wiki_sha": "06f6295355091110",
+  "checked": [
+   "Merc Cold Mastery's Cold Damage +%"
+  ],
+  "why": "skills.txt A3 Mastery Cold passivecalc1"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Lightning (Mercenary-Only)",
+  "wiki_sha": "1206a66ed7d4c01f",
+  "checked": [
+   "Range"
+  ],
+  "why": "missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Static Field (Mercenary-Only)",
+  "wiki_sha": "037dff15df2ca1d7",
+  "checked": [
+   "Reduces enemy's current Life",
+   "Duration",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row: Param1 8, auralencalc 325, localdelay 50; difficultylevels StaticFieldMin"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Lightning Mastery (Mercenary-Only)",
+  "wiki_sha": "877386201ca8ffb3",
+  "checked": [
+   "Merc Lightning Mastery's Lightning Damage +%"
+  ],
+  "why": "skills.txt A3 Mastery Ltng passivecalc1"
+ },
+ {
+  "page": "Ascendant Skills",
+  "section": "Curse Mastery",
+  "wiki_sha": "f548977e689c02d1",
+  "checked": [
+   "The Dark Ascendant's Curse Mastery",
+   "This means one additional curse"
+  ],
+  "why": "hireling.txt gives Curse Mastery level 11 without growth"
+ },
+ {
+  "page": "Ascendant Skills",
+  "section": "Amplify Damage (Mercenary-Only)",
+  "wiki_sha": "031799556e868b26",
+  "checked": [
+   "Radius"
+  ],
+  "why": "skills.txt A4 AmpDmg Param1 12"
  }
 ]
