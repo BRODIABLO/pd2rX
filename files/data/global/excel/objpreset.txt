@@ -649,6 +649,7 @@ Index	Act	ObjectClass	*Notes	*eol
 139	2	Fountain	PD2R	0
 140	2	Standard1	PD2R	0
 141	2	Standard2	PD2R	0
+142	2	LucionChest	PD2R	0
 127	3	BloodFountain	PD2R	0
 128	3	Brazier	PD2R	0
 129	3	Brazier2	PD2R	0
