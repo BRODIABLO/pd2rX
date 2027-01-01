@@ -287,10 +287,8 @@ def build(context):
                 for key in ("facts", "notes", "synergies"):
                     imported[key] = [item for item in imported[key] if item["checked"]]
                 imported["facts"] = [f for f in imported["facts"] if f["label"] not in ("Required Level", "Skill Level")]
-                imported["facts"] += [{"label": label, "value": value, "checked": True, "corrected": False}
-                                      for label, value in own]
                 entry["imported"] = {"order": order.index(name), **imported}
-            del entry["hard"], entry["required_skills"], entry["fixed"]
+            shared.publish(entry, own)
         if entries:
             found.append({"id": page, "title": page, "label": page, "wiki_page": PAGE, "entries": entries})
     return {"id": "mercenary-skills", "title": PAGE, "kind": "skills",

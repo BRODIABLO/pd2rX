@@ -146,9 +146,7 @@ def build(context):
         if name in bodies:
             entry["imported"] = {"order": order.index(name), **shared.imported(context, PAGE, entry, bodies[name])}
             entry["imported"]["rows"] = [r for r in entry["imported"]["rows"] if r["label"] not in DROPPED and not same_as_ours(r, entry)]
-            entry["imported"]["facts"] += [{"label": label, "value": value, "checked": True, "corrected": False}
-                                           for label, value in own_facts(context, entry)]
-        del entry["hard"], entry["required_skills"], entry["fixed"]
+        shared.publish(entry, own_facts(context, entry))
     found = [{"id": PAGE, "title": TITLE, "label": TITLE, "wiki_page": PAGE, "entries": entries}] if entries else []
     return {"id": "item-skills", "title": TITLE, "kind": "skills",
             **({"icons": {"sprite": ICONS, "frames": FRAMES}} if found else {}),

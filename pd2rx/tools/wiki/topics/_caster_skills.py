@@ -183,6 +183,12 @@ def missile_row(label, missile, column, times=1):
     return (label, "floor", lambda s, n: s.missile_damage(missile, column, n, times(s, missile) if callable(times) else times))
 
 
+def mage_row(label, missile, column, times=1):
+    """A missile of a Skeletal Mage, which casts it at `mage_level`, not at the summoning skill's level."""
+    label, rounding, function = missile_row(label, missile, column, times)
+    return (label, rounding, lambda s, n: function(s, mage_level(s, n)))
+
+
 def missile_frames(skill, missile):
     return db.number(skill.missiles[missile]["ELen"])
 
@@ -223,12 +229,12 @@ SUMMONING_ROWS = {
     "Raise Skeletal Mage": [
         ("Necromage Missile Level", "floor", mage_level),
         per_minus(2), param_row("Base Defense +", 5), MANA,
-        missile_row("Fire Damage (min)", "necromage3", "EMin"), missile_row("Fire Damage (max)", "necromage3", "EMax"),
-        missile_row("Lightning Damage (min)", "necromage4", "EMin"),
-        missile_row("Lightning Damage (max)", "necromage4", "EMax"),
-        missile_row("Cold Damage (min)", "necromage2", "EMin"), missile_row("Cold Damage (max)", "necromage2", "EMax"),
-        ("Cold Length (seconds)", "dec", lambda s, n: s.missile_length("necromage2", n)),
-        missile_row("Poison Damage", "necromage1", "EMin", missile_frames)],
+        mage_row("Fire Damage (min)", "necromage3", "EMin"), mage_row("Fire Damage (max)", "necromage3", "EMax"),
+        mage_row("Lightning Damage (min)", "necromage4", "EMin"),
+        mage_row("Lightning Damage (max)", "necromage4", "EMax"),
+        mage_row("Cold Damage (min)", "necromage2", "EMin"), mage_row("Cold Damage (max)", "necromage2", "EMax"),
+        ("Cold Length (seconds)", "dec", lambda s, n: s.missile_length("necromage2", mage_level(s, n))),
+        mage_row("Poison Damage", "necromage1", "EMin", missile_frames)],
     "Golem Mastery": [
         ("Life +%", "floor", lambda s, n: s.ln(1, n)), ("Attack Rating +", "floor", lambda s, n: s.ln(5, n)),
         golem_velocity()],
@@ -719,12 +725,7 @@ def imported(context, page, entry, body):
             context.report["differences"].append(
                 f"{page} / {name}: {label} at level {level - 1 + start}: wiki {values[level - 1]}, "
                 f"pd2rX {table[level - 1]}")
-        if hard:
-            if label in UNPROVEN_AT_0:
-                hard = ["-", *hard[1:]]
-            result["rows"].append({"label": label, "start": 0, "values": hard, "checked": True,
-                                   "corrected": bool(level)})
-        elif level:
+        if level:  # ours is shown, in the color of a correction
             result["rows"].append({"label": label, "start": start, "values": values, "replaced_by_pd2rx": True})
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
@@ -771,6 +772,17 @@ def imported(context, page, entry, body):
     return result
 
 
+def publish(entry, own=()):
+    """What the tables hold ships with or without the wiki text: hard-level rows, and `fixed` as both renderers
+    read it, a list of facts."""
+    entry["rows"] += [{"label": label, "start": 0, "source": "pd2rx",
+                       "values": ["-", *values[1:]] if label in UNPROVEN_AT_0 else values}
+                      for label, values in entry.pop("hard").items()]
+    entry["fixed"] = [{"label": label, "value": value} for label, value in [*entry["fixed"].items(), *own]
+                      if value is not None]
+    del entry["required_skills"]
+
+
 def build(context, page):
     spec = PAGES[page]
     owner = spec["owner"]
@@ -785,7 +797,7 @@ def build(context, page):
         if entry["name"] in bodies:
             entry["imported"] = {"order": order.index(entry["name"]),
                                  **imported(context, shown_on, entry, bodies[entry["name"]])}
-        del entry["hard"], entry["required_skills"], entry["fixed"]
+        publish(entry)
     if text is not None:
         names = {e["name"] for e in entries}
         context.report["differences"] += [f"{page} / {n}: on the wiki, not in pd2rX's tables"

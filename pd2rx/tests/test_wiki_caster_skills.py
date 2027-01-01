@@ -47,7 +47,20 @@ class Pages(unittest.TestCase):
         for title, spec in _caster_skills.PAGES.items():
             for entry in page(title)["entries"]:
                 hard = {label for label, *_ in spec.get("hard", {}).get(entry["name"], ())}
-                self.assertFalse(hard & {r["label"] for r in entry["rows"]}, entry["name"])
+                self.assertFalse(hard & {r["label"] for r in entry["rows"] if r.get("start", 1)}, entry["name"])
+
+    def test_mage_damage_is_at_the_missile_level(self):
+        # summoning level 20 fires missile level 9 (skills.txt sumsk1calc)
+        self.assertEqual(values("Summoning Spells", "Raise Skeletal Mage", "Fire Damage (min)")[19], "37")
+
+    def test_table_values_ship_without_the_wiki_text(self):
+        bare = content.build(ROOT, content.load_corrections(ROOT / "pd2rx/wiki/corrections"), checkout=None)[0]
+        entries = {e["name"]: e for t in bare["topics"] for p in t["pages"] for e in p["entries"] if "rows" in e}
+        hard = next(r for r in entries["Energy Shield"]["rows"] if r.get("start") == 0)
+        self.assertEqual((hard["label"], hard["values"][0]), ("Mana Loss Multiplier %", "212.5"))
+        self.assertIn("Number of Golems", [r["label"] for r in entries["Golem Mastery"]["rows"]])
+        self.assertIn("Crushing Blow", [f["label"] for f in entries["Clay Golem"]["fixed"]])
+        self.assertTrue(entries["Bone Nova"]["fixed"] or entries["Bone Nova"]["rows"])
 
     def test_burning_rates_are_the_tooltips(self):
         self.assertEqual(values("Iron Wolf Skills", "Meteor (Mercenary-Only)", "Burning Damage (min)")[0], "4")
@@ -91,7 +104,7 @@ class Pages(unittest.TestCase):
                 ("Raise Skeleton Warrior", "Physical Damage (max)", 60, "227"),
                 ("Skeleton Mastery", "Warrior Attack Rating +", 1, "75"),
                 ("Clay Golem", "Slows Target %", 1, "-3"), ("Golem Mastery", "Velocity +%", 3, "14"),
-                ("Raise Skeletal Mage", "Poison Damage", 2, "6"),
+                ("Raise Skeletal Mage", "Poison Damage", 2, "4"),
                 ("Raise Skeletal Mage", "Cold Length (seconds)", 60, "8"), ("Blood Warp", "Cooldown (seconds)", 1, "5.8"),
                 ("Fire Golem", "Fire Aura Damage (min)", 1, "7")):
             with self.subTest(skill=skill, label=label, level=level):
