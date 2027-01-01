@@ -20,7 +20,7 @@ On a controller, LB + RB + A sends a stash stack to the Cube, up to 50. <!-- doc
 
 Shift + right click a stack in the Gems, Materials or Runes tab to make one Cube upgrade without the Cube. The tooltip shows the cost. <!-- plugin/core-ui/binds/stash_upgrade.cpp; docs/features/inventory-hotkeys.md "Cube and upgrade clicks" -->
 
-- Runes El to Lem: 3 make the next rune. Runes Pul to Cham: 2. <!-- files cubemain.txt, tests/stash_upgrade_check.cpp -->
+- Runes El to Lem: 3 make the next rune. Runes Pul to Cham: 2. <!-- files cubemain.txt, plugin/tests/stash_upgrade_check.cpp -->
 - Gems and skulls: 3 make the next quality.
 - Small rejuvenation potions: 3 make a full one.
 
