@@ -316,3 +316,9 @@ contains = ['"dropSound": "Vex_drop"', '"dropSound": "Ohm_drop"', '"dropSound": 
 excludes = ['"ruleName": "Runes: Chase"']
 why = "Vex to Zod get one rule each so every rune plays its own voice line instead of the tier sound; tier looks are unchanged."
 verify = "Drop each of Vex to Zod with this profile selected; each says its name once."
+
+[[wiki]]
+page = "Drops"
+section = ""
+mark = "new"
+text = "Runes from Lem to Zod glow when they drop, and Vex to Zod call out their name."

@@ -372,3 +372,9 @@ key = { "description" = "pd2rX Beacon - Cycle Assassin Token to Amazon Token" }
 cells = { "enabled" = "1", "version" = "100", "numinputs" = "1", "input 1" = "ft7", "output" = "ft1", "*eol" = "0" }
 why = "Class choice (#913, My Reimagined's cycle rows): a Class Token cubed alone becomes the next class's token."
 verify = "Cube one token alone: it becomes the next class's token; Assassin wraps to Amazon."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "Hell Baal drops a Beacon of Hope while a player in the game has none; Class Tokens and Soul Shards work with it."

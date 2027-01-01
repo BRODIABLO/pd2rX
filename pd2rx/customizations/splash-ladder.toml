@@ -66,3 +66,9 @@ file = "tools/tests/test_itemstatcost_rows.py"
 contains = ["test_splash_tier_is_a_pinned_character_save_stat"]
 why = "Ties splash_tier's row to its pinned ID and its 4 saved bits (#1358)."
 verify = "python -m unittest discover -s tools/tests -p test_itemstatcost_rows.py passes."
+
+[[wiki]]
+page = "Splash Tiers"
+section = ""
+mark = "new"
+text = "Your melee splash grows with your Splash Tier, from 0 to 9, saved with the character."

@@ -25,3 +25,9 @@ file = "plugin/tests/splash_ladder_check.cpp"
 contains = ["a Clay Golem's own +1 goes over its cap", "a hireling's radius is unchanged"]
 why = "Host check of the summon caps at every tier (#1935)."
 verify = "cmake --build plugin/build --config Release --target splash_ladder_check exits 0."
+
+[[wiki]]
+page = "Splash Tiers"
+section = ""
+mark = "new"
+text = "Your summons' melee splash follows your Splash Tier, with a radius cap of 5 for golems, the Grizzly and Revives and 3 for skeletons and wolves."
