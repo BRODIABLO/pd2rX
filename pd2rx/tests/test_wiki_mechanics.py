@@ -147,8 +147,8 @@ class BreakpointCorrections(GeneralChangesCorrections):
         # PAGES-READY.md's Breakpoints tables became one correction per changed wiki line
         found = Counter(e["section"] for e in self.entries)
         self.assertEqual(found, Counter({
-            "Introduction": 5, "Faster Hit Recovery": 3, "Faster Block Rate": 1, "Attack Speed": 2, "Standard": 53,
-            "Multi-Hit Skills": 44, "Wereform": 90, "OSkill Wereform": 278, "Attack Speed Thresholds": 1,
+            "Introduction": 5, "Faster Hit Recovery": 3, "Faster Block Rate": 1, "Attack Speed": 4, "Standard": 56,
+            "Multi-Hit Skills": 45, "Wereform": 90, "OSkill Wereform": 279, "Attack Speed Thresholds": 2,
             "Faster Run/Walk Thresholds": 2, "Magic Find Thresholds": 1}))
 
 
@@ -184,7 +184,7 @@ class BreakpointPage(unittest.TestCase):
         self.assertIn(["Amazon", "0 (19), 7 (18), 14 (17), 22 (16), 32 (15), 48 (14), 68 (13), 99 (12), 152 (11)"],
                       rows)
         rows = self.tables("Wereform")[0]
-        self.assertEqual(rows[0], ["Animation", "1H", "2H spear", "2H other", "Bow", "Xbow", "IAS needed (frames)"])
+        self.assertEqual(rows[0], ["Animation", "1H", "2H spear", "2H other", "Bow", "Xbow", "TAS needed (frames)"])
         self.assertEqual(rows[1][:6], ["Werebear Attack", "-20", "-3", "", "", ""])
         self.assertTrue(rows[1][6].startswith("-18 (33), -15 (32), "), rows[1][6])
 
@@ -193,6 +193,54 @@ class BreakpointPage(unittest.TestCase):
         self.assertEqual(rows[0], ["Item IAS", "Gives"] * 4)
         pairs = [(row[i], row[i + 1]) for i in range(0, 8, 2) for row in rows[1:] if row[i]]
         self.assertEqual((pairs[0], pairs[1], len(pairs)), (("2", "1"), ("3", "2"), 100))
+
+    def rows_of(self, name, first):
+        return [row for rows in self.tables(name) for row in rows if row[0] == first]
+
+    def test_attack_tables_count_total_attack_speed(self):
+        for name in ("Standard", "Multi-Hit Skills", "Wereform", "OSkill Wereform"):
+            self.assertEqual({rows[0][-1] for rows in self.tables(name)}, {"TAS needed (frames)"}, name)
+        self.assertEqual(self.tables("Faster Hit Recovery")[0][0][-1], "FHR needed (frames)")
+
+    def test_the_weapon_columns_are_explained(self):
+        for name in ("Wereform", "OSkill Wereform"):
+            self.assertIn(tables.WEAPON_NOTE, self.entries[name])
+        found = [{"name": name, "level": 3, "blocks": [], "links": {}, "corrections": [],
+                  "imported": {"blocks": self.entries.get(name, [])}} for name in ("Faster Cast Rate", "Wereform", "OSkill Wereform")]
+        second = dict(mechanics.split("Breakpoints", found))["OSkill Wereform 2"]
+        self.assertIn(tables.WEAPON_NOTE, second[0]["imported"]["blocks"])
+
+    def test_the_amazon_swing_column_has_no_bow(self):
+        heads = [rows[0] for rows in self.tables("OSkill Wereform") if "Bow" in rows[0]]
+        self.assertFalse([head for head in heads if "1H swing, bow" in head])
+
+    def test_assassin_traps_have_their_own_row(self):
+        rows = self.tables("Standard")[0]
+        found = {row[1]: row[-1] for row in rows if row[0] == "Assassin"}
+        self.assertTrue(found["Bow, Thrown"].endswith("46 (10), 61 (9)"), found["Bow, Thrown"])
+        self.assertTrue(found["[[Traps]]"].endswith("47 (10), 61 (9)"), found["[[Traps]]"])
+        self.assertEqual(found["[[Traps]]"].split(", 46")[0].split(", 47")[0], found["Bow, Thrown"].split(", 46")[0])
+        self.assertIn("[[Dragon Claw]]", found)
+
+    def test_no_run_walk_value_reaches_the_cap(self):
+        rows = self.tables("Faster Run/Walk Thresholds")[0]
+        pairs = [(row[i], row[i + 1]) for i in range(0, 8, 2) for row in rows[1:] if row[i]]
+        self.assertEqual(pairs[-1], ("22350", "149"))
+
+    def test_the_notes_and_links_of_the_attack_pages_are_right(self):
+        text = json.dumps(self.entries)
+        for gone in ("colored", "multiple speeds", "further below", "Breakpoints#IAS", "Breakpoints|IAS",
+                     "Breakpoints|Effective", "Breakpoints|wereform"):
+            self.assertNotIn(gone, text)
+        speed = json.dumps(self.entries["Attack Speed"])
+        for there in ("[[Thresholds|IAS thresholds]]", "[[Thresholds|Effective Item IAS]]", "[[Wereform|wereform]]"):
+            self.assertIn(there, speed)
+        self.assertIn("first TAS that reaches", json.dumps(self.entries["Multi-Hit Skills"]))
+
+    def test_the_thresholds_introduction_stands_on_their_page(self):
+        intro = "thresholds emerge due to formula values being rounded"
+        self.assertNotIn(intro, json.dumps(self.entries["OSkill Wereform"]))
+        self.assertIn(intro, json.dumps(self.entries["Attack Speed Thresholds"]))
 
     def test_a_level_one_heading_is_not_drawn_as_text(self):
         self.assertNotIn("=Changes=", json.dumps(self.entries))
@@ -267,7 +315,7 @@ class SplitPages(unittest.TestCase):
         self.assertEqual(pages[0][1][0]["imported"]["blocks"][-1]["text"],
                          "[[Wereform]] - [[OSkill Wereform]] - [[OSkill Wereform 2]] - [[Thresholds]]")
         self.assertEqual(pages[2][1][0]["imported"]["blocks"], oskill[:2])
-        self.assertEqual(pages[3][1][0]["imported"]["blocks"][1:], oskill[2:])
+        self.assertEqual(pages[3][1][0]["imported"]["blocks"][2:], oskill[2:])
         self.assertEqual([e["name"] for e in pages[4][1]], ["Attack Speed Thresholds", "Magic Find Thresholds"])
 
     def test_a_page_without_that_section_stays_whole(self):

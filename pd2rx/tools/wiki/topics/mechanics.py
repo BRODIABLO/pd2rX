@@ -108,7 +108,7 @@ def split(title, found):
             if cut is None:
                 continue
             head.append({**tail[0], "imported": {"blocks": blocks[:cut]}})
-            tail[0] = {**tail[0], "blocks": [], "imported": {"blocks": [reshaped.NOTE, *blocks[cut:]]}}
+            tail[0] = {**tail[0], "blocks": [], "imported": {"blocks": [reshaped.NOTE, reshaped.WEAPON_NOTE, *blocks[cut:]]}}
         parts.append(head)
         names.append(name)
         rest = tail

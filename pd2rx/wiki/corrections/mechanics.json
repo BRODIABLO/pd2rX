@@ -228,8 +228,8 @@
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
     "find": "* Skills don't have cooldowns while in town\n",
-    "text": "",
-    "why": "left off: bug #2184"
+    "text": "* Skills don't have cooldowns while in town, except Werewolf, Werebear and Vampire Form\n",
+    "why": "pd2rX#448: town_cooldown.h"
   },
   {
     "page": "General Changes",
@@ -309,7 +309,7 @@
     "wiki_sha": "69df3b0563393c02",
     "find": "* Maximum resistances for characters/mercenaries reduced from 95% to 90%\n",
     "text": "",
-    "why": "left off: bugs #2178/#2179"
+    "why": "left off: bug #2178"
   },
   {
     "page": "General Changes",
@@ -349,7 +349,7 @@
     "wiki_sha": "69df3b0563393c02",
     "find": "above 99% or below 0%",
     "text": "above 99%",
-    "why": "PAGES-READY line 137: below 0% is bug #2178/#2179"
+    "why": "PAGES-READY line 137: below 0% is bug #2178"
   },
   {
     "page": "General Changes",
@@ -692,24 +692,16 @@
     "section": "Critical Damage",
     "wiki_sha": "8084283ef677d7d4",
     "find": "[[Joust]]) ",
-    "text": "[[Joust]]) \n* Items with Critical Damage Multiplier: [[Stalker's Cull]], [[Warshrike]], [[Deathbit]], [[Deception]] and throwing knives (built-in bonus)\n\nArrows, bolts and thrown weapons always deal double damage on a critical; Critical Multiplier bonuses do not apply to them.",
+    "text": "[[Joust]]) \n* Items with Critical Damage Multiplier: [[Stalker's Cull]], [[Warshrike]], [[Deathbit]], [[Deception]] and throwing knives (built-in bonus)\n\nArrows, bolts and thrown weapons use the same chances and multipliers, rolled again for each target hit. Skill missiles roll only if they carry weapon damage; Twister, Tornado and Shock Wave roll too.",
     "why": "PAGES-READY line 170: Code-11e 3"
-  },
-  {
-    "page": "Game Mechanics",
-    "section": "Critical Damage",
-    "wiki_sha": "8084283ef677d7d4",
-    "find": "consider an Amazon with:",
-    "text": "consider an Amazon attacking in melee, with:",
-    "why": "wording: Critical Multiplier applies to melee only"
   },
   {
     "page": "Game Mechanics",
     "section": "Leech Reductions",
     "wiki_sha": "2fb2f8772ed191f4",
     "find": "* ''Blade Shield:'' 1/2 [<span class=\"d2-red\">Life</span>/<span class=\"d2-blue\">Mana</span>]\n",
-    "text": "",
-    "why": "left off: bugs #2178/#2179 (PD2 takes 1/4 of Blade Shield's leech, pd2rX all of it)"
+    "text": "* ''Blade Shield:'' 1/4 [<span class=\"d2-red\">Life</span>/<span class=\"d2-blue\">Mana</span>]\n",
+    "why": "pd2rX#462: leech.cpp, LeechDivisor 4"
   },
   {
     "page": "Game Mechanics",
@@ -764,15 +756,15 @@
     "section": "Leech Formula",
     "wiki_sha": "37bda42c5eda9925",
     "find": "<math>\\color{Tan}\n\\begin{aligned}\n& \\lfloor \\lfloor \\lfloor 7 \\cdot \\frac{1}{2} \\cdot \\frac{1}{3} \\rfloor \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 5000 \\cdot 0.2 \\div 64 \\div 100 \\rfloor \\\\\n& \\lfloor \\lfloor 1 \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 5000 \\cdot 0.2 \\div 64 \\div 100 \\rfloor \\\\",
-    "text": ": 7 x 1/2 x 1/3, rounded down = 1\n: 1 x 64 x 1/3, rounded down = 21",
-    "why": "PAGES-READY line 298: the formula as text; drain 0.66 replaces 0.2"
+    "text": ": 7 x 1/3, rounded down = 2\n: 2 x 64 x 1/3, rounded down = 42",
+    "why": "PAGES-READY line 298: the formula as text; drain 0.66 replaces 0.2; Leap Attack's landing is melee"
   },
   {
     "page": "Game Mechanics",
     "section": "Leech Formula",
     "wiki_sha": "37bda42c5eda9925",
     "find": "& \\lfloor 21 \\cdot 5000 \\cdot 0.2 \\div 64 \\div 100 \\rfloor = 3\\text{ hp leeched}\n\\end{aligned}\n</math>",
-    "text": ": 21 x 5000 x 0.66 / 64 / 100, rounded down = 10 hp leeched",
+    "text": ": 42 x 5000 x 0.66 / 64 / 100, rounded down = 21 hp leeched",
     "why": "PAGES-READY line 300: floor(21*5000*0.66/6400)"
   },
   {
@@ -780,8 +772,8 @@
     "section": "Leech Formula",
     "wiki_sha": "37bda42c5eda9925",
     "find": "<math>\\color{Tan}\n\\begin{aligned}\n& \\lfloor \\lfloor \\lfloor 9 \\cdot \\frac{1}{2} \\rfloor \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 3000 \\cdot 0.5 \\div 64 \\div 100 \\rfloor \\\\\n& \\lfloor \\lfloor 4 \\cdot 64 \\cdot \\frac{1}{3} \\rfloor \\cdot 3000 \\cdot 0.5 \\div 64 \\div 100 \\rfloor \\\\\n& \\lfloor 85 \\cdot 3000 \\cdot 0.5 \\div 64 \\div 100 \\rfloor = 19\\text{ hp leeched}\n\\end{aligned}\n</math>",
-    "text": ": 9 x 1/2, rounded down = 4\n: 4 x 64 x 1/3, rounded down = 85\n: 85 x 3000 x 0.5 / 64 / 100, rounded down = 19 hp leeched",
-    "why": "the formula as text"
+    "text": ": 9 x 64 x 1/3 = 192\n: 192 x 3000 x 0.5 / 64 / 100 = 45 hp leeched",
+    "why": "the formula as text; a direct Zeal hit is not halved"
   },
   {
     "page": "Game Mechanics",
@@ -1045,7 +1037,7 @@
     "wiki_sha": "55ff0495250aa8bc",
     "find": " cap at <span class=\"nmod\">90%</span> (down from <span class=\"omod\">95%</span> in Lord of Destruction).",
     "text": ":",
-    "why": "left off: maximum resistance 90, bugs #2178/#2179"
+    "why": "left off: maximum resistance 90, bug #2178"
   },
   {
     "page": "Game Mechanics",
@@ -1053,7 +1045,7 @@
     "wiki_sha": "55ff0495250aa8bc",
     "find": " up to 90%.",
     "text": ".",
-    "why": "left off: maximum resistance 90, bugs #2178/#2179"
+    "why": "left off: maximum resistance 90, bug #2178"
   },
   {
     "page": "Game Mechanics",
@@ -1061,7 +1053,7 @@
     "wiki_sha": "cda2fc1b5e81abd7",
     "find": " or below 0%",
     "text": "",
-    "why": "left off: negative resistance halved, bugs #2178/#2179"
+    "why": "left off: negative resistance halved, bug #2178"
   },
   {
     "page": "Game Mechanics",
@@ -1069,7 +1061,7 @@
     "wiki_sha": "cda2fc1b5e81abd7",
     "find": " Negative resistances caused by monsters (e.g. Conviction, Amplify Damage) are always applied at full effectiveness.",
     "text": "",
-    "why": "left off: negative resistance halved, bugs #2178/#2179"
+    "why": "left off: negative resistance halved, bug #2178"
   },
   {
     "page": "Game Mechanics",
@@ -1093,7 +1085,7 @@
     "wiki_sha": "461a77ba44ae7c57",
     "find": "When taking an enemy below 0% resistance, the effectiveness penalty only applies to whatever portion becomes negative. Everything applies at full effectiveness and then afterward, if the enemy's resistance is negative, it gets halved.\n\n: As an example let's take an enemy with <span class=\"d2-blue\">25%</span> cold resistance, and apply Lower Resist and Conviction from before as well as an extra \"-12% to Enemy Cold Resistance\":\n:* <span class=\"d2-blue\">25</span> <span class=\"d2-white\">- 30 = -5</span>  &emsp;[Lower Resist]\n:* <span class=\"d2-white\">-5 - 30 = -35</span>  &emsp;[Conviction]\n:* <span class=\"d2-white\">-35 - 12 = -47</span>  &emsp;[-Enemy Resist]\n:* <span class=\"d2-white\">-47 / 2 = -23</span>  &emsp;[apply the 1/2 penalty to get the final enemy cold resist]\n",
     "text": "",
-    "why": "left off: negative resistance halved, bugs #2178/#2179"
+    "why": "left off: negative resistance halved, bug #2178"
   },
   {
     "page": "Game Mechanics",
@@ -1101,7 +1093,7 @@
     "wiki_sha": "39f25c415d884b15",
     "find": " Like resistance below 0%, the effect of -enemy poison resistance below 0% is applied at half effectiveness: for example, -50% effective PLR increases poison duration by 25%.",
     "text": "",
-    "why": "left off: negative resistance halved, bugs #2178/#2179"
+    "why": "left off: negative resistance halved, bug #2178"
   },
   {
     "page": "Game Mechanics",
@@ -1260,7 +1252,7 @@
     "section": "Attack Speed",
     "wiki_sha": "8f74916a554abac1",
     "find": "Most attacks use [[Breakpoints#Standard|''standard'']] Total Attack Speed (TAS) breakpoints which are listed in the first table below. Some attacks ([[Breakpoints#Multi|multi-hit]] attacks & [[Breakpoints#Wereform|wereform]] attacks) use other breakpoints which are listed in separate tables. Note that these breakpoints are not the same as IAS breakpoints shown by many [https://planetdiablo.eu/diablo2/calcs/speedcalc/speedcalc_english.php Attack Speed Calculators], although those can be derived from the values here by referencing the [[Breakpoints#IAS|IAS thresholds]] further below.",
-    "text": "Most attacks use [[Breakpoints#Standard|''standard'']] Total Attack Speed (TAS) breakpoints which are listed in the first table below. Some attacks ([[Breakpoints#Multi|multi-hit]] attacks & [[Breakpoints#Wereform|wereform]] attacks) use other breakpoints which are listed in separate tables. Note that these breakpoints are not IAS breakpoints, although those can be derived from the values here by referencing the [[Breakpoints#IAS|IAS thresholds]] further below.",
+    "text": "Most attacks use [[Breakpoints#Standard|''standard'']] Total Attack Speed (TAS) breakpoints which are listed in the first table below. Some attacks ([[Breakpoints#Multi|multi-hit]] attacks & [[Wereform|wereform]] attacks) use other breakpoints which are listed in separate tables. Note that these breakpoints are not IAS breakpoints, although those can be derived from the values here by referencing the [[Thresholds|IAS thresholds]] on their own page.",
     "why": "the external link is left off"
   },
   {
@@ -2804,15 +2796,15 @@
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
     "find": "! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, 2H Sword, Bow",
-    "text": "! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow",
+    "text": "! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging",
     "why": "PAGES-READY line 937: two-handed swords: bug filed"
   },
   {
     "page": "Breakpoints",
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
-    "find": "! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee",
-    "text": "! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow",
+    "find": "! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee",
+    "text": "! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow",
     "why": "split column"
   },
   {
@@ -3836,15 +3828,15 @@
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
     "find": "! 1H Swinging, 2H Sword, Bow",
-    "text": "! 1H Swinging, Bow",
+    "text": "! 1H Swinging",
     "why": "PAGES-READY line 1133: two-handed swords: bug filed"
   },
   {
     "page": "Breakpoints",
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
-    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee",
-    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow",
+    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee",
+    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow",
     "why": "split column"
   },
   {
@@ -3875,8 +3867,8 @@
     "page": "Breakpoints",
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
-    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow",
-    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow",
+    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow",
+    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow",
     "why": "split column"
   },
   {
@@ -3899,8 +3891,8 @@
     "page": "Breakpoints",
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
-    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow",
-    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow",
+    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow",
+    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow",
     "why": "split column"
   },
   {
@@ -3923,8 +3915,8 @@
     "page": "Breakpoints",
     "section": "OSkill Wereform",
     "wiki_sha": "890ab9411a46bded",
-    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee",
-    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging, Bow\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow",
+    "find": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee",
+    "text": "|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 21 || 50 || \n|-\n! rowspan=\"2\" class=\"mid-row\" |\n! colspan=\"6\" | Amazon WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Assassin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"5\" | Necromancer WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Paladin WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"6\" | Sorceress WWT\n! rowspan=\"21\" class=\"mid-row\" |\n! colspan=\"4\" | Barbarian WWT\n! rowspan=\"2\" | 33 !! rowspan=\"2\" | 32 !! rowspan=\"2\" | 31 !! rowspan=\"2\" | 30 !! rowspan=\"2\" | 29 !! rowspan=\"2\" | 28 !! rowspan=\"2\" | 27 !! rowspan=\"2\" | 26 !! rowspan=\"2\" | 25 !! rowspan=\"2\" | 24 !! rowspan=\"2\" | 23 !! rowspan=\"2\" | 22 !! rowspan=\"2\" | 21 !! rowspan=\"2\" | 20 !! rowspan=\"2\" | 19 !! rowspan=\"2\" | 18 !! rowspan=\"2\" | 17 !! rowspan=\"2\" | 16 !! rowspan=\"2\" | 15 !! rowspan=\"2\" | 14 !! rowspan=\"2\" | 13 !! rowspan=\"2\" | 12 !! rowspan=\"2\" | 11 !! rowspan=\"2\" | 10 !! rowspan=\"2\" | 9 !! rowspan=\"2\" | 8 !! rowspan=\"2\" | 7 !! rowspan=\"2\" | 6 !! rowspan=\"2\" | 5 !! rowspan=\"2\" | 4 !! rowspan=\"2\" | 3 !! rowspan=\"2\" | 2\n|-\n! 1H Swinging\n! 1H Thrusting\n! Other 2H Melee\n! 2H Spear\n! Bow\n! Crossbow\n! Claw\n! Other 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Melee\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow\n! Crossbow\n! 1H Swinging\n! 1H Thrusting\n! 2H Spear\n! Other 2H Melee\n! Bow",
     "why": "split column"
   },
   {
@@ -5102,5 +5094,149 @@
     "find": "Lets look",
     "text": "Let's look",
     "why": "wording: typo"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Attack Speed",
+    "wiki_sha": "8f74916a554abac1",
+    "find": "[[Breakpoints#Attack_Speed_Thresholds|Effective Item IAS]]",
+    "text": "[[Thresholds|Effective Item IAS]]",
+    "why": "that table is on the Thresholds page"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Attack Speed",
+    "wiki_sha": "8f74916a554abac1",
+    "find": "found from the [[Breakpoints#IAS|IAS thresholds]] table",
+    "text": "found from the [[Thresholds|IAS thresholds]] table",
+    "why": "that table is on the Thresholds page"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Standard",
+    "wiki_sha": "0734454555f810c0",
+    "find": "! rowspan=\"8\" | Assassin",
+    "text": "! rowspan=\"9\" | Assassin",
+    "why": "Traps have a row of their own"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Standard",
+    "wiki_sha": "0734454555f810c0",
+    "find": "! Bow, Thrown, [[Traps]]\n",
+    "text": "! [[Traps]]\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -19 || -15 || -10 || -5 || 0 || 8 || 15 || 24 || 34 || 47 || 61 ||  ||  || \n|-\n! Bow, Thrown\n",
+    "why": "REVIEW-1a 3: traps reach 10 frames at 47, not 46 (AIS2 of animdata.d2)"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Multi-Hit Skills",
+    "wiki_sha": "ee36e07d12877319",
+    "find": ":* Breakpoints with multiple speeds listed ([[Fend]] & [[Strafe]]) are due to some hits getting faster, then slower, then faster again (in terms of animation frames) as the Total Attack Speed rises. Usually this coincides with the frame count of other hits moving in the opposite direction, so the overall speed either remains the same or increases.",
+    "text": ":* Each value is the first TAS that reaches those frames. Later hits of Jab, Double Throw, Double Swing, Frenzy and Berserk can be a frame slower again a little above it.",
+    "why": "REVIEW-1a 5: no row lists two speeds"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Standard",
+    "wiki_sha": "0734454555f810c0",
+    "find": ":* Negative total attack speed values are possible due to \"slow\" weapons with WSM values above zero - the negative values are colored <span class=\"omod\">gray</span> in each chart to help improve readability",
+    "text": ":* Negative total attack speed values are possible due to \"slow\" weapons with WSM values above zero",
+    "why": "REVIEW-1a 6: nothing colours them"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "OSkill Wereform",
+    "wiki_sha": "890ab9411a46bded",
+    "find": "\nSimilar to how breakpoints emerge due to animation frames being tied to discrete intervals of time, thresholds emerge due to formula values being rounded when those formulas have parts which increase at different rates from each other. In other words, thresholds refer to the values resulting from formulas with diminishing returns.",
+    "text": "",
+    "why": "moved to the Thresholds page, which it introduces"
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Attack Speed Thresholds",
+    "wiki_sha": "0c1fc49c02003e66",
+    "find": "{| class=\"wikitable mw-collapsible mw-collapsed scroll\"",
+    "text": "Similar to how breakpoints emerge due to animation frames being tied to discrete intervals of time, thresholds emerge due to formula values being rounded when those formulas have parts which increase at different rates from each other. In other words, thresholds refer to the values resulting from formulas with diminishing returns.\n\n{| class=\"wikitable mw-collapsible mw-collapsed scroll\"",
+    "why": "the introduction of the thresholds stands on their page"
+  },
+  {
+    "page": "General Changes",
+    "section": "Non-Player Characters",
+    "wiki_sha": "b9e01667db99e156",
+    "find": "* Uber Ancients are a new uber boss\n",
+    "text": "",
+    "why": "PD2's Uber Ancients is cut (deviations/01-features-cut.md)"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Shared stash gold added with maximum of 25 million (No personal stash gold)",
+    "text": "* Shared stash gold: up to 25 million per shared tab, plus 2.5 million in the personal stash",
+    "why": "deviations/04: per tab"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "New ''.kills'' command",
+    "text": "New ''/kills'' command",
+    "why": "chat_commands.cpp: usage texts"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "New ''.deaths'' command",
+    "text": "New ''/deaths'' command",
+    "why": "chat_commands.cpp: usage texts"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "New ''.played'' command",
+    "text": "New ''/played'' command",
+    "why": "chat_commands.cpp: usage texts"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "''dclone'', ''rathma'', ''ubers'', ''ancients'', ''players''",
+    "text": "''dclone'', ''rathma'', ''lucion'', ''ubers''",
+    "why": "combat_stats.h: ancients and players stay 0"
+  },
+  {
+    "page": "General Changes",
+    "section": "Item Changes",
+    "wiki_sha": "d1b5b2947048830e",
+    "find": "5-20% PDR for chests, shields",
+    "text": "8-25% PDR for chests, shields",
+    "why": "magicsuffix.txt: rare red-dmg% rows"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Melee Splash",
+    "wiki_sha": "f8444bdd3a5e366b",
+    "find": "Life and Mana leech (reduced by 1/2,",
+    "text": "Life and Mana leech (life leech reduced by 1/2,",
+    "why": "melee_splash.cpp halves DamageLifeLeech alone"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Reductions",
+    "wiki_sha": "2fb2f8772ed191f4",
+    "find": "''Melee Splash:'' 1/2 [<span class=\"d2-red\">Life</span>/<span class=\"d2-blue\">Mana</span>]",
+    "text": "''Melee Splash:'' 1/2 [<span class=\"d2-red\">Life</span>]",
+    "why": "melee_splash.cpp halves DamageLifeLeech alone"
+  },
+  {
+    "page": "Game Mechanics",
+    "section": "Leech Formula",
+    "wiki_sha": "37bda42c5eda9925",
+    "find": "Death Beatle",
+    "text": "Death Beetle",
+    "why": "typo"
   }
 ]

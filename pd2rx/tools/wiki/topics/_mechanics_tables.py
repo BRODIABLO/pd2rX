@@ -5,7 +5,7 @@ row lists its values with their frames instead: "7 (18)" is 7 of the stat for 18
 """
 
 PAIRS = 4  # a two-row table of a hundred columns stands on end as this many pairs of columns
-STATS = {"Faster Cast Rate": "FCR", "Faster Hit Recovery": "FHR", "Faster Block Rate": "FBR"}  # the others are IAS
+STATS = {"Faster Cast Rate": "FCR", "Faster Hit Recovery": "FHR", "Faster Block Rate": "FBR"}  # the others are total attack speed
 WEAPONS = {"1H Melee": "1H", "2H Spear": "2H spear", "Other 2H Melee": "2H other", "Crossbow": "Xbow"}
 SHORT = {**WEAPONS, "1H Swinging, Bow": "1H swing, bow", "1H Thrusting": "1H thrust", "1H Swinging": "1H swing",
          "Other 1H Melee": "1H other", "1H Melee, Dual-Wield": "1H, dual", "Other Melee": "Other"}
@@ -46,6 +46,10 @@ NOTE = {"type": "p", "text": 'In the tables of frames, each value is followed by
         "the stat gives 18 frames."}
 
 
+WEAPON_NOTE = {"type": "p", "text": "The weapon columns hold weapon thresholds: weapon IAS - WSM. A high "
+               "threshold can be blank."}
+
+
 def table(head, body):
     return {"type": "table", "rows": [head, *body]}
 
@@ -53,7 +57,7 @@ def table(head, body):
 def thresholds(section, frames, under, body):
     """The blocks for one frame table."""
     start = run(frames)[0]
-    stat = f"{STATS.get(section, 'IAS')} needed (frames)"
+    stat = f"{STATS.get(section, 'TAS')} needed (frames)"
     heads = frames[:start]
     if section == "OSkill Wereform":
         return per_class(heads, under, stat, body)
@@ -80,7 +84,8 @@ def per_class(classes, weapons, stat, body):
 def pairs(rows):
     """A table of two long rows, on end."""
     (name, *values), (other, *results) = rows
-    found = list(zip(values, results))
+    # the wiki ends a table of diminishing returns at infinity, which no value reaches
+    found = [pair for pair in zip(values, results) if pair[0] != "any"]
     height = -(-len(found) // PAIRS)
     found += [("", "")] * (height * PAIRS - len(found))
     head = [name, "Gives"] * PAIRS
@@ -113,6 +118,8 @@ def upright(blocks):
 def compact(section, blocks):
     # the first table of frames of each page of Breakpoints says how to read them
     out = [NOTE] if section in ("Faster Cast Rate", "Wereform", "OSkill Wereform") else []
+    if section in ("Wereform", "OSkill Wereform"):
+        out.append(WEAPON_NOTE)
     for block in blocks:
         if block["type"] != "table":
             out.append(block)
