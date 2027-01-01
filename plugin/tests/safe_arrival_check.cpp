@@ -2,6 +2,9 @@
 // stops, what it logs, and that core-rules' own crushing blow, open wounds and debuffs do not get around it.
 #include "../core-rules/skill/safe_arrival.cpp"
 
+#include "kill_owner.h"
+
+#include <array>
 #include <map>
 #include <string>
 #include <vector>
@@ -23,10 +26,18 @@ static_assert(arrival::ActOf(cmd::LeftSkillXYOpcode) == arrival::Act::Other && a
 static_assert(arrival::ActOf(cmd::UseItemOpcode) == arrival::Act::Other && arrival::ActOf(cmd::OperateObjectOpcode) == arrival::Act::Other);
 static_assert(arrival::ActOf(cmd::SetSkillOpcode) == arrival::Act::Other && arrival::ActOf(cmd::LootCorpseOpcode) == arrival::Act::None);
 
-constexpr uint64_t Host = 1, Guest = 2, Monster = 10, Summon = 11, Merc = 12, SummonMissile = 13;
+constexpr uint64_t Host = 1, Guest = 2, Monster = 10, Summon = 11, Merc = 12, SummonMissile = 13, Skeleton = 14, Iron = 15,
+                   GuestSummon = 16, Minion = 17;
 constexpr uint32_t Gold = 20, Potion = 21, Absorbed = 22;  // items picked up; the last went into a stack and is no item any more
 int g_failures = 0;
 std::map<uint64_t, units::UnitInfo> g_world;
+// What the game keeps of a unit. A summon's player is named in its AI data only (0x4350e0 -> 0x4a5800), and the loader
+// fills UnitInfo::owner from the unit's own owner fields, which a missile has and a summon does not.
+struct Native {
+	std::array<uint8_t, 0x200> unit {}, data {}, ai {};
+};
+std::map<uint64_t, Native> g_native;
+std::array<uint8_t, 16> g_nativeGame {};
 D2RL::ItemService g_itemService {};
 bool g_configOn = true;
 D2RL::CombatService g_combatService {};
@@ -111,6 +122,43 @@ void Add(uint64_t unit, UnitType type, uint64_t owner, uint32_t level, uint32_t 
 	info.x = info.y = x;
 	info.mode = 1;
 	g_world[unit] = info;
+}
+
+template <typename T>
+void Put(std::array<uint8_t, 0x200>& at, int offset, T value) {
+	std::memcpy(at.data() + offset, &value, sizeof(value));
+}
+
+// A monster with an AI owner as the game links it: UnitInfo::owner stays empty
+void AddPet(uint64_t unit, uint64_t owner, uint32_t classId = 289) {
+	Add(unit, UnitType::Monster, D2RL::InvalidUnitHandle, 5, 5000);
+	g_world[unit].identity.classId = classId;
+	Native& native = g_native[unit];
+	Put(native.unit, d2r::rva::UnitData, native.data.data());
+	Put(native.data, 0x30, native.ai.data());
+	Put(native.ai, 0x60, g_nativeGame.data());
+	Put(native.ai, 0x68, static_cast<uint32_t>(owner));
+	Put(native.ai, 0x6c, static_cast<int32_t>(g_world[owner].identity.type));
+}
+
+auto NativeOf(uint64_t unit) -> d2r::Unit* {
+	const auto it = g_world.find(unit);
+	if (it == g_world.end()) {
+		return nullptr;
+	}
+	Native& native = g_native[unit];
+	Put(native.unit, d2r::rva::UnitType, static_cast<int32_t>(it->second.identity.type));
+	Put(native.unit, d2r::rva::UnitIdField, it->second.identity.id);
+	return reinterpret_cast<d2r::Unit*>(native.unit.data());
+}
+
+auto FindNative(d2r::Game*, int32_t type, uint32_t id) noexcept -> d2r::Unit* {
+	d2r::Unit* unit = NativeOf(id);
+	return unit != nullptr && d2r::At<int32_t>(unit, d2r::rva::UnitType) == type ? unit : nullptr;
+}
+
+auto NativeMissileOwner(d2r::Game*, d2r::Unit* unit) noexcept -> d2r::Unit* {
+	return NativeOf(g_world[d2r::At<uint32_t>(unit, d2r::rva::UnitIdField)].owner);
 }
 
 void Frames(uint32_t count = 1) {
@@ -227,13 +275,20 @@ auto State(uint64_t target, Origin origin, uint32_t state, uint64_t source) -> b
 void Fresh(bool two = false) {
 	g_guards.Clear();
 	g_world.clear();
+	g_native.clear();
 	g_here = D2RL::InvalidUnitHandle;
 	Add(Host, UnitType::Player, 0, 1, 1000);
 	if (two) {
 		Add(Guest, UnitType::Player, 0, 1, 1000);
 	}
 	Add(Monster, UnitType::Monster, 0, 5, 5000);
-	Add(Summon, UnitType::Monster, Host, 5, 5000);
+	AddPet(Summon, Host);
+	AddPet(Skeleton, Host, 363);
+	AddPet(Iron, Host, 291);
+	AddPet(Minion, Monster, 20);
+	if (two) {
+		AddPet(GuestSummon, Guest);
+	}
 	Add(Merc, UnitType::Monster, 0, 5, 5000);
 	Add(SummonMissile, UnitType::Missile, Summon, 5, 5000);
 	Frames();
@@ -292,6 +347,21 @@ void WireServices() {
 	};
 	g_unitService.handleFromIdentity = [](const D2RL::PluginContext*, const life::UnitIdentity* who, D2RL::UnitHandle* unit) noexcept {
 		*unit = who->id;
+		return units::Result::Success;
+	};
+	d2r::sig::FindUnit.address = reinterpret_cast<uint64_t>(&FindNative);
+	d2r::sig::MissileOwner.address = reinterpret_cast<uint64_t>(&NativeMissileOwner);
+	d2r::sig::FindUnit.state = d2r::sig::MissileOwner.state = sigscan::State::Ok;
+	g_unitService.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle unit, units::NativeUnitCallback visit, void* user) noexcept {
+		d2r::Unit* native = NativeOf(unit);
+		if (native == nullptr) {
+			return units::Result::NotFound;
+		}
+		visit(context, reinterpret_cast<D2RL::Native::Game*>(g_nativeGame.data()), reinterpret_cast<D2RL::Native::Unit*>(native), user);
+		return units::Result::Success;
+	};
+	g_unitService.handleFromNative = [](const D2RL::PluginContext*, const D2RL::Native::Unit* native, D2RL::UnitHandle* unit) noexcept {
+		*unit = d2r::At<uint32_t>(native, d2r::rva::UnitIdField);
 		return units::Result::Success;
 	};
 	g_unitService.handleFromPlayer = [](const D2RL::PluginContext*, D2RL::PlayerHandle player, D2RL::UnitHandle* unit) noexcept {
@@ -590,18 +660,34 @@ void WhatIsStopped() {
 void HelpersAndGuests() {
 	Fresh();
 	Enter(Host, 5, 5000);
-	Check(!Hits(Summon) && !Hits(Merc), "the summon and, with one player, the mercenary are safe");
-	Check(Hits(Monster, SummonMissile) && Hits(Summon), "a summon that hit something is not safe any more");
-	Check(!Hits(Merc) && !Hits(Host), "the others stay safe");
+	Check(g_world[Summon].owner == D2RL::InvalidUnitHandle, "the loader names no owner for a summon");
+	Check(!Hits(Summon), "a golem is safe");
+	Check(!Hits(Skeleton), "a skeleton is safe");
+	Check(!Hits(Iron), "an Iron Golem is safe");
+	Check(!Hits(Merc), "with one player, the mercenary is safe");
+	Check(Blow(Summon) == 0 && Tick(Summon) == 0 && !State(Summon, Origin::Native, Decrepify, Monster),
+	      "a golem takes no crushing blow, no poison and no curse");
+	Check(Hits(Minion), "a monster's own minion is not protected");
+	Check(Hits(Monster, SummonMissile) && Hits(Summon), "a summon whose missile hit something is not safe any more");
+	Check(!Hits(Skeleton) && !Hits(Iron) && !Hits(Merc) && !Hits(Host), "the others stay safe");
+	Check(Hits(Monster, Skeleton) && Hits(Skeleton) && !Hits(Iron), "a skeleton that hit something is not safe any more, the golem beside it is");
+	Enter(Host, 6, 9000);
+	Check(!Hits(Summon) && !Hits(Skeleton), "the next arrival protects them again");
+	Frames(arrival::GuestWalk + 1);
+	Send(Host, cmd::LeftSkillXYOpcode);
+	Check(Hits(Iron), "the player's act ends it for a summon too");
 
 	Fresh(true);
 	Enter(Host, 5, 5000);
 	Check(!Hits(Host) && Hits(Guest), "the host's arrival does not protect the guest");
+	Check(!Hits(Summon) && !Hits(Iron), "with two players the host's summons are safe with him");
+	Check(Hits(GuestSummon), "the guest's summon is not");
 	Enter(Guest, 5, 5000);
 	Check(!Hits(Guest) && Hits(Merc), "with two players the mercenary's owner is not known");
 	Frames(arrival::GuestWalk + 1);
 	Send(Host, cmd::LeftSkillXYOpcode);
 	Check(Hits(Host) && !Hits(Guest), "the host's act does not end the guest's protection");
+	Check(Hits(Summon) && !Hits(GuestSummon), "nor that of the guest's summon");
 	Send(Guest, cmd::RunXYOpcode);
 	Check(Hits(Guest), "the guest's own walk does");
 }

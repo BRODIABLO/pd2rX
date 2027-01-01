@@ -2,7 +2,7 @@
 // damage and no curse, poison, cold or slow until he acts, 60 seconds at most. His summons are safe until each hits
 // something; so is his mercenary with one player in the game (the SDK names no owner for a mercenary).
 // The rules are safe_arrival.h. From Skorbis' QoL Bundle (MIT; notice: pd2rx/docs/safe-arrival.md), safe_loading.cpp.
-// PluginSDK 0.6.0 listeners only. The host decides for every player.
+// PluginSDK 0.6.0 listeners only; a summon's player is read from the game (kill_owner.h). The host decides for every player.
 //
 // Core-rules' own damage goes through the same listeners (the list: pd2rx/docs/safe-arrival.md): its hits
 // through the loader's deal (HitEvent), its crushing blow through CrushingBlowEvent, its open wounds and debuffs through
@@ -13,6 +13,7 @@
 #include "safe_arrival_input.h"
 
 #include "beacon.h"
+#include "kill_owner.h"
 #include "log.h"
 #include "part_registry.h"
 
@@ -48,8 +49,6 @@ constexpr const char* DefaultConfig =
 	"# After a loading screen nothing hurts you until you act, 60 seconds at most. The host's setting counts for every player.\n"
 	"enabled = true\n";
 constexpr const char* ConfigKey = "safe_loading.enabled";
-constexpr int MaxOwners = 8;
-constexpr uint32_t IronGolem = 291;  // monstats irongolem: the loader names no owner, as for a mercenary
 
 const D2RL::UnitService* g_units = nullptr;
 const D2RL::ItemService* g_items = nullptr;  // null: a guest's pickup never ends his protection
@@ -84,12 +83,20 @@ auto HandleOf(const D2RL::PluginContext* context, const life::UnitIdentity& who)
 	return g_units->handleFromIdentity(context, &who, &unit) == units::Result::Success ? unit : D2RL::InvalidUnitHandle;
 }
 
-// The loader names no owner for a mercenary and for an Iron Golem
-auto Ownerless(const D2RL::PluginContext* context, D2RL::UnitHandle unit, const units::UnitInfo& info) noexcept -> bool {
+auto Mercenary(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> bool {
 	units::MonsterInfo monster {};
 	monster.structSize = units::MonsterInfoSize;
-	return info.identity.classId == IronGolem ||
-	       (g_units->getMonsterInfo(context, unit, &monster) == units::Result::Success && monster.hirelingAct != 0);
+	return g_units->getMonsterInfo(context, unit, &monster) == units::Result::Success && monster.hirelingAct != 0;
+}
+
+// UnitInfo::owner is empty for a summon (D2RLoader/D2RLoader#272): the loader reads the unit's own owner fields, which only a
+// missile has. The game names a summon's player in its AI data.
+void __cdecl SummonPlayer(const D2RL::PluginContext* context, D2RL::Native::Game* game, D2RL::Native::Unit* unit, void* user) noexcept {
+	const life::UnitIdentity summon {life::UnitType::Monster, d2r::At<uint32_t>(unit, d2r::rva::UnitIdField), 0, 0};
+	const d2r::Unit* player = pd2::lan::PlayerOwner(reinterpret_cast<d2r::Game*>(game), summon);
+	if (player != nullptr) {
+		(void)g_units->handleFromNative(context, reinterpret_cast<const D2RL::Native::Unit*>(player), static_cast<D2RL::UnitHandle*>(user));
+	}
 }
 
 auto __cdecl KeepPlayer(const D2RL::PluginContext*, const units::PlayerInfo* info, void* user) noexcept -> units::Visit {
@@ -102,22 +109,23 @@ auto __cdecl KeepPlayer(const D2RL::PluginContext*, const units::PlayerInfo* inf
 // The player himself, or whose mercenary or summon the unit is; invalid when nobody's or not known
 auto PlayerBehind(const D2RL::PluginContext* context, D2RL::UnitHandle unit) noexcept -> D2RL::UnitHandle {
 	units::UnitInfo info {};
-	for (int i = 0; i < MaxOwners && Info(context, unit, info); ++i) {
-		if (info.identity.type == life::UnitType::Player) {
-			return unit;
-		}
-		if (info.identity.type == life::UnitType::Monster && Ownerless(context, unit, info)) {
-			D2RL::UnitHandle only = D2RL::InvalidUnitHandle;
-			uint32_t count = 0;
-			const bool read = g_units->forEachPlayer(context, KeepPlayer, &only, &count) == units::Result::Success;
-			return read && count == 1 ? only : D2RL::InvalidUnitHandle;
-		}
-		if (info.owner == unit) {
-			break;
-		}
-		unit = info.owner;
+	if (!Info(context, unit, info)) {
+		return D2RL::InvalidUnitHandle;
 	}
-	return D2RL::InvalidUnitHandle;
+	if (info.identity.type == life::UnitType::Player) {
+		return unit;
+	}
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	if (info.identity.type != life::UnitType::Monster) {
+		return player;
+	}
+	if (Mercenary(context, unit)) {
+		uint32_t count = 0;
+		const bool read = g_units->forEachPlayer(context, KeepPlayer, &player, &count) == units::Result::Success;
+		return read && count == 1 ? player : D2RL::InvalidUnitHandle;
+	}
+	(void)g_units->withNativeUnit(context, unit, SummonPlayer, &player);
+	return player;
 }
 
 // Reads where the player is; starts the protection when he has just arrived
@@ -367,7 +375,7 @@ auto Listen(const D2RL::PluginContext* context) noexcept -> const char* {
 	const D2RL::NetworkService* network = nullptr;
 	const D2RL::ThreadService* threads = nullptr;
 	const D2RL::WorldService* worlds = nullptr;
-	if (context->QueryService(&g_units) != Query::Success || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativePlayerFieldEnd)) {
+	if (context->QueryService(&g_units) != Query::Success || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceWithNativeUnitFieldEnd)) {
 		return "no unit service";
 	}
 	if (context->QueryService(&fight) != Query::Success || !D2RL::HasCombatServiceField(fight, D2RL::CombatServiceRegisterHitListenerFieldEnd) ||

@@ -1,7 +1,8 @@
 # Safe after a loading screen
 
 pd2rX rule, no PD2 source ([BRODIABLO/Diablo#2057](https://github.com/BRODIABLO/Diablo/issues/2057)). Code: `plugin/core-rules/skill/safe_arrival.cpp`,
-`plugin/core-rules/skill/safe_arrival_input.h` and `plugin/core-rules/skill/safe_arrival.h`; host check `plugin/tests/safe_arrival_check.cpp`. PluginSDK 0.6.0 listeners only.
+`plugin/core-rules/skill/safe_arrival_input.h` and `plugin/core-rules/skill/safe_arrival.h`; host check `plugin/tests/safe_arrival_check.cpp`. PluginSDK 0.6.0 listeners only;
+a summon's player is read from the game.
 
 - **Starts** when a player joins, when the host moves a player to another area (`LevelEntryEvent`: stairs, doors, portals, waypoints), or when a
   player is in another area more than 100 subtiles away one frame later (an NPC's ride, a map portal, a boss script). Walking over a border
@@ -19,8 +20,9 @@ pd2rX rule, no PD2 source ([BRODIABLO/Diablo#2057](https://github.com/BRODIABLO/
   mouse or pad button since the arrival. A guest's input is not known: a skill change or a used item counts at once, an attack, cast or object as soon as
   it shows in the guest's mode, also after the walk to the target. Not covered: a guest who uses an object that shows no mode (a waypoint) that early.
 - **Stops** hits, crushing blows, life ticks and every timed state a monster puts on the player. Rathma's teleport lock (`disable_tele`) stays.
-- **Summons** are safe until each hits something. The SDK names no owner for a mercenary or an Iron Golem, so both are safe only with one player in
-  the game.
+- **Summons** are safe with their own player, until each hits something. `UnitInfo::owner` is empty for a summon
+  ([D2RLoader/D2RLoader#272](https://github.com/D2RLoader/D2RLoader/issues/272)), so its player comes from its AI data (`plugin/common/kill_owner.h`). A
+  mercenary is safe only with one player in the game.
 - **Switch:** `[safe_loading] enabled` in `core-rules.toml` (`d2rloader/config`). It is on by default and works at once. The host's counts for everyone.
 - **Trace:** `safe-arrival-trace on` (dev, off at start, works at once) logs each protected arrival and each act that ends the protection. Without it only
   the counters in `core-rules` count them.
