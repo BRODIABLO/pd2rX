@@ -1,4 +1,4 @@
-// PD2's limit on a rejuvenation potion: one potion restores at most 2000 life and 2000 mana (BRODIABLO/Diablo#2185).
+// core-rules: PD2's limit on a rejuvenation potion: one potion restores at most 2000 life and 2000 mana (BRODIABLO/Diablo#2185).
 // ProjectDiablo.dll 0x10384100 clamps the gain to 0x7d000 after the percentage and after the cut to the maximum.
 // Shared by core-rules (the game's own potions) and merc-belt (its own drink). Life and mana are in 1/256 points.
 #pragma once

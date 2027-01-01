@@ -1,4 +1,4 @@
-# --- Merc Belt 0.1.1 (plugin id ruffneckk-merc-belt), prototype: a potion belt for the mercenary. PluginSDK 0.6.0
+# --- Merc Belt 0.1.2 (plugin id ruffneckk-merc-belt), prototype: a potion belt for the mercenary. PluginSDK 0.6.0
 # services, and one hook that keeps a placed item on its own page (Diablo#1797, reported as D2RLoader/D2RLoader#271), and one call
 # of a game function that tells whose mercenary it is (D2RLoader/D2RLoader#272). The stored potions belong to the
 # page ruffneckk-merc-belt/belt: never change either name.
@@ -47,7 +47,7 @@ verify = "plugin/build.ps1 -Tests: merc_belt_check passes."
 id = "merc-belt-cmake"
 kind = "file"
 file = "plugin/CMakeLists.txt"
-contains = ['modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.1" SOURCES', "target_include_directories(merc_belt_check PRIVATE merc-belt)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_merc_belt>"]
+contains = ['modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.2" SOURCES', "target_include_directories(merc_belt_check PRIVATE merc-belt)", "$<TARGET_FILE:plugin_d2rl_ruffneckk_merc_belt>"]
 why = "Builds Merc Belt and its check, and adds the DLL to plugin_repro_check."
 verify = "plugin/build.ps1 -Tests builds d2rl-ruffneckk-merc-belt.dll."
 

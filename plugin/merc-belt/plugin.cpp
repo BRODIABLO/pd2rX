@@ -1063,7 +1063,7 @@ constexpr D2RL::PluginInfo Info {
 	.abiVersion = D2RL_PLUGIN_ABI_VERSION,
 	.id = PluginId,
 	.name = "Merc Belt",
-	.version = "0.1.1",
+	.version = "0.1.2",
 	.author = "RuffnecKk",
 	.description = "A potion belt for the mercenary, who drinks from it when hurt.",
 	.flags = D2RL::PluginFlags::Client | D2RL::PluginFlags::Server | D2RL::PluginFlags::NativeHooks,
