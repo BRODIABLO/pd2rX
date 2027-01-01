@@ -975,7 +975,8 @@ void OpenChannel() noexcept {
 void ListenForClick() noexcept {
 	// BRODIABLO/Diablo#2024: the stash page grid draws its search list over the stash, and its pointer listener (INT_MIN + 1)
 	// consumes a press there. This listener runs after it, so it never takes a potion from behind the list. core-ui's
-	// hotkeys share this priority and leave Ctrl + Shift + left click alone.
+	// hotkeys share this priority and send other items to the Cube with the same click. They leave the potions of policy.hpp to
+	// this listener (BRODIABLO/Diablo#2055, core-ui/binds/cube_clicks.h BeltTakes), so which of the two runs first does not matter.
 	const D2RL::InputService* inputs = nullptr;
 	const input::InputListenerRegistration click {.structSize = input::InputListenerRegistrationSize, .priority = INT32_MIN,
 	                                              .stage = input::InputStage::First,

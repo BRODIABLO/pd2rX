@@ -6,7 +6,7 @@ namespace hotkeys::binds {
 namespace {
 void* queued;
 uint64_t welcome;
-unsigned executed, identified;
+unsigned executed, identified, emptied;
 bool stale, busy, reassigned;
 int failures;
 void Check(bool ok, const char* label) {
@@ -25,6 +25,11 @@ void Execute(D2RL::PlayerHandle player, const Request& r) noexcept {
 void ExecuteIdentify(D2RL::PlayerHandle player, const Request& r) noexcept {
 	Check(player == 21 && r.id == 7 && r.from == C::PersonalStash, "resolved guest and identify target");
 	++identified;
+}
+
+void ExecuteEmpty(D2RL::PlayerHandle player, const Request& r) noexcept {
+	Check(player == 21 && r.id == 7 && r.code == Box && r.from == C::PersonalStash, "resolved guest and its Cube");
+	++emptied;
 }
 
 int Test() {
@@ -122,6 +127,22 @@ int Test() {
 	identify();
 	Dispatch(nullptr, queued);
 	Check(identified == 1 && executed == 3, "identify runs once");
+	// #2055: emptying names the Cube itself, in the backpack or personal stash, and runs once.
+	const auto empty = [&] { Receive(nullptr, channel, 11, EmptyCube, &r, sizeof(r), nullptr); };
+	++r.serial;
+	queued = nullptr;
+	empty();
+	r.code = Box;
+	r.from = C::SharedStash;
+	empty();
+	Check(!queued, "only a Cube in the backpack or personal stash is emptied");
+	r.from = C::PersonalStash;
+	empty();
+	Dispatch(nullptr, queued);
+	empty();
+	Dispatch(nullptr, queued);
+	Check(emptied == 1 && identified == 1 && executed == 3, "emptying runs once, and as nothing else");
+	r.code = 42;
 	r.from = C::Inventory;
 	++r.serial;
 	send();
@@ -155,7 +176,7 @@ int Test() {
 	mock.sendToHost = [](const D2RL::PluginContext*, net::ChannelHandle, uint16_t id, const void* data, uint32_t size) noexcept {
 		Request wire {};
 		if (size == sizeof(wire)) std::memcpy(&wire, data, size);
-		Check((id == Transfer || (id == Identify && wire.from == C::SharedStash)) && wire.session == welcome && wire.id == 7 && wire.serial, "guest intent");
+		Check((id == Transfer || (id == Identify && wire.from == C::SharedStash) || (id == EmptyCube && wire.code == Box)) && wire.session == welcome && wire.id == 7 && wire.serial, "guest intent");
 		return net::Result::Success;
 	};
 	Check(!Send(item), "no transfer before handshake");
@@ -164,6 +185,10 @@ int Test() {
 	item.container = C::SharedStash;
 	Check(!Send(item) && SendIdentify(item), "a stash item can be identified, not moved");
 	item.container = C::Inventory;
+	Check(!SendEmpty(item), "only a Cube is asked to be emptied");
+	item.code = Box;
+	Check(SendEmpty(item) && !Send(item), "a Cube is emptied, never moved into itself");
+	item.code = 42;
 	const auto oldConnection = CurrentGuest();
 	++generation;
 	Check(!Send(item, oldConnection), "reused epoch cannot resume an earlier withdrawal");

@@ -101,7 +101,7 @@ void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
 		if (item_moves::MayLog()) plog::Info("padbinds: stack of %d not sent: no Horadric Cube", job.quantity);
 		return;
 	}
-	// #2899: a stash tab's stack past its max stack sends only the max (hotkeys::CubeSplit, shared with Ctrl+Shift+right click)
+	// #2899: a stash tab's stack past its max stack sends only the max (hotkeys::CubeSplit, shared with the Cube bind)
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
 	items::Result split = items::Result::Success;
 	if (g_items->getItemInfo(g_context, found, &info) != items::Result::Success) return;
@@ -124,7 +124,7 @@ void MoveNow(const D2RL::PluginContext*, void* token) noexcept {
 }
 
 // #2131, UI thread. A guest's chord. A request moves a stack whole, so one past its max stack goes to the backpack first, and the
-// host then sends 50 of it to the Cube as for Ctrl+Shift+right click; the rest stays in the backpack.
+// host then sends 50 of it to the Cube as for the Cube bind; the rest stays in the backpack.
 hotkeys::binds::ConnectionId g_connection {};
 void SendArrived(const items::ItemInfo& now) noexcept { hotkeys::binds::Send(now, g_connection); }
 

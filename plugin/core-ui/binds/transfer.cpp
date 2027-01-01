@@ -12,8 +12,8 @@ namespace hotkeys::binds {
 namespace {
 namespace net = D2RL::Network;
 namespace life = D2RL::Lifecycle;
-constexpr uint16_t Welcome = 1, Transfer = 2, Identify = 3;
-constexpr uint64_t Version = 0x5044325242494e02ULL;
+constexpr uint16_t Welcome = 1, Transfer = 2, Identify = 3, EmptyCube = 4;
+constexpr uint64_t Version = 0x5044325242494e03ULL;
 const D2RL::NetworkService* network;
 const D2RL::ThreadService* threads;
 const D2RL::PluginContext* context;
@@ -32,8 +32,12 @@ struct Peer {
 	uint64_t epoch, last;
 	uintptr_t ticket;
 	Request pending;
-	bool identify;
+	uint16_t intent;  // the pending request's message: Transfer, Identify or EmptyCube
 };
+
+constexpr bool ValidFor(uint16_t intent, const Request& r) noexcept {
+	return intent == Identify ? ValidIdentify(r) : intent == EmptyCube ? ValidEmpty(r) : intent == Transfer && Valid(r);
+}
 std::array<Peer, 8> peers {};
 std::mutex guard;
 uintptr_t nextTicket = 0;
@@ -66,7 +70,8 @@ void Dispatch(const D2RL::PluginContext* ctx, void* token) noexcept {
 		}
 		if (!live) return;
 	}
-	if (job.identify) ExecuteIdentify(player, job.pending);
+	if (job.intent == Identify) ExecuteIdentify(player, job.pending);
+	else if (job.intent == EmptyCube) ExecuteEmpty(player, job.pending);
 	else Execute(player, job.pending);
 }
 
@@ -109,10 +114,10 @@ void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHan
 		if (epoch) network->sendToClient(ctx, channel, peer, Welcome, &epoch, sizeof(epoch));
 		return;
 	}
-	if ((id != Transfer && id != Identify) || size != sizeof(Request)) return;
+	if (size != sizeof(Request)) return;
 	Request r;
 	std::memcpy(&r, data, size);
-	if (!(id == Identify ? ValidIdentify(r) : Valid(r))) return;
+	if (!ValidFor(id, r)) return;
 	uintptr_t ticket = 0;
 	{
 		std::lock_guard lock(guard);
@@ -121,7 +126,7 @@ void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHan
 			p.last = r.serial;
 			if (p.ticket) return;
 			p.pending = r;
-			p.identify = id == Identify;
+			p.intent = id;
 			p.ticket = ticket = ++nextTicket;
 			break;
 		}
@@ -189,18 +194,19 @@ bool Send(const items::ItemInfo& item) noexcept {
 	return Send(item, CurrentGuest());
 }
 
-bool Send(const items::ItemInfo& item, ConnectionId expected) noexcept {
+namespace {
+bool Ask(uint16_t intent, const items::ItemInfo& item, ConnectionId expected) noexcept {
 	if (!expected.epoch || expected != CurrentGuest()) return false;
 	const Request r {expected.epoch, ++serial, item.runtimeId, item.code, item.container, item.x, item.y, item.quantity};
-	return Valid(r) && network->sendToHost(context, channel, Transfer, &r, sizeof(r)) == net::Result::Success;
+	return ValidFor(intent, r) && network->sendToHost(context, channel, intent, &r, sizeof(r)) == net::Result::Success;
 }
+}  // namespace
 
-bool SendIdentify(const items::ItemInfo& item) noexcept {
-	const auto connection = CurrentGuest();
-	if (!connection.epoch) return false;
-	const Request r {connection.epoch, ++serial, item.runtimeId, item.code, item.container, item.x, item.y, item.quantity};
-	return ValidIdentify(r) && network->sendToHost(context, channel, Identify, &r, sizeof(r)) == net::Result::Success;
-}
+bool Send(const items::ItemInfo& item, ConnectionId expected) noexcept { return Ask(Transfer, item, expected); }
+
+bool SendIdentify(const items::ItemInfo& item) noexcept { return Ask(Identify, item, CurrentGuest()); }
+
+bool SendEmpty(const items::ItemInfo& cube) noexcept { return Ask(EmptyCube, cube, CurrentGuest()); }
 
 bool Install(const D2RL::PluginContext* ctx, const D2RL::ThreadService* service) noexcept {
 	context = ctx;
