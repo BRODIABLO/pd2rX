@@ -36,11 +36,20 @@ class Pages(unittest.TestCase):
         for skill, label, level, value in (
                 ("Fire Bolt", "Fire Damage (min)", 20, "141"), ("Fire Bolt", "Mana Cost", 1, "2.25"),
                 ("Inferno", "Fire Damage (min)", 2, "13"), ("Inferno", "Enemy Fire Resistance %", 23, "-26"),
-                ("Blaze", "Explosion Damage (min)", 1, "4"), ("Blaze", "Trail Damage (min)", 20, "42"),
+                ("Blaze", "Explosion Damage (max)", 20, "29"), ("Blaze", "Trail Damage (min)", 20, "42"),
                 ("Fire Wall", "Burning Damage (min)", 1, "14"), ("Meteor", "Burning Damage (min)", 1, "17"),
                 ("Fire Mastery", "Fire Resistance Pierce %", 60, "-30")):
             with self.subTest(skill=skill, label=label, level=level):
                 self.assertEqual(values("Fire Spells", skill, label)[level - 1], value)
+
+    def test_a_hard_level_value_is_not_also_shown_by_total_level(self):
+        for title, spec in _caster_skills.PAGES.items():
+            for entry in page(title)["entries"]:
+                hard = {label for label, *_ in spec.get("hard", {}).get(entry["name"], ())}
+                self.assertFalse(hard & {r["label"] for r in entry["rows"]}, entry["name"])
+
+    def test_burning_rates_are_the_tooltips(self):
+        self.assertEqual(values("Iron Wolf Skills", "Meteor (Mercenary-Only)", "Burning Damage (min)")[0], "4")
 
     def test_a_radius_is_two_thirds_of_the_subtiles_cut_to_one_decimal(self):
         self.assertEqual(values("Lightning Spells", "Static Field", "Radius (yards)")[0], "2.6")

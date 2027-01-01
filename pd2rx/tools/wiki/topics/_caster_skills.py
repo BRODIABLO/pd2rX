@@ -5,6 +5,7 @@ A page is one entry of `PAGES` and a module `caster_skills[_<part>].py` with `OR
 """
 
 import re
+from fractions import Fraction
 
 import item_database as db
 
@@ -571,8 +572,8 @@ PAGES = {
                         ("Enemy Fire Resistance %", "floor", lambda s, n: s.resist_cut(n)),
                         ("Number of Flames", "floor", lambda s, n: min(2 + n // 4, 5)),
                         ("Mana Cost", "dec", lambda s, n: s.mana(n, 25))],
-            # the explosion does four times the trail's damage of one frame, 75 frames a second
-            "Blaze": [*damage("Fire", 300, name="Explosion Damage"), *damage("Fire", 75, name="Trail Damage"),
+            # trail: 75 frames a second; explosion: the tooltip's 100 * enms / 675, as its own rate is not proven
+            "Blaze": [*damage("Fire", Fraction(25600, 675), name="Explosion Damage"), *damage("Fire", 75, name="Trail Damage"),
                       ("Movement Speed +%", "floor", lambda s, n: min(s.ln(3, n), s.value("Param5"))),
                       ("Duration (seconds)", "dec", lambda s, n: min(s.ln(1, n), 250) / 25), MANA],
             "Fire Wall": [*damage("Fire", 75, name="Burning Damage"), MANA],

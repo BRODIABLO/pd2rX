@@ -64,8 +64,8 @@ DESCRIPTIONS = {
 
 
 def meteor_ground(column):
-    # the burning ground's damage per frame, over the 36 frames it hits
-    return lambda s, n: s.missile_damage("A3 Merc meteorfire", column, n, 36)
+    # the burning ground's damage a second, 75 times the table's, as the Meteor tooltip has it
+    return lambda s, n: s.missile_damage("A3 Merc meteorfire", column, n, 75)
 
 
 def mastery(column):
@@ -95,8 +95,8 @@ ROWS = {
     "Merc Magic Arrow": [AR],  # its flat damage is left off: whether the weapon share scales it is unproven
     "A3 Merc Fire Ball": shared.FIRE,
     "A3 Merc Meteor": [*shared.damage("Physical", columns=("MinDam", "MaxDam")), *shared.FIRE,
-                       ("Ground Damage (min)", "floor", meteor_ground("EMin")),
-                       ("Ground Damage (max)", "floor", meteor_ground("EMax"))],
+                       ("Burning Damage (min)", "floor", meteor_ground("EMin")),
+                       ("Burning Damage (max)", "floor", meteor_ground("EMax"))],
     "A3 Mastery Fire": [("Fire Damage +%", "floor", mastery("passivecalc1")),
                         ("Fire Resistance Pierce %", "floor", pierce("passivecalc2")),
                         ("Life after each Kill", "floor", mastery("passivecalc3"))],
