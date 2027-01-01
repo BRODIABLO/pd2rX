@@ -5,6 +5,7 @@ from . import prose
 
 SIZE = 28
 NAME_SHARE = 0.34  # of the page's width, for the first column
+ROWS = 40  # lines of one text box; a longer table goes on under a repeated head
 
 
 def grid(column, rows):
@@ -15,14 +16,17 @@ def grid(column, rows):
     widths = [first] + [(pages.TEXT_WIDTH - first - 20) / count] * count
     size = min(column.font.fit(text, widths[i] - pages.MIN_GAP, SIZE)
                for line in cells for i, text in enumerate(line) if text)
-    height = size * pages.PITCH * len(cells)
-    column.box(10, column.y, pages.TEXT_WIDTH, size * pages.PITCH, pages.HEAD)
-    x = 20
-    for i, width in enumerate(widths):
-        column.text(x, column.y, width - pages.MIN_GAP, height, "\n".join(line[i] for line in cells), pages.WHITE, size,
-                    top=True)
-        x += width
-    column.y += height + 24
+    head, body = cells[0], cells[1:]
+    for start in range(0, len(body), ROWS - 1):
+        part = [head, *body[start:start + ROWS - 1]]
+        height = size * pages.PITCH * len(part)
+        column.box(10, column.y, pages.TEXT_WIDTH, size * pages.PITCH, pages.HEAD)
+        x = 20
+        for i, width in enumerate(widths):
+            column.text(x, column.y, width - pages.MIN_GAP, height, "\n".join(line[i] for line in part), pages.WHITE,
+                        size, top=True)
+            x += width
+        column.y += height + 24
 
 
 def page(font, topic, page):

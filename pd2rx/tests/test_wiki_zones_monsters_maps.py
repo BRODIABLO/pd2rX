@@ -64,6 +64,23 @@ class AffixTests(unittest.TestCase):
         self.assertIn("Minion of Destruction", [row[0] for row in monsters])
 
 
+class GameGridTests(unittest.TestCase):
+    def test_a_long_table_goes_on_in_a_further_box_under_its_head(self):
+        from wiki.game import pages
+        from wiki.game.renderers import zones_monsters as renderer
+
+        class Font:
+            def fit(self, _text, _width, size):
+                return size
+
+        column = pages.Column(Font())
+        renderer.grid(column, [["Affix", "X"], *([f"n{i}", "1"] for i in range(100))])
+        texts = [w["fields"]["text"].split("\n") for w in column.children if w["type"] == "TextBoxWidget"]
+        names = texts[::2]
+        self.assertTrue(all(box[0] == "Affix" and len(box) <= renderer.ROWS for box in names))
+        self.assertEqual([line for box in names for line in box[1:]], [f"n{i}" for i in range(100)])
+
+
 @unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
 class MapsTextTests(unittest.TestCase):
     @classmethod
