@@ -72,3 +72,11 @@ file = "docs/features/core-rules-inventory.md"
 contains = ["Kadala's Heirloom (row `Nethercrow`, flagged by a space in the text cell"]
 why = "The same correction in the core rules inventory."
 verify = "Read the charm rule bullet."
+
+[[change]]
+id = "heirloom-carry-one-separation"
+kind = "file"
+file = "tools/tests/test_lane_b_separation.py"
+contains = ['"pickup_block.h", "heirloom_carry.h", "beacon.h"']
+why = "generic/ holds the shared pickup wrapper and the Heirloom rule; they include their own headers and the Beacon's parse."
+verify = "py -3.12 tools/tests/test_lane_b_separation.py passes."
