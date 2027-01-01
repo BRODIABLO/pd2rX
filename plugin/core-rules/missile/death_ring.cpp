@@ -9,14 +9,25 @@
 //
 // PluginSDK 0.6.0: Combat's killed notice comes before the death effects, while the states are still there; Stat names the
 // debuff's source, skill and level; Combat makes the missiles. The override replaces the cold the missile would roll itself, so
-// synergies and mastery, which the roll below holds, count once.
+// synergies and mastery, which the roll below holds, count once. The killed notice covers a direct call of the game's kill
+// function too: D2RCore routes the game's own calls of it through KillUnitWithDeathEvents. A timed state's end notice would come
+// after the states are gone, so it could not tell which of the two debuffs wins.
+// Next-hit delay: PD2 keys it by owner and missile row, D2R by cast id alone, and the SDK gives a missile its owner's current
+// one. Arctic Blast's own missiles carry that too and would shield a neighbour, so each ring gets a cast id of its own.
 #include "shared.h"
 
 #include "../skill/registry.h"
 #include "log.h"
 
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <Windows.h>
+
 #include <D2RLPlugin/combat.h>
+#include <D2RLPlugin/core_exports.h>
 #include <D2RLPlugin/data_tables.h>
+#include <D2RLPlugin/reimplementation_exports.h>
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/units.h>
 
@@ -33,6 +44,7 @@ namespace combat = D2RL::Combat;
 namespace dt = D2RL::DataTables;
 namespace stats = D2RL::Stats;
 namespace units = D2RL::Units;
+namespace core = D2RL::Reimplementations;
 
 constexpr uint32_t ArcticBlastDebuff = 268, PoisonStrike = 282;  // merged states.txt ids
 constexpr int32_t Directions = 64;
@@ -44,6 +56,8 @@ const D2RL::CombatService* g_combat = nullptr;
 const D2RL::DataTableService* g_tables = nullptr;
 const D2RL::StatService* g_stats = nullptr;
 const D2RL::UnitService* g_units = nullptr;
+core::GenerateUnitCastIdFn g_newCast = nullptr;
+core::SetUnitCastIdFn g_setCast = nullptr;
 combat::ListenerHandle g_listener {};
 int g_logged = 0;  // host game thread only
 
@@ -65,6 +79,13 @@ void __cdecl RollCold(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Nat
 	                                                                                          roll->level);
 	roll->cold = At<int32_t>(block, d2r::rva::DmgCold);
 	roll->frames = At<int32_t>(block, d2r::rva::DmgColdLength);
+}
+
+// One cast id for the whole ring: the first missile (0) asks for it
+void __cdecl ShareCast(const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* missile, void* data) noexcept {
+	auto* cast = static_cast<uint32_t*>(data);
+	*cast = *cast != 0 ? *cast : g_newCast(game);
+	g_setCast(missile, *cast);
 }
 
 auto Cell(const D2RL::PluginContext* context, const dt::RowView& row, const char* name, int32_t* out) noexcept -> bool {
@@ -119,6 +140,7 @@ void Ring(const D2RL::PluginContext* context, const units::UnitInfo& dying, cons
 	                                .x = static_cast<int32_t>(dying.x),
 	                                .y = static_cast<int32_t>(dying.y)};
 	int made = 0;
+	uint32_t cast = 0;
 	combat::Result last = combat::Result::Success;
 	for (int32_t i = 0; i < Directions; i += Directions / std::min(count, Directions)) {
 		const double angle = i * 6.283185307179586 / Directions;
@@ -126,8 +148,12 @@ void Ring(const D2RL::PluginContext* context, const units::UnitInfo& dying, cons
 		request.targetY = request.y + static_cast<int32_t>(std::lround(std::sin(angle) * Reach));
 		D2RL::UnitHandle created = D2RL::InvalidUnitHandle;
 		const auto result = g_combat->createMissileWithOverrides(context, &request, &overrides, &created);
-		made += result == combat::Result::Success ? 1 : 0;
-		last = result == combat::Result::Success ? last : result;
+		if (result != combat::Result::Success) {
+			last = result;
+			continue;
+		}
+		++made;
+		(void)g_units->withNativeUnit(context, created, ShareCast, &cast);
 	}
 	if (g_logged < LogLimit) {
 		++g_logged;
@@ -169,6 +195,13 @@ auto Install(const D2RL::PluginContext* context) noexcept -> const char* {
 	}
 	if (d2r::sig::ElementalDamage.state != sigscan::State::Ok) {
 		return "ElementalDamage not found";
+	}
+	if (const auto module = GetModuleHandleA(D2RL::CoreExports::CoreDllName); g_newCast == nullptr && module != nullptr) {
+		g_newCast = reinterpret_cast<core::GenerateUnitCastIdFn>(GetProcAddress(module, "GenerateUnitCastId"));
+		g_setCast = reinterpret_cast<core::SetUnitCastIdFn>(GetProcAddress(module, "SetUnitCastId"));
+	}
+	if (g_newCast == nullptr || g_setCast == nullptr) {
+		return "no cast id exports";
 	}
 	const combat::UnitKilledListener listener {.structSize = combat::UnitKilledListenerSize, .callback = OnKilled};
 	return g_combat->registerUnitKilledListener(context, &listener, &g_listener) == combat::Result::Success ? nullptr : "listener refused";

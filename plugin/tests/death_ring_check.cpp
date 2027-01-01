@@ -22,6 +22,8 @@ std::map<std::string, int64_t> cells;
 std::string asked;
 ring::units::UnitInfo victim {};
 bool sourceGone = false;
+std::vector<uint32_t> casts;
+uint32_t lastCast = 40;
 int rolls = 0, rolledSkill = 0, rolledLevel = 0;
 ring::combat::UnitKilledCallback killed = nullptr;
 uint8_t unitBytes[0x400] {};
@@ -36,8 +38,8 @@ void Elemental(Unit*, void* block, int32_t skill, int32_t level) noexcept {
 	++rolls;
 	rolledSkill = skill;
 	rolledLevel = level;
-	At<int32_t>(static_cast<uint8_t*>(block), d2r::rva::DmgCold) = 1000;
-	At<int32_t>(static_cast<uint8_t*>(block), d2r::rva::DmgColdLength) = 150;
+	*reinterpret_cast<int32_t*>(static_cast<uint8_t*>(block) + d2r::rva::DmgCold) = 1000;
+	*reinterpret_cast<int32_t*>(static_cast<uint8_t*>(block) + d2r::rva::DmgColdLength) = 150;
 }
 
 auto Query(Context, D2RL::ServiceId id, uint32_t, const void** service) noexcept -> D2RL::ServiceQueryResult {
@@ -51,8 +53,9 @@ auto Query(Context, D2RL::ServiceId id, uint32_t, const void** service) noexcept
 		killed = l->callback;
 		return ring::combat::Result::Success;
 	};
-	fight.createMissileWithOverrides = [](Context, const ring::combat::MissileRequest* r, const ring::combat::MissileOverrides* o, D2RL::UnitHandle*) noexcept {
+	fight.createMissileWithOverrides = [](Context, const ring::combat::MissileRequest* r, const ring::combat::MissileOverrides* o, D2RL::UnitHandle* unit) noexcept {
 		made.push_back({*r, *o});
+		*unit = 1000;
 		return ring::combat::Result::Success;
 	};
 	tables.serviceSize = sizeof(tables);
@@ -89,7 +92,7 @@ auto Query(Context, D2RL::ServiceId id, uint32_t, const void** service) noexcept
 		return identity->id == 77 && !sourceGone ? ring::units::Result::Success : ring::units::Result::NotFound;
 	};
 	unit.withNativeUnit = [](Context context, D2RL::UnitHandle handle, auto callback, void* data) noexcept {
-		Check(handle == Druid, "the caster rolls the damage");
+		Check(handle == Druid || handle == 1000, "only the caster and the ring's missiles are touched");
 		callback(context, nullptr, reinterpret_cast<D2RL::Native::Unit*>(unitBytes), data);
 		return ring::units::Result::Success;
 	};
@@ -107,6 +110,7 @@ const D2RL::PluginContext Plugin {.contextSize = D2RL::PluginContextSize, .api =
 
 auto Kill(D2RL::UnitHandle killer) -> size_t {
 	made.clear();
+	casts.clear();
 	rolls = 0;
 	const ring::combat::UnitKilledEvent event {.structSize = sizeof(event), .unit = Victim, .killer = killer, .credit = killer};
 	killed(&Plugin, &event, nullptr);
@@ -124,6 +128,9 @@ int main() {
 	Check(ring::Install(&Plugin) != nullptr && killed == nullptr, "without the damage roll nothing is installed");
 	d2r::sig::ElementalDamage.address = reinterpret_cast<uintptr_t>(&Elemental);
 	d2r::sig::ElementalDamage.state = sigscan::State::Ok;
+	Check(ring::Install(&Plugin) != nullptr && killed == nullptr, "without the cast id exports nothing is installed");
+	ring::g_newCast = [](D2RL::Native::Game*) noexcept { return ++lastCast; };
+	ring::g_setCast = [](D2RL::Native::Unit*, uint32_t cast) noexcept { casts.push_back(cast); };
 	Check(ring::Install(&Plugin) == nullptr && killed != nullptr, "the killed listener is registered");
 	victim.identity.type = D2RL::Lifecycle::UnitType::Monster;
 	victim.x = 500;
@@ -133,6 +140,9 @@ int main() {
 	Check(Kill(Druid) == 0, "no debuff, no ring");
 	states[268] = Debuff();
 	Check(Kill(Druid) == 32 && rolls == 1, "a debuffed monster fires 32 missiles from one roll");
+	Check(casts.size() == 32 && std::set<uint32_t>(casts.begin(), casts.end()).size() == 1, "the ring shares one cast id");
+	const uint32_t firstCast = casts[0];
+	Check(Kill(Druid) == 32 && casts[0] != firstCast, "the next ring has its own cast id");
 	std::set<std::pair<int32_t, int32_t>> aims;
 	int32_t sumX = 0, sumY = 0;
 	for (const auto& m : made) {
