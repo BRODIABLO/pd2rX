@@ -36,3 +36,6 @@ upstream = "0c9b42164b1c5af32d1621dc50b2284cc771593f"
 # contains = ['"name": "pd2rX"']
 # why = "pd2rX has its own mod folder and save folder."
 # verify = "The game lists pd2rX; saves land in Saved Games/.../pd2rX/."
+
+# Launcher background master (pd2rX-owned, exempt from [[change]])
+# pd2rx/art/launcher/pd2rX-Cinematic.png supplies BRODIABLO/resurrected-launcher src/art/pd2rx.webp.

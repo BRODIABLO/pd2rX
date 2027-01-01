@@ -63,7 +63,7 @@ inline void MapNotes(const MapData& data, std::string_view code, bool unique, bo
 		out.push_back(std::move(boss));
 	}
 	if (!unique && identified) {
-		if (const auto value = RollsValue(data.tables, code, rolls)) {
+		if (const auto value = RollsValue(data.tables, MapClears, code, rolls)) {
 			// a value that reads as no change says nothing
 			if (std::string line = RollsLine(*value); line != RollsLine(1.0)) {
 				out.push_back(std::move(line));

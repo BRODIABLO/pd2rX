@@ -1,0 +1,35 @@
+# --- BRODIABLO/Diablo#2192: the charge refill line printed its ending twice ("... per 100 Seconds Charges per 100
+# seconds (do math)"). PD2R's row has the same cell. Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "charge-refill-line-row"
+kind = "row"
+file = "files/data/global/excel/itemstatcost.txt"
+key = { "Stat" = "item_replenish_charges" }
+cells = { descstr2 = "" }
+why = "descfunc 19 prints descstrpos (the whole line, with the number) and then descstr2, which repeated the ending."
+verify = "The Gavel of Pain reads 'Replenishes 16 Charges per 100 Seconds' with nothing after it."
+
+[[change]]
+id = "charge-refill-line-test"
+kind = "file"
+file = "tools/tests/test_item_texts_match_the_code.py"
+contains = ["def test_the_charge_refill_line_has_no_second_ending"]
+why = "Fails when the row names a second ending again, as after a PD2R sync."
+verify = "python -m unittest discover -s tools/tests -p test_item_texts_match_the_code.py passes."
+
+[[change]]
+id = "charge-refill-line-deviation-columns"
+kind = "file"
+file = "docs/deviations/10-gate-itemstatcost.md"
+contains = ["`itemstatcost.item_replenish_charges.descstr2`"]
+why = "The empty cell differs from PD2's row."
+verify = "PD2R's deviation gate tests pass."
+
+[[change]]
+id = "charge-refill-line-deviation-note"
+kind = "file"
+file = "docs/deviations/03-features-approximated-1.md"
+contains = ["The charge refill row has no `descstr2`"]
+why = "Says why the cell is empty."
+verify = "Read the row 'Stat display: the charge refill and the life steal cap print their own number'."

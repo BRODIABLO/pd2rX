@@ -139,7 +139,8 @@ class Pages(unittest.TestCase):
                 if node["type"] == "TextBoxWidget":
                     text, size, room = fields["text"], fields["style"]["pointSize"], fields["rect"]["width"]
                 elif "textString" in fields:
-                    text, size, room = fields["textString"], fields["text/style"]["pointSize"], pages.TAB_WIDTH
+                    text, size = fields["textString"], fields["text/style"]["pointSize"]
+                    room = fields["rect"].get("width", pages.TAB_WIDTH)  # a tab takes its width from its art
                 else:
                     continue
                 wide += [(panel["name"], line) for line in text.split("\n") if measure.width(line, size) > room]

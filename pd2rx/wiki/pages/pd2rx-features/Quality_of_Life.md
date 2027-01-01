@@ -1,0 +1,33 @@
+# Quality of Life
+
+## Automatic pickup
+
+Press Ctrl+P to choose which items are picked up for you. Automatic pickup is off, and nothing is selected, until you set it. <!-- FACTS "Automatic pickup": companions/config/ruffneckk-auto-pickup.toml enabled=false; plugin/auto-pickup/README.md -->
+
+Runes, gems and materials you pick up fill a stack to 50. The rest goes into a new inventory space. <!-- misc.txt maxstack 50; pd2rXChangelog.md:22; register 1828-automatic-pickup -->
+
+## Auto interact
+
+Nearby chests, rocks, weapon racks, armor racks and corpses open by themselves. This is on by default, while you stand or walk. It also works for TCP/IP guests. <!-- ruffneckk-auto-pickup.toml [auto_interact]; README -->
+
+- Locked chests do not open this way. <!-- same -->
+- Barrels open only while standing, at the normal kick reach. <!-- plugin/auto-pickup/README.md first paragraph -->
+- The reach is short: 4 map units by default. You can set it from 1 to 20, or 0 for the game's own reach. These units are not yards. <!-- ruffneckk-auto-pickup.toml interact_range comment -->
+
+## Potions during Whirlwind
+
+Potions work while you use Whirlwind and similar skills. Use them from your belt, or right-click them in your backpack. <!-- register potion-uninterruptible-rule; pd2rXChangelog line 54; potion_state54.h UsePasses (belt and backpack potions) -->
+
+## Faster buying
+
+Left-click buys an item without a Yes/No window. <!-- register faster-buying: vendorpanellayouthd.json zero-delay TimerWidget -->
+
+## Damage numbers
+
+- Damage numbers pop up over the monsters you hit, colored by damage type. Guests in your game see them too. <!-- FACTS 3 "Damage numbers": register floating-damage; changelog 359 -->
+- Poison, bleed and burning show one running total beside the monster. <!-- changelog 360 -->
+- Shift+Z turns the numbers on or off. You can change the key in Options > Controls. <!-- Suite b30cbad9 plugins/floating-damage/src/plugin.cpp RegisterInputAction -->
+
+## Death Summary
+
+When you die, the Death Summary names the sources of the damage, the hits and the burning. <!-- register death-recap (#1439); changelog 65 -->

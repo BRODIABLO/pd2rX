@@ -1,0 +1,41 @@
+# --- BRODIABLO/Diablo#2078: the pages for what only pd2rX has.
+
+[[change]]
+id = "wiki-pd2rx-features-topic"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/pd2rx_features.py"
+contains = ['FOLDER = Path(__file__).resolve().parents[3] / "wiki" / "pages" / "pd2rx-features"', '"kind": "prose"']
+why = "The Main Page, FAQ, Links, Credits, patch notes and feature pages are prose files that one topic reads."
+verify = "pd2rx/tests/test_wiki_pd2rx_features.py passes."
+
+[[change]]
+id = "wiki-pd2rx-features-site"
+kind = "file"
+file = "pd2rx/tools/wiki/site/prose.py"
+contains = ["def render(page, entry, picture):"]
+why = "Draws a prose section on the website; a link to a page nobody has built yet is dimmed, not dead."
+verify = "pd2rx/tests/test_wiki_pd2rx_features.py Site passes."
+
+[[change]]
+id = "wiki-pd2rx-features-game"
+kind = "file"
+file = "pd2rx/tools/wiki/game/renderers/prose.py"
+contains = ["def page(font, topic, page):"]
+why = "Draws a prose page in game: link lists as buttons, tables as columns."
+verify = "pd2rx/tests/test_wiki_pd2rx_features.py Game passes."
+
+[[change]]
+id = "wiki-pd2rx-features-menu"
+kind = "file"
+file = "pd2rx/tools/wiki/game/groups.py"
+contains = ['"New pd2rX Items"', '"Changes from PD2"']
+why = "The in-game menu's pd2rX group lists these pages, as pd2rx/wiki/menu/pd2rx-features.json does on the website."
+verify = "pd2rx/tests/test_wiki_game.py passes."
+
+[[change]]
+id = "wiki-pd2rx-features-main-page"
+kind = "file"
+file = "pd2rx/wiki/pages/pd2rx-features/Main_Page.md"
+contains = ["# Welcome to the pd2rX Wiki", "[[New pd2rX Items]]"]
+why = "The Main Page says what pd2rX is and links to each part of the wiki."
+verify = "The website's mainpage.html and the in-game Main Page show it."
