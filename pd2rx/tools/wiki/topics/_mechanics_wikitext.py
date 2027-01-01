@@ -108,11 +108,14 @@ def blocks(body):
                 held, last = None, None
             continue
         heading, item = HEADING.fullmatch(line), ITEM.fullmatch(line)
-        heading_text = heading[2] if heading else (title[1] if (title := TITLE.fullmatch(line)) else None)
+        title = TITLE.fullmatch(line)
         if not line:
             last = None
-        elif heading_text:
-            out.append({"type": "h3", "text": inline(heading_text)})
+        elif heading:
+            out.append({"type": "h3", "text": inline(heading[2])})
+            last = None
+        elif title:  # bold: as a heading it would stand in Contents, numbered as part of the section before it
+            out.append({"type": "p", "text": f"**{inline(title[1])}**"})
             last = None
         elif item:
             kind, depth = "ol" if item[1][-1] == "#" else "ul", len(item[1]) - 1

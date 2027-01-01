@@ -3,10 +3,12 @@
 from . import prose
 
 HEADING = 2
+# on a narrow screen the column of values of a frame table would be a few letters wide: the table scrolls instead
+FRAMES = "<style>.rxf td:last-child{min-width:16em}</style>"
 
 
 def key(entries):
-    return prose.key(entries)
+    return prose.key(entries) + FRAMES
 
 
 def order(entries):
@@ -18,8 +20,9 @@ def render(page, entry, picture):
         page.heading(entry["level"], entry["name"], entry=True)
     for block in entry.get("imported", {}).get("blocks", []) + entry["blocks"]:
         deep = block.get("depth", 0)
-        if deep:
-            page.add(f'<div style="margin-left:{2 * deep}em">')
+        frames = block["type"] == "table" and block["rows"][0][-1].endswith("needed (frames)")
+        if deep or frames:
+            page.add(f'<div style="margin-left:{2 * deep}em"{" class=rxf" if frames else ""}>')
         prose.render(page, {"level": 0, "blocks": [block], "links": entry["links"]}, picture)
-        if deep:
+        if deep or frames:
             page.add("</div>")

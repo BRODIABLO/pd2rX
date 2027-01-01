@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 from wiki import content, corrections  # noqa: E402
+from wiki.game import font  # noqa: E402
+from wiki.game.renderers import mechanics as game_mechanics  # noqa: E402
 from wiki.site import mechanics as site_mechanics  # noqa: E402
 from wiki.topics import _mechanics_wikitext as wikitext  # noqa: E402
 from wiki.topics import mechanics  # noqa: E402
@@ -193,6 +195,33 @@ class BreakpointPage(unittest.TestCase):
 
     def test_a_level_one_heading_is_not_drawn_as_text(self):
         self.assertNotIn("=Changes=", json.dumps(self.entries))
+
+
+class BreakpointDrawing(unittest.TestCase):
+    def test_a_table_is_one_text_box_per_column_with_rows_on_the_same_lines(self):
+        rows = [["Animation", "IAS"]] + [[f"a{i}", "9 (9), " * (60 if i == 1 else 1)] for i in range(7)]
+        rows[3][0] = ""
+        entry = {"name": "Standard", "level": 3, "links": {}, "blocks": [],
+                 "imported": {"blocks": [{"type": "table", "rows": rows}]}}
+        page = {"id": "Breakpoints", "title": "Breakpoints", "label": "Breakpoints", "entries": [entry]}
+        column = game_mechanics.page(font.load(ROOT), {"title": "Mechanics"}, page)[3]
+        texts = [w["fields"]["text"].split("\n") for w in column.children if w["type"] == "TextBoxWidget"]
+        self.assertEqual(texts[1:3], [["Animation"], ["IAS"]])  # after the section's heading
+        first, second = texts[3:]
+        self.assertEqual(len(first), len(second))
+        self.assertGreater(len(first), 8)  # the long cell wraps, and a blank line follows the fifth row
+        self.assertEqual([line for line in first if line.strip()], ["a0", "a1", "-", "a3", "a4", "a5", "a6"])
+
+
+    def test_a_long_table_repeats_its_heading_row_in_boxes_of_thirty_rows(self):
+        rows = [["Animation", "IAS"]] + [[f"a{i}", "9 (9)"] for i in range(70)]
+        entry = {"name": "Standard", "level": 3, "links": {}, "blocks": [],
+                 "imported": {"blocks": [{"type": "table", "rows": rows}]}}
+        page = {"id": "Breakpoints", "title": "Breakpoints", "label": "Breakpoints", "entries": [entry]}
+        column = game_mechanics.page(font.load(ROOT), {"title": "Mechanics"}, page)[3]
+        texts = [w["fields"]["text"] for w in column.children if w["type"] == "TextBoxWidget"]
+        self.assertEqual(texts.count("Animation"), 3)
+        self.assertEqual([t.split()[0] for t in texts if t.startswith("a") and t != "Animation"], ["a0", "a30", "a60"])
 
 
 class Headings(unittest.TestCase):
