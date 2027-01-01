@@ -141,8 +141,8 @@ def aura_tables(context):
             line("Conviction: enemy defense %", lambda n: -diminishing(conv, 5, n)),
             line("Vigor: movement speed %", lambda n: diminishing(vigor, 5, n))]
     # turned on its side: one line per skill level fits both a phone and the game
-    short = ["Level", "Mon. level", "Might", "Conc.", "Fan. party", "Fan. mon.", "Fan. speed", "Conv. res",
-             "Conv. def", "Vigor"]
+    short = ["Lvl", "Mon lvl", "Might", "Conc", "Fan pty", "Fan mon", "Fan IAS", "Conv res",
+             "Conv def", "Vigor"]
     turned = [list(column) for column in zip(*rows)]
     return [{"type": "grid", "rows": [short, *turned[1:]]}]
 
