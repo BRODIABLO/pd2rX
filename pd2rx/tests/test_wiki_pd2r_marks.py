@@ -348,6 +348,17 @@ class Entries(unittest.TestCase):
         [found] = compared([{"name": "S", "row": ["S", "20", "10"]}], [{"name": "S", "row": ["S", "25", "20"]}])
         self.assertEqual(found["row"], ["S", "20{{pd2r:25}}", "10{{pd2r:20}}"])
 
+    def test_the_note_of_a_skin_pd2r_lacks_is_new(self):
+        def item(**fields):
+            notes = [{"text": "A special Alternate skin."}, {"text": "Rare."}]
+            return {"name": "A", "imported": {"notes": notes}, **fields}
+
+        [found] = compared([item(alt_skin=True)], [item()])
+        self.assertEqual([n["text"] for n in found["imported"]["notes"]],
+                         ["A special Alternate skin.{{pd2rx:new}}", "Rare."])
+        self.assertNotIn("pd2r_facts", found)
+        self.assertEqual(compared([item(alt_skin=True)], [item(alt_skin=True)]), [item(alt_skin=True)])
+
     def test_table_cells_new_rows_and_removed_rows(self):
         def recipes(*rows):
             return {"name": "R", "covers": [], "lines": ["7"],

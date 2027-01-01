@@ -24,7 +24,7 @@ NEW = "{{pd2rx:new}}"
 TOKEN = re.compile(r"\{\{(?:pd2rx:new|pd2r:(.*?))\}\}", re.DOTALL)
 # fields that say which thing this is, that no table gives (see `marks.numbers`) or that no page shows
 SAME = {"name", "title", "label", "heading", "skill", "key", "head", "source", "covers", "value", "depth",
-        "compared", "imported", "corrections", "icon_frame", "skill_id", "checking", "links"}
+        "compared", "imported", "corrections", "icon_frame", "skill_id", "checking", "links", "alt_skin"}
 FACTS = {"runes"}  # lists of words that are no lines of text
 
 
@@ -261,6 +261,10 @@ def compare(built, theirs):
         mine[i] = record(mine[i], others[j], removed)
         if removed:
             mine[i]["pd2r_removed"] = removed
+        if mine[i].get("alt_skin") and not others[j].get("alt_skin"):
+            for note in mine[i]["imported"]["notes"]:
+                if "lternate skin" in note["text"]:
+                    note["text"] += NEW
     return built
 
 
