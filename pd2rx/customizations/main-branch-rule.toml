@@ -1,0 +1,10 @@
+# pd2rX pull requests target `main`; PD2R's target `next`.
+
+[[change]]
+id = "main-is-the-development-branch"
+kind = "file"
+file = "AGENTS.md"
+contains = ["pd2rX develops on `main`; it has no `next` branch."]
+excludes = ["`main` takes only release and hotfix promotions"]
+why = "pd2rX has one long-lived branch, `main`; PD2R's rule that agents never merge into `main` does not apply here (Vincent, 2027-01-01)."
+verify = "The Branches section of AGENTS.md says pull requests target `main`."

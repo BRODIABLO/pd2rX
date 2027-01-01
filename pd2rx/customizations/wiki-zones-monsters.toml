@@ -1,0 +1,17 @@
+# --- BRODIABLO/Diablo#2076: the wiki's zone, map, monster and mercenary pages.
+
+[[change]]
+id = "wiki-zones-page"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/zones_monsters.py"
+contains = ["def place(context):"]
+why = "The wiki's Zones page is built from levels.txt and desecratedzones.json, on the website and in game."
+verify = "pd2rx/tests/test_wiki_zones_monsters.py passes."
+
+[[change]]
+id = "wiki-maps-page"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/_zones_monsters_maps.py"
+contains = ["def grid_rows(context, rare):"]
+why = "The wiki's Maps page: events, recipes and immunes from the PD2 wiki as corrected, the affixes from the tables."
+verify = "pd2rx/tests/test_wiki_zones_monsters_maps.py passes."
