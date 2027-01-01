@@ -64,7 +64,9 @@ def tables(entry):
 
 def render(page, entry, icon):
     page.heading(HEADING, entry["name"], entry=True)
-    facts = entry.get("imported", {}).get("facts", [])
+    fixed = entry.get("fixed", [])  # ours, the same at every level; the wiki's line of the same label gives way
+    ours = {f["label"] for f in fixed}
+    facts = [f for f in entry.get("imported", {}).get("facts", []) if f["label"] not in ours]
     line = "<li{}><b>{}:</b> {}</li>"
     first = [line.format(mark(f), escape(f["label"]), escape(f["value"])) for f in facts
              if f["label"] == "Required Skills"]
@@ -77,6 +79,8 @@ def render(page, entry, icon):
     page.add(f'<div class="sk"><img src="{icon}" alt=""><ul>', line.format("", "Description", escape(text) + was.get("description", "")),
              line.format("", "Required Level", f'{entry["required_level"]}{was.get("required_level", "")}{fact_mark(entry, "required_level")}'),
              *first, "</ul></div>")
+    rest = [line.format("", escape(f["label"]), escape(f["value"])
+                        + (next_release(f["released"]) if "released" in f else "")) for f in fixed] + rest
     if rest:
         page.add("<ul>", *rest, "</ul>")
     page.add(tables(entry), notes(entry))

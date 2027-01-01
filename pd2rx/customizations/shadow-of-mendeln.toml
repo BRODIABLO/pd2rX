@@ -1,0 +1,78 @@
+[[change]]
+id = "shadow-of-mendeln-model-lod-desc"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Register all five detail levels for the Shadow and retain the native death meshes."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-texture-desc-cache"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = ['pd2rx_mendeln_shadow/shadow_alb.texture', 'pd2rx_mendeln_shadow/shadow_orm.texture']
+why = "Register the spectral colors and surface texture with their thumbnail mipmaps."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-monsters"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ['"nihlathakMap": "pd2rx_mendeln_shadow"']
+why = "Give only the map event a spectral Mendeln while keeping the campaign, arena and clone routes."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-pd2rx-mendeln-shadow"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow.json"
+why = "Use the original skeleton, state machine and variant with the private Shadow model."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-shadow-alb"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/shadow_alb.texture"
+why = "Give the Shadow turquoise robes, pale bone and a fading hem."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-shadow-orm"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/shadow_orm.texture"
+why = "Light the raised details while keeping the folds dark."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-torso-lod0"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/torso_lod0.model"
+why = "Keep the Shadow on the original rig at detail level 0 with separate head and armor death targets."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-torso-lod1"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/torso_lod1.model"
+why = "Keep the Shadow on the original rig at detail level 1 with separate head and armor death targets."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-torso-lod2"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/torso_lod2.model"
+why = "Keep the Shadow on the original rig at detail level 2 with separate head and armor death targets."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-torso-lod3"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/torso_lod3.model"
+why = "Keep the Shadow on the original rig at detail level 3 with separate head and armor death targets."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[change]]
+id = "shadow-of-mendeln-torso-lod4"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/torso_lod4.model"
+why = "Keep the Shadow on the original rig at detail level 4 with separate head and armor death targets."
+verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."

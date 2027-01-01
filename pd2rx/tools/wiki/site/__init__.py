@@ -9,7 +9,7 @@ from html import escape
 from importlib import import_module
 from pathlib import Path
 
-from .. import marks, pd2r
+from .. import marks, menu, pd2r
 from . import icons
 from .page import Page, file_name, menu_items, new_mark, next_note, rule_lines, shell, text_blocks
 
@@ -137,6 +137,9 @@ def render(content, root):
     files = {key: file_name(key) for key in ids}
     own_front = "mainpage" in files
     files["mainpage"] = "index.html"
+    for entry, target in menu.ALIASES.items():
+        if target in files:
+            files.setdefault(entry, files[target])
     for topics in groups.values():
         spec, every = topics[0].get("all_page"), {}
         others = [page for topic in topics for page in topic["pages"]]
@@ -144,12 +147,15 @@ def render(content, root):
             continue
         for topic in topics:
             pictures = {}
-            if "icons" in topic:
-                sheet = (Path(root) / topic["icons"]["sprite"]).read_bytes()
-                for entry in (e for page in topic["pages"] for e in page["entries"]):
-                    name = f'img/{topic["id"]}-{entry["icon_frame"]}.png'
-                    out[name] = icons.cut(sheet, topic["icons"]["frames"], entry["icon_frame"])
-                    pictures[entry["name"]] = name
+            for entry in (e for page in topic["pages"] for e in page["entries"]):
+                sheet = entry.get("icons") or topic.get("icons")  # an entry's own sheet goes first
+                if not sheet:
+                    continue
+                stem = Path(entry["icons"]["sprite"]).stem if "icons" in entry else topic["id"]
+                frame = entry.get("icon_frame", 0)
+                name = f"img/{stem}-{frame}.png"
+                out[name] = icons.cut((Path(root) / sheet["sprite"]).read_bytes(), sheet["frames"], frame)
+                pictures[entry["name"]] = name
             every.update(pictures)
             pages += [(files[key], page, False) for key, page in topic_pages(topic, others, pictures, built, files)]
         if spec:
