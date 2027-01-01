@@ -191,7 +191,8 @@ with the fix.
 
 **One-time setup.** `core.hooksPath` lives in the repository's shared config, so one `git config` in the pd2rX clone
 covers the main checkout and every lane worktree, present and future (a relative path is read from each worktree's root).
-A lane checks it with `git config core.hooksPath` and sets it when empty:
+A lane checks it with `git config core.hooksPath` and sets it when it prints anything but `pd2rx/hooks`: an absolute path
+makes every worktree run that one checkout's hook, however old it is.
 
 ```
 git config core.hooksPath pd2rx/hooks

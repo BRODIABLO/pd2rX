@@ -23,9 +23,9 @@ differ. The plugin build runs only when the range changes plugin/ or toolkit.ver
 the first failing step, prints its name and output, and exits 1.
 
 With --head a pass of the full steps is recorded under the pushed commit's tree ID, whether the plugin step ran, and a
-hash of this file, in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the same tree (a
-rebase or amend that changes no content, the same commit under another branch name, a retry after a failed upload)
-prints `pre-push: tree <id> already passed, skipping` and exits 0 without running a step; GitHub CI still runs
+hash of this file, in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the
+same tree (a rebase or amend that changes no content, the same commit under another branch name, a retry after a failed
+upload) prints `pre-push: tree <id> already passed, skipping` and exits 0 without running a step; GitHub CI still runs
 everything. Any content change is a new tree and runs every step. A failed or interrupted run records nothing.
 
 One plugin build runs per machine at a time (BRODIABLO/Diablo#965, #1862): the compiler is the one heavy resource the
