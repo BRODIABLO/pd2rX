@@ -234,6 +234,8 @@ SOFTWARE.
 
 ### Skorbis Ingame Wiki
 
+This notice also covers the Skorbis QoL Bundle (same repository and commit), where pd2rX's protection after a loading screen comes from.
+
 MIT License
 
 Copyright (c) 2026 Skorbis

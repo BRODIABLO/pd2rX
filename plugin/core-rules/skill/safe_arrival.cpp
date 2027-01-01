@@ -207,7 +207,9 @@ void __cdecl OnCommand(const D2RL::PluginContext* context, const net::ClientComm
 	}
 	if (g_guards.Command(player, event->opcode, local, local && g_input.Pressed(at, GetTickCount64()))) {
 		++g_acted;
-		plog::Info("safe arrival: over, command %u", static_cast<unsigned>(event->opcode));
+		units::UnitInfo info {};
+		(void)Info(context, player, info);
+		plog::Info("safe arrival: over, command %u, unit %u", static_cast<unsigned>(event->opcode), info.identity.id);
 	}
 }
 
