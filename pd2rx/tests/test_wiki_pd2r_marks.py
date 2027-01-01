@@ -239,6 +239,12 @@ class InGame(unittest.TestCase):
         self.assertIn(f"<td>Orb{pd2r.NEW}</td>", html)
         self.assertIn('released: 4</span></td>', html)
 
+    def test_blocks_of_text_and_grids_are_not_compared(self):
+        entry = {"name": "Zone", "blocks": [{"type": "p", "text": "One"}, {"type": "grid", "rows": [["A", "1"]]}]}
+        source = built(entry)
+        source["topics"][0]["kind"] = "zones_monsters"
+        self.assertEqual(pd2r.compare(copy.deepcopy(source), copy.deepcopy(source)), source)
+
     def test_a_new_fixed_line_of_a_skill_is_marked(self):
         source = copy.deepcopy(self.content)
         topic = next(t for t in source["topics"] if t["kind"] == "skills")

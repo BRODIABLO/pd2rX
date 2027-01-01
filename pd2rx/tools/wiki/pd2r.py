@@ -204,7 +204,8 @@ def entries(built):
     """{(topic, page, the entry's "key" or name, which of that name): (entries list, index)}"""
     found = {}
     for topic in built["topics"]:
-        if topic.get("kind") == "prose":  # pages written for pd2rX alone: PD2R has nothing to compare them with
+        # prose pages are pd2rX's alone; a zones_monsters entry is blocks of text and grids, which no mark reads yet
+        if topic.get("kind") in ("prose", "zones_monsters"):
             continue
         for page in topic["pages"]:
             seen = {}
