@@ -246,7 +246,8 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
         old = snapshot.unpack(repo, merge_base, work / "base")
         builder = None
         if (old / "pd2rx/tools/build_wiki.py").is_file():  # both builds at once
-            builder = subprocess.Popen(base_command(old, work / "base-out", checkout), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            builder = subprocess.Popen(base_command(old, work / "base-out", checkout), cwd=work,
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         try:
             built, report, broken = build_head(repo, checkout, work)
         except (Exception, SystemExit) as error:

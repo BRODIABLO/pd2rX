@@ -8,6 +8,7 @@ Where no table holds a fact, the plugin line that makes it true is pinned exactl
 """
 import copy
 import csv
+import functools
 import json
 import re
 import unittest
@@ -149,14 +150,15 @@ def recipes(t):
     for row in t["cubemain"]:
         if row["enabled"] != "1":
             continue
-        inputs = []
-        for n in range(1, 8):
-            cell = row[f"input {n}"].strip('"')
-            if cell:
-                code = cell.split(",")[0]
-                qty = re.search(r"qty=(\d+)", cell)
-                inputs.append((code, int(qty[1]) if qty else 1))
-        yield inputs, row["output"].strip('"').split(",")[0], row
+        yield [found for n in range(1, 8) if (found := ingredient(row[f"input {n}"]))], row["output"].strip('"').split(",")[0], row
+
+
+@functools.cache
+def ingredient(cell):
+    """(code, qty) of an input cell, None for an empty one."""
+    cell = cell.strip('"')
+    qty = re.search(r"qty=(\d+)", cell)
+    return (cell.split(",")[0], int(qty[1]) if qty else 1) if cell else None
 
 
 def combine_output(t, codes):
@@ -223,16 +225,23 @@ def organ_source(t, code):
     return f"Drops from: {re.sub('ÿc.', '', t['strings'][row['NameStr']])} ({ORGAN_AREAS[monster]})"
 
 
-def shard_roll(t, kinds, quality, socketed):
+def shard_rows(t):
+    """(row, its first input's cell) of the enabled rolls of a Worldstone Shard on an item."""
+    found = []
+    for _, _, row in recipes(t):
+        cells = [row[f"input {n}"].strip('"').split(",") for n in (1, 2)]
+        if row["op"] == "16" and cells[1][0] == "wss":
+            found.append((row, cells[0]))
+    return found
+
+
+def shard_roll(rolls, kinds, quality, socketed):
     """Shares of 1000 per outcome when a Worldstone Shard corrupts an item with these cube types, and the lowest and
     highest socket count it can roll (or None): the first enabled row in table order that matches the item and the roll
     wins, as the cube does."""
     matching = []
-    for inputs, _, row in recipes(t):
-        cells = [row[f"input {n}"].strip('"').split(",") for n in (1, 2)]
-        if row["op"] != "16" or cells[1][0] != "wss":
-            continue
-        code, quals = cells[0][0], set(cells[0][1:])
+    for row, cell in rolls:  # of shard_rows
+        code, quals = cell[0], set(cell[1:])
         wanted = quals & {"nor", "hiq", "low", "mag", "rar", "set", "uni", "crf"}
         if code not in kinds or (wanted and quality not in wanted):
             continue
@@ -270,13 +279,14 @@ WHITE_LINE = tuple((k, q) for k in SOCKETABLE for q in ("nor", "hiq", "low")) + 
 
 
 def shard_lines(t):
+    rolls = shard_rows(t)
     labels = {"rare": "turns into a random rare", "sockets": "sockets", "bonus": "bonus"}
 
     def same(items, part, what):
-        seen = {repr(part(*shard_roll(t, *item))) for item in items}
+        seen = {repr(part(*shard_roll(rolls, *item))) for item in items}
         if len(seen) != 1:
             raise AssertionError(f"one line, several {what}: {sorted(seen)}")
-        return part(*shard_roll(t, *items[0]))
+        return part(*shard_roll(rolls, *items[0]))
 
     def odds(items, names=labels):
         shares = same(items, lambda shares, _: dict(sorted(shares.items())), "odds")
@@ -702,7 +712,7 @@ class MaterialTextTests(unittest.TestCase):
         self.assertEqual({r["gemsockets"] or "0" for r in worn}, {"0"})
         for kinds in WORN:
             for quality in ("nor", "hiq", "low"):
-                self.assertNotIn("bonus", shard_roll(self.tables, kinds, quality, False)[0], (kinds, quality))
+                self.assertNotIn("bonus", shard_roll(shard_rows(self.tables), kinds, quality, False)[0], (kinds, quality))
         for folder in ("strings", "strings-legacy"):
             self.assertEqual(bonus_claims_on_white_worn(load_strings(folder)["wssDesc"]), [], folder)
         old = "Cannot gain sockets: 25% turns into a random rare, 75% bonus"

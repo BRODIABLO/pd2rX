@@ -13,6 +13,7 @@ Output is deterministic: the same tables always give the same bytes.
 
 import argparse
 import csv
+import functools
 import hashlib
 import json
 import re
@@ -88,6 +89,25 @@ class Row(dict):
         return ""
 
 
+# One build reads the same table for many pages, and a test run builds many times: a content is parsed once.
+@functools.lru_cache(maxsize=128)
+def _rows(name, raw):
+    reader = csv.reader(raw.decode("utf-8-sig").splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)
+    headers = next(reader)
+    rows = []
+    for line, cells in enumerate(reader, start=2):
+        row = Row((h, cells[i] if i < len(cells) else "") for i, h in enumerate(headers))
+        row["file"], row["line"] = f"{name}.txt", line
+        rows.append(row)
+    return rows
+
+
+@functools.lru_cache(maxsize=64)
+def _texts(raw):
+    return [(entry["Key"], entry["enUS"]) for entry in json.loads(raw.decode("utf-8-sig"))
+            if entry.get("Key") and entry.get("enUS")]
+
+
 class Tables:
     """The tables and strings under `<root>/files/data`, with each input's SHA-256."""
 
@@ -104,26 +124,14 @@ class Tables:
 
     def table(self, name):
         relative = Path("global/excel") / f"{name}.txt"
-        text = self._read(relative).decode("utf-8-sig")
-        reader = csv.reader(text.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)
-        headers = next(reader)
-        rows = []
-        for line, cells in enumerate(reader, start=2):
-            row = Row((h, cells[i] if i < len(cells) else "") for i, h in enumerate(headers))
-            row["file"], row["line"] = f"{name}.txt", line
-            rows.append(row)
-        return rows
+        return [Row(row) for row in _rows(name, self._read(relative))]  # the caller's own: some add to them
 
     def _load_strings(self):
         folder = self.root / DATA / "local/lng/strings"
         for path in sorted(folder.glob("*.json")):
             if path.name == "chinese-overlay.json":
                 continue
-            entries = json.loads(self._read(Path("local/lng/strings") / path.name).decode("utf-8-sig"))
-            for entry in entries:
-                key, text = entry.get("Key"), entry.get("enUS")
-                if key and text:
-                    self.strings[key] = text
+            self.strings.update(_texts(self._read(Path("local/lng/strings") / path.name)))
 
 
 def clean(text):

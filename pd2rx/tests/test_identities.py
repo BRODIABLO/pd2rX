@@ -267,10 +267,15 @@ class CheckerAndSync(unittest.TestCase):
         git_fixture.isolate_tool(self, cc)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.repo = Path(self.tmp.name)
+        self.mf = manifest()
+        home = Path(self.tmp.name)
+        git_fixture.seeded("identities", self.start, home)
+        self.repo = home
+
+    def start(self, folder):
+        self.repo = folder
         for args in (("init", "-q"), ("config", "user.email", "t@t"), ("config", "user.name", "t")):
             self.git(*args)
-        self.mf = manifest()
         self.write(SKILLS, ids.serialize(HEADER, rows("A", "B", "C")))
         self.write(STRINGS, b'[{"id": 1, "Key": "r01"}]')
         self.commit("v1", tag="v1")

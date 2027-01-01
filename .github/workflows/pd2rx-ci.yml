@@ -31,6 +31,7 @@ jobs:
     # limit is for a hung step only (BRODIABLO/Diablo#1964; pd2rx/README.md, "CI time limit").
     timeout-minutes: 90
     env:
+      PD2RX_SKIP_UNCHANGED: ${{ github.event_name == 'pull_request' }}  # main and manual runs run every test (run_tests.py)
       PD2RX_WIKI_KEY: ${{ secrets.PD2RX_WIKI_DEPLOY_KEY != '' }}  # false on a fork: no secret
     defaults:
       run:
@@ -46,6 +47,8 @@ jobs:
           $cache = Join-Path $env:RUNNER_TOOL_CACHE "pd2rx"
           New-Item -ItemType Directory -Force $cache | Out-Null
           "PD2RX_CACHE=$cache" >> $env:GITHUB_ENV
+          # what each passing test module read (pd2rx/tools/proofs.py), for all runners of this PC: outside their folders
+          "PD2RX_PROOFS=$(Join-Path $env:ProgramData 'pd2rx-ci\proofs')" >> $env:GITHUB_ENV
           "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
           "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
           $cmake = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin"
@@ -80,8 +83,18 @@ jobs:
           if ($LASTEXITCODE) { throw "pip install failed" }
           "$venv\Scripts" >> $env:GITHUB_PATH
 
+      - name: Plugin inputs
+        # A pull request with no change the plugin build reads skips that step (BRODIABLO/Diablo#2148); any doubt, a push
+        # to main and a manual run do not. The rule and its reasons are in the script.
+        id: plugin
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if ($env:BASE_REF) { python pd2rx/tools/plugin_needed.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/plugin_needed.py }
+          if ($LASTEXITCODE) { throw "plugin inputs check failed" }
+
       - name: Tool tests
-        run: python -m unittest discover -s tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }
+        run: python pd2rx/tools/run_tests.py tools/tests; if ($LASTEXITCODE) { throw "tool tests failed" }
 
       - name: Ruff
         run: ruff check .; if ($LASTEXITCODE) { throw "ruff failed" }
@@ -90,7 +103,7 @@ jobs:
         env:
           SYNC: ${{ inputs.sync }}
         run: |
-          python -m unittest discover -s pd2rx/tests; if ($LASTEXITCODE) { throw "register tests failed" }
+          python pd2rx/tools/run_tests.py pd2rx/tests; if ($LASTEXITCODE) { throw "register tests failed" }
           if ($env:SYNC) { python pd2rx/tools/check_customizations.py --sync $env:SYNC } else { python pd2rx/tools/check_customizations.py }
           if ($LASTEXITCODE) { throw "register check failed" }
 
@@ -121,10 +134,26 @@ jobs:
           if ($env:BASE_REF) { python pd2rx/tools/check_wiki.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/check_wiki.py }
           if ($LASTEXITCODE) { throw "wiki check failed" }
 
+      - name: Last plugin build
+        # a pull request compiles what changed since this runner's last build; main and manual runs start from nothing
+        if: steps.plugin.outputs.needed != 'false' && github.event_name == 'pull_request'
+        run: python pd2rx/tools/kept_build.py restore --cache "$env:PD2RX_CACHE\plugin-build"
+
       - name: Plugin build and tests
+        id: build
+        if: steps.plugin.outputs.needed != 'false'
+        env:  # projects, files of one project and ctest checks at once: run_tests.py says why 2
+          CMAKE_BUILD_PARALLEL_LEVEL: '2'
+          PD2R_MSVC_MP: '2'
+          CTEST_PARALLEL_LEVEL: '2'
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File plugin\build.ps1 -Tests
           if ($LASTEXITCODE) { throw "plugin build or tests failed" }
+
+      - name: Keep the plugin build
+        # also after a failure, which the next push mends; never after a cancelled build
+        if: always() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure')
+        run: python pd2rx/tools/kept_build.py keep --cache "$env:PD2RX_CACHE\plugin-build"
 
   fold-changelog:
     # Folds the pd2rx/changelog.d fragments a merged PR added into pd2rx/pd2rXChangelog.md under `## Unreleased`, deletes
