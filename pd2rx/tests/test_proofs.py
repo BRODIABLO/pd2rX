@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -108,6 +109,16 @@ class Proofs(unittest.TestCase):
         ):
             with self.subTest(code):
                 self.assertIn(doubt, self.record(code)[1])
+
+    def test_python_keeping_its_compiled_files_is_no_doubt(self):
+        # CI runs without -B: each module then writes its .pyc files, each by a rename (run 53212381406)
+        self.addCleanup(shutil.rmtree, self.repo / "data/__pycache__", ignore_errors=True)
+        code = "sys.dont_write_bytecode = False; sys.path.insert(0, 'data'); import kept"
+        (self.repo / "data/kept.py").write_text("", encoding="utf-8")
+        self.addCleanup((self.repo / "data/kept.py").unlink)
+        doubt = self.record(code)[1]
+        self.assertTrue(list((self.repo / "data/__pycache__").glob("kept.*.pyc")))
+        self.assertNotIn("__pycache__", doubt)
 
     def test_a_program_in_a_folder_of_its_own_is_no_doubt(self):
         for code in ("run(sys.executable, '-c', 'pass', cwd=temp)", "run('git', 'init', '-q', temp); run('git', '-C', temp, 'status')"):
