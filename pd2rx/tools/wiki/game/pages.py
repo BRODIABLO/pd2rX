@@ -6,6 +6,7 @@ from itertools import groupby
 from typing import NamedTuple
 
 from .. import marks, menu as site_menu, pd2r
+from ..properties import counted
 from ..site import renderer_of
 from ..site.runewords import kinds, order, pd2r_types
 from .groups import CLASS_PAGES, MENU
@@ -222,9 +223,10 @@ def notes_of(entry):
     return entry.get("imported", {}).get("notes", [])
 
 
-def shown_levels(start, count):
-    """The levels a table of `count` values from `start` has a column for."""
-    return [level for level in (LEVELS if start else HARD_LEVELS) if 0 <= level - start < count]
+def shown_columns(name, columns):
+    """(the levels a table of levels has a column for, the places of the columns it shows); a counter shows all."""
+    levels = {"Level": LEVELS, "Hard Level": HARD_LEVELS}.get(name)
+    return levels, [i for i, column in enumerate(columns) if levels is None or int(column) in levels]
 
 
 def footnotes(entry):
@@ -234,9 +236,10 @@ def footnotes(entry):
         if row.get("pd2r_new"):
             out.append(f"* {row['label']}: new in pd2rX")
         elif row.get("pd2r_changed"):
-            start = row.get("start", 1)
-            old = [f"level {level}: {token[1] or 'none'}" for level in shown_levels(start, len(row["values"]))
-                   if (token := pd2r.TOKEN.search(str(row["values"][level - start])))]
+            name, *columns = counted(row)
+            levels, places = shown_columns(name, columns)
+            old = [f"{'level' if levels else name} {columns[place]}: {token[1] or 'none'}" for place in places
+                   if (token := pd2r.TOKEN.search(str(row["values"][place])))]
             out.append(f"* {row['label']} - PD2R: {', '.join(old)}" if old else
                        f"* {row['label']}: other than PD2R at levels not shown here")
     return out
@@ -249,27 +252,32 @@ def skill_tables(column, entry):
     groups = {}
     for row in entry["rows"]:
         color = GREEN if row["label"] in replaced else WHITE
-        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, color))
+        groups.setdefault(counted(row), []).append((row, color))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
-            groups.setdefault((row["start"], len(row["values"])), []).append((row, look(row)))
-    for (start, count), rows in groups.items():
-        levels = shown_levels(start, count)
+            groups.setdefault(counted(row), []).append((row, look(row)))
+    for (name, *columns), rows in groups.items():
+        shown, places = shown_columns(name, columns)
+        # a counter's table (Charges, Consecutive Casts) is one line a row: its columns pass the page's widget limit
+        header = name if shown else f"{name}: {' / '.join(columns)}"
         column.y += 6
         column.box(10, column.y, TEXT_WIDTH, 50, HEAD)
-        column.line(24, column.y + 3, LABEL_WIDTH, "Level" if start else "Hard Level", GOLD, 28)
-        for i, level in enumerate(levels):
-            column.line(530 + i * VALUE_WIDTH, column.y + 3, VALUE_WIDTH, str(level), GOLD, 28, "center")
+        column.line(24, column.y + 3, LABEL_WIDTH, header, GOLD, 28)
+        for i, place in enumerate(places if shown else []):
+            column.line(530 + i * VALUE_WIDTH, column.y + 3, VALUE_WIDTH, columns[place], GOLD, 28, "center")
         column.y += 52
         for number, (row, color) in enumerate(rows):
             if number % 2 == 0:
                 column.box(10, column.y, TEXT_WIDTH, 48, STRIPE)
             star = "*" if row.get("pd2r_new") or row.get("pd2r_changed") else ""
-            column.line(24, column.y + 2, LABEL_WIDTH, row["label"] + star, color, 28)
-            for i, level in enumerate(levels):
-                value = pd2r.TOKEN.sub("*", str(row["values"][level - start]))
-                column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
-                            28, "center")
+            values = [pd2r.TOKEN.sub("*", str(row["values"][place])) for place in places]
+            if shown:
+                column.line(24, column.y + 2, LABEL_WIDTH, row["label"] + star, color, 28)
+                for i, value in enumerate(values):
+                    column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
+                                28, "center")
+            else:
+                column.line(24, column.y + 2, TEXT_WIDTH - 24, f"{row['label']}{star}: {' / '.join(values)}", color, 28)
             column.y += 48
         column.y += 14
 

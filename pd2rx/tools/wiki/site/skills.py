@@ -4,6 +4,7 @@ import re
 from html import escape
 
 from .. import pd2r
+from ..properties import counted
 from .page import CORRECTED, changelog, fact_mark, mark, new_mark, next_note, next_release, notes
 
 HEADING = 2
@@ -46,18 +47,18 @@ def tables(entry):
     groups = {}
     for row in entry["rows"]:
         look = CORRECTED if row["label"] in replaced else ""
-        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, look))
+        groups.setdefault(counted(row), []).append((row, look))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
-            groups.setdefault((row["start"], len(row["values"])), []).append((row, mark(row)))
+            groups.setdefault(counted(row), []).append((row, mark(row)))
     out = []
-    for (start, count), rows in groups.items():
-        head = "".join(f"<th>{level}</th>" for level in range(start, start + count))
+    for (name, *columns), rows in groups.items():
+        head = "".join(f"<th>{escape(column)}</th>" for column in columns)
         body = "".join(f'<tr><th{look}>{escape(row["label"])}{new_row(row)}{row_mark(row)}</th>'
                        + "".join(f"<td{look}>{escape(value)}{released(row, i)}</td>"
                                  for i, value in enumerate(row["values"])) + "</tr>"
                        for row, look in rows)
-        out.append(f'<div class="scroll"><table class="wt"><tr><th>{"Level" if start else "Hard Level"}</th>{head}</tr>'
+        out.append(f'<div class="scroll"><table class="wt"><tr><th>{escape(name)}</th>{head}</tr>'
                    f"{body}</table></div>")
     return "".join(out)
 
