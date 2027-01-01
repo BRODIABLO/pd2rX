@@ -4,8 +4,10 @@ from . import prose
 
 HEADING = 2  # no heading of its own before the entries
 # Six to eight columns fit a phone's width only with small cells and headings that may break.
-NARROW = ("<style>@media(max-width:500px){main .wt{font-size:10px}main .wt th,main .wt td{padding:3px 2px}"
-          "main .wt td:not(:first-child):not(:last-child){white-space:nowrap}}</style>")
+NARROW = ("<style>@media(max-width:500px){main .wn .wt{font-size:10px}main .wn .wt th,main .wn .wt td{padding:3px 2px}"
+          "main .wn .wt td:not(:first-child):not(:last-child){white-space:nowrap}"
+          "main .wt{font-size:11px}main .wt th,main .wt td{padding:4px 3px}}</style>")
+WIDE = 6  # columns from which a table needs the small cells
 order = prose.order
 
 
@@ -14,6 +16,12 @@ def key(entries):
 
 
 def render(page, entry, picture):
-    blocks = [{**block, "type": "table"} if block["type"] == "grid" else block for block in entry["blocks"]]
     page.heading(entry["level"], entry["title"], entry=True)
-    prose.render(page, {**entry, "level": 0, "links": {}, "blocks": blocks}, picture)
+    for block in entry["blocks"]:
+        table = "table" if block["type"] == "grid" else block["type"]
+        wide = table == "table" and len(block["rows"][0]) >= WIDE
+        if wide:
+            page.add('<div class="wn">')
+        prose.render(page, {**entry, "level": 0, "links": {}, "blocks": [{**block, "type": table}]}, picture)
+        if wide:
+            page.add("</div>")

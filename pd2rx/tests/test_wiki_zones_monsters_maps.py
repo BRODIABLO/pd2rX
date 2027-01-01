@@ -91,6 +91,17 @@ class MapsTextTests(unittest.TestCase):
         self.assertIn("Deal +40% Damage (+20% on magic maps)", by_name["Orb of Fortification"][2])
         self.assertEqual(recipes[0], ["Ingredients", "Result"])
 
+    def test_a_corrected_sentence_is_not_doubled_and_each_lead_in_stands_before_its_table(self):
+        self.assertNotIn("Each invader Each invader", self.said)
+        blocks = self.entries["Map Modification"]["blocks"]
+        self.assertTrue(blocks[-2]["text"].startswith("Additional Map Recipes"))
+        self.assertNotIn(".;", self.said)
+
+    def test_no_footnote_reads_as_bold_markup(self):
+        notes = [b["text"] for b in self.entries["Immunes"]["blocks"] if b["type"] == "p"]
+        self.assertIn("(**) Map with no monster immunities", notes)
+        self.assertEqual([text for text in notes if text.startswith("*")], [])
+
     def test_the_immunity_chart_holds_the_corrected_cells(self):
         [grid] = [b for b in self.entries["Immunes"]["blocks"] if b["type"] == "grid"]
         chart = {row[0]: row[1:] for row in grid["rows"][1:]}

@@ -291,7 +291,7 @@
     "page": "Maps",
     "section": "Map Events",
     "wiki_sha": "d55e85192c533ba8",
-    "find": "will drop a full set of rare items (One item per equipment slot) and a special '''Ear''' that can be used to add special modifiers to maps.",
+    "find": "Each invader will drop a full set of rare items (One item per equipment slot) and a special '''Ear''' that can be used to add special modifiers to maps.",
     "text": "Each invader drops items for every equipment slot (gloves, belt, boots, two rings, amulet, helm, body, weapon or shield), each rare, set or unique, and a special '''Ear''' that can be used to add special modifiers to maps.",
     "why": "invaders.cpp ClassDrops; the Invader treasure classes roll set and unique too."
   },

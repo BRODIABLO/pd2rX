@@ -151,7 +151,7 @@ def grid_rows(context, rare):
 def added_monsters(context):
     """Resistances of the monsters the affixes add; the row's value counts monstats rows without "Expansion"."""
     monsters = [row for row in context.gen.tables.table("monstats") if row["Id"] != "Expansion"]
-    found = [["Monster", "Phys", "Magic", "Fire", "Light", "Cold", "Poison", "Type", "Drain"]]
+    found = [["Monster", "Phys", "Magic", "Fire", "Light", "Cold", "Pois", "Type", "Drain"]]
     for _letter, _name, code, rows in families(context):
         if not code.startswith(ADD_MONSTER):
             continue
@@ -167,7 +167,8 @@ def cell(text):
     """One cell of a wiki table as plain text; its line breaks become ";"."""
     text = re.sub(r"^\s*[\w-]+=[^|\[]*\|", "", text)  # rowspan="2" | and style="..." |
     parts = [markup.plain(part) for part in re.split(r"(?:<br\s*/?>\s*)+", text)]
-    return "; ".join(part for part in parts if part).replace("\xa0", " ")
+    joined = "; ".join(part for part in parts if part).replace("\xa0", " ")
+    return joined.replace(".;", ".")
 
 
 def cells(line):
@@ -192,6 +193,8 @@ def text_blocks(body):
         after = line.startswith(":")
         bullet = line.startswith("*")
         text = markup.plain(html.unescape(line.lstrip(":" if after else "*"))).replace("\xa0", " ")
+        # a footnote's stars: a text that opens with "**" would be read as bold markup
+        text = re.sub(r"^(\*+)\s*", r"(\1) ", text) if after else text
         if not text or line.startswith("="):
             continue
         if after and found and found[-1]["type"] == "ul":
@@ -232,6 +235,7 @@ def recipe_blocks(body):
             {"type": "table", "rows": ears},
             {"type": "p", "text": f"Shared by all ears: {cell(shared)}"},
             {"type": "h3", "text": "Other Recipes"},
+            *text_blocks(body.partition("\n|}")[2].partition("{|")[0]),
             {"type": "table", "rows": [[cell(c) for c in row] for row in recipes]}]
 
 
@@ -281,7 +285,7 @@ def entries(context, text):
         elif body is None:
             continue
         elif name == "Map Modification":
-            blocks = [*text_blocks(body), *recipe_blocks(body)]
+            blocks = [*text_blocks(body.partition("{|")[0]), *recipe_blocks(body)]
         elif name == "Immunes":
             before, _mark, after = body.partition("{|")
             blocks = [*text_blocks(before), {"type": "grid", "rows": immune_rows(body)},
