@@ -26,6 +26,7 @@ Left-click buys an item without a Yes/No window. <!-- register faster-buying: ve
 
 - Damage numbers pop up over the monsters you hit, colored by damage type. Guests in your game see them too. <!-- FACTS 3 "Damage numbers": register floating-damage; changelog 359 -->
 - Poison, bleed and burning show one running total beside the monster. <!-- changelog 360 -->
+- Shift+Z turns the numbers on or off. You can change the key in Options > Controls. <!-- Suite b30cbad9 plugins/floating-damage/src/plugin.cpp RegisterInputAction -->
 
 ## Death Summary
 

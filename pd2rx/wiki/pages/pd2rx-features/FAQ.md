@@ -56,5 +56,4 @@ Not by default. <!-- horror-night.toml [storm] direct_hits=false; FACTS Weather 
 "How do I install and update it?" (install.md "Pending": nothing is published);
 "How are versions numbered?" (describes releases);
 the free disk space line (size of a launcher install);
-"Back up this folder before you update" (there are no updates yet).
-open: where d2r-ragdoll.toml sits in a pd2rX install (needs an install, then a file check). -->
+"Back up this folder before you update" (there are no updates yet). -->
