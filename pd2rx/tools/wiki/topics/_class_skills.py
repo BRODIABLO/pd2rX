@@ -261,9 +261,14 @@ PAGES = {
                      "Magic Damage Reduction": "desc:desccalca3", "Physical Damage Reduction": "desc:desccalca3"},
         "Lycanthropy": {"Life +%": "ln34", "Attack Rating +%": "ln12"},
         "Werebear": {"Damage +%": "ln12", "Uninterrupted Attack %": "desc:desccalca4", "Defense +%": "ln34"},
+        # the state of a charge-up skill has the charge count as its level: these rows are at the maximum, calc2
         "Feral Rage": {"Damage +%": "calc1", "Attack Rating +%": "toht", "Maximum Charges": "calc2",
-                       "Life Steal +%": "min(par2*lvl/2+4,10)", "Movement Speed +%": "dm34", "Mana Cost": "mana"},
-        "Maul": {"Attack Rating +%": "toht", "Maximum Charges": "calc2", "Damage +%": "aurastatcalc1",
+                       "Life Steal +% at Maximum Charges": "min(par2*lvl/2+4,10)",
+                       "Movement Speed +% at Maximum Charges":
+                           "par3+(par4-par3)*(110*(lvl/par7+par8)/(lvl/par7+par8+6))/100",
+                       "Mana Cost": "mana"},
+        "Maul": {"Attack Rating +%": "toht", "Maximum Charges": "calc2",
+                 "Damage +% at Maximum Charges": "par3*calc2",
                  "Stun Length (seconds)": "max(par6,par5-(lvl-1)*par6)/25", "Mana Cost": "mana"},
         "Rabies": {"Poison Damage (min)": "edmn*125", "Poison Damage (max)": "edmx*125", "Attack Rating +%": "toht",
                    "Mana Cost": "mana"},

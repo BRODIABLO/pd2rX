@@ -169,8 +169,18 @@ class ShapeShiftingPage(unittest.TestCase):
         self.assertEqual(len(page["entries"]), 10)
         self.assertEqual(rows["Maul", "Stun Length (seconds)"][:2], ["1.2", "1"])
         self.assertEqual(rows["Maul", "Stun Length (seconds)"][-1], "0.2")
-        self.assertEqual(rows["Feral Rage", "Life Steal +%"][0], "4")
-        self.assertEqual(rows["Feral Rage", "Life Steal +%"][-1], "10")
+        self.assertEqual(rows["Feral Rage", "Life Steal +% at Maximum Charges"][0], "4")
+        self.assertEqual(rows["Feral Rage", "Life Steal +% at Maximum Charges"][-1], "10")
+
+    def test_rows_that_grow_with_charges_use_the_maximum_charges_of_the_level(self):
+        page = class_skills_dru_shape.build(content.Context(ROOT, [], None, None))["pages"][0]
+        rows = {(e["name"], r["label"]): r["values"] for e in page["entries"] for r in e["rows"]}
+        charges = rows["Maul", "Maximum Charges"]
+        self.assertEqual([charges[0], charges[19]], ["3", "13"])
+        maul = rows["Maul", "Damage +% at Maximum Charges"]
+        self.assertEqual([maul[0], maul[19]], ["120", "520"])
+        rage = rows["Feral Rage", "Movement Speed +% at Maximum Charges"]
+        self.assertEqual([rage[0], rage[19]], ["56", "95"])
 
 
 class WikiSection(unittest.TestCase):
