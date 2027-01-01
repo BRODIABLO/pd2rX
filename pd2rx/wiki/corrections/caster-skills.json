@@ -382,24 +382,20 @@
   "section": "Amplify Damage",
   "wiki_sha": "da06f5b955ce0fda",
   "checked": [
-   "Curse Mastery: -1% Enemy Physical Resistance per Two Levels",
-   "Curse Mastery: +0.66 Radius Per Three Levels (4 extra Yards at Hard Levels 18-20)"
-  ],
-  "why": "skills.txt and skilldesc.txt: aurastatcalc1 and aurarangecalc"
- },
- {
-  "page": "Curses",
-  "section": "Amplify Damage",
-  "wiki_sha": "da06f5b955ce0fda",
-  "checked": [
-   "Amplify Damage's above properties",
-   "Radius (yards)",
    "On Casting Sources",
    "On Striking Sources (level 27)",
    "On Striking Sources (other levels)",
    "When Struck Sources"
   ],
   "why": "proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt (compared with PD2)"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "Amplify Damage's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Amplify Damage Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>9.33</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 9.3 yd, no synergies or Curse Mastery. Dreadfang casts the full version.",
+  "why": "skills.txt: the item version is the AmpDmg Proc row; uniqueitems.txt and runes.txt: which version each item casts"
  },
  {
   "page": "Curses",
@@ -430,7 +426,6 @@
   "section": "Dim Vision",
   "wiki_sha": "e5539f028568a372",
   "checked": [
-   "Curse Mastery: -10 Enemy Attack Rating per Level",
    "Duration is not reduced",
    "When Struck Sources"
   ],
@@ -461,14 +456,17 @@
   "section": "Iron Maiden",
   "wiki_sha": "5a2b97a10141da60",
   "checked": [
-   "Curse Mastery: +6% Damage Returned To Enemies per Level",
-   "Radius (yards)",
-   "Duration (seconds)",
-   "Iron Maiden's above properties",
-   "When Struck Sources",
-   "Curse Mastery: +0.66 Radius Per Three Levels (4 extra Yards at Hard Levels 18-20)"
+   "When Struck Sources"
   ],
   "why": "skills.txt and skilldesc.txt: calc1; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Iron Maiden",
+  "wiki_sha": "5a2b97a10141da60",
+  "find": "Iron Maiden's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Iron Maiden Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|-\n! scope=\"row\" | Duration (seconds)\n|<center>(4 seconds less than above)</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 11.3 yd, 4 s shorter, no synergies or Curse Mastery.",
+  "why": "skills.txt: the item version is the Iron Maiden Proc row; uniqueitems.txt and runes.txt: which version each item casts"
  },
  {
   "page": "Curses",
@@ -483,14 +481,17 @@
   "section": "Life Tap",
   "wiki_sha": "6fb1938ee08e9732",
   "checked": [
-   "Curse Mastery: +1% Life Steal Per Two Levels",
-   "Radius (yards)",
-   "Life Steal +%",
-   "Life Tap's above properties",
-   "On Striking Sources",
-   "Curse Mastery: +0.66 Radius Per Three Levels (4 extra Yards at Hard Levels 18-20)"
+   "On Striking Sources"
   ],
   "why": "skills.txt and skilldesc.txt: calc1; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Life Tap",
+  "wiki_sha": "6fb1938ee08e9732",
+  "find": "Life Tap's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Life Tap Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>7.33</center>\n|-\n! scope=\"row\" | Life Steal +%\n|<center>8 + Soft Level</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 7.3 yd, life steal (8 + cast level)%, no synergies or Curse Mastery.",
+  "why": "skills.txt: the item version is the Life Tap Proc row; uniqueitems.txt and runes.txt: which version each item casts"
  },
  {
   "page": "Curses",
@@ -516,7 +517,6 @@
   "checked": [
    "Duration",
    "Radius",
-   "Curse Mastery: -1% Enemy Movement Speed per Level",
    "When Struck Sources"
   ],
   "why": "skills.txt and skilldesc.txt: par1, par2 and aurastatcalc1; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
@@ -526,15 +526,18 @@
   "section": "Weaken",
   "wiki_sha": "3eb22d71da99509a",
   "checked": [
-   "Curse Mastery: -1% Enemy Damage Per Two Levels",
-   "Radius (yards)",
-   "Weaken's above properties",
-   "Only applies to",
    "On Striking Sources",
-   "On Casting Sources",
-   "Curse Mastery: +0.66 Radius Per Three Levels (4 extra Yards at Hard Levels 18-20)"
+   "On Casting Sources"
   ],
   "why": "skills.txt and skilldesc.txt: aurastatcalc1; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Weaken",
+  "wiki_sha": "3eb22d71da99509a",
+  "find": "Weaken's above properties describe it when cast by a Player. When cast automatically by an item* (see below),  it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Weaken Skill Changes*\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|}\n<nowiki>*</nowiki>Only applies to Doombringer and Blackleach Blade. Obsession, Ebonbane and Ondal's Almighty cast the \"true\" version of Weaken.",
+  "text": "Doombringer, Blackleach Blade and Smoke charges cast a fixed version: radius 11.3 yd, no synergies or Curse Mastery. Ebonbane, Ondal's Almighty and Obsession cast the full version.",
+  "why": "skills.txt: the item version is the Weaken Proc row; uniqueitems.txt and runes.txt: which version each item casts"
  },
  {
   "page": "Curses",
@@ -551,7 +554,6 @@
   "checked": [
    "Radius",
    "Duration",
-   "Curse Mastery: +5% Enemy Attack Speed per Level",
    "Duration is reduced",
    "When Struck Sources",
    "On Striking Sources"
@@ -564,7 +566,6 @@
   "wiki_sha": "711d7e11e5592eaf",
   "checked": [
    "Mana Cost",
-   "Curse Mastery: -5 Enemy Defense per Level",
    "Duration is reduced"
   ],
   "why": "skills.txt and skilldesc.txt: mana, aurastatcalc1; difficultylevels AiCurseDivisor"
@@ -574,17 +575,19 @@
   "section": "Decrepify",
   "wiki_sha": "a87b82844934ff9b",
   "checked": [
-   "Duration",
-   "Leap/Leap Attack Speed %",
-   "Radius (yards)",
    "Enemy Attack Speed, Cast Speed",
-   "Decrepify's above properties",
-   "Curse Mastery: -1% Enemy Attack & Cast Speed per Level",
-   "Curse Mastery: +0.66 Radius Per Three Levels (4 extra yards at Hard Levels 18-20)",
    "On Striking Sources",
    "On Kill Sources"
   ],
   "why": "skills.txt and skilldesc.txt: aurastatcalc; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "find": "Decrepify's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Decrepify Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Duration\n|<center>(2 Seconds less than above)</center>\n|-\n! scope=\"row\" | Leap/Leap Attack Speed %\n|<center>-(19 + Soft Level)</center>\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|}",
+  "text": "Exile, Lawbringer, The Fetid Sprinkler and Executioner's Justice cast a fixed version: radius 11.3 yd, 2 s shorter, leap speed -(19 + cast level)%, no synergies or Curse Mastery. Ars Tor'Baalos and Void charges cast the full version.",
+  "why": "skills.txt: the item version is the Decrepify Proc row; uniqueitems.txt and runes.txt: which version each item casts"
  },
  {
   "page": "Curses",
@@ -599,15 +602,19 @@
   "section": "Lower Resist",
   "wiki_sha": "294e003f56afd58b",
   "checked": [
-   "Curse Mastery: -1% Enemy Resistances Per Two Levels",
-   "Radius (yards)",
-   "Lower Resist's above properties",
    "When Struck Sources",
    "On Striking Sources",
-   "On Casting Sources",
-   "Curse Mastery: +0.66 Radius Per Three Levels (4 extra Yards at Hard Levels 18-20)"
+   "On Casting Sources"
   ],
   "why": "skills.txt and skilldesc.txt: aurastatcalc; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Lower Resist",
+  "wiki_sha": "294e003f56afd58b",
+  "find": "Lower Resist's above properties describe it when cast by a Player. When cast automatically by an item (see below), the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Lower Resist Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>9.33</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 9.3 yd, no synergies or Curse Mastery.",
+  "why": "skills.txt: the item version is the LowRes Proc row; uniqueitems.txt and runes.txt: which version each item casts"
  },
  {
   "page": "Curses",
