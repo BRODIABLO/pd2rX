@@ -70,6 +70,9 @@ class GameGridTests(unittest.TestCase):
         from wiki.game.renderers import zones_monsters as renderer
 
         class Font:
+            def width(self, text, size):
+                return len(text) * size / 2
+
             def fit(self, _text, _width, size):
                 return size
 
