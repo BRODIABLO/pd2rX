@@ -4,7 +4,9 @@ import io
 import subprocess
 import tarfile
 
-PATHS = ("files/data/global/excel", "files/data/local/lng/strings", "pd2rx/tools", "pd2rx/wiki")
+# The Warlock sheet: its topic builds pages only where it can cut their icons.
+PATHS = ("files/data/global/excel", "files/data/local/lng/strings", "files/data/hd/global/ui/spells/warlock",
+         "pd2rx/tools", "pd2rx/wiki")
 
 
 def unpack(repo, ref, folder):
