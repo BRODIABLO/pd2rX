@@ -123,6 +123,7 @@ def build(root, entries, checkout=None, pin=None):
                     entry["checking"] = True
     context.report["imported_text"] = "absent" if checkout is None else pin
     context.report["unknown_properties"] = sorted(context.properties.unknown)
+    context.report["left_off_properties"] = sorted(context.properties.left_off)
     content = {"schema_version": SCHEMA_VERSION,
                "imported_text": None if checkout is None else imported_text(context, topics),
                "topics": topics}
