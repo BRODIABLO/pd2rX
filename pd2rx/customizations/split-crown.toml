@@ -1,0 +1,78 @@
+[[change]]
+id = "split-crown-model-lod-desc"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Register the five detail levels of the double with the fractured crown bounds."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-texture-desc-cache"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = ['pd2rx_mendeln_clone/clone_alb.texture', 'pd2rx_mendeln_clone/clone_orm.texture']
+why = "Register the silver regalia and its lighting mask with their thumbnail mipmaps."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-monsters"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ['"rathmaPoisonClone": "pd2rx_mendeln_clone"']
+why = "Give only Mendeln’s double a distinct appearance during the paired stage."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-pd2rx-mendeln-clone"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone.json"
+why = "Scale the double by 18% while retaining the original skeleton, state machine and variant."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-clone-alb"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/clone_alb.texture"
+why = "Distinguish the double from Mendeln with silver bone and a charcoal mantle."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-torso-lod0"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/torso_lod0.model"
+why = "Preserve the native rig and separate head and armor death targets at detail level 0."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-torso-lod1"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/torso_lod1.model"
+why = "Preserve the native rig and separate head and armor death targets at detail level 1."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-torso-lod2"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/torso_lod2.model"
+why = "Preserve the native rig and separate head and armor death targets at detail level 2."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-torso-lod3"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/torso_lod3.model"
+why = "Preserve the native rig and separate head and armor death targets at detail level 3."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-torso-lod4"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/torso_lod4.model"
+why = "Preserve the native rig and separate head and armor death targets at detail level 4."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."
+
+[[change]]
+id = "split-crown-clone-orm"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_mendeln_clone/clone_orm.texture"
+why = "Keep the crown, casting hands and embroidery visible in the dark arena."
+verify = "In Hell, compare the two doubles at both zooms, then check each death order, the survivor buff and the final portal."

@@ -21,7 +21,9 @@ SYNC = "a3651e94b6b5520b5d9e891b4fb23c4aa68af1c9"  # merged PD2R 5641c016: chang
 NEW = {("RWChests", "Authority"), ("RWWeapons", "Void")}
 # the sync changed these skills' synergy numbers; Penetrate is the unchanged control
 CHANGED = {("Test Skills", name) for name in ("Summon Goatman", "Summon Tainted", "Valkyrie")}
-SKILLS = sorted([name for _page, name in CHANGED] + ["Penetrate"])
+# it also reworded the charge refill line these runewords print (BRODIABLO/Diablo#2192)
+CHANGED |= {("RWChests", "Stone"), ("RWChests", "Enigma"), ("RWWeapons", "Oath")}
+SKILLS = sorted([name for page, name in CHANGED if page == "Test Skills"] + ["Penetrate"])
 
 
 def test_topic(context):

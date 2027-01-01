@@ -13,16 +13,39 @@
 
 namespace pd2rx::item_notes::maps {
 
-// Assumption of the first line: the share of a plain clear's experience that comes from champion and unique packs, the
+// What the tables do not hold, per map: a plain clear's monsters and the length of its clear path. The champions, uniques
+// and uniques' minions are part of the monsters.
+struct ClearData {
+	double monsters = 0, pathTiles = 0, champions = 0, uniques = 0, minions = 0;
+};
+using ClearTable = std::map<std::string, ClearData, std::less<>>;
+
+// What the game gives a boss monster against a normal one of its class: experience and levels. Read in the captured game
+// image, 0x495390 (docs/features/map-notes.md): a champion, and a unique, a superunique or one of their minions.
+inline constexpr int ChampionXp = 3, ChampionLevels = 2, UniqueXp = 5, UniqueLevels = 3;
+
+// The share of a plain clear's experience that comes from champion and unique packs, where a map has no clear data: the
 // mean of five recorded clears (docs/features/map-notes.md)
 inline constexpr double PackShare = 0.56;
+
+// The same share of this map: by its clear data, without a level penalty
+inline auto PackShareOf(const ClearTable& clears, std::string_view code) -> double {
+	const auto it = clears.find(code);
+	if (it == clears.end()) {
+		return PackShare;
+	}
+	const ClearData& clear = it->second;
+	const double uniques = clear.uniques + clear.minions, normal = clear.monsters - clear.champions - uniques;
+	const double packs = clear.champions * ChampionXp + uniques * UniqueXp;
+	return normal + packs > 0 ? packs / (normal + packs) : PackShare;
+}
 
 // The part of a map's rolls that every monster of a clear shares: added monsters and fortify
 inline auto MixFactor(const MapTables& tables, const Map& map, const Rolls& r) -> double {
 	double events = 0, xp = 0;
 	for (const Monster& m : map.pool) {
 		events += m.rarity;
-		xp += m.rarity * m.group * m.exp;
+		xp += m.rarity * m.PackExp();
 	}
 	// an added monster joins the pool with rarity 1: it changes the mix, not the number of spawns
 	double added = events, addedXp = xp;
@@ -30,7 +53,7 @@ inline auto MixFactor(const MapTables& tables, const Map& map, const Rolls& r) -
 		if (const int row = r.values[static_cast<size_t>(s)]; row > 0 && static_cast<size_t>(row) < tables.byRow.size()) {
 			const Monster& m = tables.byRow[static_cast<size_t>(row)];
 			added += 1;
-			addedXp += m.group * m.exp;
+			addedXp += m.PackExp();
 		}
 	}
 	const double mix = events > 0 && xp > 0 ? (addedXp / added) / (xp / events) : 1.0;
@@ -45,8 +68,8 @@ inline auto Rarity(const Rolls& r) -> double { return 1.0 + r[MapStat::Rarity] /
 
 // What a full clear gives against a clear of the same map without its rolls, before the character's own modifiers and
 // without the area level's effect on the level penalty
-inline auto RollFactor(const MapTables& tables, const Map& map, const Rolls& r) -> double {
-	return MixFactor(tables, map, r) * ((1.0 - PackShare) * Density(r) + PackShare * Rarity(r));
+inline auto RollFactor(const MapTables& tables, const Map& map, double packShare, const Rolls& r) -> double {
+	return MixFactor(tables, map, r) * ((1.0 - packShare) * Density(r) + packShare * Rarity(r));
 }
 
 inline auto MonsterXp(const MapTables& tables, int level) -> double {
@@ -65,7 +88,8 @@ inline auto HasExperienceRoll(const Rolls& r) -> bool {
 }
 
 // The first line's value: uncorrupted maps that are not unique, with a roll that affects experience
-inline auto RollsValue(const MapTables& tables, std::string_view code, const Rolls& r) -> std::optional<double> {
+inline auto RollsValue(const MapTables& tables, const ClearTable& clears, std::string_view code, const Rolls& r)
+    -> std::optional<double> {
 	const auto it = tables.maps.find(code);
 	if (it == tables.maps.end() || it->second.kind == Kind::Unique || r[MapStat::Corrupted] > 0 || !HasExperienceRoll(r)) {
 		return std::nullopt;
@@ -73,7 +97,7 @@ inline auto RollsValue(const MapTables& tables, std::string_view code, const Rol
 	const Map& map = it->second;
 	const double base = MonsterXp(tables, map.areaLevel);
 	const double level = base > 0 ? MonsterXp(tables, map.areaLevel + r[MapStat::AreaLevel]) / base : 1.0;
-	return RollFactor(tables, map, r) * level * (1.0 + r[MapStat::AddXp] / 100.0);
+	return RollFactor(tables, map, PackShareOf(clears, code), r) * level * (1.0 + r[MapStat::AddXp] / 100.0);
 }
 
 // The character's share of a monster's experience: the level difference from level 25, then experience.txt's ExpRatio
@@ -92,28 +116,17 @@ inline auto LevelPenalty(const MapTables& tables, int character, int monster) ->
 	return share * (ratio != tables.expRatio.end() ? ratio->second / 1024.0 : 1.0);
 }
 
-// What the tables do not hold, per map: a plain clear's monsters and the length of its clear path. The champions, uniques
-// and uniques' minions are part of the monsters.
-struct ClearData {
-	double monsters = 0, pathTiles = 0, champions = 0, uniques = 0, minions = 0;
-};
-using ClearTable = std::map<std::string, ClearData, std::less<>>;
-
 struct Viewer {
 	int level = 0;
 	int ownXp = 0;  // +% experience from everything but a map
 };
 
-// What the game gives a boss monster against a normal one of its class: experience and levels. Read in the captured game
-// image, 0x495390 (docs/features/map-notes.md): a champion, and a unique, a superunique or one of their minions.
-inline constexpr int ChampionXp = 3, ChampionLevels = 2, UniqueXp = 5, UniqueLevels = 3;
-
 // Experience per path tile of one clear for the viewer; 0 where the data is missing
 inline auto PerTile(const MapTables& tables, const Map& map, const ClearData& clear, const Rolls& r, const Viewer& v) -> double {
 	double events = 0, xp = 0;
 	for (const Monster& m : map.pool) {
-		events += m.rarity * m.group;
-		xp += m.rarity * m.group * m.exp;
+		events += m.rarity * m.Members();
+		xp += m.rarity * m.PackExp();
 	}
 	if (events <= 0 || clear.pathTiles <= 0) {
 		return 0;

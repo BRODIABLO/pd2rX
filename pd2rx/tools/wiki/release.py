@@ -71,6 +71,31 @@ def mark_lines(variant, olds):
         variant["released_only"] = gone
 
 
+def mark_synergies(synergies, olds):
+    """Each bonus the release says differently gets "released": its words, or None. Returns the bonuses only it has.
+
+    One skill can give several bonuses, so equal words pair first, then equal words without numbers."""
+    free = {}
+    for old in olds:
+        free.setdefault(old["skill"] or old["effect"], []).append(old["effect"])
+    left = list(synergies)
+    for same in (lambda a, b: a == b, lambda a, b: markup.key(a) == markup.key(b), lambda a, b: True):
+        unpaired = []
+        for synergy in left:
+            said = free.get(synergy["skill"] or synergy["effect"], [])
+            was = next((x for x in said if same(x, synergy["effect"])), None)
+            if was is None:
+                unpaired.append(synergy)
+                continue
+            said.remove(was)
+            if was != synergy["effect"]:
+                synergy["released"] = was
+        left = unpaired
+    for synergy in left:
+        synergy["released"] = None
+    return [effect if skill == effect else f"{skill}: {effect}" for skill, said in free.items() for effect in said]
+
+
 def mark_entry(entry, old):
     was = {name: old.get(name) for name in FACTS if name in entry and entry[name] != old.get(name)}
     gone = []
@@ -95,13 +120,13 @@ def mark_entry(entry, old):
             row["released"] = None
         elif values != row["values"]:
             row["released"] = [None if a == b else a for a, b in zip(values, row["values"])]
-    gone += [f"{label} (row)" for label in rows]
-    synergies = {s["skill"] or s["effect"]: s["effect"] for s in old.get("synergies", [])}
-    for synergy in entry.get("synergies", []):
-        effect = synergies.pop(synergy["skill"] or synergy["effect"], None)
-        if effect != synergy["effect"]:
-            synergy["released"] = effect
-    gone += [effect if skill == effect else f"{skill}: {effect}" for skill, effect in synergies.items()]
+    fixed = {row["label"]: row["value"] for row in old.get("fixed", [])}
+    for row in entry.get("fixed", []):
+        value = fixed.pop(row["label"], None)
+        if value != row["value"]:
+            row["released"] = value
+    gone += [f"{label} (row)" for label in [*rows, *fixed]]
+    gone += mark_synergies(entry.get("synergies", []), old.get("synergies", []))
     if was:
         entry["released_facts"] = was
     if gone:

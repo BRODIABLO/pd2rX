@@ -535,5 +535,29 @@
       "Wands have a built-in"
     ],
     "why": "itemtypes.txt: wand is a child of blun, and the game gives Blunt weapons 50% damage to undead (proven for #2090)."
+  },
+  {
+    "page": "RWChests",
+    "section": "Stone",
+    "wiki_sha": "3eb0ff9fd41a6501",
+    "find": "Replenish 1 Charge in 3 Seconds",
+    "text": "Replenishes 33 Charges per 100 Seconds",
+    "why": "itemstatcost.txt item_replenish_charges prints this line; runes.txt Stone rep-charge is 33."
+  },
+  {
+    "page": "RWChests",
+    "section": "Enigma",
+    "wiki_sha": "2d65a4fdb56ebb25",
+    "find": "Replenish 1 Charge in 3 Seconds",
+    "text": "Replenishes 33 Charges per 100 Seconds",
+    "why": "itemstatcost.txt item_replenish_charges prints this line; runes.txt Enigma rep-charge is 33."
+  },
+  {
+    "page": "RWWeapons",
+    "section": "Oath",
+    "wiki_sha": "0745a423829a8782",
+    "find": "Replenish 1 Charge in 3 Seconds",
+    "text": "Replenishes 33 Charges per 100 Seconds",
+    "why": "itemstatcost.txt item_replenish_charges prints this line; runes.txt Oath rep-charge is 33."
   }
 ]

@@ -373,6 +373,13 @@ def placed_monsters(ids: list, places: list, monstats: dict, supers: dict) -> Mo
     return Monsters(normal, champions, uniques, minions)
 
 
+def preset_monsters(path: Path, places: dict, monstats: dict, supers: dict) -> Monsters:
+    """Expected monsters a version 18 DS1 places. Their ids are monpreset rows of the act in the DS1's own header, which
+    is not always the level's; `places` holds each act's `Place` values."""
+    act, objects = ds1_objects(path)
+    return placed_monsters([i for kind, i in objects if kind == 1], places.get(act + 1, []), monstats, supers)
+
+
 def path_length(width: int, free: bytearray, rooms: dict) -> tuple:
     """(tiles, separate areas): the minimum spanning tree that joins one walkable point of every walkable room, by walking
     distance. A multi-source breadth-first search finds it (Mehlhorn): each pair of neighbouring regions gives an edge."""
@@ -465,9 +472,8 @@ def table(stock) -> list:
                                    int(level["WarpDist"] or 0))
             if int(level["MonDen(H)"] or 0) and int(level["NumMon"] or 0):
                 arrivals.add(bool(refused))
-            ids = [i for kind, i in ds1_objects(path)[1] if kind == 1]
             monsters = random_monsters(level, packs, monstats, monstats2) if level["MonDen(H)"] else Monsters()
-            placed = placed_monsters(ids, places[int(level["Act"]) + 1], monstats, supers)
+            placed = preset_monsters(path, places, monstats, supers)
             counts = [a + b for a, b in zip(monsters, placed, strict=True)]
             out.append((sum(counts), *path_length(width, free, rooms), *counts[1:]))
         return out, arrivals
