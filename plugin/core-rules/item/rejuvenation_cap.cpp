@@ -6,8 +6,9 @@
 // game use the potion, and takes back what a rejuvenation potion gave above the limit. All of it runs inside one command on
 // the game thread, so no hit or regeneration falls between the two reads.
 //
-// The command names the unit that drinks: the player, or the player's mercenary (0x4f4862, 0x4f4da8). The Almanac holds
-// this plugin's one single registration of 0x26, so this rule uses a set.
+// The command names its target by unit type and id. The game's handler reads the type first (0x4f4837): 1 is the player's
+// mercenary (id compared at 0x4f4da8), and for every other type the sender drinks. The id alone says nothing: a player and
+// their mercenary can both be unit 1. The Almanac holds this plugin's one single registration of 0x26, so this rule uses a set.
 #include "shared.h"
 
 #include "log.h"
@@ -26,8 +27,8 @@
 
 namespace rejuvenation {
 
-// Client command 0x26: the drinking unit's id at +2, the used item's id at +0xa.
-inline constexpr uint32_t TargetIdAt = 2, ItemIdAt = 0xa, UseItemSize = 0x24;
+// Client command 0x26: the target's id at +2 and its unit type at +6, the used item's id at +0xa.
+inline constexpr uint32_t TargetIdAt = 2, TargetTypeAt = 6, ItemIdAt = 0xa, UseItemSize = 0x24;
 inline constexpr uint32_t LifeStat = 6, ManaStat = 8;
 
 constexpr auto IsPotion(uint32_t code) noexcept -> bool {
@@ -54,13 +55,15 @@ auto FindHandle(const D2RL::PluginContext* context, UnitType type, uint32_t id) 
 	return g_potionUnits->handleFromIdentity(context, &identity, &unit) == units::Result::Success ? unit : D2RL::InvalidUnitHandle;
 }
 
-// The sender itself, else the mercenary. Ids repeat between unit types, so another player's id is not the sender's.
-auto Drinker(const D2RL::PluginContext* context, D2RL::PlayerHandle sender, uint32_t id) noexcept -> D2RL::UnitHandle {
-	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
-	if (sender == D2RL::InvalidPlayerHandle || g_potionUnits->handleFromPlayer(context, sender, &player) != units::Result::Success) {
-		return D2RL::InvalidUnitHandle;
+// The mercenary the command names, else the sender. The handler refuses a wrong id, and then nobody gains anything.
+auto Drinker(const D2RL::PluginContext* context, D2RL::PlayerHandle sender, UnitType type, uint32_t id) noexcept -> D2RL::UnitHandle {
+	if (type == UnitType::Monster) {
+		return FindHandle(context, UnitType::Monster, id);
 	}
-	return FindHandle(context, UnitType::Player, id) == player ? player : FindHandle(context, UnitType::Monster, id);
+	D2RL::UnitHandle player = D2RL::InvalidUnitHandle;
+	return sender != D2RL::InvalidPlayerHandle && g_potionUnits->handleFromPlayer(context, sender, &player) == units::Result::Success
+	           ? player
+	           : D2RL::InvalidUnitHandle;
 }
 
 auto ReadVitals(const D2RL::PluginContext* context, D2RL::UnitHandle unit, stats::StatVitals* vitals) noexcept -> bool {
@@ -92,7 +95,8 @@ auto OnUsePotion(const D2RL::PluginContext* context, const net::ClientCommandReq
 	    g_potionItems->getItemInfoForUnit(context, potion, &item) != D2RL::Items::Result::Success || !IsPotion(item.code)) {
 		return Pass;
 	}
-	const D2RL::UnitHandle unit = Drinker(context, request->player, targetId);
+	const auto targetType = static_cast<UnitType>(request->bytes[TargetTypeAt]);
+	const D2RL::UnitHandle unit = Drinker(context, request->player, targetType, targetId);
 	stats::StatVitals before {}, given {}, after {};
 	if (unit == D2RL::InvalidUnitHandle || !ReadVitals(context, unit, &before)) {
 		return Pass;
@@ -104,9 +108,9 @@ auto OnUsePotion(const D2RL::PluginContext* context, const net::ClientCommandReq
 		TakeBack(context, unit, LifeStat, before.life, given.life);
 		TakeBack(context, unit, ManaStat, before.mana, given.mana);
 		if (g_potionTrace.load(std::memory_order_relaxed) && ReadVitals(context, unit, &after)) {
-			plog::Info("rejuvenation-cap: %.3s by unit %u, life %d -> %d -> %d of %d, mana %d -> %d -> %d of %d (1/256 points)",
-			           reinterpret_cast<const char*>(&item.code), targetId, before.life, given.life, after.life,
-			           after.maxLife, before.mana, given.mana, after.mana, after.maxMana);
+			plog::Info("rejuvenation-cap: %.3s by %s %u, life %d -> %d -> %d of %d, mana %d -> %d -> %d of %d (1/256 points)",
+			           reinterpret_cast<const char*>(&item.code), targetType == UnitType::Monster ? "mercenary" : "player", targetId,
+			           before.life, given.life, after.life, after.maxLife, before.mana, given.mana, after.mana, after.maxMana);
 		}
 	}
 	return Pass;  // the handler ran: its own result goes back

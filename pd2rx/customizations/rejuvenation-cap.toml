@@ -4,8 +4,8 @@
 id = "rejuvenation-cap-rule"
 kind = "file"
 file = "plugin/core-rules/item/rejuvenation_cap.cpp"
-contains = ['network->wrapClientCommandSet(context, &wrap, &handle)', 'D2RL::ClientCommands::UseItemOpcode', 'PD2R_ITEM_RULE(InstallRejuvenationCap, 10040)']
-why = "BRODIABLO/Diablo#2185: PD2 clamps a rejuvenation potion's gain to 2000 points (ProjectDiablo.dll 0x10384100); D2R's handler 0x57f790 has no limit. The rule wraps client command 0x26 through the SDK's network service and takes back the excess for the unit that drinks, the player or the mercenary. It uses a wrapper set because the Almanac holds the plugin's single registration of 0x26."
+contains = ['network->wrapClientCommandSet(context, &wrap, &handle)', 'request->bytes[TargetTypeAt]', 'D2RL::ClientCommands::UseItemOpcode', 'PD2R_ITEM_RULE(InstallRejuvenationCap, 10040)']
+why = "BRODIABLO/Diablo#2185: PD2 clamps a rejuvenation potion's gain to 2000 points (ProjectDiablo.dll 0x10384100); D2R's handler 0x57f790 has no limit. The rule wraps client command 0x26 through the SDK's network service and takes back the excess for the unit that drinks, the player or the mercenary: the command's unit type at +6 tells them apart, because both can have unit id 1. It uses a wrapper set because the Almanac holds the plugin's single registration of 0x26."
 verify = "Core-rules logs 'rejuvenation-cap: pd2 2000 life and mana on' at load. In game, after 'rejuvenation-trace on', a full potion at 100 life of 5000 logs a gain of 512000 (1/256 points) after the limit."
 
 [[change]]
@@ -20,7 +20,7 @@ verify = "plugin/build.ps1 -Tests runs rejuvenation_cap_check and merc_belt_chec
 id = "rejuvenation-cap-check"
 kind = "file"
 file = "plugin/tests/rejuvenation_cap_check.cpp"
-why = "BRODIABLO/Diablo#2185: runs the rule's command wrapper against a double of the game's handler: gains above, at and below the limit, life and mana apart, other items, a failed call."
+why = "BRODIABLO/Diablo#2185: runs the rule's command wrapper against a double of the game's handler: gains above, at and below the limit, life and mana apart, other items, a failed call, a mercenary with the player's own unit id."
 verify = "The native test rejuvenation_cap_check passes in plugin/build.ps1 -Tests."
 
 [[change]]
