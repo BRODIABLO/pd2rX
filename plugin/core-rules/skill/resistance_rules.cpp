@@ -74,7 +74,8 @@ void __cdecl Mitigation(const D2RL::PluginContext* context, combat::MitigationEv
 	    (event->resistance >= 0 && event->resistance <= pd2::resist::HighestMaximum) || !IsMonster(context, event->hit.target)) {
 		return;
 	}
-	const int32_t before = pd2::resist::BeforeFloor(event->resistance, event->beforeFloor);
+	const int32_t before = pd2::resist::BeforeFloor(
+	    event->resistance, pd2::resist::t_unpierced.set ? pd2::resist::t_unpierced.beforeFloor : event->beforeFloor);
 	const bool byPlayer = before < 0 && PlayerOwned(context, event->hit.attacker);
 	const bool summon = before > 0 && PlayerOwned(context, event->hit.target);
 	const int32_t stock = event->resistance;
@@ -214,4 +215,4 @@ auto InstallResistanceRules(const D2RL::PluginContext* context, char* report, si
 	return why == nullptr;
 }
 
-PD2R_RULE(InstallResistanceRules, 681)
+PD2R_RULE(InstallResistanceRules, 10210)

@@ -27,6 +27,30 @@ struct Character {
 	auto operator==(const Character&) const -> bool = default;
 };
 
+// The values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in 1/256 as the game
+// stores them. `readTotal` gives a maximum resistance before core-rules holds the stat at 15 (common/resistance_rules.h):
+// what a character has over 15 still makes up for a map that lowers the maximum.
+template <typename Read, typename ReadTotal>
+constexpr auto CharacterStats(Read&& read, ReadTotal&& readTotal) noexcept -> Character {
+	constexpr int Dexterity = 2, MaxLife = 7, ItemDefensePercent = 16, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41,
+	              MaxLightRes = 42, ColdRes = 43, MaxColdRes = 44, Replenish = 74, HitRecovery = 99, SkillDefensePercent = 171,
+	              DefenseOverride = 182;
+	Character out;
+	out.maxLife256 = read(MaxLife);
+	out.replenish = read(Replenish);
+	out.hitRecovery = read(HitRecovery);
+	out.fireRes = read(FireRes);
+	out.coldRes = read(ColdRes);
+	out.lightRes = read(LightRes);
+	out.maxFireRes = readTotal(MaxFireRes);
+	out.maxColdRes = readTotal(MaxColdRes);
+	out.maxLightRes = readTotal(MaxLightRes);
+	out.baseDefense = read(Defense) + read(Dexterity) / 4;
+	out.defensePercent = read(SkillDefensePercent) + read(ItemDefensePercent);
+	out.defenseOverride = read(DefenseOverride);
+	return out;
+}
+
 // The character without what the map they are in gives them (`map`: the same values in that map's stat list), so a hovered
 // map is judged alone. The cap and the floor of the resistances come after this. The map's maximum life percent stays in:
 // no map rolls it.

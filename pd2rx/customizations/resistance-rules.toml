@@ -5,7 +5,7 @@
 id = "resistance-rules-listeners"
 kind = "file"
 file = "plugin/core-rules/skill/resistance_rules.cpp"
-contains = ["g_stats->registerStatRule(context, &rule, &handle)", "g_combat->registerMitigationListener(context, &mitigation, &handle)", "g_combat->registerTimedStateListener(context, &state, &handle)", "PD2R_RULE(InstallResistanceRules, 681)"]
+contains = ["g_stats->registerStatRule(context, &rule, &handle)", "g_combat->registerMitigationListener(context, &mitigation, &handle)", "g_combat->registerTimedStateListener(context, &state, &handle)", "PD2R_RULE(InstallResistanceRules, 10210)"]
 excludes = ["PatchBytes(", "RedirectCall("]
 why = "PD2 stops a player's, a mercenary's and a summon's resistance at 90 and halves a monster's resistance below 0 against a player and what they own. D2R stops at 95, does not cap a summon and halves nothing. PluginSDK services only."
 verify = "Core-rules logs 'resistance: PD2's maximum of 90 and half below 0 on' at load. With `resist-trace on`, a hit at -60 logs 'resistance -60 -> -30'."
@@ -22,8 +22,8 @@ verify = "plugin/tests/resistance_rules_check.cpp."
 id = "resistance-rules-check"
 kind = "file"
 file = "plugin/tests/resistance_rules_check.cpp"
-contains = ["half comes before the floor: -150 is -75", "summon: 190 is 90", "a monster above 99 stays immune"]
-why = "Host check of the maximum, the half, the floor, the summon's 90 and the lengths."
+contains = ["half comes before the floor: -150 is -75", "summon: 190 is 90", "a monster above 99 stays immune", "trap: -150 with pierce 50 is -75"]
+why = "Host check of the maximum, the half, the floor, the summon's 90, the lengths and a trap's hit through both listeners."
 verify = "plugin/build.ps1 -Tests runs resistance_rules_check."
 
 [[change]]
@@ -33,6 +33,22 @@ file = "plugin/common/item_notes/map_character.h"
 contains = ["std::min(90, 75 + maxBonus + maxRoll)"]
 why = "The map notes judge a map's resistance loss with the same maximum of 90."
 verify = "plugin/build.ps1 -Tests runs map_notes_check."
+
+[[change]]
+id = "resistance-rules-map-notes-total"
+kind = "file"
+file = "plugin/core-ui/item_notes/item_notes.cpp"
+contains = ["ReadValue(player, stat, D2RL::Stats::ValueKind::Native)"]
+why = "The map notes read the maximum resistance stats before the rule holds them at 15: what a character has over 15 makes up for a map that lowers the maximum."
+verify = "plugin/tests/map_notes_check.cpp covers the colours; in game the core-ui counters show 'max 30/30/30' after hovering a map with +30."
+
+[[change]]
+id = "resistance-rules-trap"
+kind = "file"
+file = "plugin/core-rules/skill/sentry_pierce.cpp"
+contains = ["pd2::resist::t_unpierced = {.set = true, .beforeFloor = hit.beforeFloor + hit.pierce}"]
+why = "A trap's hit has no caster pierce, so the half below 0 counts its resistance without it. The loader's event has no field for that value."
+verify = "plugin/tests/resistance_rules_check.cpp, the lines that start with 'trap:'."
 
 [[change]]
 id = "resistance-rules-hook-row"

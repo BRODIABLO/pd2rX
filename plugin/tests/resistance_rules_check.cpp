@@ -2,13 +2,14 @@
 // floor of -100, the summon's 90, and the same on poison, cold and freeze length.
 #include "../core-rules/skill/resistance_rules.cpp"
 
+#include <algorithm>
 #include <cstdlib>
 #include <string>
 #include <vector>
 
 namespace {
 
-constexpr D2RL::UnitHandle Player = 1, Golem = 2, GolemBolt = 3, Zombie = 4, ZombieBolt = 5, Mercenary = 6, Gone = 7;
+constexpr D2RL::UnitHandle Player = 1, Golem = 2, GolemBolt = 3, Zombie = 4, ZombieBolt = 5, Mercenary = 6, Gone = 7, Trap = 8;
 
 int g_failures = 0;
 std::string g_log;
@@ -17,6 +18,8 @@ D2RL::UnitService g_unitService {};
 D2RL::StatService g_statService {};
 std::vector<D2RL::Stats::StatRule> g_rules;
 combat::MitigationListener g_mitigation {};
+std::vector<combat::MitigationListener> g_chain;  // the trap rule's listener and this one
+uint64_t g_hitId = 0;
 combat::TimedStateListener g_state {};
 combat::ResistanceInfo g_answer {};
 int32_t g_lengthResist = 0;
@@ -36,6 +39,7 @@ auto TypeOf(D2RL::UnitHandle unit) -> UnitType {
 auto Owner(D2RL::UnitHandle unit) -> D2RL::UnitHandle {
 	switch (unit) {
 		case Golem:
+		case Trap:
 		case Mercenary: return Player;
 		case GolemBolt: return Golem;
 		case ZombieBolt: return Zombie;
@@ -90,6 +94,24 @@ auto Hit(D2RL::UnitHandle attacker, D2RL::UnitHandle target, int32_t before, com
 	return event.resistance;
 }
 
+// The resistance a trap's hit ends with after both listeners, in the loader's order: the higher priority first
+auto TrapHit(int32_t own, int32_t pierce, combat::DamageType type = combat::DamageType::Fire) -> int32_t {
+	const int32_t before = own >= 100 ? own : own - pierce;
+	g_answer = {.structSize = combat::ResistanceInfoSize, .resistance = std::max(before, -100), .baseResistance = own, .maximum = 100,
+	            .pierce = own >= 100 ? 0 : pierce};
+	combat::MitigationEvent event {.structSize = combat::MitigationEventSize, .type = type};
+	event.hit.hitId = ++g_hitId;
+	event.hit.attacker = Trap;
+	event.hit.target = Zombie;
+	event.baseDamage = 2560;
+	event.beforeFloor = before;
+	event.resistance = std::min(std::max(before, -100), 100);
+	for (const auto& listener : g_chain) {
+		listener.callback(&Context, &event, listener.userData);
+	}
+	return event.resistance;
+}
+
 // The frames a length of `full` ends with, worked out by the game with the same resistance first
 auto Frames(combat::Origin origin, D2RL::UnitHandle source, D2RL::UnitHandle target, int32_t full, int32_t own, int32_t pierce) -> int32_t {
 	const int32_t used = std::min(std::max(own - pierce, -100), 100);
@@ -116,6 +138,8 @@ auto Frames(combat::Origin origin, D2RL::UnitHandle source, D2RL::UnitHandle tar
 }
 
 }  // namespace
+
+auto InstallSentryPierce(const D2RL::PluginContext* context, char* report, size_t reportSize) noexcept -> bool;
 
 int main() {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);  // a crash keeps the lines before it
@@ -217,6 +241,36 @@ int main() {
 		Check("length: a player's own is left alone", Frames(origin, Zombie, Player, 200, 0, 50), 300);
 	}
 	Check("length: a burn is left alone", Frames(combat::Origin::Burn, Player, Zombie, 200, 0, 50), 300);
+
+	// A trap's hit: sentry_pierce.cpp takes the caster's pierce out first, then the half counts the trap's own value
+	g_unitService.withNativeUnit = [](const D2RL::PluginContext* context, D2RL::UnitHandle, D2RL::Units::NativeUnitCallback callback, void* userData) noexcept {
+		static struct {
+			int32_t type = 1, classId = 412;  // lightningsentry
+			uint8_t rest[0x200] {};
+		} trap;
+		callback(context, reinterpret_cast<D2RL::Native::Game*>(&trap), reinterpret_cast<D2RL::Native::Unit*>(&trap), userData);
+		return D2RL::Units::Result::Success;
+	};
+	g_unitService.handleFromNative = [](const D2RL::PluginContext*, const D2RL::Native::Unit*, D2RL::UnitHandle* unit) noexcept {
+		*unit = Trap;
+		return D2RL::Units::Result::Success;
+	};
+	d2r::sig::MissileOwner.state = sigscan::State::Ok;
+	const combat::MitigationListener limits = g_mitigation;
+	Check("the trap rule installs", InstallSentryPierce(&Context, report, sizeof(report)) ? 1 : 0, 1);
+	g_chain = {limits, g_mitigation};
+	std::stable_sort(g_chain.begin(), g_chain.end(), [](const auto& a, const auto& b) { return a.priority > b.priority; });
+	Check("trap: -150 with pierce 50 is -75", TrapHit(-150, 50), -75);
+	Check("trap: -120 with pierce 200 is -60", TrapHit(-120, 200), -60);
+	Check("trap: -260 with pierce 50 is -100", TrapHit(-260, 50), -100);
+	Check("trap: -60 with pierce 50 is -30", TrapHit(-60, 50), -30);
+	Check("trap: -60 with pierce 150 is -30", TrapHit(-60, 150), -30);
+	Check("trap: 40 with pierce 150 stays 40", TrapHit(40, 150), 40);
+	Check("trap: -150 without pierce is -75", TrapHit(-150, 0), -75);
+	TrapHit(-150, 50);
+	Check("trap: no value is left for a physical hit", TrapHit(-180, 0, combat::DamageType::Physical), -90);
+	TrapHit(-150, 50);
+	Check("trap: no value is left for the next hit without pierce", TrapHit(-180, 0), -90);
 
 	std::printf("%d failures\n", g_failures);
 	return g_failures == 0 ? 0 : 1;

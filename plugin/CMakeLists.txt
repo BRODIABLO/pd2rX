@@ -303,6 +303,7 @@ set(PD2R_CHECK_EXTRA_stack_split_network_check core-rules/item/stack_split_netwo
 set(PD2R_CHECK_EXTRA_presentation_flow_check core-rules/cosmetics/presentation_link.cpp)
 set(PD2R_CHECK_EXTRA_guest_record_check core-rules/sdk_functions/guest_record.cpp)
 set(PD2R_CHECK_EXTRA_account_grant_check core-rules/cosmetics/device_key.cpp)
+set(PD2R_CHECK_EXTRA_resistance_rules_check core-rules/skill/sentry_pierce.cpp)
 file(GLOB PD2R_CHECK_SOURCES CONFIGURE_DEPENDS tests/*_check.cpp)
 foreach(_source IN LISTS PD2R_CHECK_SOURCES)
 	get_filename_component(_check "${_source}" NAME_WLE)

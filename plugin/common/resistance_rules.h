@@ -24,6 +24,15 @@ constexpr auto BeforeFloor(int32_t resistance, int32_t beforeFloor) noexcept -> 
 	return resistance == Floor ? std::min(beforeFloor, Floor) : resistance;
 }
 
+// A trap's hit without its caster's pierce, before the floor: MitigationEvent has no field for it that a listener can
+// change. sentry_pierce.cpp is first in the chain and sets it anew at every event; resistance_rules.cpp reads it in the
+// same event, on the same thread.
+struct Unpierced {
+	bool set = false;
+	int32_t beforeFloor = 0;
+};
+inline thread_local Unpierced t_unpierced {};
+
 // What a monster hit by `playerAttacker` has in PD2. `resistance` is after pierce and before the floor.
 constexpr auto Monster(int32_t resistance, bool playerAttacker, bool playerSummon) noexcept -> int32_t {
 	if (resistance < 0) {
