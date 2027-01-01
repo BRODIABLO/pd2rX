@@ -547,7 +547,7 @@
       "Charge 3",
       "Meteor Radii: 4.66 Yards"
     ],
-    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070)."
+    "why": "skills.txt, missiles.txt and skilldesc.txt (Martial Arts fact sheet of #2070). Burning Damage rows use the skill tooltip's rate, skilldesc.txt m1eo*50; it is not measured."
   },
   {
     "page": "Martial Arts",
@@ -1261,8 +1261,8 @@
     "section": "Wake of Inferno",
     "wiki_sha": "4d88ca6bb24f34d2",
     "find": "Wake of Inferno's damage is applied every frame. Values above are per second (25x the game file data), rounded, and assuming every frame of damage hits an enemy. See below for unrounded per-frame data:",
-    "text": "Wake of Inferno's damage is applied every frame. Values above are per second, assuming every frame of damage hits an enemy.",
-    "why": "The per-frame tables are not shown."
+    "text": "Values above are per second, assuming every hit lands on an enemy.",
+    "why": "The rate is the skill tooltip's, skilldesc.txt enms*25/768. Measured in game (run 2026-12-31-35): one hit of 3.8-6.2 per 3 frames at level 1, so 31-52 per second; the wiki's 25x is three times too high."
   },
   {
     "page": "Traps",

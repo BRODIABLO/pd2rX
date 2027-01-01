@@ -189,20 +189,25 @@ def skill_tables(column, entry):
     for (name, *columns), rows in groups.items():
         shown = {"Level": LEVELS, "Hard Level": HARD_LEVELS}.get(name)
         places = [i for i, column in enumerate(columns) if shown is None or int(column) in shown]
+        # a counter's table (Charges, Consecutive Casts) is one line a row: its columns pass the page's widget limit
+        header = name if shown else f"{name}: {' / '.join(columns)}"
         column.y += 6
         column.box(10, column.y, TEXT_WIDTH, 50, HEAD)
-        column.line(24, column.y + 3, LABEL_WIDTH, name, GOLD, 28)
-        for i, place in enumerate(places):
+        column.line(24, column.y + 3, LABEL_WIDTH, header, GOLD, 28)
+        for i, place in enumerate(places if shown else []):
             column.line(530 + i * VALUE_WIDTH, column.y + 3, VALUE_WIDTH, columns[place], GOLD, 28, "center")
         column.y += 52
         for number, (row, color) in enumerate(rows):
             if number % 2 == 0:
                 column.box(10, column.y, TEXT_WIDTH, 48, STRIPE)
-            column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
-            for i, place in enumerate(places):
-                value = str(row["values"][place])
-                column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
-                            28, "center")
+            values = [str(row["values"][place]) for place in places]
+            if shown:
+                column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
+                for i, value in enumerate(values):
+                    column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
+                                28, "center")
+            else:
+                column.line(24, column.y + 2, TEXT_WIDTH - 24, f"{row['label']}: {' / '.join(values)}", color, 28)
             column.y += 48
         column.y += 14
 

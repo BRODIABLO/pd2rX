@@ -17,6 +17,7 @@ from wiki.topics import (  # noqa: E402
     class_skills_ama_bow,
     class_skills_ama_passive,
     class_skills_ass_martial,
+    class_skills_ass_traps,
     class_skills_ass_shadow,
     class_skills_bar_combat,
     class_skills_bar_masteries,
@@ -189,6 +190,16 @@ class ShapeShiftingPage(unittest.TestCase):
         self.assertEqual([rage[0], rage[19]], ["56", "95"])
 
 
+class DamageRates(unittest.TestCase):
+    def test_wake_of_inferno_and_fists_of_fire_burning_use_the_tooltips_rate(self):
+        context = content.Context(ROOT, [], None, None)
+        rows = {(e["name"], r["label"]): r["values"]
+                for module in (class_skills_ass_martial, class_skills_ass_traps)
+                for page in module.build(context)["pages"] for e in page["entries"] for r in e["rows"]}
+        self.assertEqual([rows["Wake of Inferno", f"Fire Damage ({end})"][0] for end in ("min", "max")], ["31", "52"])
+        self.assertEqual(rows["Fists of Fire", "Burning Damage (min)"][-1], "353")
+
+
 class WikiSection(unittest.TestCase):
     def test_the_changelog_of_the_original_wiki_ships(self):
         body = '{| class="non-table"\n|+ Changelog\n|-\n|\nSeason 1:\n*Damage increased.\n|}\n'
@@ -274,8 +285,8 @@ class TablesThatDoNotCountLevels(unittest.TestCase):
         drawn = []
         column = SimpleNamespace(y=0, box=lambda *_: None, line=lambda x, y, width, text, *_: drawn.append(text))
         pages.skill_tables(column, entry)
-        self.assertEqual(drawn[:8], ["Charges", "1", "2", "3", "A", "7", "8", "9"])
-        self.assertEqual(drawn[8:15], ["Hard Level", "0", "1", "5", "10", "15", "20"])
+        self.assertEqual(drawn[:2], ["Charges: 1 / 2 / 3", "A: 7 / 8 / 9"])
+        self.assertEqual(drawn[2:9], ["Hard Level", "0", "1", "5", "10", "15", "20"])
 
     def test_a_row_by_another_skills_level_is_not_compared_with_ours(self):
         body = table(["''Valk Power Strike'' Level", "1", "2"], "Attack Rating +%", ["20", "32"])
