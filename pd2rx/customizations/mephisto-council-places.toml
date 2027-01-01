@@ -32,3 +32,19 @@ file = "docs/deviations/10-gate-lvlprest.md"
 contains = ["`lvlprest.act 3 - mephisto complex.file1`"]
 why = "The preset's path differs from PD2's, on purpose."
 verify = "py -3.12 -B tools/pd2_diff.py --scope alpha does not list the cell."
+
+[[change]]
+id = "mephisto-council-places-precheck"
+kind = "file"
+file = "tools/pd2_merge.py"
+contains = ["pd2rx/mephcomp.ds1", "pd2rx/mephcomp.json"]
+why = "The release precheck took the room's two files for retired converter output."
+verify = "Run tools/tests/test_no_converter.py."
+
+[[change]]
+id = "mephisto-council-places-precheck-test"
+kind = "file"
+file = "tools/tests/test_no_converter.py"
+contains = ["test_the_council_room_is_allowed"]
+why = "Only these two files are allowed, not the whole folder."
+verify = "Run tools/tests/test_no_converter.py."
