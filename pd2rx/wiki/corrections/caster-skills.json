@@ -1,0 +1,2245 @@
+[
+ {
+  "page": "Cold Spells",
+  "section": "Glacial Spike",
+  "wiki_sha": "20bbd085cdc53d38",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Bolt",
+  "wiki_sha": "75e1851b292ced6c",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Bolt",
+  "wiki_sha": "75e1851b292ced6c",
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Cold Enchant",
+  "wiki_sha": "346a6ff3456a7954",
+  "checked": [
+   "Duration"
+  ],
+  "why": "skills.txt and missiles.txt: Frozen Armor auralencalc min(ln12,7500), Param1 7500"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Cold Enchant",
+  "wiki_sha": "346a6ff3456a7954",
+  "checked": [
+   "To prevent"
+  ],
+  "why": "skills.txt and missiles.txt: aurastatcalc1/2 are edmn/edmx without mastery; skilldesc applies passive_cold_mastery"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frost Nova",
+  "wiki_sha": "13e52e72d29ccf54",
+  "why": "measured in game: 10 subtiles centre to centre at level 1 (Diablo#2070)",
+  "checked": [
+   "Radius"
+  ]
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Blast",
+  "wiki_sha": "e9b0eff21d884ad1",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Blast",
+  "wiki_sha": "e9b0eff21d884ad1",
+  "checked": [
+   "Ice Blast pierces"
+  ],
+  "why": "skills.txt and missiles.txt: iceblast has no CollideKill"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Glacial Spike",
+  "wiki_sha": "20bbd085cdc53d38",
+  "checked": [
+   "Damage Radius",
+   "Freeze Length"
+  ],
+  "why": "skills.txt and missiles.txt: Param1 6 subtiles = 4 yd; auralencalc with Blizzard par7"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Chilling Armor",
+  "wiki_sha": "b83593ea966b8a4a",
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Chilling Armor",
+  "wiki_sha": "b83593ea966b8a4a",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "uniqueitems.txt: Blackoak Shield, Chilling Armor 11"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Ice Barrage",
+  "wiki_sha": "954b5aa371b15163",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "find": "* '''Blizzard Radius''': 5.33 Yards",
+  "text": "* '''Blizzard Radius''': 5.33 Yards (along each axis: the area is a square)",
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "checked": [
+   "Shard Damage Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "checked": [
+   "Blizzard Duration",
+   "Cold Length",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt: blizzardcenter Range 50; ELen 100; localdelay 23"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Blizzard",
+  "wiki_sha": "0af340ccbb9140c6",
+  "checked": [
+   "Blizzard drops"
+  ],
+  "why": "skills.txt and missiles.txt: Param3 2 frames between shards"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "find": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do. When the Orb hits a wall or other impassable terrain, or at the end of its duration, the Orb explodes releasing 16 Ice Bolts in all directions. The explosion's Ice Bolts will not do damage if the Orb hit terrain, but they will if the Orb reached the end of its duration.",
+  "text": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames). While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). The primary Orb does not deal damage, only the Ice Bolts do.",
+  "why": "skills.txt and missiles.txt: frozenorb Vel 10, Range 45, Param1 1; frozenorbbolt 18 x 25; frozenorb has no damage. The burst at a wall is not proven and is left off"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "find": "Frozen Orb has no Cooldown in Project Diablo 2, but it was changed to the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] Cast Rate.",
+  "text": "Frozen Orb has no Cooldown.",
+  "why": "skills.txt: no localdelay. Its cast rate is not proven and is left off"
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Cold Mastery",
+  "wiki_sha": "510dd7c7a7b19211",
+  "checked": [
+   "Cold Mastery does not break"
+  ],
+  "why": "Pierce code read: at resistance 100 or more passive and item pierce do nothing"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "Bolt Duration"
+  ],
+  "why": "skills.txt and missiles.txt: chargedbolt Range 40"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "find": "Charged Bolt's Bolts increase their velocity as Skill Level increases. See below for information:  ",
+  "text": "Charged Bolt's Bolts increase their velocity as Skill Level increases.",
+  "why": "skills.txt and missiles.txt: chargedbolt VelLev 2; the table below it is left out"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "Charged Bolts Pierce"
+  ],
+  "why": "skills.txt and missiles.txt: chargedbolt has no CollideKill"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "On Striking Sources"
+  ],
+  "why": "uniqueitems.txt: Stormspire casts Charged Bolt, 60% at level 35"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "find": "'''On Striking Sources:''' [[Stormspire]] (60% cast level 35)",
+  "text": "On Striking Sources: Stormspire (60% cast level 35), Stormrider (30% cast level 27), Stormspike (25% cast level 32), Chaos (18% cast level 40), Rare Item Suffix (20% cast level 18/24/30)\n\nWhen Struck Sources: Sacred Totem (66% cast level 50), Stormrider (25% cast level 25), Immortal King's Forge (12% cast level 24), Rare Item Suffix (10/12/14% cast level 3/4/5)\n\nOn Attack Sources: Tancred's Crowbill (33% cast level 12, and 20% cast level 12 as a set bonus)\n\nOn Casting Sources: Rare Item Suffix (18% cast level 18/24/30)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Charged Bolt",
+  "wiki_sha": "80c0eb79559e4436",
+  "checked": [
+   "When Struck Sources",
+   "On Attack Sources",
+   "On Casting Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Telekinesis",
+  "wiki_sha": "bd53f62e34123326",
+  "find": "* '''Range''': 16.66 Yards",
+  "text": "* '''Range''': 16.6 Yards",
+  "why": "skills.txt and missiles.txt: aurarangecalc par1 = 25 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Telekinesis",
+  "wiki_sha": "bd53f62e34123326",
+  "checked": [
+   "Knockback Chance"
+  ],
+  "why": "skills.txt and missiles.txt: calc1 par2 = 35"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "checked": [
+   "Duration"
+  ],
+  "why": "skills.txt and missiles.txt: auralencalc 125+5 per Lightning Mastery hard level"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "checked": [
+   "Reduces enemy",
+   "Static Field can break",
+   "When Struck Sources",
+   "On Striking Sources",
+   "On Casting Sources"
+  ],
+  "why": "skills.txt and missiles.txt: auralencalc, calc1 par4 = 8, difficultylevels StaticFieldMin, ImmuneHalved; item sources from uniqueitems, sets, setitems and runes"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "find": "Static Field's 8% Life reduction is Lightning Damage, reduced (or increased) normally by enemy Lightning Resistance.",
+  "text": "",
+  "why": "left off: the damage code was not read"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "find": "Static Field's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies, and the following properties apply:",
+  "text": "Stormspire, Stormlash and Aetherwing cast a fixed version: 13 s, 10.6 yd, no synergies.",
+  "why": "skills.txt and missiles.txt: Static Field Proc: 325 frames, min(ln12,16) subtiles, level 9 and up; only these three cast it"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Nova",
+  "wiki_sha": "153000d6749f7bce",
+  "find": "* '''Radius''': 7 Yards",
+  "text": "",
+  "why": "left off: the distance of the ring is not proven"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Lightning",
+  "wiki_sha": "0af1abfb791710f1",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Lightning",
+  "wiki_sha": "0af1abfb791710f1",
+  "checked": [
+   "Lightning was changed"
+  ],
+  "why": "skills.txt and missiles.txt: anim SC"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Teleport",
+  "wiki_sha": "5fb29ed1d0a99838",
+  "checked": [
+   "Spell Damage Penalty Length"
+  ],
+  "why": "skills.txt and missiles.txt: auralencalc par1 = 25 frames"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "find": "*'''Chain Distance''': 13.33 Yards ",
+  "text": "*'''Chain Distance''': 13.3 Yards",
+  "why": "skills.txt and missiles.txt: aurarangecalc par1 = 20 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "find": "Chain Lightning remains on the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] cast rate in Project Diablo 2.",
+  "text": "",
+  "why": "left off: the cast rate of its animation is not proven"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "find": "* '''Storm Range''': 11.33 Yards",
+  "text": "* '''Storm Range''': 11.3 Yards",
+  "why": "skills.txt and missiles.txt: Param7 = 17 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "find": "* '''Nova Radius''': 6.17 Yards",
+  "text": "",
+  "why": "left off: the nova's distance is not proven"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "find": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds. A nova will be released around the enemy that was struck, dealing damage in its Nova Radius. Damage ranges for the Strike and Nova are identical, but the two components roll damage independently.",
+  "text": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds.",
+  "why": "skills.txt and missiles.txt: Param3 delay, hard-level table; the nova's rules are not proven and are left off"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "find": "Energy Shield does not apply to poison damage.",
+  "text": "",
+  "why": "left off: the absorb code was not read"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "find": "For a detailed explanation of how Energy Shield absorbs and multiplies damage, see below.",
+  "text": "",
+  "why": "left off with the explanation it points to"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "find": "'''Other Sources:''' [[Uldyssian's Awakening]] (Level 30), [[Tempest]] & [[Epiphany]] (Level 16)",
+  "text": "Other Sources: Uldyssian's Awakening (Level 30), Tempest (Level 16), Epiphany (Level 18)",
+  "why": "uniqueitems.txt and runes.txt: Uldyssian's 30, Tempest 16, Epiphany 18"
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Static Field",
+  "wiki_sha": "6711b1f09ef36af6",
+  "find": "{| class=\"wikitable\"\n|+Auto-Cast Static Field Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>10.66</center><!--range formula on StaticFieldProc is (6 + 2*lvl) tiles, max 16 - so it maxes at level 5, no procs are lower than level 5-->\n|-\n! scope=\"row\" | Duration\n|<center>13 Seconds</center>\n|}",
+  "text": "",
+  "why": "the values are in the sentence about the items' fixed version"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "checked": [
+   "On Casting Sources",
+   "On Striking Sources (level 27)",
+   "When Struck Sources"
+  ],
+  "why": "proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt (compared with PD2)"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "Amplify Damage's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Amplify Damage Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>9.33</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 9.3 yd, no synergies or Curse Mastery. Dreadfang casts the full version.",
+  "why": "skills.txt: the item version is the AmpDmg Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "Amplify Damage can break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+  "text": "",
+  "why": "left off: whether a curse breaks an immunity is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "'''On Striking Sources (level 27):'''  [[Wrath]] (60%), [[The Reaper's Toll]] (33%), [[Aidan's Scar]] (25%), [[The Vile Husk]] (18%), [[RWWeapons#Madness|Madness]] (15%), [[Witchwild String]] (14%), [[Head Hunter's Glory]] & [[The Gavel of Pain]] (12%), [[Lacerator]] (8%)",
+  "text": "'''On Striking Sources (level 27):'''  [[Wrath]] (60%), [[The Reaper's Toll]] (33%), [[Aidan's Scar]] (25%), [[The Vile Husk]] (18%), [[RWWeapons#Madness|Madness]] (19%), [[Witchwild String]] (14%), [[Head Hunter's Glory]] & [[The Gavel of Pain]] (12%), [[Lacerator]] (8%)",
+  "why": "runes.txt Madness casts Amplify Damage at 19%, as PD2's"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "'''On Casting Sources:''' [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 15/23/31)",
+  "text": "'''On Casting Sources:''' [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 11/19/27)",
+  "why": "magicsuffix.txt of Damage Amplification, as PD2's"
+ },
+ {
+  "page": "Curses",
+  "section": "Amplify Damage",
+  "wiki_sha": "da06f5b955ce0fda",
+  "find": "'''On Striking Sources (other levels):''' [[The Cranium Basher]] (14% cast level 29), [[Atma's Scarab]] (8% cast level 11), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 11/19/27)",
+  "text": "On Striking Sources (other levels): The Cranium Basher (14% cast level 29), Atma's Scarab (8% cast level 11), Dreadfang (33% cast level 3), Rare Item Suffix (8/10/12% cast level 11/19/27)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
+  "section": "Dim Vision",
+  "wiki_sha": "e5539f028568a372",
+  "checked": [
+   "Duration is not reduced",
+   "When Struck Sources"
+  ],
+  "why": "srvdo 30 patch (pd2rX #1837), uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Dark Pact",
+  "wiki_sha": "342dc45e0ac0c98c",
+  "checked": [
+   "Cast Radius",
+   "Damage Radius",
+   "All Other Curses: +12% Magic Damage per Level",
+   "10% Increased Damage"
+  ],
+  "why": "skills.txt and skilldesc.txt: aurarangecalc, calc1 and the synergy lines"
+ },
+ {
+  "page": "Curses",
+  "section": "Dark Pact",
+  "wiki_sha": "342dc45e0ac0c98c",
+  "find": "Dark Pact only removes one Curse per cast, and will not remove an enemy's final Curse if they only have one.",
+  "text": "",
+  "why": "left off: which curses Dark Pact removes is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Iron Maiden",
+  "wiki_sha": "5a2b97a10141da60",
+  "checked": [
+   "When Struck Sources"
+  ],
+  "why": "skills.txt and skilldesc.txt: calc1; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Iron Maiden",
+  "wiki_sha": "5a2b97a10141da60",
+  "find": "Iron Maiden's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Iron Maiden Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|-\n! scope=\"row\" | Duration (seconds)\n|<center>(4 seconds less than above)</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 11.3 yd, 4 s shorter, no synergies or Curse Mastery.",
+  "why": "skills.txt: the item version is the Iron Maiden Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+ },
+ {
+  "page": "Curses",
+  "section": "Iron Maiden",
+  "wiki_sha": "5a2b97a10141da60",
+  "find": "Damage reduced by 75% against Players (confirmed) and Pets/Mercenaries (unconfirmed)",
+  "text": "",
+  "why": "left off: the reduction against players and pets is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Life Tap",
+  "wiki_sha": "6fb1938ee08e9732",
+  "find": "Life Tap's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Life Tap Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>7.33</center>\n|-\n! scope=\"row\" | Life Steal +%\n|<center>8 + Soft Level</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 7.3 yd, life steal (8 + cast level)%, no synergies or Curse Mastery.",
+  "why": "skills.txt: the item version is the Life Tap Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+ },
+ {
+  "page": "Curses",
+  "section": "Life Tap",
+  "wiki_sha": "6fb1938ee08e9732",
+  "find": "Life Tap is a similar but distinct mechanic compared to Life Steal. Life Tap is unaffected by Difficulty and Drain Effectiveness modifiers, but is affected by Curse Duration Reduction & Curse Resistance.",
+  "text": "Life Tap is a similar but distinct mechanic compared to Life Steal. ",
+  "why": "left off: how difficulty and drain effectiveness apply is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Life Tap",
+  "wiki_sha": "6fb1938ee08e9732",
+  "checked": [
+   "Life Tap is a similar but distinct"
+  ],
+  "why": "the skill is a curse with its own event function"
+ },
+ {
+  "page": "Curses",
+  "section": "Life Tap",
+  "wiki_sha": "6fb1938ee08e9732",
+  "find": "'''On Striking Sources:''' [[Last Wish]] (10% cast level 11), [[Madness]] Runeword <span class=\"omod\">''(Removed from [[Dracul's Grasp]], [[Exile]], and other items)''</span>",
+  "text": "On Striking Sources: Last Wish (10% cast level 11), Madness (8% cast level 11)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
+  "section": "Terror",
+  "wiki_sha": "914342d7a07aa5c8",
+  "checked": [
+   "Duration",
+   "Radius"
+  ],
+  "why": "skills.txt and skilldesc.txt: par1, par2 and aurastatcalc1; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Terror",
+  "wiki_sha": "914342d7a07aa5c8",
+  "find": "'''When Struck Sources:''' [[Delirium]] (14% cast level 13), [[Boneflame]] (5% cast level 3)",
+  "text": "When Struck Sources: Delirium (14% cast level 13), Boneflame (5% cast level 3), Ars Al'Diabolos (15% cast level 1)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
+  "section": "Weaken",
+  "wiki_sha": "3eb22d71da99509a",
+  "checked": [
+   "On Striking Sources",
+   "On Casting Sources"
+  ],
+  "why": "skills.txt and skilldesc.txt: aurastatcalc1; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Weaken",
+  "wiki_sha": "3eb22d71da99509a",
+  "find": "Weaken's above properties describe it when cast by a Player. When cast automatically by an item* (see below),  it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Weaken Skill Changes*\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|}\n<nowiki>*</nowiki>Only applies to Doombringer and Blackleach Blade. Obsession, Ebonbane and Ondal's Almighty cast the \"true\" version of Weaken.",
+  "text": "Doombringer, Blackleach Blade and Smoke charges cast a fixed version: radius 11.3 yd, no synergies or Curse Mastery. Ebonbane, Ondal's Almighty and Obsession cast the full version.",
+  "why": "skills.txt: the item version is the Weaken Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+ },
+ {
+  "page": "Curses",
+  "section": "Weaken",
+  "wiki_sha": "3eb22d71da99509a",
+  "find": "'''On Striking Sources:''' [[Doombringer]] (14% cast level 21), [[Ebonbane]] (12% cast level 16), [[Ondal's Almighty]] (10% cast level 13), [[Blackleach Blade]] (5% cast level 5)",
+  "text": "'''On Striking Sources:''' [[Doombringer]] (14% cast level 21), [[Ebonbane]] (12% cast level 16), [[Ondal's Almighty]] (10% cast level 13), [[Blackleach Blade]] (25% cast level 5)",
+  "why": "uniqueitems.txt Blackleach Blade casts at 25%, as PD2's"
+ },
+ {
+  "page": "Curses",
+  "section": "Confuse",
+  "wiki_sha": "ca444782fbcd112d",
+  "checked": [
+   "Radius",
+   "Duration",
+   "Duration is reduced",
+   "When Struck Sources",
+   "On Striking Sources"
+  ],
+  "why": "skills.txt and skilldesc.txt: par1 and ln34; difficultylevels AiCurseDivisor; uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Attract",
+  "wiki_sha": "711d7e11e5592eaf",
+  "checked": [
+   "Mana Cost",
+   "Duration is reduced"
+  ],
+  "why": "skills.txt and skilldesc.txt: mana, aurastatcalc1; difficultylevels AiCurseDivisor"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "checked": [
+   "Enemy Attack Speed, Cast Speed",
+   "On Striking Sources",
+   "On Kill Sources"
+  ],
+  "why": "skills.txt and skilldesc.txt: aurastatcalc; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "find": "Decrepify's above properties describe it when cast by a Player. When cast automatically by an item (see below), it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Decrepify Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Duration\n|<center>(2 Seconds less than above)</center>\n|-\n! scope=\"row\" | Leap/Leap Attack Speed %\n|<center>-(19 + Soft Level)</center>\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|}",
+  "text": "Exile, Lawbringer, The Fetid Sprinkler and Executioner's Justice cast a fixed version: radius 11.3 yd, 2 s shorter, leap speed -(19 + cast level)%, no synergies or Curse Mastery. Ars Tor'Baalos and Void charges cast the full version.",
+  "why": "skills.txt: the item version is the Decrepify Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "find": "Decrepify can break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+  "text": "",
+  "why": "left off: whether a curse breaks an immunity is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "find": "'''On Striking Sources:''' [[Exile]] (25% cast level 14), [[Lawbringer]] (20% cast level 11), [[The Fetid Sprinkler]] (15% cast level 6)",
+  "text": "On Striking Sources: Exile (25% cast level 14), Lawbringer (20% cast level 11), The Fetid Sprinkler (15% cast level 6)\n\nWhen Struck Sources: Ars Tor'Baalos (15% cast level 1)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
+  "section": "Decrepify",
+  "wiki_sha": "a87b82844934ff9b",
+  "checked": [
+   "When Struck Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Curses",
+  "section": "Lower Resist",
+  "wiki_sha": "294e003f56afd58b",
+  "checked": [
+   "When Struck Sources",
+   "On Striking Sources",
+   "On Casting Sources"
+  ],
+  "why": "skills.txt and skilldesc.txt: aurastatcalc; proc rows and uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt"
+ },
+ {
+  "page": "Curses",
+  "section": "Lower Resist",
+  "wiki_sha": "294e003f56afd58b",
+  "find": "Lower Resist's above properties describe it when cast by a Player. When cast automatically by an item (see below), the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Lower Resist Skill Changes\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>9.33</center>\n|}",
+  "text": "Items that cast it use a fixed version: radius 9.3 yd, no synergies or Curse Mastery.",
+  "why": "skills.txt: the item version is the LowRes Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+ },
+ {
+  "page": "Curses",
+  "section": "Lower Resist",
+  "wiki_sha": "294e003f56afd58b",
+  "find": "Lower Resist can break Immunities. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+  "text": "",
+  "why": "left off: whether a curse breaks an immunity is not proven"
+ },
+ {
+  "page": "Curses",
+  "section": "Lower Resist",
+  "wiki_sha": "294e003f56afd58b",
+  "find": "'''On Striking Sources:''' [[RWWeapons#Rapture|Rapture]] (47% cast level 26), [[Pus Spitter]] (28% cast level 26), [[RWWeapons#Madness|Madness]] (19% cast level 26), [[Hadriel's Hand]] (25% cast level 21), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 1/6/15)",
+  "text": "'''On Striking Sources:''' [[RWWeapons#Rapture|Rapture]] (47% cast level 26), [[Pus Spitter]] (28% cast level 26), [[RWWeapons#Madness|Madness]] (19% cast level 26), [[Hadriel's Hand]] (25% cast level 21), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 1/1/6)",
+  "why": "magicsuffix.txt of Lower Resist, as PD2's"
+ },
+ {
+  "page": "Curses",
+  "section": "Lower Resist",
+  "wiki_sha": "294e003f56afd58b",
+  "find": "'''On Casting Sources:''' [[Mang Song's Lesson]] (12% cast level 11), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 1/6/15)",
+  "text": "'''On Casting Sources:''' [[Mang Song's Lesson]] (12% cast level 11), [[Item_Affixes#Equipment_Suffixes|Rare Item Suffix]] (8/10/12% cast level 1/1/6)",
+  "why": "magicsuffix.txt of Lower Resist, as PD2's"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Teeth",
+  "wiki_sha": "6b5484bfaa3bfc10",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "checked": [
+   "Melee Splash Radius"
+  ],
+  "why": "skills.txt aurastat2 inc_splash_radius 20"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "checked": [
+   "Poison Length"
+  ],
+  "why": "skills.txt ELen 50"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "* '''Poison Cloud Radius''': 2.66 Yards",
+  "text": "",
+  "why": "left off: the spread of the cloud missiles is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "A Poison Cloud will be released by Poison Strike's weapon hit and any enemy that dies while poisoned by Poison Strike.",
+  "text": "A Poison Cloud is released on every Poison Strike attack, hit or miss.",
+  "why": "PD2 ProjectDiablo.dll srvdo 164 and pd2rX srvdo 164 (docs/research/skills/necromancer-w11.md); left off: the cloud on death"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "Poison Strike does not break Poison Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
+  "text": "",
+  "why": "left off: poison pierce against immunes is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "checked": [
+   "Cooldown"
+  ],
+  "why": "skills.txt localdelay 50"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "checked": [
+   "Gains +3 Additional Absorb per point of Energy (includes Necromancer's 25 base Energy)"
+  ],
+  "why": "skills.txt aurastatcalc1 counts all Energy, the 25 base included"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "find": "'''When Struck Sources:''' [[Band of Skulls]] (6% cast level 28), [[Dark Adherent]] (5% cast level 18), [[Boneflesh]] & [[Bone]] (10% cast level 15)",
+  "text": "'''When Struck Sources:''' [[Band of Skulls]] (6% cast level 28), [[Dark Adherent]] (5% cast level 18), [[Boneflesh]] & [[Bone]] (10% cast level 15), [[Defender's Bile]] (1% cast level 25)",
+  "why": "uniqueitems.txt Defender's Bile casts Bone Armor when struck; missing on the wiki"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Armor",
+  "wiki_sha": "2284f3ce01d63305",
+  "checked": [
+   "When Struck Sources",
+   "On Casting Sources",
+   "On Striking Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt and runes.txt"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Corpse Explosion",
+  "wiki_sha": "fba1912b203e4eb7",
+  "find": "|5||5.33||5.66||6||6.33||6.66||7||7.33||7.66||8||8.33||8.66||9||9.33||9.66||10||10.33||10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66",
+  "text": "",
+  "why": "left off: the skill tooltip's radius formula differs from the settled rule"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Corpse Explosion",
+  "wiki_sha": "fba1912b203e4eb7",
+  "checked": [
+   "Additional Damage"
+  ],
+  "why": "skills.txt and skilldesc.txt: calc1 par1 5, calc2 par2 10, calc3 par5 50"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Wall",
+  "wiki_sha": "f0a694caa1e4bf50",
+  "checked": [
+   "Duration",
+   "Mana Cost",
+   "Cooldown"
+  ],
+  "why": "skills.txt par2 600, mana 17, localdelay 25"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "checked": [
+   "Poison Length"
+  ],
+  "why": "skills.txt ELen 75"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "find": "* '''Poison Cloud Radius''': 4 Yards",
+  "text": "",
+  "why": "left off: the spread of the cloud missiles is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "find": "* '''Maximum Simultaneous Corpses''': 10",
+  "text": "",
+  "why": "left off: the srvdo code reads no corpse cap; needs a game check"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "find": "*Poison Dagger: +22% Damage per Level",
+  "text": "*Poison Strike: +22% Damage per Level",
+  "why": "the skill's displayed name is Poison Strike"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Desecrate",
+  "wiki_sha": "da6d255eb0636cea",
+  "checked": [
+   "Corpses created by Desecrate"
+  ],
+  "why": "srvdo 161 picks from the level's monster list (necromancer-w13.md)"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Spear",
+  "wiki_sha": "3af29e23bb93c720",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Prison",
+  "wiki_sha": "212341fa67f7defb",
+  "checked": [
+   "Duration",
+   "Cooldown"
+  ],
+  "why": "skills.txt par2 600, localdelay 125"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "checked": [
+   "Poison Length",
+   "Mana Cost"
+  ],
+  "why": "skills.txt ELen 50 and mana"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "* Poison nova's 22-28 scaling reduced from 16-16 to 12-12",
+  "text": "* Poison nova's 22-28 scaling reduced from 14-14 to 12-12",
+  "why": "the wiki's Season 3 patch page says 14-14 to 12-12"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "* Poison novas 28+ scaling reduced from 22-22 to 14-14",
+  "text": "* Poison novas 28+ scaling reduced from 18-18 to 14-14",
+  "why": "the wiki's Season 3 patch page says 18-18 to 14-14"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Bone Spirit",
+  "wiki_sha": "f402973d4160e660",
+  "find": "* '''Range''': 44.68 yards",
+  "text": "",
+  "why": "left off: a range worked out from missile speed and life is not proven"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Strike",
+  "wiki_sha": "ccec8998243b67ff",
+  "find": "Listed Poison Damage is the rounded total over the 2 second duration. For calculating total character Poison Damage, the below \"per-frame\" unrounded damage numbers may be useful:",
+  "text": "Listed Poison Damage is the rounded total over the 2 second duration.",
+  "why": "skills.txt ELen 50; the per-frame table is not on our page"
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Poison Nova",
+  "wiki_sha": "7e008c8d67bdf801",
+  "find": "Listed Poison Damage is the rounded total over the 2 second duration. See Below for \"per-frame\" unrounded damage numbers:",
+  "text": "Listed Poison Damage is the rounded total over the 2 second duration.",
+  "why": "skills.txt ELen 50; the per-frame table is not on our page"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Skeleton Mastery",
+  "wiki_sha": "b84a0d1a3551db6b",
+  "checked": [
+   "Many of the Attributes"
+  ],
+  "why": "skills.txt formulas of the summons; skilldesc.txt lists fewer"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeleton Warrior",
+  "wiki_sha": "f6bd668c210fe470",
+  "checked": [
+   "Skeleton Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeleton Warrior",
+  "wiki_sha": "f6bd668c210fe470",
+  "checked": [
+   "Number of Warriors can be increased"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeleton Warrior",
+  "wiki_sha": "f6bd668c210fe470",
+  "find": "Despite appearing to wear Shields, Skeleton Warriors do not Block.",
+  "text": "",
+  "why": "left off: monstats ToBlock 3; needs a game check"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Clay Golem",
+  "wiki_sha": "d3907f96c3f53b75",
+  "checked": [
+   "Cooldown",
+   "Golem Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt localdelay 25; skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Golem Mastery",
+  "wiki_sha": "8292057efd20fce5",
+  "find": "Number of Golems can be increased further with the [[Dominion]] Runeword. Golems can be any combination of Golem types, except for Iron Golem which has a limit of 1.",
+  "text": "Number of Golems can be increased further with the Dominion Runeword. Golems can be any combination of Golem types. The Iron Golem takes no golem place and is limited to 1.",
+  "why": "pd2rX: the Iron Golem takes no golem place (docs/deviations/07-engine-approximated-1.md, Golem start); skills.txt petmax 1"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Skeleton Mastery (Soft Level Bonuses)",
+   "+% Elemental Skill Damage/Mastery (Each Element to Matching Mage)"
+  ],
+  "why": "skills.txt formulas read the synergy skill's level with lvl (soft levels count); skills.txt aurastatcalc2-5 add the owner's mastery stats"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Number of Magi can be increased"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "find": "Each summoned Mage uses a random element:",
+  "text": "Mage damage is without Skeleton Mastery, which adds 1 missile level per level.",
+  "why": "left off: the random element needs a code read of srvdo 31; skills.txt sumsk1calc adds Skeleton Mastery's level to the missile level"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Necromage Missile Poison Length"
+  ],
+  "why": "missiles.txt necromage1 ELen 12"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Raise Skeletal Mage",
+  "wiki_sha": "eb8a8eb454295464",
+  "checked": [
+   "Necromage Missile projectiles"
+  ],
+  "why": "missiles.txt necromage1-4 have no CollideKill"
+ },
+ {
+  "page": "Summoning Spells",
+  "section": "Blood Golem",
+  "wiki_sha": "a22850e40bc331b9",
+  "checked": [
+   "Cooldown",
+   "Golem Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt localdelay 25; skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "checked": [
+   "Skeleton Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "checked": [
+   "Number of Archers can be increased"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "find": "Archers have 100% Pierce.",
+  "text": "",
+  "why": "left off: arrow pierce needs a code read or a game check"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "checked": [
+   "Cooldown",
+   "Mana Cost",
+   "Maximum Iron Golems",
+   "Golem Mastery (Soft Level Bonuses)"
+  ],
+  "why": "skills.txt: localdelay 25, mana 35, petmax 1; skills.txt formulas read the synergy skill's level with lvl (soft levels count)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "Iron Golem will equip and benefit from the properties of the item it is made from. This includes Auras and \"Chance to Cast\" effects.",
+  "text": "",
+  "why": "left off: what the golem takes from its item needs a game check (srvdo 57)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "If Iron Golem is unsummoned or overridden by another Golem, the item used to make Iron Golem will fall to the ground. If Iron Golem is killed by an Enemy, the item is destroyed.",
+  "text": "",
+  "why": "left off: the item drop needs a game check (srvdo 57)"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "<p>* Iron Golem will still turn green and receive the \"Poisoned\" status, but will take no damage from Poison.</p>",
+  "text": "Iron Golem takes no damage from Poison.",
+  "why": "monstats.txt ResPo 100 on every difficulty; the green colour is not proven"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Iron Golem",
+  "wiki_sha": "a370e09ace5ad6f2",
+  "find": "* Max 1 Iron Golem, but shares the \"maximum amount of Golems\" with other golems.",
+  "text": "* Max 1 Iron Golem.",
+  "why": "pd2rX: the Iron Golem takes no golem place"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Blood Warp",
+  "wiki_sha": "b4a59f2e774a7693",
+  "checked": [
+   "Life Cost",
+   "Mana Cost"
+  ],
+  "why": "skills.txt: calc1 12, min(ln34,60), mana 10"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Blood Warp",
+  "wiki_sha": "b4a59f2e774a7693",
+  "find": "If cast again before Life is fully recovered, the Regen resets and unrecovered Life is lost.",
+  "text": "",
+  "why": "left off: recasting during the regeneration needs a code read of srvdo 190"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Fire Golem",
+  "wiki_sha": "9d451b394312eca5",
+  "checked": [
+   "Cooldown",
+   "Golem Mastery (Soft Level Bonuses)",
+   "+% Fire Skill Damage/Mastery"
+  ],
+  "why": "skills.txt localdelay 25; skills.txt formulas read the synergy skill's level with lvl (soft levels count); passivecalc4 adds the owner's fire mastery"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Fire Golem",
+  "wiki_sha": "9d451b394312eca5",
+  "checked": [
+   "Fire Golem's Base"
+  ],
+  "why": "skills.txt FireGolem has no damage percent passive and monstats.txt no damage columns growing"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Revive",
+  "wiki_sha": "19f7b1acf39d3dd2",
+  "checked": [
+   "Mana Cost",
+   "Number of Revives can be increased",
+   "Revives have +50% Velocity"
+  ],
+  "why": "skills.txt: mana 45, Param5 50; uniqueitems.txt, setitems.txt, sets.txt and runes.txt extra-* properties list these"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Revive",
+  "wiki_sha": "19f7b1acf39d3dd2",
+  "find": "Revives retain most of their Attributes, Skills and AI behavior they had as enemies, and thus have an extremely wide variety of potential stats, skills, & damage. ",
+  "text": "",
+  "why": "left off: the revived monster's skill filter needs a code read"
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Revive",
+  "wiki_sha": "19f7b1acf39d3dd2",
+  "find": ": Notable exclusions to Revive abilities are any Skills that Buff or Heal, and Skills that spawn or resurrect other creatures.",
+  "text": "",
+  "why": "left off: the revived monster's skill filter needs a code read"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Might",
+  "wiki_sha": "232755a2639b9bd1",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Fire",
+  "wiki_sha": "41bc14d06a206208",
+  "checked": [
+   "Aura Damage Frequency"
+  ],
+  "why": "skills.txt perdelay 25"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Fire",
+  "wiki_sha": "41bc14d06a206208",
+  "find": "'''Other Sources:''' [[Dragon (Chest)]] (level 12), [[Dragon (Shield)]] (level 12), [[Hand of Justice]] (level 12), [[Flamebellow]] (level 26-28)",
+  "text": "Other Sources: Dragon (Chest) (level 12), Dragon (Shield) (level 12), Hand of Justice (level 14), Flamebellow (level 26-28)",
+  "why": "runes.txt: Hand of Justice gives Holy Fire 14; PD2's runes table has the same"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Thorns",
+  "wiki_sha": "b3be8f99bc9acece",
+  "find": "\"Double Open Wounds\" is the chance to apply a second stack of Open Wounds - this only can occur when the first stack is successfully applied.",
+  "text": "\"Double Open Wounds\" is the chance of a second Open Wounds attempt. Each attempt rolls your Open Wounds chance, so two stacks need both to succeed, and the second can apply when the first failed.",
+  "why": "plugin/core-rules/skill/thorns.cpp, ported from PD2's ProjectDiablo.dll event 6, calls Open Wounds twice; the second only rolls the aura's chance"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Thorns",
+  "wiki_sha": "b3be8f99bc9acece",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Blessed Aim",
+  "wiki_sha": "e7faa2c43033f75b",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "find": "Only the wielder of Concentration Aura gets the Blessed Hammer Damage, not any allies affected by it.",
+  "text": "",
+  "why": "left off: no table cell or tooltip line says who gets the Blessed Hammer bonus"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Freeze",
+  "wiki_sha": "c58bd1106057c402",
+  "checked": [
+   "Radius",
+   "Aura Damage Frequency"
+  ],
+  "why": "skills.txt Param1 subtiles x 2/3; skills.txt perdelay 25"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Freeze",
+  "wiki_sha": "c58bd1106057c402",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "hireling.txt: the Act 2 rows with Holy Freeze (Id 34) have Act 6, so nobody can hire them; uniqueitems.txt and runes.txt give the items"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Holy Shock",
+  "wiki_sha": "9cb5e6640e5f0b76",
+  "checked": [
+   "Radius",
+   "Aura Damage Frequency",
+   "Other Sources"
+  ],
+  "why": "skills.txt Param1 subtiles x 2/3; skills.txt perdelay 25; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Sanctuary",
+  "wiki_sha": "c12a014e749c9910",
+  "find": "* '''The wielder of Sanctuary Aura ignores the Physical Resistance/Immunity of Undead enemies",
+  "text": "",
+  "why": "left off: D2R ignores undead physical resistance only through skill_bypass_undead, which no pd2rX row or plugin gives (state 47 unhandled); 2071 scratch/DIFF-35.md"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Sanctuary",
+  "wiki_sha": "c12a014e749c9910",
+  "find": "** Does not work against \"[[Monsters#Prime_Evils|Prime Evils]]\" and only applies to the wielder of the Aura, not any allies affected by it.",
+  "text": "",
+  "why": "left off with the sentence it qualifies"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Sanctuary",
+  "wiki_sha": "c12a014e749c9910",
+  "checked": [
+   "Radius",
+   "Aura Damage Frequency",
+   "Sanctuary Aura can break Magic Immunity",
+   "Other Sources"
+  ],
+  "why": "skills.txt Param1 subtiles x 2/3; skills.txt perdelay 25; plugin/core-rules/skill/immune_resist_cut.cpp; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Fanaticism",
+  "wiki_sha": "b5f1b52cf8624cf7",
+  "find": "'''Other Sources:''' [[Beast]] (level 8-10), [[Faith]] (level 12-15)",
+  "text": "Other Sources: Beast (level 8-10), Faith (level 12-15), Mania (level 1)",
+  "why": "runes.txt Runeword172, named Mania in game, has Fanaticism 1"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Conviction",
+  "wiki_sha": "77dc485ecb958fa6",
+  "checked": [
+   "Conviction Aura can break Immunities",
+   "Other Sources"
+  ],
+  "why": "plugin/core-rules/skill/immune_resist_cut.cpp; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "find": "|-\n! scope=\"row\" | Blessed Hammer Damage +%\n|30||37||45||52||60||67||75||82||90||97||105||112||120||127||135||142||150||157||165||172||180||187||195||202||210||217||225||232||240||247||255||262||270||277||285||292||300||307||315||322||330||337||345||352||360||367||375||382||390||397||405||412||420||427||435||442||450||457||465||472\n",
+  "text": "",
+  "why": "left off: the Blessed Hammer share of Concentration is engine code, not read"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Prayer",
+  "wiki_sha": "cb5c276adef7fdf8",
+  "checked": [
+   "Prayer's active Healing is not normal Life Replenish",
+   "Only the wielder of Prayer Aura pays the Mana Cost"
+  ],
+  "why": "skills.txt Prayer: perdelay 50, aurastat1 hitpoints, passivestat1 hpregen, mana on the caster's row"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Prayer",
+  "wiki_sha": "cb5c276adef7fdf8",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "hireling.txt: the Act 2 rows with Prayer (Id 30) have Act 6, so nobody can hire them; the Act 3 mercenary and runes.txt Purity give it"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Prayer",
+  "wiki_sha": "cb5c276adef7fdf8",
+  "find": "* Prayer now costs 1 mana every 2 seconds",
+  "text": "",
+  "why": "left out: skills.txt minmana 2, so Prayer never costs 1 mana"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Resist Fire",
+  "wiki_sha": "6b83232cf6d54598",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Resist Cold",
+  "wiki_sha": "d4c49feee3b551f0",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Resist Lightning",
+  "wiki_sha": "e46d40e0934f6e01",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Defiance",
+  "wiki_sha": "fe2a05cc2efce62c",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": "Poison and Curse Duration Reduction has a cap of -75%, however Poison (but not Curse) Duration has a +100% penalty in Hell Difficulty making its effective cap -175%.",
+  "text": "",
+  "why": "left off: the cap and the Hell penalty are not read from engine code"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": "Cleansing Aura's active Curse/Poison Duration Reduction works independently from matching stats on equipment (and Cleansing's own Passive bonus):",
+  "text": "",
+  "why": "left off: the pulse is engine code, not read"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": ": Instead of reducing the total Duration when the Curse/Poison is inflicted, Cleansing \"pulses\" its effect every 2 seconds, reducing a Curse/Poison's remaining Duration by the Aura's percentage.",
+  "text": "",
+  "why": "left off: the pulse is engine code, not read"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "find": "'''Other Sources:''' [[Mercenaries#Auras|Act 3 Mercenary]], [[Plague]] (level 15-17)",
+  "text": "Other Sources: Act 3 Mercenary, Plague (level 15-17), Cure (level 1)",
+  "why": "runes.txt Cure has Cleansing 1"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Vigor",
+  "wiki_sha": "a8d811fc375cd63b",
+  "checked": [
+   "Vigor's active Movement Speed bonus",
+   "Other Sources"
+  ],
+  "why": "skills.txt Vigor: aurastat3 velocitypercent, passivestat1 item_fastermovevelocity; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Meditation",
+  "wiki_sha": "81979b34c9bab598",
+  "find": "'''Other Sources:''' [[Mercenaries#Auras|Act 1 Mercenary]], [[Insight]] (level 12-17)",
+  "text": "Other Sources: Act 1 Mercenary, Insight (level 12-17), Warlord's Glory set (level 10)",
+  "why": "sets.txt: the full Warlord's Glory set gives Meditation 10"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Redemption",
+  "wiki_sha": "c82142fbe94b943c",
+  "checked": [
+   "Only the wielder of Redemption Aura",
+   "Other Sources"
+  ],
+  "why": "skills.txt Redemption: no auratargetstate, so only the caster recovers; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Salvation",
+  "wiki_sha": "64e26ed14aca7a61",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Salvation",
+  "wiki_sha": "64e26ed14aca7a61",
+  "find": "* starting bonus to each elements reduced from 5% to 3%",
+  "text": "",
+  "why": "left out: aurastatcalc4-6 are edmx/2, so level 1 gives 1%"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Zeal",
+  "wiki_sha": "d413fb711514d2bf",
+  "checked": [
+   "Attacks",
+   "Melee Splash Radius for Attacks",
+   "Other Sources"
+  ],
+  "why": "skills.txt Zeal: calc1 min(par5+l-1, par6); splash +20 per hit (server rules #1936); runes.txt and uniqueitems.txt give these skills"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Holy Bolt",
+  "wiki_sha": "60b0cc0abc3317fa",
+  "checked": [
+   "Holy Bolts pierce enemies and allies."
+  ],
+  "why": "missiles.txt holybolt has no CollideKill"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Smite",
+  "wiki_sha": "81c3133acfa965c2",
+  "checked": [
+   "Melee Splash Radius"
+  ],
+  "why": "skills.txt Smite Param5 20; melee_splash.cpp"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Smite",
+  "wiki_sha": "81c3133acfa965c2",
+  "find": "Smite has not mechanically changed in Project Diablo 2, but many items and Skills that made Smite so powerful in Lord of Destruction (e.g., [[Grief]], [[Life Tap]]) have changed. ",
+  "text": "PD2 changed Smite's damage and added Crushing Blow and melee splash. Many items and Skills that made Smite so powerful in Lord of Destruction (e.g., Grief, Life Tap) have also changed.",
+  "why": "skills.txt Smite calc3, EMax and Param5 against 1.13c; the page's own changelog"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Smite",
+  "wiki_sha": "81c3133acfa965c2",
+  "find": "[[Game_Mechanics#Life_and_Mana_Steal|Life & Mana Steal]] work on Smite Damage in Project Diablo 2.",
+  "text": "",
+  "why": "left off: leech on Smite needs one live hit"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "checked": [
+   "Melee Splash Radius",
+   "Mana Cost"
+  ],
+  "why": "melee_splash.cpp; skills.txt Sacrifice mana 0"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "find": "* '''Damage to Self''': 3% of Maximum Life",
+  "text": "* '''Damage to Self''': 3% of the physical damage dealt by the hit, counted up to the target's current Life. Damage reduction lowers this cost, and it cannot take the Paladin below 4 Life.",
+  "why": "D2R srvdo 64 (0x5645c0): calc2 3% of the queued physical damage or the target's life, floor Param4 4; sacrifice_hit_flag.cpp; 2071 scratch/DIFF-35.md"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "find": "For a detailed explanation of Sacrifice's mechanics, see below.",
+  "text": "",
+  "why": "left out: the mechanics block is not shown"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Sacrifice",
+  "wiki_sha": "b5e694adaa3912ab",
+  "find": "* Now cost 3% of your maximum health instead of a % of your physical damage",
+  "text": "",
+  "why": "left off: PD2's rule; pd2rX's cost is 3% of the physical damage dealt (2071 scratch/DIFF-35.md)"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Holy Light",
+  "wiki_sha": "3b0b91b7e00a0cb5",
+  "find": "*Prayer: +5-10 Life Healed per Level",
+  "text": "",
+  "why": "left out: our tooltip synergy line says the same"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Holy Light",
+  "wiki_sha": "3b0b91b7e00a0cb5",
+  "checked": [
+   "Damage/Healing Radius",
+   "When targeting an Ally",
+   "When targeting an Enemy"
+  ],
+  "why": "aurarangecalc 6; holy_light.cpp halfHeal/halfDamage; Prayer flat heal from par6/par7"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Charge",
+  "wiki_sha": "9b914c0ca9c339be",
+  "find": "! scope=\"row\" | Melee Splash Radius +%",
+  "text": "",
+  "why": "the wiki's table is by distance, not by level"
+ },
+ {
+  "page": "Combat Skills (Paladin)",
+  "section": "Charge",
+  "wiki_sha": "9b914c0ca9c339be",
+  "find": "*'''Mana Cost''': 9",
+  "text": "Melee Splash Radius by distance charged: +20% from 2.66 yards, +40% from 5.33 yards, +60% from 8 yards.",
+  "why": "charge.cpp distance/4*20"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Vengeance",
+  "wiki_sha": "7966d260ace24c38",
+  "checked": [
+   "Cold Length",
+   "Damage Radius",
+   "Damage Chain Distance",
+   "Other Sources"
+  ],
+  "why": "skills.txt Vengeance: ELen 80, aurarangecalc 7, Param6 24; runes.txt and uniqueitems.txt give these skills"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Vengeance",
+  "wiki_sha": "7966d260ace24c38",
+  "find": "For a detailed explanation of Vengeance's mechanics, see below.",
+  "text": "The hit deals normal weapon damage. The burst deals the skill's damage plus the gear's own fire, cold and lightning damage.",
+  "why": "plugin/core-rules/skill/vengeance.cpp MeleeHit and RollVengeance: no physical damage is converted; 2071 scratch/DIFF-35.md"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Vengeance",
+  "wiki_sha": "7966d260ace24c38",
+  "find": "* Level 1 chain chance increased from 16% to 24%",
+  "text": "* Level 1 chain chance increased from 16% to 22%",
+  "why": "skills.txt Vengeance calc4 min(ln34,95), Param3 22"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Blessed Hammer",
+  "wiki_sha": "0abc2d03d02c4c89",
+  "checked": [
+   "Blessed Hammers phase through",
+   "Blessed Hammer receives increased damage"
+  ],
+  "why": "research/skills/w20-blessed-hammer.md mask 0x180; skills.txt calc1=par1"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Joust",
+  "wiki_sha": "47b46b2d71f54f75",
+  "checked": [
+   "Movement Speed Duration",
+   "Joust minimizes its cooldown",
+   "Joust's Cooldown can be reduced",
+   "Other Sources"
+  ],
+  "why": "skills.txt Joust: auralencalc 50, localdelay max(104-l*5/2,38) less the joustreduction stats"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Fist of the Heavens",
+  "wiki_sha": "8ebfbf7f160cb0de",
+  "checked": [
+   "Fist of the Heavens strikes"
+  ],
+  "why": "skills.txt FoH: calc4 ln12 (50); the bolt has no heal"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Holy Sword",
+  "wiki_sha": "095736474f64f56b",
+  "checked": [
+   "Internal Cooldown",
+   "Parry Chance is improved",
+   "Maximum Parry Chance",
+   "Dexterity has no effect"
+  ],
+  "why": "skills.txt Conversion aurastatcalc1 dm56+toblock/5; holy_sword_parry.cpp"
+ },
+ {
+  "page": "Combat Skills (Paladin) 2",
+  "section": "Holy Nova",
+  "wiki_sha": "545bbd39a033fa9d",
+  "checked": [
+   "Cooldown"
+  ],
+  "why": "skills.txt Holy Nova localdelay 100"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blade Dance",
+  "wiki_sha": "383fdbf95cdec77d",
+  "checked": [
+   "Required Items: Chaos runeword",
+   "Blade Dance is a modified version of Whirlwind. It hits once every 0.24 seconds (6 frames) when using a single weapon or twice every 0.24 seconds when dual-wielding."
+  ],
+  "why": "skills.txt Blade Dance Param3 6; runes.txt, uniqueitems.txt and setitems.txt give these skills"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blade Dance",
+  "wiki_sha": "383fdbf95cdec77d",
+  "find": "Blade Dance is categorized as an Assassin [[Martial Arts]] skill; in addition to ''\"+X to All Skills''\", it also benefits from \"''+X to Assassin Skills''\" and \"''+X to Martial Arts (Assassin Only)''\" affixes.",
+  "text": "Blade Dance is an Assassin skill: +X to All Skills and +X to Assassin Skills raise it.",
+  "why": "skills.txt charclass ass; whether +Martial Arts applies is unproven (skilldesc SkillPage 0)"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blink",
+  "wiki_sha": "fac343a24364053b",
+  "checked": [
+   "Required Items: Spellsteel, Enigma runeword, or Naj's Puzzler",
+   "Blink is identical to Teleport, except it does not cause the spell damage penalty added in Project Diablo 2."
+  ],
+  "why": "skills.txt Blink has no aurastate, Teleport has teleportdebuff; runes.txt, uniqueitems.txt and setitems.txt give these skills"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Blink",
+  "wiki_sha": "fac343a24364053b",
+  "find": "*<b>Mana Cost:</b> 0",
+  "text": "",
+  "why": "left off: whether a cast from charges takes no mana needs a live cast"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Bone Nova",
+  "wiki_sha": "4853196a4a2ad0cd",
+  "checked": [
+   "Required Items: The Third Eye",
+   "Item Effect: 12% Chance to Cast Level 25 Bone Nova on Casting"
+  ],
+  "why": "uniqueitems The Third Eye cast-skill 12/25"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Bone Nova",
+  "wiki_sha": "4853196a4a2ad0cd",
+  "find": "Bone Nova sends [[Teeth]]-like projectiles in all directions.",
+  "text": "",
+  "why": "the same words are the entry's description"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Lesser Fade",
+  "wiki_sha": "87d17e2cf8aeb22c",
+  "checked": [
+   "Required Items: Spirit Ward",
+   "Item Effect: 35% Chance to Cast Level 10 Lesser Fade when Struck",
+   "Duration: 30 Seconds",
+   "Lesser Fade does not stack with Fade or Burst of Speed, and will override them.",
+   "Because this skill is cast automatically by Spirit Ward, it will always be level 10."
+  ],
+  "why": "uniqueitems Spirit Ward gethit-skill 35/10; skills.txt Lesser Fade Param5 750, aurastate fade"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Vampire Form",
+  "wiki_sha": "64f4ef56fa2df19c",
+  "checked": [
+   "Required Items: Trang-Oul's Avatar (complete set)",
+   "Vampire Form in Project Diablo 2 is an active, castable transformation like Werewolf or other shapeshifting skills.",
+   "This skill changes your character's physical appearance into a Vampire, and grants the following while transformed:"
+  ],
+  "why": "sets.txt oskill; skills.txt Vampire Form"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Vampire Form",
+  "wiki_sha": "64f4ef56fa2df19c",
+  "find": "Vampire Form has different (slower) [[Breakpoints]] for Faster Cast Rate:",
+  "text": "",
+  "why": "left off: the cast breakpoints need the animation data or a live count"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Delirium Form",
+  "wiki_sha": "6a9d9fa95e4a469a",
+  "checked": [
+   "Required Items: Delirium Runeword",
+   "Delirium Form in Project Diablo 2 is an active, castable transformation like Werewolf or other shapeshifting skills.",
+   "Players cannot use abilities while in Delirium Form."
+  ],
+  "why": "runes.txt Delirium oskill; states delerium restrict"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Delirium Form",
+  "wiki_sha": "6a9d9fa95e4a469a",
+  "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act3-bonefetish.shtml Bone Fetish], and grants the following while transformed:",
+  "text": "While transformed, you gain the following:",
+  "why": "the model the form takes needs a look in game (states gfxclass)"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Cow Form",
+  "wiki_sha": "28e07a25684b13e9",
+  "checked": [
+   "Required Items: Cow King's Leathers (complete set)",
+   "Cow Form in Project Diablo 2 is an active, castable transformation like Werewolf or other shapeshifting skills.",
+   "Players cannot use abilities while in Cow Form."
+  ],
+  "why": "sets.txt oskill; states cowset restrict"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Cow Form",
+  "wiki_sha": "28e07a25684b13e9",
+  "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act1-cow.shtml Hell Bovine], and grants the following while transformed:",
+  "text": "While transformed, you gain the following:",
+  "why": "the model the form takes needs a look in game (states gfxclass)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Auras",
+  "wiki_sha": "6d9ee4e4af6d1c52",
+  "checked": [
+   "Most Mercenaries from all acts now have auras",
+   "The difficulty in which a Mercenary is hired"
+  ],
+  "why": "hireling.txt gives every difficulty the same aura"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Dodge",
+  "wiki_sha": "efe2fca3bda2b8e9",
+  "checked": [
+   "Rogue Scouts have Level 5 Dodge"
+  ],
+  "why": "hireling.txt Level5 5, no level growth; skills.txt reqlevel"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Evade",
+  "wiki_sha": "1df2e14a8506ba0c",
+  "checked": [
+   "Rogue Scouts have Level 5 Evade"
+  ],
+  "why": "hireling.txt Level5 5, no level growth; skills.txt reqlevel"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Fire Arrow (Mercenary-Only)",
+  "wiki_sha": "fb6d75b226398bab",
+  "checked": [
+   "Number of Arrows",
+   "Range",
+   "100% of Weapon Damage",
+   "Merc Fire Arrow does not cause Burning Ground."
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row; missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Cold Arrow (Mercenary-Only)",
+  "wiki_sha": "2cab35b1c8ee95fa",
+  "checked": [
+   "Number of Arrows",
+   "Range"
+  ],
+  "why": "missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Cold Arrow (Mercenary-Only)",
+  "wiki_sha": "2cab35b1c8ee95fa",
+  "find": "50% Weapon Damage added to Skill Damage, and 50% of Physical Damage converted to Cold Damage",
+  "text": "100% of Weapon Damage added to Skill Damage, and 50% of Physical Damage converted to Cold Damage",
+  "why": "skills.txt Merc Cold Arrow SrcDam 128, as Fire Arrow"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Cold Arrow (Mercenary-Only)",
+  "wiki_sha": "2cab35b1c8ee95fa",
+  "find": "[[Frozen Sorrow]]'s additional Arrows affix does not affect Merc Cold Arrow; the + Cold Skills does.",
+  "text": "The additional Arrows of Frozen Sorrow do not affect Merc Cold Arrow.",
+  "why": "skills.txt Merc Cold Arrow has no multiple-arrow function (srvdofunc)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Magic Arrow (Mercenary-Only)",
+  "wiki_sha": "5552b6c1be63636f",
+  "checked": [
+   "Number of Arrows",
+   "Range",
+   "75% Weapon Damage"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row; missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Fire Ball (Mercenary-Only)",
+  "wiki_sha": "093039b0eb3ea2ee",
+  "checked": [
+   "Range"
+  ],
+  "why": "missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Meteor (Mercenary-Only)",
+  "wiki_sha": "9768b5c0b0482e79",
+  "checked": [
+   "Cooldown",
+   "Radius",
+   "Fire Duration"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row: localdelay 16, Param1 6, Param3 12"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Fire Mastery (Mercenary-Only)",
+  "wiki_sha": "b4a831e16120791c",
+  "find": "Merc Fire Mastery does not break Fire Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information. ",
+  "text": "Merc Fire Mastery does not break Fire Immunity.",
+  "why": "pierce does nothing at 100 resistance or more"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Fire Mastery (Mercenary-Only)",
+  "wiki_sha": "b4a831e16120791c",
+  "checked": [
+   "Merc Fire Mastery's Fire Damage +%"
+  ],
+  "why": "skills.txt A3 Mastery Fire passivecalc1"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Ice Blast (Mercenary-Only)",
+  "wiki_sha": "39148ea1c427e23c",
+  "checked": [
+   "Range",
+   "Freeze Length"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row; missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Blizzard (Mercenary-Only)",
+  "wiki_sha": "7f83bcd7a9f9b822",
+  "checked": [
+   "Cold Length",
+   "Radius",
+   "Shard Damage Radius",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row: ELen 100, Param1 7, localdelay 25"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Cold Mastery (Mercenary-Only)",
+  "wiki_sha": "06f6295355091110",
+  "find": "Merc Cold Mastery does not break Cold Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information. ",
+  "text": "Merc Cold Mastery does not break Cold Immunity.",
+  "why": "pierce does nothing at 100 resistance or more"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Cold Mastery (Mercenary-Only)",
+  "wiki_sha": "06f6295355091110",
+  "checked": [
+   "Merc Cold Mastery's Cold Damage +%"
+  ],
+  "why": "skills.txt A3 Mastery Cold passivecalc1"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Lightning (Mercenary-Only)",
+  "wiki_sha": "1206a66ed7d4c01f",
+  "checked": [
+   "Range"
+  ],
+  "why": "missiles.txt Vel x Range / 32 (settled in game)"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Static Field (Mercenary-Only)",
+  "wiki_sha": "037dff15df2ca1d7",
+  "checked": [
+   "Reduces enemy's current Life",
+   "Duration",
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt of the skill's row: Param1 8, auralencalc 325, localdelay 50; difficultylevels StaticFieldMin"
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Lightning Mastery (Mercenary-Only)",
+  "wiki_sha": "877386201ca8ffb3",
+  "checked": [
+   "Merc Lightning Mastery's Lightning Damage +%"
+  ],
+  "why": "skills.txt A3 Mastery Ltng passivecalc1"
+ },
+ {
+  "page": "Ascendant Skills",
+  "section": "Curse Mastery",
+  "wiki_sha": "f548977e689c02d1",
+  "checked": [
+   "The Dark Ascendant's Curse Mastery",
+   "This means one additional curse"
+  ],
+  "why": "hireling.txt gives Curse Mastery level 11 without growth"
+ },
+ {
+  "page": "Ascendant Skills",
+  "section": "Amplify Damage (Mercenary-Only)",
+  "wiki_sha": "031799556e868b26",
+  "checked": [
+   "Radius"
+  ],
+  "why": "skills.txt A4 AmpDmg Param1 12"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Bolt",
+  "wiki_sha": "5cd957bd66484188",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Bolt",
+  "wiki_sha": "5cd957bd66484188",
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "checked": [
+   "Mana Required to Begin Casting",
+   "Enemy Fire Resistance is reduced",
+   "Inferno can break",
+   "Inferno is a channeled"
+  ],
+  "why": "skills.txt and missiles.txt: startmana 4, auralencalc 10, values per frame x 25; ImmuneHalved for immunity"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "find": "* '''Startup Time''': 0.12 Seconds (3 frames)",
+  "text": "",
+  "why": "left off: the animation's frames are not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "checked": [
+   "Cooldown",
+   "Caster has Cannot be Frozen",
+   "Phasing allows"
+  ],
+  "why": "skills.txt and missiles.txt: localdelay 50, passivecalc2, blaze phasing code; 75 frames a second"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "checked": [
+   "Explosion Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "* '''Burning Duration (Explosion)''': 1.4 Seconds (35 frames)",
+  "text": "",
+  "why": "left off: the burning's duration is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "* '''Burning Duration (Trail)''': 2.4 Seconds (60 frames)",
+  "text": "",
+  "why": "left off: the burning's duration is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "Blaze's damage is \"Burning\" Damage, which is applied every frame (x3 times due to how burning ground works). Values here are per second (75x the game file data) and rounded. See below for unrounded per-frame data:",
+  "text": "The trail's damage is \"Burning\" damage, shown per second. The explosion hits once, for far less than the skill's tooltip says.",
+  "why": "skills.txt and missiles.txt: skilldesc.txt Blaze desccalca4 (enms*25*3/256); the explosion is one hit of missiles.txt blaze2ignite, measured in game at levels 1 and 19 (Diablo#2070)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "find": "Despite the in-game skill description, both components of Blaze are per-second Burning damage.",
+  "text": "",
+  "why": "left off: the explosion is one hit, not burning damage (measured in game, Diablo#2070)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Wall",
+  "wiki_sha": "b1b0fade0acda3c3",
+  "checked": [
+   "Fire Duration",
+   "Cooldown",
+   "Fire Wall's damage"
+  ],
+  "why": "skills.txt and missiles.txt: firewall Range 75, localdelay 38; 75 frames a second as in our table"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Ball",
+  "wiki_sha": "73549b00cba3a513",
+  "checked": [
+   "Radius"
+  ],
+  "why": "radius settled by the code read (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Ball",
+  "wiki_sha": "73549b00cba3a513",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Lesser Hydra",
+  "wiki_sha": "85f235095f71ca8e",
+  "find": "* '''Fire Bolt Range''': 15 Yards",
+  "text": "* '''Fire Bolt Range''': 15.62 Yards",
+  "why": "missiles.txt hydra: Vel 20 x Range 25 / 32, a formula measured in game (Diablo#2070)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Lesser Hydra",
+  "wiki_sha": "85f235095f71ca8e",
+  "checked": [
+   "Duration",
+   "Maximum Number of Hydras",
+   "Lesser Hydra is classified"
+  ],
+  "why": "skills.txt and missiles.txt: ln12 = 125, petmax 9 heads; no pierce passivestat"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Enchant Fire",
+  "wiki_sha": "89f7d99a816a9b6d",
+  "checked": [
+   "Duration",
+   "To prevent",
+   "Charges sources",
+   "On Striking Sources",
+   "On Kill Sources",
+   "When Struck Sources"
+  ],
+  "why": "skills.txt Param1 7500 and aurastatcalc; uniqueitems.txt, setitems.txt and runes.txt for the sources"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Enchant Fire",
+  "wiki_sha": "89f7d99a816a9b6d",
+  "find": "<b>On Striking Sources:</b>  [[Lava Gout]] (2% cast level 10)",
+  "text": "On Striking Sources: Lava Gout (2% cast level 10)\n\nOther Sources: Horazon's Splendor set bonus (level 18)",
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Enchant Fire",
+  "wiki_sha": "89f7d99a816a9b6d",
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "uniqueitems.txt, setitems.txt, runes.txt and magicsuffix.txt: every source of the skill"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Meteor",
+  "wiki_sha": "be0cdcd7b47770d7",
+  "checked": [
+   "Cooldown",
+   "Burning Duration",
+   "+% Fire Skill Damage",
+   "Meteor's Ground Damage"
+  ],
+  "why": "skills.txt and missiles.txt: localdelay 13, Param3 40, str long of Meteor"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Meteor",
+  "wiki_sha": "be0cdcd7b47770d7",
+  "find": "* '''Radius''': 6.66 yards",
+  "text": "* '''Radius''': 6.6 yards",
+  "why": "skills.txt and missiles.txt: aurarangecalc = 10 subtiles, cut to one decimal"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Combustion",
+  "wiki_sha": "b38dc77a050244c1",
+  "why": "missiles.txt: yards = Vel x Range / 32, measured in game (Fire Bolt, Diablo#2070)",
+  "checked": [
+   "Range"
+  ]
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Combustion",
+  "wiki_sha": "b38dc77a050244c1",
+  "checked": [
+   "Cooldown"
+  ],
+  "why": "skills.txt and missiles.txt: localdelay 63"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Combustion",
+  "wiki_sha": "b38dc77a050244c1",
+  "checked": [
+   "Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Hydra",
+  "wiki_sha": "4998c43c96afb4d8",
+  "checked": [
+   "Duration",
+   "Maximum Number of Hydras",
+   "Hydra is classified",
+   "Number of Hydras can be increased",
+   "Hydra's Fireballs pierce"
+  ],
+  "why": "skills.txt and missiles.txt: skills Hydra, hydra_fireball code, runes Dragon extra-hydra"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Hydra",
+  "wiki_sha": "4998c43c96afb4d8",
+  "checked": [
+   "Fireball Damage Radius"
+  ],
+  "why": "radius: the hit function reads sHitPar1 (2070 scratch/code-21/ANSWERS.md)"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Mastery",
+  "wiki_sha": "239589a5bd03495f",
+  "checked": [
+   "Fire Mastery does not break"
+  ],
+  "why": "Pierce code read: at resistance 100 or more passive and item pierce do nothing"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "find": "|-\n! scope=\"row\" | Range (yards)\n|8||8.67||9.33||10||10.67||11.33||12||12.67||13.33||14||14.67||15.33||16||16.67||17.33||18||18.67||19.33||20||20.67||21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33\n",
+  "text": "",
+  "why": "left off: the table gives a tooltip range that differs, and the real reach is not proven"
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Fire Wall",
+  "wiki_sha": "b1b0fade0acda3c3",
+  "find": "|-\n! scope=\"row\" | Wall Length (yards)\n|4||6||7||8||10||11||12||14||15||16||18||19||20||22||23||24||26||27||28||30||31||32||34||35||36||38||39||40||42||43||44||46||47||48||50||51||52||54||55||56||58||59||60||62||63||64||66||67||68||70||71||72||74||75||76||78||79||80||82||83\n",
+  "text": "",
+  "why": "left off: the wiki's row is one level low and the length in game is not proven"
+ }
+]
