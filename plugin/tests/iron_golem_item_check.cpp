@@ -9,6 +9,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 
 using namespace pd2rx::golem;
 
@@ -29,9 +30,14 @@ struct World {
 	std::set<int> limbo;            // copies that are nowhere yet
 	bool copies = true;
 	bool pickupWorks = true;
+	bool hostScope = true;          // false: the services read the host player's client copy, as in the owner-death hook
 
 	auto ItemOf(int golem) -> int { return held.contains(golem) ? held[golem] : 0; }
-	auto Fits(int owner, int) -> bool { return room[owner] > 0; }
+	auto Fits(int owner, int) -> Room {
+		if (!hostScope && owner != 1) return Room::Unknown;  // a guest's golem has no item there
+		return room[owner] > 0 ? Room::Yes : Room::No;
+	}
+	auto NameOf(int) -> std::string { return hostScope ? "Stormshield" : ""; }
 	auto SpotBy(int unit) -> int { return blocked.contains(unit) ? 0 : unit; }
 	auto Copy(int item) -> int {
 		if (!copies) return 0;
@@ -45,7 +51,7 @@ struct World {
 		floor[item] = spot;
 	}
 	auto PickUp(int owner, int item) -> Pickup {
-		if (!pickupWorks) return Pickup::Refused;
+		if (!pickupWorks || !hostScope) return Pickup::Refused;  // the new floor item is not in the client copy yet
 		if (room[owner] <= 0) return Pickup::NoRoom;
 		--room[owner];
 		floor.erase(item);
@@ -227,6 +233,45 @@ int main() {
 		w = Start();
 		w.pets[Golem] = Guest;
 		check("the host's death leaves a guest's golem alone", w.OwnerDies(Host) == Where::NoItem && w.held[Golem] == 7 && w.Returned() == 0);
+	}
+	{  // the owner's death is read from the client copy; the next host frame ends it
+		struct Waiting {
+			int owner;
+			int item;
+			Where floor;
+			std::string name;
+		};
+		const auto die = [](World& w, int owner) {
+			w.pets[Golem] = owner;
+			w.hostScope = false;
+			const auto plan = MakePlan(w, Golem, owner);
+			Where where = w.OwnerDies(owner);
+			w.hostScope = true;
+			Waiting wait {owner, 107, plan.floor, ""};
+			if (where == Where::Retry) where = SecondTry(w, wait);
+			return std::pair(where, wait.name);
+		};
+		World w = Start();
+		check("guest death: in the guest's backpack, named",
+		      die(w, Guest) == std::pair(Where::Backpack, std::string("Stormshield")) && one(w) && w.backpack[107] == Guest);
+		w = Start();
+		w.room[Guest] = 0;
+		check("guest death, no room: on the ground by the guest, named",
+		      die(w, Guest) == std::pair(Where::ByOwner, std::string("Stormshield")) && one(w) && w.floor[107] == Guest);
+		w = Start();
+		w.room[Guest] = 0;
+		w.blocked.insert(Guest);
+		check("guest death, no room and no spot by the guest: by the golem",
+		      die(w, Guest).first == Where::ByGolem && one(w) && w.floor[107] == Golem);
+		w = Start();
+		check("one-player owner death: in the backpack", die(w, Host).first == Where::Backpack && one(w) && w.backpack[107] == Host);
+		w = Start();
+		w.room[Host] = 0;
+		check("one-player owner death, no room: by the golem",
+		      die(w, Host).first == Where::ByGolem && one(w) && w.floor[107] == Golem);
+		w = Start();
+		w.GolemDied(Golem, Guest);
+		check("the guest's golem, then the guest: one item", die(w, Guest).first == Where::NoItem && one(w));
 	}
 	{  // no copy
 		World w = Start();

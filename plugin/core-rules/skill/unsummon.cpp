@@ -124,6 +124,9 @@ constexpr int32_t UnitItem = 4;
 //   shape raises one), and a direct kill raises none (combat_statistics.cpp). So a site hook runs at the two places that
 //   start a player's Death mode. The leave calls the same removal from a third place, which stays stock: Save and Exit
 //   gives nothing back.
+//   The SDK's services do not find every host unit from there: a guest's golem item gave NotFound (played on TCP/IP), and a
+//   new floor item was picked up only on the next host frame, also in a one-player game. Most likely they read the client
+//   copy there (inferred). So the pickup, and for a guest also the fit and the name, wait for the next host frame.
 // The copy goes to the floor first, as before, and the SDK picks it up from there: no SDK call puts an item that a plugin
 // did not create into a player's inventory.
 
@@ -219,11 +222,11 @@ struct GameOps {
 		Item item = inventory != nullptr ? d2r::Engine<Item (*)(void*) noexcept>(d2r::sig::InventoryFirstItem)(inventory) : nullptr;
 		return item != nullptr && At<int32_t>(item, d2r::rva::UnitType) == UnitItem ? item : nullptr;
 	}
-	auto Fits(Unit owner, Item item) noexcept -> bool {
+	auto Fits(Unit owner, Item item) noexcept -> gl::Room {
 		const auto player = HandleOf(owner);
 		const auto handle = HandleOf(item);
 		if (player == D2RL::InvalidUnitHandle || handle == D2RL::InvalidUnitHandle) {
-			return false;
+			return gl::Room::No;
 		}
 		const D2RL::Items::ItemPlace backpack {.structSize = D2RL::Items::ItemPlaceSize,
 		                                       .owner = player,
@@ -231,11 +234,15 @@ struct GameOps {
 		                                       .placement = D2RL::Items::Placement::Automatic};
 		D2RL::Items::ItemPlace found {.structSize = D2RL::Items::ItemPlaceSize};
 		const auto result = g_inventory->findPlacement(g_context, handle, &backpack, &found);
-		if (result != D2RL::Inventory::Result::Success && result != D2RL::Inventory::Result::NoSpace) {
-			static std::atomic<bool> seen {false};
-			LogFirst(seen, "iron golem item: the backpack was not read (result %u), the item goes to the ground", static_cast<unsigned>(result));
+		if (result == D2RL::Inventory::Result::Success) {
+			return gl::Room::Yes;
 		}
-		return result == D2RL::Inventory::Result::Success;
+		if (result == D2RL::Inventory::Result::NoSpace) {
+			return gl::Room::No;
+		}
+		static std::atomic<bool> seen {false};
+		LogFirst(seen, "iron golem item: the backpack was not read (result %u), the next host frame tries the pickup", static_cast<unsigned>(result));
+		return gl::Room::Unknown;
 	}
 	auto SpotBy(Unit unit) noexcept -> Spot {
 		Spot spot;
@@ -313,7 +320,7 @@ void Finish(Game* game, const Unit* owner, gl::Moment moment, gl::Where where, c
 	Tell(game, owner, where, name);
 }
 
-// A pickup the game refused for another reason than room gets one more try, on the next host frame. The item lies at its
+// A pickup that did not work now, for another reason than room, gets one more try, on the next host frame. The item lies at its
 // owner's feet until then.
 struct Waiting {
 	D2RL::UnitHandle owner = D2RL::InvalidUnitHandle;
@@ -347,13 +354,28 @@ void __cdecl TellOwner(const D2RL::PluginContext*, D2RL::Native::Game* game, D2R
 	Finish(reinterpret_cast<Game*>(game), reinterpret_cast<const Unit*>(owner), last.wait->moment, last.where, last.wait->name);
 }
 
+void __cdecl ReadName(const D2RL::PluginContext*, D2RL::Native::Game*, D2RL::Native::Unit* item, void* name) noexcept {
+	*static_cast<std::string*>(name) = NameOf(reinterpret_cast<Unit*>(item));
+}
+
+struct FrameOps {
+	auto NameOf(D2RL::UnitHandle item) noexcept -> std::string {
+		std::string name;
+		g_units->withNativeUnit(g_context, item, ReadName, &name);
+		return name;
+	}
+	auto PickUp(D2RL::UnitHandle owner, D2RL::UnitHandle item) noexcept -> gl::Pickup { return PickUpFor(owner, item); }
+};
+
 void __cdecl OnHostFrame(const D2RL::PluginContext* context, const D2RL::Threads::HostFrameEvent*, void*) noexcept {
 	for (Waiting& slot : g_waiting) {
 		if (slot.item == D2RL::InvalidUnitHandle) {
 			continue;
 		}
-		const Waiting wait = std::exchange(slot, {});
-		const LastTry last {&wait, PickUpFor(wait.owner, wait.item) == gl::Pickup::Taken ? gl::Where::Backpack : wait.floor};
+		Waiting wait = std::exchange(slot, {});
+		FrameOps ops;
+		const gl::Where where = gl::SecondTry(ops, wait);
+		const LastTry last {&wait, where};
 		g_units->withNativeUnit(context, wait.owner, TellOwner, const_cast<LastTry*>(&last));
 	}
 }

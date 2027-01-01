@@ -4,15 +4,15 @@
 id = "iron-golem-item"
 kind = "file"
 file = "plugin/core-rules/skill/unsummon.cpp"
-contains = ["GiveBack(game, golem, unit, gl::Moment::Unsummon) == gl::Where::NoPlace ? 0 : unsummon();", "GiveBack(game, golem, owner, gl::Moment::GolemDeath);", "GiveBack(game, golem, owner, gl::Moment::OwnerDeath);", "{\"player death start\", PD2RX_DEATH_START", "{\"player death start in the mode setter\", PD2RX_DEATH_START", "g_items->pickUpGroundItem(g_context, &request, &picked);"]
-why = "A deliberate pd2rX difference: PD2 drops the item on the ground on unsummon and on a new Iron Golem, and it is lost when the golem or its owner dies. In pd2rX it comes back in all four moments, to the backpack, or to the ground when there is no room, and a chat line names it. The golem's death uses the SDK's monster death notice. The owner's death needs two site hooks: the game frees a pet's items before it kills the pet, and the SDK has no notice between a player's certain death and that removal. Save and Exit gives nothing back: the leave is not hooked."
-verify = "Unsummon an Iron Golem, replace it, let it die and die with it: each time the item is in the backpack with its stats and socketed items, a chat line names it, and core-rules logs 'iron golem item: <name> on <moment>: backpack'. With a full backpack it lies on the ground. Save and Exit and rejoin: the golem is there and no extra item exists."
+contains = ["GiveBack(game, golem, unit, gl::Moment::Unsummon) == gl::Where::NoPlace ? 0 : unsummon();", "GiveBack(game, golem, owner, gl::Moment::GolemDeath);", "GiveBack(game, golem, owner, gl::Moment::OwnerDeath);", "{\"player death start\", PD2RX_DEATH_START", "{\"player death start in the mode setter\", PD2RX_DEATH_START", "g_items->pickUpGroundItem(g_context, &request, &picked);", "return gl::Room::Unknown;", "gl::SecondTry(ops, wait);"]
+why = "A deliberate pd2rX difference: PD2 drops the item on the ground on unsummon and on a new Iron Golem, and it is lost when the golem or its owner dies. In pd2rX it comes back in all four moments, to the backpack, or to the ground when there is no room, and a chat line names it. The golem's death uses the SDK's monster death notice. The owner's death needs two site hooks: the game frees a pet's items before it kills the pet, and the SDK has no notice between a player's certain death and that removal. The services do not find a guest's golem item from those hooks, so the next host frame names it and picks it up. Save and Exit gives nothing back: the leave is not hooked."
+verify = "Unsummon an Iron Golem, replace it, let it die and die with it: each time the item is in the backpack with its stats and socketed items, a chat line names it, and core-rules logs 'iron golem item: <name> on <moment>: backpack'. With a full backpack it lies on the ground. On TCP/IP, a guest who dies while the golem lives gets it in the backpack, named, with the line on the guest's screen only. Save and Exit and rejoin: the golem is there and no extra item exists."
 
 [[change]]
 id = "iron-golem-item-steps"
 kind = "file"
 file = "plugin/core-rules/skill/iron_golem_item.h"
-contains = ["auto GiveBack(Ops& ops,", "ops.Empty(golem);", "auto Replace(Ops& ops,", "is back in your inventory"]
+contains = ["auto GiveBack(Ops& ops,", "ops.Empty(golem);", "auto Replace(Ops& ops,", "auto SecondTry(Ops& ops,", "is back in your inventory"]
 why = "BRODIABLO/Diablo#2054: the steps without the game. The golem is emptied before its copy is handed out, so two events in one moment give one item."
 verify = "iron_golem_item_check passes."
 
@@ -36,7 +36,7 @@ verify = "grail_identify_check and iron_golem_item_check pass. In game, a Runewo
 id = "iron-golem-item-check"
 kind = "file"
 file = "plugin/tests/iron_golem_item_check.cpp"
-contains = ["golem then owner in one frame: one item", "Save and Exit gives nothing", "a guest's item goes to the guest", "no copy: the golem keeps its item", "a runeword is named by its recipe"]
+contains = ["golem then owner in one frame: one item", "Save and Exit gives nothing", "a guest's item goes to the guest", "guest death: in the guest's backpack, named", "no copy: the golem keeps its item", "a runeword is named by its recipe"]
 why = "BRODIABLO/Diablo#2054: host check of those steps and of the item's name."
 verify = "iron_golem_item_check passes in plugin/build.ps1 -Tests."
 

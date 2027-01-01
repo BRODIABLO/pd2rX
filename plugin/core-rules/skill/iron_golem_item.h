@@ -30,15 +30,19 @@ enum class Where : uint8_t {
 
 enum class Pickup : uint8_t { Taken, NoRoom, Refused };
 
+// Unknown: the backpack cannot be read at this moment, so the pickup of the next host frame finds out
+enum class Room : uint8_t { No, Yes, Unknown };
+
 template <typename Ops>
 struct Plan {
 	typename Ops::Item item {};
 	typename Ops::Spot spot {};
-	bool fits = false;
+	Room room = Room::No;
 	Where floor = Where::NoPlace;  // what `spot` is beside
 };
 
-// Reads only. An item that fits goes down at its owner's feet, from where it is picked up; one that does not, by the golem.
+// Reads only. An item that fits, or may fit, goes down at its owner's feet, from where it is picked up; one that does not, by
+// the golem.
 template <typename Ops>
 auto MakePlan(Ops& ops, typename Ops::Unit golem, typename Ops::Unit owner) -> Plan<Ops> {
 	Plan<Ops> plan;
@@ -46,13 +50,13 @@ auto MakePlan(Ops& ops, typename Ops::Unit golem, typename Ops::Unit owner) -> P
 	if (!plan.item) {
 		return plan;
 	}
-	plan.fits = ops.Fits(owner, plan.item);
+	plan.room = ops.Fits(owner, plan.item);
 	const auto by = [&](typename Ops::Unit unit, Where floor) {
 		if (!plan.spot && (plan.spot = ops.SpotBy(unit))) {
 			plan.floor = floor;
 		}
 	};
-	if (plan.fits) {
+	if (plan.room != Room::No) {
 		by(owner, Where::ByOwner);
 		by(golem, Where::ByGolem);
 	} else {
@@ -65,7 +69,7 @@ auto MakePlan(Ops& ops, typename Ops::Unit golem, typename Ops::Unit owner) -> P
 template <typename Ops>
 auto Deliver(Ops& ops, typename Ops::Unit owner, typename Ops::Item copy, const Plan<Ops>& plan) -> Where {
 	ops.Drop(copy, plan.spot);
-	if (!plan.fits) {
+	if (plan.room == Room::No) {
 		return plan.floor;
 	}
 	switch (ops.PickUp(owner, copy)) {
@@ -74,6 +78,16 @@ auto Deliver(Ops& ops, typename Ops::Unit owner, typename Ops::Item copy, const 
 	case Pickup::Refused: break;
 	}
 	return Where::Retry;
+}
+
+// The one more try after Where::Retry, on the next host frame, where the game's units can be read. `wait` has the owner, the
+// item on the floor, its `floor` and its `name`, empty when it could not be read before.
+template <typename Ops, typename Waiting>
+auto SecondTry(Ops& ops, Waiting& wait) -> Where {
+	if (wait.name.empty()) {
+		wait.name = ops.NameOf(wait.item);  // before the pickup: an item can lose its handle there
+	}
+	return ops.PickUp(wait.owner, wait.item) == Pickup::Taken ? Where::Backpack : wait.floor;
 }
 
 // Unsummon and both deaths. `plan` comes from MakePlan in the same call.
