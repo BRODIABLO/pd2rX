@@ -1,6 +1,7 @@
 // unsummon
 #include "common.h"
 #include "iron_golem_item.h"
+#include "iron_golem_name.h"
 #include "registry.h"
 
 #include "ai_registry.h"
@@ -13,6 +14,7 @@
 #include "../missile_functions.h"
 #include "parry_roll.h"
 #include "pd2_engine.h"
+#include "runeword_row.h"
 #include "sig.h"
 #include "sig_hook.h"
 #include "site_hook.h"
@@ -153,8 +155,9 @@ const D2RL::PluginContext* g_context = nullptr;
 const D2RL::UnitService* g_units = nullptr;          // null: every item goes to the floor
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ItemService* g_items = nullptr;
-const D2RL::DataTableService* g_tables = nullptr;    // null: a unique or set item is named by its base
+const D2RL::DataTableService* g_tables = nullptr;    // null: every item is named by its base
 const D2RL::LocalizationService* g_texts = nullptr;
+bool g_runewords = false;                            // false: a runeword is named by its base
 bool g_retries = false;                              // the host frame callback runs
 
 namespace gl = pd2rx::golem;
@@ -264,71 +267,14 @@ struct GameOps {
 	D2RL::UnitHandle dropped = D2RL::InvalidUnitHandle;
 };
 
-// --- The item's name, read on the host: the SDK names items on a client only -----------------------------------------
-// shortcut: a magic, rare or crafted item is named by its base. Upgrade when the SDK names an item in host scope.
+// --- The item's name (iron_golem_name.h) -------------------------------------------------------------------------------
 
-auto TextOf(const char* key, std::string& out) -> bool {
-	char text[256] = "";
-	out.clear();
-	if (g_texts->getStringByKey(g_context, key, text, sizeof(text), nullptr) == D2RL::Localization::Result::Success) {
-		out = gl::PlainName(text);
-	}
-	return !out.empty();
-}
-
-// The name key of a unique or set row is its `index` column
-auto RowKey(const Unit* item, D2RL::DataTables::TableId table, int32_t row, char* key, size_t size) noexcept -> bool {
-	namespace dt = D2RL::DataTables;
-	dt::Bank bank {};
-	dt::RowView view {.structSize = dt::RowViewSize};
-	dt::ColumnInfo column {.structSize = dt::ColumnInfoSize};
-	char index[64] = "";
-	dt::ColumnValue value {.structSize = dt::ColumnValueSize, .type = dt::ColumnType::Ascii, .textSize = sizeof(index), .text = index};
-	if (g_tables == nullptr || row < 0 || g_tables->getUnitBank(g_context, HandleOf(item), &bank) != dt::Result::Success ||
-	    g_tables->getRow(g_context, bank, table, static_cast<uint32_t>(row), &view) != dt::Result::Success ||
-	    g_tables->getColumnInfo(g_context, table, "index", &column) != dt::Result::Success ||
-	    g_tables->readColumn(g_context, &view, &column, &value) != dt::Result::Success || index[0] == '\0') {
-		return false;
-	}
-	std::snprintf(key, size, "d2r:%s", index);
-	return true;
-}
-
-auto NameOf(const Unit* item) noexcept -> std::string {
+auto NameOf(Unit* item) noexcept -> std::string {
 	try {
-		namespace it = D2RL::Items;
-		it::ItemInfo info {.structSize = it::ItemInfoSize};
-		const auto handle = HandleOf(item);
-		if (g_items == nullptr || g_texts == nullptr || handle == D2RL::InvalidUnitHandle ||
-		    g_items->getItemInfoForUnit(g_context, handle, &info) != it::Result::Success) {
-			return {};
-		}
-		std::string name;
-		if ((info.nativeFlags & it::ItemFlagRuneword) != 0) {
-			char text[256] = "";
-			if (g_texts->getStringById(g_context, info.prefixIds[0], text, sizeof(text), nullptr) == D2RL::Localization::Result::Success) {
-				name = gl::PlainName(text);
-			}
-			if (!name.empty()) {
-				return name;
-			}
-		}
-		char key[80];
-		const bool named = (info.stateFlags & it::ItemStateIdentified) != 0 &&
-		                   (info.quality == it::Quality::Unique || info.quality == it::Quality::Set);
-		if (named && RowKey(item, info.quality == it::Quality::Unique ? D2RL::DataTables::TableId::UniqueItems : D2RL::DataTables::TableId::SetItems,
-		                    info.qualityRecordId, key, sizeof(key)) &&
-		    TextOf(key, name)) {
-			return name;
-		}
-		char code[5] = "";
-		std::memcpy(code, &info.code, 4);
-		for (int i = 3; i >= 0 && (code[i] == ' ' || code[i] == '\0'); --i) {
-			code[i] = '\0';
-		}
-		std::snprintf(key, sizeof(key), "d2r:%s", code);
-		TextOf(key, name);
-		return name;
+		const gl::NameReader reader {g_context, g_items, g_tables, g_texts};
+		return reader.NameOf(HandleOf(item), [item](const D2RL::DataTables::TableView& runes) noexcept {
+			return g_runewords ? pd2::runeword::RowOf(runes, item) : -1;
+		});
 	} catch (...) {
 		return {};
 	}
@@ -511,6 +457,10 @@ auto BackpackServices(const D2RL::PluginContext* context) noexcept -> const char
 	}
 	if (context->QueryService(&g_texts) != Ok || !D2RL::HasLocalizationServiceField(g_texts, D2RL::LocalizationServiceRequiredSize)) {
 		g_texts = nullptr;
+	}
+	g_runewords = pd2::runeword::Qualified();
+	if (!g_runewords) {
+		plog::Warn("iron golem item: a runeword is named by its base (recipe code not recognized)");
 	}
 	const D2RL::ThreadService* threads = nullptr;
 	const D2RL::Threads::HostFrameCallbackRegistration frame {

@@ -4,11 +4,11 @@
 #include "discovery_storage.h"
 #include "discovery_history.h"
 #include "set_home.h"
+#include "runeword_row.h"
 #include "grail_identify.h"
 #include <D2RLPlugin/api.h>
 #include <algorithm>
 #include <filesystem>
-#include <initializer_list>
 #include <list>
 #include <mutex>
 #include <span>
@@ -781,39 +781,20 @@ static void report(const Unit* item,const Unit* player) noexcept {
         warnOnce(warned,"item report could not be queued",0);
 }
 
-// D2RLoader 1.4.2 says that a Runeword is complete, but not which one: getItemDetails gives runewordRecordId -1 and
-// prefixIds[0] is 0. D2R's own ResolveRuneword(item) returns the row's record; DataTableService gives the table that holds it.
-static bool qualifyRecipes() noexcept {
-    struct Witness {
-        uint32_t offset;
-        std::initializer_list<uint8_t> bytes;
-    };
-    const Witness witnesses[]{
-        {0,{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20,
-            0x55,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8b,0xec,0x48,0x83,0xec,0x60}},
-        {0x243,{0x48,0x8b,0x40,0x08,0x45,0x33,0xff,0x48,0x85,0xc0,0x74,0x91}},
-        {0x275,{0x4c,0x69,0x75,0xc8,0xe8,0x00,0x00,0x00,0x4d,0x03,0x75,0x00}},
-    };
-    const auto& entry=d2r::sig::ResolveRuneword;
-    if(entry.state!=sigscan::State::Ok) return false;
-    for(const auto& witness:witnesses)
-        if(std::memcmp(reinterpret_cast<const void*>(entry.address+witness.offset),
-                       witness.bytes.begin(),witness.bytes.size())!=0) return false;
-    return true;
-}
-
+// The row of a finished Runeword (common/runeword_row.h).
 static int32_t findRecipe(const Ctx* ctx,D2RL::UnitHandle item) noexcept {
     D2RL::Units::UnitInfo unit{.structSize=D2RL::Units::UnitInfoSize};
     D2RL::DataTables::TableView runes{.structSize=D2RL::DataTables::TableViewSize};
     if(!nativeRecipes || identifyServices.units->getUnitInfo(ctx,item,&unit)!=D2RL::Units::Result::Success ||
        tables->getTable(ctx,unit.bank,D2RL::DataTables::TableId::Runes,&runes)!=D2RL::DataTables::Result::Success ||
-       runes.rowSize!=runewordStride) return -1;
-    const void* record{};
+       runes.rowSize!=pd2::runeword::Stride) return -1;
+    struct Work { const D2RL::DataTables::TableView& runes; int32_t row; } work{runes,-1};
     const auto resolve=[](const Ctx*,D2RL::Native::Game*,D2RL::Native::Unit* native,void* data) noexcept {
-        *static_cast<const void**>(data)=d2r::Engine<const void* (*)(Unit*) noexcept>(d2r::sig::ResolveRuneword)(reinterpret_cast<Unit*>(native));
+        auto& out=*static_cast<Work*>(data);
+        out.row=pd2::runeword::RowOf(out.runes,reinterpret_cast<Unit*>(native));
     };
-    if(identifyServices.units->withNativeUnit(ctx,item,resolve,&record)!=D2RL::Units::Result::Success) return -1;
-    return runewordRow(reinterpret_cast<uintptr_t>(runes.rows),runes.rowCount,reinterpret_cast<uintptr_t>(record));
+    if(identifyServices.units->withNativeUnit(ctx,item,resolve,&work)!=D2RL::Units::Result::Success) return -1;
+    return work.row;
 }
 
 struct MakerWork {
@@ -901,7 +882,7 @@ static void install(const Ctx* ctx) noexcept {
     // Read once before hooks install. Tracing cannot influence the ledger or awards.
     wchar_t traceSetting[2]{};
     tracing=GetEnvironmentVariableW(L"PD2RX_GRAIL_DISCOVERY_TRACE",traceSetting,2)==1 && traceSetting[0]==L'1';
-    nativeRecipes=qualifyRecipes() && ctx->QueryService(&tables)==ServiceQueryResult::Success &&
+    nativeRecipes=pd2::runeword::Qualified() && ctx->QueryService(&tables)==ServiceQueryResult::Success &&
         D2RL::HasDataTableServiceField(tables,D2RL::DataTableServiceRequiredSize);
     if(!nativeRecipes) plog::Warn("Grail maker discovery disabled: native recipe witness mismatch or no table service");
     const net::ChannelRegistration registration{.structSize=net::ChannelRegistrationSize,

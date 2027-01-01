@@ -1,11 +1,14 @@
 // Host self-check of core-rules/skill/iron_golem_item.h (BRODIABLO/Diablo#2054): one golem gives one item, once.
 //   cmake --build plugin/build --config Release --target iron_golem_item_check
 #include "skill/iron_golem_item.h"
+#include "skill/iron_golem_name.h"
 
 #include <cstdio>
+#include <cstring>
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 
 using namespace pd2rx::golem;
 
@@ -82,6 +85,68 @@ auto Start() -> World {
 	w.pets[Golem] = Host;
 	w.room[Host] = w.room[Guest] = 5;
 	return w;
+}
+
+// The services as D2RLoader 1.4.2 answers them: a finished runeword has its flag, and 0 as its name's string ID
+namespace dt = D2RL::DataTables;
+namespace it = D2RL::Items;
+constexpr D2RL::UnitHandle Handle = 11;
+it::ItemInfo g_item {};
+
+auto Keys(dt::TableId table, uint32_t row) -> const char* {
+	return table == dt::TableId::Runes && row == 3         ? "Runeword4"
+	       : table == dt::TableId::UniqueItems && row == 5 ? "Stormshield"
+	       : table == dt::TableId::SetItems && row == 6    ? "Civerb's Ward"
+	                                                       : "";
+}
+
+auto Name(int32_t runewordRow) -> std::string {
+	D2RL::ItemService items {};
+	D2RL::DataTableService tables {};
+	D2RL::LocalizationService texts {};
+	items.getItemInfoForUnit = [](const D2RL::PluginContext*, D2RL::UnitHandle, it::ItemInfo* info) noexcept {
+		*info = g_item;
+		return it::Result::Success;
+	};
+	tables.getUnitBank = [](const D2RL::PluginContext*, D2RL::UnitHandle, dt::Bank* bank) noexcept {
+		*bank = dt::Bank::Rotw;
+		return dt::Result::Success;
+	};
+	tables.getTable = [](const D2RL::PluginContext*, dt::Bank, dt::TableId table, dt::TableView* view) noexcept {
+		view->tableId = table;
+		return dt::Result::Success;
+	};
+	tables.getRow = [](const D2RL::PluginContext*, dt::Bank bank, dt::TableId table, uint32_t row, dt::RowView* view) noexcept {
+		view->row = Keys(table, row);
+		return bank == dt::Bank::Rotw && *Keys(table, row) != '\0' ? dt::Result::Success : dt::Result::NotFound;
+	};
+	tables.getColumnInfo = [](const D2RL::PluginContext*, dt::TableId table, const char* column, dt::ColumnInfo*) noexcept {
+		return std::string_view(column) == (table == dt::TableId::Runes ? "name" : "index") ? dt::Result::Success : dt::Result::NotFound;
+	};
+	tables.readColumn = [](const D2RL::PluginContext*, const dt::RowView* row, const dt::ColumnInfo*, dt::ColumnValue* value) noexcept {
+		std::snprintf(value->text, value->textSize, "%s", static_cast<const char*>(row->row));
+		return dt::Result::Success;
+	};
+	texts.getStringById = [](const D2RL::PluginContext*, uint32_t, char*, uint32_t, uint32_t*) noexcept {
+		return D2RL::Localization::Result::NotFound;
+	};
+	texts.getStringByKey = [](const D2RL::PluginContext*, const char* key, char* out, uint32_t size, uint32_t*) noexcept {
+		const std::string_view k = key;
+		std::snprintf(out, size, "%s", k == "d2r:Runeword4" ? "Beast" : k == "d2r:9wa" ? "\xee\xa4\x8e Berserker Axe" : key + 4);
+		return D2RL::Localization::Result::Success;
+	};
+	const NameReader reader {nullptr, &items, &tables, &texts};
+	return reader.NameOf(Handle, [=](const dt::TableView& runes) { return runes.tableId == dt::TableId::Runes ? runewordRow : -1; });
+}
+
+void SetItem(it::Quality quality, int32_t row, uint32_t stateFlags, uint32_t nativeFlags) {
+	g_item = {.structSize = it::ItemInfoSize};
+	std::memcpy(&g_item.code, "9wa ", 4);
+	g_item.quality = quality;
+	g_item.qualityRecordId = row;
+	g_item.stateFlags = stateFlags;
+	g_item.nativeFlags = nativeFlags;
+	g_item.socketedItemCount = 3;
 }
 
 }  // namespace
@@ -191,6 +256,20 @@ int main() {
 		check("color codes and line breaks go", PlainName("\xc3\xbf" "c4Breath of\nthe Dying ") == "Breath of the Dying");
 		check("an accent stays", PlainName("\xc3\xa9p\xc3\xa9" "e") == "\xc3\xa9p\xc3\xa9" "e");
 		check("a cut code does not overrun", PlainName("a\xc3\xbf" "c") == "a" && PlainName("a\xee") == "a");
+	}
+	{  // the item's name
+		constexpr auto Known = it::ItemStateIdentified;
+		SetItem(it::Quality::Normal, -1, Known, it::ItemFlagRuneword);
+		check("a runeword is named by its recipe", Name(3) == "Beast");
+		check("a runeword whose recipe is not read is named by its base", Name(-1) == "Berserker Axe");
+		SetItem(it::Quality::Normal, -1, Known, 0);
+		check("a plain socketed item is named by its base", Name(3) == "Berserker Axe");
+		SetItem(it::Quality::Unique, 5, Known, 0);
+		check("a unique item is named by its row", Name(-1) == "Stormshield");
+		SetItem(it::Quality::Set, 6, Known, 0);
+		check("a set item is named by its row", Name(-1) == "Civerb's Ward");
+		SetItem(it::Quality::Unique, 5, 0, 0);
+		check("an unidentified unique is named by its base", Name(-1) == "Berserker Axe");
 	}
 	std::printf(fail == 0 ? "iron golem item: all passed\n" : "iron golem item: %d FAILED\n", fail);
 	return fail == 0 ? 0 : 1;

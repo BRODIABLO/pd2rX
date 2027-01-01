@@ -17,11 +17,27 @@ why = "BRODIABLO/Diablo#2054: the steps without the game. The golem is emptied b
 verify = "iron_golem_item_check passes."
 
 [[change]]
+id = "iron-golem-item-name"
+kind = "file"
+file = "plugin/core-rules/skill/iron_golem_name.h"
+contains = ["RowText(item, dt::TableId::Runes, \"name\", runewordRow(runes));"]
+why = "BRODIABLO/Diablo#2054: the item's name for the chat line. The SDK names items on a client only, and D2RLoader 1.4.2 does not say which runeword an item is, so a runeword is named by its Runes row."
+verify = "iron_golem_item_check passes. In game, the chat line of a golem made from a runeword shows the runeword's name."
+
+[[change]]
+id = "runeword-row"
+kind = "file"
+file = "plugin/common/runeword_row.h"
+contains = ["inline auto Qualified() noexcept -> bool {", "d2r::sig::ResolveRuneword)(item);"]
+why = "The Runes row of a finished runeword from D2R's own ResolveRuneword, shared by the Grail (core-events) and the Iron Golem's chat line (core-rules, BRODIABLO/Diablo#2054): D2RLoader 1.4.2's getItemDetails gives runewordRecordId -1 and prefixIds[0] is 0."
+verify = "grail_identify_check and iron_golem_item_check pass. In game, a Runeword made from runes logs 'Grail discovery saved'."
+
+[[change]]
 id = "iron-golem-item-check"
 kind = "file"
 file = "plugin/tests/iron_golem_item_check.cpp"
-contains = ["golem then owner in one frame: one item", "Save and Exit gives nothing", "a guest's item goes to the guest", "no copy: the golem keeps its item"]
-why = "BRODIABLO/Diablo#2054: host check of those steps."
+contains = ["golem then owner in one frame: one item", "Save and Exit gives nothing", "a guest's item goes to the guest", "no copy: the golem keeps its item", "a runeword is named by its recipe"]
+why = "BRODIABLO/Diablo#2054: host check of those steps and of the item's name."
 verify = "iron_golem_item_check passes in plugin/build.ps1 -Tests."
 
 [[change]]
