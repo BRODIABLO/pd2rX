@@ -1,5 +1,6 @@
 """Shared builder needs of the item and pd2rX pages (BRODIABLO/Diablo#2222)."""
 
+import os
 import struct
 import sys
 import tempfile
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import check_wiki  # noqa: E402
 import item_database as db  # noqa: E402
-from wiki import release, site  # noqa: E402
+from wiki import content, release, site, snapshot  # noqa: E402
 from wiki.game.renderers import recipes as game_recipes  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.game.groups import MENU  # noqa: E402
@@ -30,6 +31,27 @@ class Covers(unittest.TestCase):
             failures, _notes = check_wiki.uncovered(Path(repo), built, new)
         self.assertEqual(1, len(failures), failures)
         self.assertIn("Ring -> Amulet", failures[0])
+
+
+class SnapshotPaths(unittest.TestCase):
+    def test_the_snapshot_holds_every_file_the_builder_reads(self):
+        """A file it lacks makes the wiki check report sections nobody changed."""
+        opened, watching = set(), True
+
+        def watch(event, args):  # an audit hook cannot be removed, so it is switched off
+            if watching and event == "open" and isinstance(args[0], (str, os.PathLike)):
+                path = Path(os.path.abspath(args[0]))
+                if path.is_relative_to(ROOT):
+                    opened.add(path.relative_to(ROOT).as_posix())
+
+        sys.addaudithook(watch)
+        try:
+            content.build(ROOT, [])
+        finally:
+            watching = False
+        self.assertIn("files/data/global/excel/uniqueitems.txt", opened)
+        self.assertEqual([], sorted(path for path in opened
+                                    if not any(path == held or path.startswith(held + "/") for held in snapshot.PATHS)))
 
 
 class FixtureRoot(unittest.TestCase):

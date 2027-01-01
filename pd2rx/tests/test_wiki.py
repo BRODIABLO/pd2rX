@@ -19,6 +19,8 @@ from wiki import content, corrections, markup, menu, site, source  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
+CHILD_READS = ("pd2rx/tools/", "pd2rx/tests/fixtures/wiki/")  # the builds these tests start (pd2rx/tools/proofs.py)
+
 SAMPLE = (ROOT / "pd2rx/tests/fixtures/wiki/Sample_Skills.wiki").read_text(encoding="utf-8")
 
 
