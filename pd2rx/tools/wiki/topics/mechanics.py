@@ -4,12 +4,13 @@ An entry is one section of a page, up to the next heading. Its `blocks` come fro
 wiki text has them; `imported.blocks` is the wiki's text with our corrections.
 """
 
+from . import _mechanics_tables as reshaped
 from . import _mechanics_wikitext as wikitext
 from . import pd2rx_features
 
 ORDER = 700  # place among the topics
 ALL_PAGE = {"id": "All Mechanics", "title": "All Mechanics pages", "wiki_page": "General Changes",
-            "sections": ["General Changes", "Game Mechanics"]}
+            "sections": ["General Changes", "Game Mechanics", "Breakpoints"]}
 INTRO = "Introduction"  # the name corrections use for the text before the first heading
 ZONES = ("Abaddon", "Pit of Acheron", "Infernal Pit")
 # Game Mechanics passes the 1,000 widgets an in-game page may hold: it splits at one of the wiki's own sections
@@ -28,7 +29,7 @@ def links_built(context):
 
     The pd2rX pages come from their file names: building that topic here would build this one again, without end."""
     from .. import content  # content reads this folder while it is imported
-    own = ("General Changes", "Game Mechanics")  # this topic's own pages, not built here: that would be a loop
+    own = ("General Changes", "Game Mechanics", "Breakpoints")  # this topic's own pages, not built here: that would be a loop
     found = {name: [name, name] for name in own}
     found.update({path.stem.replace("_", " "): [path.stem.replace("_", " ")] * 2
                   for path in pd2rx_features.FOLDER.glob("*.md")})
@@ -65,6 +66,8 @@ def entries(context, title, tables):
     for level, name, body in wikitext.sections(text):
         name = name or INTRO
         blocks = wikitext.blocks(context.corrected(title, name, body))
+        if title == "Breakpoints":
+            blocks = reshaped.compact(name, blocks)
         ours = tables.get(name, [])
         # a section we left off stays as an entry that draws nothing: its corrections still name it
         entry = {"name": name, "level": level, "corrections": context.corrections(title, name),
@@ -91,7 +94,8 @@ def build(context):
     pages = []
     # a tree without the table (the builder's own test repositories hold few) has no pages
     if (context.gen.tables.root / "files/data/global/excel/levels.txt").is_file():
-        for title, tables in (("General Changes", {"General Balancing": [density(context)]}), ("Game Mechanics", {})):
+        for title, tables in (("General Changes", {"General Balancing": [density(context)]}), ("Game Mechanics", {}),
+                              ("Breakpoints", {})):
             found = entries(context, title, tables)
             if found:  # a page of wiki text only has nothing to show in a build without it
                 pages += [{"id": name, "title": name, "label": name, "wiki_page": title, "entries": part}

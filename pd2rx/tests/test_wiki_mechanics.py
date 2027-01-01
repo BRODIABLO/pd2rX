@@ -3,6 +3,7 @@ import re
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from collections import Counter
 from pathlib import Path
 
@@ -131,6 +132,67 @@ class GameMechanicsCorrections(GeneralChangesCorrections):
         drawn = json.dumps(self.page_blocks())
         for markup in ("frac{", "lfloor", "{|", "|}", "omod", "theamazonbasin", "discord"):
             self.assertNotIn(markup, drawn)
+
+
+BREAKPOINT_PAGE = (Path(__file__).parent / "test_wiki_mechanics_breakpoints.wiki").read_text(encoding="utf-8")
+
+
+class BreakpointCorrections(GeneralChangesCorrections):
+    TITLE, TEXT = "Breakpoints", BREAKPOINT_PAGE
+
+    def test_every_row_of_the_fact_sheet_has_its_correction(self):
+        # PAGES-READY.md's Breakpoints tables became one correction per changed wiki line
+        found = Counter(e["section"] for e in self.entries)
+        self.assertEqual(found, Counter({
+            "Introduction": 5, "Faster Hit Recovery": 3, "Faster Block Rate": 1, "Attack Speed": 2, "Standard": 53,
+            "Multi-Hit Skills": 44, "Wereform": 90, "OSkill Wereform": 278, "Attack Speed Thresholds": 1,
+            "Faster Run/Walk Thresholds": 2, "Magic Find Thresholds": 1}))
+
+
+class BreakpointPage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        found = context()
+        found.page = lambda title: BREAKPOINT_PAGE
+        with unittest.mock.patch.object(mechanics, "links_built", return_value={}):
+            cls.entries = {e["name"]: e["imported"]["blocks"] for e in mechanics.entries(found, "Breakpoints", {})}
+
+    def tables(self, name):
+        return [block["rows"] for block in self.entries[name] if block["type"] == "table"]
+
+    def test_every_table_of_the_wiki_page_is_drawn(self):
+        with_tables = [name or mechanics.INTRO for _level, name, body in wikitext.sections(BREAKPOINT_PAGE)
+                       if any(b["type"] == "table" for b in wikitext.blocks(body))]
+        self.assertEqual(len(with_tables), 10)
+        for name in with_tables:
+            self.assertTrue(self.tables(name), name)
+        # the OSkill table is one table per class
+        self.assertEqual(len(self.tables("OSkill Wereform")), 6)
+
+    def test_no_table_is_too_wide_to_read_in_game(self):
+        for name in self.entries:
+            for rows in self.tables(name):
+                self.assertLessEqual(len(rows[0]), 12, name)
+                self.assertTrue(all(len(row) == len(rows[0]) for row in rows), name)
+
+    def test_a_breakpoint_row_lists_each_value_with_its_frames(self):
+        rows = self.tables("Faster Cast Rate")[0]
+        self.assertEqual(rows[0], ["Animation Type", "FCR needed (frames)"])
+        self.assertIn(["Amazon", "0 (19), 7 (18), 14 (17), 22 (16), 32 (15), 48 (14), 68 (13), 99 (12), 152 (11)"],
+                      rows)
+        rows = self.tables("Wereform")[0]
+        self.assertEqual(rows[0], ["Animation", "1H", "2H spear", "2H other", "Bow", "Xbow", "IAS needed (frames)"])
+        self.assertEqual(rows[1][:6], ["Werebear Attack", "-20", "-3", "", "", ""])
+        self.assertTrue(rows[1][6].startswith("-18 (33), -15 (32), "), rows[1][6])
+
+    def test_the_two_row_threshold_tables_stand_on_end(self):
+        rows = self.tables("Attack Speed Thresholds")[0]
+        self.assertEqual(rows[0], ["Item IAS", "Effective"] * 5)
+        pairs = [(row[i], row[i + 1]) for i in range(0, 10, 2) for row in rows[1:] if row[i]]
+        self.assertEqual((pairs[0], pairs[1], len(pairs)), (("2", "1"), ("3", "2"), 100))
+
+    def test_a_level_one_heading_is_not_drawn_as_text(self):
+        self.assertNotIn("=Changes=", json.dumps(self.entries))
 
 
 class Headings(unittest.TestCase):

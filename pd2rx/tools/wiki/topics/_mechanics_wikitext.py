@@ -7,6 +7,7 @@ A block is {"type": "p", "text"}, {"type": "ul" | "ol", "items", "depth"}, {"typ
 import re
 
 HEADING = re.compile(r"(={2,6})\s*(.+?)\s*\1\s*")
+TITLE = re.compile(r"=\s*([^=].*?)\s*=")  # a level 1 heading: the wiki opens a part of a page with it
 ITEM = re.compile(r"([*#]+)\s*(.*)")
 LINK = re.compile(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]")
 
@@ -107,10 +108,11 @@ def blocks(body):
                 held, last = None, None
             continue
         heading, item = HEADING.fullmatch(line), ITEM.fullmatch(line)
+        heading_text = heading[2] if heading else (title[1] if (title := TITLE.fullmatch(line)) else None)
         if not line:
             last = None
-        elif heading:
-            out.append({"type": "h3", "text": inline(heading[2])})
+        elif heading_text:
+            out.append({"type": "h3", "text": inline(heading_text)})
             last = None
         elif item:
             kind, depth = "ol" if item[1][-1] == "#" else "ul", len(item[1]) - 1
