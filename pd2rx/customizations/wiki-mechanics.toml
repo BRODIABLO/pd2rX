@@ -2,6 +2,6 @@
 id = "wiki-mechanics-pages"
 kind = "file"
 file = "pd2rx/tools/wiki/topics/mechanics.py"
-contains = ["ORDER = 700", "General Changes"]
+contains = ["ORDER = 700", "General Changes", "Game Mechanics"]
 why = "The wiki's mechanics pages are built from pd2rX's tables."
-verify = "build_wiki.py site writes General Changes."
+verify = "build_wiki.py site writes General Changes and the two Game Mechanics pages."
