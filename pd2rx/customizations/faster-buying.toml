@@ -7,3 +7,9 @@ file = "files/data/global/ui/layouts/vendorpanellayouthd.json"
 contains = ['"message": "DialogMessage:ListItemClicked"']
 why = "Faster Buying: a zero-delay TimerWidget sends DialogMessage:ListItemClicked, which answers the vendor's Buy Yes/No confirmation popup, so a left-click buy goes through at once. The controller layout inherits it through basedOn."
 verify = "Left-click an item at a vendor: it is bought with no Buy Yes/No popup (without the timer, the popup shows)."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "new"
+text = "A left click buys from a vendor at once, without the Yes or No question."

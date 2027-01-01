@@ -224,3 +224,10 @@ file = "plugin/tests/map_grid_draw_check.cpp"
 contains = ["a new game's cell gets the same picture, frame and count again", "a new game keeps no item ID of the last one", "a held map of the grid's own keeps its cells enabled, accepted or not"]
 why = "Host check that a second game in one process draws the grid's pictures, frames and counts again and keeps no item ID, and that a guest's quick take disables no cell on its way."
 verify = "plugin/build.ps1 -Tests runs map_grid_draw_check and it passes."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "The Maps tab shows every stored map of a base in its own cell, 45 a page: white, corrupted, rare, then magic."
+pd2r = "the Maps tab shows the chosen base in two rows, white maps stacked"

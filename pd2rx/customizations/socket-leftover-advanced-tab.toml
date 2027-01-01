@@ -39,3 +39,9 @@ file = "plugin/tests/socket_stack_check.cpp"
 contains = ["the rest goes to its stash tab", "a full tab keeps the rest in the inventory", "a full inventory never tries the tab"]
 why = "The host check covers the stash-tab destination and its fallbacks."
 verify = "socket_stack_check prints 'all passed'."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "new"
+text = "The rest of a held rune or gem stack goes back to its stash tab after socketing one."

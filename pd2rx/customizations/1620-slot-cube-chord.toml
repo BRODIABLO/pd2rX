@@ -29,3 +29,9 @@ file = "plugin/core-ui/stash_affinity.h"
 contains = ["on the game thread, or on the UI thread for the"]
 why = "The chord reads StackCount on the UI thread, so its contract names that thread too."
 verify = "plugin/build.ps1 builds core-ui."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "new"
+text = "With a controller, LB + RB + A on a Maps or Bossing slot sends its stack to the Cube."

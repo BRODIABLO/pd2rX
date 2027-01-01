@@ -82,3 +82,9 @@ file = "release.toml"
 contains = ["\"d2rloader/config/stash-page-grid.toml\","]
 why = "The launcher keeps a player's edited Stash Page Grid settings (deposit button, page notes) on Update and Repair (BRODIABLO/Diablo#1703)."
 verify = "In a packaged release, the manifest lists d2rloader/config/stash-page-grid.toml as shipped_default."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "new"
+text = "The Shared stash has a grid of all its pages, with page notes, page colors and an item search."

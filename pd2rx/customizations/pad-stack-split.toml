@@ -87,3 +87,9 @@ file = "docs/research/items/stack-split.md"
 contains = ["### Pad: LB + A (BRODIABLO/Diablo#1598)"]
 why = "Says how the pad split and D2R's LB tab switch share the button."
 verify = "Read the section."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "new"
+text = "With a controller, LB + A splits the stack you hold."
