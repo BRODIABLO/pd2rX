@@ -1,9 +1,11 @@
 """The content file as layout panels in the Dark Cathedral look: menu, page and contents columns."""
 
 import re
+from itertools import groupby
 from typing import NamedTuple
 
-from .. import marks
+from .. import marks, menu as site_menu
+from ..properties import counted
 from ..site import renderer_of
 from ..site.runewords import kinds, order
 from .groups import CLASS_PAGES, MENU
@@ -110,7 +112,8 @@ class Column:
 
 def runeword_page(font, page):
     column = Column(font)
-    ends, card, group = [20, 20], 890, None
+    explanations(column, page.get("imported_intro", []))
+    ends, card, group = [column.y + 20] * 2, 890, None
     inner = card - 44
     for entry in sorted(order(page["entries"]), key=lambda e: e["required_level"]):
         level = entry["required_level"] // 10 * 10
@@ -150,6 +153,23 @@ def look(item):
     return GREEN if item.get("corrected") else WHITE if item.get("checked") else GREY
 
 
+def explanations(column, sections):
+    """The wiki's sections before the entries: one text block per run of statements with the same look and depth.
+
+    A statement nobody has checked is left out, and so is a section with nothing else."""
+    for section in sections:
+        shown = [block for block in section["blocks"] if block["checked"] or block["corrected"]]
+        if not shown:
+            continue
+        column.marks.append((section["heading"], column.y))
+        column.y += column.line(10, column.y, TEXT_WIDTH, section["heading"], GOLD, 38) + 8
+        for (color, depth), run in groupby(shown, key=lambda block: (look(block), block["depth"])):
+            x = 10 + 40 * depth
+            texts = [f"- {block['text']}" if depth else block["text"] for block in run]
+            column.y += column.block(x, column.y, TEXT_WIDTH + 10 - x, texts, color, 28) + 6
+        column.y += 18
+
+
 def notes_of(entry):
     """The wiki's notes with our corrections in them. `corrections` is never printed: it can hold wiki markup."""
     return entry.get("imported", {}).get("notes", [])
@@ -162,26 +182,32 @@ def skill_tables(column, entry):
     groups = {}
     for row in entry["rows"]:
         color = GREEN if row["label"] in replaced else WHITE
-        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, color))
+        groups.setdefault(counted(row), []).append((row, color))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
-            groups.setdefault((row["start"], len(row["values"])), []).append((row, look(row)))
-    for (start, count), rows in groups.items():
-        levels = [level for level in (LEVELS if start else HARD_LEVELS) if 0 <= level - start < count]
+            groups.setdefault(counted(row), []).append((row, look(row)))
+    for (name, *columns), rows in groups.items():
+        shown = {"Level": LEVELS, "Hard Level": HARD_LEVELS}.get(name)
+        places = [i for i, column in enumerate(columns) if shown is None or int(column) in shown]
+        # a counter's table (Charges, Consecutive Casts) is one line a row: its columns pass the page's widget limit
+        header = name if shown else f"{name}: {' / '.join(columns)}"
         column.y += 6
         column.box(10, column.y, TEXT_WIDTH, 50, HEAD)
-        column.line(24, column.y + 3, LABEL_WIDTH, "Level" if start else "Hard Level", GOLD, 28)
-        for i, level in enumerate(levels):
-            column.line(530 + i * VALUE_WIDTH, column.y + 3, VALUE_WIDTH, str(level), GOLD, 28, "center")
+        column.line(24, column.y + 3, LABEL_WIDTH, header, GOLD, 28)
+        for i, place in enumerate(places if shown else []):
+            column.line(530 + i * VALUE_WIDTH, column.y + 3, VALUE_WIDTH, columns[place], GOLD, 28, "center")
         column.y += 52
         for number, (row, color) in enumerate(rows):
             if number % 2 == 0:
                 column.box(10, column.y, TEXT_WIDTH, 48, STRIPE)
-            column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
-            for i, level in enumerate(levels):
-                value = str(row["values"][level - start])
-                column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
-                            28, "center")
+            values = [str(row["values"][place]) for place in places]
+            if shown:
+                column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
+                for i, value in enumerate(values):
+                    column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
+                                28, "center")
+            else:
+                column.line(24, column.y + 2, TEXT_WIDTH - 24, f"{row['label']}: {' / '.join(values)}", color, 28)
             column.y += 48
         column.y += 14
 
@@ -195,6 +221,7 @@ def skill_page(font, page, icons, color_key=True):
         (["Grey: from the PD2 wiki, not checked."] if GREY in map(look, shown) else [])
     if color_key:
         column.y += column.block(10, column.y, TEXT_WIDTH, key, GREY, 26) + 10
+    explanations(column, page.get("imported_intro", []))
     for entry in sorted(page["entries"], key=lambda e: e.get("imported", {}).get("order", len(page["entries"]))):
         extra = entry.get("imported", {})
         column.y += 24
@@ -202,17 +229,20 @@ def skill_page(font, page, icons, color_key=True):
         column.box(10, column.y, TEXT_WIDTH, 3, CRIMSON)
         column.y += 18
         column.children.append(widget("ImageWidget", column.name("I"), {
-            "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icons, "frame": entry["icon_frame"]}))
+            "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icon_file(entry) if "icons" in entry else icons,
+            "frame": entry.get("icon_frame", 0)}))
         column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
         if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
             column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
-        facts = extra.get("facts", [])
+        fixed = entry.get("fixed", [])  # ours; the wiki's line of the same label gives way
+        ours = {f["label"] for f in fixed}
+        facts = [f for f in extra.get("facts", []) if f["label"] not in ours]
         about = [entry["description"][:1].upper() + entry["description"][1:],
                  f"Required Level: {entry['required_level']}",
                  *(f"{f['label']}: {f['value']}" for f in facts if f["label"] == "Required Skills")]
         height = column.block(150, column.y + 60, TEXT_WIDTH - 150, about, LIGHT)
         column.y += max(130, 60 + height) + 8
-        rest = [f"{f['label']}: {f['value']}" for f in facts if f["label"] != "Required Skills"]
+        rest = [f"{f['label']}: {f['value']}" for f in [*fixed, *facts] if f["label"] != "Required Skills"]
         if rest:
             column.y += column.block(10, column.y, TEXT_WIDTH, rest, ORANGE) + 8
         skill_tables(column, entry)
@@ -252,23 +282,30 @@ def pages(content, font):
     return out
 
 
-def icon_file(topic):
-    """The layout name of a sprite the content file gives as a checkout path."""
-    path = topic["icons"]["sprite"]
+def icon_file(owner):
+    """The layout name of the sprite a topic or an entry names in `icons`, a checkout path."""
+    path = owner["icons"]["sprite"]
     return path.split("hd/global/ui/")[1].removesuffix(".sprite").replace("/", "\\")
+
+
+def place(page):
+    """The menu target of a page: itself, or for a tree of a class the class."""
+    return page.all_page if page.all_page in CLASS_PAGES else page.target
 
 
 def groups(every):
     """[(title, [(target, label, pages)])] of the written pages in the menu's order: one page, or a class's trees."""
     listed = {target for _title, entries in MENU for target, _label in entries}
-    places = [page.all_page if page.all_page in CLASS_PAGES else page.target for page in every]
+    places = [place(page) for page in every]
     lost = [place for place in places if place not in listed]
     if lost:
         raise SystemExit(f"in-game wiki: no place in the menu (game/groups.py) for {', '.join(lost)}")
     out = []
     for title, entries in MENU:
-        found = [(target, label, [page for page, place in zip(every, places) if place == target])
-                 for target, label in entries]
+        found = []
+        for target, label in entries:
+            wanted = target if target in places else site_menu.ALIASES.get(target, target)
+            found.append((target, label, [page for page, at in zip(every, places) if at == wanted]))
         found = [entry for entry in found if entry[2]]
         if found:
             out.append((title, found))
@@ -299,11 +336,28 @@ def marker(name, y, width, height):
     return widget("FocusableWidget", name, {"rect": rect(0, y, width, height)})
 
 
+def tab_label(font, label):
+    """(text, size) of a menu entry. A name that would shrink too far to read at 720p takes two lines, at the
+    size two lines have room for in a tab."""
+    width = TAB_WIDTH - 20
+    size = font.fit(label, width, 30)
+    if size >= 23:
+        return label, size
+    size = 22
+    lines = font.wrap(label, width, size)
+    while len(lines) > 2:
+        size -= 1
+        lines = font.wrap(label, width, size)
+    return "\n".join(lines), size
+
+
 def menu_list(font, every, current):
     """The groups of the menu, with the entries of the current page's group and the trees of its class."""
     x, y, column = 12, 0, Column(font)
     for title, entries in groups(every):
-        is_open = any(page.panel == current for _target, _label, members in entries for page in members)
+        # an alias entry does not open its group: the page it shows belongs to another one
+        is_open = any(page.panel == current and place(page) == target
+                      for target, _label, members in entries for page in members)
         text, first = title.upper(), entries[0][2][0].panel
         size = font.fit(text, TAB_WIDTH - 20, 34)
         if is_open:
@@ -316,8 +370,7 @@ def menu_list(font, every, current):
         if not is_open:
             continue
         for target, label, members in entries:
-            label = plain(label)
-            size = font.fit(label, TAB_WIDTH - 20, 30)
+            label, size = tab_label(font, plain(label))
             if all(page.panel != current for page in members):
                 page = members[0].panel
                 column.children.append(button(f"Go{page}", x, y, label, "$LightButtonTextColor", size, page, filename=TAB,

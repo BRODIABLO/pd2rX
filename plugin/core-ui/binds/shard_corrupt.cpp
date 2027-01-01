@@ -29,6 +29,7 @@
 #include "cube_recipes.h"
 #include "cube_refusals.h"
 #include "demonic_reroll.h"
+#include "ethereal_corruption.h"
 #include "hidden_facts.h"
 #include "../inventory_lock.h"
 #include "larzuk_sockets.h"
@@ -73,6 +74,7 @@ namespace odds = pd2rx::shard;
 namespace orb = pd2rx::orb;
 namespace sockets = pd2rx::sockets;
 namespace craft = pd2rx::craft;
+namespace ethereal = pd2rx::ethereal;
 namespace bonus = pd2rx::bonus;
 namespace hidden = pd2rx::hidden;
 namespace reroll = pd2rx::reroll;
@@ -617,7 +619,7 @@ auto Replace(D2RL::PlayerHandle player, const items::ItemInfo& shard, const item
 	                            .seedMode = items::SeedMode::Random,
 	                            .quantity = oneMap ? 1 : items::DefaultValue,
 	                            .durability = items::DefaultValue,
-	                            .stateFlags = items::ItemStateIdentified,
+	                            .stateFlags = items::ItemStateIdentified | (ethereal::RowMakesEthereal(row) ? items::ItemStateEthereal : 0u),
 	                            .propertyCount = count,
 	                            .properties = props,
 	                            .destination = {.structSize = items::ItemDestinationSize, .container = C::Inventory, .placement = items::Placement::Exact,

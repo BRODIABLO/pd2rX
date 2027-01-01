@@ -53,7 +53,7 @@ def numbers(entry):
     """What the tables give an entry: everything but the imported text, our corrections and the wiki comparison."""
     if entry is None:
         return None
-    ours = {k: v for k, v in entry.items() if k not in ("imported", "corrections", "icon_frame", "skill_id", "checking")}
+    ours = {k: v for k, v in entry.items() if k not in ("imported", "corrections", "icon_frame", "icons", "skill_id", "checking")}
     if "variants" in ours:
         ours["variants"] = [{k: v for k, v in variant.items() if k != "compared"} for variant in ours["variants"]]
     return ours

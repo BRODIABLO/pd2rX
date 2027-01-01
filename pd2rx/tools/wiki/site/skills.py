@@ -3,6 +3,7 @@
 import re
 from html import escape
 
+from ..properties import counted
 from .page import CORRECTED, changelog, mark, next_note, next_release, notes
 
 HEADING = 2
@@ -40,25 +41,27 @@ def tables(entry):
     groups = {}
     for row in entry["rows"]:
         look = CORRECTED if row["label"] in replaced else ""
-        groups.setdefault((row.get("start", 1), len(row["values"])), []).append((row, look))
+        groups.setdefault(counted(row), []).append((row, look))
     for row in imported:
         if not row.get("replaced_by_pd2rx"):
-            groups.setdefault((row["start"], len(row["values"])), []).append((row, mark(row)))
+            groups.setdefault(counted(row), []).append((row, mark(row)))
     out = []
-    for (start, count), rows in groups.items():
-        head = "".join(f"<th>{level}</th>" for level in range(start, start + count))
+    for (name, *columns), rows in groups.items():
+        head = "".join(f"<th>{escape(column)}</th>" for column in columns)
         body = "".join(f'<tr><th{look}>{escape(row["label"])}{new_row(row)}</th>'
                        + "".join(f"<td{look}>{escape(value)}{released(row, i)}</td>"
                                  for i, value in enumerate(row["values"])) + "</tr>"
                        for row, look in rows)
-        out.append(f'<div class="scroll"><table class="wt"><tr><th>{"Level" if start else "Hard Level"}</th>{head}</tr>'
+        out.append(f'<div class="scroll"><table class="wt"><tr><th>{escape(name)}</th>{head}</tr>'
                    f"{body}</table></div>")
     return "".join(out)
 
 
 def render(page, entry, icon):
     page.heading(HEADING, entry["name"], entry=True)
-    facts = entry.get("imported", {}).get("facts", [])
+    fixed = entry.get("fixed", [])  # ours, the same at every level; the wiki's line of the same label gives way
+    ours = {f["label"] for f in fixed}
+    facts = [f for f in entry.get("imported", {}).get("facts", []) if f["label"] not in ours]
     line = "<li{}><b>{}:</b> {}</li>"
     first = [line.format(mark(f), escape(f["label"]), escape(f["value"])) for f in facts
              if f["label"] == "Required Skills"]
@@ -71,6 +74,8 @@ def render(page, entry, icon):
     page.add(f'<div class="sk"><img src="{icon}" alt=""><ul>', line.format("", "Description", escape(text) + was.get("description", "")),
              line.format("", "Required Level", f'{entry["required_level"]}{was.get("required_level", "")}'),
              *first, "</ul></div>")
+    rest = [line.format("", escape(f["label"]), escape(f["value"])
+                        + (next_release(f["released"]) if "released" in f else "")) for f in fixed] + rest
     if rest:
         page.add("<ul>", *rest, "</ul>")
     page.add(tables(entry), notes(entry))

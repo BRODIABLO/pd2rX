@@ -14,6 +14,10 @@ Nearby chests, rocks, weapon racks, armor racks and corpses open by themselves. 
 - Barrels open only while standing, at the normal kick reach. <!-- plugin/auto-pickup/README.md first paragraph -->
 - The reach is short: 4 map units by default. You can set it from 1 to 20, or 0 for the game's own reach. These units are not yards. <!-- ruffneckk-auto-pickup.toml interact_range comment -->
 
+## Casting in town
+
+You can cast Teleport, Hurricane and Armageddon in town. Hurricane and Armageddon do no damage there and keep running when you leave. <!-- skills.txt InTown 1; register town-casts-* (#2056) -->
+
 ## Potions during Whirlwind
 
 Potions work while you use Whirlwind and similar skills. Use them from your belt, or right-click them in your backpack. <!-- register potion-uninterruptible-rule; pd2rXChangelog line 54; potion_state54.h UsePasses (belt and backpack potions) -->

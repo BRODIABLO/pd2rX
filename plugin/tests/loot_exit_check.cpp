@@ -239,8 +239,22 @@ struct Files {
     }
     fs::path Filter(const wchar_t* name) const { return root / "config" / "filter" / name; }
     static void Write(const fs::path& file, const std::string& text) { std::ofstream(file, std::ios::binary | std::ios::trunc) << text; }
+    // The worker may try loot-filter.toml again at any time, and takes a missing or empty one as the defaults. So nobody
+    // else can open it during the write, and it gets its new size last: it is never missing, and never empty once it
+    // had text.
     void Choose(const std::string& name, const char* more = "") const {
-        Write(toml, "[loot-filter]\nselected_filter = \"" + name + "\"\n" + more);
+        const std::string text = "[loot-filter]\nselected_filter = \"" + name + "\"\n" + more;
+        HANDLE handle = INVALID_HANDLE_VALUE;
+        for (int i = 0; i < 100 && handle == INVALID_HANDLE_VALUE; ++i) {  // refused while the worker reads it
+            if (i) Sleep(20);
+            handle = CreateFileW(toml.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        }
+        DWORD bytes = 0;
+        const bool ok = handle != INVALID_HANDLE_VALUE &&
+                        WriteFile(handle, text.data(), static_cast<DWORD>(text.size()), &bytes, nullptr) &&
+                        bytes == text.size() && SetEndOfFile(handle);
+        if (handle != INVALID_HANDLE_VALUE) CloseHandle(handle);
+        if (!ok) std::printf("  FAIL could not write loot-filter.toml\n");
     }
 };
 

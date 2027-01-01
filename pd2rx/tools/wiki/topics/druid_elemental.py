@@ -109,16 +109,25 @@ def records(context):
     return entries
 
 
+def table_head(table):
+    """What a wiki table counts by, then its columns: `["Hard Level", "0", "1", ...]`."""
+    cells = [markup.plain(re.sub(r'^.*\|', "", cell)).strip()
+             for line in re.findall(r'^! *(scope="col"[^\n]*)', table, re.M) for cell in line.split("!!")]
+    first = next((i for i, cell in enumerate(cells) if cell[:1].isdigit()), len(cells))
+    return [cells[first - 1] if first else "Level", *cells[first:]]
+
+
+def headed_tables(body):
+    """[(head, label, values)] of the tables that count something; per-frame tables are skipped."""
+    return [(table_head(table), markup.plain(found[1]), [markup.plain(x) for x in found[2].split("||")])
+            for table in re.findall(r"\{\|.*?\n\|\}", body.split('{| class="non-table')[0], re.S)
+            if "Per-Frame" not in table
+            for found in re.finditer(r'scope="row" *\| *([^\n]+)\n\|([^\n]+)', table)]
+
+
 def wiki_tables(body):
-    """[(start level, label, values)] of the per-level tables; per-frame tables are skipped."""
-    out = []
-    for table in re.findall(r"\{\|.*?\n\|\}", body.split('{| class="non-table')[0], re.S):
-        if "Per-Frame" in table:
-            continue
-        start = 0 if re.search(r'scope="col" *\| *Hard Level', table) else 1
-        for found in re.finditer(r'scope="row" *\| *([^\n]+)\n\|([^\n]+)', table):
-            out.append((start, markup.plain(found[1]), [markup.plain(x) for x in found[2].split("||")]))
-    return out
+    """[(start level, label, values)] of `headed_tables`."""
+    return [(0 if head[0] == "Hard Level" else 1, label, values) for head, label, values in headed_tables(body)]
 
 
 def differing_level(label, wiki, ours):

@@ -20,7 +20,8 @@ is never committed.
 ```
 
 `imported_intro` is `[{heading, blocks: [{depth, text, corrected, checked}]}]`, the wiki's sections before the first
-entry; depth 0 is a paragraph, 1 and more a list item.
+entry; depth 0 is a paragraph, 1 and more a list item. In game, `pages.explanations` draws it and leaves unchecked
+statements out.
 
 Every statement only the wiki has carries `checked` (false until a correction or a "checked" entry settles it) and
 `corrected`. `checked: false` is the work list of a page group; the website dims those statements.
@@ -35,7 +36,8 @@ the section, `imported`. Everything outside `imported` and `compared` builds fro
   runeword and on lines the wiki lacks. A wiki line marked "(Staves Only)" counts only for the variant it names.
   `imported` is `{order, notes, changelog}`.
 - Druid Elemental skill: `skill_id`, `icon_frame`, `description`, `required_level`, `rows`
-  (`{label, values, source}`, levels 1 to 60), `synergies` (`{skill, value, effect, source}`). `imported` is
+  (`{label, values, source}`, levels 1 to 60), `synergies` (`{skill, value, effect, source}`). A value of ours that is the same at every level is a row in `fixed`
+  (`{label, value}`), drawn as one line in place of the wiki's fact of the same label. `imported` is
   `{order, facts, rows, synergies, notes, changelog}`: a row has `checked` when only the wiki has it, or
   `replaced_by_pd2rx` with the wiki's old values; `synergies` are the ones only the wiki has.
 
@@ -48,7 +50,10 @@ pairs every group needs are `SAME_WORDS` in `pd2rx/tools/wiki/markup.py`. Never 
 
 ## Website
 
-`pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprite a topic names in `icons`. A
+`pd2rx/tools/wiki/site/` reads the content file and nothing else, except the shipped sprites named in `icons`: a topic
+names one sheet for its entries, and an entry with `icons: {sprite, frames}` of its own uses that instead, frame
+`icon_frame` (0 when absent). The website cuts the picture and hands it to the renderer; an in-game renderer draws it
+with `pages.icon_file`. A
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
@@ -65,7 +70,8 @@ Pages of our own (BRODIABLO/Diablo#2214):
 
 The menu is the wiki's own menu page, minus `LEFT_OUT` and ladder pages (`pd2rx/tools/wiki/menu.py`), plus the pd2rX
 group, third, and our entries from `pd2rx/wiki/menu/*.json`. An entry links as soon as a page with its `target` as id
-exists, and is dimmed until then.
+exists, and is dimmed until then. An entry in `ALIASES` of `menu.py` opens another page while it has none of its own:
+"Item Filtering" opens "Loot Filter" (BRODIABLO/Diablo#2222).
 
 Each `menu/` file is a list of `{group, target, label, before?}`: `group` is a menu group's title, and `before` the target
 of the entry it goes in front of (without it, the end of the group). The files are read in name order, so the menu does
@@ -138,7 +144,8 @@ output says so.
 
 `build_wiki.py site` compares its tables with those of the latest pd2rX release (`--release auto`, the default, asks
 GitHub; `--release TAG` and `--release none` do not). A value that differs is marked "next release" and shows the
-released value. Every page names the commit and the release it was built from. While there is no release, pages say
+released value. On item and table pages this covers each detail line, stat line and cell, new and removed items and
+rows; entries of one name are paired with the release's most alike one. Every page names the commit and the release it was built from. While there is no release, pages say
 so and nothing is marked.
 
 ## A page group's lane
@@ -176,6 +183,10 @@ In order:
    `pd2rx/customizations/wiki-<group>.toml` and its changelog line in `pd2rx/changelog.d/<ticket>-<group>.md`.
 6. Build the site and the in-game pages, then run the [pull request check](#pull-request-check).
 
+The test fixture root `pd2rx/tests/fixtures/wiki/root` holds only a few tables. It lacks `cubemain`, `uniqueitems`,
+`setitems`, `sets`, `monstats`, `charstats`, `levels`, `magicprefix`, `magicsuffix` and `propertygroups`, so a topic
+that needs one must catch the missing table: a topic returns no pages there.
+
 A topic's `kind` picks how its entries are drawn. Reuse `skills` or `runewords` where it fits. A new `kind` is two new
 files named after it, with no list to edit; a kind without them stops the build:
 
@@ -187,7 +198,8 @@ files named after it, with no list to edit; a kind without them stops the build:
 A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
 
 - An entry without `imported` shows its `corrections[].text` as paragraphs on the website, never in game.
-- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1.
+- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1. A row that
+  counts something other than levels carries `head` instead: what it counts, then its columns (`["Charges", "1", "2"]`).
 - `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
   kind's own `key(entries)`.
 - `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.

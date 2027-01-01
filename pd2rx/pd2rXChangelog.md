@@ -8,6 +8,13 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Wiki
 
+- The wiki has the Warlock: all 31 skills in three trees, with numbers, synergies and explanations.
+- New pages: weapon and armor bases, item prefixes, suffixes and jewel affixes, runes and gems, new items.
+- New World pages in the wiki: zones, maps, monsters, pinnacle bosses and mercenaries.
+- The wiki has a Main Page, FAQ, Links, Credits, patch notes and a page for each feature only pd2rX has.
+- The wiki's "Item Filtering" menu entry opens the Loot Filter page.
+- Wiki properties that showed table codes now read as the game writes them, and recipe corrections show on the table rows.
+- The in-game wiki shows a page's introduction, and a long name in its menu takes two lines.
 - The wiki has Recipes, Crafting and Corruptions pages.
 - The wiki can show pages the PD2 wiki does not have, including its own front page.
 - In-game wiki: click a Contents entry to jump to it, and the menu opens one group at a time.
@@ -16,8 +23,29 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Monsters
 
+- Mendeln’s double now wears a split crown and silver-trimmed robes in the paired fight.
+- Lilith now has her own horned, winged model and a long black dress.
 - The Shadow of Mendeln now wears spectral turquoise robes and a bone crown in maps.
 - Mendeln now wears a bone crown, ivory armor and crimson robes in the Rathma encounter.
+
+#### Changes
+
+- A unique or set item your Holy Grail misses now chimes when it drops.
+- The wiki has pages for every unique item and set, on the website and in game.
+- The map "at Level" line counts preset monsters and minion parties right, so some values change.
+- Blade Shield now gives a quarter of your life and mana stolen per hit, as in Project Diablo 2, instead of all of it.
+- A map's Experience line now counts density and rarity by that map's own monster packs.
+
+#### Bug Fixes
+
+- An ethereal weapon or armor that corrupts into a random rare stays ethereal.
+- Skill cooldowns no longer block casting in town, except for Werewolf, Werebear and Vampire Form.
+- Items that refill their charges no longer print the end of that line twice.
+
+#### Skills
+
+- You can cast Teleport, Hurricane and Armageddon in town.
+- Twister, Tornado and Shock Wave can now deal critical and deadly strikes, and missiles roll them on each hit as in PD2.
 
 ## 0.11.0-alpha.pd2rx (2026-12-31)
 

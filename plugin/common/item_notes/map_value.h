@@ -45,7 +45,7 @@ inline auto MixFactor(const MapTables& tables, const Map& map, const Rolls& r) -
 	double events = 0, xp = 0;
 	for (const Monster& m : map.pool) {
 		events += m.rarity;
-		xp += m.rarity * m.group * m.exp;
+		xp += m.rarity * m.PackExp();
 	}
 	// an added monster joins the pool with rarity 1: it changes the mix, not the number of spawns
 	double added = events, addedXp = xp;
@@ -53,7 +53,7 @@ inline auto MixFactor(const MapTables& tables, const Map& map, const Rolls& r) -
 		if (const int row = r.values[static_cast<size_t>(s)]; row > 0 && static_cast<size_t>(row) < tables.byRow.size()) {
 			const Monster& m = tables.byRow[static_cast<size_t>(row)];
 			added += 1;
-			addedXp += m.group * m.exp;
+			addedXp += m.PackExp();
 		}
 	}
 	const double mix = events > 0 && xp > 0 ? (addedXp / added) / (xp / events) : 1.0;
@@ -125,8 +125,8 @@ struct Viewer {
 inline auto PerTile(const MapTables& tables, const Map& map, const ClearData& clear, const Rolls& r, const Viewer& v) -> double {
 	double events = 0, xp = 0;
 	for (const Monster& m : map.pool) {
-		events += m.rarity * m.group;
-		xp += m.rarity * m.group * m.exp;
+		events += m.rarity * m.Members();
+		xp += m.rarity * m.PackExp();
 	}
 	if (events <= 0 || clear.pathTiles <= 0) {
 		return 0;

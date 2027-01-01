@@ -29,7 +29,7 @@ import ci_local
 
 FOLDER = "pd2rx-push"
 RUNNING = 3
-DEFAULT_WAIT = "14400"  # nobody sits waiting on a detached push, so it outlasts a long queue for the plugin build
+DEFAULT_WAIT = "14400"  # nobody sits waiting on a detached push, so one to main outlasts a long queue for the build
 
 
 def records_folder(repo: Path) -> Path:
