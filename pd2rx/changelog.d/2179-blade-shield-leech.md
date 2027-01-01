@@ -1,0 +1,1 @@
+- Blade Shield now gives a quarter of your life and mana stolen per hit, as in Project Diablo 2, instead of all of it.
