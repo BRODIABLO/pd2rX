@@ -81,7 +81,7 @@ Major mechanical differences from the original game, by class and skill tree. Ea
 ### Shape Shifting Skills
 
 - **Fury**: 3 hits per attack instead of 5 (helps avoid animation lock) <!-- 206 -->
-- **Fury**: now gains +20% melee splash radius on the second attack and +40% on the third <!-- 207 -->
+- **Fury**: now gains +20%/+40%/+60% melee splash radius on the first/second/third attack <!-- 207 -->
 
 ### Summoning Skills (Druid)
 
@@ -121,7 +121,7 @@ Major mechanical differences from the original game, by class and skill tree. Ea
 - **Sacrifice**: a slain monster now explodes for 5% of its average base life plus 125% of the overkill damage, all physical <!-- 310 -->
 - **Holy Bolt**: bolts now pierce all allies and enemies, healing or damaging each <!-- 316 -->
 - **Zeal**: 3 hits per attack instead of 5 (helps avoid animation lock) <!-- 318 -->
-- **Zeal**: now gains +20% melee splash radius on the second attack and +40% on the third <!-- 319 -->
+- **Zeal**: now gains +20%/+40%/+60% melee splash radius on the first/second/third attack <!-- 319 -->
 
 ## Sorceress
 

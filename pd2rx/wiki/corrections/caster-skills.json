@@ -966,8 +966,8 @@
   "section": "Raise Skeletal Mage",
   "wiki_sha": "eb8a8eb454295464",
   "find": "Each summoned Mage uses a random element:",
-  "text": "",
-  "why": "left off: the random element needs a code read of srvdo 31"
+  "text": "Mage damage is without Skeleton Mastery, which adds 1 missile level per level.",
+  "why": "left off: the random element needs a code read of srvdo 31; skills.txt sumsk1calc adds Skeleton Mastery's level to the missile level"
  },
  {
   "page": "Summoning Spells",
@@ -1215,9 +1215,10 @@
   "page": "Offensive Auras",
   "section": "Holy Freeze",
   "wiki_sha": "c58bd1106057c402",
-  "find": "'''Other Sources:''' [[Doom]] (level 16), [[Ice]] (level 18), [[Shattered Wall]] (level 16)",
-  "text": "Other Sources: Act 2 Mercenary (Hell), Doom (level 16), Ice (level 18), Shattered Wall (level 16)",
-  "why": "hireling.txt: the Act 2 mercenary casts Holy Freeze on Hell; PD2's page leaves it out"
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "hireling.txt: the Act 2 rows with Holy Freeze (Id 34) have Act 6, so nobody can hire them; uniqueitems.txt and runes.txt give the items"
  },
  {
   "page": "Offensive Auras",
@@ -1263,8 +1264,8 @@
   "section": "Fanaticism",
   "wiki_sha": "b5f1b52cf8624cf7",
   "find": "'''Other Sources:''' [[Beast]] (level 8-10), [[Faith]] (level 12-15)",
-  "text": "Other Sources: Beast (level 8-10), Faith (level 12-15), Hustle (weapon, level 1)",
-  "why": "runes.txt Hustle (weapon) has Fanaticism 1"
+  "text": "Other Sources: Beast (level 8-10), Faith (level 12-15), Mania (level 1)",
+  "why": "runes.txt Runeword172, named Mania in game, has Fanaticism 1"
  },
  {
   "page": "Offensive Auras",
@@ -1298,9 +1299,10 @@
   "page": "Defensive Auras",
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
-  "find": "'''Other Sources:''' [[Mercenaries#Auras|Act 3 Mercenary]], [[RWWeapons#Purity|Purity]] (level 10-12)",
-  "text": "Other Sources: Act 3 Mercenary, Act 2 Mercenary (Nightmare), Purity (level 10-12)",
-  "why": "hireling.txt Id 30: the Nightmare Act 2 mercenary casts Prayer"
+  "checked": [
+   "Other Sources"
+  ],
+  "why": "hireling.txt: the Act 2 rows with Prayer (Id 30) have Act 6, so nobody can hire them; the Act 3 mercenary and runes.txt Purity give it"
  },
  {
   "page": "Defensive Auras",
