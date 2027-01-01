@@ -1,0 +1,190 @@
+[[change]]
+id = "dclone-dclone-alb"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/dclone_alb.texture"
+why = "Trace sparse, tapered orange hairline fissures over deep obsidian skin across the chest, back, limbs and tail. Keep both horns black."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-dclone-ash"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/dclone_ash.texture"
+why = "Supply the arena Clone material and effect assets."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-dclone-msk"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/dclone_msk.texture"
+why = "Supply the arena Clone material and effect assets."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-dclone-nrm"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/dclone_nrm.texture"
+why = "Supply the arena Clone material and effect assets."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-dclone-orm"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/dclone_orm.texture"
+why = "Limit emission spread across mip levels and clear horn emission."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-ember"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/ember.texture"
+why = "Supply the arena Clone material and effect assets."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-torso-lod0"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/torso_lod0.model"
+why = "Keep the Clone on the Diablo skeleton with Body, Legs_Tail and Horns for the native death events."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-torso-lod1"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/torso_lod1.model"
+why = "Keep the Clone on the Diablo skeleton with Body, Legs_Tail and Horns for the native death events."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-torso-lod2"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/torso_lod2.model"
+why = "Keep the Clone on the Diablo skeleton with Body, Legs_Tail and Horns for the native death events."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-torso-lod3"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/torso_lod3.model"
+why = "Keep the Clone on the Diablo skeleton with Body, Legs_Tail and Horns for the native death events."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-pd2rx-dclone"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone.json"
+why = "Bind the 120% Clone rig, neck fire, mouth flame, eyes and forearm effects to class 806."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-monsters"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ["\"uberdiablonew\": \"pd2rx_dclone\""]
+why = "Route only uberdiablonew to the private Clone model."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-model-lod-desc"
+kind = "file"
+file = "files/data/hd/model_lod_desc.bin"
+why = "Register four Clone detail levels and the breath, eye and forearm meshes."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-texture-desc-cache"
+kind = "file"
+file = "files/data/hd/texture_desc_cache.json"
+contains = ["data/hd/character/enemy/pd2rx_dclone/ember.texture", "data/hd/character/enemy/pd2rx_dclone/dclone_alb.texture", "data/hd/character/enemy/pd2rx_dclone/dclone_ash.texture", "data/hd/character/enemy/pd2rx_dclone/dclone_nrm.texture", "data/hd/character/enemy/pd2rx_dclone/dclone_orm.texture", "data/hd/character/enemy/pd2rx_dclone/dclone_msk.texture", "data/hd/character/enemy/pd2rx_dclone/shard.texture", "data/hd/character/enemy/pd2rx_dclone/spark.texture"]
+why = "Register the eight material and particle textures for the arena Clone."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-fist-l"
+kind = "file"
+file = "files/data/hd/vfx/particles/pd2rx_dclone/fist_L.particles"
+why = "Restore native death material targets on all four Clone LODs. Use glowing eyes and small neck flames and bind continuous wrist trails and knuckle fire to class 806."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-fist-r"
+kind = "file"
+file = "files/data/hd/vfx/particles/pd2rx_dclone/fist_R.particles"
+why = "Restore native death material targets on all four Clone LODs. Use glowing eyes and small neck flames and bind continuous wrist trails and knuckle fire to class 806."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-changelog"
+kind = "file"
+file = "changelog.d/2201-diablo-clone.md"
+why = "Describe the new Clone appearance."
+verify = "Check the Clone changelog entry."
+
+[[change]]
+id = "dclone-shard"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/shard.texture"
+why = "Supply the mesh particle texture used by the active Clone effects."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-spark"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/spark.texture"
+why = "Supply the mesh particle texture used by the active Clone effects."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-mesh-forearm"
+kind = "file"
+file = "files/data/hd/vfx/meshes/pd2rx_dclone/forearm_lod0.model"
+why = "Wrap three tapered strands around the forearm axis with mesh geometry."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-mesh-eye"
+kind = "file"
+file = "files/data/hd/vfx/meshes/pd2rx_dclone/eye_lod0.model"
+why = "Anchor the luminous orange cores to the Clone eye sockets."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-mesh-eye-effect"
+kind = "file"
+file = "files/data/hd/vfx/particles/pd2rx_dclone/eye.particles"
+why = "Anchor the luminous orange cores to the Clone eye sockets."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-scale"
+kind = "file"
+file = "files/data/hd/character/enemy/pd2rx_dclone/giant.skeleton"
+why = "Scale the Clone uniformly by 1.2 above the unchanged animation hierarchy."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-breath-mesh"
+kind = "file"
+file = "files/data/hd/vfx/meshes/pd2rx_dclone/breath_lod0.model"
+why = "Shape two narrow tongues of flame with tapered tips."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-breath"
+kind = "file"
+file = "files/data/hd/vfx/particles/pd2rx_dclone/breath.particles"
+why = "Animate short, orange, head-relative flame tips."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-knuckle"
+kind = "file"
+file = "files/data/hd/vfx/particles/pd2rx_dclone/knuckle.particles"
+why = "Keep native animated cylinder fire and short orange sparks close to the knuckles."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
+
+[[change]]
+id = "dclone-neckfire"
+kind = "file"
+file = "files/data/hd/vfx/particles/pd2rx_dclone/neckfire.particles"
+why = "Attach orange fire to the nape and sides of the neck behind the head."
+verify = "Inspect class 806 at both zooms through idle, attacks and death. Check the black horns, neck flame, eyes and forearm trails. Verify Lilith, Mendeln and other Diablo routes remain unchanged."
