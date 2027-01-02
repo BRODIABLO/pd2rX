@@ -153,15 +153,20 @@ class ReviewTests(unittest.TestCase):
             rows = [r for r in csv.DictReader(table, delimiter="\t")
                     if r["enabled"] == "1" and r["description"].startswith("map + ear ")]
         self.assertEqual(len(ears) - 1, len(rows))
-        rarity = {r["description"].rsplit(" ", 1)[1]: "map-glob-monsterrarity" in r.values() for r in rows}
-        self.assertEqual([name for name, has in rarity.items() if has], ["warlock"])
+        with open(EXCEL / "properties.txt", encoding="latin-1", newline="") as table:
+            rare = {r["code"] for r in csv.DictReader(table, delimiter="\t") if r["stat1"] == "map_glob_monsterrarity"}
+        rare.add("map-glob-monsterrarity")
+        for row in rows:  # every ear gives it, most through their own ear-drops property
+            self.assertTrue(rare & set(row.values()), row["description"])
         [warlock] = [row for row in ears if "Warlock" in row[0]]
         self.assertIn("{{pd2rx:new}}", warlock[0])
-        for line in ("+10% Monster Rarity", "+8% of Physical Damage as extra Magic Damage",
+        for line in ("+8% of Physical Damage as extra Magic Damage",
                      "-10% Attack and Cast Speed"):
             self.assertIn(line, warlock[2])
         [shared] = [b["text"] for b in self.blocks if b.get("text", "").startswith("Shared by all ears")]
-        self.assertNotIn("Monster Rarity", shared)
+        self.assertNotIn("Monster Rarity", warlock[2])
+        self.assertIn("+10% Monster Rarity", shared)
+        self.assertIn("apply to the first level only", shared)
         self.assertIn("+100% Increased Health", shared)
 
 
@@ -173,6 +178,11 @@ class EventLineTests(unittest.TestCase):
         self.assertTrue(block["items"][at].endswith("these lands..."))
         self.assertTrue(block["items"][at + 1].startswith("A Dark Wanderer"), block["items"][at + 1])
         self.assertEqual(block["levels"][at:at + 2], [1, 2])
+
+    def test_gheeds_items_keep_their_base(self):
+        shown = str(maps_page(context(CHECKOUT))["Map Events"]["blocks"])
+        self.assertIn("sells up to 5 unidentified unique items", shown)
+        self.assertIn("buying it never upgrades it.", shown)
 
 
 if __name__ == "__main__":

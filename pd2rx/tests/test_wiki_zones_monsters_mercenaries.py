@@ -57,10 +57,12 @@ class TextTests(unittest.TestCase):
         for kept in ("amulet and two rings.", "either kind of quiver", "level 80 or above",
                      "66% pierce", "HP: 40 Def: 62 Resist: 83", "[[pd2rX Mercenaries]]",
                      "Barbarian helms", "the kill counts 300%", "gain less damage per level than in the original",
-                     "Iron Wolves have no change", "Attack Rating per level are as in the original"):
+                     "Iron Wolves have no change", "Attack Rating per level are as in the original",
+                     "set bonuses when they wear several items of the same set",
+                     "no mana and their skills cost none"):
             self.assertIn(kept, self.shown)
-        for gone in ("improved AI", "summon skills", "set bonuses", "is doubled",
-                     "Scaling", "advanced character", "breakpoints", "mana cost",
+        for gone in ("improved AI", "summon skills", "is doubled",
+                     "Scaling", "advanced character", "breakpoints",
                      "further reduced", "MercAuras", "exiledagain", "regardless of which difficulty they're",
                      "Def: 18 "):
             self.assertNotIn(gone.lower(), self.shown.lower())
