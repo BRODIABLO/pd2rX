@@ -65,6 +65,14 @@ The Amazon Soul is a companion. <!-- pd2rx/docs/souls.md first paragraph -->
 - Cast the Beacon's skill outside town to summon the Soul. <!-- FACTS "Beacon" verdict; souls.md -->
 - You can have one Soul of each class at a time. <!-- souls.md "Cap" -->
 
+## Sorceress Soul
+
+The Sorceress Soul is a companion that casts cold, fire and lightning spells. <!-- monstats sormon1..10 Skill1..7 -->
+
+- Cube the Beacon with 1 Sorceress Token for Tier 1. <!-- cubemain "Unlock the Sorceress Soul (Tier 1)": boh + ft2 -->
+- For Tier 2 to 10, cube the Beacon with 2 to 10 Sorceress Tokens (as many as the new tier). <!-- cubemain "Upgrade the Sorceress Soul to Tier N": boh + ft2 qty=N -->
+- Summon her with the Beacon's skill, as the Amazon Soul. <!-- souls.md "Beacon as a charm" -->
+
 <!-- open / left out:
-- which classes' Souls exist besides the Amazon: only the Amazon rows are in cubemain; not stated
+- which classes' Souls exist besides the Amazon and the Sorceress: only their rows are in cubemain; not stated
 -->

@@ -1,0 +1,1 @@
+- Sorceress Soul: unlock it with the Beacon of Hope and a Sorceress Token, up to Tier 10.

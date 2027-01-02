@@ -24,7 +24,7 @@ namespace pd2rx::soul {
 inline constexpr int Tiers = 10;
 inline constexpr int32_t StatOskill = 97;           // itemstatcost item_nonclassskill
 inline constexpr uint32_t BeaconCode = 0x20686f62;  // 'boh ' as ItemCode returns it (common/beacon.h Code)
-inline constexpr int32_t Lines[] = {701};           // each line's Tier 1 skill: AmaSummon
+inline constexpr int32_t Lines[] = {701, 712};      // each line's Tier 1 skill: AmaSummon, SorSummon
 
 // The line's Tier 1 skill id when `skill` is a tier skill, else 0
 constexpr auto LineOf(int32_t skill) noexcept -> int32_t {

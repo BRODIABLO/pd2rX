@@ -324,3 +324,13 @@ amadesc7				2	16		pd2rxSoulAmazon7	pd2rxSoulAmazon7	pd2rxSoulAmazon7	pd2rxSoulAm
 amadesc8				2	16		pd2rxSoulAmazon8	pd2rxSoulAmazon8	pd2rxSoulAmazon8	pd2rxSoulAmazon8																																																																																																													0
 amadesc9				2	16		pd2rxSoulAmazon9	pd2rxSoulAmazon9	pd2rxSoulAmazon9	pd2rxSoulAmazon9																																																																																																													0
 amadesc10				2	16		pd2rxSoulAmazon10	pd2rxSoulAmazon10	pd2rxSoulAmazon10	pd2rxSoulAmazon10																																																																																																													0
+sordesc				2	16		pd2rxSoulSorceress1	pd2rxSoulSorceress1	pd2rxSoulSorceress1	pd2rxSoulSorceress1																																																																																																													0
+sordesc2				2	16		pd2rxSoulSorceress2	pd2rxSoulSorceress2	pd2rxSoulSorceress2	pd2rxSoulSorceress2																																																																																																													0
+sordesc3				2	16		pd2rxSoulSorceress3	pd2rxSoulSorceress3	pd2rxSoulSorceress3	pd2rxSoulSorceress3																																																																																																													0
+sordesc4				2	16		pd2rxSoulSorceress4	pd2rxSoulSorceress4	pd2rxSoulSorceress4	pd2rxSoulSorceress4																																																																																																													0
+sordesc5				2	16		pd2rxSoulSorceress5	pd2rxSoulSorceress5	pd2rxSoulSorceress5	pd2rxSoulSorceress5																																																																																																													0
+sordesc6				2	16		pd2rxSoulSorceress6	pd2rxSoulSorceress6	pd2rxSoulSorceress6	pd2rxSoulSorceress6																																																																																																													0
+sordesc7				2	16		pd2rxSoulSorceress7	pd2rxSoulSorceress7	pd2rxSoulSorceress7	pd2rxSoulSorceress7																																																																																																													0
+sordesc8				2	16		pd2rxSoulSorceress8	pd2rxSoulSorceress8	pd2rxSoulSorceress8	pd2rxSoulSorceress8																																																																																																													0
+sordesc9				2	16		pd2rxSoulSorceress9	pd2rxSoulSorceress9	pd2rxSoulSorceress9	pd2rxSoulSorceress9																																																																																																													0
+sordesc10				2	16		pd2rxSoulSorceress10	pd2rxSoulSorceress10	pd2rxSoulSorceress10	pd2rxSoulSorceress10																																																																																																													0

@@ -2343,6 +2343,16 @@ pd2rX Beacon - Upgrade the Amazon Soul to Tier 7	1				100					8	boh	ft1,qty=7			
 pd2rX Beacon - Upgrade the Amazon Soul to Tier 8	1				100					9	boh	ft1,qty=8						useitem				oskill		708	1	1	oskill		707	-1	-1																																																																										0
 pd2rX Beacon - Upgrade the Amazon Soul to Tier 9	1				100					10	boh	ft1,qty=9						useitem				oskill		709	1	1	oskill		708	-1	-1																																																																										0
 pd2rX Beacon - Upgrade the Amazon Soul to Tier 10	1				100					11	boh	ft1,qty=10						useitem				oskill		710	1	1	oskill		709	-1	-1																																																																										0
+pd2rX Beacon - Unlock the Sorceress Soul (Tier 1)	1				100					2	boh	ft2						useitem				oskill		712	1	1																																																																															0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 2	1				100					3	boh	ft2,qty=2						useitem				oskill		713	1	1	oskill		712	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 3	1				100					4	boh	ft2,qty=3						useitem				oskill		714	1	1	oskill		713	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 4	1				100					5	boh	ft2,qty=4						useitem				oskill		715	1	1	oskill		714	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 5	1				100					6	boh	ft2,qty=5						useitem				oskill		716	1	1	oskill		715	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 6	1				100					7	boh	ft2,qty=6						useitem				oskill		717	1	1	oskill		716	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 7	1				100					8	boh	ft2,qty=7						useitem				oskill		718	1	1	oskill		717	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 8	1				100					9	boh	ft2,qty=8						useitem				oskill		719	1	1	oskill		718	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 9	1				100					10	boh	ft2,qty=9						useitem				oskill		720	1	1	oskill		719	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 10	1				100					11	boh	ft2,qty=10						useitem				oskill		721	1	1	oskill		720	-1	-1																																																																										0
 pd2rX Splash Ladder - T2 (level 10): 1 Perfect Gem	0				100	32	2			1	"ggm4,qty=1"							useitem																																																																																							0
 pd2rX Splash Ladder - T3 (level 20): Nef Rune + 1 Perfect Gem	0				100	32	3			2	"r04g,qty=1"	"ggm4,qty=1"						useitem																																																																																							0
 pd2rX Splash Ladder - T4 (level 30): Sol Rune + 1 Perfect Gem	0				100	32	4			2	"r12g,qty=1"	"ggm4,qty=1"						useitem																																																																																							0

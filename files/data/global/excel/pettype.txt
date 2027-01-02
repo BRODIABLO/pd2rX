@@ -49,3 +49,4 @@ pd2rx_filler_46
 pd2rx_filler_47																								
 pd2rx_filler_48																								
 amasum				1		1	1	1	Amazon	1	2	valkarieicon												
+sorsum				1		1	1	1	Sorceress	1	2	valkarieicon												

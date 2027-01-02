@@ -12,3 +12,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Boolean flag cells PD2 writes as 10, 2 and 6 hold 1 | `states.delerium.restrict` `states.cowset.restrict` |
 | Bone Wall `calc2` reads `par3`, monpreset Act 3 `rathma` reads `place_nothing`, state `black` colorshift reads 74 | `states.black.colorshift` |
 | Skill sounds from Enhanced Effects (BRODIABLO/Diablo#1870) | `states.bear.onsound` `states.wolf.onsound` |
+| pd2rX Souls: state `passive_salvation` is the Sorceress Soul's graphics state | `states.passive_salvation.transform` `states.passive_salvation.disguise` `states.passive_salvation.monstaydeath` `states.passive_salvation.bossstaydeath` `states.passive_salvation.hide` `states.passive_salvation.udead` `states.passive_salvation.bossinv` `states.passive_salvation.gfxtype` `states.passive_salvation.gfxclass` |

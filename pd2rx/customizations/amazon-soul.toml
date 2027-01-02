@@ -1434,7 +1434,7 @@ verify = "core-events status counters: 'Soul gate runs' rises on a valid unlock 
 id = "amazon-soul-cube-ops-h"
 kind = "file"
 file = "plugin/core-events/cube_ops.h"
-contains = ["namespace pd2rx::soul", "Lines[] = {701}", "BeaconTier"]
+contains = ["namespace pd2rx::soul", "Lines[] = {701, 712}", "BeaconTier"]
 why = "The Soul tier rule with no engine types, shared by cube_ops.cpp and its host check (#917); in cube_ops.h because PD2R's lane-separation test allows cube_ops.cpp no other new header."
 verify = "plugin/tests/soul_gate_check.cpp passes."
 

@@ -38,7 +38,14 @@ int main() {
 	check("a wrong-tier upgrade is refused", !Allows(703, {701}) && !Allows(702, {702}) && !Allows(705, {}));
 	check("past tier 10 is refused", !Allows(711, {710}) && !Allows(710, {710}));
 	check("a Beacon holding two tiers is refused", !Allows(703, {701, 702}));
+	check("SorSummon is tier 1 of its own line", pd2rx::soul::LineOf(712) == 712 && pd2rx::soul::LineOf(721) == 712);
+	check("the Sorceress unlock runs", Allows(712, {}));
+	check("the Sorceress upgrades run", Allows(713, {712}) && Allows(721, {720}));
+	check("a second Sorceress unlock is refused", !Allows(712, {712}));
+	check("past the Sorceress tier 10 is refused", !Allows(722, {721}));
+	check("an Amazon Beacon does not upgrade to a Sorceress tier", !Allows(713, {701}));
 	check("a skill outside every line is no Soul grant", pd2rx::soul::LineOf(54) == 0 && pd2rx::soul::LineOf(700) == 0 &&
-	                                                      pd2rx::soul::LineOf(711) == 0 && pd2rx::soul::LineOf(710) == 701);
+	                                                      pd2rx::soul::LineOf(711) == 0 && pd2rx::soul::LineOf(722) == 0 &&
+	                                                      pd2rx::soul::LineOf(710) == 701);
 	return fail;
 }
