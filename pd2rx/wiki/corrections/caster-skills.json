@@ -147,22 +147,6 @@
  },
  {
   "page": "Cold Spells",
-  "section": "Frozen Orb",
-  "wiki_sha": "edd97c74c8072e82",
-  "find": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do. When the Orb hits a wall or other impassable terrain, or at the end of its duration, the Orb explodes releasing 16 Ice Bolts in all directions. The explosion's Ice Bolts will not do damage if the Orb hit terrain, but they will if the Orb reached the end of its duration.",
-  "text": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames). While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). The primary Orb does not deal damage, only the Ice Bolts do.",
-  "why": "skills.txt and missiles.txt: frozenorb Vel 10, Range 45, Param1 1; frozenorbbolt 18 x 25; frozenorb has no damage. The burst at a wall is not proven and is left off"
- },
- {
-  "page": "Cold Spells",
-  "section": "Frozen Orb",
-  "wiki_sha": "edd97c74c8072e82",
-  "find": "Frozen Orb has no Cooldown in Project Diablo 2, but it was changed to the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] Cast Rate.",
-  "text": "Frozen Orb has no Cooldown.",
-  "why": "skills.txt: no localdelay. Its cast rate is not proven and is left off"
- },
- {
-  "page": "Cold Spells",
   "section": "Cold Mastery",
   "wiki_sha": "510dd7c7a7b19211",
   "checked": [
@@ -184,8 +168,8 @@
   "section": "Charged Bolt",
   "wiki_sha": "80c0eb79559e4436",
   "find": "Charged Bolt's Bolts increase their velocity as Skill Level increases. See below for information:  ",
-  "text": "Charged Bolt's Bolts increase their velocity as Skill Level increases.",
-  "why": "skills.txt and missiles.txt: chargedbolt VelLev 2; the table below it is left out"
+  "text": "Charged Bolt's Bolts get faster with Skill Level: 9.4 yards per second at levels 1-3, 10.2 at 4-7, 10.9 at 8-11, then 0.78 more every 4 levels. Their zigzag path is 14.6 yards long at level 1 and 20.7 at level 20.",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); VelLev 2 is divided by 8 (pd2rX 0x5374b3-0x5374bc)."
  },
  {
   "page": "Lightning Spells",
@@ -284,8 +268,8 @@
   "section": "Nova",
   "wiki_sha": "153000d6749f7bce",
   "find": "* '''Radius''': 7 Yards",
-  "text": "",
-  "why": "left off: the distance of the ring is not proven"
+  "text": "* '''Radius''': 7.3 Yards",
+  "why": "Measured in game (Diablo#2070, A7): last hit at 11 subtiles. Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); Vel 24, Accel -1000, Range 12."
  },
  {
   "page": "Lightning Spells",
@@ -333,14 +317,6 @@
  },
  {
   "page": "Lightning Spells",
-  "section": "Chain Lightning",
-  "wiki_sha": "995a7194447540df",
-  "find": "Chain Lightning remains on the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] cast rate in Project Diablo 2.",
-  "text": "",
-  "why": "left off: the cast rate of its animation is not proven"
- },
- {
-  "page": "Lightning Spells",
   "section": "Thunder Storm",
   "wiki_sha": "a52db2d52536ace7",
   "find": "* '''Storm Range''': 11.33 Yards",
@@ -352,32 +328,16 @@
   "section": "Thunder Storm",
   "wiki_sha": "a52db2d52536ace7",
   "find": "* '''Nova Radius''': 6.17 Yards",
-  "text": "",
-  "why": "left off: the nova's distance is not proven"
- },
- {
-  "page": "Lightning Spells",
-  "section": "Thunder Storm",
-  "wiki_sha": "a52db2d52536ace7",
-  "find": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds. A nova will be released around the enemy that was struck, dealing damage in its Nova Radius. Damage ranges for the Strike and Nova are identical, but the two components roll damage independently.",
-  "text": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds.",
-  "why": "skills.txt and missiles.txt: Param3 delay, hard-level table; the nova's rules are not proven and are left off"
- },
- {
-  "page": "Lightning Spells",
-  "section": "Energy Shield",
-  "wiki_sha": "d524376a872b69e9",
-  "find": "Energy Shield does not apply to poison damage.",
-  "text": "",
-  "why": "left off: the absorb code was not read"
+  "text": "* '''Nova Radius''': 6.7 Yards",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); thunderstormnova Vel 20, Range 15: reach 10 subtiles."
  },
  {
   "page": "Lightning Spells",
   "section": "Energy Shield",
   "wiki_sha": "d524376a872b69e9",
   "find": "For a detailed explanation of how Energy Shield absorbs and multiplies damage, see below.",
-  "text": "",
-  "why": "left off with the explanation it points to"
+  "text": "Energy Shield takes its share of the damage before resistances and other damage reductions. What your Mana cannot pay for hits Life.",
+  "why": "PD2 D2Game +0xdc469 and pd2rX 0x44eb35: the absorb event runs before the resist step; D2R 0x552060 stops when mana is out."
  },
  {
   "page": "Lightning Spells",
@@ -1954,14 +1914,6 @@
  },
  {
   "page": "Fire Spells",
-  "section": "Inferno",
-  "wiki_sha": "46e89d553f26eda0",
-  "find": "* '''Startup Time''': 0.12 Seconds (3 frames)",
-  "text": "",
-  "why": "left off: the animation's frames are not proven"
- },
- {
-  "page": "Fire Spells",
   "section": "Blaze",
   "wiki_sha": "ca4da36cb1f9aa11",
   "checked": [
@@ -1985,16 +1937,8 @@
   "section": "Blaze",
   "wiki_sha": "ca4da36cb1f9aa11",
   "find": "* '''Burning Duration (Explosion)''': 1.4 Seconds (35 frames)",
-  "text": "",
-  "why": "left off: the burning's duration is not proven"
- },
- {
-  "page": "Fire Spells",
-  "section": "Blaze",
-  "wiki_sha": "ca4da36cb1f9aa11",
-  "find": "* '''Burning Duration (Trail)''': 2.4 Seconds (60 frames)",
-  "text": "",
-  "why": "left off: the burning's duration is not proven"
+  "text": "* '''Explosion Fire Duration''': 1.4 Seconds (35 frames)",
+  "why": "srvhit 9 passes SHitCalc1 as the lifetime (PD2 +0x3e0b0, pd2rX 0x45d020): blaze2trail 60, blaze2ignite 35. Not called burning: the explosion is one hit (measured, Diablo#2070)."
  },
  {
   "page": "Fire Spells",
@@ -2174,16 +2118,16 @@
   "section": "Inferno",
   "wiki_sha": "46e89d553f26eda0",
   "find": "|-\n! scope=\"row\" | Range (yards)\n|8||8.67||9.33||10||10.67||11.33||12||12.67||13.33||14||14.67||15.33||16||16.67||17.33||18||18.67||19.33||20||20.67||21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33\n",
-  "text": "",
-  "why": "left off: the table gives a tooltip range that differs, and the real reach is not proven"
+  "text": "|-\n! scope=\"row\" | Flame Travel (yards)\n|7.8||8.5||9.1||9.7||10.3||10.8||11.3||11.8||12.2||12.7||13.1||13.4||13.8||14.1||14.5||14.7||14.9||15.2||15.4||15.6||15.7||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8\n",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); Vel 28, Accel -800, lifetime calc1 (11 frames, +1 a level, 32 at most)."
  },
  {
   "page": "Fire Spells",
   "section": "Fire Wall",
   "wiki_sha": "b1b0fade0acda3c3",
   "find": "|-\n! scope=\"row\" | Wall Length (yards)\n|4||6||7||8||10||11||12||14||15||16||18||19||20||22||23||24||26||27||28||30||31||32||34||35||36||38||39||40||42||43||44||46||47||48||50||51||52||54||55||56||58||59||60||62||63||64||66||67||68||70||71||72||74||75||76||78||79||80||82||83\n",
-  "text": "",
-  "why": "left off: the wiki's row is one level low and the length in game is not proven"
+  "text": "|-\n! scope=\"row\" | Wall Length (yards)\n|6||7.5||9||10.5||12||13.5||15||16.5||18||19.5||21||22.5||24||25.5||27||28.5||30||31.5||33||34.5||36||37.5||39||40.5||42||43.5||45||46.5||48||49.5||51||52.5||54||55.5||57||58.5||60||61.5||63||64.5||66||67.5||69||70.5||72||73.5||75||76.5||78||79.5||81||82.5||84||85.5||87||88.5||90||91.5||93||94.5\n",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); Range 7 + 2 x level, 0.5625 subtile a frame, both ways; first to last flame."
  },
  {
   "page": "Curses",
@@ -2238,5 +2182,68 @@
    "Instead of reducing the total Duration when the Curse/Poison is inflicted"
   ],
   "why": "srvdo 65 pulses every 50 frames and cuts the frames left: pd2rX 0x5616f0 -> 0x561de0, the same row in PD2 (1.13c function)."
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "checked": [
+   "Frozen Orb's primary Orb lasts"
+  ],
+  "why": "Distances: yards = Vel x Range / 32 (10 x 45, 18 x 25). Burst: srvhit 29, PD2 D2Game +0x3c850 and pd2rX 0x45fb50: 16 bolts at the end, none from the server at a wall, drawn by the client."
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "checked": [
+   "Frozen Orb has no Cooldown"
+  ],
+  "why": "anim SQ seqnum 12: 19 frames in 1.13c D2Common and in the D2R table 0x2386650; PD2 does not replace it."
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "checked": [
+   "Chain Lightning remains on the"
+  ],
+  "why": "anim SQ seqnum 12: 19 frames in 1.13c D2Common and in the D2R table 0x2386650; PD2 does not replace it."
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "checked": [
+   "While Thunder Storm is active"
+  ],
+  "why": "srvhit 5 (PD2 +0x3c700, pd2rX 0x45fd20) makes the nova missiles, which have their own damage cells equal to the skill."
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "checked": [
+   "Energy Shield does not apply to poison"
+  ],
+  "why": "The absorb event walks no poison field: PD2 0x10347020, pd2rX D2R 0x552060."
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "checked": [
+   "Startup Time"
+  ],
+  "why": "PD2's sequence 6 (0x1049a660) casts after 3 frames; pd2rX skill_sequences.cpp plays the same records."
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "checked": [
+   "Burning Duration (Trail)"
+  ],
+  "why": "srvhit 9 passes SHitCalc1 as the lifetime (PD2 +0x3e0b0, pd2rX 0x45d020): blaze2trail 60, blaze2ignite 35."
  }
 ]
