@@ -125,8 +125,10 @@ def terror(context):
     bounds = [f"{d['bound_incl_min']}-{d['bound_incl_max']} in {name}"
               for d, name in zip(defaults[:2], ("Normal", "Nightmare"))]
     hell = defaults[2]
-    if hell["bound_incl_min"] != hell["bound_incl_max"] or hell["boost_experience_percent"]:
-        raise ValueError("Hell Terror Zones no longer have one monster level and normal experience: rewrite this text")
+    low, high, bonus = hell["bound_incl_min"], hell["bound_incl_max"], hell["boost_experience_percent"]
+    hell_level = (f"zones below level {low} rise to level {low}" if low == high
+                  else f"zones are held to level {low}-{high}")
+    hell_experience = f"Monsters give {bonus}% more experience." if bonus else "Experience is normal."
     odds = {row["Treasure Class"]: row["Unique"] for row in context.gen.tables.table("treasureclassex")}
     levels = {db.number(row["Id"]): row for row in context.gen.tables.table("levels")}
     rows = [["Act", "Zones"]]
@@ -143,9 +145,9 @@ def terror(context):
         f"In Normal and Nightmare, monsters there are {defaults[0]['boost_level']} levels above the level the host had on "
         f"joining, held to {bounds[0]} and {bounds[1]}, and never below their normal level. They give "
         f"{defaults[0]['boost_experience_percent']}% more experience. The number of monsters does not change.",
-        f"In Hell, zones below level {hell['bound_incl_min']} rise to level {hell['bound_incl_min']}, and most zones hold "
+        f"In Hell, {hell_level}, and most zones hold "
         "1.5 to 4.5 times as many monsters, as in PD2. Flayer Jungle has 10% more. The Secret Cow Level, the Valley of "
-        "Snakes and the three hell pits of Act 5 keep their normal number. Experience is normal.",
+        f"Snakes and the three hell pits of Act 5 keep their normal number. {hell_experience}",
         "PD2 picks its Corrupted Zone once per game, in Hell only, and raises it to level 85.",
         "Each monster killed in an active Terror Zone can drop a Worldstone Shard (1 in "
         f"{int(odds['Corrupted Zone']):,}), a T1 map (1 in {int(odds['Corrupted Zone T1 Maps']):,}) or the Talisman of "
