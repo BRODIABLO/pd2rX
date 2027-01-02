@@ -80,7 +80,7 @@ class TextTests(unittest.TestCase):
                      "It damages Diablo-Clone's skeletons like other monsters",
                      "a block stops the whole hit", "Players stop them", "Entering again gives no protection",
                      "in PD2 the novas pass through both",
-                     "it rises with the tier and each time you enter again",
+                     "It rises with the tier and with each player entry made before that boss appears, not with later ones.",
                      "deals 20%, 26% or 32% of your maximum life (Tier 0, 1, 2)",
                      "cannot be blocked, parried, dodged, avoided or evaded",
                      "Each cast is randomly Amplify Damage (-50% physical resist)",

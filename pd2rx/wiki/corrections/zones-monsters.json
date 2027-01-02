@@ -868,8 +868,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " As of S13 your poison length is also halved, which means poison builds will deal less damage than non-poison builds.",
-    "text": " The shared-damage rule halves the poison damage per second, not its length: each boss takes the halved poison for the same time. Separately, Rathma and Mendeln have a base poison length reduction of 30% in Hell, during the whole fight, and it rises with the tier and each time you enter again.",
-    "why": "LEFT-OFF-CODE-34: rathma_life.cpp halves the rate; monprop res-pois-len 30 in Hell; uber_scaling.cpp adds 3 x tier + (entries - 1)."
+    "text": " The shared-damage rule halves the poison damage per second, not its length: each boss takes the halved poison for the same time. Separately, Rathma and Mendeln have a base poison length reduction of 30% in Hell, during the whole fight. It rises with the tier and with each player entry made before that boss appears, not with later ones.",
+    "why": "LEFT-OFF-CODE-34: rathma_life.cpp halves the rate; monprop res-pois-len 30 in Hell; uber_scaling.cpp adds 3 x tier + (entries - 1) once, at spawn, as PD2 0x103811d0 does from its spawn hook 0x10371ca0; Rathma and the clones spawn in later levels."
   },
   {
     "page": "Pinnacle Bosses",
