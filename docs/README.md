@@ -76,6 +76,7 @@ Cartographer itself (how it works, its tables, reverse engineering) is documente
 - [pd2/plrmodes.md](pd2/plrmodes.md) — What PD2's PlrModes.cpp changes
 - [pd2/strings-inventory.md](pd2/strings-inventory.md) — Inventory of PD2's strings against D2R's
 - [pd2/uber-bosses-dll.md](pd2/uber-bosses-dll.md) — PD2's uber bosses in ProjectDiablo.dll
+- [pd2/shard-rare-bonus.md](pd2/shard-rare-bonus.md) — the corruption bonus of a rare made by a Worldstone Shard
 - [pd2/unported-rows.md](pd2/unported-rows.md) — The remaining unported rows in the port
 - [pd2/summon-ai.md](pd2/summon-ai.md) — PD2's summon AI changes
 - [contributions/ascendant-assets.md](contributions/ascendant-assets.md) — RuffnecKk's Dark and Light Ascendant assets

@@ -71,3 +71,11 @@ file = "docs/deviations/03-features-approximated-1.md"
 contains = ["BRODIABLO/Diablo#2086"]
 why = "The mark of a new rare is now PD2's own outcome."
 verify = "Read the row."
+
+[[change]]
+id = "2086-docs-index"
+kind = "file"
+file = "docs/README.md"
+contains = ["(pd2/shard-rare-bonus.md)"]
+why = "The docs index lists the rule page."
+verify = "tools/tests/test_layout.py passes."

@@ -1,4 +1,4 @@
-// pd2rX: which bonus a rare made by a Worldstone Shard gets (BRODIABLO/Diablo#2086), PD2's ProjectDiablo.dll 0x10364a40
+// core-rules, core-ui: pd2rX, which bonus a rare made by a Worldstone Shard gets (BRODIABLO/Diablo#2086), PD2's ProjectDiablo.dll 0x10364a40
 // (docs/pd2/shard-rare-bonus.md). No engine types, so plugin/tests/rare_bonus_check.cpp covers it.
 //
 // The caller offers the corruption rows that match the new rare, in file order. Each "destroyed (rare)" row rolls from its

@@ -1,4 +1,4 @@
-// pd2rX: gives a rare that a Worldstone Shard just made its corruption bonus, as PD2's Cube does after every "destroyed
+// core-rules, core-ui: pd2rX, gives a rare that a Worldstone Shard just made its corruption bonus, as PD2's Cube does after every "destroyed
 // (rare)" row (BRODIABLO/Diablo#2086, docs/pd2/shard-rare-bonus.md). core-rules runs it for a Cube press and core-ui for a
 // right click. The roll is rare_bonus_walk.h; this file reads the compiled rows and the item.
 //
