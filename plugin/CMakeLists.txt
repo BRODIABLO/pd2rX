@@ -243,7 +243,7 @@ target_link_libraries(plugin_d2rl_ruffneckk_ragdoll_launch PRIVATE plugin_common
 # pd2rX: Merc Belt (plugin id ruffneckk-merc-belt): the mercenary's potion belt. PluginSDK services only. Its own version,
 # inline, like Ragdoll Launch's. MERC_BELT_TEST builds let `mercbelt <n>` set the mercenary's life to n percent.
 option(MERC_BELT_TEST "Merc Belt with its test command" OFF)
-modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.1" SOURCES
+modkit_add_plugin(d2rl-ruffneckk-merc-belt VERSION "0.1.2" SOURCES
 	merc-belt/plugin.cpp
 	merc-belt/plugin.rc
 )
