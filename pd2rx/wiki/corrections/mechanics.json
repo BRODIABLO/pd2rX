@@ -76,8 +76,16 @@
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
     "find": "* All active skills can now be bound to left click\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Most active skills can be bound to left click, including auras, curses and Teleport. Self-buffs (Energy Shield, Enchant, the cold armors, Fade), most summons, Werewolf and Werebear, Shout, Battle Orders, Battle Command and most Assassin traps can only be bound to right click.\n",
+    "why": "LEFT-OFF-CODE-25: skills.txt leftskill, and PD2's left picker obeys it"
+  },
+  {
+    "page": "General Changes",
+    "section": "Quality-of-Life",
+    "wiki_sha": "83d228f9f731bc47",
+    "find": "* Targeting monsters has been improved - if you namelock an enemy and it dies you will continue to attack instead of your character stopping all actions\n",
+    "text": "* Targeting monsters has been improved - if you hold the button on an enemy and it dies, most attack skills continue instead of your character stopping all actions\n",
+    "why": "LEFT-OFF-CODE-17: PD2 keeps a held click; some attacks in pd2rX let go"
   },
   {
     "page": "General Changes",
@@ -195,9 +203,9 @@
     "page": "General Changes",
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
-    "find": "multiple Wirt's Legs and unique charms",
-    "text": "multiple unique charms",
-    "why": "left off: several Wirt's Legs not verified"
+    "find": "* Characters can now hold multiple Wirt's Legs and unique charms in their inventory/stash (still only 1 of each charm can be active at a time)\n",
+    "text": "* You can carry several Wirt's Legs at once.\n",
+    "why": "LEFT-OFF-CODE-22: Wirt's Legs; the unique charm half waits for BRODIABLO/Diablo#2308"
   },
   {
     "page": "General Changes",
@@ -340,7 +348,7 @@
     "section": "Item Changes",
     "wiki_sha": "d1b5b2947048830e",
     "find": "** Staffmod groups does not exist in PD2 anymore compared to LoD. Instead, all staffmods can roll from ilvl thats is rlvl+7 except rlvl 1 staffmods, which can roll from ilvl 1. This means rlvl 6 staffmods can roll form ilvl 13, rlvl 12 from ilvl 19, rlvl 18 from ilvl 25, rlvl 24 from ilvl 31 and rlvl 30 from ilvl 37+.",
-    "text": "** There are no staffmod groups, unlike LoD. A skill can roll when the item level is at least its required level + 7: item level 13 for level 6 skills, 19 for 12, 25 for 18, 31 for 24 and 37 for 30. Level 1 skills can roll at any item level.",
+    "text": "** There are no staffmod groups, unlike LoD. A skill can roll when the item level is at least its required level + 7: item level 13 for level 6 skills, 19 for 12, 25 for 18, 31 for 24 and 37 for 30. Level 1 skills can roll at any item level. Warlock items are the exception: they keep Diablo II: Resurrected's own roll.",
     "why": "LEFT-OFF-CODE: required level + 7 read on both sides; the two lines below repeat it"
   },
   {
@@ -428,7 +436,7 @@
     "section": "Bug Fixes",
     "wiki_sha": "f8781af42daff697",
     "find": "* Paladin Charge desync bug fixed\n",
-    "text": "* Auras no longer change the speed of a Charge already under way (Paladin Charge desync bug fixed)\n",
+    "text": "* Auras no longer change the speed of a Charge already under way\n",
     "why": "LEFT-OFF-CODE-17: aura_charge_rate.cpp"
   },
   {
@@ -436,8 +444,8 @@
     "section": "Bug Fixes",
     "wiki_sha": "f8781af42daff697",
     "find": "* Cloak of Shadows will no longer crash the game at the ancients\n",
-    "text": "* Cloak of Shadows will no longer crash the game at the ancients\n* Cloak of Shadows cannot be cast in Uber areas and boss arenas\n",
-    "why": "LEFT-OFF-CODE-14 (level sets) and LIVE-10 (cast at the Ancients)"
+    "text": "* Cloak of Shadows can be cast at the Ancients on Arreat Summit, but not in the Pandemonium Event areas, at Uber Tristram, in the arenas of the Diablo Clone, Rathma and Lucion, or in some endgame maps\n",
+    "why": "LEFT-OFF-CODE-14 and uber_cloak_restriction.cpp (level sets), LIVE-10 (cast at the Ancients in pd2rX)"
   },
   {
     "page": "General Changes",
@@ -1068,7 +1076,7 @@
     "section": "Poison Length Reduced",
     "wiki_sha": "39f25c415d884b15",
     "find": "For example, [[Ubers]] have the poison length reduced stat, and the Ancients in Act 5 can spawn with items that give them poison length reduced.",
-    "text": "The exceptions are the Diablo Clone and its minions, Rathma, Mendeln, Rathma's minions and [[Lucion]].",
+    "text": "The exceptions are the Diablo Clone and its minions, Rathma, Mendeln, Rathma's Conjured Souls, the Void Knights, and [[Lucion]] and its minions.",
     "why": "LEFT-OFF-CODE-11: the monprop rows with res-pois-len; no row gives the Ancients poison length"
   },
   {
@@ -1980,7 +1988,7 @@
     "section": "Multi-Hit Skills",
     "wiki_sha": "ee36e07d12877319",
     "find": "! rowspan=\"2\" | Act 2 Merc<br>Desert Guard\n! rowspan=\"2\" | [[Jab]]\n! Hit 1\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || <span class=\"omod\">-20</span> || <span class=\"omod\">-17</span> || <span class=\"omod\">-6</span> || 8 || 28 || 56 ||  || \n|-\n! Hit 2\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || <span class=\"omod\">-20</span> || <span class=\"omod\">-12</span> || 0 || 17 || 41 || 75 ||  || \n|-\n",
-    "text": "! rowspan=\"2\" | Act 2 Merc<br>Desert Guard\n! rowspan=\"2\" | [[Jab]]\n! Hit 1\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -16 || 0 || 25 || 67 ||  \n|-\n! Hit 2\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -17 || -9 || 0 || 13 || 29 || 50 ||  ||  ||  ||  \n|-\n",
+    "text": "! rowspan=\"2\" | Act 2 Merc<br>Desert Guard\n! rowspan=\"2\" | [[Jab]]\n! Hit 1\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -16 || 0 || 25 || 67 ||  \n|-\n! Hit 2 (from the start of the attack)\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -17 || -9 || 0 || 13 || 29 || 50 ||  ||  ||  ||  \n|-\n",
     "why": "LEFT-OFF-CODE-11: monseq seq_act2guardjab hits at 5 and 9; the page halved the whole attack"
   },
   {
