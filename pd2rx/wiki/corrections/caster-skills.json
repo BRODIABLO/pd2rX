@@ -568,7 +568,7 @@
   "section": "Decrepify",
   "wiki_sha": "a87b82844934ff9b",
   "find": "Decrepify can break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
-  "text": "Decrepify can break Physical Immunity. Against an immune monster it takes only half of its value.",
+  "text": "Decrepify can break Physical Immunity. Against an immune monster only its physical resistance cut is halved.",
   "why": "PD2 ProjectDiablo.dll 0x1036df80 and pd2rX immune_resist_cut.cpp: a resistance cut is halved on a monster at 100 or more."
  },
  {
@@ -1010,8 +1010,8 @@
   "section": "Iron Golem",
   "wiki_sha": "a370e09ace5ad6f2",
   "find": "If Iron Golem is unsummoned or overridden by another Golem, the item used to make Iron Golem will fall to the ground. If Iron Golem is killed by an Enemy, the item is destroyed.",
-  "text": "If Iron Golem is unsummoned or replaced by another Golem, the item used to make it falls to the ground. Without a free spot for the item the golem stays. If Iron Golem is killed by an Enemy, the item is destroyed.",
-  "why": "PD2 0x103ae650 copies and drops the item; pd2rX unsummon.cpp and its replacement drop do the same."
+  "text": "The item comes back when you unsummon or replace Iron Golem, when it dies, or when you die: to your inventory, or the ground if full.",
+  "why": "pd2rX gives the item back at all four moments, to the backpack first: plugin/core-rules/skill/iron_golem_item.h (Moment, MakePlan) and unsummon.cpp; register iron-golem-item (#2054)."
  },
  {
   "page": "Summoning Spells 2",
@@ -1045,7 +1045,7 @@
   "wiki_sha": "b4a59f2e774a7693",
   "find": "If cast again before Life is fully recovered, the Regen resets and unrecovered Life is lost.",
   "text": "If cast again at the same level while Life is still coming back, the first cast's rate stays and its time starts over. The new cast adds no regeneration of its own.",
-  "why": "srvdo 190 (docs/research/skills/necromancer-w12.md): a recast at the same level only moves the end of the running effect; the same in PD2."
+  "why": "srvdo 190 (docs/research/skills/w12-blood-warp.md): a recast at the same level only moves the end of the running effect; the same in PD2."
  },
  {
   "page": "Summoning Spells 2",
@@ -1091,8 +1091,8 @@
   "section": "Revive",
   "wiki_sha": "19f7b1acf39d3dd2",
   "find": ": Notable exclusions to Revive abilities are any Skills that Buff or Heal, and Skills that spawn or resurrect other creatures.",
-  "text": "Revived monsters do not heal or raise your other minions. They keep their own attack buffs, such as Frenzy.",
-  "why": "No general filter: each AI tests its target (Greater Mummy, D2R 0x5af3a0, 1.13c D2Game +0x7b8e0); Blood Lord's Frenzy has no test (D2R 0x5bbb40)."
+  "text": "Revived Unravelers do not heal or raise your other minions. Revived monsters keep their own attack buffs, such as Frenzy.",
+  "why": "No general filter: each AI tests its target (Unravelers use Greater Mummy, D2R 0x5af3a0, 1.13c D2Game +0x7b8e0); Blood Lord's Frenzy has no test (D2R 0x5bbb40). Revived Overseers are left out: their heal search (D2R 0x5c2700) skips only hostile targets."
  },
  {
   "page": "Offensive Auras",
@@ -1207,7 +1207,7 @@
   "wiki_sha": "c12a014e749c9910",
   "find": "** Does not work against \"[[Monsters#Prime_Evils|Prime Evils]]\" and only applies to the wielder of the Aura, not any allies affected by it.",
   "text": "Only the wielder of the aura gets this, not allies.",
-  "why": "game check 2027-01-02, session live-d1 of #2071 (plugin-dev/compatibility-check/testing/runs/20270101-2071-live-d1/): D2R applies it from the wielder's sanctuary state"
+  "why": "skills.txt: Sanctuary's aurafilter 42883 (bit 0x8000, ignore allies) gives no ally the sanctuary state; no ally was tested in game"
  },
  {
   "page": "Offensive Auras",
