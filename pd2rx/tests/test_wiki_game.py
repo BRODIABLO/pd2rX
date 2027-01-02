@@ -118,7 +118,8 @@ class Pages(unittest.TestCase):
     def test_every_page_stays_under_the_widget_limit(self):
         game.write(long_text(), ROOT, self.data)
         panels = self.panels()
-        self.assertEqual(len(panels), sum(len(topic["pages"]) for topic in CONTENT["topics"]))
+        self.assertEqual(len(panels), sum(len(page.get("game_split", [page])) for topic in CONTENT["topics"]
+                                          for page in topic["pages"]))
         for panel in panels:
             self.assertLessEqual(len(list(walk(panel))), 1000, panel["name"])
 
@@ -208,6 +209,30 @@ class Pages(unittest.TestCase):
                 self.assertEqual(fields["style"]["fontColor"], "$FontColorLightGold", fields["text"])
             _x, top, _width, height = spot(named(panel, "MenuView"))
             self.assertLess(top + height, min(f["rect"]["y"] for f in footer))
+
+    def test_a_tree_too_large_for_one_panel_is_split_and_every_part_is_reached(self):
+        """Martial Arts is two panels in game and one page in the content file (BRODIABLO/Diablo#2070)."""
+        parts = [page for page in pages.pages(CONTENT, font.load(ROOT)) if page.target == "Martial Arts"]
+        [whole] = [page for topic in CONTENT["topics"] for page in topic["pages"] if page["id"] == "Martial Arts"]
+        self.assertEqual([page.label for page in parts], ["Charge-up Skills", "Finishing Moves"])
+        self.assertEqual(sorted(label for page in parts for label, _top in page.column.marks),
+                         sorted(entry["name"] for entry in whole["entries"]))
+        counts = game.write(CONTENT, ROOT, self.data)
+        first, second = (page.panel for page in parts)
+        self.assertEqual(first, pages.slug("Martial Arts"))  # the id's panel, which links open
+        for panel in (first, second):
+            self.assertIn(panel, counts)
+        trees = {panel["name"].split("/")[1]: {target_of(node)[0] for node in walk(named(panel, "MenuView"))
+                                               if target_of(node)} for panel in self.panels()}
+        self.assertIn(f"pd2rx-wiki/{second}", trees[first])
+        self.assertIn(f"pd2rx-wiki/{first}", trees[second])
+
+    def test_a_split_that_loses_a_section_stops_the_build(self):
+        changed = copy.deepcopy(CONTENT)
+        [whole] = [page for topic in changed["topics"] for page in topic["pages"] if page["id"] == "Martial Arts"]
+        whole["game_split"]["Finishing Moves"].pop()
+        with self.assertRaisesRegex(SystemExit, "Martial Arts"):
+            pages.pages(changed, font.load(ROOT))
 
     def test_contents_are_listed_together_from_the_top(self):
         game.write(CONTENT, ROOT, self.data)

@@ -91,7 +91,7 @@ not depend on which branch merged first. A `target` added twice stops the build.
 
 `build_wiki.py game OUT --into DATA [--wiki CHECKOUT] [--button]` writes one panel per page into the mod data
 folder DATA (`global/ui/layouts/pd2rx-wiki/`) and the two side frames. `--button`, or `PD2RX_WIKI_BUTTON=1`, adds
-the pause menu's Wiki button; a run without it takes the button out again. The layouts are in `pd2rx/tools/wiki/game/`; a page over 1,000 widgets stops the build. A
+the pause menu's Wiki button; a run without it takes the button out again. The layouts are in `pd2rx/tools/wiki/game/`; a page over 1,000 widgets stops the build (a content page with a `game_split`, {part: [section names]}, is drawn as one panel a part; the website keeps it whole). A
 synergy with an empty `skill` is a whole tooltip line: print its `effect` alone. Never print `corrections[].text`
 in game: it can hold wiki table markup.
 

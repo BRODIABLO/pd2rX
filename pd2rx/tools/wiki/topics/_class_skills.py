@@ -142,7 +142,10 @@ PAGES = {
             "Attack Rating +%": "desc:desccalca5", "Mana Cost": "mana"},
         "Freezing Arrow": damage("Cold") | {"Attack Rating +%": "desc:desccalca4", "Mana Cost": "mana"} | RADIUS,
     }},
-    "Martial Arts": {"class": "Assassin", "tab_of": "Tiger Strike", "rows": {
+    "Martial Arts": {"class": "Assassin", "tab_of": "Tiger Strike", "game_split": {  # one page is over 1,000 widgets
+        "Charge-up Skills": ["Tiger Strike", "Fists of Fire", "Cobra Strike", "Claws of Thunder", "Blades of Ice",
+                             "Phoenix Strike"],
+        "Finishing Moves": ["Dragon Talon", "Dragon Claw", "Dragon Tail", "Dragon Flight"]}, "rows": {
         "Tiger Strike": {"Charge 1 Damage +%": "ln12", "Charge 2 Damage +%": "ln12*2", "Charge 3 Damage +%": "ln12*3",
                          "Tiger Strike Attack Rating +%": "toht"},
         "Dragon Talon": {"Kick Damage +%": "calc2", "Number of Kicks": "calc1", "Attack Rating +%": "toht",
@@ -600,7 +603,8 @@ def topic(context, title):
                                           for n in order if n not in names]
     every = f"All {page['class']} Skills"
     pages = [{"id": title, "title": title, "label": title, "wiki_page": page.get("wiki_page", title),
-              "entries": [entry for entry, _, _ in found]}] if found else []
+              "entries": [entry for entry, _, _ in found],
+              **({"game_split": page["game_split"]} if "game_split" in page else {})}] if found else []
     name = f"{page['class']} - {title}"
     return {"id": re.sub(r"[^a-z]+", "-", name.lower()).removesuffix("-skills"), "title": name, "kind": "skills",
             **({"icons": group["icons"]} if pages else {}),  # the website reads the sprite of every topic that has one

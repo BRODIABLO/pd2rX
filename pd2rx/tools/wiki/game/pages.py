@@ -344,6 +344,20 @@ def skill_page(font, page, icons, color_key=True):
     return column
 
 
+def parts(page):
+    """[(label, page)] of the panels a content page is drawn as: itself, or the parts its `game_split` names, for a
+    page over the widget limit. The first part has the page's introduction."""
+    split = page.get("game_split")
+    if not split:
+        return [(None, page)]
+    named = sorted(name for names in split.values() for name in names)
+    if named != sorted(entry["name"] for entry in page["entries"]):
+        raise SystemExit(f"in-game wiki: the parts of {page['id']} do not hold each of its sections once")
+    return [(label, {**page, "label": label, "entries": [e for e in page["entries"] if e["name"] in names],
+                     **({"imported_intro": []} if number else {})})
+            for number, (label, names) in enumerate(split.items())]
+
+
 def pages(content, font):
     """Every page of the content file, in its order."""
     links = {}  # {page id: panel}, for a renderer's links; an "All ..." page is its first page
@@ -356,13 +370,16 @@ def pages(content, font):
     for topic in content["topics"]:
         topic = {**topic, "links": links}
         lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
-        for page in topic["pages"]:
-            _group, _label, title, column = lay_out(font, topic, page)
-            notes = headnotes(topic, page)
-            if notes:
-                column.head(notes)
-            out.append(Page(page["id"], topic.get("all_page", {}).get("id"), slug(page["id"]), page["label"], title,
-                            column))
+        for whole in topic["pages"]:
+            for number, (part, page) in enumerate(parts(whole)):
+                _group, _label, title, column = lay_out(font, topic, page)
+                notes = headnotes(topic, page)
+                if notes:
+                    column.head(notes)
+                # the first part keeps the panel the page's links open
+                out.append(Page(page["id"], topic.get("all_page", {}).get("id"),
+                                slug(f"{page['id']} {part}" if number else page["id"]), page["label"],
+                                f"{title} - {part}" if part else title, column))
     return out
 
 
@@ -474,7 +491,7 @@ def menu_list(font, every, current):
                                               textOffset={"x": 0, "y": -2}))
                 y += TAB_PITCH
                 continue
-            trees = members if target in CLASS_PAGES else []
+            trees = members if target in CLASS_PAGES or len(members) > 1 else []
             column.children.append(marker("Current", y, TAB_WIDTH + x, TAB_HEIGHT + TREE_PITCH * len(trees)))
             column.children.append(image("Active", x, y, TAB, frame=4))
             column.text(x, y - 2, TAB_WIDTH, TAB_HEIGHT, label, LIGHT, size, "center")
