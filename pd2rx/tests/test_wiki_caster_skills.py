@@ -180,6 +180,8 @@ class Pages(unittest.TestCase):
     def test_item_skills_take_their_level_from_the_items(self):
         entries = {e["name"]: e for e in page("Item Skills")["entries"]}
         self.assertEqual(entries["Blade Dance"]["required_level"], 57)  # the Ohm rune of Chaos
+        dance = entries["Blade Dance"]  # its picture is on the Assassin sheet, not the item skills' one
+        self.assertEqual((Path(dance["icons"]["sprite"]).stem, dance["icon_frame"]), ("asskillicon", 62))
         self.assertEqual(entries["Blink"]["required_level"], "39 (Spellsteel), 65 (Enigma), 78 (Naj's Puzzler)")
         self.assertEqual(values("Item Skills", "Lesser Fade", "Reduces Curse Duration by %")[:2], ["10", "12"])
 

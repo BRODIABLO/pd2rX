@@ -520,14 +520,6 @@
     "page": "Martial Arts",
     "section": "Fists of Fire",
     "wiki_sha": "f5ac4595e6c31629",
-    "find": "** '''Burning Duration''': 1 Second",
-    "text": "",
-    "why": "Not proven."
-  },
-  {
-    "page": "Martial Arts",
-    "section": "Fists of Fire",
-    "wiki_sha": "f5ac4595e6c31629",
     "find": "Charge 3: The first Meteor drops at the feet of the Assassin (not the target), and the next two drop 0.2/0.4 Seconds (5/10 frames) later approx. 2/4 yards farther away.",
     "text": "",
     "why": "Not proven."
@@ -575,7 +567,6 @@
       "Mana Cost",
       "Charge 1",
       "Radius",
-      "Burning Duration",
       "Cold Length",
       "Charge 2 + 3",
       "Fists of Fire: +10% Meteor Damage per Level"
@@ -766,8 +757,8 @@
     "section": "Venom",
     "wiki_sha": "dacfc098c6906bc5",
     "find": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage, but not Skill-based sources. For more information on calculating Poison Damage/Length, see [https://www.purediablo.com/strategy/diablo-2-guide-calculating-poison-damage-v1-10 here].",
-    "text": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage.",
-    "why": "What skill-based poison length does is not proven."
+    "text": "Venom's 1-second Poison Length overrides Poison Length values from item-based sources of Poison Damage. It does not change the Poison Length of skills.",
+    "why": "What skill-based poison length does is not proven. Skill lengths: measured in game 2027-01-01 (#2070), Poison Nova stayed at 48 to 50 frames with Venom on."
   },
   {
     "page": "Shadow Disciplines",
@@ -1218,8 +1209,8 @@
     "section": "Shock Web",
     "wiki_sha": "81731ea4047b1a33",
     "find": "Shock Web's Spikes scatter randomly near the selected target, landing up to ~3.33 Yards away. Enemies can take damage from multiple Spikes at one time. ",
-    "text": "Enemies can take damage from multiple Shock Web Spikes at one time.",
-    "why": "shock field on ground NextHit blank; the scatter distance is not proven."
+    "text": "Shock Web's Spikes scatter randomly near the selected target: up to 1.33 Yards from the aim point on each axis at level 1 and 2.66 Yards at level 20. Enemies can take damage from multiple Spikes at one time.",
+    "why": "srvdo 43 with skills.txt range (4 + level / 3) / 3 + 1, the same cells in PD2; each axis rolls separately. Computed, not measured."
   },
   {
     "page": "Traps",
@@ -1531,8 +1522,8 @@
     "section": "Find Item",
     "wiki_sha": "f2afc8a20e39b42b",
     "find": "Items found with Find Item have a 5% chance to be Magic and a 15% chance to be Superior Quality. This is higher than normal (~3% and ~5-10%, respectively, depending on various factors), but does not affect the chance of rare/set/unique drops due to the order of drop quality rolls.",
-    "text": "Items found with Find Item have a 5% chance to be Magic and a 15% chance to be Superior Quality.",
-    "why": "skills.txt Param1 to Param4: 0, 40, 15, 5 of one roll of 100, the same cells in PD2. The comparison with normal drops is not proven."
+    "text": "Items found with Find Item roll their quality like a normal drop.",
+    "why": "From code, not counted in game: Find Item calls the same drop routine with quality 0 as a normal drop (D2R 0x567d00 to 0x447b80, PD2 0x103b2ba0); the skills.txt param2 to param4 roll is made and its result never used. The wiki's \"higher than normal\" is wrong too. Computed, not measured."
   },
   {
     "page": "Warcries",
@@ -1694,5 +1685,117 @@
       "Shadow Master can use any Assassin Skill"
     ],
     "why": "The same skill list and scores in PD2 (0x10360b60) and in pd2rX (docs/pd2/summon-ai.md)."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "** '''Nova Radius''': 7.33 Yards",
+    "text": "** '''Nova Radius''': 7.6 Yards",
+    "why": "missiles.txt Vel 24, Accel -1000, Range 13 with the speed steps both games share (centre of the nova); the wiki leaves out the 0.75 start speed. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "find": "** '''Nova Radius''': 7.33 Yards",
+    "text": "** '''Nova Radius''': 7.6 Yards",
+    "why": "missiles.txt Vel 24, Accel -1000, Range 13 with the speed steps both games share (centre of the nova); the wiki leaves out the 0.75 start speed. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "find": "Fists of Fire converts Physical Damage to Fire Damage on any Finishing Move when at least 1 Fists of Fire Charge is active. ",
+    "text": "Fists of Fire converts 3% of Physical Damage to Fire Damage per level (at most 100%) on any Finishing Move when at least 1 Fists of Fire Charge is active.",
+    "why": "skills.txt PrgDam 4 with Calc1 = level x 3, the same cells in PD2; step read in the classic code. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "find": "** '''Cloud Radius''': 6 Yards",
+    "text": "** '''Cloud Radius''': 6.7 Yards",
+    "why": "Measured in game 2027-01-01 (#2070): zombies hit up to 10 subtiles from the struck enemy, not at 10.6."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "find": "** '''Cloud Duration''': 1 Second",
+    "text": "** '''Cloud Duration''': 0.72 Seconds",
+    "why": "Measured in game 2027-01-01 (#2070): 128 cloud pieces lived 18 frames each; the poison they leave lasts 1 second."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Claw",
+    "wiki_sha": "3d333b110769ca71",
+    "find": "Dragon Claw hits once with each equipped claw, triggering charge bonuses on both attacks. It cannot be interrupted.",
+    "text": "Dragon Claw hits once with each equipped claw. When both claws hit, only the first uses your charges. It cannot be interrupted.",
+    "why": "Measured in game 2027-01-02 (#2070) with two equal claws: 12 releases with 3 Tiger Strike charges and 10 with Fists of Fire raised the first claw only. skills.txt interrupt is blank."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Dragon Tail",
+    "wiki_sha": "42ab54f53555a44d",
+    "find": "Converts 100% of Physical Damage to Fire Damage (does not stack with Fists of Fire's conversion)",
+    "text": "Dragon Tail's kick deals Physical Damage and its explosion deals Fire Damage equal to a percent of it. Physical Damage already converted by Fists of Fire is not counted for the explosion.",
+    "why": "srvst 27 and do 50 read in both games (PD2 0x103b5f40, 0x103af6b0): fire = the kick physical damage x (calc1 + mastery)%, taken after the charge step. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Blades of Ice",
+    "wiki_sha": "48def50a6349062c",
+    "find": "** '''Range''': 14.06 Yards",
+    "text": "** '''Range''': 13.3 Yards",
+    "why": "missiles.txt Vel 18, Range 25 with the Accel -80 of the row; the wiki leaves it out. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "find": "** '''Burning Duration''': 1.48 Seconds (37 frames)",
+    "text": "** '''Burning Duration''': 1 Second",
+    "why": "royalstrikemeteor uses hit 14, which gives its flames skills.txt Param3 = 25 frames instead of the missile row Range; the same cells in PD2. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "find": "* '''Charge 2''': 7 Chain Lightning Bolts arc outward around target, and then back inward",
+    "text": "* '''Charge 2''': 7 Chain Lightning Bolts",
+    "why": "skills.txt Param6 10 through a ring of 64: 7 bolts; the same cells in PD2. The path is not proven. Computed, not measured."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "find": ": Each vine patch \"growth\" spawns two more vine patches in a random outward direction from the center patch 0.36 seconds (9 frames) after the previous patch.",
+    "text": ": A cast makes 3 growths at level 1, +1 per level, up to 24 at level 22. Each growth leaves three patches, 0.36 seconds apart.",
+    "why": "skills.txt calc1 = min(24, ln12) and do 26 with missiles.txt Param1 9, Range 20, the same cells in PD2. Computed, not measured."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Plague Javelin",
+    "wiki_sha": "4099ef6fc33fac89",
+    "find": "* '''Poison Cloud Radius''': ~6 Yards",
+    "text": "* '''Poison Cloud Radius''': About 6 Yards",
+    "why": "Missile hit 2 ring, fast ring Vel 2 for 87 frames plus contact size; the same code and cells in PD2. Computed, not measured."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Inferno",
+    "wiki_sha": "4d88ca6bb24f34d2",
+    "find": "* '''Range''': 6.66 Yards",
+    "text": "* '''Range''': 11.25 Yards at every level",
+    "why": "Calc1 20 frames at Vel 18: 18 x 20 / 32, the same cells in PD2. Computed, not measured."
+  },
+  {
+    "page": "Traps",
+    "section": "Death Sentry",
+    "wiki_sha": "fd83408f197e63f8",
+    "find": "* '''Targeting Range''': 14 Yards",
+    "text": "Death Sentry only explodes corpses; it never attacks an enemy directly. It needs an enemy in range, and uses a corpse close to that enemy.",
+    "why": "AI think read in both games; monstats deathsentry has no second skill. Computed, not measured."
   }
 ]

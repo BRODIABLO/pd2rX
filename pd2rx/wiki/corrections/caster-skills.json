@@ -1669,8 +1669,8 @@
   "section": "Blade Dance",
   "wiki_sha": "383fdbf95cdec77d",
   "find": "Blade Dance is categorized as an Assassin [[Martial Arts]] skill; in addition to ''\"+X to All Skills''\", it also benefits from \"''+X to Assassin Skills''\" and \"''+X to Martial Arts (Assassin Only)''\" affixes.",
-  "text": "Blade Dance is an Assassin skill: +X to All Skills and +X to Assassin Skills raise it.",
-  "why": "skills.txt charclass ass; whether +Martial Arts applies is unproven (skilldesc SkillPage 0)"
+  "text": "Blade Dance is an Assassin skill: +X to All Skills and +X to Assassin Skills raise it. +X to Martial Arts Skills do not.",
+  "why": "skills.txt charclass ass, skilldesc SkillPage 0; Jade Talon (+3 Martial Arts) left it at its level in game 2027-01-01 (#2070)."
  },
  {
   "page": "Item Skills",
@@ -1756,7 +1756,7 @@
   "section": "Delirium Form",
   "wiki_sha": "6a9d9fa95e4a469a",
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act3-bonefetish.shtml Bone Fetish], and grants the following while transformed:",
-  "text": "While transformed, you gain the following:",
+  "text": "While transformed, you gain this skill's bonuses.",
   "why": "the model the form takes needs a look in game (states gfxclass)"
  },
  {
@@ -1775,7 +1775,7 @@
   "section": "Cow Form",
   "wiki_sha": "28e07a25684b13e9",
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act1-cow.shtml Hell Bovine], and grants the following while transformed:",
-  "text": "While transformed, you gain the following:",
+  "text": "While transformed, you gain this skill's bonuses.",
   "why": "the model the form takes needs a look in game (states gfxclass)"
  },
  {

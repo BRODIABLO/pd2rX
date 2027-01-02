@@ -14,6 +14,8 @@ PAGE, TITLE = "Item Skills", "Item-Only Skills"
 # The sheet of the skills no class owns. Blade Dance's icon is on the Assassin sheet and Bone Nova has none: a topic
 # draws from one sheet, so both show its empty frame.
 ICONS, FRAMES, NO_ICON = "files/data/hd/global/ui/spells/submenu/skillicon.sprite", 48, 0
+# a class skill has its picture on that class's sheet, not on the item skills' one
+CLASS_SHEETS = {"ass": {"sprite": "files/data/hd/global/ui/spells/assassin/asskillicon.sprite", "frames": 64}}
 # Wiki rows left off: Blink's charges are no level table (own facts instead), and the cast breakpoints are unproven.
 DROPPED = {"Enigma", "Naj's Puzzler", "Spellsteel", "Vampire Form FCR", "Necromancer FCR"}
 TRANSFORMS = ("Vampire Form", "Delirium Form", "Cow Form")
@@ -108,13 +110,21 @@ def records(context):
         frame = desc.get("IconCel")
         entries.append({
             "name": name, "skill_id": int(row["*Id"]),
-            "icon_frame": int(db.number(frame)) if frame and not row["charclass"] else NO_ICON,
+            **icon(row["charclass"], frame),
             "description": text or "sends Teeth-like projectiles in all directions",
             "required_level": required_level(gen, items), "source": "pd2rx", "required_skills": [],
             "rows": [{"label": label, "values": shared.computed(skill, rounding, function, range(1, levels + 1)),
                       "source": "pd2rx"} for label, rounding, function in rows],
             "hard": {}, "fixed": {label: function(skill) for label, function in fixed.items()}, "synergies": []})
     return entries
+
+
+def icon(charclass, frame):
+    """The entry's picture: its frame, and the class's sheet when the skill has a class."""
+    sheet = CLASS_SHEETS.get(charclass)
+    if not frame or (charclass and not sheet):
+        return {"icon_frame": NO_ICON}
+    return {"icon_frame": int(db.number(frame)), **({"icons": sheet} if sheet else {})}
 
 
 def own_facts(context, entry):
