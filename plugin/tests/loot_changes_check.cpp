@@ -1,0 +1,320 @@
+// Ruff Loot Filter's category data and a player's changes: the data agrees with the seven profiles, changes become
+// rules, and a save that is cut off leaves the previous file.
+#include "rule_store.h"
+#include "rules/personal_changes.h"
+
+#include <cstdio>
+#include <set>
+
+using namespace RuffLootFilter;
+namespace C = RuffLootFilter::Changes;
+namespace fs = std::filesystem;
+
+static int g_failed = 0;
+static void Check(bool ok, const std::string& name) {
+    if (!ok) {
+        std::printf("FAIL %s\n", name.c_str());
+        ++g_failed;
+    }
+}
+
+static const fs::path Root = PD2RX_ROOT;
+static C::Catalog g_catalog;
+static std::shared_ptr<Schema::FilterRuleTable> g_profiles[C::Strictness];
+
+static std::shared_ptr<Schema::FilterRuleTable> Profile(std::size_t s) {
+    const auto file = Root / "companions" / "config" / "filter" / g_catalog.profiles[s];
+    return Schema::LoadFilterRuleTable(file, 1, {}, Root / "files");
+}
+
+// An item the group's conditions describe, as the plugin would read it from the ground.
+static Schema::ItemFacts Item(const Schema::Conditions& c, std::uint32_t code) {
+    Schema::ItemFacts item{};
+    item.code = code;
+    item.quantityKnown = item.qualityKnown = item.socketsKnown = item.etherealKnown = true;
+    item.identifiedKnown = item.statsKnown = true;
+    item.quantity = 1000000;
+    item.quality = c.qualities.empty() ? 2U : c.qualities.front();
+    item.sockets = c.sockets.enabled ? static_cast<std::uint32_t>(c.sockets.eq ? c.sockets.eq.value() : c.sockets.gte.value()) : 0;
+    item.ethereal = c.etherealEnabled && c.etherealExpected;
+    item.identified = true;
+    for (const auto& stat : c.stats) {
+        const auto value = static_cast<std::int32_t>(stat.value.gte.value());
+        if (stat.kind == Schema::StatKind::AllResist) {
+            for (const std::uint16_t id : {39, 41, 43, 45}) item.SetOrAddStat(id, 0, value);
+        } else {
+            item.SetOrAddStat(stat.statId, stat.layers.empty() ? 0 : stat.layers.front(), value);
+        }
+    }
+    return item;
+}
+
+static std::string Level(const Schema::EvaluatedDecision& d) {
+    if (!d.show) return "hide";
+    if (!d.hasMinimapIcon) return "show";
+    switch (d.minimapShape) {
+        case Schema::MinimapShape::Star: return "chase";
+        case Schema::MinimapShape::Diamond: return "high";
+        case Schema::MinimapShape::Kite: return "notable";
+        default: return "good";
+    }
+}
+
+static Schema::EvaluatedDecision Decide(const Schema::FilterRuleTable& table, const Schema::ItemFacts& item) {
+    Schema::EvaluatedDecision out{};
+    (void)Schema::ResolveDecision(&table, item, out);
+    return out;
+}
+
+// Each group's conditions, parsed by the plugin's own reader, in the data's order.
+static std::shared_ptr<Schema::FilterRuleTable> GroupRules(std::size_t s) {
+    std::string text = "{\"version\":3,\"rules\":[";
+    for (const auto& g : g_catalog.groups)
+        text += std::string(text.back() == '[' ? "" : ",") + "{\"show\":{\"conditions\":" + C::Dump(g.conditions) + "}}";
+    std::string error;
+    auto table = Schema::ParseFilterRuleTable(text + "]}", Root / "companions" / "config" / "filter" / g_catalog.profiles[s], 1, {},
+                                              Root / "files", &error);
+    Check(table != nullptr, "every group's conditions load: " + error);
+    return table;
+}
+
+// The code of an item that belongs to group g, or 0.
+static std::uint32_t Representative(const Schema::FilterRuleTable& groups, std::size_t g, const std::string& code) {
+    const auto& c = groups.rules[g].conditions;
+    std::vector<std::uint32_t> candidates;
+    if (!code.empty()) candidates = {Tables::PackCode(code)};
+    else if (!c.codes.empty()) candidates = c.codes;
+    else if (!c.typeCodes.empty()) candidates = c.typeCodes;
+    else if (!c.tierCodes.empty()) candidates = c.tierCodes;
+    else
+        for (const char* any : {"amu", "rin", "cm1", "cap", "hax", "pa1", "ssd", "lsd", "bst"}) candidates.push_back(Tables::PackCode(any));
+    for (const auto candidate : candidates) {
+        const auto item = Item(c, candidate);
+        std::size_t owner = 0;
+        while (owner < groups.rules.size() && !groups.rules[owner].conditions.Matches(item)) ++owner;
+        if (owner == g) return candidate;
+    }
+    return 0;
+}
+
+static void CheckData(const Schema::FilterRuleTable& groups) {
+    static const char* Categories[] = {"Runes", "Orbs & currency", "Ubers & bosses", "Maps", "Gems", "Identified skill gear",
+                                       "Charms, jewels & jewelry", "Uniques & sets", "Skill rolls & bases",
+                                       "Runeword & crafting bases", "White bases", "Rare, crafted & magic gear", "Potions & misc"};
+    Check(g_catalog.categories.size() == std::size(Categories), "13 categories");
+    for (std::size_t i = 0; i < g_catalog.categories.size() && i < std::size(Categories); ++i)
+        Check(g_catalog.categories[i].name == Categories[i], std::string("category ") + Categories[i]);
+    std::set<std::string> ids;
+    int items = 0, wrong = 0;
+    for (std::size_t g = 0; g < g_catalog.groups.size(); ++g) {
+        const auto& group = g_catalog.groups[g];
+        Check(ids.insert(group.id).second, "one group per id: " + group.id);
+        auto codes = group.items;
+        if (codes.empty()) codes.push_back({});
+        int claimed = 0;
+        for (const auto& code : codes) {
+            const auto item = Representative(groups, g, code);
+            if (item == 0) continue;
+            ++claimed;
+            ++items;
+            for (std::size_t s = 0; s < C::Strictness; ++s) {
+                const auto got = Level(Decide(*g_profiles[s], Item(groups.rules[g].conditions, item)));
+                if (got != group.levels[s] && ++wrong <= 20)
+                    Check(false, group.id + " " + group.name + " " + code + " strictness " + std::to_string(s) + ": data " +
+                                     group.levels[s] + ", profile " + got);
+            }
+        }
+        Check(claimed == static_cast<int>(codes.size()), "every item of " + group.id + " can belong to it: " +
+                                                             std::to_string(claimed) + " of " + std::to_string(codes.size()));
+    }
+    Check(wrong == 0, std::to_string(wrong) + " levels differ from the profiles");
+    std::printf("checked %d items of %zu groups at %zu strictness levels\n", items, g_catalog.groups.size(), C::Strictness);
+}
+
+static C::Changes Parse(const std::string& text) {
+    C::Changes changes;
+    std::string error;
+    Check(C::ParseChanges(text, changes, error), "changes parse: " + error);
+    return changes;
+}
+
+static std::shared_ptr<Schema::FilterRuleTable> Combined(std::size_t s, const C::Changes& changes, C::Applied want = C::Applied::Ok) {
+    auto table = Profile(s);
+    std::string error;
+    const auto file = Root / "companions" / "config" / "filter" / g_catalog.profiles[s];
+    const auto got = C::Apply(*table, g_catalog, changes, static_cast<int>(s), file, Root / "files", {}, error);
+    Check(got == want, "changes apply: " + error);
+    return table;
+}
+
+static bool Same(const Schema::EvaluatedDecision& a, const Schema::EvaluatedDecision& b) {
+    return a.show == b.show && a.hasName == b.hasName && a.name == b.name && a.hasBackground == b.hasBackground &&
+           a.background == b.background && a.hasTextColor == b.hasTextColor && a.textColor == b.textColor &&
+           a.hasBorderColor == b.hasBorderColor && a.borderColor == b.borderColor && a.hasDropSound == b.hasDropSound &&
+           a.dropSound == b.dropSound && a.hasMinimapIcon == b.hasMinimapIcon && a.minimapShape == b.minimapShape &&
+           a.minimapFillColor == b.minimapFillColor && a.minimapBorderColor == b.minimapBorderColor &&
+           a.minimapSizePx == b.minimapSizePx && a.hasLightBeam == b.hasLightBeam && a.lightBeam.color == b.lightBeam.color &&
+           a.lightBeam.width == b.lightBeam.width && a.lightBeam.height == b.lightBeam.height && a.hasLightGlow == b.hasLightGlow;
+}
+
+// With no changes, every rule of every profile gives its own result.
+static void CheckNoChanges() {
+    for (std::size_t s = 0; s < C::Strictness; ++s) {
+        const auto plain = g_profiles[s];
+        const auto combined = Combined(s, Parse(R"({"version":1,"groups":{},"items":{}})"));
+        Check(combined->rules.size() == plain->rules.size(), "no rule is added or lost");
+        int compared = 0;
+        for (const auto& rule : plain->rules) {
+            const auto& c = rule.conditions;
+            const auto& codes = !c.codes.empty() ? c.codes : !c.typeCodes.empty() ? c.typeCodes : c.tierCodes;
+            const std::uint32_t code = codes.empty() ? Tables::PackCode("amu") : codes.front();
+            const auto item = Item(c, code);
+            Check(Same(Decide(*plain, item), Decide(*combined, item)), "same result with no changes, strictness " + std::to_string(s));
+            ++compared;
+        }
+        Check(compared == static_cast<int>(plain->rules.size()), "every rule compared");
+    }
+}
+
+static std::size_t GroupOf(const std::string& category, const std::string& code) {
+    for (std::size_t g = 0; g < g_catalog.groups.size(); ++g) {
+        const auto& group = g_catalog.groups[g];
+        if (g_catalog.categories[group.category].id == category &&
+            std::find(group.items.begin(), group.items.end(), code) != group.items.end())
+            return g;
+    }
+    Check(false, "a group of " + category + " holds " + code);
+    return 0;
+}
+
+static void CheckChanges(const Schema::FilterRuleTable& groups) {
+    const auto& high = g_catalog.groups[GroupOf("runes", "r33")];
+    const auto zod = Item(groups.rules[0].conditions, Tables::PackCode("r33"));
+    const auto lo = Item(groups.rules[0].conditions, Tables::PackCode("r28"));
+    const auto gem = Item(groups.rules[0].conditions, Tables::PackCode("gpv"));
+
+    C::Changes changes;
+    changes.SetGroup(high.id, {"hide", {}});
+    const auto grouped = Combined(3, changes);
+    Check(!Decide(*grouped, zod).show && !Decide(*grouped, lo).show, "a group change changes its items");
+    Check(Same(Decide(*grouped, gem), Decide(*g_profiles[3], gem)), "a group change leaves other items");
+
+    changes.SetItem(high.id, "r33", {"good", {}});
+    const auto both = Combined(3, changes);
+    Check(Level(Decide(*both, zod)) == "good", "a single item's setting beats its group's");
+    Check(!Decide(*both, lo).show, "the group's other items keep the group's setting");
+
+    changes.SetGroup(high.id, {});
+    const auto single = Combined(3, changes);
+    Check(Level(Decide(*single, zod)) == "good" && Level(Decide(*single, lo)) == "chase", "a single item change alone");
+
+    // A strictness change keeps the changes, and what is not changed follows the strictness.
+    for (std::size_t s = 0; s < C::Strictness; ++s) {
+        const auto table = Combined(s, changes);
+        Check(Level(Decide(*table, zod)) == "good", "the change stays at strictness " + std::to_string(s));
+        Check(Same(Decide(*table, lo), Decide(*g_profiles[s], lo)), "the rest follows strictness " + std::to_string(s));
+    }
+
+    changes.SetGroup(high.id, {"hide", {}});
+    changes.ResetItem(high.id, "r33");
+    Check(!Decide(*Combined(3, changes), zod).show, "reset of one item: the group's setting is back");
+    changes.SetItem(high.id, "r33", {"good", {}});
+    changes.ResetAll();
+    Check(changes.Empty() && Same(Decide(*Combined(3, changes), zod), Decide(*g_profiles[3], zod)), "reset of everything");
+    changes.SetItem(high.id, "r33", {"good", {}});
+    changes.ResetGroup(high.id);
+    Check(changes.Empty(), "reset of a group resets its items");
+
+    // A look alone keeps the strictness's level; an item's own look beats its group's.
+    const auto looks = Parse(R"({"version":1,"groups":{")" + high.id + R"(":{"look":{"dropSound":"Filter02"}}},"items":{")" +
+                             high.id + R"(/r33":{"look":{"dropSound":"Filter04"}}}})");
+    const auto looked = Combined(3, looks);
+    Check(std::string(Decide(*looked, lo).dropSound.data()) == "Filter02", "a group's look");
+    Check(std::string(Decide(*looked, zod).dropSound.data()) == "Filter04", "an item's look beats its group's");
+    Check(Level(Decide(*looked, zod)) == "chase", "a look keeps the level");
+
+    // A change leaves what an earlier group claims: plain elite bases do not take the ethereal ones.
+    std::size_t plain = 0, ethereal = 0;
+    for (std::size_t g = 0; g < g_catalog.groups.size(); ++g) {
+        if (g_catalog.groups[g].name == "Plain elite bases") plain = g;
+        if (g_catalog.groups[g].name == "Ethereal elite bases") ethereal = g;
+    }
+    const auto code = Representative(groups, plain, {});
+    C::Changes hidden;
+    hidden.SetGroup(g_catalog.groups[plain].id, {"hide", {}});
+    const auto table = Combined(0, hidden);
+    const auto eth = Item(groups.rules[ethereal].conditions, code);
+    Check(!Decide(*table, Item(groups.rules[plain].conditions, code)).show, "plain elite bases are hidden");
+    Check(Same(Decide(*table, eth), Decide(*g_profiles[0], eth)), "ethereal elite bases keep their own group");
+
+    // Every group and every level gives rules that load.
+    C::Changes all;
+    for (const auto& group : g_catalog.groups) all.SetGroup(group.id, {"notable", {}});
+    (void)Combined(6, all);
+    for (const auto level : C::Levels) {
+        C::Changes one;
+        for (const auto& group : g_catalog.groups) one.SetGroup(group.id, {std::string(level), {}});
+        (void)Combined(0, one);
+    }
+
+    (void)Combined(3, Parse(R"({"version":1,"groups":{"gone.1":{"level":"hide"}}})"));
+    (void)Combined(3, Parse(R"({"version":1,"groups":{")" + high.id + R"(":{"look":{"dropSound":5}}}})"), C::Applied::BadChanges);
+}
+
+static void CheckFiles() {
+    const auto dir = fs::temp_directory_path() / "pd2rx-loot-changes-check";
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    const auto file = dir / C::ChangesFile;
+    std::string error, text;
+
+    C::Changes first;
+    first.SetGroup("runes.1", {"hide", {}});
+    first.SetItem("runes.1", "r33", {"good", {}});
+    Check(C::Save(file, first, error), "a save works: " + error);
+    C::Changes back;
+    Check(C::ReadText(file, text) && C::ParseChanges(text, back, error) && C::Serialize(back) == C::Serialize(first),
+          "a saved file reads back");
+
+    // A save that stopped half way left its second file behind: the previous file is whole.
+    std::ofstream(fs::path(file).concat(L".tmp"), std::ios::binary) << R"({"version":1,"gro)";
+    Check(C::ReadText(file, text) && text == C::Serialize(first), "an interrupted save leaves the previous file");
+    fs::remove(fs::path(file).concat(L".tmp"));
+    // A save that cannot write its second file.
+    fs::create_directory(fs::path(file).concat(L".tmp"));
+    Check(!C::Save(file, C::Changes{}, error), "a failed save says so");
+    Check(C::ReadText(file, text) && text == C::Serialize(first), "a failed save leaves the previous file");
+
+    for (const char* damaged : {"{", R"({"version":2})", R"({"version":1,"groups":{"a":{"level":"best"}}})", R"({"version":1,"items":[]})"}) {
+        C::Changes none;
+        Check(!C::ParseChanges(damaged, none, error) && none.Empty() && !error.empty(), std::string("refused: ") + damaged);
+    }
+    std::ofstream(file, std::ios::binary | std::ios::trunc) << "{one";
+    const auto one = C::SetAside(file);
+    std::ofstream(file, std::ios::binary) << "{two";
+    const auto two = C::SetAside(file);
+    Check(!fs::exists(file) && one != two && C::ReadText(one, text) && text == "{one" && C::ReadText(two, text) && text == "{two",
+          "a damaged file is set aside and never overwritten");
+    fs::remove_all(dir);
+}
+
+int main() {
+    std::string text, error;
+    const auto data = Root / "companions" / "config" / C::DataFile;
+    Check(C::ReadText(data, text) && C::ParseCatalog(text, g_catalog, error), "the category data loads: " + error);
+    if (g_failed) return 1;
+    for (std::size_t s = 0; s < C::Strictness; ++s) {
+        g_profiles[s] = Profile(s);
+        Check(g_profiles[s] != nullptr, "profile " + g_catalog.profiles[s]);
+    }
+    if (g_failed) return 1;
+    Check(g_catalog.StrictnessOf("pd2r-strict.json") == 3 && g_catalog.StrictnessOf("mine.json") == -1, "only shipped profiles");
+    const auto groups = GroupRules(0);
+    if (!groups) return 1;
+    CheckData(*groups);
+    CheckNoChanges();
+    CheckChanges(*groups);
+    CheckFiles();
+    std::printf(g_failed ? "%d failed\n" : "loot changes check passed\n", g_failed);
+    return g_failed != 0;
+}
