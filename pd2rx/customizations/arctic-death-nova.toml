@@ -32,3 +32,9 @@ file = "docs/deviations/08-engine-approximated-2.md"
 contains = ["| Arctic Blast's ice nova on death | approximated |"]
 why = "The 6x and the gaps are differences from PD2 (BRODIABLO/Diablo#2166)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_deviation_tables.py"
+
+[[wiki]]
+page = "Elemental Skills"
+section = "Arctic Blast"
+mark = "new"
+text = "Monsters that die under it burst into a Frost Nova."
