@@ -120,6 +120,11 @@ Attract's behaviour until Attract ends.
 core-rules sends both calls to `CurseList` (`curses.cpp`, installed by `list_curses.cpp`): the gate, the slot walk, then D2R's
 `NewStateList`, then `curse_slots`. The request names no stat, so `curse_effectiveness` changes nothing here.
 
+Confuse is refused outright on a target that is not hostile or that fails the AI test (`boss`, no `switchai`, a unique or
+superunique), as in 1.13c's callback (D2Game `+0x50b70`), which PD2 keeps (BRODIABLO/Diablo#2400). D2R's callback only skips
+the AI change then and still adds the curse when the skill names a stat, which PD2's Confuse does. The timed state listener of
+`plugin/core-rules/skill/confuse_boss.cpp` rejects the state inside `NewStateList`, so the target keeps the curse it had.
+
 ## Game check
 
 `tests/game/core_rules_checks.py`, tag `core-rules-ir4`: `max-curses` (a curse joins only with a free slot, a full

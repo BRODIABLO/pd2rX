@@ -30,6 +30,7 @@ Unit* caster = reinterpret_cast<Unit*>(casterBytes.data());
 Unit* target = reinterpret_cast<Unit*>(targetBytes.data());
 std::vector<Curse*> chain;  // newest first
 int32_t extraCurses = 0, shorter = 0;
+bool rejected = false;  // a timed state listener rejects the curse (confuse_boss.cpp): before a list is taken off
 
 template <class T> void Put(void* p, int offset, T value) { std::memcpy(static_cast<uint8_t*>(p) + offset, &value, sizeof(value)); }
 template <typename Fn> void Bind(sigscan::Entry& e, Fn fn) { e.address = reinterpret_cast<uint64_t>(fn); e.state = sigscan::State::Ok; }
@@ -100,6 +101,9 @@ auto NewList(d2r::StateListRequest* r) noexcept -> void* {
 		}
 		frames -= frames * shorter / 100;
 	}
+	if (rejected) {
+		return nullptr;
+	}
 	for (size_t i = 0; i < chain.size(); ++i) {
 		const bool cursed = (At<uint32_t>(chain[i]->bytes.data(), ListFlags) & ListFlagCurse) != 0;
 		if (curse ? cursed : chain[i]->state == r->state) {
@@ -132,6 +136,7 @@ void Start(int32_t extra, int32_t first) {
 	Link();
 	extraCurses = extra;
 	shorter = 0;
+	rejected = false;
 	d2r::StateListRequest r {caster, target, 66, 1, 200, -1, 0, first, nullptr};
 	NewList(&r);
 }
@@ -170,6 +175,13 @@ int main() {
 	Start(0, StateAttract);
 	Check(Cast(SkillConfuse, StateConfuse) != nullptr && Find(StateAttract) == nullptr && HasState(target, StateAttract) == 0,
 	      "without an extra curse it replaces Attract");
+	for (const int32_t extra : {0, 1}) {
+		Start(extra, StateAttract);
+		rejected = true;
+		Check(Cast(SkillConfuse, StateConfuse) == nullptr && chain.size() == 1 && Find(StateAttract) != nullptr &&
+		          HasState(target, StateAttract) != 0 && (At<uint32_t>(chain[0]->bytes.data(), ListFlags) & ListFlagCurse) != 0,
+		      "a rejected Confuse leaves the target's curse as it was (BRODIABLO/Diablo#2400)");
+	}
 	Start(0, StateAmplify);
 	shorter = 50;
 	Check(Cast(SkillConfuse, StateConfuse) != nullptr && Find(StateConfuse)->frames == 100 && shorter == 50,
