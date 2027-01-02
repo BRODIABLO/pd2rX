@@ -6,7 +6,7 @@ Usage:
 
 Prints the answer with its reason, and writes `needed=true` or `needed=false` to $GITHUB_OUTPUT when that is set.
 
-The build takes 9 to 22 minutes, and reads: plugin/; toolkit.version; the tables, strings, items.json and item sprites
+The build reads: plugin/; toolkit.version; the tables, strings, items.json and item sprites
 under files/ (CMakeLists.txt and the checks in plugin/tests/); READ's table in docs/; and tools/guest_item_grid.py, tools/entry_uses.py and
 tools/check_plugin_repro.py. The rule is the other way round, so a mistake costs time and not a missed failure: UNREAD
 lists what the build never reads, and every other path, known or not, needs the build.
@@ -28,6 +28,8 @@ UNREAD = (
     "pd2rx/changelog.d/", "pd2rx/customizations/", "pd2rx/customizations.toml", "pd2rx/docs/", "pd2rx/hooks/",
     "pd2rx/identities.toml", "pd2rx/tests/", "pd2rx/tools/", "pd2rx/wiki/",
     "changelog.d/", "docs/", "tools/tests/",
+    # plugins that come as a finished DLL: nothing compiles or checks what is in these folders
+    "plugin/auto-pickup/", "plugin/compendium/", "plugin/death-recap/", "plugin/stash-page-grid/",
 )
 UNREAD_FILES = ("AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "GLOSSARY.md", "README.md", "SECURITY.md",
                 "pd2rx/README.md", "pd2rx/pd2rXChangelog.md")

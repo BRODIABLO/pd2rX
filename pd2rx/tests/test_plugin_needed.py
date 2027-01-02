@@ -87,6 +87,13 @@ class TheBuildReadsNothingUnread(unittest.TestCase):
         found = [line for line in found if not line.endswith(plugin_needed.READ)]
         self.assertEqual(found, [], "the plugin build reads a path plugin_needed.UNREAD lists: take it off that list, or add it to READ")
 
+    def test_cmake_names_no_folder_of_a_finished_dll(self):
+        """CMake names a plugin's folder without plugin/, which the test above does not see."""
+        folders = [p.split("/")[1] for p in plugin_needed.UNREAD if p.startswith("plugin/")]
+        text = re.sub(r"#.*$", "", (ROOT / "plugin/CMakeLists.txt").read_text(encoding="utf-8"), flags=re.MULTILINE)
+        self.assertEqual([folder for folder in folders if re.search(rf"(?<![\w-]){re.escape(folder)}/", text)], [])
+        self.assertEqual([folder for folder in folders if list((ROOT / "plugin" / folder).rglob("*.cpp"))], [])
+
     def test_cmake_runs_no_other_script_of_the_repository(self):
         text = (ROOT / "plugin/CMakeLists.txt").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r"\.\./(tools/[\w/]+\.py)", text)), set(self.SCRIPTS))

@@ -8,13 +8,10 @@ import yaml
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github/workflows"
 
-# pd2rX's own jobs on its pd2rx runner (BRODIABLO/Diablo#845): each is pinned to BRODIABLO/pd2rX, and the one that runs
-# PR code takes no fork PR. merge-on-green runs on workflow_run and issue_comment, with the default branch's code only.
+# pd2rX's own jobs on its pd2rx runner (BRODIABLO/Diablo#845): each is pinned to BRODIABLO/pd2rX, and none runs PR code.
+# merge-on-green runs on workflow_run and issue_comment, with the default branch's code only.
 PD2RX_REPO = "github.repository == 'BRODIABLO/pd2rX' && "
-PD2RX_TRUST = (PD2RX_REPO + "(github.event_name != 'pull_request' || "
-               "github.event.pull_request.head.repo.full_name == github.repository)")
 PD2RX_JOBS = {
-    ("pd2rx-ci.yml", "ci"): PD2RX_TRUST,
     ("pd2rx-ci.yml", "fold-changelog"): PD2RX_REPO + "github.event_name == 'push' && github.ref == 'refs/heads/main'",
     ("merge-on-green.yml", "merge"): PD2RX_REPO + "(",
     ("upstream-sync.yml", "sync"): "github.repository == 'BRODIABLO/pd2rX'",
