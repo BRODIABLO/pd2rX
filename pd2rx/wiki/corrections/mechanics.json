@@ -76,16 +76,16 @@
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
     "find": "* All active skills can now be bound to left click\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Most active skills can be bound to left click, including auras, curses and Teleport. Self-buffs (Energy Shield, Enchant, the cold armors, Fade), most summons, Werewolf and Werebear, Shout, Battle Orders, Battle Command and most Assassin traps can only be bound to right click.\n",
+    "why": "LEFT-OFF-CODE-25: skills.txt leftskill, and PD2's left picker obeys it"
   },
   {
     "page": "General Changes",
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
     "find": "* Targeting monsters has been improved - if you namelock an enemy and it dies you will continue to attack instead of your character stopping all actions\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Targeting monsters has been improved - if you hold the button on an enemy and it dies, most attack skills continue instead of your character stopping all actions\n",
+    "why": "LEFT-OFF-CODE-17: PD2 keeps a held click; some attacks in pd2rX let go"
   },
   {
     "page": "General Changes",
@@ -179,14 +179,6 @@
     "page": "General Changes",
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
-    "find": "* Chat log persists between games\n",
-    "text": "",
-    "why": "left off: waits for a game check"
-  },
-  {
-    "page": "General Changes",
-    "section": "Quality-of-Life",
-    "wiki_sha": "83d228f9f731bc47",
     "find": "can be toggled on/off, and shown temporarily by holding ctrl",
     "text": "are shown while you hold Ctrl",
     "why": "LIVE-2 A8; no in-game toggle seen"
@@ -196,16 +188,8 @@
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
     "find": "* Displayed loot can be toggled on/off\n",
-    "text": "",
-    "why": "left off: the key is not verified in our filter plugin"
-  },
-  {
-    "page": "General Changes",
-    "section": "Quality-of-Life",
-    "wiki_sha": "83d228f9f731bc47",
-    "find": "* The red portal to Nihlathak's Temple in Harrogath near Anya no longer closes permanently after defeating Nihlathak\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Item names on the ground can stay on, or be shown with the Show Items key.\n",
+    "why": "LEFT-OFF-CODE-10: PD2 always_show_items and ItemNameDisplayModeText"
   },
   {
     "page": "General Changes",
@@ -219,9 +203,9 @@
     "page": "General Changes",
     "section": "Quality-of-Life",
     "wiki_sha": "83d228f9f731bc47",
-    "find": "multiple Wirt's Legs and unique charms",
-    "text": "multiple unique charms",
-    "why": "left off: several Wirt's Legs not verified"
+    "find": "* Characters can now hold multiple Wirt's Legs and unique charms in their inventory/stash (still only 1 of each charm can be active at a time)\n",
+    "text": "* You can carry several Wirt's Legs at once.\n",
+    "why": "LEFT-OFF-CODE-22: Wirt's Legs; the unique charm half waits for BRODIABLO/Diablo#2308"
   },
   {
     "page": "General Changes",
@@ -348,8 +332,8 @@
     "section": "Item Changes",
     "wiki_sha": "d1b5b2947048830e",
     "find": "** Staffmod groups does not exist in PD2 anymore compared to LoD. Instead, all staffmods can roll from ilvl thats is rlvl+7 except rlvl 1 staffmods, which can roll from ilvl 1. This means rlvl 6 staffmods can roll form ilvl 13, rlvl 12 from ilvl 19, rlvl 18 from ilvl 25, rlvl 24 from ilvl 31 and rlvl 30 from ilvl 37+.",
-    "text": "** There are no staffmod groups, unlike LoD.",
-    "why": "left off: the required level + 7 rule is not verified"
+    "text": "** There are no staffmod groups, unlike LoD. A skill can roll when the item level is at least its required level + 7: item level 13 for level 6 skills, 19 for 12, 25 for 18, 31 for 24 and 37 for 30. Level 1 skills can roll at any item level. Warlock items are the exception: they keep Diablo II: Resurrected's own roll.",
+    "why": "LEFT-OFF-CODE: required level + 7 read on both sides; the two lines below repeat it"
   },
   {
     "page": "General Changes",
@@ -357,7 +341,7 @@
     "wiki_sha": "d1b5b2947048830e",
     "find": "**The ilvl is only used to determine if a skill is even in the list of possible choices and aside from level 1 skills, you need ilvl >= skill req level + 7 for it to be added to the possible choices\n",
     "text": "",
-    "why": "left off: the required level + 7 rule is not verified"
+    "why": "said once in the line above"
   },
   {
     "page": "General Changes",
@@ -365,15 +349,7 @@
     "wiki_sha": "d1b5b2947048830e",
     "find": "Staffmod groups does not exist, and the only thing that matters if a Staffmod can roll is it's rlvl +7. So all lvl 6 skills roll from ilvl 13, all rlvll 12 skills from ilvl 19, all rlvl 18 from 25, all rlvl 24 form 31, and all rlvl 30 from 37\n",
     "text": "",
-    "why": "left off: the required level + 7 rule is not verified"
-  },
-  {
-    "page": "General Changes",
-    "section": "Item Changes",
-    "wiki_sha": "d1b5b2947048830e",
-    "find": " (Holy Shield, Smite, most Barbarian combat skills, Poison Strike on Necromancer shields)",
-    "text": "",
-    "why": "left off: the forbidden-skill list is not verified"
+    "why": "said once in the line above"
   },
   {
     "page": "General Changes",
@@ -403,14 +379,6 @@
     "page": "General Changes",
     "section": "Non-Player Characters",
     "wiki_sha": "b9e01667db99e156",
-    "find": ", and can be further reduced by Physical Damage Reduction",
-    "text": "",
-    "why": "left off: damage reduction not verified"
-  },
-  {
-    "page": "General Changes",
-    "section": "Non-Player Characters",
-    "wiki_sha": "b9e01667db99e156",
     "find": "* Duration of curses cast by monsters has been reduced to 20 seconds",
     "text": "* Curses cast by monsters last 12 seconds; Baal's Lower Resist lasts 20 seconds.",
     "why": "PAGES-READY line 231: auralencalc 300/500"
@@ -420,8 +388,8 @@
     "section": "Non-Player Characters",
     "wiki_sha": "b9e01667db99e156",
     "find": "* Dolls have a small delay before exploding when killed, their explosion has a smaller radius, and it deals less damage\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Dolls have a small delay before exploding when killed\n",
+    "why": "LEFT-OFF-CODE-14 and LIVE-10: the delay only; LoD's radius was not read"
   },
   {
     "page": "General Changes",
@@ -444,24 +412,24 @@
     "section": "Bug Fixes",
     "wiki_sha": "f8781af42daff697",
     "find": "* Trap bug fixed (traps no longer decrease the number of unique/champion packs that may spawn nearby)\n",
-    "text": "",
-    "why": "left off: open for code"
+    "text": "* Traps and Shadows no longer reduce the number of champion and unique packs that spawn nearby\n",
+    "why": "LEFT-OFF-CODE-18: skills.txt sumumod is blank"
   },
   {
     "page": "General Changes",
     "section": "Bug Fixes",
     "wiki_sha": "f8781af42daff697",
     "find": "* Paladin Charge desync bug fixed\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Auras no longer change the speed of a Charge already under way\n",
+    "why": "LEFT-OFF-CODE-17: aura_charge_rate.cpp"
   },
   {
     "page": "General Changes",
     "section": "Bug Fixes",
     "wiki_sha": "f8781af42daff697",
     "find": "* Cloak of Shadows will no longer crash the game at the ancients\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Cloak of Shadows can be cast at the Ancients on Arreat Summit, but not in the Pandemonium Event areas, at Uber Tristram, in the arenas of the Diablo Clone, Rathma and Lucion, or in some endgame maps\n",
+    "why": "LEFT-OFF-CODE-14 and uber_cloak_restriction.cpp (level sets), LIVE-10 (cast at the Ancients in pd2rX)"
   },
   {
     "page": "General Changes",
@@ -1051,9 +1019,9 @@
     "page": "Game Mechanics",
     "section": "Poison Length Reduced",
     "wiki_sha": "39f25c415d884b15",
-    "find": ", and the Ancients in Act 5 can spawn with items that give them poison length reduced.",
-    "text": ".",
-    "why": "left off: no row gives the Ancients poison length items"
+    "find": "For example, [[Ubers]] have the poison length reduced stat, and the Ancients in Act 5 can spawn with items that give them poison length reduced.",
+    "text": "The exceptions are the Diablo Clone and its minions, Rathma, Mendeln, Rathma's Conjured Souls, the Void Knights, and [[Lucion]] and its minions.",
+    "why": "LEFT-OFF-CODE-11: the monprop rows with res-pois-len; no row gives the Ancients poison length"
   },
   {
     "page": "Game Mechanics",
@@ -1964,8 +1932,8 @@
     "section": "Multi-Hit Skills",
     "wiki_sha": "ee36e07d12877319",
     "find": "! rowspan=\"2\" | Act 2 Merc<br>Desert Guard\n! rowspan=\"2\" | [[Jab]]\n! Hit 1\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || <span class=\"omod\">-20</span> || <span class=\"omod\">-17</span> || <span class=\"omod\">-6</span> || 8 || 28 || 56 ||  || \n|-\n! Hit 2\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || <span class=\"omod\">-20</span> || <span class=\"omod\">-12</span> || 0 || 17 || 41 || 75 ||  || \n|-\n",
-    "text": "",
-    "why": "left off: Act 2 mercenary Jab, a game check still decides (H2)"
+    "text": "! rowspan=\"2\" | Act 2 Merc<br>Desert Guard\n! rowspan=\"2\" | [[Jab]]\n! Hit 1\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -16 || 0 || 25 || 67 ||  \n|-\n! Hit 2 (from the start of the attack)\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || -20 || -17 || -9 || 0 || 13 || 29 || 50 ||  ||  ||  ||  \n|-\n",
+    "why": "LEFT-OFF-CODE-11: monseq seq_act2guardjab hits at 5 and 9; the page halved the whole attack"
   },
   {
     "page": "Breakpoints",
