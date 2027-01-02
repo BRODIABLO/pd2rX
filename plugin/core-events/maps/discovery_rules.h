@@ -86,13 +86,6 @@ void retryDeliveries(Queue& queue,uint64_t now,unsigned budget,Attempt attempt) 
     }
 }
 
-constexpr uint32_t runewordStride=0xe8;  // of a compiled Runes row
-constexpr int32_t runewordRow(uintptr_t first,uint64_t count,uintptr_t record) noexcept {
-    if(!first || record<first || !count || count>65536) return -1;
-    const auto offset=record-first;
-    return offset%runewordStride==0 && offset/runewordStride<count ? static_cast<int32_t>(offset/runewordStride) : -1;
-}
-
 inline bool together(const Player& a,const Player& b) noexcept {
     return a.id==b.id || (a.party!=solo && a.party==b.party);
 }
