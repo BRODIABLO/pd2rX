@@ -19,6 +19,8 @@ from wiki import content, corrections, markup, menu, site, source  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
+CHILD_READS = ("pd2rx/tools/", "pd2rx/tests/fixtures/wiki/")  # the builds these tests start (pd2rx/tools/proofs.py)
+
 SAMPLE = (ROOT / "pd2rx/tests/fixtures/wiki/Sample_Skills.wiki").read_text(encoding="utf-8")
 
 
@@ -121,6 +123,10 @@ class Matching(unittest.TestCase):
         self.assertEqual(runewords.for_types(rows, ["Sword"], ["Staff"]), [list(rows[0])])
         self.assertEqual(runewords.for_types([("old", "+3 to Nova (Non-Staves Only)")], ["Staff"], ["Sword"]),
                          [["old", "Removed"]])
+
+    def test_a_doubled_leading_bar_is_not_part_of_the_old_value(self):
+        body = "{|\n|-\n| | +1 to Luck || +2 to Luck\n|-\n| || +3 to Mana\n|}"
+        self.assertEqual(runewords.wiki_rows(body), [("+1 to Luck", "+2 to Luck"), ("", "+3 to Mana")])
 
     def test_a_skill_row_names_the_first_level_that_differs(self):
         self.assertEqual(druid_elemental.differing_level("Cold Damage (max)", ["50", "54"], ["50", "57"]), 2)
@@ -466,7 +472,7 @@ class Site(Samples):
             self.assertIn('<li><a href="All_Druid_Skills.html">Druid</a></li>', menu)
             self.assertIn('<li><a href="index.html">Main Page</a></li>', menu)
             dimmed = re.findall(r'<span class="no"[^>]*>([^<]*)</span>', menu)
-            self.assertEqual(dimmed, ["Maps", "Warlock", "Mercenary Skills"])
+            self.assertEqual(dimmed, ["Maps", "Armor Bases", "Warlock", "Mercenary Skills"])
         for name in self.written:
             if name.endswith((".html", ".js")):
                 for left_out in ("Guilds", "Dueling", "PvP", "Support FAQ", "Bugs", "Ladder"):

@@ -223,5 +223,5 @@ def build(context):
         if context.checkout is not None:  # its tables stand under imported text
             pages.append(mercenaries.page(context))
     every = {"id": "All World Pages", "title": "All World Pages", "wiki_page": "Zones" if pages else "Main Page",
-             "sections": ["Zones", "Maps", "Monsters", "Mercenaries"]}
+             "sections": ["Zones", "Maps", "Individual Maps", "Monsters", "Pinnacle Bosses", "Mercenaries"]}
     return {"id": "zones-monsters", "title": "World", "kind": "zones_monsters", "all_page": every, "pages": pages}

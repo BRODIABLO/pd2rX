@@ -54,6 +54,17 @@ class NoConverterTests(unittest.TestCase):
             (room / "stale.json").touch()
             self.assertEqual(pd2_merge.legacy_output(data), ["hd/env/preset"])
 
+    def test_the_council_room_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            for folder, name in (("global/tiles", "mephcomp.ds1"), ("hd/env/preset", "mephcomp.json")):
+                (data / folder / "pd2rx").mkdir(parents=True)
+                (data / folder / "pd2rx" / name).touch()
+            self.assertEqual(pd2_merge.legacy_output(data), [])
+            for folder, name in (("global/tiles", "stale.ds1"), ("hd/env/preset", "stale.json")):
+                (data / folder / "pd2rx" / name).touch()
+            self.assertEqual(pd2_merge.legacy_output(data), ["global/tiles", "hd/env/preset"])
+
     def test_the_shipped_source_passes_the_release_precheck(self):
         self.assertEqual(pd2_merge.legacy_output(ROOT / "files" / "data"), [])
 

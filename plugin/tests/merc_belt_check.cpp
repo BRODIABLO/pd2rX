@@ -99,6 +99,10 @@ int main() {
 	CHECK(RegenPerFrame(*Find(Code("hp5"))) == 640);
 	CHECK(RejuvenationLife(*Find(Code("rvs")), 100, 1000) == 350);
 	CHECK(RejuvenationLife(*Find(Code("rvl")), 900, 1000) == 100);
+	// PD2's limit of 2000 life for one potion (BRODIABLO/Diablo#2185)
+	CHECK(RejuvenationLife(*Find(Code("rvl")), 100 * 256, 3000 * 256) == 1950 * 256);
+	CHECK(RejuvenationLife(*Find(Code("rvl")), 100 * 256, 5000 * 256) == 2000 * 256);
+	CHECK(RejuvenationLife(*Find(Code("rvl")), 4000 * 256, 5000 * 256) == 1000 * 256);
 	CHECK(Find(Code("mp1")) == nullptr);
 
 	const Settings back = Parse(Text({.on = false, .healing = 70, .rejuvenation = 5}));

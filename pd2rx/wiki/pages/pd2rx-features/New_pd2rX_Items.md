@@ -30,7 +30,7 @@ Every item here is in pd2rX and not in Project Diablo 2. A range like 10-20 is a
 <!-- added by: PD2R. armor.txt wa1-waf (code, levelreq, gemsockets, spawnable 1, vendor Min cells empty); itemtypes grim: Class war, MaxSockets1-3; gamble.txt has none; armor auto treasure classes -->
 Off-hand items only the Warlock can use. They drop like other armor. No vendor sells them.
 
-[[Item Bases]]
+[[Armor Bases]]
 
 | Grimoire | Required level | Most sockets |
 |---|---|---|
