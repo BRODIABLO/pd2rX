@@ -1,0 +1,99 @@
+# Hell Terror Zones follow PD2's corrupted zones, on PD2R's own campaign density (BRODIABLO/Diablo#2401).
+
+[[change]]
+id = "hell-terror-zones-config"
+kind = "file"
+file = "files/data/hd/global/excel/desecratedzones.json"
+contains = ["\"zone_duration_minutes\":15", "\"bound_incl_min\":85,\"bound_incl_max\":85,\"boost_level\":2,\"boost_experience_percent\":0"]
+excludes = ["\"bound_incl_min\":70,\"bound_incl_max\":96"]
+why = "PD2's corrupted zones are level 85 in Hell, give no extra experience and change every 15 minutes. D2R takes max(area level, clamp(character level + boost, min, max)) (0x35b340), so equal bounds give level 85."
+verify = "tools/tests/test_terror_zone_rules.py. In game: ordinary monsters in a terrorized Hell Blood Moor are level 85."
+
+[[change]]
+id = "hell-terror-zones-shard-odds"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "Corrupted Zone" }
+cells = { "Unique" = "150" }
+why = "Worldstone Shard 1 in 150 in Terror Zones (BRODIABLO/Diablo#837); PD2 has 1 in 200."
+verify = "tools/tests/test_terror_zone_rules.py."
+
+[[change]]
+id = "hell-terror-zones-talisman-odds"
+kind = "row"
+file = "files/data/global/excel/treasureclassex.txt"
+key = { "Treasure Class" = "lucc" }
+cells = { "Unique" = "2000" }
+why = "Talisman of Transgression 1 in 2,000 in Terror Zones (BRODIABLO/Diablo#837); PD2 has 1 in 4,000."
+verify = "tools/tests/test_terror_zone_rules.py."
+
+[[change]]
+id = "hell-terror-zones-density"
+kind = "file"
+file = "plugin/core-events/maps/terror_density.h"
+contains = ["{34, 4.5f}", "class RoomDensity {"]
+why = "PD2's density multiplier of each corrupted level (ProjectDiablo.dll 0x1019a710, 0x1019b0e0), applied per room because D2R's zone changes during a game."
+verify = "plugin/tests/terror_density_check.cpp. In game: the core-events status line 'terror density' counts rooms and shows the density before and after."
+
+[[change]]
+id = "hell-terror-zones-density-hook"
+kind = "file"
+file = "plugin/core-events/map_events.cpp"
+contains = ["const terror_density::RoomDensity density(den, difficulty, level, terrorized);", "PopulateOwn(game, room, level);"]
+why = "core-events already owns the hook on D2R's room monster spawn. PluginSDK 0.6.0 has no service for a level's monster density."
+verify = "As hell-terror-zones-density. After the zone changes, new rooms of the old zone no longer raise the count."
+
+[[change]]
+id = "hell-terror-zones-density-uses"
+kind = "file"
+file = "plugin/core-events/entry_uses.inc"
+contains = ["&sig::GameKey, &sig::InTerrorZone, &sig::ItemHasSockets"]
+why = "The map events part now reads D2R's own Terror Zone test."
+verify = "The build's entry_uses_check passes."
+
+[[change]]
+id = "hell-terror-zones-density-check"
+kind = "file"
+file = "plugin/tests/terror_density_check.cpp"
+contains = ["its own density comes back after the room"]
+why = "Host check of the multiplier, its conditions and the restore."
+verify = "plugin/build.ps1 -Tests runs it and it passes."
+
+[[change]]
+id = "hell-terror-zones-table-test"
+kind = "file"
+file = "tools/tests/test_terror_zone_rules.py"
+contains = ["def test_only_levels_pd2_never_corrupts_have_no_multiplier(self):"]
+why = "Pins the Hell level, rotation, multipliers and drop odds."
+verify = "python -m unittest discover -s tools/tests -p test_terror_zone_rules.py"
+
+[[change]]
+id = "hell-terror-zones-deviation"
+kind = "file"
+file = "docs/deviations/03-features-approximated-1.md"
+contains = ["D2R's Terror Zones stand in, with PD2's level and density in Hell"]
+why = "States what now follows PD2 and what is still D2R's."
+verify = "Read the two corrupted zone rows."
+
+[[change]]
+id = "hell-terror-zones-engine-cut"
+kind = "file"
+file = "docs/deviations/05-engine-cut.md"
+contains = ["pd2rX gives them PD2's level and density in Hell (BRODIABLO/Diablo#2401)"]
+why = "As hell-terror-zones-deviation."
+verify = "Read the Corrupted zones row."
+
+[[change]]
+id = "hell-terror-zones-uber-doc"
+kind = "file"
+file = "docs/features/uber-bosses.md"
+contains = ["pd2rX's odds are 1 in 2,000 and 1 in 150"]
+why = "The page gave PD2's odds."
+verify = "Read the Talisman and Worldstone Shard line."
+
+[[wiki]]
+page = "Zones"
+section = "Corrupted Zones"
+mark = "changed"
+text = "Hell Terror Zones are level 85, hold up to 4.5 times as many monsters and give normal experience. Zones change every 15 minutes, and Worldstone Shards and Talismans of Transgression drop more often."
+pd2r = "Hell Terror Zones go up to level 96 with normal monster numbers and 25% more experience, and zones change every 30 minutes"

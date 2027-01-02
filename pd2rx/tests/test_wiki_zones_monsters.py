@@ -59,16 +59,18 @@ class PlacementTests(unittest.TestCase):
 
     def test_terror_zones_come_from_the_json(self):
         text, table = zones_monsters.terror(context())
-        self.assertIn("changes every 30 minutes", text["items"][0])
-        self.assertIn("3-45 in Normal, 40-71 in Nightmare and 70-96 in Hell", text["items"][2])
+        self.assertIn("changes every 15 minutes", text["items"][0])
+        self.assertIn("3-45 in Normal and 40-71 in Nightmare", text["items"][2])
+        self.assertIn("rise to level 85", text["items"][3])
+        self.assertIn("Worldstone Shard (1 in 150), a T1 map (1 in 450) or the Talisman of Transgression (1 in 2,000)", text["items"][5])
         self.assertEqual(text["items"][-1], "There are 34 groups.")
         self.assertEqual(len(table["rows"]), 35)
 
     def test_terror_zones_state_their_levels_and_gate(self):
         text = " ".join(zones_monsters.terror(context())[0]["items"])
         for there in ("also during a game", "once Eve of Destruction is completed in that difficulty",
-                      "2 levels above the level the host had on joining, held to 3-45 in Normal, 40-71 in "
-                      "Nightmare and 70-96 in Hell, and never below their normal level",
+                      "2 levels above the level the host had on joining, held to 3-45 in Normal and 40-71 "
+                      "in Nightmare, and never below their normal level",
                       "The number of monsters does not change",
                       "PD2 picks its Corrupted Zone once per game, in Hell only, and raises it to level 85"):
             self.assertIn(there, text)
@@ -116,16 +118,16 @@ class WikiTextTests(unittest.TestCase):
 
     def test_statements_a_check_still_decides_stay_off(self):
         said = json.dumps([entry["blocks"] for entry in self.entries.values()])
-        for text in ("+2/+3", "wider pathways", "super chests", "haven't changed", "TC 87", "every 15 minutes",
+        for text in ("+2/+3", "wider pathways", "super chests", "haven't changed", "TC 87", "pd2.tools",
                      "Amazon Basin", "corrupted"):
             self.assertNotIn(text, said)
 
 
 @unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
 class ReviewTests(unittest.TestCase):
-    def test_the_denser_zones_are_counted_from_levels_txt(self):
+    def test_no_zone_claims_a_raised_campaign_density(self):
         page = zones_monsters.build(context(CHECKOUT))["pages"][0]
-        self.assertIn("higher monster density than PD2 in 46 zones", json.dumps(page))
+        self.assertNotIn("higher monster density than PD2", json.dumps(page))
 
 
 class CoverageTests(unittest.TestCase):
