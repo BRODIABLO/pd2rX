@@ -2235,7 +2235,7 @@
   "section": "Cleansing",
   "wiki_sha": "816cae8405cd253c",
   "checked": [
-   "Cleansing \"pulses\" its effect every 2 seconds"
+   "Instead of reducing the total Duration when the Curse/Poison is inflicted"
   ],
   "why": "srvdo 65 pulses every 50 frames and cuts the frames left: pd2rX 0x5616f0 -> 0x561de0, the same row in PD2 (1.13c function)."
  }
