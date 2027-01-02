@@ -95,8 +95,8 @@ auto ShowTop(const Handle& panel) noexcept -> bool {
 	return shown;
 }
 
-// Scrolls the page to its section or, after an opening without one, to its top, and then the menu to its current entry. The focus is taken off before,
-// because a widget that has it already scrolls nothing, and after, so that no focus frame stays.
+// Scrolls an opening's menu to its current entry, then the page to its section or, without one, to its top. The focus is
+// taken off before, because a widget that has it already scrolls nothing, and after, so that no focus frame stays.
 void Show(const std::string& page, int section, bool opening) noexcept {
 	const Handle panel(page);
 	g_widgets->clearFocus(g_context);
