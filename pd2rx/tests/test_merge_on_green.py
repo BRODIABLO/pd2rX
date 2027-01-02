@@ -21,6 +21,7 @@ def pr(**changes):
         "main_ci_runs": ["success"],
         "head": SHA,
         "ci_head": SHA,
+        "pr_runs": [101, 102],
         "comments": [
             {"body": f"merge-on-green: {SHA}", "author_permission": "admin",
              "created_at": "2026-12-03T10:00:00Z"},
@@ -35,11 +36,12 @@ def pr(**changes):
     return base
 
 
-def run_of(conclusion, minute, name="ci", status="COMPLETED", workflow="pd2rx-ci"):
+def run_of(conclusion, minute, name="ci", status="COMPLETED", workflow="pd2rx-ci", run=101):
     """A check run as `gh pr view --json statusCheckRollup` returns it; minute None: not started."""
     started = "0001-01-01T00:00:00Z" if minute is None else f"2027-01-01T23:{minute:02d}:00Z"
     return {"__typename": "CheckRun", "name": name, "workflowName": workflow, "status": status,
-            "conclusion": conclusion, "startedAt": started}
+            "conclusion": conclusion, "startedAt": started,
+            "detailsUrl": f"https://github.com/BRODIABLO/pd2rX/actions/runs/{run}/job/7"}
 
 
 class MergeOnGreenTests(unittest.TestCase):
@@ -67,6 +69,23 @@ class MergeOnGreenTests(unittest.TestCase):
                       run_of("FAILURE", 30, workflow="other")):
             self.assertEqual(merge_on_green.decide(pr(checks=[other, run_of("SUCCESS", 47)])),
                              ("skip", f"{other['name']} concluded failure"))
+
+    def test_a_green_manual_run_does_not_hide_a_failed_pull_request_run(self):
+        # workflow_dispatch on the PR's branch: same head and names, no changelog or wiki check
+        checks = [run_of("FAILURE", 30, name="register"), run_of("FAILURE", 30),
+                  run_of("SUCCESS", 47, name="register", run=900), run_of("SUCCESS", 47, run=900)]
+        self.assertEqual(merge_on_green.decide(pr(checks=checks, pr_runs=[101])),
+                         ("skip", "register concluded failure; ci concluded failure"))
+
+    def test_without_the_run_data_no_run_replaces_another(self):
+        checks = [run_of("FAILURE", 30), run_of("SUCCESS", 47, run=102)]
+        unread = [dict(check, detailsUrl=None) for check in checks]
+        for payload in (pr(checks=checks, pr_runs=[]), pr(checks=checks, pr_runs=None),
+                        pr(checks=unread)):
+            self.assertEqual(merge_on_green.decide(payload), ("skip", "ci concluded failure"))
+        missing = pr(checks=checks)
+        del missing["pr_runs"]
+        self.assertEqual(merge_on_green.decide(missing), ("skip", "ci concluded failure"))
 
     def test_an_older_run_still_running_blocks_the_merge(self):
         checks = [run_of("", 30, status="IN_PROGRESS"), run_of("SUCCESS", 47)]
@@ -313,6 +332,8 @@ class MergeOnGreenTests(unittest.TestCase):
         self.assertIn("issue_comment:", text)
         self.assertIn("runs-on: [self-hosted, windows, pd2rx]", text)
         self.assertIn("--workflow pd2rx-ci.yml --branch main", text)
+        self.assertIn("--commit $info.headRefOid --event pull_request", text)
+        self.assertIn("pr_runs", text)
         self.assertIn("pd2rx/tools/merge_on_green.py", text)
         self.assertNotIn("github.event.comment.body }}", text)
         self.assertNotIn("github.head_ref", text)

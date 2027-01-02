@@ -30,7 +30,8 @@ Input fields:
               first; `cancelled` runs are skipped (see main_conclusion)
   checks      the PR's status check rollup: check runs (`name`, `workflowName`,
               `status`, `conclusion`, `startedAt`) and status contexts (`state`,
-              `context`)
+              `context`); a check run also `detailsUrl`
+  pr_runs     ids of the head's `pull_request` workflow runs
 
 The marker is the label `merge-on-green` plus the newest comment line
 `merge-on-green: <full head sha>` from the repository's owner (admin: pd2rX's
@@ -40,10 +41,14 @@ must have succeeded on it (a fork PR skips it), every other check must be green,
 and main must not be red (Diablo ADR 0008 decision 10). Anything else skips, so the PR is left to the orchestrator.
 
 The rollup lists every check run of the head, older ones included (`gh` reads all
-its pages). Of the runs with one workflow and check name, only the newest by
-`startedAt` counts (BRODIABLO/Diablo#2312). All of them count, so one that is not
-green blocks, while any has not completed or has no start time (`gh` writes a
-missing one as year 1), or when they tie for newest.
+its pages). Of the `pull_request` runs with one workflow and check name, only the
+newest by `startedAt` counts (BRODIABLO/Diablo#2312). All of them count, so one
+that is not green blocks, while any has not completed or has no start time (`gh`
+writes a missing one as year 1), or when they tie for newest.
+
+Only a run whose `detailsUrl` names a run in `pr_runs` takes part: a manual run on
+the PR's branch has the same head and names but skips the changelog and wiki
+checks, so it never hides a failed one. Without `pr_runs`, nothing is replaced.
 
 This is a copy of My Reimagined's merge_on_green.py
 (https://github.com/BRODIABLO/My-Reimagined/blob/main/tools/merge_on_green.py), itself a copy of
@@ -69,6 +74,7 @@ GREEN = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 CLOSING_REFERENCE = re.compile(
     r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?[ \t]+"
     r"(?:https://github\.com/)?([\w.-]+/[\w.-]+)(?:#|/issues/)(\d+)", re.IGNORECASE)
+RUN_ID = re.compile(r"/actions/runs/(\d+)/")
 OWN_CHECK = "Merge on green"
 REQUIRED_CHECK = "ci"
 
@@ -136,16 +142,24 @@ def newest_runs(runs):
     return [run for run, time in zip(runs, times) if time == max(times)]
 
 
-def judged_checks(checks):
+def run_id(check):
+    """The workflow run a check run belongs to, as text; None when it does not say."""
+    found = RUN_ID.search(check.get("detailsUrl") or "")
+    return found.group(1) if found else None
+
+
+def judged_checks(checks, pr_runs):
     """The checks that count, one list per check.
 
-    Only check runs with the same workflow and name replace each other; a status
-    context, or a run of no workflow, stands alone.
+    Only check runs of `pr_runs` with the same workflow and name replace each other;
+    every other run and every status context stands alone.
     """
+    pull_request_runs = {str(run) for run in pr_runs or []}
     grouped = {}
     for index, check in enumerate(checks):
         workflow = check.get("workflowName")
-        key = (workflow, check.get("name")) if workflow and "state" not in check else index
+        replaceable = workflow and "state" not in check and run_id(check) in pull_request_runs
+        key = (workflow, check.get("name")) if replaceable else index
         grouped.setdefault(key, []).append(check)
     return [newest_runs(runs) for runs in grouped.values()]
 
@@ -170,7 +184,7 @@ def decide(pr):
     checks = [c for c in pr.get("checks", []) if c.get("name") != OWN_CHECK]
     if not checks:
         return "skip", "no checks on the head"
-    judged = judged_checks(checks)
+    judged = judged_checks(checks, pr.get("pr_runs"))
     problems = [p for runs in judged for p in map(check_problem, runs) if p]
     if problems:
         return "skip", "; ".join(problems)
