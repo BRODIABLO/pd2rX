@@ -19,7 +19,8 @@
 //
 // No PluginSDK service reports a room activating, so this hooks D2R's room monster spawn (rva::RoomPopulate), the
 // function PD2 wraps. The event and the counts live in D2R's per-game counters (rva::GameCounter), so a new game
-// starts without them.
+// starts without them. The same hook gives a Hell Terror Zone PD2's corrupted-zone density (maps/terror_density.h):
+// no service reads or changes a level's monster density either.
 #include "map_events.h"
 
 #include "event_portals.h"
@@ -42,6 +43,7 @@
 #include "maps/native_map.h"
 #include "maps/native_unique.h"
 #include "maps/native_dungeon.h"
+#include "maps/terror_density.h"
 #include "maps/used_map.h"
 
 #include <D2RLPlugin/client_commands.h>
@@ -120,6 +122,9 @@ PopulateFn g_populateOriginal = nullptr;
 std::atomic<uint32_t> g_rolls {0};
 std::atomic<uint32_t> g_rolled[12] {};  // by event - 10
 std::atomic<uint32_t> g_rooms {0};  // rooms activated anywhere
+// Rooms filled at a Terror Zone's density, and the last one (the game check's proof, read on the status command only)
+std::atomic<uint32_t> g_terrorRooms {0}, g_terrorBefore {0}, g_terrorAfter {0};
+std::atomic<int32_t> g_terrorLevel {0};
 std::atomic<uint32_t> g_spawned {0};
 std::atomic<uint32_t> g_noSpot {0};
 std::atomic<uint32_t> g_notified {0};
@@ -765,6 +770,28 @@ auto AfterRoom(Game* game, int32_t level, const Tiered*) noexcept -> void {
 	Set(game, RoomsKey(level), rooms);
 }
 
+// The room's own monsters, at PD2's corrupted-zone density in a Hell Terror Zone (#2401)
+auto PopulateOwn(Game* game, void* room, int32_t level) noexcept -> void {
+	using namespace d2r::rva;
+	uint32_t* den = nullptr;
+	uint8_t difficulty = 0;
+	bool terrorized = false;
+	if (game != nullptr && terror_density::Multiplier(level) != 1.0f) {
+		difficulty = At<uint8_t>(game, GameDifficulty);
+		auto* const* regions = At<uint8_t**>(game, GameMonRegions);
+		uint8_t* region = regions != nullptr ? regions[level] : nullptr;
+		den = region != nullptr ? reinterpret_cast<uint32_t*>(region + RegionMonDen) : nullptr;
+		terrorized = difficulty == terror_density::Hell &&
+		             d2r::Engine<bool (*)(Game*, int32_t) noexcept>(d2r::sig::InTerrorZone)(game, level);
+	}
+	const terror_density::RoomDensity density(den, difficulty, level, terrorized);
+	if (density.Raised()) {
+		g_terrorRooms.fetch_add(1, std::memory_order_relaxed);
+		g_terrorLevel = level, g_terrorBefore = density.Before(), g_terrorAfter = *den;
+	}
+	g_populateOriginal(game, room);
+}
+
 auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	const int32_t level = game != nullptr && room != nullptr
 		? d2r::Engine<int32_t (*)(void*) noexcept>(d2r::sig::RoomLevelId)(room)
@@ -778,7 +805,7 @@ auto OnRoomPopulate(Game* game, void* room) noexcept -> void {
 	if (RathmaRoom(game, room, level) || native_unique::WarlordArenaRoom(game, room, level)) {
 		return;  // PD2 0x1036fef0: an arena room spawns none of its own monsters
 	}
-	g_populateOriginal(game, room);
+	PopulateOwn(game, room, level);
 	if (tier != nullptr) {
 		AfterRoom(game, level, tier);
 	}
@@ -988,8 +1015,10 @@ auto MapEventsCounters(char* out, size_t size) noexcept -> void {
 		n += n > 0 && static_cast<size_t>(n) < size ? std::snprintf(out + n, size - n, " %u", r.load()) : 0;
 	}
 	if (n > 0 && static_cast<size_t>(n) < size) {
-		std::snprintf(out + n, size - n, "), %u rooms activated, %u spawned, %u without a spot, %u notified, %u map stack uses (%u refused)",
-		              g_rooms.load(), g_spawned.load(), g_noSpot.load(), g_notified.load(), g_stackUses.load(), g_stackRefused.load());
+		std::snprintf(out + n, size - n, "), %u rooms activated, %u spawned, %u without a spot, %u notified, %u map stack uses (%u refused); "
+		              "terror density: %u rooms (last level %d: %u -> %u)",
+		              g_rooms.load(), g_spawned.load(), g_noSpot.load(), g_notified.load(), g_stackUses.load(), g_stackRefused.load(),
+		              g_terrorRooms.load(), g_terrorLevel.load(), g_terrorBefore.load(), g_terrorAfter.load());
 	}
 }
 

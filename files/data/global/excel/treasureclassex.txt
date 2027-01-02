@@ -1038,7 +1038,7 @@ Lillith Mirror H				25000	1000
 Vial of Lightsong N				22500	1000																																	
 Vial of Lightsong NM				11250	1000																																	
 Vial of Lightsong H				7500	1000																																	
-Corrupted Zone				200																																		
+Corrupted Zone				150																																		
 Rathma Jawbone N				0	100																																	
 Rathma Jawbone NM				0	10																																	
 Rathma Jawbone H				2250	10																																	
@@ -1048,7 +1048,7 @@ UberAncients T3				5440
 lucbN				0	10																																	
 lucbNM				0																																		
 lucbH				2000																																		
-lucc				4000																																		
+lucc				2000																																		
 lucdN				0	100																																	
 lucdNM				0	10																																	
 lucdH				2600	10																																	

@@ -20,8 +20,8 @@
     "section": "General",
     "wiki_sha": "c1d7f5584385c393",
     "find": "* The 3 red portal zones in Act 5 (Abaddon, Pit of Acheron, Infernal Pit) have had their density increased by 40-50%, and Mausoleum & Crypt have had their density increased by 9%",
-    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 46 zones, the Secret Cow Level included.{{pd2r:fewer monsters in those zones}}",
-    "why": "levels.txt MonDen(H): 1.13c 800/800/700 and 1056, pd2rX 2000 and 1884; customizations/balanced-density.toml."
+    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%",
+    "why": "levels.txt MonDen(H): 1.13c 800/800/700 and 1056, pd2rX 2000 and 1884."
   },
   {
     "page": "Zones",

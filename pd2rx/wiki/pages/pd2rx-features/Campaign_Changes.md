@@ -2,8 +2,6 @@
 
 ## Monsters
 
-- Some areas have more regular and elite packs. <!-- FACTS 3 "Campaign monsters": pd2rX change, register balanced-density (MonDen, MonUMin/Max on levels.txt rows) -->
-- Some regular monster groups are larger. <!-- same: monstats MinGrp/MaxGrp, 97 rows -->
 - Campaign and map monsters move a little faster, wait less, notice you from farther away and attack more readily. Their damage, life and defense are not raised for this. Bosses have their own rules. <!-- FACTS 3: register campaign-difficulty; pd2rx/docs/campaign-difficulty/balance.md -->
 - In Nightmare and Hell, random unique monsters pick five modifiers with different odds. Mana Burn, Teleportation and Spectral Hit are rarer, and Multiple Shots is more common. Aura Enchanted is more common in Hell. <!-- FACTS-Features-7e "Five unique modifiers": monumod.txt upick (N)/(H) -->
 

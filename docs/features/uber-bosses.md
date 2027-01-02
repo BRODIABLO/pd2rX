@@ -37,7 +37,8 @@ Out:
   core-rules rows (UberDiabSummon/Run, RathmaSummon, the Lucion kit, the death novas, the bone spear, the uber
   immolation arrow) stay in `core-rules` and are built in the work item of the fight that uses them.
 - **Talisman of Transgression and Worldstone Shard:** PD2's corrupted zones are cut, so both drop from monsters in an
-  active Terror Zone, at PD2's `lucc` and `Corrupted Zone` odds. That is an approximated row.
+  active Terror Zone, from PD2's `lucc` and `Corrupted Zone` rows; pd2rX's odds are 1 in 2,000 and 1 in 150 (PD2: 4,000 and
+  200). That is an approximated row.
 - **Desecration:** click the Sacrifice Altar in the Temple of the Triune after killing Lucion. It opens a panel with
   one amulet slot (a corrupted amulet, not desecrated or mirrored), confirm and cancel, as PD2's altar does
   (`altar_panel.cpp`, [#1192](https://github.com/synpoox/pd2-resurrected/issues/1192)); one shared attempt per Lucion kill.
