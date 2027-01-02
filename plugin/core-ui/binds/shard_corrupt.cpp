@@ -30,6 +30,7 @@
 #include "cube_refusals.h"
 #include "demonic_reroll.h"
 #include "ethereal_corruption.h"
+#include "rare_bonus.h"
 #include "hidden_facts.h"
 #include "../inventory_lock.h"
 #include "larzuk_sockets.h"
@@ -508,6 +509,34 @@ void Put(Unit* item, const uint8_t* mod, int32_t min, int32_t max) noexcept {
 	d2r::Engine<void (*)(Unit*, int32_t*) noexcept>(d2r::sig::ApplyCubeMod)(item, property);
 }
 
+// The item sent to its player again
+auto Resend(Unit* item, uint32_t playerId) noexcept -> bool {
+	using namespace d2r::rva;
+	Game* game = At<Game*>(item, UnitGame);
+	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, playerId) : nullptr;
+	if (player == nullptr) {
+		return false;
+	}
+	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(d2r::sig::SendItem)(
+		game, player, item, 1, 0, At<int32_t>(item, UnitMode), d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item),
+		d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemStorePage)(item), d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::UnitPackedXY)(item));
+	return true;
+}
+
+// PD2's corruption bonus on the rare a shard just made (BRODIABLO/Diablo#2086, rare_bonus.h)
+struct RareJob {
+	const uint8_t* made;  // the row, with its mark
+	uint32_t playerId;
+	int32_t value = -1;
+	bool shown = false;
+};
+void GiveRareBonus(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+	auto* job = static_cast<RareJob*>(user);
+	auto* item = reinterpret_cast<Unit*>(native);
+	job->value = pd2rx::rarebonus::Give(d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::UnitDataFlag)(item), item, job->made);
+	job->shown = Resend(item, job->playerId);
+}
+
 // The roll and then the outcome's mods, as the Cube's two rows leave them, and the item sent to its player again
 void Apply(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 	using namespace d2r::rva;
@@ -526,15 +555,7 @@ void Apply(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) n
 		}
 	}
 	job->applied = d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, job->checkStat, job->checkLayer) != 0;
-	Game* game = At<Game*>(item, UnitGame);
-	Unit* player = game != nullptr ? d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, job->playerId) : nullptr;
-	if (player == nullptr) {
-		return;
-	}
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, uint32_t, uint32_t, int32_t, uint8_t, uint8_t, uint32_t) noexcept>(d2r::sig::SendItem)(
-		game, player, item, 1, 0, At<int32_t>(item, UnitMode), d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemPage)(item),
-		d2r::Engine<uint8_t (*)(Unit*) noexcept>(d2r::sig::ItemStorePage)(item), d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::UnitPackedXY)(item));
-	job->shown = true;
+	job->shown = Resend(item, job->playerId);
 }
 
 // One shard or orb, and with `spec` `take` units of the target too for the new item. All of it or none. `output`: the new item.
@@ -590,7 +611,7 @@ void ReadCode(const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user
 // The outcome that makes a new item: the target (with what is in its sockets) and one shard for it, in the target's cell.
 // An orb (`oneMap`) takes one map: what is left of a stack stays, and the new map takes the first free cell.
 auto Replace(D2RL::PlayerHandle player, const items::ItemInfo& shard, const items::ItemInfo& target, const uint8_t* row,
-             bool oneMap = false) noexcept -> items::Result {
+             bool oneMap = false, D2RL::ItemHandle* made = nullptr) noexcept -> items::Result {
 	using namespace d2r::rva;
 	CodeJob code {.classId = At<int32_t>(row, CubeOut + 2), .code = target.code};
 	if (row[CubeOutType] != 0xff && (g_items->editNativeItem(g_context, target.handle, ReadCode, &code) != items::Result::Success || code.code == 0)) {
@@ -630,11 +651,11 @@ auto Replace(D2RL::PlayerHandle player, const items::ItemInfo& shard, const item
 		spec.destination.x = spec.destination.y = 0;
 		return Spend(player, shard, &target, &spec, take);
 	}
-	items::Result status = Spend(player, shard, &target, &spec, take);
+	items::Result status = Spend(player, shard, &target, &spec, take, made);
 	if (status == items::Result::Conflict || status == items::Result::NoSpace) {
 		spec.destination.placement = items::Placement::Automatic;
 		spec.destination.x = spec.destination.y = 0;
-		status = Spend(player, shard, &target, &spec, take);
+		status = Spend(player, shard, &target, &spec, take, made);
 	}
 	return status;
 }
@@ -945,11 +966,26 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 	}
 	const auto* row = static_cast<const uint8_t*>(outcome->record);
 	if (odds::Replaces(outcome->kind)) {
-		if (const auto status = Replace(player, shard, target, row); status != items::Result::Success) {
+		const bool rare = pd2rx::rarebonus::MakesShardRare(row);
+		const auto plain = pd2rx::rarebonus::WithoutMark(row);
+		D2RL::ItemHandle made = D2RL::InvalidItemHandle;
+		if (const auto status = Replace(player, shard, target, rare ? plain.bytes.data() : row, false, &made); status != items::Result::Success) {
 			plog::Warn("shard: the new item was refused (%u); nothing was used", static_cast<uint32_t>(status));
 			return "the new item was refused";
 		}
 		++g_replaced;
+		if (rare) {
+			RareJob bonus {.made = row, .playerId = owner.unitId};
+			const auto status = g_items->editNativeItem(g_context, made, GiveRareBonus, &bonus);
+			if (status != items::Result::Success || bonus.value < 0) {
+				plog::Error("shard: a shard was used but the new rare got no corruption (%u)", static_cast<uint32_t>(status));
+			} else if (!bonus.shown) {
+				plog::Warn("shard: the new rare's bonus was not sent to its player; it shows after a rejoin");
+			}
+			if (g_trace) {
+				plog::Info("shard: the new rare got the bonus of row value %d", bonus.value);
+			}
+		}
 	} else {
 		if (const auto status = Spend(player, shard, nullptr, nullptr); status != items::Result::Success) {
 			plog::Warn("shard: the shard could not be taken (%u); nothing was changed", static_cast<uint32_t>(status));

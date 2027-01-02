@@ -105,9 +105,9 @@ int main(int, char** argv) {
 	const Odds odds = Count(rows, rows[0]);
 	Check(std::equal(std::begin(counted), std::end(counted), std::begin(odds.rolls)), "the odds shown are the rolls picked");
 	const std::string g = std::string(Lead) + Gold, r = std::string(Lead) + Red, w = std::string(Lead) + White;
-	Check(TargetText(plan, rows, {}) == g + "Click to corrupt\n" + r + "25% - Replaced by a random rare\n" + w + "25% - Adds sockets\n" + w +
+	Check(TargetText(plan, rows, {}) == g + "Click to corrupt\n" + r + "25% - Replaced by a random rare with sockets or a corrupted bonus\n" + w + "25% - Adds sockets\n" + w +
 	                                        "50% - Adds a corrupted bonus", "tooltip lines");
-	Check(TargetText(plan, rows, {.filled = true}).find("rare, socketed items are lost") != std::string::npos, "filled sockets are named");
+	Check(TargetText(plan, rows, {.filled = true}).find("corrupted bonus, socketed items are lost") != std::string::npos, "filled sockets are named");
 	Check(MakePlan(rows, true).refusal == Refusal::Corrupted && TargetText(MakePlan(rows, true), rows, {}) == r + "Already corrupted", "a corrupted item is refused");
 	Check(TargetText(MakePlan(rows, false, true), rows, {}) == r + "Mirrored items cannot be corrupted", "a mirrored item is refused");
 	Check(MakePlan(rows, true, true).refusal == Refusal::Mirrored, "a mirrored corrupted item is refused as mirrored");
@@ -177,13 +177,15 @@ int main(int, char** argv) {
 		const auto found = RowsFor(table, {{type, "armo"}, quality, false}, "wss", &known);
 		return TargetText(MakePlan(found, false), found, {.socketless = socketless});
 	};
-	const std::string half = Coloured(Gold, "Click to corrupt") + "\n" + Coloured(Red, "50% - Replaced by a random rare") + "\n";
+	const auto half = [](const char* gets) {
+		return Coloured(Gold, "Click to corrupt") + "\n" + Coloured(Red, std::string("50% - Replaced by a random rare with ") + gets) + "\n";
+	};
 	for (const char* quality : {"low", "nor", "hiq"}) {
 		for (const char* type : {"boot", "glov", "belt"}) {
-			Check(white(type, quality, true) == half + Coloured(White, "50% - No change"), std::string(quality) + " " + type + ": no sockets to add");
+			Check(white(type, quality, true) == half("a corrupted bonus") + Coloured(White, "50% - No change"), std::string(quality) + " " + type + ": no sockets to add");
 		}
 		for (const char* type : {"helm", "tors"}) {
-			Check(white(type, quality, false) == half + Coloured(White, "50% - Adds sockets"), std::string(quality) + " " + type + ": adds sockets");
+			Check(white(type, quality, false) == half("sockets or a corrupted bonus") + Coloured(White, "50% - Adds sockets"), std::string(quality) + " " + type + ": adds sockets");
 		}
 	}
 	for (const char* tier : {"t1me", "t2me", "t3me", "t4me"}) {

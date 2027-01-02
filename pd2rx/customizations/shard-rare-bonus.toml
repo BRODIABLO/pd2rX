@@ -1,0 +1,73 @@
+# A rare made by a Worldstone Shard gets PD2's corruption bonus (BRODIABLO/Diablo#2086)
+
+[[change]]
+id = "2086-rule-doc"
+kind = "file"
+file = "docs/pd2/shard-rare-bonus.md"
+contains = ["**250 to 999**"]
+why = "PD2's rule, read from its DLL: the roll, how rows are matched, and sockets on an item that cannot have them."
+verify = "Read the page."
+
+[[change]]
+id = "2086-walk"
+kind = "file"
+file = "plugin/common/rare_bonus_walk.h"
+contains = ["class Walk"]
+why = "The roll without engine types, so a host check covers it."
+verify = "plugin/tests/rare_bonus_check.cpp passes."
+
+[[change]]
+id = "2086-engine"
+kind = "file"
+file = "plugin/common/rare_bonus.h"
+contains = ["inline auto Give("]
+why = "Puts the bonus on the new rare for the Cube and the right click."
+verify = "In game: shard rares carry a bonus and are corrupted."
+
+[[change]]
+id = "2086-walk-check"
+kind = "file"
+file = "plugin/tests/rare_bonus_check.cpp"
+contains = ["the rolls are 250-999"]
+why = "Covers the roll's range, its strict test and the ethereal copy rows."
+verify = "The check prints only PASS."
+
+[[change]]
+id = "2086-rows-test"
+kind = "file"
+file = "tools/tests/test_shard_rare_bonus.py"
+contains = ["test_every_roll_of_a_rare_has_a_bonus"]
+why = "Every roll of a new rare must reach a bonus row in the shipped cubemain."
+verify = "The test passes."
+
+[[change]]
+id = "2086-cube"
+kind = "file"
+file = "plugin/core-rules/cube_rules.cpp"
+contains = ["auto RunOutcome("]
+why = "A Cube press gives the new rare its bonus."
+verify = "In game: Cube a shard with gear until it becomes a rare."
+
+[[change]]
+id = "2086-right-click"
+kind = "file"
+file = "plugin/core-ui/binds/shard_corrupt.cpp"
+contains = ["GiveRareBonus"]
+why = "A right click gives the new rare its bonus too."
+verify = "In game: right-click a shard, then click gear until it becomes a rare."
+
+[[change]]
+id = "2086-hover"
+kind = "file"
+file = "plugin/common/shard_odds.h"
+contains = ["Replaced by a random rare with "]
+why = "The hover says what the new rare gets."
+verify = "plugin/tests/shard_odds_check.cpp passes."
+
+[[change]]
+id = "2086-deviation"
+kind = "file"
+file = "docs/deviations/03-features-approximated-1.md"
+contains = ["BRODIABLO/Diablo#2086"]
+why = "The mark of a new rare is now PD2's own outcome."
+verify = "Read the row."

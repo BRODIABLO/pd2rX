@@ -32,6 +32,7 @@
 #include "cube_recipes.h"
 #include "cube_reroll.h"
 #include "demonic_reroll.h"
+#include "rare_bonus.h"
 #include "item/reroll.h"
 #include "splash_cube/row_switch.h"
 #include "splash_cube/splash_cube.h"
@@ -52,6 +53,8 @@
 #include <D2RLPlugin/stats.h>
 #include <D2RLPlugin/threads.h>
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -86,6 +89,7 @@ using SearchFn = void (*)(SearchResult* result, Game* game, Unit* player, MatchO
 ExecutorFn g_executorOriginal = nullptr;
 std::atomic<uint32_t> g_rollRows {0};
 std::atomic<uint32_t> g_onePress {0};
+std::atomic<uint32_t> g_rareBonuses {0};
 std::atomic<uint32_t> g_rerolls {0};
 const D2RL::PluginContext* g_context = nullptr;
 const D2RL::DataTableService* g_tables = nullptr;
@@ -1149,6 +1153,40 @@ auto Query(const D2RL::PluginContext* context, const Service*& service, bool (*h
 	return service != nullptr;
 }
 
+// Runs an outcome row. A "destroyed (rare)" row's rare also gets PD2's corruption bonus (BRODIABLO/Diablo#2086, rare_bonus.h):
+// it is made without the row's mark, found as the one rare that was not in the cube before, and given the bonus.
+auto RunOutcome(Game* game, Unit* player, const uint8_t* outcome, MatchOut* out) noexcept -> void {
+	namespace bonus = pd2rx::rarebonus;
+	if (!bonus::MakesShardRare(outcome)) {
+		g_executorOriginal(game, player, outcome, out);
+		return;
+	}
+	std::array<uint32_t, 256> before;  // more than the cube has cells
+	size_t count = 0;
+	ForCubeItems(player, [&](Unit* item) noexcept {
+		before[count++] = At<uint32_t>(item, d2r::rva::UnitIdField);
+		return count < before.size();
+	});
+	const bonus::Record plain = bonus::WithoutMark(outcome);
+	g_executorOriginal(game, player, plain.bytes.data(), out);
+	Unit* rare = nullptr;
+	ForCubeItems(player, [&](Unit* item) noexcept {
+		const uint32_t *first = before.data(), *end = first + count;
+		if (std::find(first, end, At<uint32_t>(item, d2r::rva::UnitIdField)) == end &&
+		    d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::ItemQuality)(item) == bonus::QualityRare) {
+			rare = item;
+		}
+		return rare == nullptr;
+	});
+	if (rare == nullptr) {
+		plog::Error("corruption: the new rare is not in the cube; it has no corruption");
+		return;
+	}
+	const int32_t value = bonus::Give(d2r::DataFlag(game), rare, outcome);
+	++g_rareBonuses;
+	plog::Info("corruption: rare %u got the bonus of row value %d", At<uint32_t>(rare, d2r::rva::UnitIdField), value);
+}
+
 // The executor hook's body past the reroll; cube_stacks' job runs it too (RunCubeRecipe)
 auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) noexcept -> uint64_t {
 	if (!KeepCubeLeftovers(game, player, record)) {
@@ -1178,7 +1216,7 @@ auto Transmute(Game* game, Unit* player, const uint8_t* record, MatchOut* out) n
 		return made;
 	}
 	++g_onePress;
-	g_executorOriginal(game, player, outcome, &again);
+	RunOutcome(game, player, outcome, &again);
 	return made;
 }
 
@@ -1254,8 +1292,8 @@ auto CubeRuleCount() noexcept -> int {
 }
 
 auto CubeRuleCounters(char* out, size_t size) noexcept -> void {
-	std::snprintf(out, size, "corruption roll rows %u, one-press outcomes %u, rerolls %u, splash upgrades %u, refused %u",
-	              g_rollRows.load(), g_onePress.load(), g_rerolls.load(), g_upgrades.load(), g_upgradeRefusals.load());
+	std::snprintf(out, size, "corruption roll rows %u, one-press outcomes %u, rare bonuses %u, rerolls %u, splash upgrades %u, refused %u",
+	              g_rollRows.load(), g_onePress.load(), g_rareBonuses.load(), g_rerolls.load(), g_upgrades.load(), g_upgradeRefusals.load());
 }
 
 namespace {

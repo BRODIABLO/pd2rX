@@ -278,6 +278,10 @@ WORN = ({"armo", "boot"}, {"armo", "glov"}, {"armo", "belt"})
 WHITE_LINE = tuple((k, q) for k in SOCKETABLE for q in ("nor", "hiq", "low")) + ((QUIVERS, "nor"),)
 
 
+# The bonus on top of a new rare, white boots, gloves and belts included: no claim about what the item itself gets
+NEW_RARE = "The new rare also gets sockets or a bonus"
+
+
 def shard_lines(t):
     rolls = shard_rows(t)
     labels = {"rare": "turns into a random rare", "sockets": "sockets", "bonus": "bonus"}
@@ -308,7 +312,8 @@ def shard_lines(t):
             f"Two-handed, bow, crossbow: {sockets(two, bow, xbow)}. Other weapons: {sockets(other)}",
             f"Helm, armor, shield: {sockets(*worn)}. Quiver: {sockets(QUIVERS)}",
             f"Not white, cannot gain sockets: {odds(closed)}",
-            "The item's maximum sockets still apply"]
+            "The item's maximum sockets still apply",
+            NEW_RARE]  # BRODIABLO/Diablo#2086
 
 
 def bonus_claims_on_white_worn(text):
@@ -714,7 +719,7 @@ class MaterialTextTests(unittest.TestCase):
             for quality in ("nor", "hiq", "low"):
                 self.assertNotIn("bonus", shard_roll(shard_rows(self.tables), kinds, quality, False)[0], (kinds, quality))
         for folder in ("strings", "strings-legacy"):
-            self.assertEqual(bonus_claims_on_white_worn(load_strings(folder)["wssDesc"]), [], folder)
+            self.assertEqual(bonus_claims_on_white_worn(load_strings(folder)["wssDesc"]), [NEW_RARE], folder)
         old = "Cannot gain sockets: 25% turns into a random rare, 75% bonus"
         self.assertEqual(bonus_claims_on_white_worn(GREY + old), [old])
 
