@@ -162,6 +162,7 @@
             }
         },
         { "type": "TextBoxWidget", "name": "PoisonText" },
+        { "type": "TextBoxWidget", "name": "SplashTier" },  // pd2rX (BRODIABLO/Diablo#1362)
         { "type": "HirelingSkillIconWidget", "name": "Skill0" },
         { "type": "HirelingSkillIconWidget", "name": "Skill1" },
         { "type": "HirelingSkillIconWidget", "name": "Skill2" },

@@ -2,6 +2,10 @@
 #include "../core-rules/skill/monster_kits.cpp"
 #include "two_games.h"
 
+namespace sdk_functions {  // pd2rX reads D2R's functions through the SDK layer: here the check's own table
+auto SlotFunction(const sigscan::Entry& table, int slot) noexcept -> uint64_t { return reinterpret_cast<const uint64_t*>(table.address)[slot]; }
+}  // namespace sdk_functions
+
 auto ArenaSpotAt(int, const char*, placements::Spot*) noexcept -> bool { return false; }  // Uber Diablo's, not reached here
 namespace pd2r::skills {
 void PutOverlay(Unit*, int32_t) noexcept {}

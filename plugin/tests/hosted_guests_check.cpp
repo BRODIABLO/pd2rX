@@ -124,6 +124,11 @@ namespace pd2::persistence {
 auto ChallengeFactsOn() noexcept -> bool { return false; }
 void RecordChallengeFact(ProgressMode, const char*, uint64_t) noexcept {}
 }  // namespace pd2::persistence
+namespace pd2::guest_progress {  // pd2rX
+auto TakeMessage(const D2RL::PluginContext*, uint64_t, uint64_t, const char*, uint32_t) noexcept -> bool { return false; }
+}  // namespace pd2::guest_progress
+auto TabDepositText(TabDeposit) noexcept -> const char* { return ""; }
+auto DepositToTab(void*, d2r::Unit*, uint32_t) noexcept -> TabDeposit { return TabDeposit::NoTab; }
 namespace pd2::playtime {
 auto RequestReplicaBinding(const D2RL::PluginContext*) noexcept -> bool { return false; }
 void ReceiveReplicaBinding(const lan::TimeBinding&) noexcept {}
@@ -218,7 +223,7 @@ int main() {
 	itemService.editNativeItem = [](Context context, D2RL::ItemHandle item, items::NativeItemEditCallback call, void* user) noexcept {
 		for (const auto& guest : guests) {
 			if (guest.player != item) continue;
-			call(context, static_cast<Unit*>((guest.itemClass == 20 ? one : two).item), user);
+			call(context, reinterpret_cast<D2RL::Native::Unit*>(static_cast<Unit*>((guest.itemClass == 20 ? one : two).item)), user);
 			return items::Result::Success;
 		}
 		return items::Result::StaleHandle;

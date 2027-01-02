@@ -67,5 +67,101 @@ contains = ["self.assertEqual(len(counts), 62)"]
 why = "Counts PD2R#4055's added objects and pd2rX's Bitter Depths chests together."
 verify = "Run tools/tests/test_map_objects.py."
 
+[[change]]
+id = "sync-1b58-altar-games-check"
+kind = "file"
+file = "plugin/tests/altar_games_check.cpp"
+contains = ["reinterpret_cast<D2RL::Native::Unit*>("]
+why = "SDK 0.6.0 types the native item pointer. Type change only."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-hosted-guests-check"
+kind = "file"
+file = "plugin/tests/hosted_guests_check.cpp"
+contains = ["reinterpret_cast<D2RL::Native::Unit*>("]
+why = "SDK 0.6.0 types the native item pointer. Type change only."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-hosted-games-check"
+kind = "file"
+file = "plugin/tests/hosted_games_check.cpp"
+contains = ["namespace pd2::guest_progress {"]
+why = "The rules under test call pd2rX's guest progress; the check has a double of it."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-connect-time-check"
+kind = "file"
+file = "plugin/tests/guest_connect_time_check.cpp"
+contains = ["void ExecuteUpgrade("]
+why = "pd2rX's quick-move channel has three more commands; the check has doubles of them."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-gheed-stock-check"
+kind = "file"
+file = "plugin/tests/gheed_stock_check.cpp"
+contains = ["OnVendorPrice(g_context, &event, nullptr);"]
+why = "pd2rX prices the map Gheed's stock with the SDK's vendor price listener, so the check runs the listener in place of PD2R's price hook."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-torajan-nest-check"
+kind = "file"
+file = "plugin/tests/torajan_nest_check.cpp"
+contains = ["auto SlotFunction("]
+why = "pd2rX reads D2R's skill functions through sdk_functions; the check has a double of it."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-poison-clouds-check"
+kind = "file"
+file = "plugin/tests/poison_strike_clouds_check.cpp"
+contains = ["auto SlotFunction("]
+why = "pd2rX reads D2R's skill functions through sdk_functions; the check has a double of it."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-zhar-refusal-check"
+kind = "file"
+file = "plugin/tests/zhar_refusal_check.cpp"
+contains = ["namespace object_functions {"]
+why = "pd2rX installs object functions through the SDK layer; the check has a double of it."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-map-stack-games-check"
+kind = "file"
+file = "plugin/tests/map_stack_games_check.cpp"
+deleted = true
+why = "It drives PD2R's use-item hook and its queued split (PD2R#4183). pd2rX wraps the command through the SDK, which names the player, and splits the stack inside the command, so nothing waits in a queue."
+verify = "The plugin builds; a guest opens a map from a stack of maps and the stack keeps the rest."
+
+[[change]]
+id = "sync-1b58-handheld-merc-splash"
+kind = "file"
+file = "files/data/global/ui/layouts/controller/pc/handheld/hirelinginventorypanelhd.json"
+contains = ['''"name": "SplashTier"''']
+why = "PD2R#4067: a handheld panel shows only the widgets it lists, so the Splash line of BRODIABLO/Diablo#1362 is listed too."
+verify = "Run tools/tests/test_merc_inventory.py; on a handheld PC the mercenary panel shows the Splash line."
+
+[[change]]
+id = "sync-1b58-cube-mod-save-range"
+kind = "file"
+file = "tools/tests/test_cube_mod_save_range.py"
+contains = ["pd2rx-soul-points"]
+why = "A token recipe takes 200 souls from a Beacon: the value lowers the count the item has, as uber-difficulty does."
+verify = "Run tools/tests/test_cube_mod_save_range.py."
+
+[[change]]
+id = "sync-1b58-item-line-languages"
+kind = "file"
+file = "tools/tests/test_item_line_languages.py"
+contains = ["in English only"]
+why = "pd2rX words the Rejuvenation cap and the Token of Absolution its own way, in English only."
+verify = "Run tools/tests/test_item_line_languages.py."
+
 [[wiki]]
 skip = "PD2R merge adaptations; a player rule has its own file"

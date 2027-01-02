@@ -15,6 +15,9 @@ auto PlayLevelSound(Game*, int32_t, int32_t) noexcept -> void {}
 auto OpenCounter(Game*, uint32_t) noexcept -> int32_t* { return nullptr; }
 auto LevelRoomAt(Game*, void*, int32_t, int32_t, int32_t) noexcept -> void* { return nullptr; }
 auto RathmaPlaceAt(Game*, Unit*, const int32_t*) noexcept -> void {}
+namespace object_functions {  // pd2rX installs through the SDK layer; nothing is installed here
+auto Replace(const D2RL::PluginContext*, const char*, int32_t, OperateFn) noexcept -> bool { return false; }
+}
 namespace native_open {
 auto LevelBuilt(int32_t) noexcept -> bool { return false; }
 }

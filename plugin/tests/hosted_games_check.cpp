@@ -155,6 +155,19 @@ auto PlayerDeathsAvailable() noexcept -> bool { return true; }
 void GameLeft() noexcept {}
 void Stop() noexcept {}
 }  // namespace pd2::lan
+namespace pd2::guest_progress {  // pd2rX: no guest here keeps its own progress
+void Start(const D2RL::PluginContext*, bool) noexcept {}
+auto Count(d2r::Game*, uint32_t, persistence::LanCounter, uint32_t) noexcept -> bool { return false; }
+auto Keeps(d2r::Game*, uint32_t) noexcept -> bool { return false; }
+void ApplyLook(d2r::Game*, d2r::Unit*, uint32_t) noexcept {}
+auto Bound() noexcept -> bool { return false; }
+auto WhyNot() noexcept -> const char* { return nullptr; }
+auto SetHome(int, const char*&) noexcept -> HomeRoute { return HomeRoute::Relay; }
+void HomeWritten(int, bool) noexcept {}
+void CosmeticNotSaved() noexcept {}
+void Tick() noexcept {}
+void GameLeft() noexcept {}
+}  // namespace pd2::guest_progress
 namespace pd2::cosmetics {
 void PollTab() noexcept {}
 void RefreshGrants() noexcept {}

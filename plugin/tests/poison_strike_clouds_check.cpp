@@ -7,6 +7,10 @@
 #include <utility>
 #include <vector>
 
+namespace sdk_functions {  // pd2rX reads D2R's functions through the SDK layer: here the check's own table
+auto SlotFunction(const sigscan::Entry& table, int slot) noexcept -> uint64_t { return reinterpret_cast<const uint64_t*>(table.address)[slot]; }
+}  // namespace sdk_functions
+
 namespace {
 constexpr int32_t Level = 20, Cloud = 772;
 std::array<uint8_t, 0x400> gameBytes {}, casterBytes {}, targetBytes {}, cloudBytes {}, skillRow {};

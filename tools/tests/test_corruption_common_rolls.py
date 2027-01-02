@@ -108,14 +108,15 @@ def digest(kind):
     return h.hexdigest()[:16]
 
 
-# digest() of the table before #2061 (pd2rX 14d60219e): brick, socket, middle and top results, and the unchanged kinds
+# digest() of the table before #2061 (pd2rX 14d60219e): brick, socket, middle and top results, and the unchanged kinds;
+# maps (t2me to t4me) as PD2R#4096 left their speed penalty
 BEFORE = {
     "weap": "f7d5cf762f38ae15", "bow": "b2267acf81e2125a", "xbow": "b2267acf81e2125a", "2han": "b2267acf81e2125a",
     "Spellsteel": "842f4a73582e5428", "Pus Spiter": "a3d501d32a4f7f28", "The Reedeemer": "842f4a73582e5428", "tors": "94e0419cb551e80b",
     "helm": "f6c54ac22b3167c9", "shld": "3d4718c649da153b", "boot": "0c12d5bd467781a3", "glov": "aec5d7bde53a6ba1",
     "belt": "96eedad1e4099d71", "misl": "b6559817b0bafb01", "rin": "cd4825ee7735cd9d", "amul": "41b2cd88ed1ab6cc",
-    "Annihilus": "e9ba722cf87c655c", "t1me": "5e4b44bef6cae297", "t2me": "f0df4b5a5c68335f", "t3me": "164279474e68718c",
-    "t4me": "1c29b519a1d1500d",
+    "Annihilus": "e9ba722cf87c655c", "t1me": "5e4b44bef6cae297", "t2me": "076089cbe6669bfb", "t3me": "3ee75a1f61f68d5d",
+    "t4me": "a07ed33f6e52fa4b",
 }
 
 

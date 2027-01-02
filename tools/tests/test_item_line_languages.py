@@ -12,8 +12,8 @@ SAME_LINE = {
     "StrCritChanceStat": "eskillincasemasteryX", "ModPierceChance": "StrSkillPiercingChance",
     "strModAllResistancesNeg": "strModAllResistances", "MapPlayAllRes": "strModAllResistances", "MapPlayBlock": "ItemStats1r",
     "MapGlobExp": "TooltipHUDExperienceBar", "MapGlobGF": "LimitedEventGoldFindPercent", "MapGlobMF": "LimitedEventMagicFindPercent",
-    "ItemStatsrejuv2_PD2": "ItemStatsrejuv1", "SocketedTextOnly": "Socketable",
-    "toaName": "toa", "toaDesc": "UseTokenOfAbsolution", "Giant Maimer": "Giantmaimer",
+    "SocketedTextOnly": "Socketable",  # pd2rX words ItemStatsrejuv2_PD2, toaName and toaDesc its own way, in English only
+    "Giant Maimer": "Giantmaimer",
     "of Charged Bolt": "of Charged Bolts", "of Darkness": "Of Darkness", "of Disease": "Of Disease",
     "of Fortification": "Of Fortication", "of Frost Nova": "of Frost Novas", "of Searing": "Of Searing",
 }

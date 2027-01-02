@@ -124,7 +124,7 @@ int main() {
 	itemService.editNativeItem = [](Context, D2RL::ItemHandle item, items::NativeItemEditCallback callback, void* user) noexcept {
 		for (Guest* guest : guests) {
 			if (guest->Item() != item) continue;
-			callback(nullptr, static_cast<d2r::Unit*>(guest->amulet), user);
+			callback(nullptr, reinterpret_cast<D2RL::Native::Unit*>(static_cast<d2r::Unit*>(guest->amulet)), user);
 			return items::Result::Success;
 		}
 		return items::Result::StaleHandle;

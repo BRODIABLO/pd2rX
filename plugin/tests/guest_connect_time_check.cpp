@@ -19,6 +19,9 @@ void Client(uint16_t, const void*, uint32_t) noexcept {}
 }  // namespace altar
 namespace hotkeys::binds {
 void Execute(D2RL::PlayerHandle, const Request&) noexcept {}
+void ExecuteIdentify(D2RL::PlayerHandle, const Request&) noexcept {}  // pd2rX's three
+void ExecuteEmpty(D2RL::PlayerHandle, const Request&) noexcept {}
+void ExecuteUpgrade(D2RL::PlayerHandle, const Request&) noexcept {}
 }  // namespace hotkeys::binds
 
 namespace {

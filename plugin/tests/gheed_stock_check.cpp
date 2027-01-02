@@ -10,6 +10,10 @@
 #include <deque>
 #include <vector>
 
+// pd2rX's Grail and Season 14 hear of his items; not counted here
+void GrailVendorStock(d2r::Game*, d2r::Unit*) noexcept {}
+D2RL_PLUGIN_EXPORT void Pd2rXSeason14ItemIdentified(d2r::Game*, d2r::Unit*, d2r::Unit*) noexcept {}
+
 namespace {
 
 constexpr uint32_t QuiverCode = 0x20767161;  // 'aqv ': D2R keeps a copy of a sold one in stock (PermStoreItem)
@@ -34,7 +38,7 @@ struct Body {
 	Unit* partner;  // whom a player trades with
 	std::vector<uint32_t> shown;
 };
-std::deque<Item> g_items;
+std::deque<Item> g_made;
 std::deque<Inventory> g_inventories;
 alignas(8) uint8_t g_game[0x8000] {};
 alignas(8) uint8_t g_records[3][0x78] {};
@@ -61,7 +65,7 @@ auto IdOf(Unit* unit) -> uint32_t { return Field<uint32_t>(unit, d2r::rva::UnitI
 auto Identified(Unit* item) -> bool { return (Field<uint32_t>(AsItem(item).data, ItemDataFlags) & ItemFlagIdentified) != 0; }
 
 auto NewItem(int32_t unique) -> Unit* {
-	Item& item = g_items.emplace_back();
+	Item& item = g_made.emplace_back();
 	item = {};
 	item.unique = unique;
 	item.live = true;
@@ -141,7 +145,18 @@ void D2RTrade(Game* game, Unit* player, Unit* npc) noexcept {
 	}
 }
 
-auto D2RPrice(Unit*, Unit*, int32_t, void*, int32_t, int32_t) noexcept -> uint64_t { return PlainPrice; }
+// pd2rX: the event price is a PluginSDK vendor price listener. The loader's side of it: handles are the units themselves.
+auto HandleOf(Unit* unit) -> D2RL::UnitHandle { return reinterpret_cast<D2RL::UnitHandle>(unit); }
+auto Price(Unit* player, Unit* item) -> uint64_t {
+	D2RL::ItemInteractions::VendorPriceEvent event {.structSize = D2RL::ItemInteractions::VendorPriceEventSize,
+	                                                .kind = D2RL::ItemInteractions::VendorPriceKind::Buy,
+	                                                .player = HandleOf(player),
+	                                                .item = HandleOf(item),
+	                                                .price = PlainPrice,
+	                                                .nativePrice = PlainPrice};
+	OnVendorPrice(g_context, &event, nullptr);
+	return static_cast<uint64_t>(event.price);
+}
 auto D2RKeep(uint8_t, uint8_t, uint32_t, Unit* item) noexcept -> uint64_t { return AsItem(item).unique >= 0 ? 1 : 0; }
 auto D2RBuy(Game* game, Unit* player, Unit* npc, uint32_t itemId, uint32_t, uint32_t, uint64_t, uint32_t sent, uint8_t, uint8_t,
             uint8_t) noexcept -> uint64_t {
@@ -152,7 +167,7 @@ auto D2RBuy(Game* game, Unit* player, Unit* npc, uint32_t itemId, uint32_t, uint
 		return 1;
 	}
 	Unit* item = *at;
-	const uint64_t price = Price(player, item, 0, nullptr, npcClass, ModeBuy);  // the price calls are hooked
+	const uint64_t price = Price(player, item);  // the price listener runs
 	if (price != sent) {
 		return 7;
 	}
@@ -214,7 +229,7 @@ auto InventoryOf(Unit* unit, const char*, int32_t) noexcept -> void* {
 	return Field<int32_t>(unit, d2r::rva::UnitType) == 0 ? &AsBody(unit).bag : Field<Inventory*>(unit, UnitStore);
 }
 auto Find(Game*, int32_t, uint32_t id) noexcept -> Unit* {
-	for (Item& item : g_items) {
+	for (Item& item : g_made) {
 		if (item.live && IdOf(reinterpret_cast<Unit*>(item.unit)) == id) {
 			return reinterpret_cast<Unit*>(item.unit);
 		}
@@ -259,7 +274,7 @@ void Use(sigscan::Entry& entry, Fn* fn) {
 
 void Start(int32_t event) {
 	D2REndsGame();
-	g_items.clear();
+	g_made.clear();
 	g_event = event;
 	g_state = 1;
 	for (size_t i = 0; i < std::size(g_records); ++i) {
@@ -312,7 +327,7 @@ auto Without(Ids ids, uint32_t id) -> Ids {
 }
 auto LiveOutside(const Body& a, const Body& b) -> size_t {
 	size_t live = 0;
-	for (Item& item : g_items) {
+	for (Item& item : g_made) {
 		auto* unit = reinterpret_cast<Unit*>(item.unit);
 		const auto in = [&](const Body& body) { return std::find(body.bag.items.begin(), body.bag.items.end(), unit) != body.bag.items.end(); };
 		live += item.live && !in(a) && !in(b) ? 1 : 0;
@@ -344,7 +359,26 @@ int main() {
 	g_maker = &D2RMaker;
 	g_empty = &D2REmpty;
 	g_trade = &D2RTrade;
-	g_price = &D2RPrice;
+	static D2RL::ItemService items {};
+	items.getItemInfoForUnit = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Items::ItemInfo* info) noexcept {
+		auto* item = reinterpret_cast<Unit*>(unit);
+		info->container = D2RL::Items::ItemContainer::Vendor;
+		info->stateFlags = Identified(item) ? D2RL::Items::ItemStateIdentified : 0;
+		return D2RL::Items::Result::Success;
+	};
+	static D2RL::UnitService units {};
+	units.getUnitInfo = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::UnitInfo* info) noexcept {
+		info->levelId = static_cast<uint32_t>(reinterpret_cast<Body*>(unit)->level);
+		return D2RL::Units::Result::Success;
+	};
+	static D2RL::StatService stats {};
+	stats.readStat = [](const D2RL::PluginContext*, D2RL::UnitHandle, uint32_t stat, uint32_t, D2RL::Stats::ValueKind, int32_t* value) noexcept {
+		*value = stat == static_cast<uint32_t>(StatReducedPrices) ? 10 : 0;
+		return D2RL::Stats::Result::Success;
+	};
+	::g_items = &items;
+	g_units = &units;
+	g_stats = &stats;
 	g_keep = &D2RKeep;
 	g_buy = &D2RBuy;
 	g_attach = &D2RAttach;

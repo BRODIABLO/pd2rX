@@ -5,7 +5,7 @@ import unittest
 import data_tables
 
 ROLLED = {"1", "2", "3", "8"}  # property functions that put min..max straight into the stat
-SUBTRACTS = {"uber-difficulty"}  # -2 lowers the count the item already has
+SUBTRACTS = {"uber-difficulty", "pd2rx-soul-points"}  # lowers the count the item already has; pd2rX: a token takes 200 from a Beacon
 
 
 class CubeModSaveRange(unittest.TestCase):
