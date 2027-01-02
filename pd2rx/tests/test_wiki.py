@@ -472,7 +472,7 @@ class Site(Samples):
             self.assertIn('<li><a href="All_Druid_Skills.html">Druid</a></li>', menu)
             self.assertIn('<li><a href="index.html">Main Page</a></li>', menu)
             dimmed = re.findall(r'<span class="no"[^>]*>([^<]*)</span>', menu)
-            self.assertEqual(dimmed, ["Maps", "Warlock", "Mercenary Skills"])
+            self.assertEqual(dimmed, ["Maps", "Armor Bases", "Warlock", "Mercenary Skills"])
         for name in self.written:
             if name.endswith((".html", ".js")):
                 for left_out in ("Guilds", "Dueling", "PvP", "Support FAQ", "Bugs", "Ladder"):

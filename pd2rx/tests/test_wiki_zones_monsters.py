@@ -77,6 +77,11 @@ class WikiTextTests(unittest.TestCase):
         page = zones_monsters.build(cls.context)["pages"][0]
         cls.entries = {entry["title"]: entry for entry in page["entries"]}
 
+    def test_the_aggregate_names_every_page_of_the_topic(self):
+        built = zones_monsters.build(self.context)
+        names = built["all_page"]["sections"]
+        self.assertEqual(names, [page["id"] for page in built["pages"]])
+
     def test_each_correction_is_applied_once(self):
         written = json.loads(CORRECTIONS.read_text(encoding="utf-8"))
         applied = self.context.report["applied"]
