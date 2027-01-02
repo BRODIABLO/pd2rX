@@ -5,6 +5,9 @@
 // view, but D2R scrolls a widget that gets the focus into view: section n has an invisible widget "S<n>" as tall as the
 // view. A page's first opening is laid out one UI update later, so what follows an opening waits for that update.
 //
+// D2R keeps a closed page's scroll position, so an opening without a section scrolls to the top (BRODIABLO/Diablo#2224):
+// "S0" lies at the view's top edge for as long as it takes to focus it. Every page has a section.
+//
 // PluginSDK services only: SharedEventService gives every PanelManager message before D2R acts on it. Esc needs no key
 // listener: D2R clicks the page's own close button, which sends ClosePanel. A message for any other panel passes.
 #include "log.h"
@@ -79,12 +82,28 @@ auto Focus(const Handle& panel, const char* name) noexcept -> bool {
 	return widget.found && g_widgets->focusWidget(g_context, widget.value) == D2RL::Widgets::Result::Success;
 }
 
-// Scrolls the page to its section, and after an opening the menu to its current entry. The focus is taken off before,
-// because a widget that has it already scrolls nothing, and after, so that no focus frame stays.
+// A failed lookup or move leaves the page where it was.
+auto ShowTop(const Handle& panel) noexcept -> bool {
+	const Handle marker(panel, "S0");
+	D2RL::Widgets::Rect rect {};
+	if (!marker.found || g_widgets->getWidgetRect(g_context, marker.value, &rect) != D2RL::Widgets::Result::Success) return false;
+	D2RL::Widgets::Rect top = rect;
+	top.y = 0;
+	if (g_widgets->setWidgetRect(g_context, marker.value, &top) != D2RL::Widgets::Result::Success) return false;
+	const bool shown = g_widgets->focusWidget(g_context, marker.value) == D2RL::Widgets::Result::Success;
+	g_widgets->setWidgetRect(g_context, marker.value, &rect);
+	return shown;
+}
+
+// Scrolls an opening's menu to its current entry, then the page to its section or, without one, to its top. The focus is
+// taken off before, because a widget that has it already scrolls nothing, and after, so that no focus frame stays.
 void Show(const std::string& page, int section, bool opening) noexcept {
 	const Handle panel(page);
 	g_widgets->clearFocus(g_context);
-	if (opening) Focus(panel, "Current");
+	if (opening) {
+		Focus(panel, "Current");
+		if (section == NoSection && !ShowTop(panel)) ++g_failedJumps;
+	}
 	if (section != NoSection) {
 		char name[16] {};
 		std::snprintf(name, sizeof(name), "S%d", section);
