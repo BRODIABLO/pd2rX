@@ -2571,3 +2571,13 @@ rune 27 -> 1 rune 26 (key)	1				100					2	"key,qty=1"	"r27,qty=1"						r26			100
 rune 28 -> 1 rune 27 (key)	1				100					2	"key,qty=1"	"r28,qty=1"						r27			100																																																																																				0
 rune 29 -> 1 rune 28 (key)	1				100					2	"key,qty=1"	"r29,qty=1"						r28			100																																																																																				0
 rune 30 -> 1 rune 29 (key)	1				100					2	"key,qty=1"	"r30,qty=1"						r29			100																																																																																				0
+pd2rX Beacon - Unlock the Sorceress Soul (Tier 1)	1				100					2	boh	ft2						useitem				oskill		712	1	1																																																																															0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 2	1				100					3	boh	ft2,qty=2						useitem				oskill		713	1	1	oskill		712	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 3	1				100					4	boh	ft2,qty=3						useitem				oskill		714	1	1	oskill		713	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 4	1				100					5	boh	ft2,qty=4						useitem				oskill		715	1	1	oskill		714	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 5	1				100					6	boh	ft2,qty=5						useitem				oskill		716	1	1	oskill		715	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 6	1				100					7	boh	ft2,qty=6						useitem				oskill		717	1	1	oskill		716	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 7	1				100					8	boh	ft2,qty=7						useitem				oskill		718	1	1	oskill		717	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 8	1				100					9	boh	ft2,qty=8						useitem				oskill		719	1	1	oskill		718	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 9	1				100					10	boh	ft2,qty=9						useitem				oskill		720	1	1	oskill		719	-1	-1																																																																										0
+pd2rX Beacon - Upgrade the Sorceress Soul to Tier 10	1				100					11	boh	ft2,qty=10						useitem				oskill		721	1	1	oskill		720	-1	-1																																																																										0
