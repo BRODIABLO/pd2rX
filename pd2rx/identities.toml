@@ -766,3 +766,169 @@ namespace = "strings"
 key = "pd2rxNote_rtmv"
 id = 60132
 file = "item-modifiers.json"
+
+# BRODIABLO/Diablo#918: the Sorceress Soul's ten tier skills, ten monsters, pet type and ten names.
+[[identity]]
+namespace = "skills"
+key = "SorSummon"
+id = 712
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon2"
+id = 713
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon3"
+id = 714
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon4"
+id = 715
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon5"
+id = 716
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon6"
+id = 717
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon7"
+id = 718
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon8"
+id = 719
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon9"
+id = 720
+
+[[identity]]
+namespace = "skills"
+key = "SorSummon10"
+id = 721
+
+[[identity]]
+namespace = "monstats"
+key = "sormon1"
+id = 1350
+
+[[identity]]
+namespace = "monstats"
+key = "sormon2"
+id = 1351
+
+[[identity]]
+namespace = "monstats"
+key = "sormon3"
+id = 1352
+
+[[identity]]
+namespace = "monstats"
+key = "sormon4"
+id = 1353
+
+[[identity]]
+namespace = "monstats"
+key = "sormon5"
+id = 1354
+
+[[identity]]
+namespace = "monstats"
+key = "sormon6"
+id = 1355
+
+[[identity]]
+namespace = "monstats"
+key = "sormon7"
+id = 1356
+
+[[identity]]
+namespace = "monstats"
+key = "sormon8"
+id = 1357
+
+[[identity]]
+namespace = "monstats"
+key = "sormon9"
+id = 1358
+
+[[identity]]
+namespace = "monstats"
+key = "sormon10"
+id = 1359
+
+[[identity]]
+namespace = "pettype"
+key = "sorsum"
+id = 50
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress1"
+id = 60133
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress2"
+id = 60134
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress3"
+id = 60135
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress4"
+id = 60136
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress5"
+id = 60137
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress6"
+id = 60138
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress7"
+id = 60139
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress8"
+id = 60140
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress9"
+id = 60141
+file = "skills.json"
+
+[[identity]]
+namespace = "strings"
+key = "pd2rxSoulSorceress10"
+id = 60142
+file = "skills.json"

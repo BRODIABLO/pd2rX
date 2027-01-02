@@ -1,0 +1,1441 @@
+# BRODIABLO/Diablo#918: the Sorceress Soul (Tier 1-10), built like the Amazon Soul (amazon-soul.toml).
+# Skills 712-721, monstats 1350-1359, pet type 50 and strings 60133-60142 are pinned in pd2rx/identities.toml.
+
+[[change]]
+id = "sorceress-soul-state"
+kind = "row"
+file = "files/data/global/excel/states.txt"
+key = { "state" = "passive_salvation" }
+cells = { "transform" = "1", "disguise" = "1", "monstaydeath" = "1", "bossstaydeath" = "1", "hide" = "1", "udead" = "1", "bossinv" = "1", "gfxtype" = "2", "gfxclass" = "1" }
+why = "The Soul's player graphics (class 1) on an unused row, as states takes no new row (#839): passive_salvation had only a name and an id, is PD2's row past vanilla's last state (231), so the engine cannot hard-code it, and no table, data/hd file or plugin names it or its id 239. Flags as dopplezon's, the Amazon Soul's state."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-aitype-frozen-orb"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Frozen Orb" }
+cells = { "aitype" = "5" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-aitype-fire-ball"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Fire Ball" }
+cells = { "aitype" = "5" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-aitype-shiver-armor"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Shiver Armor" }
+cells = { "aitype" = "1" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-aitype-chain-lightning"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Chain Lightning" }
+cells = { "aitype" = "5" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-aitype-thunder-storm"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Thunder Storm" }
+cells = { "aitype" = "11" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-aitype-blizzard"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Blizzard" }
+cells = { "aitype" = "11" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-aitype-meteor"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Meteor" }
+cells = { "aitype" = "11" }
+why = "A Sorceress spell the Soul casts carries an aitype (values as ReMoDDeD)."
+verify = "The summoned Sorceress Soul casts this spell."
+
+[[change]]
+id = "sorceress-soul-skill-1"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon" }
+cells = { "*Id" = "712", "skilldesc" = "sordesc", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon1", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "maxlvl" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-1"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress1", "str short" = "pd2rxSoulSorceress1", "str long" = "pd2rxSoulSorceress1", "str alt" = "pd2rxSoulSorceress1", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-1"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon1" }
+cells = { "*hcIdx" = "1350", "BaseId" = "sormon1", "NameStr" = "pd2rxSoulSorceress1", "MonStatsEx" = "sormon1", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "15", "aidel(N)" = "15", "aidel(H)" = "15", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "20", "aip2(N)" = "36", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "712", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "2", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "2", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "2", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "2", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "2", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "2", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "2", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "10", "ResFi" = "10", "ResLi" = "10", "ResCo" = "10", "ResPo" = "10", "ResDm(N)" = "40", "ResMa(N)" = "10", "ResFi(N)" = "10", "ResLi(N)" = "10", "ResCo(N)" = "10", "ResPo(N)" = "10", "ResDm(H)" = "40", "ResMa(H)" = "10", "ResFi(H)" = "10", "ResLi(H)" = "10", "ResCo(H)" = "10", "ResPo(H)" = "10", "DamageRegen" = "2", "noRatio" = "1", "ToBlock" = "20", "ToBlock(N)" = "20", "ToBlock(H)" = "20", "minHP" = "2000", "maxHP" = "2000", "AC" = "1000", "A1MinD" = "500", "A1MaxD" = "550", "A1TH" = "1000", "A2MinD" = "500", "A2MaxD" = "550", "A2TH" = "1000", "MinHP(N)" = "2000", "MaxHP(N)" = "2000", "AC(N)" = "1000", "A1MinD(N)" = "500", "A1MaxD(N)" = "550", "A1TH(N)" = "1000", "A2MinD(N)" = "500", "A2MaxD(N)" = "550", "A2TH(N)" = "1000", "MinHP(H)" = "2000", "MaxHP(H)" = "2000", "AC(H)" = "1000", "A1MinD(H)" = "500", "A1MaxD(H)" = "550", "A1TH(H)" = "1000", "A2MinD(H)" = "500", "A2MaxD(H)" = "550", "A2TH(H)" = "1000", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-1"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon1" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "2", "item2" = "amu", "loc2" = "neck", "mod2" = "2", "item3" = "amu", "loc3" = "neck", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "lrin", "mod2" = "2", "item3" = "rin", "loc3" = "lrin", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "rrin", "mod2" = "2", "item3" = "rin", "loc3" = "rrin", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "2", "item2" = "uit", "loc2" = "rarm", "mod2" = "2", "item3" = "uit", "loc3" = "rarm", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob1", "mod1" = "2", "item2" = "ob1", "loc2" = "larm", "mod2" = "2", "item3" = "ob1", "loc3" = "larm", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "2", "item2" = "ci3", "loc2" = "head", "mod2" = "2", "item3" = "ci3", "loc3" = "head", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lgl", "mod1" = "2", "item2" = "lgl", "loc2" = "glov", "mod2" = "2", "item3" = "lgl", "loc3" = "glov", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lbt", "mod1" = "2", "item2" = "lbt", "loc2" = "feet", "mod2" = "2", "item3" = "lbt", "loc3" = "feet", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uui", "mod1" = "2", "item2" = "uui", "loc2" = "tors", "mod2" = "2", "item3" = "uui", "loc3" = "tors", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-1-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon1", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lbl", "mod1" = "2", "item2" = "lbl", "loc2" = "belt", "mod2" = "2", "item3" = "lbl", "loc3" = "belt", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-2"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon2" }
+cells = { "*Id" = "713", "skilldesc" = "sordesc2", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon2", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-2"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc2" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress2", "str short" = "pd2rxSoulSorceress2", "str long" = "pd2rxSoulSorceress2", "str alt" = "pd2rxSoulSorceress2", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-2"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon2" }
+cells = { "*hcIdx" = "1351", "BaseId" = "sormon2", "NameStr" = "pd2rxSoulSorceress2", "MonStatsEx" = "sormon2", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "14", "aidel(N)" = "14", "aidel(H)" = "14", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "20", "aip2(N)" = "36", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "713", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "4", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "4", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "4", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "4", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "4", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "4", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "4", "Drain" = "5", "Drain(N)" = "5", "Drain(H)" = "5", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "15", "ResFi" = "15", "ResLi" = "15", "ResCo" = "15", "ResPo" = "15", "ResDm(N)" = "40", "ResMa(N)" = "15", "ResFi(N)" = "15", "ResLi(N)" = "15", "ResCo(N)" = "15", "ResPo(N)" = "15", "ResDm(H)" = "40", "ResMa(H)" = "15", "ResFi(H)" = "15", "ResLi(H)" = "15", "ResCo(H)" = "15", "ResPo(H)" = "15", "DamageRegen" = "2", "noRatio" = "1", "ToBlock" = "25", "ToBlock(N)" = "25", "ToBlock(H)" = "25", "minHP" = "3000", "maxHP" = "3000", "AC" = "1000", "A1MinD" = "600", "A1MaxD" = "650", "A1TH" = "1100", "A2MinD" = "600", "A2MaxD" = "650", "A2TH" = "1100", "MinHP(N)" = "3000", "MaxHP(N)" = "3000", "AC(N)" = "1000", "A1MinD(N)" = "600", "A1MaxD(N)" = "650", "A1TH(N)" = "1100", "A2MinD(N)" = "600", "A2MaxD(N)" = "650", "A2TH(N)" = "1100", "MinHP(H)" = "3000", "MaxHP(H)" = "3000", "AC(H)" = "1000", "A1MinD(H)" = "600", "A1MaxD(H)" = "650", "A1TH(H)" = "1100", "A2MinD(H)" = "600", "A2MaxD(H)" = "650", "A2TH(H)" = "1100", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-2"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon2" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "2", "item2" = "amu", "loc2" = "neck", "mod2" = "2", "item3" = "amu", "loc3" = "neck", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "lrin", "mod2" = "2", "item3" = "rin", "loc3" = "lrin", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "2", "item2" = "rin", "loc2" = "rrin", "mod2" = "2", "item3" = "rin", "loc3" = "rrin", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "2", "item2" = "uit", "loc2" = "rarm", "mod2" = "2", "item3" = "uit", "loc3" = "rarm", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob1", "mod1" = "2", "item2" = "ob1", "loc2" = "larm", "mod2" = "2", "item3" = "ob1", "loc3" = "larm", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "2", "item2" = "ci3", "loc2" = "head", "mod2" = "2", "item3" = "ci3", "loc3" = "head", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lgl", "mod1" = "2", "item2" = "lgl", "loc2" = "glov", "mod2" = "2", "item3" = "lgl", "loc3" = "glov", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lbt", "mod1" = "2", "item2" = "lbt", "loc2" = "feet", "mod2" = "2", "item3" = "lbt", "loc3" = "feet", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uui", "mod1" = "2", "item2" = "uui", "loc2" = "tors", "mod2" = "2", "item3" = "uui", "loc3" = "tors", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-2-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon2", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lbl", "mod1" = "2", "item2" = "lbl", "loc2" = "belt", "mod2" = "2", "item3" = "lbl", "loc3" = "belt", "mod3" = "2", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-3"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon3" }
+cells = { "*Id" = "714", "skilldesc" = "sordesc3", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon3", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-3"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc3" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress3", "str short" = "pd2rxSoulSorceress3", "str long" = "pd2rxSoulSorceress3", "str alt" = "pd2rxSoulSorceress3", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-3"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon3" }
+cells = { "*hcIdx" = "1352", "BaseId" = "sormon3", "NameStr" = "pd2rxSoulSorceress3", "MonStatsEx" = "sormon3", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "13", "aidel(N)" = "13", "aidel(H)" = "13", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "714", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "6", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "6", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "6", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "6", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "6", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "6", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "6", "Drain" = "5", "Drain(N)" = "5", "Drain(H)" = "5", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "20", "ResFi" = "20", "ResLi" = "20", "ResCo" = "20", "ResPo" = "20", "ResDm(N)" = "40", "ResMa(N)" = "20", "ResFi(N)" = "20", "ResLi(N)" = "20", "ResCo(N)" = "20", "ResPo(N)" = "20", "ResDm(H)" = "40", "ResMa(H)" = "20", "ResFi(H)" = "20", "ResLi(H)" = "20", "ResCo(H)" = "20", "ResPo(H)" = "20", "DamageRegen" = "2", "noRatio" = "1", "ToBlock" = "30", "ToBlock(N)" = "30", "ToBlock(H)" = "30", "minHP" = "4000", "maxHP" = "4000", "AC" = "1000", "A1MinD" = "700", "A1MaxD" = "750", "A1TH" = "1200", "A2MinD" = "700", "A2MaxD" = "750", "A2TH" = "1200", "MinHP(N)" = "4000", "MaxHP(N)" = "4000", "AC(N)" = "1000", "A1MinD(N)" = "700", "A1MaxD(N)" = "750", "A1TH(N)" = "1200", "A2MinD(N)" = "700", "A2MaxD(N)" = "750", "A2TH(N)" = "1200", "MinHP(H)" = "4000", "MaxHP(H)" = "4000", "AC(H)" = "1000", "A1MinD(H)" = "700", "A1MaxD(H)" = "750", "A1TH(H)" = "1200", "A2MinD(H)" = "700", "A2MaxD(H)" = "750", "A2TH(H)" = "1200", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-3"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon3" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "4", "item2" = "amu", "loc2" = "neck", "mod2" = "4", "item3" = "amu", "loc3" = "neck", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "lrin", "mod2" = "4", "item3" = "rin", "loc3" = "lrin", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "rrin", "mod2" = "4", "item3" = "rin", "loc3" = "rrin", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "4", "item2" = "uit", "loc2" = "rarm", "mod2" = "4", "item3" = "uit", "loc3" = "rarm", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob1", "mod1" = "4", "item2" = "ob1", "loc2" = "larm", "mod2" = "4", "item3" = "ob1", "loc3" = "larm", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "4", "item2" = "ci3", "loc2" = "head", "mod2" = "4", "item3" = "ci3", "loc3" = "head", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lgl", "mod1" = "4", "item2" = "lgl", "loc2" = "glov", "mod2" = "4", "item3" = "lgl", "loc3" = "glov", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lbt", "mod1" = "4", "item2" = "lbt", "loc2" = "feet", "mod2" = "4", "item3" = "lbt", "loc3" = "feet", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ung", "mod1" = "4", "item2" = "ung", "loc2" = "tors", "mod2" = "4", "item3" = "ung", "loc3" = "tors", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-3-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon3", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "lbl", "mod1" = "4", "item2" = "lbl", "loc2" = "belt", "mod2" = "4", "item3" = "lbl", "loc3" = "belt", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-4"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon4" }
+cells = { "*Id" = "715", "skilldesc" = "sordesc4", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon4", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-4"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc4" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress4", "str short" = "pd2rxSoulSorceress4", "str long" = "pd2rxSoulSorceress4", "str alt" = "pd2rxSoulSorceress4", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-4"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon4" }
+cells = { "*hcIdx" = "1353", "BaseId" = "sormon4", "NameStr" = "pd2rxSoulSorceress4", "MonStatsEx" = "sormon4", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "12", "aidel(N)" = "12", "aidel(H)" = "12", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "715", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "8", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "8", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "8", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "8", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "8", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "8", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "8", "Drain" = "5", "Drain(N)" = "5", "Drain(H)" = "5", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "25", "ResFi" = "25", "ResLi" = "25", "ResCo" = "25", "ResPo" = "25", "ResDm(N)" = "40", "ResMa(N)" = "25", "ResFi(N)" = "25", "ResLi(N)" = "25", "ResCo(N)" = "25", "ResPo(N)" = "25", "ResDm(H)" = "40", "ResMa(H)" = "25", "ResFi(H)" = "25", "ResLi(H)" = "25", "ResCo(H)" = "25", "ResPo(H)" = "25", "DamageRegen" = "3", "noRatio" = "1", "ToBlock" = "35", "ToBlock(N)" = "35", "ToBlock(H)" = "35", "minHP" = "5000", "maxHP" = "5000", "AC" = "1000", "A1MinD" = "800", "A1MaxD" = "850", "A1TH" = "1300", "A2MinD" = "800", "A2MaxD" = "850", "A2TH" = "1300", "MinHP(N)" = "5000", "MaxHP(N)" = "5000", "AC(N)" = "1000", "A1MinD(N)" = "800", "A1MaxD(N)" = "850", "A1TH(N)" = "1300", "A2MinD(N)" = "800", "A2MaxD(N)" = "850", "A2TH(N)" = "1300", "MinHP(H)" = "5000", "MaxHP(H)" = "5000", "AC(H)" = "1000", "A1MinD(H)" = "800", "A1MaxD(H)" = "850", "A1TH(H)" = "1300", "A2MinD(H)" = "800", "A2MaxD(H)" = "850", "A2TH(H)" = "1300", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-4"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon4" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "4", "item2" = "amu", "loc2" = "neck", "mod2" = "4", "item3" = "amu", "loc3" = "neck", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "lrin", "mod2" = "4", "item3" = "rin", "loc3" = "lrin", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "4", "item2" = "rin", "loc2" = "rrin", "mod2" = "4", "item3" = "rin", "loc3" = "rrin", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "4", "item2" = "uit", "loc2" = "rarm", "mod2" = "4", "item3" = "uit", "loc3" = "rarm", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob8", "mod1" = "4", "item2" = "ob8", "loc2" = "larm", "mod2" = "4", "item3" = "ob8", "loc3" = "larm", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "4", "item2" = "xlm", "loc2" = "head", "mod2" = "4", "item3" = "ci3", "loc3" = "head", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xmg", "mod1" = "4", "item2" = "xmg", "loc2" = "glov", "mod2" = "4", "item3" = "xmg", "loc3" = "glov", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xmb", "mod1" = "4", "item2" = "xmb", "loc2" = "feet", "mod2" = "4", "item3" = "xmb", "loc3" = "feet", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ung", "mod1" = "4", "item2" = "ung", "loc2" = "tors", "mod2" = "4", "item3" = "ung", "loc3" = "tors", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-4-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon4", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "zmb", "mod1" = "4", "item2" = "zmb", "loc2" = "belt", "mod2" = "4", "item3" = "zmb", "loc3" = "belt", "mod3" = "4", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-5"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon5" }
+cells = { "*Id" = "716", "skilldesc" = "sordesc5", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon5", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-5"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc5" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress5", "str short" = "pd2rxSoulSorceress5", "str long" = "pd2rxSoulSorceress5", "str alt" = "pd2rxSoulSorceress5", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-5"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon5" }
+cells = { "*hcIdx" = "1354", "BaseId" = "sormon5", "NameStr" = "pd2rxSoulSorceress5", "MonStatsEx" = "sormon5", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "11", "aidel(N)" = "11", "aidel(H)" = "11", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "716", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "10", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "10", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "10", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "10", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "10", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "10", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "10", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "30", "ResFi" = "30", "ResLi" = "30", "ResCo" = "30", "ResPo" = "30", "ResDm(N)" = "40", "ResMa(N)" = "30", "ResFi(N)" = "30", "ResLi(N)" = "30", "ResCo(N)" = "30", "ResPo(N)" = "30", "ResDm(H)" = "40", "ResMa(H)" = "30", "ResFi(H)" = "30", "ResLi(H)" = "30", "ResCo(H)" = "30", "ResPo(H)" = "30", "DamageRegen" = "3", "noRatio" = "1", "ToBlock" = "40", "ToBlock(N)" = "40", "ToBlock(H)" = "40", "minHP" = "6000", "maxHP" = "6000", "AC" = "1000", "A1MinD" = "900", "A1MaxD" = "950", "A1TH" = "1400", "A2MinD" = "900", "A2MaxD" = "950", "A2TH" = "1400", "MinHP(N)" = "6000", "MaxHP(N)" = "6000", "AC(N)" = "1000", "Exp(N)" = "71", "A1MinD(N)" = "900", "A1MaxD(N)" = "950", "A1TH(N)" = "1400", "A2MinD(N)" = "900", "A2MaxD(N)" = "950", "A2TH(N)" = "1400", "MinHP(H)" = "6000", "MaxHP(H)" = "6000", "AC(H)" = "1000", "Exp(H)" = "71", "A1MinD(H)" = "900", "A1MaxD(H)" = "950", "A1TH(H)" = "1400", "A2MinD(H)" = "900", "A2MaxD(H)" = "950", "A2TH(H)" = "1400", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-5"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon5" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob8", "mod1" = "6", "item2" = "ob8", "loc2" = "larm", "mod2" = "6", "item3" = "ob8", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "6", "item2" = "ci3", "loc2" = "head", "mod2" = "6", "item3" = "ci3", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xmg", "mod1" = "6", "item2" = "xmg", "loc2" = "glov", "mod2" = "6", "item3" = "xmg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xmb", "mod1" = "6", "item2" = "xmb", "loc2" = "feet", "mod2" = "6", "item3" = "xmb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "upl", "mod1" = "6", "item2" = "upl", "loc2" = "tors", "mod2" = "6", "item3" = "upl", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-5-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon5", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "zmb", "mod1" = "6", "item2" = "zmb", "loc2" = "belt", "mod2" = "6", "item3" = "zmb", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-6"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon6" }
+cells = { "*Id" = "717", "skilldesc" = "sordesc6", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon6", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-6"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc6" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress6", "str short" = "pd2rxSoulSorceress6", "str long" = "pd2rxSoulSorceress6", "str alt" = "pd2rxSoulSorceress6", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-6"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon6" }
+cells = { "*hcIdx" = "1355", "BaseId" = "sormon6", "NameStr" = "pd2rxSoulSorceress6", "MonStatsEx" = "sormon6", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "10", "aidel(N)" = "10", "aidel(H)" = "10", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "717", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "12", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "12", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "12", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "12", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "12", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "12", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "12", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "35", "ResFi" = "35", "ResLi" = "35", "ResCo" = "35", "ResPo" = "35", "ResDm(N)" = "40", "ResMa(N)" = "35", "ResFi(N)" = "35", "ResLi(N)" = "35", "ResCo(N)" = "35", "ResPo(N)" = "35", "ResDm(H)" = "40", "ResMa(H)" = "35", "ResFi(H)" = "35", "ResLi(H)" = "35", "ResCo(H)" = "35", "ResPo(H)" = "35", "DamageRegen" = "3", "noRatio" = "1", "ToBlock" = "45", "ToBlock(N)" = "45", "ToBlock(H)" = "45", "minHP" = "7000", "maxHP" = "7000", "AC" = "1000", "A1MinD" = "1000", "A1MaxD" = "1050", "A1TH" = "1500", "A2MinD" = "1000", "A2MaxD" = "1050", "A2TH" = "1500", "MinHP(N)" = "7000", "MaxHP(N)" = "7000", "AC(N)" = "1000", "A1MinD(N)" = "1000", "A1MaxD(N)" = "1050", "A1TH(N)" = "1500", "A2MinD(N)" = "1000", "A2MaxD(N)" = "1050", "A2TH(N)" = "1500", "MinHP(H)" = "7000", "MaxHP(H)" = "7000", "AC(H)" = "1000", "A1MinD(H)" = "1000", "A1MaxD(H)" = "1050", "A1TH(H)" = "1500", "A2MinD(H)" = "1000", "A2MaxD(H)" = "1050", "A2TH(H)" = "1500", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-6"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon6" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob8", "mod1" = "6", "item2" = "ob8", "loc2" = "larm", "mod2" = "6", "item3" = "ob8", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "6", "item2" = "ci3", "loc2" = "head", "mod2" = "6", "item3" = "ci3", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xmg", "mod1" = "6", "item2" = "xmg", "loc2" = "glov", "mod2" = "6", "item3" = "xmg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xmb", "mod1" = "6", "item2" = "xmb", "loc2" = "feet", "mod2" = "6", "item3" = "xmb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "upl", "mod1" = "6", "item2" = "upl", "loc2" = "tors", "mod2" = "6", "item3" = "upl", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-6-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon6", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "zmb", "mod1" = "6", "item2" = "zmb", "loc2" = "belt", "mod2" = "6", "item3" = "zmb", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-7"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon7" }
+cells = { "*Id" = "718", "skilldesc" = "sordesc7", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon7", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-7"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc7" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress7", "str short" = "pd2rxSoulSorceress7", "str long" = "pd2rxSoulSorceress7", "str alt" = "pd2rxSoulSorceress7", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-7"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon7" }
+cells = { "*hcIdx" = "1356", "BaseId" = "sormon7", "NameStr" = "pd2rxSoulSorceress7", "MonStatsEx" = "sormon7", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "9", "aidel(N)" = "9", "aidel(H)" = "9", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "718", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "14", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "14", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "14", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "14", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "14", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "14", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "14", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "40", "ResFi" = "40", "ResLi" = "40", "ResCo" = "40", "ResPo" = "40", "ResDm(N)" = "40", "ResMa(N)" = "40", "ResFi(N)" = "40", "ResLi(N)" = "40", "ResCo(N)" = "40", "ResPo(N)" = "40", "ResDm(H)" = "40", "ResMa(H)" = "40", "ResFi(H)" = "40", "ResLi(H)" = "40", "ResCo(H)" = "40", "ResPo(H)" = "40", "DamageRegen" = "4", "noRatio" = "1", "ToBlock" = "50", "ToBlock(N)" = "50", "ToBlock(H)" = "50", "minHP" = "8000", "maxHP" = "8000", "AC" = "1000", "A1MinD" = "1100", "A1MaxD" = "1150", "A1TH" = "1600", "A2MinD" = "1100", "A2MaxD" = "1150", "A2TH" = "1600", "MinHP(N)" = "8000", "MaxHP(N)" = "8000", "AC(N)" = "1000", "A1MinD(N)" = "1100", "A1MaxD(N)" = "1150", "A1TH(N)" = "1600", "A2MinD(N)" = "1100", "A2MaxD(N)" = "1150", "A2TH(N)" = "1600", "MinHP(H)" = "8000", "MaxHP(H)" = "8000", "AC(H)" = "1000", "A1MinD(H)" = "1100", "A1MaxD(H)" = "1150", "A1TH(H)" = "1600", "A2MinD(H)" = "1100", "A2MaxD(H)" = "1150", "A2TH(H)" = "1600", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-7"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon7" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "obf", "mod1" = "6", "item2" = "obf", "loc2" = "larm", "mod2" = "6", "item3" = "obf", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "6", "item2" = "ci3", "loc2" = "head", "mod2" = "6", "item3" = "ci3", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uar", "mod1" = "6", "item2" = "uar", "loc2" = "tors", "mod2" = "6", "item3" = "uar", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-7-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon7", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-8"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon8" }
+cells = { "*Id" = "719", "skilldesc" = "sordesc8", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon8", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-8"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc8" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress8", "str short" = "pd2rxSoulSorceress8", "str long" = "pd2rxSoulSorceress8", "str alt" = "pd2rxSoulSorceress8", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-8"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon8" }
+cells = { "*hcIdx" = "1357", "BaseId" = "sormon8", "NameStr" = "pd2rxSoulSorceress8", "MonStatsEx" = "sormon8", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "8", "aidel(N)" = "8", "aidel(H)" = "8", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "719", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "16", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "16", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "16", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "16", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "16", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "16", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "16", "Drain" = "10", "Drain(N)" = "10", "Drain(H)" = "10", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "45", "ResFi" = "45", "ResLi" = "45", "ResCo" = "45", "ResPo" = "45", "ResDm(N)" = "40", "ResMa(N)" = "45", "ResFi(N)" = "45", "ResLi(N)" = "45", "ResCo(N)" = "45", "ResPo(N)" = "45", "ResDm(H)" = "40", "ResMa(H)" = "45", "ResFi(H)" = "45", "ResLi(H)" = "45", "ResCo(H)" = "45", "ResPo(H)" = "45", "DamageRegen" = "4", "noRatio" = "1", "ToBlock" = "55", "ToBlock(N)" = "55", "ToBlock(H)" = "55", "minHP" = "9000", "maxHP" = "9000", "AC" = "1000", "A1MinD" = "1200", "A1MaxD" = "1250", "A1TH" = "1700", "A2MinD" = "1200", "A2MaxD" = "1250", "A2TH" = "1700", "MinHP(N)" = "9000", "MaxHP(N)" = "9000", "AC(N)" = "1000", "A1MinD(N)" = "1200", "A1MaxD(N)" = "1250", "A1TH(N)" = "1700", "A2MinD(N)" = "1200", "A2MaxD(N)" = "1250", "A2TH(N)" = "1700", "MinHP(H)" = "9000", "MaxHP(H)" = "9000", "AC(H)" = "1000", "A1MinD(H)" = "1200", "A1MaxD(H)" = "1250", "A1TH(H)" = "1700", "A2MinD(H)" = "1200", "A2MaxD(H)" = "1250", "A2TH(H)" = "1700", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-8"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon8" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uit", "mod1" = "6", "item2" = "uit", "loc2" = "rarm", "mod2" = "6", "item3" = "uit", "loc3" = "rarm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "obf", "mod1" = "6", "item2" = "obf", "loc2" = "larm", "mod2" = "6", "item3" = "obf", "loc3" = "larm", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "6", "item2" = "ci3", "loc2" = "head", "mod2" = "6", "item3" = "ci3", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uar", "mod1" = "6", "item2" = "uar", "loc2" = "tors", "mod2" = "6", "item3" = "uar", "loc3" = "tors", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-8-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon8", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-9"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon9" }
+cells = { "*Id" = "720", "skilldesc" = "sordesc9", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon9", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-9"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc9" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress9", "str short" = "pd2rxSoulSorceress9", "str long" = "pd2rxSoulSorceress9", "str alt" = "pd2rxSoulSorceress9", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-9"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon9" }
+cells = { "*hcIdx" = "1358", "BaseId" = "sormon9", "NameStr" = "pd2rxSoulSorceress9", "MonStatsEx" = "sormon9", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "6", "aidel(N)" = "6", "aidel(H)" = "6", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "720", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "18", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "18", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "18", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "18", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "18", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "18", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "18", "Drain" = "15", "Drain(N)" = "15", "Drain(H)" = "15", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "50", "ResFi" = "50", "ResLi" = "50", "ResCo" = "50", "ResPo" = "50", "ResDm(N)" = "40", "ResMa(N)" = "50", "ResFi(N)" = "50", "ResLi(N)" = "50", "ResCo(N)" = "50", "ResPo(N)" = "50", "ResDm(H)" = "40", "ResMa(H)" = "50", "ResFi(H)" = "50", "ResLi(H)" = "50", "ResCo(H)" = "50", "ResPo(H)" = "50", "DamageRegen" = "4", "noRatio" = "1", "ToBlock" = "60", "ToBlock(N)" = "60", "ToBlock(H)" = "60", "minHP" = "10000", "maxHP" = "10000", "AC" = "1000", "A1MinD" = "1300", "A1MaxD" = "1350", "A1TH" = "1800", "A2MinD" = "1300", "A2MaxD" = "1350", "A2TH" = "1800", "MinHP(N)" = "10000", "MaxHP(N)" = "10000", "AC(N)" = "1000", "A1MinD(N)" = "1300", "A1MaxD(N)" = "1350", "A1TH(N)" = "1800", "A2MinD(N)" = "1300", "A2MaxD(N)" = "1350", "A2TH(N)" = "1800", "MinHP(H)" = "10000", "MaxHP(H)" = "10000", "AC(H)" = "1000", "A1MinD(H)" = "1300", "A1MaxD(H)" = "1350", "A1TH(H)" = "1800", "A2MinD(H)" = "1300", "A2MaxD(H)" = "1350", "A2TH(H)" = "1800", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-9"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon9" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xsh", "mod1" = "7", "item2" = "xsh", "loc2" = "rarm", "mod2" = "7", "item3" = "xsh", "loc3" = "rarm", "mod3" = "7", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob9", "mod1" = "7", "item2" = "ob9", "loc2" = "larm", "mod2" = "7", "item3" = "ob9", "loc3" = "larm", "mod3" = "7", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "6", "item2" = "ci3", "loc2" = "head", "mod2" = "6", "item3" = "ci3", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uar", "mod1" = "7", "item2" = "uar", "loc2" = "tors", "mod2" = "7", "item3" = "uar", "loc3" = "tors", "mod3" = "7", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-9-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon9", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skill-10"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "SorSummon10" }
+cells = { "*Id" = "721", "skilldesc" = "sordesc10", "srvdofunc" = "49", "aurastate" = "passive_salvation", "aurastat1" = "tohit", "aurastatcalc1" = "lvl*par2", "aurastat2" = "skill_armor_percent", "aurastatcalc2" = "lvl*par3", "aurastat3" = "strength", "aurastatcalc3" = "lvl*10", "aurastat4" = "dexterity", "aurastatcalc4" = "lvl*10", "summon" = "sormon10", "pettype" = "sorsum", "petmax" = "1", "summode" = "NU", "range" = "none", "anim" = "SC", "seqtrans" = "SC", "monanim" = "xx", "UseAttackRate" = "1", "LineOfSight" = "4", "reqlevel" = "1", "restrict" = "1", "leftskill" = "1", "rightskill" = "1", "minmana" = "1", "manashift" = "7", "mana" = "54", "lvlmana" = "1", "interrupt" = "1", "Param1" = "15", "Param2" = "40", "Param3" = "12", "Param5" = "18", "Param6" = "2", "InGame" = "1", "HitShift" = "8", "*eol" = "0" }
+why = "Sorceress Soul tier summon (My Reimagined SorSummon line)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-skilldesc-10"
+kind = "row"
+file = "files/data/global/excel/skilldesc.txt"
+key = { "skilldesc" = "sordesc10" }
+cells = { "ListRow" = "2", "IconCel" = "16", "str name" = "pd2rxSoulSorceress10", "str short" = "pd2rxSoulSorceress10", "str long" = "pd2rxSoulSorceress10", "str alt" = "pd2rxSoulSorceress10", "*eol" = "0" }
+why = "Sorceress Soul skilldesc row."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats-10"
+kind = "row"
+file = "files/data/global/excel/monstats.txt"
+key = { "Id" = "sormon10" }
+cells = { "*hcIdx" = "1359", "BaseId" = "sormon10", "NameStr" = "pd2rxSoulSorceress10", "MonStatsEx" = "sormon10", "AI" = "ShadowMasterNoInit", "Code" = "k9", "enabled" = "1", "MinGrp" = "1", "MaxGrp" = "1", "Velocity" = "16", "Run" = "16", "Level" = "99", "Level(N)" = "99", "Level(H)" = "99", "threat" = "11", "aidel" = "3", "aidel(N)" = "3", "aidel(H)" = "3", "aip1" = "20", "aip1(N)" = "10", "aip1(H)" = "10", "aip2" = "80", "aip2(N)" = "80", "aip2(H)" = "25", "aip3" = "15", "aip3(N)" = "15", "aip3(H)" = "15", "aip8" = "721", "Align" = "1", "isSpawn" = "1", "inventory" = "1", "inTown" = "1", "opendoors" = "1", "killable" = "1", "switchai" = "1", "neverCount" = "1", "Skill1" = "Frozen Orb", "Sk1mode" = "SC", "Sk1lvl" = "20", "Skill2" = "Fire Ball", "Sk2mode" = "SC", "Sk2lvl" = "20", "Skill3" = "Shiver Armor", "Sk3mode" = "SC", "Sk3lvl" = "20", "Skill4" = "Chain Lightning", "Sk4mode" = "SC", "Sk4lvl" = "20", "Skill5" = "Thunder Storm", "Sk5mode" = "SC", "Sk5lvl" = "20", "Skill6" = "Blizzard", "Sk6mode" = "SC", "Sk6lvl" = "20", "Skill7" = "Meteor", "Sk7mode" = "SC", "Sk7lvl" = "20", "Drain" = "15", "Drain(N)" = "15", "Drain(H)" = "15", "coldeffect" = "-50", "coldeffect(N)" = "-50", "coldeffect(H)" = "-50", "ResDm" = "40", "ResMa" = "60", "ResFi" = "60", "ResLi" = "60", "ResCo" = "60", "ResPo" = "60", "ResDm(N)" = "40", "ResMa(N)" = "60", "ResFi(N)" = "60", "ResLi(N)" = "60", "ResCo(N)" = "60", "ResPo(N)" = "60", "ResDm(H)" = "40", "ResMa(H)" = "60", "ResFi(H)" = "60", "ResLi(H)" = "60", "ResCo(H)" = "60", "ResPo(H)" = "60", "DamageRegen" = "5", "noRatio" = "1", "ToBlock" = "70", "ToBlock(N)" = "70", "ToBlock(H)" = "70", "minHP" = "15000", "maxHP" = "15000", "AC" = "1000", "A1MinD" = "2000", "A1MaxD" = "2050", "A1TH" = "2000", "A2MinD" = "2000", "A2MaxD" = "2050", "A2TH" = "2000", "MinHP(N)" = "15000", "MaxHP(N)" = "15000", "AC(N)" = "1000", "A1MinD(N)" = "2000", "A1MaxD(N)" = "2050", "A1TH(N)" = "2000", "A2MinD(N)" = "2000", "A2MaxD(N)" = "2050", "A2TH(N)" = "2000", "MinHP(H)" = "15000", "MaxHP(H)" = "15000", "AC(H)" = "1000", "A1MinD(H)" = "2000", "A1MaxD(H)" = "2050", "A1TH(H)" = "2000", "A2MinD(H)" = "2000", "A2MaxD(H)" = "2050", "A2TH(H)" = "2000", "*eol" = "0" }
+why = "Sorceress Soul monster: the Amazon Soul body with the approved Sorceress loadout at level 2 per tier."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monstats2-10"
+kind = "row"
+file = "files/data/global/excel/monstats2.txt"
+key = { "Id" = "sormon10" }
+cells = { "Height" = "1", "OverlayHeight" = "1", "pixHeight" = "128", "SizeX" = "2", "SizeY" = "2", "BaseW" = "stf", "HitClass" = "9", "TR" = "1", "S1" = "1", "TotalPieces" = "2", "mDT" = "1", "mNU" = "1", "mWL" = "1", "mGH" = "1", "mA1" = "1", "mA2" = "1", "mBL" = "1", "mSC" = "1", "mS1" = "1", "mS2" = "1", "mS3" = "1", "mS4" = "1", "mDD" = "1", "mKB" = "1", "mSQ" = "1", "mRN" = "1", "dDT" = "1", "dNU" = "1", "dWL" = "8", "dGH" = "1", "dA1" = "1", "dA2" = "8", "dBL" = "8", "dSC" = "8", "dS1" = "8", "dS2" = "8", "dS3" = "8", "dS4" = "8", "dDD" = "4", "dKB" = "8", "dSQ" = "8", "dRN" = "1", "restore" = "1", "isSel" = "1", "isAtt" = "1", "limitCorpses" = "1", "small" = "1", "Shadow" = "1", "light-r" = "255", "light-g" = "255", "light-b" = "255", "InfernoLen" = "1", "ResurrectMode" = "NU", "*eol" = "0" }
+why = "Sorceress Soul monstats2 row (My Reimagined)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-neck"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "neck" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "amu", "mod1" = "6", "item2" = "amu", "loc2" = "neck", "mod2" = "6", "item3" = "amu", "loc3" = "neck", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-lrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "lrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "lrin", "mod2" = "6", "item3" = "rin", "loc3" = "lrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-rrin"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "rrin" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "rin", "mod1" = "6", "item2" = "rin", "loc2" = "rrin", "mod2" = "6", "item3" = "rin", "loc3" = "rrin", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-rarm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "rarm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "xsh", "mod1" = "7", "item2" = "xsh", "loc2" = "rarm", "mod2" = "7", "item3" = "xsh", "loc3" = "rarm", "mod3" = "7", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-larm"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "larm" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ob9", "mod1" = "7", "item2" = "ob9", "loc2" = "larm", "mod2" = "7", "item3" = "ob9", "loc3" = "larm", "mod3" = "7", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-head"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "head" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "ci3", "mod1" = "6", "item2" = "ci3", "loc2" = "head", "mod2" = "6", "item3" = "ci3", "loc3" = "head", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-glov"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "glov" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhg", "mod1" = "6", "item2" = "uhg", "loc2" = "glov", "mod2" = "6", "item3" = "uhg", "loc3" = "glov", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-feet"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "feet" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhb", "mod1" = "6", "item2" = "uhb", "loc2" = "feet", "mod2" = "6", "item3" = "uhb", "loc3" = "feet", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-tors"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "tors" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uar", "mod1" = "7", "item2" = "uar", "loc2" = "tors", "mod2" = "7", "item3" = "uar", "loc3" = "tors", "mod3" = "7", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monequip-10-belt"
+kind = "row"
+file = "files/data/global/excel/monequip.txt"
+key = { "monster" = "sormon10", "loc1" = "belt" }
+cells = { "oninit" = "0", "level" = "0", "item1" = "uhc", "mod1" = "6", "item2" = "uhc", "loc2" = "belt", "mod2" = "6", "item3" = "uhc", "loc3" = "belt", "mod3" = "6", "*eol" = "0" }
+why = "The Sorceress Soul's gear in this slot (My Reimagined monequip)."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-pettype"
+kind = "row"
+file = "files/data/global/excel/pettype.txt"
+key = { "pet type" = "sorsum" }
+cells = { "warp" = "1", "partysend" = "1", "unsummon" = "1", "automap" = "1", "name" = "Sorceress", "drawhp" = "1", "icontype" = "2", "baseicon" = "valkarieicon" }
+why = "One pet type for all ten Sorceress Soul tiers, so one Sorceress Soul is active at a time."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-1"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Unlock the Sorceress Soul (Tier 1)" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "2", "input 1" = "boh", "input 2" = "ft2", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "712", "mod 1 min" = "1", "mod 1 max" = "1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-2"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 2" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "3", "input 1" = "boh", "input 2" = "ft2,qty=2", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "713", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "712", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-3"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 3" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "4", "input 1" = "boh", "input 2" = "ft2,qty=3", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "714", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "713", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-4"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 4" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "5", "input 1" = "boh", "input 2" = "ft2,qty=4", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "715", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "714", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-5"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 5" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "6", "input 1" = "boh", "input 2" = "ft2,qty=5", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "716", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "715", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-6"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 6" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "7", "input 1" = "boh", "input 2" = "ft2,qty=6", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "717", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "716", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-7"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 7" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "8", "input 1" = "boh", "input 2" = "ft2,qty=7", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "718", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "717", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-8"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 8" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "9", "input 1" = "boh", "input 2" = "ft2,qty=8", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "719", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "718", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-9"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 9" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "10", "input 1" = "boh", "input 2" = "ft2,qty=9", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "720", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "719", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-cube-tier-10"
+kind = "row"
+file = "files/data/global/excel/cubemain.txt"
+key = { "description" = "pd2rX Beacon - Upgrade the Sorceress Soul to Tier 10" }
+cells = { "enabled" = "1", "version" = "100", "numinputs" = "11", "input 1" = "boh", "input 2" = "ft2,qty=10", "output" = "useitem", "mod 1" = "oskill", "mod 1 param" = "721", "mod 1 min" = "1", "mod 1 max" = "1", "mod 2" = "oskill", "mod 2 param" = "720", "mod 2 min" = "-1", "mod 2 max" = "-1", "*eol" = "0" }
+why = "Beacon + 1 Sorceress Token unlocks Tier 1; Beacon + n tokens upgrades to Tier n."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[change]]
+id = "sorceress-soul-monsters-json"
+kind = "file"
+file = "files/data/hd/character/monsters.json"
+contains = ["\"sormon1\": \"invisopet\"", "\"sormon10\": \"invisopet\""]
+why = "HD model for the ten Sorceress Soul monsters: invisopet, as the Amazon Soul."
+verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
