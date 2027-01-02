@@ -45,12 +45,12 @@ jobs:
       - &toolkit
         name: Pin the toolkit
         # d2rAI-toolkit at toolkit.version, with its PluginSDK; outside the checkout, where the register check and ruff
-        # would take its files for ours
+        # would take its files for ours, and not straight in TEMP, where a test's empty folder would find it
         run: |
           $ErrorActionPreference = 'Continue'  # git writes progress to stderr; exit codes are checked
           $pin = "$(Select-String -LiteralPath toolkit.version -Pattern '^\s*[0-9a-fA-F]{40}\s*$' -List | ForEach-Object Line)".Trim()
           if (-not $pin) { throw "toolkit.version: no full 40-character commit SHA" }
-          $tk = Join-Path $env:RUNNER_TEMP "d2rAI-toolkit"
+          $tk = Join-Path $env:RUNNER_TEMP "toolkit\d2rAI-toolkit"
           git init -q $tk; if ($LASTEXITCODE) { throw "toolkit init failed" }
           git -C $tk remote add origin https://github.com/Project-Resurrected/d2rAI-toolkit; if ($LASTEXITCODE) { throw "toolkit remote failed" }
           git -C $tk fetch -q --depth 1 origin $pin; if ($LASTEXITCODE) { throw "toolkit fetch of $pin failed" }
@@ -86,7 +86,12 @@ jobs:
     env: &wiki-key
       PD2RX_WIKI_KEY: ${{ secrets.PD2RX_WIKI_DEPLOY_KEY != '' }}  # false on a fork: no secret
     steps:
-      - *checkout
+      - &history  # test_wiki_marks reads the tables of an older commit
+        # every commit, and only the files of this one: the rest of the history's files is gigabytes nobody reads
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
       - *environment
       - *toolkit
       - *python
@@ -122,12 +127,7 @@ jobs:
     defaults: *powershell
     env: *wiki-key
     steps:
-      - &history
-        # every commit, and only the files of this one: the rest of the history's files is gigabytes nobody reads
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          filter: blob:none
+      - *history
       - *environment
       - *toolkit
       - *python

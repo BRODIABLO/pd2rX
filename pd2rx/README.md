@@ -170,7 +170,10 @@ pull request code (`fold-changelog`, `merge-on-green.yml`, `upstream-sync.yml`, 
 - **A pull request that changes only plugin sources builds only what reads them** (`pd2rx/tools/affected_build.py`): the
   plugins and native checks that are compiled from a changed file, and what depends on those. CMake and the `#include`
   lines say which; nothing is listed by hand. A change to a header many plugins read builds all of those. Any other
-  change beside it (a table, a CMake file, the toolkit pin, a deleted file) builds everything, as `main` always does.
+  change the build reads (a table, a CMake file, the toolkit pin, a deleted source) builds everything, as `main` always
+  does.
+- **What the build never reads starts none** (`pd2rx/tools/plugin_needed.py`): the wiki, docs, most art and sound, release
+  files and the other workflows. Add a folder there only when the whole build passes without it.
 - **Four at once in a job:** test processes, compiled files and ctest checks, one for each core of GitHub's machine. A local
   run keeps to two; the reason is in `run_tests.py`.
 - **One process reads many files of a commit:** `git cat-file --batch` (`pd2rx/tools/git_blobs.py`), and a test that needs a
@@ -282,7 +285,7 @@ ends.
   missing or off the pin, the gate fails and names the install command.
 - `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
   checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
-- `TEMP` and `TMP` are pointed at `%SystemRoot%\Temp\pd2rx-ci-local` for the run when the profile path has accents, as CI points
+- `TEMP` and `TMP` are pointed at `%ProgramData%\pd2rx-ci-local` for the run when the profile path has accents, as CI points
   them at the runner temp.
 
 ```

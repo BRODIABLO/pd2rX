@@ -1,0 +1,8 @@
+# pd2rX's plugins build with Visual Studio 2026 too (BRODIABLO/Diablo#2148).
+[[change]]
+id = "visual-studio-2026-optimizer"
+kind = "file"
+file = "plugin/CMakeLists.txt"
+contains = ["if(MSVC AND MSVC_VERSION GREATER_EQUAL 1950)", "/d2SSAOptimizer->)"]
+why = "GitHub's machines and ours build with Visual Studio 2026. Its compiler (19.52) at /O2 reads the old value of a 16-byte member that was cleared with `= {}` after a struct copy. Turning off that optimizer stage avoids it in every plugin. Drop it when a newer compiler passes without it."
+verify = "plugin/build.ps1 -Tests passes with Visual Studio 2026; guest_progress_check fails there without the option."

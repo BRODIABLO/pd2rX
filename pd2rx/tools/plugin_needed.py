@@ -6,10 +6,9 @@ Usage:
 
 Prints the answer with its reason, and writes `needed=true` or `needed=false` to $GITHUB_OUTPUT when that is set.
 
-The build reads: plugin/; toolkit.version; the tables, strings, items.json and item sprites
-under files/ (CMakeLists.txt and the checks in plugin/tests/); READ's table in docs/; and tools/guest_item_grid.py, tools/entry_uses.py and
-tools/check_plugin_repro.py. The rule is the other way round, so a mistake costs time and not a missed failure: UNREAD
-lists what the build never reads, and every other path, known or not, needs the build.
+The build reads: plugin/; toolkit.version; the tables and strings under files/; and what READ lists. The rule is the
+other way round, so a mistake costs time and not a missed failure: UNREAD lists what the build never reads, READ what it
+reads inside those folders, and every other path, known or not, needs the build.
 pd2rx/tests/test_plugin_needed.py fails when plugin/ or one of those scripts names an UNREAD path in its code.
 """
 
@@ -23,25 +22,37 @@ from pathlib import Path
 from subprocess import CalledProcessError
 
 REPO = Path(__file__).resolve().parents[2]
-# Folders end with a slash. .github/ is not here on purpose: a change to the workflow runs all of it.
+# Folders end with a slash.
 UNREAD = (
     "pd2rx/changelog.d/", "pd2rx/customizations/", "pd2rx/customizations.toml", "pd2rx/docs/", "pd2rx/hooks/",
     "pd2rx/identities.toml", "pd2rx/tests/", "pd2rx/tools/", "pd2rx/wiki/",
-    "changelog.d/", "docs/", "tools/tests/",
+    "pd2rx/art/", "pd2rx/companions/", ".github/", "changelog.d/", "companions/", "docs/", "release/", "tools/",
+    # art, sound and layouts of the game; the tables (global/excel) and strings (local) are read
+    "files/data/hd/", "files/data/remodded/", "files/data/global/monsters/", "files/data/global/overlays/",
+    "files/data/global/tiles/", "files/data/global/ui/",
     # plugins that come as a finished DLL: nothing compiles or checks what is in these folders
     "plugin/auto-pickup/", "plugin/compendium/", "plugin/death-recap/", "plugin/stash-page-grid/",
 )
-UNREAD_FILES = ("AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "GLOSSARY.md", "README.md", "SECURITY.md",
-                "pd2rx/README.md", "pd2rx/pd2rXChangelog.md")
-# In an UNREAD folder, and still a reason to build: the table a check reads, and this rule, which a change to it puts in doubt.
-READ = ("docs/features/map-clear-sizes.md", "pd2rx/tools/plugin_needed.py")
+UNREAD_FILES = ("AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "GLOSSARY.md", "NOTICE.md", "README.md",
+                "SECURITY.md", "check_public.allow", "mod.json", "release.toml", "pd2rx/README.md", "pd2rx/pd2rXChangelog.md")
+# In an UNREAD folder, and still a reason to build.
+READ = (
+    "docs/features/map-clear-sizes.md",  # map_notes_wiring_check
+    "companions/config/filter/",  # loot_rules_check
+    "files/data/hd/items/items.json", "files/data/hd/global/ui/items/",  # armed_icon_check
+    "files/data/hd/global/sfx/item/",  # the loot filter looks for its sounds
+    "tools/check_plugin_repro.py", "tools/entry_uses.py", "tools/guest_item_grid.py",  # CMakeLists.txt runs them
+    ".github/workflows/pd2rx-ci.yml", "pd2rx/tools/plugin_needed.py",  # the build's own steps, and this rule
+)
+
+
+def under(path: str, entries: tuple[str, ...]) -> bool:
+    return any(path.startswith(entry) if entry.endswith("/") else path == entry for entry in entries)
 
 
 def reads(path: str) -> bool:
     """True unless `path` is known to be outside the plugin build."""
-    if path in READ:
-        return True
-    return not (path in UNREAD_FILES or any(path.startswith(p) if p.endswith("/") else path == p for p in UNREAD))
+    return under(path, READ) or not under(path, UNREAD + UNREAD_FILES)
 
 
 def why(paths: list[str]) -> str | None:

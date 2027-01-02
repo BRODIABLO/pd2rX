@@ -414,8 +414,9 @@ def ascii_temp(env, repo: Path) -> Path | None:
     # an 8.3 short name (C:\Users\VINCEN~1) is ASCII, but Python and git expand it to the accented long path
     if all(os.path.realpath(env[n]).isascii() for n in ("TEMP", "TMP", "TMPDIR") if env.get(n)):
         return None
-    windir = os.environ.get("SystemRoot")  # os.environ is case-insensitive on Windows; a copy of it is not
-    temp = (Path(windir) / "Temp" if windir else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
+    # not under %SystemRoot%\Temp: a user may not list that folder, and the MSBuild of Visual Studio 2026 fails on a TEMP there
+    shared = os.environ.get("ProgramData")  # os.environ is case-insensitive on Windows; a copy of it is not
+    temp = (Path(shared) if shared else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
     temp.mkdir(parents=True, exist_ok=True)
     return temp
 
@@ -656,7 +657,7 @@ def plugin_tool_problems(env: dict) -> list[str]:
     them, minutes into the run."""
     if shutil.which("cmake", path=env.get("PATH")):
         return []
-    return ["cmake is not on PATH, and plugin\\build.ps1 runs it: add the Visual Studio 2022 CMake folder "
+    return ["cmake is not on PATH, and plugin\\build.ps1 runs it: add the Visual Studio CMake folder "
             "(...\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin) to PATH"]
 
 
