@@ -294,7 +294,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 - Shadow Inspect (key 9) now shows the Shadow's life, defense and resistances under its gear.
 - Item counts use the Exocet font and hide at 1; Ctrl + click on a skill spends several points (set in skillpoints.txt).
 - A Swap Weapons press made during an attack is queued and swaps when the animation ends.
-- New hotkeys: Ctrl + right click identifies, Ctrl + Shift + right click drops, Alt + right click sends to the Cube, Shift + right click no longer stashes; the Cube fills from the bottom-right and Ctrl + click moves an equipped item into an open Cube.
+- New hotkeys: Ctrl + right click identifies, Ctrl + Shift + right click sends to the Cube, Shift + right click moves to the stash and back; the Cube fills from the bottom-right.
 
 #### Fixes
 
@@ -384,7 +384,7 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 #### Quality of Life
 
 - Shift+D or the Deposit Materials button also stores gold, map materials, boss items and Cube contents.
-- Auto Interact opens chests, rocks and racks within 4 yards while you walk or run.
+- Auto Interact opens chests, rocks and racks within 4 distance units while you walk or run.
 - Left-click buying at vendors no longer asks for a Yes/No confirmation.
 
 #### Plugins

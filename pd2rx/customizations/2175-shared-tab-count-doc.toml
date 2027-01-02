@@ -1,0 +1,13 @@
+# --- BRODIABLO/Diablo#2175: the stash doc gives the shared tab count the mod ships
+
+[[change]]
+id = "shared-tab-count-doc"
+kind = "file"
+file = "docs/features/stash-affinity.md"
+contains = ["add_shared_tabs = 995"]
+excludes = ["add_shared_tabs = 19`"]
+why = "BRODIABLO/Diablo#2175: companions/manifest.json sets 995; 19 is only the minimum the reserved pages need."
+verify = "The Pages section names 995 and companions/manifest.json holds the same value."
+
+[[wiki]]
+skip = "developer doc, nothing a player sees"

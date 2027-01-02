@@ -32,8 +32,8 @@ The SDK has no read of the shown page, so a page change that sends no arrow is s
 ## Pages
 
 Fixed indices after 10 general Loader tabs, so a bigger `add_shared_tabs` adds general tabs after them and never shifts
-them (Classic and LoD characters have 3 stock shared pages, RotW 5, so 19 gives each the pages up to 21; RotW has two spare general pages after them, #1854). The mod sets `[d2rcore.stash] add_shared_tabs = 19` (the DPS Counter entry's `loader_settings` in
-`companions/manifest.json`; a player's own value is kept).
+them (Classic and LoD characters have 3 stock shared pages, RotW 5, so the minimum of 19 gives each the pages up to 21, and RotW two spare general pages after them, #1854). The mod sets `[d2rcore.stash] add_shared_tabs = 995`, D2RLoader's maximum (the DPS Counter entry's `loader_settings` in
+`companions/manifest.json`; a player's own value is kept, raised to 19 if lower): 998 shared pages for a Classic or LoD character, 1,000 for RotW. The Shared paging skips the reserved 15-21 (`plugin/common/shared_pages.h`), which leaves 991 and 993.
 
 | Shared tab (zero-based) | Holds |
 |---|---|
@@ -43,6 +43,7 @@ them (Classic and LoD characters have 3 stock shared pages, RotW 5, so 19 gives 
 | 16, 17, 18 | stored maps of tier 1, 2, 3: one row per base (the order in `plugin/common/stash_home.h`) |
 | 19 | Bossing: PD2's uber maps, keys and ingredients the RotW Materials tab does not take (but the Uber Ancients ones), the Torch Fragment; a fixed cell each (`BossingCell` in `stash_home.h`), stackables merged; a second uber map goes back to the inventory |
 | 20, 21 | stored maps of tier 4, 5 (#2383: after Bossing, so a save's Bossing items stay put; while a reserved tab is up, a save's general item there goes back to the inventory and a save's map on another tier's page moves to its own row; one anywhere on its own tier's page stays, BRODIABLO/Diablo#1709). m34, m39 and m40 cannot open yet (#2370) and stash on tier 5 like the rest |
+| 22 and up | more general Loader tabs |
 
 Map currency: map orbs and ready orbs, Fortify, Dungeon Scarab, Force Mapevent Shard, invader ears. Precedence: Maps, map
 currency, Bossing; items the RotW Materials tab takes (Pandemonium keys, organs, essences, Jewel Fragments) stay there.
