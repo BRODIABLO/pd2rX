@@ -77,8 +77,8 @@ def fact_mark(item, name, show=str):
 
 
 def headnotes(topic, page):
-    """The top of a page with marks: what they mean, the register's words, and what only PD2R has. One text block, so
-    that a page at the widget limit keeps its room."""
+    """The top of a page with marks: what they mean, the register's words, and what only PD2R has. Two text blocks at
+    most, so that a page at the widget limit keeps its room."""
     if not MARKED.search(json.dumps(page)) and not page.get("rules"):
         return []
     out = [EXPLAINED + (" * = see the note." if topic["kind"] in ("skills", "zones_monsters") else ""), *page.get("rules", [])]
@@ -143,9 +143,12 @@ class Column:
         return height
 
     def head(self, paragraphs):
-        """Wrapped text above everything laid out so far."""
+        """Wrapped text above everything laid out so far; its first paragraph is larger, to be read at 720p."""
         top, at = self.y, len(self.children)
-        height = round(self.block(10, 20, TEXT_WIDTH, paragraphs, LIGHT, 26)) + 16
+        height = self.block(10, 20, TEXT_WIDTH, paragraphs[:1], LIGHT, 28)
+        if paragraphs[1:]:
+            height += self.block(10, 20 + height, TEXT_WIDTH, paragraphs[1:], LIGHT, 26)
+        height = round(height) + 16
         for child in self.children[:at]:
             child["fields"]["rect"]["y"] += height
         self.marks = [(label, mark + height) for label, mark in self.marks]
