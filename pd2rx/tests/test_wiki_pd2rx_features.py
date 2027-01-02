@@ -106,6 +106,13 @@ class Topic(unittest.TestCase):
         self.assertEqual(topic["pages"], [])
 
 
+class Covers(unittest.TestCase):
+    def test_the_sorceress_soul_section_is_the_page_of_its_ten_tier_skills(self):
+        page = next(p for p in TOPIC["pages"] if p["id"] == "Soul Shards and Beacon")
+        entry = next(e for e in page["entries"] if e["name"] == "Sorceress Soul")
+        self.assertEqual(entry.get("covers"), [f"Soul of the Sorceress [Tier {n}/10]" for n in range(1, 11)])
+
+
 class AddedItems(unittest.TestCase):
     def test_every_item_pd2rx_adds_is_on_the_page_or_left_out_with_a_reason(self):
         listed = json.loads((ROOT / "pd2rx/tests/test_wiki_pd2rx_features_added_items.json").read_text(encoding="utf-8"))

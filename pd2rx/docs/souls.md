@@ -1,18 +1,21 @@
 # Souls
 
 A Soul is a class companion the Beacon of Hope grants and upgrades at the Cube ([#300](https://github.com/BRODIABLO/Diablo/issues/300)).
-The Amazon Soul ([#917](https://github.com/BRODIABLO/Diablo/issues/917)) is the first. This page records how it is
-built and how the other six are ported and checked. Skill choices per class are in [soul-skills.md](soul-skills.md).
+The Amazon Soul ([#917](https://github.com/BRODIABLO/Diablo/issues/917)) is the first, the Sorceress Soul
+([#918](https://github.com/BRODIABLO/Diablo/issues/918)) the second. This page records how a Soul is built and how the
+others are ported and checked. Skill choices per class are in [soul-skills.md](soul-skills.md).
 
 ## How a Soul is built
 
 - **Identities** (`pd2rx/identities.toml`): ten tier skills with consecutive IDs (`AmaSummon`-`AmaSummon10`, 701-710),
   ten monsters (`amamon1`-`amamon10`, 1340-1349) and ten tier names (`pd2rxSoulAmazon1`-`10`, strings 60013-60022, at
-  the end of PD2R's `skills.json`). Soul-only skills get their own pin (`SumCharge`, 711). Later classes take the next IDs.
+  the end of PD2R's `skills.json`). Soul-only skills get their own pin (`SumCharge`, 711). The Sorceress Soul takes
+  `SorSummon`-`SorSummon10` (712-721), `sormon1`-`sormon10` (1350-1359) and `pd2rxSoulSorceress1`-`10` (strings
+  60133-60142). Later classes take the next IDs.
 - **Tables**: the tier skill summons its tier's monster (`srvdofunc` 49, `petmax` 1, the class's own `pettype`). The
   monster runs `ShadowMasterNoInit` with its loadout in `Skill1`-`Skill8` and `aip8` = its tier skill. `states` takes no new
   row (#839): the tier skill's `aurastate` reuses an existing player-graphics state of the class (the Amazon uses
-  Decoy's `dopplezon`). `monstats2`, `monequip`, `skilldesc` and `pettype` rows are appended; `hd/character/monsters.json`
+  Decoy's `dopplezon`; no state draws a Sorceress, see below). `monstats2`, `monequip`, `skilldesc` and `pettype` rows are appended; `hd/character/monsters.json`
   maps each monster to `invisopet`. The player skills the Soul casts carry ReMoDDeD's `aitype`.
 - **Cube**: Beacon + 1 class token unlocks Tier 1; Beacon + n tokens upgrades to Tier n. Each row's first output mod is
   `oskill` +1 on the new tier, its second `oskill` -1 on the old one.
@@ -23,6 +26,19 @@ built and how the other six are ported and checked. Skill choices per class are 
   skill ID to `Lines`.
 - **Cap**: one active Soul per class (Vincent, 2026-12-14). One `pettype` per class with `petmax` 1 gives it: a second
   summon of the class replaces the first, and Souls of other classes coexist.
+
+## The Sorceress Soul's state
+
+The only player-graphics states PD2R has are Decoy's, Valkyrie's (class 0) and Shadow Warrior's (class 6). The
+Sorceress Soul reuses `passive_salvation` (state ID 239) and sets the `dopplezon` flags, `gfxtype` 2 and `gfxclass` 1.
+The row held only a name and an ID, and is PD2's row past vanilla 3.4's last state (231), so the engine cannot hard-code
+it. No file of `files/`, `plugin/`, `pd2rx/` or `tools/` referred to it by name or by number (`merge/ids-states.tsv` and
+the PD2 import list its states row only). That is a reading of files: a game check has to confirm that she is drawn as a
+Sorceress and that the Salvation aura is unchanged.
+
+Her loadout, each at level 2n at tier n: Frozen Orb, Fire Ball, Shiver Armor, Chain Lightning, Thunder Storm, Blizzard
+and Meteor, all cast in `SC` mode (a player's Frozen Orb and Chain Lightning use `SQ`). Meteor starts at level 2, as
+[soul-skills.md](soul-skills.md) recommends, not ReMoDDeD's 20.
 
 ## Validation pattern for each class
 

@@ -37,6 +37,7 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Bone Wall `calc2` reads `par3`, monpreset Act 3 `rathma` reads `place_nothing`, state `black` colorshift reads 74 | `skills.Bone Wall.calc2` |
 | Revives never expire | `skills.Revive.calc2` |
 | pd2rX Souls: Amazon skills the Soul casts carry an `aitype` | `skills.Inner Sight.aitype` `skills.Charged Strike.aitype` `skills.Plague Javelin.aitype` `skills.Lightning Strike.aitype` `skills.Lightning Fury.aitype` |
+| pd2rX Souls: Sorceress skills the Soul casts carry an `aitype` | `skills.Frozen Orb.aitype` `skills.Fire Ball.aitype` `skills.Shiver Armor.aitype` `skills.Chain Lightning.aitype` `skills.Thunder Storm.aitype` `skills.Blizzard.aitype` `skills.Meteor.aitype` |
 | pd2rX Teleport cast flash | `skills.Teleport.castoverlay` |
 | pd2rX Cloak of Shadows leaves the screen lit | `skills.Cloak of Shadows.cltstfunc` |
 | Raise Skeleton warrior shield chance is read from `calc2` | `skills.Raise Skeleton.calc2` |

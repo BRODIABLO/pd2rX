@@ -1439,3 +1439,9 @@ file = "files/data/hd/character/monsters.json"
 contains = ["\"sormon1\": \"invisopet\"", "\"sormon10\": \"invisopet\""]
 why = "HD model for the ten Sorceress Soul monsters: invisopet, as the Amazon Soul."
 verify = "Unlock the Sorceress Soul at the Cube and summon her: she appears as a Sorceress, follows and casts."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "The Sorceress Soul summon is unlocked and upgraded in the Cube, up to tier 10."

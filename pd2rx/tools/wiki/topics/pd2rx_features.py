@@ -18,6 +18,8 @@ NEW_ITEMS = "New_pd2rX_Items"  # the items of its sections that pd2rX added get 
 ALL_ID = "All pd2rX Pages"
 LINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]*))?\]\]")
 ITEM = re.compile(r"(-|\d+\.) +(.*)")
+# The skills a "##" section is the wiki page of (check_wiki), by the section's heading
+COVERS = {"Sorceress Soul": [f"Soul of the Sorceress [Tier {tier}/10]" for tier in range(1, 11)]}
 
 
 def parse(text):
@@ -108,6 +110,8 @@ def build(context):
             entry["links"], entry["corrections"] = linked(entry, built), []
             if entry["name"] in ours:
                 entry["ours"] = True  # `pd2r.apply` marks its items
+            if entry["name"] in COVERS:
+                entry["covers"] = COVERS[entry["name"]]
         # the builder wants a wiki page for every page: the one of the same name, which this page replaces
         for entry in entries:
             entry["front"] = stem == FRONT
