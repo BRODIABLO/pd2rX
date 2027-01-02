@@ -118,6 +118,15 @@
     "section": "Arctic Blast",
     "wiki_sha": "98ea4507d233ddf9",
     "checked": [
+      "Enemies killed by Arctic Blast Shatter into a Frost Nova"
+    ],
+    "why": "death_ring.cpp fires arcticblastexplode when a monster dies holding arcticblast_debuff, which srvhit 50 (target_debuff.cpp) puts on every monster the beam hits; BRODIABLO/pd2rX#476's game check: 8 rings on 8 such deaths."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Arctic Blast",
+    "wiki_sha": "98ea4507d233ddf9",
+    "checked": [
       "Arctic Blast can break Cold Immunity"
     ],
     "why": "target_debuff.cpp lowers cold resistance on a hit; ImmuneHalved in skill/common.h halves the cut at 100 and above."
