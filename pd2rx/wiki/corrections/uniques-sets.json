@@ -1159,5 +1159,13 @@
       "This item has a very small chance to drop with a special Alternate skin."
     ],
     "why": "plugin/core-rules/item/alt_skins.cpp table."
+  },
+  {
+    "page": "Rings",
+    "section": "Kadala's Heirloom",
+    "wiki_sha": "4fa7898a3fffb3c5",
+    "find": "* This is a '''Unique''' item, meaning one character cannot equip or pick up more than one Kadala's Heirloom item regardless of variation.",
+    "text": "* A character who carries, wears or stashes a Kadala's Heirloom, shared stash included, cannot pick a second one up from the ground, whatever its variation.",
+    "why": "pd2rX refuses the pickup (BRODIABLO/Diablo#2188, plugin/core-events/generic/heirloom_carry.cpp). A second one can still come from Gheed, the shared stash, a trade or a mercenary (PD2 also refuses the trade), so the PD2 wiki's 'cannot equip' is not kept."
   }
 ]
