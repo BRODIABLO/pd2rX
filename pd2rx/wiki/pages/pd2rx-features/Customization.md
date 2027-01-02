@@ -51,6 +51,8 @@ The ragdoll physics by 4Spartah has its settings in mods\pd2rX\d2rloader\config\
 | kill_cam_orbit | The camera circles once around the body during a kill cam shot. | true |
 | kill_cam_pause_seconds | The shortest time between two kill cam shots, 5 to 300 seconds. | 60 |
 
+To turn off the protection after a loading screen, set enabled = false under [safe_loading] in the core rules file, core-rules.toml. The game creates it on the first start, and a change works at once. See [[Quality of Life]]. <!-- plugin/core-rules/skill/safe_arrival.cpp DefaultConfig -->
+
 The item mouse shortcuts are in core-ui-hotkeys.toml. See [[Stash and Inventory]].
 
 <!-- Left out, no doc says a player may edit them: auto-waypoint.toml, stash-page-grid.toml, ruffneckk-auto-pickup.toml,
