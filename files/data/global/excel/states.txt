@@ -238,7 +238,7 @@ bash	235												1																									1												damagepercent	16	11
 passive_regen	236																																																																									
 passive_dmgresist	237																																																																									
 passive_cleanse	238																																																																									
-passive_salvation	239																																																																									
+passive_salvation	239				1						1																		1	1	1			1						1																								2	1									
 staticfield_debuff	240																																										staticfield_debuff																															
 curse_mastery	241																																																																									
 dark_pact	242							1																																								dark_pact_hit														necromancer_corpse_cast												
