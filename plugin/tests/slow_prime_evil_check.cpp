@@ -1,5 +1,6 @@
-// Item slow and Slow Missiles against prime evils (#2004, #2219, BRODIABLO/Diablo#1420): only those two are rejected, only
-// on a monster whose monstats `primeevil` is set, and a service that does not answer leaves the slow on.
+// Item slow, Slow Missiles and Decrepify against prime evils (#2004, #2219, BRODIABLO/Diablo#1420, BRODIABLO/Diablo#2186):
+// only those three are rejected, only on a monster whose monstats `primeevil` is set, and a service that does not answer
+// leaves them on. Life Tap is rejected on PD2's six map bosses alone.
 #include "../core-rules/skill/slow_prime_evil.cpp"
 
 #include <cstdlib>
@@ -13,16 +14,23 @@ using D2RL::Lifecycle::UnitType;
 using pd2::slow::Rule;
 using pd2::slow::RuleFor;
 
-constexpr uint32_t Slowed = 24, InnerSight = 17, Decrepify = 60, SlowMissiles = 87;
+constexpr uint32_t Slowed = 24, InnerSight = 17, AmplifyDamage = 9, LifeTap = 58, Decrepify = 60, SlowMissiles = 87;
 static_assert(RuleFor(Origin::ItemSlow, Slowed, UnitType::Monster) == Rule::ItemSlow);
 static_assert(RuleFor(Origin::Native, SlowMissiles, UnitType::Monster) == Rule::SlowMissiles);
 static_assert(RuleFor(Origin::Native, Slowed, UnitType::Monster) == Rule::None);      // a skill's own slow
 static_assert(RuleFor(Origin::Native, InnerSight, UnitType::Monster) == Rule::None);
-static_assert(RuleFor(Origin::Native, Decrepify, UnitType::Monster) == Rule::None);
+static_assert(RuleFor(Origin::Native, AmplifyDamage, UnitType::Monster) == Rule::None);  // another curse
+static_assert(RuleFor(Origin::Native, Decrepify, UnitType::Monster) == Rule::Decrepify);
+static_assert(RuleFor(Origin::Native, LifeTap, UnitType::Monster) == Rule::LifeTap);
+static_assert(RuleFor(Origin::Native, Decrepify, UnitType::Player) == Rule::None);
+static_assert(RuleFor(Origin::Native, LifeTap, UnitType::Player) == Rule::None);
 static_assert(RuleFor(Origin::ItemSlow, Slowed, UnitType::Player) == Rule::None);
 static_assert(RuleFor(Origin::Native, SlowMissiles, UnitType::Player) == Rule::None);
 
 constexpr uint32_t PrimeClass = 1, PlainClass = 2;
+constexpr uint32_t Zombie = 5, Mephisto = 242;
+// fingermageboss, siegebeastMapBoss, KanemithBoss, willowispboss, RadamentBoss, SharpToothBoss
+constexpr uint32_t LifeTapImmune[] = {764, 1017, 1120, 760, 1121, 1122};
 int g_failures = 0, g_reads = 0;
 bool g_haveRow = true;
 std::string g_log;
@@ -120,31 +128,52 @@ int main() {
 	g_log.clear();
 	Check(Apply(Origin::ItemSlow, Slowed, PrimeClass) == StateAction::Reject, "item slow is kept off a prime evil");
 	Check(Apply(Origin::Native, SlowMissiles, PrimeClass) == StateAction::Reject, "Slow Missiles is kept off a prime evil");
+	Check(Apply(Origin::Native, Decrepify, PrimeClass) == StateAction::Reject, "Decrepify is kept off a prime evil");
 	Check(Apply(Origin::ItemSlow, Slowed, PlainClass) == StateAction::Native, "item slow slows another monster");
+	Check(Apply(Origin::Native, Decrepify, PlainClass) == StateAction::Native, "Decrepify curses another monster");
 	Check(Apply(Origin::Native, SlowMissiles, PlainClass) == StateAction::Native, "Slow Missiles marks another monster");
 	Apply(Origin::ItemSlow, Slowed, PrimeClass);
-	Check(Count("item slow kept off prime evil 1") == 1 && Count("Slow Missiles kept off prime evil 1") == 1, "each rule logs its first refusal once");
+	Check(Count("item slow kept off prime evil 1") == 1 && Count("Slow Missiles kept off prime evil 1") == 1 &&
+	          Count("Decrepify kept off prime evil 1") == 1,
+	      "each rule logs its first refusal once");
 	Check(Count("slow-trace") == 0, "the trace is off at start");
 
 	g_reads = 0;
 	Check(Apply(Origin::Native, InnerSight, PrimeClass) == StateAction::Native, "Inner Sight still marks a prime evil");
-	Check(Apply(Origin::Native, Decrepify, PrimeClass) == StateAction::Native, "a curse still slows a prime evil");
+	Check(Apply(Origin::Native, AmplifyDamage, PrimeClass) == StateAction::Native, "another curse still lands on a prime evil");
+	bool kept = true;
+	for (const uint32_t boss : LifeTapImmune) {
+		kept = Apply(Origin::Native, LifeTap, boss) == StateAction::Reject && kept;
+		kept = Apply(Origin::Native, LifeTap, boss, UnitType::Player) == StateAction::Native && kept;
+	}
+	Check(kept, "Life Tap is kept off PD2's six map bosses, by class");
+	Check(Count("Life Tap kept off map boss 764") == 1 && Count("Life Tap kept off") == 1, "and its first refusal is logged once");
+	Check(Apply(Origin::Native, LifeTap, Mephisto) == StateAction::Native && Apply(Origin::Native, LifeTap, Zombie) == StateAction::Native &&
+	          Apply(Origin::Native, LifeTap, PrimeClass) == StateAction::Native,
+	      "Life Tap still works on a prime evil and on other monsters");
 	Check(Apply(Origin::Native, SlowMissiles, PrimeClass, UnitType::Player) == StateAction::Native &&
-	          Apply(Origin::ItemSlow, Slowed, PrimeClass, UnitType::Player) == StateAction::Native,
+	          Apply(Origin::ItemSlow, Slowed, PrimeClass, UnitType::Player) == StateAction::Native &&
+	          Apply(Origin::Native, Decrepify, PrimeClass, UnitType::Player) == StateAction::Native,
 	      "a player is never immune");
 	Check(g_reads == 0, "other states read no table");
 
 	g_haveRow = false;
 	Check(Apply(Origin::ItemSlow, Slowed, PrimeClass) == StateAction::Native, "a row that is not read leaves the slow on");
-	Apply(Origin::ItemSlow, Slowed, PrimeClass);
+	Check(Apply(Origin::Native, Decrepify, PrimeClass) == StateAction::Native, "and leaves Decrepify on");
 	Check(Count("monstats row 1 not read") == 1, "and is logged once");
 	g_haveRow = true;
 
 	g_trace = true;
 	Apply(Origin::ItemSlow, Slowed, PlainClass);
 	Apply(Origin::Native, SlowMissiles, PrimeClass);
+	Apply(Origin::Native, Decrepify, PrimeClass);
+	Apply(Origin::Native, LifeTap, Mephisto);
+	Apply(Origin::Native, LifeTap, LifeTapImmune[0]);
 	Check(Count("slow-trace: item slow, state 24, origin 4, monster 2 (unit 7), prime evil 0: applied") == 1 &&
-	          Count("slow-trace: Slow Missiles, state 87, origin 0, monster 1 (unit 7), prime evil 1: rejected") == 1,
+	          Count("slow-trace: Slow Missiles, state 87, origin 0, monster 1 (unit 7), prime evil 1: rejected") == 1 &&
+	          Count("slow-trace: Decrepify, state 60, origin 0, monster 1 (unit 7), prime evil 1: rejected") == 1 &&
+	          Count("slow-trace: Life Tap, state 58, origin 0, monster 242 (unit 7), map boss 0: applied") == 1 &&
+	          Count("slow-trace: Life Tap, state 58, origin 0, monster 764 (unit 7), map boss 1: rejected") == 1,
 	      "the trace names the state, the monster and the outcome");
 	return g_failures == 0 ? 0 : 1;
 }

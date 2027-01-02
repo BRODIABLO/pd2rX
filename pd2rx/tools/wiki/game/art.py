@@ -1,5 +1,6 @@
 """Side frames cut from the stone background the mod ships, keeping its corners and borders."""
 
+import functools
 import struct
 
 BACKGROUND = "files/data/hd/global/ui/panel/pd2rx/lightning/settings/padbackground.sprite"
@@ -28,6 +29,7 @@ def cut(background, width, height):
     return width, height, b"".join(rows[:height - EDGE] + rows[-EDGE:])
 
 
+@functools.lru_cache(maxsize=32)  # every build cuts the same few frames
 def half(image):
     """Half size for the low-end art: each pixel is the mean of four."""
     width, height, pixels = image
@@ -35,8 +37,11 @@ def half(image):
     out = bytearray()
     for y in range(0, height - 1, 2):
         top, bottom = pixels[y * stride:(y + 1) * stride], pixels[(y + 1) * stride:(y + 2) * stride]
-        for x in range(0, stride - 7, 8):
-            out.extend((top[x + c] + top[x + 4 + c] + bottom[x + c] + bottom[x + 4 + c] + 2) // 4 for c in range(4))
+        row = bytearray(width // 2 * 4)
+        for c in range(4):
+            row[c::4] = bytes((a + b + d + e + 2) // 4 for a, b, d, e in
+                              zip(top[c::8], top[c + 4::8], bottom[c::8], bottom[c + 4::8]))
+        out += row
     return width // 2, height // 2, bytes(out)
 
 

@@ -3,7 +3,12 @@
 Usage:
     python pd2rx/tools/ci_local.py                       # the working tree, the branch against origin/main
     python pd2rx/tools/ci_local.py --full                # also build the plugins and run their tests
-    python pd2rx/tools/ci_local.py --base <sha> --head <sha>   # a pushed range, as pd2rx/hooks/pre-push passes it
+    python pd2rx/tools/ci_local.py --base <sha> --head <sha>   # a range pushed to main, as pd2rx/hooks/pre-push passes it
+    python pd2rx/tools/ci_local.py --quick --base <sha> --head <sha>   # the same for any other branch
+
+With --quick only BRANCH_STEPS run: the layout ratchet, the rule registry, the player changelog, ruff and the wiki check.
+GitHub CI runs every step before a pull request merges, so a branch push does not repeat them; a push to main meets CI
+only after the code is in, so it runs them all here. A --quick run never takes the build lock and records no pass.
 
 With --head the gate tests that commit, so an uncommitted edit to the files the steps test, even one made during the
 run, can neither fail nor pass a push (BRODIABLO/Diablo#1156). A clean checkout at that commit runs in place, and a
@@ -14,13 +19,13 @@ tree, uncommitted edits included.
 
 The steps are the `ci` job's steps in .github/workflows/pd2rx-ci.yml, minus the runner setup (Environment, Pin the
 toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/test_ci_local.py fails when the two lists
-differ. The plugin build runs only when the range changes plugin/ or toolkit.version, or with --full. The run stops at
-the first failing step, prints its name and output, and exits 1.
+differ. The plugin build runs only when the range changes a file it can read (plugin_needed.py), or with --full. The run
+stops at the first failing step, prints its name and output, and exits 1.
 
-With --head a pass is recorded under the pushed commit's tree ID, whether the plugin step ran, and a hash of this file,
-in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the same tree (a
-rebase or amend that changes no content, the same commit under another branch name, a retry after a failed upload)
-prints `pre-push: tree <id> already passed, skipping` and exits 0 without running a step; GitHub CI still runs
+With --head a pass of the full steps is recorded under the pushed commit's tree ID, whether the plugin step ran, and a
+hash of this file, in `pd2rx-ci-passed` in the git common dir (shared by every worktree, newest 200 kept). A later push of the
+same tree (a rebase or amend that changes no content, the same commit under another branch name, a retry after a failed
+upload) prints `pre-push: tree <id> already passed, skipping` and exits 0 without running a step; GitHub CI still runs
 everything. Any content change is a new tree and runs every step. A failed or interrupted run records nothing.
 
 One plugin build runs per machine at a time (BRODIABLO/Diablo#965, #1862): the compiler is the one heavy resource the
@@ -29,7 +34,7 @@ checkout and run at once with any other run, and a range that needs no plugin bu
 lock while another holds it waits its turn, first come first served (BRODIABLO/Diablo#1569): it says who holds it and
 how many runs are ahead, and gives up with exit 75 after an hour (PD2RX_CI_WAIT sets the limit in seconds).
 
-First a run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the same
+First a full run checks the layout ratchet, the rule registry and the player changelog, which take seconds, on the same
 commit. The full steps run them again, so the gate stays `pd2rx-ci`'s job.
 
 The Wiki step reads the imported wiki text only when `PD2RX_WIKI_CHECKOUT` names a pd2rX-wiki checkout.
@@ -55,6 +60,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import plugin_needed as plugin_inputs  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = ".github/workflows/pd2rx-ci.yml"
 ZEROS = "0" * 40
@@ -68,12 +76,13 @@ QUICK_CHECKOUT = "pd2rx-quick-"
 LIVE_SUFFIX = ".live"  # beside a temporary checkout, locked for as long as its run lives
 STALE_SECONDS = 3600  # a temporary checkout without that file is a killed run's leftover only when this old
 LOCK_NAME = "pd2rx-ci-local.lock"
-PLUGIN_TRIGGERS = ("plugin/", "toolkit.version")
 PASSES_NAME = "pd2rx-ci-passed"  # the trees whose pushes passed every step, in the git common dir
 PASSES_KEPT = 200
 
-# The workflow's runner-setup steps: the machine's job, not the gate's.
-SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages")
+# The workflow's runner-setup steps, the machine's job, its question which plugin_needed() answers here, and the build
+# folder it keeps between runs, which a worktree has anyway.
+SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Plugin inputs", "Last plugin build",
+               "Keep the plugin build")
 
 
 @dataclass(frozen=True)
@@ -85,12 +94,12 @@ class Step:
 
 
 STEPS = (
-    Step("Tool tests", (("python", "-m", "unittest", "discover", "-s", "tools/tests"),),
-         ("python -m unittest discover -s tools/tests",)),
+    Step("Tool tests", (("python", "pd2rx/tools/run_tests.py", "tools/tests"),),
+         ("python pd2rx/tools/run_tests.py tools/tests",)),
     Step("Ruff", (("ruff", "check", "."),), ("ruff check .",)),
     Step("Customization register",
-         (("python", "-m", "unittest", "discover", "-s", "pd2rx/tests"), ("python", "pd2rx/tools/check_customizations.py")),
-         ("python -m unittest discover -s pd2rx/tests", "python pd2rx/tools/check_customizations.py")),
+         (("python", "pd2rx/tools/run_tests.py", "pd2rx/tests"), ("python", "pd2rx/tools/check_customizations.py")),
+         ("python pd2rx/tools/run_tests.py pd2rx/tests", "python pd2rx/tools/check_customizations.py")),
     # CI passes the PR's base branch; the base is always main here.
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),),
          ("python pd2rx/tools/check_changelog.py",)),
@@ -102,13 +111,16 @@ STEPS = (
          ("powershell -NoProfile -ExecutionPolicy Bypass -File plugin\\build.ps1 -Tests",), plugin=True),
 )
 
-# Run before the run joins the queue, so a failure that takes seconds is not found after the wait and the build
+# Run before a full run joins the queue, so a failure that takes seconds is not found after the wait and the build
 # (BRODIABLO/Diablo#1569). STEPS runs them all again.
 QUICK_STEPS = (
     Step("Layout", (("python", "-m", "unittest", "tools/tests/test_layout.py"),), ()),
     Step("Rule registry", (("python", "-m", "unittest", "tools/tests/test_rule_registry.py"),), ()),
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),), ()),
 )
+
+# All that a push to a branch other than main runs (--quick): CI runs STEPS before the merge.
+BRANCH_STEPS = (*QUICK_STEPS, *(step for step in STEPS if step.name in ("Ruff", "Wiki")))
 
 
 # git exports these to a hook so its own helpers find the pushed repository; here they would point every other
@@ -315,7 +327,7 @@ def changed_paths(repo: Path, base: str | None, head: str) -> list[str]:
 
 
 def plugin_needed(paths: list[str], full: bool = False) -> bool:
-    return full or any(p.startswith(PLUGIN_TRIGGERS) for p in paths)
+    return full or any(map(plugin_inputs.reads, paths))
 
 
 class CheckoutFailed(Exception):
@@ -451,7 +463,7 @@ def run_steps(steps, repo: Path, env: dict, tools: dict, run_plugin: bool, runne
     plugin step runs inside `build_turn()`, the machine's lock, and is skipped when that yields true."""
     for step in steps:
         if step.plugin and not run_plugin:
-            print(f"skip {step.name}: no change under plugin/ or to toolkit.version (--full runs it)", flush=True)
+            print(f"skip {step.name}: no change the plugin build reads (--full runs it)", flush=True)
             continue
         with build_turn() if step.plugin else contextlib.nullcontext() as passed:
             if passed:
@@ -466,7 +478,8 @@ def run_step(step: Step, repo: Path, env: dict, tools: dict, runner) -> bool:
     for argv in step.commands:
         # On Windows, a test that restores os.environ can drop empty values from the native environment.
         # Git then receives GIT_CONFIG_COUNT but cannot find the matching GIT_CONFIG_VALUE.
-        child_env = fixture_environment(env) if argv[:3] == ("python", "-m", "unittest") else env
+        tests = argv[:3] == ("python", "-m", "unittest") or argv[:2] == ("python", "pd2rx/tools/run_tests.py")
+        child_env = fixture_environment(env) if tests else env
         argv = [tools.get(argv[0], argv[0]), *argv[1:]]
         result = runner(argv, cwd=repo, env=child_env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if result.returncode:
@@ -480,7 +493,9 @@ def run_step(step: Step, repo: Path, env: dict, tools: dict, runner) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--full", action="store_true", help="also run the plugin build and tests")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--full", action="store_true", help="also run the plugin build and tests")
+    scope.add_argument("--quick", action="store_true", help="run only the quick checks of a push to a branch")
     parser.add_argument("--base", help="the remote's current commit for the pushed ref (zeros: a new branch)")
     parser.add_argument("--head", help="the commit being pushed: the steps run on a temporary checkout of it, not on "
                                        "the working tree (default: the working tree, compared at HEAD)")
@@ -492,6 +507,8 @@ def main(argv: list[str] | None = None) -> int:
     if key and key in passed_keys(REPO):
         print(f"pre-push: tree {key[0][:12]} already passed, skipping", flush=True)
         return 0
+    if args.quick:  # not recorded: a later push of this tree to main runs every step
+        return on_pushed_commit(args, lambda tree: run_in(tree, False, BRANCH_STEPS), QUICK_CHECKOUT)
     code = quick_checks(args)
     if code:
         return code

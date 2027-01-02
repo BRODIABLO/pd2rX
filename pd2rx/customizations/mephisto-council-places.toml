@@ -1,0 +1,50 @@
+# --- BRODIABLO/Diablo#2183: Mephisto's three council members stand where Project Diablo 2 puts them.
+# D2R reads its own DS1 for a path its storage holds, so the edited preset has a path of its own.
+# PD2R's `next` has the same difference. Drop this file once PD2R carries it.
+
+[[change]]
+id = "mephisto-council-places-ds1"
+kind = "file"
+file = "files/data/global/tiles/pd2rx/mephcomp.ds1"
+why = "D2R's Act3/Travincal/MephComp.ds1 with Bremm, Wyand and Maffer at PD2's places: six numbers differ."
+verify = "pd2rx/tests/test_council_places.py."
+
+[[change]]
+id = "mephisto-council-places-preset"
+kind = "file"
+file = "files/data/hd/env/preset/pd2rx/mephcomp.json"
+why = "Byte copy of D2R's HD preset of the room: D2R takes a DS1's walls and buildings from the preset at its path."
+verify = "pd2rx/tests/test_council_places.py."
+
+[[change]]
+id = "mephisto-council-places-row"
+kind = "row"
+file = "files/data/global/excel/lvlprest.txt"
+key = { Name = "Act 3 - Mephisto Complex" }
+cells = { File1 = "pd2rx/mephcomp.ds1" }
+why = "Level 102 is this one preset, so the row picks the edited DS1."
+verify = "Go to level 102; Bremm, Wyand and Maffer stand near Mephisto, and the room has its walls."
+
+[[change]]
+id = "mephisto-council-places-gate"
+kind = "file"
+file = "docs/deviations/10-gate-lvlprest.md"
+contains = ["`lvlprest.act 3 - mephisto complex.file1`"]
+why = "The preset's path differs from PD2's, on purpose."
+verify = "py -3.12 -B tools/pd2_diff.py --scope alpha does not list the cell."
+
+[[change]]
+id = "mephisto-council-places-precheck"
+kind = "file"
+file = "tools/pd2_merge.py"
+contains = ["pd2rx/mephcomp.ds1", "pd2rx/mephcomp.json"]
+why = "The release precheck took the room's two files for retired converter output."
+verify = "Run tools/tests/test_no_converter.py."
+
+[[change]]
+id = "mephisto-council-places-precheck-test"
+kind = "file"
+file = "tools/tests/test_no_converter.py"
+contains = ["test_the_council_room_is_allowed"]
+why = "Only these two files are allowed, not the whole folder."
+verify = "Run tools/tests/test_no_converter.py."

@@ -2,7 +2,8 @@
 from, so it is written out here. A page shows once it is written; one without a place here stops the build."""
 
 CLASSES = ("Amazon", "Assassin", "Barbarian", "Druid", "Necromancer", "Paladin", "Sorceress", "Warlock")
-CLASS_PAGES = tuple(f"All {name} Skills" for name in CLASSES)  # an entry that lists its trees
+# an entry that lists its trees or, for the mercenaries, its acts
+CLASS_PAGES = (*(f"All {name} Skills" for name in CLASSES), "Mercenary Skills")
 
 
 def _same(*names):
@@ -19,8 +20,11 @@ MENU = (
                    "Soul Shards and Beacon", "Splash Tiers", "pd2rX Mercenaries", "Companions", "Multiplayer",
                    "Campaign Changes", "Skill Previews", "Skill Controls", "Appearance and Sound",
                    "Changes from PD2")),
-    ("Topics", _same("General Changes", "Game Mechanics", "Breakpoints", "Recipes", "Crafting", "Corruptions",
-                     "Item Bases", "Item Affixes", "Zones", "Maps", "Monsters", "Mercenaries")),
+    ("Topics", _same("General Changes", "Game Mechanics",
+                     "Game Mechanics 2", "Breakpoints", "Wereform", "OSkill Wereform",
+                     "OSkill Wereform 2", "Thresholds", "Recipes", "Crafting", "Corruptions",
+                     "Item Bases", "Armor Bases", "Item Affixes", "Zones", "Maps", "Individual Maps", "Monsters",
+                     "Pinnacle Bosses", "Mercenaries")),
     ("Skills", (("Skill Changes", "Skill Overview"), *zip(CLASS_PAGES, CLASSES),
                 ("Mercenary Skills", "Mercenary Skills"), ("Item Skills", "Item-Only Skills"))),
     ("Weapons", _same("All Unique Weapons", "Axes", "Maces", "Swords", "Daggers", "Throwing", "Spears", "Polearms",

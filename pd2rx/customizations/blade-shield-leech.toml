@@ -1,0 +1,51 @@
+# --- BRODIABLO/Diablo#2179: Blade Shield leeches a quarter of the life and mana leech, as PD2 does; PD2R gives it all.
+# Offer upstream; drop this file once PD2R carries it. The SDK service that would replace it: D2RLoader/PluginSDK#171.
+
+[[change]]
+id = "blade-shield-leech-hook"
+kind = "file"
+file = "plugin/core-rules/skill/leech.cpp"
+contains = ["RedirectCall(context, ShieldCallPattern, ShieldCallAt,", "life = pd2::blade_shield::Leech(life, t_shield.Current());", "mana = pd2::blade_shield::Leech(mana, t_shield.Current());"]
+why = "PD2's callback 0x103038f0 adds the leech twice and divides it by 8. D2R's damage block does not name the skill and no SDK 0.6.0 event gives a hit's leech, so Blade Shield's own call to the hit apply marks its hit and the leech redirect PD2R already has divides it."
+verify = "Core-rules logs 'leech: pd2 reductions on' at load. At 40% life leech in Normal, an Attack hit gives 0.40 of its damage and a Blade Shield hit 0.10."
+
+[[change]]
+id = "blade-shield-leech-rule"
+kind = "file"
+file = "plugin/common/blade_shield_leech.h"
+contains = ["constexpr uint32_t LeechDivisor = 4;", "auto BeginEvents() noexcept -> bool { return Swap(current_, Swap(next_, false)); }"]
+why = "The quarter and the mark of Blade Shield's own hit, without engine types (BRODIABLO/Diablo#2179)."
+verify = "plugin/tests/blade_shield_leech_check.cpp."
+
+[[change]]
+id = "blade-shield-leech-check"
+kind = "file"
+file = "plugin/tests/blade_shield_leech_check.cpp"
+contains = ["12% leech gives Blade Shield 3%", "another hit keeps its leech", "a hit inside Blade Shield's hit is not Blade Shield's"]
+why = "Host check of the quarter and of which hit gets it (BRODIABLO/Diablo#2179)."
+verify = "plugin/build.ps1 -Tests runs blade_shield_leech_check."
+
+[[change]]
+id = "blade-shield-leech-hook-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["Blade Shield takes a quarter of both"]
+excludes = ["it is a melee hit in PD2 and D2R"]
+why = "The row called Blade Shield a melee hit in PD2; PD2 reduces its leech (BRODIABLO/Diablo#2179)."
+verify = "The 'Leech reductions' row names Blade Shield's quarter."
+
+[[change]]
+id = "blade-shield-leech-patch-record"
+kind = "file"
+file = "docs/pd2/patch-table/records-outside-range-2.md"
+contains = ["Blade Shield's srvdo 54 uses the same area hit, so the callback is live"]
+why = "The record said no PD2 skill uses the callback (BRODIABLO/Diablo#2179)."
+verify = "The `+0x935bc` row names srvdo 54."
+
+[[change]]
+id = "blade-shield-leech-layout-baseline"
+kind = "file"
+file = "tools/tests/layout_baseline.json"
+contains = ["docs/features/core-rules/server-rules-1.md: 3c33ca49af2e"]
+why = "The baseline names a long table row by its hash; the leech row's text changed (BRODIABLO/Diablo#2179)."
+verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"

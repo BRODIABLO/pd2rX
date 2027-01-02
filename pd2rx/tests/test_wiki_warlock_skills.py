@@ -12,6 +12,9 @@ from wiki import content, snapshot  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.site import renderer_of  # noqa: E402
 
+# the `git archive` of HEAD in the snapshot test (pd2rx/tools/proofs.py)
+CHILD_READS = tuple(path if Path(path).suffix else f"{path}/" for path in snapshot.PATHS)
+
 
 @cache
 def built():

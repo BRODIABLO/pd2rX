@@ -1,0 +1,44 @@
+# --- BRODIABLO/Diablo#2056: Teleport, Hurricane and Armageddon can be cast in town.
+
+[[change]]
+id = "town-casts-teleport"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Teleport" }
+cells = { "InTown" = "1" }
+why = "The owner opened the cast in all five towns, as Shout and Thunder Storm already are (BRODIABLO/Diablo#2056)."
+verify = "python -m unittest discover -s pd2rx/tests -p test_town_casts.py"
+
+[[change]]
+id = "town-casts-armageddon"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Armageddon" }
+cells = { "InTown" = "1" }
+why = "The owner opened the cast in all five towns, as Shout and Thunder Storm already are (BRODIABLO/Diablo#2056)."
+verify = "python -m unittest discover -s pd2rx/tests -p test_town_casts.py"
+
+[[change]]
+id = "town-casts-hurricane"
+kind = "row"
+file = "files/data/global/excel/skills.txt"
+key = { "skill" = "Hurricane" }
+cells = { "InTown" = "1" }
+why = "The owner opened the cast in all five towns, as Shout and Thunder Storm already are (BRODIABLO/Diablo#2056)."
+verify = "python -m unittest discover -s pd2rx/tests -p test_town_casts.py"
+
+[[change]]
+id = "town-casts-deviation"
+kind = "file"
+file = "docs/deviations/01-features-cut.md"
+contains = ["| Teleport, Hurricane and Armageddon can be cast in town | cut |"]
+why = "The table-diff gate needs the three InTown cells listed (BRODIABLO/Diablo#2056)."
+verify = "Read the row."
+
+[[change]]
+id = "town-casts-gate"
+kind = "file"
+file = "docs/deviations/10-gate-skills.md"
+contains = ["`skills.Teleport.InTown` `skills.Hurricane.InTown` `skills.Armageddon.InTown`"]
+why = "The table-diff gate needs the three InTown cells listed (BRODIABLO/Diablo#2056)."
+verify = "Read the row."
