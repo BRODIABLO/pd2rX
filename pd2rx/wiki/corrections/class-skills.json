@@ -1025,8 +1025,8 @@
     "section": "Summon Grizzly",
     "wiki_sha": "3abae4aba062b7ee",
     "find": "Grizzlies choose between normal Attacks (85%) and a [[Bash]]-like Skill (15%) that has Knockback and a 0.6 second (15 frame) Stun. ",
-    "text": "Grizzlies choose evenly between normal Attacks and a Bash-like Skill that has Knockback and a 0.6 second (15 frame) Stun.",
-    "why": "The same AI and monstats cells in PD2: the AI picks either with equal chance; the wiki took the cell of another parameter."
+    "text": "Grizzlies also use a Bash-like Skill that has Knockback and a 0.6 second stun.",
+    "why": "skills.txt BearSmite Param1 15, ResultFlags 8; the split between the two attacks is not proven."
   },
   {
     "page": "Summoning Skills",
@@ -1619,14 +1619,6 @@
     "find": "Total time between attacks is ~2-3.5 seconds (AI Delay, Targeting & Repositioning, Attack Animation)",
     "text": "Ravens attack about every 2 to 3.5 seconds, sometimes slower.",
     "why": "Measured in game 2027-01-01: 48 gaps, 41 of them 52 to 88 frames, 7 of them 96 to 122."
-  },
-  {
-    "page": "Summoning Skills",
-    "section": "Poison Creeper",
-    "wiki_sha": "0378850a14cdce1d",
-    "find": ": Each vine patch \"growth\" spawns two more vine patches in a random outward direction from the center patch 0.36 seconds (9 frames) after the previous patch.",
-    "text": "A new growth appears every 0.36 seconds (9 frames): 3 growths at level 1, +1 per level, up to 24 at level 22.",
-    "why": "skills.txt and missiles.txt, the same rows in PD2. How many patches a growth leaves is not proven."
   },
   {
     "page": "Summoning Skills",
