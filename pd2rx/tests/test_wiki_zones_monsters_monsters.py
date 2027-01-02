@@ -59,12 +59,25 @@ class TextTests(unittest.TestCase):
 
     def test_open_statements_and_held_back_rates_are_off(self):
         shown = " ".join(map(text, self.entries.values()))
-        for gone in ("sub level 20", "Dolls", "Terror, Confuse", "Sanctuary", "closer to Mephisto", "19,770",
-                     "63,036", "Static Field", "1 in 75", "1 in 50 in Tier 2", "temporary invulnerability",
+        for gone in ("sub level 20", "smaller radius", "Terror, Confuse", "Sanctuary", "closer to Mephisto", "19,770",
+                     "63,036", "or skeletons", "All ubers regenerate", "not shown beneath", "1 in 75", "1 in 50 in Tier 2", "temporary invulnerability",
                      "Burning Souls", "Decayed Highlands", "{bloodraven}", "[[Monsters", "[[Desec"):
             self.assertNotIn(gone, shown)
         for kept in ("115,658", "300% damage to summons", "about 13 yards", "lasts about 20 seconds"):
             self.assertIn(kept, shown)
+
+    def test_the_settled_lines_are_on(self):
+        shown = " ".join(map(text, self.entries.values()))
+        for line in ("Dolls explode about one second after they die, in a radius of 4.",
+                     "Immune to Dim Vision and Terror", "such as Diablo-Clone's skeletons",
+                     "Uber Izual, Lilith and Uber Duriel regenerate life in proportion to their maximum life",
+                     "ordinary hits do not", "Prevent Monster Heal does not affect the six classic Ubers",
+                     "None of the six classic Ubers is immune to a damage type",
+                     "heals the boss by 20% of its maximum life",
+                     "Static Field does no damage to Diablo-Clone, Rathma, Mendeln or Lucion",
+                     "a block stops the whole hit", "The arena's stone pillars, the soul pillars",
+                     "halves the poison damage per second, not its length"):
+            self.assertIn(line, shown.replace("[[", "").replace("]]", ""))
 
 
 @unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")

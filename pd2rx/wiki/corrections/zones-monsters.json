@@ -211,14 +211,6 @@
     "page": "Zones",
     "section": "Level 85 Zone Info",
     "wiki_sha": "54cd7169012b6d03",
-    "find": "|-\n| Stony Tomb 2 ||  ||  ||  || 2 || 0 + 1 || 0 + 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Horror (120 Lightning), Creeping Feature (108 Cold 100 Poison) and Minions (100+ Poison) -->\n",
-    "text": "",
-    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
-  },
-  {
-    "page": "Zones",
-    "section": "Level 85 Zone Info",
-    "wiki_sha": "54cd7169012b6d03",
     "find": "|-\n| Halls of the Dead 3 ||  ||  || 1 || 1 || 2 + 1 || 4 || A2 Dry Hills || 82\n",
     "text": "",
     "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
@@ -580,8 +572,8 @@
     "section": "Regular Monsters",
     "wiki_sha": "5deb9d9074cc9295",
     "find": "* Dolls have a small delay before exploding when killed, their explosion has a smaller radius, and it deals less damage\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* Dolls explode about one second after they die, in a radius of 4.\n",
+    "why": "LEFT-OFF-CODE-23: DollMeteor on death, radius 4 and a 25 frame missile in the tables; the comparisons are open."
   },
   {
     "page": "Monsters",
@@ -612,8 +604,8 @@
     "section": "Prime Evils",
     "wiki_sha": "be536189aa75827a",
     "find": "Immune to Dim Vision, Terror, Confuse, and Attract",
-    "text": "Immune to Dim Vision",
-    "why": "Dim Vision checked in game; the other three are untested."
+    "text": "Immune to Dim Vision and Terror. Some of the Prime Evils' minions are not, such as Diablo-Clone's skeletons",
+    "why": "LEFT-OFF-CODE-23: the boss and switchai test of the curse; Confuse and Attract are not read in D2R."
   },
   {
     "page": "Monsters",
@@ -707,9 +699,9 @@
     "page": "Monsters",
     "section": "Ubers",
     "wiki_sha": "1dc8dd851d6f07a8",
-    "find": " Monsters do not regenerate life while being damaged, so continuous damage such as Poison Damage or Open Wounds will halt their regeneration entirely. Prevent Monster Heal does not affect ubers. Note that ubers' immunities are not shown beneath their name like they are for other monsters.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "find": "All ubers regenerate life like most monsters, but their high life means they regenerate substantially more per second than most. Monsters do not regenerate life while being damaged, so continuous damage such as Poison Damage or Open Wounds will halt their regeneration entirely. Prevent Monster Heal does not affect ubers. Note that ubers' immunities are not shown beneath their name like they are for other monsters.",
+    "text": "Uber Izual, Lilith and Uber Duriel regenerate life in proportion to their maximum life; the Ubers in Uber Tristram, Rathma and Lucion do not. Poison and Open Wounds stop a monster's natural regeneration while they last; ordinary hits do not. Prevent Monster Heal does not affect the six classic Ubers. None of the six classic Ubers is immune to a damage type.",
+    "why": "LEFT-OFF-CODE-26: DamageRegen, the states that stop it, NoPreventMonsterHeal; monstats resistances up to 95."
   },
   {
     "page": "Monsters",
@@ -764,8 +756,8 @@
     "section": "Pinnacle Bosses",
     "wiki_sha": "d2ec3bb57c1d52d4",
     "find": " Returning grants temporary invulnerability to recover your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry removes your pre-buffs and heals the boss by 20% of its maximum life.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals the boss; no game check of the protection yet."
   },
   {
     "page": "Pinnacle Bosses",
@@ -780,24 +772,24 @@
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": " Entering a Tier 0 portal grants temporary invulnerability while you get your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry through them removes your pre-buffs and heals the boss by 20% of its maximum life.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals the boss; no game check of the protection yet."
   },
   {
     "page": "Pinnacle Bosses",
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": "* [[Static Field]] does not damage Diablo-Clone or skeletons.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* [[Static Field]] does no damage to Diablo-Clone, Rathma, Mendeln or Lucion.\n",
+    "why": "LEFT-OFF-CODE-34: the six monsters plugin/core-rules/skill/static_field.cpp leaves out."
   },
   {
     "page": "Pinnacle Bosses",
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": "Firestorm and Lightning hose are both blockable, but do not proc \"on blocking\" events.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "Firestorm and Lightning hose can both be blocked, and a block stops the whole hit, including its fire or lightning damage. These blocks do not trigger \"on blocking\" effects.\n",
+    "why": "LEFT-OFF-CODE-35 row 1: both missiles have physical damage and no GetHit or KnockBack."
   },
   {
     "page": "Pinnacle Bosses",
@@ -836,8 +828,8 @@
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": "* The novas consist of outward-moving projectiles that pillars (or bodies) can intercept.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* The novas are made of outward-moving projectiles. The arena's stone pillars, the soul pillars, players and Diablo-Clone's skeletons stop them.\n",
+    "why": "LEFT-OFF-CODE-35 row 2: ubernova CollideKill and CollideFriend 1, the arena's DS1 pillar flags."
   },
   {
     "page": "Pinnacle Bosses",
@@ -852,8 +844,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " Entering grants temporary invulnerability while you recover your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry through them removes your pre-buffs and heals the boss by 20% of its maximum life.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals the boss; no game check of the protection yet."
   },
   {
     "page": "Pinnacle Bosses",
@@ -884,8 +876,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " As of S13 your poison length is also halved, which means poison builds will deal less damage than non-poison builds.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " The shared-damage rule halves the poison damage per second, not its length: each boss takes the halved poison for the same time. Separately, Rathma and Mendeln have 30% poison length reduction in Hell, during the whole fight.",
+    "why": "LEFT-OFF-CODE-34: rathma_life.cpp halves the rate; monprop res-pois-len 30 in Hell."
   },
   {
     "page": "Pinnacle Bosses",
@@ -932,8 +924,8 @@
     "section": "Lucion",
     "wiki_sha": "a002e212b649515d",
     "find": " Entering grants temporary invulnerability while you recover your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry through them removes your pre-buffs and heals the boss by 20% of its maximum life.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals the boss; no game check of the protection yet."
   },
   {
     "page": "Pinnacle Bosses",
@@ -1044,8 +1036,8 @@
     "section": "General",
     "wiki_sha": "9a1bdfd0c92973f1",
     "find": "* Mercenaries inherit the player's Magic and Gold Find when they kill enemies (e.g. if the player has 200% MF and the merc has 100% MF, the merc's total MF will be 300%)\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* When a mercenary makes the kill, its Magic Find and Gold Find are added to yours: with 200% on you and 100% on the mercenary, the kill counts 300%.\n",
+    "why": "LEFT-OFF-CODE-29: the drop adds the killer's and the owner's stats."
   },
   {
     "page": "Mercenaries",
@@ -1083,14 +1075,6 @@
     "page": "Mercenaries",
     "section": "Equipment",
     "wiki_sha": "2c11e021cbff7c9c",
-    "find": ", & Barbarian helms",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
     "find": "* Mercenaries can get set bonuses when equipping multiple set items.\n",
     "text": "",
     "why": "Not proven yet: left off."
@@ -1123,25 +1107,17 @@
     "page": "Mercenaries",
     "section": "Stats",
     "wiki_sha": "b9cfef6dcada1b53",
-    "find": "* <span class=\"nmod\">Mercenary stats have been adjusted:</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
     "find": "** <span class=\"nmod\">Stat scaling has been improved to be more consistent throughout the game</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "** Mercenaries gain less damage per level than in the original game: Rogue Scouts, Desert Guards and Barbarians (Iron Wolves have no change).\n",
+    "why": "LEFT-OFF-CODE-37: hireling.txt Dmg/Lvl against 1.13c."
   },
   {
     "page": "Mercenaries",
     "section": "Stats",
     "wiki_sha": "b9cfef6dcada1b53",
     "find": "** <span class=\"nmod\">Desert Guards and Barbarian mercenaries now gain slightly less damage per level</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "** Their Life, Defense, Strength, Dexterity and Attack Rating per level are as in the original game.\n",
+    "why": "LEFT-OFF-CODE-37: those hireling.txt columns equal 1.13c."
   },
   {
     "page": "Mercenaries",
@@ -1238,5 +1214,13 @@
     "find": "See PD2's data files [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel] for updated info when game changes are made. General mercenary info is in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel/Hireling.txt Hireling.txt] and merc-specific skills are alongside other skills in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s12/global/excel/Skills.txt Skills.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet.\n\nIf the files in these locations are not up to date, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.",
     "text": "The numbers on this page are read from pd2rX's hireling.txt and skills.txt, in files/data/global/excel.",
     "why": "The wiki pointed at PD2's data files."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Flayer Dungeon 2 ||",
+    "text": "| Flayer Dungeon 1 || 1 ||  || 2 || 1 || 3 || 3 || A3 Flayer Jungle || 81\n|-\n| Flayer Dungeon 2 ||",
+    "why": "LEFT-OFF-CODE-30 row 4: a level 85 zone the chart lacks, with the monster lists of Flayer Dungeon 2."
   }
 ]

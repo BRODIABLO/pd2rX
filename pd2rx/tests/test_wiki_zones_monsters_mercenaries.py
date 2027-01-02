@@ -55,10 +55,12 @@ class TextTests(unittest.TestCase):
 
     def test_corrected_statements_show_and_open_ones_are_off(self):
         for kept in ("amulet and two rings.", "either kind of quiver", "level 80 or above",
-                     "66% pierce", "HP: 40 Def: 62 Resist: 83", "[[pd2rX Mercenaries]]"):
+                     "66% pierce", "HP: 40 Def: 62 Resist: 83", "[[pd2rX Mercenaries]]",
+                     "Barbarian helms", "the kill counts 300%", "gain less damage per level than in the original",
+                     "Iron Wolves have no change", "Attack Rating per level are as in the original"):
             self.assertIn(kept, self.shown)
-        for gone in ("improved AI", "summon skills", "set bonuses", "is doubled", "Barbarian helms", "Gold Find",
-                     "Scaling", "less damage per level", "advanced character", "breakpoints", "mana cost",
+        for gone in ("improved AI", "summon skills", "set bonuses", "is doubled",
+                     "Scaling", "advanced character", "breakpoints", "mana cost",
                      "further reduced", "MercAuras", "exiledagain", "regardless of which difficulty they're",
                      "Def: 18 "):
             self.assertNotIn(gone.lower(), self.shown.lower())

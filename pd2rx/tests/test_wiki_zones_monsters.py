@@ -99,9 +99,11 @@ class WikiTextTests(unittest.TestCase):
         chart = {row[0]: row[1:7] for row in rows[1:]}
         self.assertEqual(chart["Catacombs 3"], ["", "", "2", "1", "1", ""])
         self.assertEqual(chart["Claw Viper Temple 1"][-1], "2")
-        for name in ("Stony Tomb 1", "Stony Tomb 2", "Halls of the Dead 3"):
+        self.assertEqual(chart["Stony Tomb 2"], ["", "", "", "2", "0 + 1", "0 + 1"])
+        self.assertEqual(chart["Flayer Dungeon 1"], ["1", "", "2", "1", "3", "3"])
+        for name in ("Stony Tomb 1", "Halls of the Dead 3"):
             self.assertNotIn(name, chart)
-        self.assertEqual(len(chart), 45)  # the wiki's 48 rows without the three
+        self.assertEqual(len(chart), 47)  # the wiki's 48 rows without the two, and Flayer Dungeon 1
 
     def test_statements_a_check_still_decides_stay_off(self):
         said = json.dumps([entry["blocks"] for entry in self.entries.values()])
