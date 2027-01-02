@@ -117,3 +117,6 @@ file = "tools/tests/layout_baseline.json"
 contains = ["docs/features/core-rules/server-rules-2.md: 460d6cc23bdc"]
 why = "The baseline names a long table row by its hash; the crushing blow row's text changed (BRODIABLO/Diablo#1591)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

@@ -39,3 +39,6 @@ file = "docs/pd2/patch-table/records-outside-range-2.md"
 contains = ["D2RLoader setting `baal_wave_delay_frames = 125`"]
 why = "BRODIABLO/Diablo#1425: the +0xa8534 record no longer names the removed rule file."
 verify = "The row names baal_wave_delay_frames."
+
+[[wiki]]
+skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"

@@ -85,3 +85,9 @@ kind = "file"
 file = "plugin/tests/blade_glow_check.cpp"
 contains = ["empty hands and every other weapon class do not glow"]
 why = "Host check of when the glow shows (BRODIABLO/Diablo#1868)."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Holy Sword makes the two-handed sword glow white."

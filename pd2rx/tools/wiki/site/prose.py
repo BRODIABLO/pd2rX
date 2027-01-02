@@ -6,9 +6,9 @@ from html import escape
 from .page import file_name
 
 HEADING = 2  # no heading of its own before the entries
-MARKUP = re.compile(r"(\[\[[^\]]*\]\]|\[https?://[^\]]*\]|\*\*[^*]+\*\*|\{pd2rX\})")
+MARKUP = re.compile(r"(\[\[[^\]]*\]\]|\[https?://[^\]]*\]|\*\*[^*]+\*\*)")
 # The builder puts "This page lists all ..." under every title, which says nothing true about a written page.
-STYLE = "<style>main>h1:first-child+p{display:none}.rx{color:#c7b377;border:1px solid;padding:0 3px}</style>"
+STYLE = "<style>main>h1:first-child+p{display:none}</style>"
 
 
 def key(entries):
@@ -32,8 +32,6 @@ def inline(text, links):
         elif part.startswith("[http"):
             address, _, label = part[1:-1].partition(" ")
             out.append(f'<a href="{escape(address)}">{escape(label or address)}</a>')
-        elif part == "{pd2rX}":
-            out.append(' <small class="rx">pd2rX</small>')
         elif part.startswith("**") and len(part) > 4:
             out.append(f"<b>{inline(part[2:-2], links)}</b>")
         else:

@@ -39,3 +39,6 @@ file = "pd2rx/wiki/pages/pd2rx-features/Main_Page.md"
 contains = ["# Welcome to the pd2rX Wiki", "[[New pd2rX Items]]"]
 why = "The Main Page says what pd2rX is and links to each part of the wiki."
 verify = "The website's mainpage.html and the in-game Main Page show it."
+
+[[wiki]]
+skip = "the wiki itself"

@@ -7,6 +7,7 @@
 #include "item_notes/map_danger.h"
 #include "item_notes/map_value.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <initializer_list>
@@ -65,6 +66,33 @@ static void CharacterLimits() {
 	check("res: 10 lost is red on a dungeon", of(S::FireRes, -10, Kind::Dungeon) == C::Red);
 	check("res: overcap soaks the roll", ResistLost(95, 0, -20, 0) == 0 && ResistLost(95, 0, -25, 0) == 5);
 	check("res: the map's maximum lowers the cap", ResistLost(80, 0, -10, -5) == 0);
+	check("res: no cap is over 90", ResistLost(95, 30, -5, 0) == 0 && ResistLost(95, 30, -10, 0) == 5);
+	// +30 maximum and 90 resistance as the game stores them: core-rules holds the maximum stat at 15, and a map takes 10 off.
+	// The maximum stays 90 there, so a roll costs its full value
+	const auto wearer = [](int map) {
+		const auto stored = [map](int stat) { return stat >= 39 && stat <= 44 ? (stat % 2 != 0 ? 190 : 30 + map) : 0; };
+		const auto limited = [stored](int stat) { return stat >= 39 && stat <= 44 && stat % 2 == 0 ? std::min(stored(stat), 15) : stored(stat); };
+		const auto fromMap = [map](int stat) { return stat >= 39 && stat <= 44 && stat % 2 == 0 ? map : 0; };
+		Character who = CharacterStats(limited, stored);
+		who.fireRes += HellResistPenalty;
+		who.coldRes += HellResistPenalty;
+		who.lightRes += HellResistPenalty;
+		return WithoutMap(who, CharacterStats(fromMap, fromMap));
+	};
+	for (const int inside : {0, -10, -20}) {
+		const Character who = wearer(inside);
+		const auto on = [&](int roll, S stat) {
+			return CharacterColours(Kind::Tier1, With({{stat, roll}, {S::MaxFireRes, -10}, {S::MaxColdRes, -10}, {S::MaxLightRes, -10}}),
+			                        who, 87, 4180)[static_cast<size_t>(stat)];
+		};
+		const std::string where = "max res +30, in a map of " + std::to_string(inside) + ": ";
+		check(where + "the whole maximum is read", who.maxFireRes == 30 && who.maxColdRes == 30 && who.maxLightRes == 30);
+		for (const S stat : {S::FireRes, S::ColdRes, S::LightRes}) {
+			check(where + "-4 is plain", on(-4, stat) == C::None);
+			check(where + "-14 is red", on(-14, stat) == C::Red);
+			check(where + "-15 is purple", on(-15, stat) == C::Purple);
+		}
+	}
 	// the game stops at -100
 	check("res: -95 with -15 loses 5", ResistLost(-95, 0, -15, 0) == 5);
 	check("res: -100 loses nothing", ResistLost(-100, 0, -15, 0) == 0 && ResistLost(-130, 0, -15, 0) == 0);

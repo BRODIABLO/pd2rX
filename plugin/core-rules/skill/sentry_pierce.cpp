@@ -2,6 +2,7 @@
 #include "common.h"
 #include "registry.h"
 #include "log.h"
+#include "resistance_rules.h"
 #include "sentry_pierce.h"
 
 #include <D2RLPlugin/combat.h>
@@ -99,6 +100,7 @@ void ReadSource(const D2RL::PluginContext* context, D2RL::Native::Game* nativeGa
 // without the pierce. Base damage (with mastery), flat reduction, absorb and the target's own resistance stay as they are.
 void Mitigation(const D2RL::PluginContext* context, D2RL::Combat::MitigationEvent* event, void*) noexcept {
 	namespace combat = D2RL::Combat;
+	pd2::resist::t_unpierced = {};  // the last event's
 	if (event == nullptr || event->structSize < combat::MitigationEventMinimumResistanceFieldEnd ||
 	    !IsElementalPierce(PierceStat(event->type))) {
 		return;
@@ -129,6 +131,9 @@ void Mitigation(const D2RL::PluginContext* context, D2RL::Combat::MitigationEven
 	const int32_t before = event->resistance;
 	if (source.sentry) {
 		event->resistance = pd2::sentry::WithoutPierce(hit);
+		if (hit.pierce > 0) {  // resistance_rules.cpp halves it before the floor
+			pd2::resist::t_unpierced = {.set = true, .beforeFloor = hit.beforeFloor + hit.pierce};
+		}
 	}
 	if (trace) {
 		plog::Info("sentry-pierce: %s hit from %s (unit type %d, class %d): attacker pierce %d -> %d, target resistance %d -> %d "

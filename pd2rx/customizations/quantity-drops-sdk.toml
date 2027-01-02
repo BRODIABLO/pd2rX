@@ -49,3 +49,6 @@ file = "tools/tests/test_uber_drops.py"
 contains = ['"QuantityDrops(death)",  # pd2rX: before any extra roll']
 why = "PD2R's map boss shower rolls a treasure class at the dying boss. Item Quantity repeats the class noted for the boss's own drop, so it must run first."
 verify = "py -3.12 -m unittest discover -s tools/tests -p test_uber_drops.py passes. In game, a map boss with a shower killed with Item Quantity logs its own class in 'item quantity: first extra roll'."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

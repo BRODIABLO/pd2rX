@@ -23,3 +23,6 @@ file = "docs/player-persistence.md"
 contains = ["starts on any 1.4.x Loader that still has every function it uses"]
 why = "BRODIABLO/Diablo#1412: the setup section names the functions rule instead of the 1.4.0 core stamp."
 verify = "Read the Authenticated direct TCP/IP section."
+
+[[wiki]]
+skip = "how the plugins are built and reach the engine; no rule changes"

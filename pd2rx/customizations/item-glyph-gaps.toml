@@ -1643,3 +1643,6 @@ file = "tools/tests/test_anya_orb_names.py"
 contains = ['BRODIABLO/Diablo#1381']
 why = "The Anya orb names keep the native gold marker and now carry the orb pictogram after it; the test allows that prefix."
 verify = "python -m unittest tools.tests.test_anya_orb_names passes."
+
+[[wiki]]
+skip = "art or files covered by the text of caleb-pictograms"

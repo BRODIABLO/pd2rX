@@ -15,3 +15,6 @@ file = "docs/controller.md"
 contains = ["The Compendium panel is scaled by 0.82"]
 why = "The controller controls table states how the Compendium stash fits the controller screen and what was checked with Stash Page Grid. (BRODIABLO/Diablo#1195)"
 verify = "The StashSearchAnchor row in docs/controller.md names the 0.82 scale and the 1.4.2 check."
+
+[[wiki]]
+skip = "fault fix"

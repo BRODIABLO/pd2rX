@@ -4771,3 +4771,6 @@ file = "files/data/hd/global/ui/loading/loadingscreen_blank.lowend.sprite"
 contains = ["SpA1"]
 why = "Use the frameless crimson doorway across all ten native loading stages."
 verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect the loading sequence in both quality modes."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

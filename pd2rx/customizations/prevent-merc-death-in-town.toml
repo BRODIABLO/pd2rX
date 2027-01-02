@@ -18,3 +18,10 @@ file = "plugin/tests/merc_town_check.cpp"
 contains = ["a hireling in town keeps one life point", "the same tick outside town kills", "the tick is never skipped"]
 why = "Host check of the amount the rule leaves in and out of town, for each hireling class (BRODIABLO/Diablo#1418)."
 verify = "plugin/build.ps1 -Tests runs merc_town_check."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "changed"
+text = "In town, poison and other lingering damage leaves your mercenary at 1 life instead of killing it."
+pd2r = "lingering damage can kill it in town"

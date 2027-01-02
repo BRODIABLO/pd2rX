@@ -42,3 +42,9 @@ file = "tools/tests/test_no_game_files.py"
 contains = ['"pd2rx/companions/d2r-ragdoll/d2r-ragdoll.dll":', '"9a1a7f08bdc4ccfb864b30c4f742150d79780145677aef37559f2bb3769be3c7"}']
 why = "Only reviewed DLLs at exact paths and hashes may be tracked; the bundled d2r-ragdoll.dll 1.1.0 is one."
 verify = "py -3 -m unittest tools.tests.test_no_game_files passes."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "new"
+text = "4Spartah's D2R Ragdoll Physics comes with pd2rX."

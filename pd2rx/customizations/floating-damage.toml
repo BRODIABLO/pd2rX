@@ -14,3 +14,9 @@ file = "NOTICE.md"
 contains = ["| Floating Damage | 2.0.0+v142.1 build in [RuffDood/RuffnecKk-D2RLoader-Suite b30cbad9]"]
 why = "BRODIABLO/Diablo#1255: NOTICE.md names the source, authors and license of the bundled Floating Damage companion."
 verify = "NOTICE.md's companion table has a Floating Damage row linking Suite b30cbad9 pd2rx/floating-damage."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "new"
+text = "Floating Damage comes with pd2rX and shows damage numbers."

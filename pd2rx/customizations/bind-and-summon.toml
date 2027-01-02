@@ -114,3 +114,6 @@ contains = ["| Bind and Summon, built into core-rules |"]
 excludes = ["| Bind And Summon |"]
 why = "Credit for the file format, settings and engine notes."
 verify = "NOTICE.md credits synpoox."
+
+[[wiki]]
+skip = "PD2R behavior in pd2rX's own code"

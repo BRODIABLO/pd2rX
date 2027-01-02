@@ -815,3 +815,9 @@ key = { "skill" = "Colossal Thunder Storm" }
 cells = { "stsound" = "colossal_thunderstorm_d2p" }
 why = "The Colossal Ancients' Madawc casts his lightning storm with Eye of Zeus."
 verify = "Fight the Colossal Ancients: Madawc's lightning storm casts with Eye of Zeus."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Skills, hits and menus have D2Pack sounds."

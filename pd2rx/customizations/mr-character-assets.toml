@@ -376,3 +376,9 @@ file = "files/data/hd/items/armor/circlet/tiara.json"
 contains = ['playerClassOverrides_Assassin","layersToHide":32,"layersToShow":64']
 why = "Select the fitted Assassin head for the tiara so hair stays inside the band."
 verify = "Check the rear band and remove the item to verify the bare head. Run test_mr_helmet_fit.py."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Characters have new heads and animations from My Reimagined."

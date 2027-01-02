@@ -24,3 +24,9 @@ file = "plugin/tests/upgrade_note_check.cpp"
 contains = ["exceptional rare armor to elite reads Ko, Pul and the amethyst glyph", "a trailing newline stays last"]
 why = "Host check of the upgrade note's rows, labels and placement, also against the committed pd2rX tables."
 verify = "cmake --build plugin/build --config Release --target upgrade_note_check exits 0."
+
+[[wiki]]
+page = "Item Notes"
+section = ""
+mark = "new"
+text = "The tooltip of an item the Cube can upgrade shows that recipe."

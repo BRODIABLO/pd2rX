@@ -31,3 +31,6 @@ file = "docs/features/stash-affinity.md"
 contains = ['A quick-move into a full inventory still joins the stack']
 why = "Describes the full-inventory merge. (BRODIABLO/Diablo#1739)"
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

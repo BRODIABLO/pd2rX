@@ -72,3 +72,6 @@ file = "plugin/CMakeLists.txt"
 contains = ["target_link_libraries(save_file_check PRIVATE player_store bcrypt)"]
 why = "pd2rX's player_persistence.cpp hashes the save with BCrypt."
 verify = "plugin/build.ps1 -Tests runs save_file_check."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

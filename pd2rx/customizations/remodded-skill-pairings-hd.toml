@@ -214,3 +214,6 @@ file = "docs/deviations/10-gate-skills.md"
 contains = ["`skills.Teleport.castoverlay`", "`skills.Cloak of Shadows.cltstfunc`"]
 why = "PD2R's parity gate needs both approved skills cells on its deviation list."
 verify = "Run tools/tests/test_deviation_tables.py and tools/tests/test_upstream_reference.py."
+
+[[wiki]]
+skip = "art or files covered by the text of remodded-selected-hd"

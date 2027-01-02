@@ -47,3 +47,6 @@ file = "tools/README.md"
 contains = ["release_mock_github.py", "release_publish_rehearsal.py"]
 why = "The tools index lists the mock GitHub and the publish rehearsal."
 verify = "Run tools/tests/test_layout.py."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"
