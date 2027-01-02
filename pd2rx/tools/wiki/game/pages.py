@@ -33,7 +33,9 @@ MIN_GAP = 18  # between two numbers of neighbouring columns: 6 pixels at 720p
 CREDITS = ("Based on Skorbis", "Ingame Wiki", "(MIT), with work", "by Finkster", "and jeffjks")
 TEXT_CREDIT = ("Text: PD2 Wiki,", "CC BY-SA 4.0")
 FOOTER_SIZE, FOOTER_PITCH = 28, 42
-CONTENTS_PITCH = 56
+CONTENTS_PITCH = 56  # from one Contents entry of one line to the next
+CONTENTS_TEXT, CONTENTS_SIZE = 350, 28  # the room and the point size of a Contents name
+CONTENTS_SMALLEST = 24  # no Contents name is smaller, to be read at 720p; a longer one wraps
 MARKED = re.compile(r'\{\{pd2r|"pd2r_')  # a page with a token or a note of `wiki/pd2r.py` in it
 EXPLAINED = "[New in pd2rX] / [Changed in pd2rX]: compared with PD2R, the mod pd2rX builds on."
 
@@ -433,6 +435,18 @@ def tab_label(font, label):
     return "\n".join(lines), size
 
 
+def contents_lines(font, label):
+    """(lines, size) of a Contents entry: one line while that needs no size under CONTENTS_SMALLEST, else as few lines
+    as the name takes, as large as they allow. A word is cut only when it is too wide for a line even at
+    CONTENTS_SMALLEST; no character of a name is ever dropped."""
+    size = font.fit(label, CONTENTS_TEXT, CONTENTS_SIZE)
+    if size >= CONTENTS_SMALLEST:
+        return [label], size
+    size = min(range(CONTENTS_SIZE, CONTENTS_SMALLEST - 1, -1), key=lambda s: (
+        any(font.width(word, s) > CONTENTS_TEXT for word in label.split()), len(font.wrap(label, CONTENTS_TEXT, s))))
+    return font.wrap(label, CONTENTS_TEXT, size), size
+
+
 def menu_list(font, every, current):
     """The groups of the menu, with the entries of the current page's group and the trees of its class."""
     x, y, column = 12, 0, Column(font)
@@ -493,14 +507,19 @@ def contents(font, page):
     """The page's sections as one list from the top; each entry opens its section (`/<n>`, see wiki.cpp)."""
     head, rows = Column(font), Column(font)
     head.text(0, 60, CONTENTS_WIDTH, 60, "Contents", GOLD, 36, "center")
+    top = 0
     for i, (label, _top) in enumerate(page.column.marks):
-        top = i * CONTENTS_PITCH
+        lines, size = contents_lines(font, plain(label))
+        # one widget however many lines: the fullest pages have no room for a second one
+        height = round(max(len(lines) * size, CONTENTS_SIZE) * PITCH)
+        pitch = CONTENTS_PITCH + height - round(CONTENTS_SIZE * PITCH)
         rows.box(0, top + 20, 22, 4, CRIMSON)
-        rows.line(38, top, 350, label, LIGHT, 28)
-        # a button centers its own text, so it lies empty over the line
+        rows.text(38, top, CONTENTS_TEXT, height, "\n".join(lines), LIGHT, size, top=len(lines) > 1)
+        # a button centers its own text, so it lies empty over the lines
         rows.children.append(widget("ButtonWidget", f"Jump{i}", {
-            "rect": rect(0, top, 392, CONTENTS_PITCH), "sound": "select",
+            "rect": rect(0, top, 392, pitch), "sound": "select",
             "onClickMessage": f"PanelManager:OpenPanel:{NS}/{page.panel}/{i}"}))
+        top += pitch
     return head.children + side_view("Contents", 34, 392, HEIGHT - SIDE_TOP - 60, 434, rows.children)
 
 

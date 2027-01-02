@@ -107,6 +107,8 @@ page whose topic has that `all_page`, and lists its trees while one of them is o
 Contents entries come from a page's `Column.marks`, so a new page kind only adds its marks. Each entry sends
 `PanelManager:OpenPanel:pd2rx-wiki/<Page>/<n>`, and the page holds an invisible widget `S<n>` as tall as the view at
 section n. Any button may send that message, for another page too. Menu and Contents have their own scroll views.
+A Contents name is never under `CONTENTS_SMALLEST` (24 points, BRODIABLO/Diablo#2249): a longer one wraps in the same
+text widget, in as few lines as it takes, and its button covers them all.
 A page grows by one widget for each written menu entry of its group and two for each group; with every planned page the
 Druid Elemental page comes to 966 of 1,000 widgets (wiki text of 2026-12-31).
 
