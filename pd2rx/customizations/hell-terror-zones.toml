@@ -93,7 +93,7 @@ verify = "Read the Talisman and Worldstone Shard line."
 
 [[wiki]]
 page = "Zones"
-section = "Terror Zones"
+section = "Corrupted Zones"
 mark = "changed"
 text = "Hell Terror Zones are level 85, hold up to 4.5 times as many monsters and give normal experience. Zones change every 15 minutes, and Worldstone Shards and Talismans of Transgression drop more often."
 pd2r = "Hell Terror Zones go up to level 96 with normal monster numbers and 25% more experience, and zones change every 30 minutes"
