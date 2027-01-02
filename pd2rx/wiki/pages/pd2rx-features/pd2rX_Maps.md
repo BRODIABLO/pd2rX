@@ -27,7 +27,7 @@ A map portal opened on the Harrogath waypoint appears beside it. <!-- register 1
 
 ## Gheed on maps
 
-- Gheed on a map still sells his Uniques after you have opened a town shop or gamble window. <!-- FACTS "Gheed on maps": map-system.md "After town Gheed" (#1565); changelog 188 -->
-- His stock stays for the whole game. "Refresh Stock" does not replace it and takes no gold. <!-- map-system.md "Kept all game" (#1856, #1956); changelog 142, 158 -->
+- Gheed on a map still sells his Uniques after you have opened a town shop or gamble window. <!-- FACTS "Gheed on maps": map-system.md "A store of his own" -->
+- His stock stays for the whole game. "Refresh Stock" does not replace it and takes no gold. <!-- map-system.md "A store of his own", "Refresh Stock" (#1956) -->
 
 For map roll colors and experience lines, see Item Notes. <!-- FACTS "Item notes" rows; "Magic maps" experience row -->

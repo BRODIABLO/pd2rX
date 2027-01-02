@@ -104,19 +104,19 @@ constexpr auto PlaceName(Place place) noexcept -> const char* {
 	return "?";
 }
 
-// The filler units already split in this game (see SocketOne): a ring of unit ids, the oldest dropped when full. Not
+// The filler units already split in this game (see SocketOne): a ring of game and unit ids, the oldest dropped when full. Not
 // thread-safe: the caller holds its lock.
 template <int Capacity>
 class SplitFillers {
 public:
-	void Remember(uint32_t id) noexcept {
+	void Remember(uint64_t id) noexcept {
 		if (Has(id)) {
 			return;
 		}
 		slots_[next_] = {id, true};
 		next_ = (next_ + 1) % Capacity;
 	}
-	auto Has(uint32_t id) const noexcept -> bool {
+	auto Has(uint64_t id) const noexcept -> bool {
 		for (const Slot& slot : slots_) {
 			if (slot.used && slot.id == id) {
 				return true;
@@ -124,7 +124,7 @@ public:
 		}
 		return false;
 	}
-	void Forget(uint32_t id) noexcept {
+	void Forget(uint64_t id) noexcept {
 		for (Slot& slot : slots_) {
 			if (slot.used && slot.id == id) {
 				slot = {};
@@ -140,7 +140,7 @@ public:
 
 private:
 	struct Slot {
-		uint32_t id;
+		uint64_t id;
 		bool used;
 	};
 	Slot slots_[Capacity] {};

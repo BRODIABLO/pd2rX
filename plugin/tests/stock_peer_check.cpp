@@ -29,8 +29,9 @@ struct Work {
 	void Run() const { fn(nullptr, token); }
 };
 Work queued;
-std::array<Player, 32> players {};
-std::array<Result, 32> errors {};
+constexpr Peer Full = MaxGuests, Extra = Full + 1;
+std::array<Player, Full + 20> players {};
+std::array<Result, Full + 20> errors {};
 Peer unresolved {};
 std::array<bool, 512> gone {}; // player handles whose unit has left the host game
 Peer acknowledged {}, declined {};
@@ -119,24 +120,24 @@ Work ConfirmPeer(Peer peer, const Reply& reply) {
 bool Concurrent() {
 	Start();
 	// Unverified messages must never reserve a slot.
-	for (Peer peer = 10; peer <= 20; ++peer)
+	for (Peer peer = 10; peer <= Full + 10; ++peer)
 		if (ArmPeer(peer, 1) || Find(peer)) return false;
-	for (Peer peer = 1; peer <= 8; ++peer)
+	for (Peer peer = 1; peer <= Full; ++peer)
 		if (!Sync(peer, 100 + peer) || !ArmPeer(peer, 1)) return false;
 	const auto live = OfferPeer(2);
-	if (!live.challenge.ticket || Sync(9, 109) || ArmPeer(9, 1)) return false;
+	if (!live.challenge.ticket || Sync(Extra, 100 + Extra) || ArmPeer(Extra, 1)) return false;
 	// Busy does not establish departure. A later definitive stale result does.
 	errors[1] = Result::Busy;
-	if (Sync(9, 109) || !Find(1) || Find(1)->gate.phase != Phase::Armed) return false;
+	if (Sync(Extra, 100 + Extra) || !Find(1) || Find(1)->gate.phase != Phase::Armed) return false;
 	errors[1] = Result::Success;
 	unresolved = 1;
-	if (Sync(9, 109) || !Find(1) || Find(1)->gate.phase != Phase::Armed) return false;
+	if (Sync(Extra, 100 + Extra) || !Find(1) || Find(1)->gate.phase != Phase::Armed) return false;
 	unresolved = 0;
 	errors[1] = Result::StaleHandle;
-	if (!Sync(9, 109) || Find(1) || !ArmPeer(9, 1) || !Sync(2, 102)) return false;
-	for (Peer peer = 3; peer <= 8; ++peer)
+	if (!Sync(Extra, 100 + Extra) || Find(1) || !ArmPeer(Extra, 1) || !Sync(2, 102)) return false;
+	for (Peer peer = 3; peer <= Full; ++peer)
 		if (!Find(peer) || Find(peer)->gate.phase != Phase::Armed) return false;
-	if (ConfirmPeer(9, live).fn || ConfirmPeer(2, live).fn != impl::Apply) return false;
+	if (ConfirmPeer(Extra, live).fn || ConfirmPeer(2, live).fn != impl::Apply) return false;
 	return !ConfirmPeer(2, live).fn && !ArmPeer(1, 2);
 }
 
@@ -197,7 +198,13 @@ bool Handles() {
 	if (!Sync(2, 202, 3) || !g_guests.Contains(202)) return false;  // a new player is judged again
 	declined = 0;
 	CheckGuest(UnitOfPlayer(101), 202);  // the handle of another guest: neither can be trusted
-	return declined && !g_guests.PeerFor(101) && !g_guests.PeerFor(202);
+	if (!declined || g_guests.PeerFor(101) || g_guests.PeerFor(202)) return false;
+	// A guest of another game with the same unit id says nothing about this one
+	Start();
+	if (!Sync(1, 101, 3)) return false;
+	declined = 0;
+	CheckGuest(UnitInGame(2, UnitOfPlayer(101)), 303);
+	return !declined && g_guests.Contains(101);
 }
 
 bool Declined() {
@@ -256,12 +263,11 @@ int main() {
 		return player < gone.size() && gone[player] ? D2RL::Inventory::Result::NotFound : D2RL::Inventory::Result::Success;
 	};
 	D2RL::UnitService units {};
-	units.handleFromPlayer = [](const D2RL::PluginContext*, Player player, D2RL::UnitHandle* unit) noexcept {
-		*unit = player;
-		return D2RL::Units::Result::Success;
-	};
-	units.getUnitInfo = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::UnitInfo* info) noexcept {
-		info->identity.id = UnitOfPlayer(unit);
+	units.withNativePlayer = [](const D2RL::PluginContext*, Player player, D2RL::Units::NativePlayerCallback callback, void* user) noexcept {
+		alignas(8) static std::array<uint8_t, 0x400> game {}, unit {};  // one game, id 0
+		const uint32_t id = UnitOfPlayer(player);
+		std::memcpy(unit.data() + d2r::rva::UnitIdField, &id, sizeof(id));
+		callback(nullptr, reinterpret_cast<D2RL::Native::Game*>(game.data()), reinterpret_cast<D2RL::Native::Unit*>(unit.data()), user);
 		return D2RL::Units::Result::Success;
 	};
 	g_units = &units;

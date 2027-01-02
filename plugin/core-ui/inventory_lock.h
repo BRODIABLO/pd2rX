@@ -12,21 +12,26 @@
 
 namespace inventory_lock {
 
+constexpr size_t MaxGuests = 64;  // eight full games (#4174)
+
 // What a guest's command says about the handle getPeerPlayer gave for its connection.
 enum class HandleCheck { Known, Matched, Differs };
 
 // One locked entry per connection. PlayerHandle values here come from getPeerPlayer, unit IDs from that handle's unit.
+// A guest's unit in its game
+constexpr auto UnitInGame(uint16_t game, uint32_t unit) noexcept -> uint64_t { return uint64_t {game} << 32 | unit; }
+
 class GuestLocks {
 	struct Entry {
 		uint64_t peer = 0;
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		uint64_t update = 0;  // Increasing sequence in the high bits, desired lock state in bit 0.
-		uint32_t unit = 0;
+		uint64_t unit = 0;  // UnitInGame: two games of one process have equal unit ids
 		HandleCheck check = HandleCheck::Known;
 
 		constexpr bool On() const noexcept { return check != HandleCheck::Differs; }
 	};
-	std::array<Entry, 8> entries {};
+	std::array<Entry, MaxGuests> entries {};
 
 public:
 	constexpr uint64_t Version(uint64_t peer) const noexcept {
@@ -37,7 +42,7 @@ public:
 	// proves it. The first match is reported once. A guest whose handles differ stays off until its player changes, and
 	// `off(peer)` is called for it.
 	template <class Off>
-	constexpr auto Check(uint32_t unit, D2RL::PlayerHandle player, Off off) noexcept -> HandleCheck {
+	constexpr auto Check(uint64_t unit, D2RL::PlayerHandle player, Off off) noexcept -> HandleCheck {
 		auto result = HandleCheck::Known;
 		if (player == D2RL::InvalidPlayerHandle) return result;  // the SDK had no handle to give: that proves nothing
 		for (auto& entry : entries) {
@@ -88,7 +93,7 @@ public:
 	}
 
 	// The update now in force, 0 when the guest is off or no entry is free.
-	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint32_t unit, uint64_t update) noexcept -> uint64_t {
+	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint64_t unit, uint64_t update) noexcept -> uint64_t {
 		Entry* free = nullptr;
 		for (auto& entry : entries) {
 			if (entry.peer == peer) {
@@ -145,6 +150,13 @@ constexpr auto ChangesEquipment(const uint8_t* packet, size_t size) noexcept -> 
 // a grid cell (id +1, x +5, y +9, page +13, 0 the inventory). 0x22 and 0x60, D2R's list forms: 0x22 at +1 and +5,
 // 0x60 at +5 and +0x0d (+1 is a player id; Ghidra, handler 0x4aafa0; neither seen in game). A Ctrl+click's or the pad's quick-move
 // (id +1; #3877) is 0x54 to the player's own stash or Cube and 0x55 to a shared page (both sent by client 0x15f8b0). A swap names the item it takes out, so a tall cursor item dropped above row 5 onto a charm is a 0x1f.
+// The sounds.txt rows `<class>_needkey_2` ("it's locked"), by the player's class: what PD2 sends a player whose padlock refuses a
+// move (0x1037f3b0). The HD rows `<class>_needkey_hd2` are the same file at the same volume (tools/tests/test_locked_line.py).
+inline constexpr int32_t LockedLines[] = {2956, 3268, 3112, 3190, 3034, 3424, 3346, 4770};
+constexpr auto LockedLine(int32_t classId) noexcept -> int32_t {
+	return classId >= 0 && classId < static_cast<int32_t>(sizeof(LockedLines) / sizeof(LockedLines[0])) ? LockedLines[classId] : 0;
+}
+
 constexpr auto ReadU32(const uint8_t* p) noexcept -> uint32_t {
 	return p[0] | p[1] << 8 | p[2] << 16 | uint32_t(p[3]) << 24;
 }

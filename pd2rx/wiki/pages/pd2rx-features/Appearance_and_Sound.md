@@ -28,7 +28,7 @@ There are new monster, weapon, skill, voice and ambience sounds, and new town mu
 - Objects you can loot show a blue flame. <!-- register caleb-hud; changelog 232 -->
 - Holy Sword makes the sword blade glow (HD only). <!-- register 1868-holy-sword-glow -->
 - Lesser Hydra is smaller than Hydra. <!-- register lesser-hydra-smaller -->
-- Cold throwing potions are blue and lightning ones are yellow. <!-- register throwing-potion-models -->
+- Cold throwing potions are blue and lightning ones are yellow. <!-- files/data/hd/items/weapon/pd2/invcpl.json, invlpl.json -->
 
 ## Interface and characters
 

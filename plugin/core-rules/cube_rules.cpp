@@ -779,7 +779,7 @@ void ApplyReroll(const Press& press, uint32_t ticket) noexcept {
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (press.owner == cl::Owner::Local) {
 		player = g_local.load();
-	} else if (!RemotePlayerHandle(g_context, press.playerId, &player)) {
+	} else if (!RemotePlayerHandle(g_context, game, press.playerId, &player)) {
 		return;
 	}
 	MatchOut out {};
@@ -820,15 +820,15 @@ struct InventoryFind {
 	D2RL::ItemHandle item = D2RL::InvalidItemHandle, cubes = D2RL::InvalidItemHandle;
 };
 
-auto RerollInInventory(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {
-	if (!g_rerollReady || !CubeJobLookups() || itemId == cubesId) {
+auto RerollInInventory(void* of, uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {
+	auto* game = static_cast<Game*>(of);
+	if (!g_rerollReady || !CubeJobLookups() || game == nullptr || itemId == cubesId) {
 		return false;
 	}
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
-	if (playerId == CubeLocalPlayerId()) {
-		player = g_local.load();
-	} else if (!RemotePlayerHandle(g_context, playerId, &player)) {
-		player = D2RL::InvalidPlayerHandle;
+	// The guest first: another game's guest can have the local player's unit id, and its handle is proven for this game
+	if (!RemotePlayerHandle(g_context, game, playerId, &player)) {
+		player = playerId == CubeLocalPlayerId() ? g_local.load() : D2RL::InvalidPlayerHandle;
 	}
 	if (player == D2RL::InvalidPlayerHandle) {
 		plog::Info("reroll: refused, no handle for player %u", playerId);
@@ -853,18 +853,18 @@ auto RerollInInventory(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noe
 		plog::Info("reroll: refused, the item or the Demonic Cube is not in player %u's inventory", playerId);
 		return false;
 	}
-	Game* game = nullptr;
+	Game* itemGame = nullptr;
 	const auto gameOf = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
 		*static_cast<Game**>(user) = At<Game*>(reinterpret_cast<Unit*>(native), d2r::rva::UnitGame);
 	};
-	if (g_items->editNativeItem(g_context, find.item, gameOf, &game) != items::Result::Success || game == nullptr) {
+	if (g_items->editNativeItem(g_context, find.item, gameOf, &itemGame) != items::Result::Success || itemGame != game) {
 		return false;
 	}
 	Unit* unit = d2r::Engine<Unit* (*)(Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, playerId);
 	return unit != nullptr && RerollItem(game, unit, player, find.item, find.cubes);
 }
 
-constexpr pd2rx::reroll::RerollServiceV1 RerollService {.serviceSize = sizeof(pd2rx::reroll::RerollServiceV1),
+constexpr pd2rx::reroll::RerollServiceV2 RerollService {.serviceSize = sizeof(pd2rx::reroll::RerollServiceV2),
                                                         .serviceVersion = pd2rx::reroll::ServiceVersion,
                                                         .reroll = RerollInInventory};
 
@@ -1012,7 +1012,7 @@ void ApplyUpgrade(const UpgradePress& press) noexcept {
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (press.owner == cl::Owner::Local) {
 		player = g_local.load();
-	} else if (!RemotePlayerHandle(g_context, press.playerId, &player)) {
+	} else if (!RemotePlayerHandle(g_context, game, press.playerId, &player)) {
 		player = D2RL::InvalidPlayerHandle;
 	}
 	MatchOut out {};

@@ -2,9 +2,9 @@
 
 Each size keeps the gas potion's meshes, normal and ORM maps; only the liquid's colour in the albedo changes. Writes the
 textures, models, item units, missile units and flight effects under files/data/hd, their two index records, and the
-potion rows of missiles.json. Safe to run again.
+potion rows of missiles.json. Safe to run again (#4044).
 
-    py -3.13 pd2rx/art/throwing-potions/build.py --toolkit <d2rAI-toolkit> --game <D2R folder>   (MODKIT_CASCLIB = CascLib.dll)
+    py -3 tools/throwing_potions.py --toolkit <d2rAI-toolkit> --game <D2R folder>   (MODKIT_CASCLIB = CascLib.dll)
 """
 import argparse
 import base64
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "files"
 POTIONS = "data/hd/items/weapon/potion"
 # size: (gas potion, its albedo, its missile, size letter)
@@ -26,7 +26,7 @@ SIZES = {
 }
 # kind: (code letter, missile name part, hue in degrees, saturation cap, value gain, value gamma)
 KINDS = {"cold": ("c", "cold", 213, .92, 1.15, .80), "lightning": ("l", "light", 48, .95, 1.30, .72)}
-# D2R's gas missiles count from large to small, pd2rX's tiers from small to large.
+# D2R's gas missiles count from large to small, the mod's tiers from small to large.
 GAS = {"tpot_gas_small": "mslgpl", "tpot_gas_medium": "mslgpm", "tpot_gas_large": "mslgps"}
 
 
@@ -73,7 +73,9 @@ def main():
     from assetkit.formats import d2r_mesh, d2r_texture, hd_particles, model_lod_desc
     from modkit import casc
     game = casc.Storage(a.game)
-    read = lambda name: game.read("data:" + name)
+
+    def read(name):
+        return game.read("data:" + name)
 
     def put(name, data):
         path = DATA / name

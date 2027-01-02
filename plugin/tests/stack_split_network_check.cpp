@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 using namespace pd2::directsplit;
 namespace net = D2RL::Network;
@@ -96,6 +97,16 @@ int main() {
 	});
 	Intent click {.seen = {7, 11, 50, 0}, .grid = D2RL::Items::ItemContainer::Inventory};
 	CHECK(reg.localChannelId == 2 && reg.compatibilityToken == SplitV1 && !SendSplit(click));
+	// #4166: the host answers a guest before, or without, a local player
+	static uint64_t early;
+	const auto usual = network.sendToClient;
+	network.sendToClient = [](Context, uint64_t, uint64_t, uint16_t, const void* data, uint32_t size) noexcept {
+		std::memcpy(&early, data, size);
+		return net::Result::Success;
+	};
+	reg.hostMessage(&ctx, channel, peer, 1, &SplitV1, sizeof(SplitV1), nullptr);
+	CHECK(early);
+	network.sendToClient = usual;
 	ready.callback(&ctx, nullptr, nullptr);
 	connected = false;
 	CHECK(!SendSplit(click) && !queued);
@@ -129,11 +140,12 @@ int main() {
 	// #3728: twenty guests join and leave without a Disconnected event; the first guest stays.
 	static uint64_t here, token;
 	const auto deliver = network.sendToClient;
-	network.sendToClient = [](Context, uint64_t, uint64_t to, uint16_t id, const void* data, uint32_t) noexcept {
+	const auto greet = +[](Context, uint64_t, uint64_t to, uint16_t id, const void* data, uint32_t) noexcept {
 		if (to != peer && to != here) return net::Result::StaleHandle;
 		if (id == 1) std::memcpy(&token, data, sizeof(token));
 		return net::Result::Success;
 	};
+	network.sendToClient = greet;
 	const auto hello = [&](uint64_t from) {
 		here = from;
 		token = 0;
@@ -198,4 +210,39 @@ int main() {
 	SetTrace(false);
 	connected = false;
 	CHECK(!send(BackOp::Split));
+
+	// #4166: the local player's game starts, or ends without naming a peer. The guest of another game is still connected, so
+	// it keeps its token. The one that left gets a new slot.
+	network.sendToClient = greet;
+	const auto other = hello(200);
+	ready.callback(&ctx, nullptr, nullptr);
+	CHECK(hello(200) == other);
+	end.peer = net::InvalidPeerHandle;
+	reg.connectionState(&ctx, &end, nullptr);
+	CHECK(hello(200) == other);
+	CHECK(hello(119) != 0 && hello(200) != other);
+
+	// #4068: a guest whose link takes more frames than a fast screen draws in a few seconds still says hello.
+	static th::Callback frame;
+	static net::ConnectionState link;
+	static int hellos;
+	threads.runOnUiThread = [](Context, th::Callback fn, void*) noexcept {
+		frame = fn;
+		return th::Result::Success;
+	};
+	network.getChannelInfo = [](Context, uint64_t, net::ChannelInfo* info) noexcept {
+		*info = {.compatibilityToken = SplitV1, .state = net::ChannelState::Active, .connectionState = link};
+		return net::Result::Success;
+	};
+	network.sendToHost = [](Context, uint64_t, uint16_t id, const void*, uint32_t) noexcept {
+		hellos += id == 1;
+		return net::Result::Success;
+	};
+	link = net::ConnectionState::Connecting;
+	ready.callback(&ctx, nullptr, nullptr);
+	for (int i = 0; i < 2000; ++i) std::exchange(frame, [](Context, void*) noexcept {})(&ctx, nullptr);
+	CHECK(!hellos);
+	link = net::ConnectionState::Connected;
+	for (int i = 0; i < 60; ++i) std::exchange(frame, [](Context, void*) noexcept {})(&ctx, nullptr);
+	CHECK(hellos);
 }

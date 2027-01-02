@@ -23,19 +23,30 @@ auto HandsOf(Unit* unit, Unit* weapon) noexcept -> pd2::hand_layers::Hands {
 }
 
 // PD2's 0x10381720: each item-type layer of the stat that the wielded weapon is of; the 1han and 2han layers also look at
-// the other hand (common/hand_layers.h).
+// the other hand (common/hand_layers.h). Every hit and every pierce roll asks for it, so the layers come from the unit's stats,
+// as in PD2 (D2Common #10702): a test of the weapon against each of itemtypes.txt's 250 rows cost that many calls each time.
 auto HandStatSum(Unit* unit, uint32_t stat) noexcept -> int32_t {
 	using namespace d2r::rva;
+	using Entry = pd2::mapstack::Entry;
 	Unit* weapon = unit != nullptr ? d2r::Engine<Unit* (*)(Unit*) noexcept>(d2r::sig::UnitWeapon)(unit) : nullptr;
 	const uint8_t* tables = weapon != nullptr ? ::DataTables(d2r::api.unitDataFlag(unit)) : nullptr;
 	if (tables == nullptr) {
 		return 0;
 	}
-	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	const int64_t types = At<int64_t>(tables, TablesItemTypesCount);
+	Entry layers[64];
+	const int32_t count = d2r::Engine<int32_t (*)(Unit*, uint32_t, Entry*, int32_t) noexcept>(d2r::sig::UnitStatEntries)(
+	    unit, stat, layers, 64);
+	Entry* const end = std::remove_if(layers, layers + std::clamp(count, 0, 64),
+	                                  [&](const Entry& e) { return e.layer < 1 || e.layer >= types; });
+	if (end == layers) {
+		return 0;  // the usual case: no mastery puts the stat on a weapon type
+	}
+	const auto isType = d2r::Engine<int32_t (*)(Unit*, int32_t) noexcept>(d2r::sig::ItemIsType);
 	const pd2::hand_layers::Hands hands = HandsOf(unit, weapon);
 	int32_t sum = 0;
-	for (int32_t type = 1; type < types; ++type) {
+	for (const Entry* e = layers; e != end; ++e) {
+		const int32_t type = e->layer;
 		const auto layer = type == ItemType2han   ? pd2::hand_layers::Layer::TwoHand
 		                   : type == ItemType1han ? pd2::hand_layers::Layer::OneHand
 		                                          : pd2::hand_layers::Layer::Other;

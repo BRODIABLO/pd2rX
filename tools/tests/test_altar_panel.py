@@ -15,6 +15,7 @@ LAYOUT = ROOT / "files/data/global/ui/layouts/core-maps/SacrificeAltarhd.json"
 CONTROLLER = ROOT / "files/data/global/ui/layouts/controller/core-maps/SacrificeAltarhd.json"
 ART = r"PANEL\pd2rx\cathedral\altar_bg"  # BRODIABLO/Diablo#1936: pd2rX's Dark Cathedral background
 LEGACY = LAYOUT.with_name("SacrificeAltar.json")  # #1410: legacy (G key) loads the non-hd layout; without it the panel fails to open
+CONTROLLER = ROOT / "files/data/global/ui/layouts/controller/core-maps/SacrificeAltarhd.json"
 
 
 def constant(name):
@@ -75,8 +76,8 @@ class AltarPanel(unittest.TestCase):
                 self.assertEqual(prompt["x"] + prompt["width"] / 2, centre)
 
     def test_sacrifice_tooltip(self):
-        for layout, folder in ((LAYOUT, "strings"), (LEGACY, "strings-legacy")):
-            with self.subTest(layout.name):
+        for layout, folder in ((LAYOUT, "strings"), (CONTROLLER, "strings"), (LEGACY, "strings-legacy")):
+            with self.subTest(layout.relative_to(ROOT).as_posix()):
                 panel = json.loads(layout.read_text("utf-8"))
                 button = next(child for child in panel["children"] if child["name"] == "confirm")
                 tooltip = button["fields"]["tooltipString"]

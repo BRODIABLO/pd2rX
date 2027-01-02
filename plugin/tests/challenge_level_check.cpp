@@ -28,6 +28,7 @@ void LevelUp(const char* label, int32_t level, ProgressMode mode, uint64_t want)
 
 namespace pd2::playtime {
 auto LocalMode(d2r::Game*, uint32_t*) noexcept -> persistence::ProgressMode { return g_local; }
+auto IsLocalGame(d2r::Game*) noexcept -> bool { return true; }
 auto IsReplicaSession() noexcept -> bool { return g_replica; }
 auto ReadReplicaCharacter() noexcept -> ReplicaCharacter {
 	ReplicaCharacter guest {};  // the host has not verified it: only the name is known
@@ -60,8 +61,8 @@ auto Keeps(d2r::Game*, uint32_t) noexcept -> bool { return false; }
 auto Count(d2r::Game*, uint32_t, persistence::LanCounter, uint32_t) noexcept -> bool { return false; }
 }  // namespace pd2::guest_progress
 
-auto RemotePlayerIds(uint32_t (&)[16]) noexcept -> int { return 0; }
-auto CreditRemotePlayer(uint32_t, const char*, uint8_t) noexcept -> bool { return false; }
+auto RemotePlayerIds(d2r::Game*, uint32_t (&)[16]) noexcept -> int { return 0; }
+auto CreditRemotePlayer(d2r::Game*, uint32_t, const char*, uint8_t) noexcept -> bool { return false; }
 
 int main() {
 	g_local = ProgressMode::Hardcore;

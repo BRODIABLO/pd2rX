@@ -45,8 +45,8 @@ verify = "plugin/build.ps1 -Tests runs it."
 id = "sync-1fc6-padlock-quick-move-check"
 kind = "file"
 file = "plugin/tests/padlock_quick_move_check.cpp"
-contains = ["g_guests.Set(1, GuestPlayer, GuestUnit, 3);"]
-why = "pd2rX ties a guest's lock to its unit too."
+contains = ["g_guests.Set(1, GuestPlayer, UnitInGame(1, GuestUnit), 3);"]
+why = "pd2rX ties a guest's lock to its unit and game too."
 verify = "plugin/build.ps1 -Tests runs it."
 
 [[change]]

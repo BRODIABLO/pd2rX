@@ -122,10 +122,10 @@ constexpr auto IsMaterial(uint32_t code) noexcept -> bool {
 }
 
 // core-rules' reroll, leased on first use: core-rules may load after core-ui. Null: it is missing or off.
-D2RL::PluginCommunication::ServiceLease<reroll::RerollServiceV1> g_rerollLease;
+D2RL::PluginCommunication::ServiceLease<reroll::RerollServiceV2> g_rerollLease;
 std::mutex g_rerollGuard;
 
-auto RerollService() noexcept -> const reroll::RerollServiceV1* {
+auto RerollService() noexcept -> const reroll::RerollServiceV2* {
 	std::lock_guard lock(g_rerollGuard);
 	if (!g_rerollLease) {
 		const D2RL::PluginCommunicationService* communication = nullptr;
@@ -134,7 +134,7 @@ auto RerollService() noexcept -> const reroll::RerollServiceV1* {
 			return nullptr;
 		}
 		D2RL::PluginCommunication::Acquire(g_context, communication, reroll::ServiceProvider, reroll::ServiceName, reroll::ServiceVersion,
-		                                   sizeof(reroll::RerollServiceV1), &g_rerollLease);
+		                                   sizeof(reroll::RerollServiceV2), &g_rerollLease);
 	}
 	return g_rerollLease.Get();
 }
@@ -867,8 +867,15 @@ auto UseReroll(const items::ItemInfo& cubes, const items::ItemInfo& target, cons
 	if (g_units->getPlayerInfo(g_context, target.owner, &owner) != D2RL::Units::Result::Success) {
 		return "the item's player could not be read";
 	}
-	const reroll::RerollServiceV1* service = RerollService();
-	if (service == nullptr || !service->reroll(owner.unitId, target.runtimeId, cubes.runtimeId)) {
+	const reroll::RerollServiceV2* service = RerollService();
+	void* game = nullptr;
+	const auto gameOf = [](const D2RL::PluginContext*, D2RL::Native::Unit* native, void* user) noexcept {
+		*static_cast<void**>(user) = d2r::At<void*>(reinterpret_cast<d2r::Unit*>(native), d2r::rva::UnitGame);
+	};
+	if (g_items->editNativeItem(g_context, target.handle, gameOf, &game) != items::Result::Success || game == nullptr) {
+		return "the item's game could not be read";
+	}
+	if (service == nullptr || !service->reroll(game, owner.unitId, target.runtimeId, cubes.runtimeId)) {
 		return service == nullptr ? "core-rules has no reroll" : "core-rules refused the reroll";
 	}
 	++g_rerolled;

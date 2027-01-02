@@ -33,9 +33,13 @@
 
 #include "item_rules.h"
 #include "pd2_engine.h"
+#include "connect_time.h"
+#include "game_number.h"
+#include "host_game.h"
 #include "log.h"
 #include "peer_left.h"
 #include "sig_hook.h"
+#include "player_proof.h"
 #include "socket_stack.h"
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -56,6 +60,7 @@
 #include <windows.h>
 #include <bcrypt.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -173,6 +178,8 @@ std::atomic<uint32_t> g_split {0};
 // (getPeerPlayer): each client's core-rules tells the host its player unit id over a private channel once its player is
 // ready. Nothing is consumed before a split, so discarded split work leaves the stack whole.
 struct Pending {
+	uint16_t gameId;
+	int32_t game;  // its number, 0 without the game's counters
 	uint32_t owner, item;
 	int32_t keep;  // what stays on the source: one for a socket, what fits for a stash tab
 	bool local;
@@ -185,10 +192,12 @@ const D2RL::ItemService* g_items = nullptr;
 const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::ThreadService* g_threads = nullptr;
 void Reconnect(const D2RL::PluginContext* context) noexcept;
+void MakeRests(const D2RL::PluginContext* context, void*) noexcept;
 std::atomic<D2RL::PlayerHandle> g_localPlayer {D2RL::InvalidPlayerHandle};
 
 // The rest of a held stack that socketed one (#959, socket_stack.h SocketOne), made a game update later by MakeRests
 struct Rest {
+	int32_t game;  // as Pending's
 	uint32_t owner;
 	uint32_t code, itemLevel, parentId;
 	int32_t count;
@@ -260,12 +269,14 @@ void KeepLocalPlayer(const D2RL::PluginContext* context, const D2RL::Lifecycle::
 	}
 	{
 		std::lock_guard<std::mutex> lock(g_pendingLock);
-		g_pendingCount = 0;  // a new game: work queued in the old one was discarded
+		// a new game: its own work queued in the old one was discarded
+		g_pendingCount = static_cast<int>(std::remove_if(g_pending, g_pending + g_pendingCount, [](const Pending& p) { return p.local; }) - g_pending);
 	}
 	{
 		std::lock_guard<std::mutex> lock(g_restLock);
-		g_restCount = 0;
-		g_restJob = false;
+		// the local player's rests go with its old game; a guest's of another live game are still owed
+		g_restCount = static_cast<int>(std::remove_if(g_rests, g_rests + g_restCount, [](const Rest& r) { return r.local; }) - g_rests);
+		g_restJob = g_restCount > 0 && g_threads->runOnGameThread(context, MakeRests, nullptr) == D2RL::Threads::Result::Success;
 		g_splitFillers.Clear();
 	}
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
@@ -281,7 +292,7 @@ auto LocalPlayerId() noexcept -> uint32_t {
 	return local != nullptr ? At<uint32_t>(local, UnitIdField) : 0xffffffffu;
 }
 
-// Remote players (hosted TCP/IP game): unit id -> the peer that named it
+// Remote players (hosted TCP/IP game): unit id and game -> the peer that named it
 namespace net = D2RL::Network;
 constexpr uint16_t ChannelId = 1;
 constexpr uint64_t ChannelToken = 0x5044325232313139ull;  // "PD2R2119"; client and host must match
@@ -294,21 +305,107 @@ net::ChannelHandle g_channel = net::InvalidChannelHandle;
 struct PeerEntry {
 	uint32_t unitId;
 	net::PeerHandle peer;
+	int32_t game;  // d2r::GameNumber, 0 until PlacePeers knows it
 };
 constexpr int MaxPeers = 16;
 PeerEntry g_peers[MaxPeers] {};
 std::mutex g_peerLock;
-std::atomic<int> g_connectTries {0};
+pd2::ConnectTime g_connectTime;
 bool g_tracksLocalPlayer = false;
 
-auto PeerOf(uint32_t unitId) noexcept -> net::PeerHandle {
+// Unit ids start again in each game, and the SDK names a peer's player but not its game (#4166). With one live game, as on
+// every TCP/IP host, a unit id is enough. With several, PlacePeers finds each guest's game.
+auto SeveralGames() noexcept -> bool {
+	int live = 0;
+	for (uint16_t id = 1; id <= 0x400 && live < 2; ++id) {
+		live += d2r::HostGameById(id).game != nullptr;
+	}
+	return live > 1;
+}
+
+// Game thread
+auto NumberOf(d2r::Game* game) noexcept -> int32_t {
+	return game != nullptr && d2r::sig::GameCounter.state == sigscan::State::Ok ? d2r::GameNumber(game) : 0;
+}
+
+// Whether the guest is in the game with this number. `several`: SeveralGames()
+auto InGame(const PeerEntry& e, int32_t game, bool several) noexcept -> bool {
+	return e.game != 0 ? e.game == game : !several;
+}
+
+auto PeerOf(int32_t game, uint32_t unitId) noexcept -> net::PeerHandle {
+	const bool several = SeveralGames();
 	std::lock_guard<std::mutex> lock(g_peerLock);
 	for (const PeerEntry& e : g_peers) {
-		if (e.peer != net::InvalidPeerHandle && e.unitId == unitId) {
+		if (e.peer != net::InvalidPeerHandle && e.unitId == unitId && InGame(e, game, several)) {
 			return e.peer;
 		}
 	}
 	return net::InvalidPeerHandle;
+}
+
+auto PlayerUnit(d2r::Game* game, uint32_t unitId) noexcept -> Unit* {
+	return d2r::Engine<Unit* (*)(d2r::Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, unitId);
+}
+
+// Whether the local player plays in this game: its connection is client 0
+auto HasLocal(d2r::Game* game) noexcept -> bool {
+	for (auto* client = At<uint8_t*>(game, d2r::rva::GameClients); client != nullptr; client = At<uint8_t*>(client, d2r::rva::ClientNext)) {
+		if (At<uint32_t>(client, 0) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// This game's guests, without the local player's own connection
+auto GuestsOf(d2r::Game* game, PeerEntry (&out)[MaxPeers]) noexcept -> int {
+	const uint32_t own = HasLocal(game) ? g_localId.load() : 0xffffffffu;
+	const int32_t number = NumberOf(game);
+	const bool several = SeveralGames();
+	int count = 0;
+	std::lock_guard<std::mutex> lock(g_peerLock);
+	for (const PeerEntry& e : g_peers) {
+		if (e.peer != net::InvalidPeerHandle && e.unitId != own && InGame(e, number, several)) out[count++] = e;
+	}
+	return count;
+}
+
+// Game thread: find the game of each guest that has none yet. With several live games the player comes from the
+// connection, and the game is the one where it is the named unit. A guest whose player still loads is tried again (CreditFrame).
+void PlacePeers(const D2RL::PluginContext* context, void*) noexcept {
+	PeerEntry peers[MaxPeers];
+	{
+		std::lock_guard<std::mutex> lock(g_peerLock);
+		std::memcpy(peers, g_peers, sizeof(peers));
+	}
+	const bool several = SeveralGames();
+	for (const PeerEntry& e : peers) {
+		if (e.peer == net::InvalidPeerHandle || e.game != 0) {
+			continue;
+		}
+		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
+		if (several && g_network->getPeerPlayer(context, g_channel, e.peer, &player) != net::Result::Success) {
+			continue;
+		}
+		int32_t game = several ? 0 : NumberOf(d2r::FindHostGame().game);
+		for (uint16_t id = 1; several && game == 0 && id <= 0x400; ++id) {
+			d2r::Game* live = d2r::HostGameById(id).game;
+			if (live != nullptr && d2r::IsPlayer(context, g_inventory, g_items, player, live, PlayerUnit(live, e.unitId))) {
+				game = NumberOf(live);
+			}
+		}
+		std::lock_guard<std::mutex> lock(g_peerLock);
+		bool taken = game == 0;
+		for (const PeerEntry& other : g_peers) {
+			taken |= other.peer != net::InvalidPeerHandle && other.peer != e.peer && other.unitId == e.unitId && other.game == game;
+		}
+		for (PeerEntry& own : g_peers) {
+			if (!taken && own.peer == e.peer && own.unitId == e.unitId) {
+				own.game = game;
+			}
+		}
+	}
 }
 
 // Season Challenges guest credit (#3508, alpha/challenge_credit.h). The host queues each guest's credit and a frame sends
@@ -384,6 +481,20 @@ auto Peers(net::PeerHandle (&out)[MaxPeers]) noexcept -> int {
 	return count;
 }
 
+// Every second while a guest's game is not known yet
+void RetryPlaces(const D2RL::PluginContext* context) noexcept {
+	static uint64_t next = 0;
+	const uint64_t now = GetTickCount64();
+	if (now < next || d2r::sig::GameCounter.state != sigscan::State::Ok) return;
+	next = now + 1000;
+	bool waiting = false;
+	{
+		std::lock_guard<std::mutex> lock(g_peerLock);
+		for (const auto& e : g_peers) waiting |= e.peer != net::InvalidPeerHandle && e.game == 0;
+	}
+	if (waiting) g_threads->runOnGameThread(context, PlacePeers, nullptr);
+}
+
 namespace link = pd2::presentation::link;
 using pd2::presentation::Relay;
 
@@ -443,6 +554,7 @@ void CreditFrame(const D2RL::PluginContext* context, const D2RL::Overlay::Frame*
 	for (const auto& [peer, c] : due) g_network->sendToClient(context, g_channel, peer, credit::CreditMessage, &c, sizeof(c));
 	for (const auto& ack : acks) g_network->sendToHost(context, g_channel, credit::AckMessage, &ack, sizeof(ack));
 	PresentationFrame(context);
+	RetryPlaces(context);
 }
 
 void ForgetPeer(net::PeerHandle peer) noexcept {
@@ -508,10 +620,11 @@ void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channe
 	uint32_t unitId = 0;
 	std::memcpy(&unitId, data, sizeof(unitId));
 	ForgetLeft(context, peer);
+	const bool several = SeveralGames();  // then the same unit id can be another game's player, and PlacePeers decides
 	{
 		std::lock_guard<std::mutex> lock(g_peerLock);
 		for (const PeerEntry& e : g_peers) {
-			if (e.peer != net::InvalidPeerHandle && e.peer != peer && e.unitId == unitId) {
+			if (!several && e.peer != net::InvalidPeerHandle && e.peer != peer && e.unitId == unitId) {
 				return;  // first claim wins: another client cannot take a player's rests (the SDK cannot check a claim)
 			}
 		}
@@ -525,9 +638,10 @@ void OnHostMessage(const D2RL::PluginContext* context, net::ChannelHandle channe
 			}
 		}
 		if (slot != nullptr) {
-			*slot = {unitId, peer};
+			*slot = {unitId, peer, 0};
 		}
 	}
+	g_threads->runOnGameThread(context, PlacePeers, nullptr);
 	// After the peer is listed, so a token opened meanwhile reaches it here or from PresentationFrame.
 	SendPresentationState(context, peer);
 }
@@ -572,8 +686,8 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 	} else if (!g_connected && (event->state == net::ConnectionState::Disconnected ||
 	                            (event->state == net::ConnectionState::Rejected &&
 	                             event->reason == net::RejectionReason::HostUnavailable))) {
-		// a time-out or HostUnavailable before connecting: connect again (README), within the same try budget
-		if (g_connectTries.fetch_add(1) < 600) {
+		// a time-out or HostUnavailable before connecting: connect again (README), within the same time
+		if (g_connectTime.Left()) {
 			g_threads->runOnUiThread(context, Connect, nullptr);
 		}
 		return;
@@ -596,13 +710,13 @@ void OnConnection(const D2RL::PluginContext* context, const net::ConnectionEvent
 }
 
 // UI thread: connect to the host once the player is ready; a TCP client may get Busy until the host's transport packet
-// arrives, so it retries on the next UI frames (about 10 seconds)
+// arrives, so it retries on the next UI frames (connect_time.h)
 void Connect(const D2RL::PluginContext* context, void*) noexcept {
 	if (g_network == nullptr || g_channel == net::InvalidChannelHandle) {
 		return;
 	}
 	const net::Result result = g_network->connectToHost(context, g_channel);
-	if ((result == net::Result::Busy || result == net::Result::Unavailable) && g_connectTries.fetch_add(1) < 600) {
+	if ((result == net::Result::Busy || result == net::Result::Unavailable) && g_connectTime.Left()) {
 		g_threads->runOnUiThread(context, Connect, nullptr);
 	} else if (result != net::Result::Success && result != net::Result::Conflict) {
 		plog::Warn("sockets: no host channel (result %u); a remote player's stacked sockets are refused", static_cast<uint32_t>(result));
@@ -610,20 +724,32 @@ void Connect(const D2RL::PluginContext* context, void*) noexcept {
 }
 
 void Reconnect(const D2RL::PluginContext* context) noexcept {
+	// A new game of the local player: the guests of its last one are gone. Those still connected play in another game of
+	// this process and are kept (#4166).
+	net::PeerHandle here[MaxPeers] {};
 	{
-		// a new game: the host makes it before any client joins, so no peer of an earlier game is kept
+		std::lock_guard<std::mutex> lock(g_peerLock);
+		for (int i = 0; i < MaxPeers; ++i) here[i] = g_peers[i].peer;
+	}
+	for (net::PeerHandle& peer : here) {
+		if (g_network == nullptr || !pd2::peers::Here(*g_network, context, g_channel, peer)) peer = net::InvalidPeerHandle;
+	}
+	const auto stays = [&here](net::PeerHandle peer) {
+		return peer != net::InvalidPeerHandle && std::find(std::begin(here), std::end(here), peer) != std::end(here);
+	};
+	{
 		std::lock_guard<std::mutex> lock(g_peerLock);
 		for (PeerEntry& e : g_peers) {
-			e.peer = net::InvalidPeerHandle;
+			if (!stays(e.peer)) e.peer = net::InvalidPeerHandle;
 		}
 	}
 	{
 		std::lock_guard<std::mutex> lock(g_creditLock);
-		g_creditHost.Reset(Random64());
+		g_creditHost.Reset(Random64(), stays);
 		g_acks.clear();
 	}
 	g_connected = false;
-	g_connectTries = 0;
+	g_connectTime.Start();
 	Connect(context, nullptr);
 }
 
@@ -650,7 +776,7 @@ void SplitStacks(const D2RL::PluginContext* context, void*) noexcept {
 	for (int i = 0; i < count; ++i) {
 		const Pending& p = pending[i];
 		D2RL::PlayerHandle player = p.local ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
-		const net::PeerHandle peer = p.local ? net::InvalidPeerHandle : PeerOf(p.owner);
+		const net::PeerHandle peer = p.local ? net::InvalidPeerHandle : PeerOf(p.game, p.owner);
 		if (peer != net::InvalidPeerHandle && g_network->getPeerPlayer(context, g_channel, peer, &player) != net::Result::Success) {
 			player = D2RL::InvalidPlayerHandle;
 		}
@@ -668,6 +794,13 @@ void SplitStacks(const D2RL::PluginContext* context, void*) noexcept {
 			       info.handle != D2RL::InvalidItemHandle;
 		}
 		if (!held) {
+			continue;
+		}
+		// a guest's must be the very item of its game: another game's player can hold one with the same id
+		d2r::Game* game = p.local ? nullptr : d2r::HostGameById(p.gameId).game;
+		if (!p.local && (game == nullptr || NumberOf(game) != p.game ||
+		                 !d2r::IsItem(context, g_items, info.handle,
+		                              d2r::Engine<Unit* (*)(d2r::Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 4, p.item)))) {
 			continue;
 		}
 		const auto status = pd2::socketstack::SplitOff(player, info, p.keep, [&](const items::Transaction& transaction) {
@@ -691,7 +824,7 @@ void SplitStacks(const D2RL::PluginContext* context, void*) noexcept {
 
 // Game thread (the stash deposit hook): queue a split, or false when none can be made (the stack then simply stays whole)
 auto Defer(const Pending& p) noexcept -> bool {
-	if ((p.local && g_localPlayer == D2RL::InvalidPlayerHandle) || (!p.local && PeerOf(p.owner) == net::InvalidPeerHandle)) {
+	if ((p.local && g_localPlayer == D2RL::InvalidPlayerHandle) || (!p.local && PeerOf(p.game, p.owner) == net::InvalidPeerHandle)) {
 		return false;
 	}
 	{
@@ -711,6 +844,12 @@ auto Defer(const Pending& p) noexcept -> bool {
 	return false;
 }
 
+// The split of this player's stack
+auto SplitOf(d2r::Game* game, Unit* player, uint32_t item, int32_t keep) noexcept -> Pending {
+	const uint32_t owner = At<uint32_t>(player, d2r::rva::UnitIdField);
+	return {At<uint16_t>(game, d2r::rva::GameIdField), NumberOf(game), owner, item, keep, owner == LocalPlayerId() && HasLocal(game)};
+}
+
 auto Quantity(Unit* item) noexcept -> int32_t {
 	return d2r::Engine<int32_t (*)(Unit*, int32_t, int32_t) noexcept>(d2r::sig::UnitStat)(item, d2r::rva::StatQuantity, 0);
 }
@@ -725,9 +864,9 @@ using SetItemStatNotifyFn = void (*)(Unit* item, void* client, uint8_t send, int
 SetItemStatNotifyFn g_setItemStat = nullptr;
 
 // Game thread: the player a split or a rest is made for, or InvalidPlayerHandle when it left
-auto PlayerOf(uint32_t owner, bool local) noexcept -> D2RL::PlayerHandle {
+auto PlayerOf(int32_t game, uint32_t owner, bool local) noexcept -> D2RL::PlayerHandle {
 	D2RL::PlayerHandle player = local ? g_localPlayer.load() : D2RL::InvalidPlayerHandle;
-	const net::PeerHandle peer = local ? net::InvalidPeerHandle : PeerOf(owner);
+	const net::PeerHandle peer = local ? net::InvalidPeerHandle : PeerOf(game, owner);
 	if (peer != net::InvalidPeerHandle && g_network->getPeerPlayer(g_context, g_channel, peer, &player) != net::Result::Success) {
 		player = D2RL::InvalidPlayerHandle;
 	}
@@ -769,7 +908,7 @@ void MakeRests(const D2RL::PluginContext* context, void*) noexcept {
 	}
 	for (int i = 0; i < count; ++i) {
 		const Rest& r = rests[i];
-		const D2RL::PlayerHandle player = PlayerOf(r.owner, r.local);
+		const D2RL::PlayerHandle player = PlayerOf(r.game, r.owner, r.local);
 		D2RL::ItemHandle held = D2RL::InvalidItemHandle;
 		const bool cursorEmpty = player != D2RL::InvalidPlayerHandle &&
 		                         !(g_inventory->getCursorItem(context, player, &held) == D2RL::Inventory::Result::Success &&
@@ -827,14 +966,17 @@ struct Ports {
 	uint8_t flag;
 	uint32_t owner;
 	bool local;
+	int32_t number;  // the game's (NumberOf)
 
+	// unit ids start again in each game
+	auto FillerKey() const noexcept -> uint64_t { return static_cast<uint64_t>(static_cast<uint32_t>(number)) << 32 | fillerId; }
 	auto AlreadySplit() noexcept -> bool {
 		std::lock_guard<std::mutex> lock(g_restLock);
-		return g_splitFillers.Has(fillerId);
+		return g_splitFillers.Has(FillerKey());
 	}
 	auto Prepare() noexcept -> bool {
 		if (g_setItemStat == nullptr || client == nullptr ||
-		    (local ? g_localPlayer == D2RL::InvalidPlayerHandle : PeerOf(owner) == net::InvalidPeerHandle)) {
+		    (local ? g_localPlayer == D2RL::InvalidPlayerHandle : PeerOf(number, owner) == net::InvalidPeerHandle)) {
 			return false;  // no quantity write, or the job could not name the player to make the rest for
 		}
 		std::lock_guard<std::mutex> lock(g_restLock);
@@ -848,11 +990,11 @@ struct Ports {
 	}
 	void Remember() noexcept {
 		std::lock_guard<std::mutex> lock(g_restLock);
-		g_splitFillers.Remember(fillerId);
+		g_splitFillers.Remember(FillerKey());
 	}
 	void Forget() noexcept {
 		std::lock_guard<std::mutex> lock(g_restLock);
-		g_splitFillers.Forget(fillerId);
+		g_splitFillers.Forget(FillerKey());
 	}
 	void SetQuantity(int32_t quantity) noexcept {
 		g_setItemStat(filler, client, 1, d2r::rva::StatQuantity, quantity, 0);
@@ -861,7 +1003,7 @@ struct Ports {
 		return g_insert(game, player, fillerId, parentId, flag);
 	}
 	void Queue(int32_t rest) noexcept {
-		const Rest r {owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(filler),
+		const Rest r {number, owner, d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemCode)(filler),
 		              d2r::Engine<uint32_t (*)(Unit*) noexcept>(d2r::sig::ItemLevel)(filler), parentId, rest, local};
 		std::lock_guard<std::mutex> lock(g_restLock);
 		if (g_restCount < MaxPending) {  // Prepare saw room, and only the game thread queues
@@ -881,7 +1023,7 @@ auto Insert(void* game, Unit* player, uint32_t fillerId, uint32_t parentId, uint
 	}
 	const uint32_t owner = At<uint32_t>(player, UnitIdField);
 	Ports ports {game, player, filler, d2r::Engine<void* (*)(Unit*) noexcept>(d2r::sig::PlayerClient)(player), fillerId, parentId, flag, owner,
-	             owner == LocalPlayerId()};
+	             owner == LocalPlayerId() && HasLocal(static_cast<d2r::Game*>(game)), NumberOf(static_cast<d2r::Game*>(game))};
 	const pd2::socketstack::Decision decision = pd2::socketstack::SocketOne(quantity, onCursor, ports);
 	switch (decision.path) {
 	case pd2::socketstack::Path::Split:
@@ -953,6 +1095,7 @@ auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
 		g_network = nullptr;
 		plog::Warn("sockets: no network channel; a remote player's stacked sockets are refused");
 	}
+	g_creditHost.Reset(Random64());  // the id of the credits until the local player starts a game, which may never happen
 	const D2RL::OverlayService* overlay = nullptr;
 	const D2RL::Overlay::CallbackRegistration frame {.structSize = D2RL::Overlay::CallbackRegistrationSize,
 	                                                 .phase = D2RL::Overlay::Phase::AfterGameUi,
@@ -972,26 +1115,21 @@ auto InstallStackInsert(const D2RL::PluginContext* context) noexcept -> bool {
 }  // namespace
 
 // The host also has an in-process channel connection. Draw there directly once,
-// and send only to joined peers, without holding the peer lock during SDK calls.
-void pd2::lucion::deliver(const Cast& cast) noexcept {
+// and send only to this game's guests, without holding the peer lock during SDK calls.
+void pd2::lucion::deliver(d2r::Game* game, const Cast& cast) noexcept {
 	if (!cast.valid()) return;
-	QueueCast(cast);
-	if (!SocketChatAvailable() || g_localId == 0xffffffffu) return;
-	net::PeerHandle peers[MaxPeers];
-	int count = 0;
-	{
-		std::lock_guard<std::mutex> lock(g_peerLock);
-		for (const auto& e : g_peers) {
-			if (e.peer != net::InvalidPeerHandle && e.unitId != g_localId) peers[count++] = e.peer;
-		}
-	}
+	const bool local = HasLocal(game);
+	if (local) QueueCast(cast);
+	if (!SocketChatAvailable() || (local && g_localId == 0xffffffffu)) return;
+	PeerEntry guests[MaxPeers];
+	const int count = GuestsOf(game, guests);
 	for (int i = 0; i < count; ++i) {
-		g_network->sendToClient(g_context, g_channel, peers[i], Message, &cast, sizeof(cast));
+		g_network->sendToClient(g_context, g_channel, guests[i].peer, Message, &cast, sizeof(cast));
 	}
 }
 
-auto QueueStackSplit(uint32_t owner, uint32_t item, int32_t keep) noexcept -> bool {
-	return Defer({owner, item, keep, owner == LocalPlayerId()});
+auto QueueStackSplit(Unit* player, uint32_t item, int32_t keep) noexcept -> bool {
+	return Defer(SplitOf(At<d2r::Game*>(player, d2r::rva::UnitGame), player, item, keep));
 }
 
 auto SocketChatAvailable() noexcept -> bool {
@@ -1034,21 +1172,22 @@ auto QueueChatCommandToHost(const D2RL::PluginContext* context, const char* text
 }
 
 auto RemotePlayerNamed(uint32_t unitId) noexcept -> bool {
-	return PeerOf(unitId) != net::InvalidPeerHandle;
+	std::lock_guard<std::mutex> lock(g_peerLock);
+	return std::any_of(std::begin(g_peers), std::end(g_peers), [unitId](const PeerEntry& e) {
+		return e.peer != net::InvalidPeerHandle && e.unitId == unitId;
+	});
 }
 
-auto RemotePlayerIds(uint32_t (&out)[16]) noexcept -> int {
+auto RemotePlayerIds(d2r::Game* game, uint32_t (&out)[16]) noexcept -> int {
 	static_assert(sizeof(out) / sizeof(out[0]) == MaxPeers);
-	int count = 0;
-	std::lock_guard<std::mutex> lock(g_peerLock);
-	for (const PeerEntry& e : g_peers) {
-		if (e.peer != net::InvalidPeerHandle && e.unitId != g_localId) out[count++] = e.unitId;
-	}
+	PeerEntry guests[MaxPeers];
+	const int count = GuestsOf(game, guests);
+	for (int i = 0; i < count; ++i) out[i] = guests[i].unitId;
 	return count;
 }
 
-auto CreditRemotePlayer(uint32_t unitId, const char* key, uint8_t mode) noexcept -> bool {
-	const net::PeerHandle peer = PeerOf(unitId);
+auto CreditRemotePlayer(d2r::Game* game, uint32_t unitId, const char* key, uint8_t mode) noexcept -> bool {
+	const net::PeerHandle peer = PeerOf(NumberOf(game), unitId);
 	std::lock_guard<std::mutex> lock(g_creditLock);
 	try {
 		return peer != net::InvalidPeerHandle && g_creditHost.Earn(peer, key, mode);
@@ -1057,10 +1196,27 @@ auto CreditRemotePlayer(uint32_t unitId, const char* key, uint8_t mode) noexcept
 	}
 }
 
-auto RemotePlayerHandle(const D2RL::PluginContext* context, uint32_t unitId, D2RL::PlayerHandle* player) noexcept -> bool {
-	const net::PeerHandle peer = PeerOf(unitId);
-	return g_network != nullptr && peer != net::InvalidPeerHandle &&
-	       g_network->getPeerPlayer(context, g_channel, peer, player) == net::Result::Success;
+auto RemotePlayerHandle(const D2RL::PluginContext* context, d2r::Game* game, uint32_t unitId, D2RL::PlayerHandle* player) noexcept -> bool {
+	if (g_network == nullptr || game == nullptr) {
+		return false;
+	}
+	net::PeerHandle named[MaxPeers] {};
+	{
+		std::lock_guard<std::mutex> lock(g_peerLock);
+		for (int i = 0; i < MaxPeers; ++i) {
+			if (g_peers[i].unitId == unitId) named[i] = g_peers[i].peer;
+		}
+	}
+	Unit* unit = d2r::Engine<Unit* (*)(d2r::Game*, int32_t, uint32_t) noexcept>(d2r::sig::FindUnit)(game, 0, unitId);
+	for (const net::PeerHandle peer : named) {
+		D2RL::PlayerHandle handle = D2RL::InvalidPlayerHandle;
+		if (peer != net::InvalidPeerHandle && g_network->getPeerPlayer(context, g_channel, peer, &handle) == net::Result::Success &&
+		    d2r::IsPlayer(context, g_inventory, g_items, handle, game, unit)) {
+			*player = handle;
+			return true;
+		}
+	}
+	return false;
 }
 
 auto MarkSocketedCompact(Unit* filler) noexcept -> bool {

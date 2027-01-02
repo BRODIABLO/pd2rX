@@ -1,11 +1,4 @@
 [[change]]
-id = "cathedral-rebase-solar-eclipse-masks"
-kind = "file"
-file = "tools/solar_eclipse.py"
-why = "BRODIABLO/Diablo#1298: write the Solar Eclipse mask rows back where they sit in hd/texture_desc_cache.json, so rows the Cathedral appended after them keep their place."
-verify = "Run tools/tests/test_cosmetic_portal.py: the generator reproduces the committed descriptor bytes."
-
-[[change]]
 id = "cathedral-rebase-layout-test"
 kind = "file"
 file = "tools/tests/test_layout.py"

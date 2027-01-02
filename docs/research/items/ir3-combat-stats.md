@@ -81,7 +81,8 @@ core-rules (`item/strikes.cpp`, `item/missile_strikes.cpp`):
   missile and skill, but Tornado's periodic burst comes as one event per target, each with its own hit id, the player as
   attacker and skill 0. A listener can neither tell that it is Tornado nor roll once for the burst. It also cannot set
   result flag `0x2000`, the critical mark sent to the client (server message `0xAD`).
-- `HandStatSum` ports the per-hand sum (D2R's `UnitWeapon`, `ItemIsType` on each layer, bodylocs 4 and 5); the
+- `HandStatSum` ports the per-hand sum (D2R's `UnitWeapon`, `UnitStatEntries` for the layers the unit has, as
+  D2Common #10702 and D2R's own mastery bonus `0x33d4f0` read them, `ItemIsType` on each, bodylocs 4 and 5); the
   multipliers add it. The melee splash radius uses it too (`inc_splash_radius`), with the dual-wield 2han case of the
   1han layer (`plugin/common/hand_layers.h`).
 
