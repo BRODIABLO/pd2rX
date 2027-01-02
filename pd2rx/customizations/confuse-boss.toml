@@ -40,3 +40,9 @@ file = "docs/research/items/ir4-curses.md"
 contains = ["Confuse is refused outright on a target that is not hostile"]
 why = "The research page on Attract and Confuse described only the slots."
 verify = "The section 'Attract and Confuse (#3974)'."
+
+[[wiki]]
+page = "Curses"
+section = "Confuse"
+mark = "changed"
+text = "Bosses are immune to it, as in original PD2. In PD2R it makes them attack faster."
