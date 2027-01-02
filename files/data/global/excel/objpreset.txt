@@ -701,3 +701,4 @@ Index	Act	ObjectClass	*Notes	*eol
 225	5	TikiTorch1	PD2R	0
 226	5	TombWallTorchLeft	PD2R	0
 227	5	TombWallTorchRight	PD2R	0
+142	2	LucionChest	PD2R	0

@@ -58,6 +58,7 @@ PD2R_USES("rule", "InstallChargeHit", &sig::AddCharge, &sig::DataTables, &sig::D
 PD2R_USES("rule", "InstallChillingArmor", &sig::GetSkillRecord, &sig::MissileCount, &sig::MissileOwner, &sig::MissileRecord, &sig::SetUnitStateKey)
 PD2R_USES("rule", "InstallCombatStatistics", &sig::ClientUnit, &sig::FindUnit, &sig::GameById, &sig::GameCounter, &sig::GameKey, &sig::MissileOwner, &sig::RoomLevelId, &sig::UnitHasState, &sig::UnitRoom, &sig::UnitStat)
 PD2R_USES("rule", "InstallCorpseBlast", &sig::CltDoTable, &sig::CltStTable, &sig::ElementalDamage, &sig::EngineAllocator, &sig::MissileCltDoTable, &sig::MissileCltHitTable, &sig::MissileSrvDoTable, &sig::MissileSrvHitTable, &sig::SkillPhysMax, &sig::SkillPhysMin, &sig::SrvDoTable, &sig::SrvStTable)
+PD2R_USES("rule", "InstallDeathRing", &sig::ElementalDamage)
 PD2R_USES("rule", "InstallDecoy", &sig::AddUnitEvent, &sig::AiTable, &sig::CltDoTable, &sig::CltStTable, &sig::MissileCltDoTable, &sig::MissileCltHitTable, &sig::MissileSrvDoTable, &sig::MissileSrvHitTable, &sig::NearestTarget, &sig::PathSetTargetXY, &sig::SkillTargetUnit, &sig::SkillTargetXY, &sig::SrvDoTable, &sig::SrvStTable)
 PD2R_USES("rule", "InstallDecoyStrafeHD", &sig::CltDoTable, &sig::CltStTable, &sig::MissileCltDoTable, &sig::MissileCltHitTable, &sig::MissileSrvDoTable, &sig::MissileSrvHitTable, &sig::SrvDoTable, &sig::SrvStTable)
 PD2R_USES("rule", "InstallDodgeNoMode", &sig::UnitSkillId)
