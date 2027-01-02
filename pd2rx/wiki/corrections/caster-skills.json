@@ -1198,16 +1198,16 @@
   "section": "Sanctuary",
   "wiki_sha": "c12a014e749c9910",
   "find": "* '''The wielder of Sanctuary Aura ignores the Physical Resistance/Immunity of Undead enemies",
-  "text": "",
-  "why": "left off: D2R ignores undead physical resistance only through skill_bypass_undead, which no pd2rX row or plugin gives (state 47 unhandled); 2071 scratch/DIFF-35.md"
+  "text": "While active, your physical damage ignores the physical resistance of undead, Prime Evils included.",
+  "why": "game check 2027-01-02, session live-d1 of #2071 (plugin-dev/compatibility-check/testing/runs/20270101-2071-live-d1/): no resistance step on zombie1, vampire6, zombieNihlMinion and ThroneBoss with the aura on; Prime Evils change with #2369"
  },
  {
   "page": "Offensive Auras",
   "section": "Sanctuary",
   "wiki_sha": "c12a014e749c9910",
   "find": "** Does not work against \"[[Monsters#Prime_Evils|Prime Evils]]\" and only applies to the wielder of the Aura, not any allies affected by it.",
-  "text": "",
-  "why": "left off with the sentence it qualifies"
+  "text": "Only the wielder of the aura gets this, not allies.",
+  "why": "game check 2027-01-02, session live-d1 of #2071 (plugin-dev/compatibility-check/testing/runs/20270101-2071-live-d1/): D2R applies it from the wielder's sanctuary state"
  },
  {
   "page": "Offensive Auras",
@@ -1423,8 +1423,8 @@
   "section": "Sacrifice",
   "wiki_sha": "b5e694adaa3912ab",
   "find": "* '''Damage to Self''': 3% of Maximum Life",
-  "text": "* '''Damage to Self''': 3% of the physical damage dealt by the hit, counted up to the target's current Life. Damage reduction lowers this cost, and it cannot take the Paladin below 4 Life.",
-  "why": "D2R srvdo 64 (0x5645c0): calc2 3% of the queued physical damage or the target's life, floor Param4 4; sacrifice_hit_flag.cpp; 2071 scratch/DIFF-35.md"
+  "text": "Damage to Self: Costs you 3% of the physical damage dealt. The hit counts up to the target's current Life, damage reduction lowers this cost, and it cannot take you below 4 Life.",
+  "why": "game check 2027-01-02, session live-d1 of #2071 (plugin-dev/compatibility-check/testing/runs/20270101-2071-live-d1/): 7 hits, always 3.0% of the damage dealt; D2R srvdo 64 (0x5645c0), Param4 4, sacrifice_hit_flag.cpp; #2397 changes it to PD2's 3% of maximum life"
  },
  {
   "page": "Combat Skills (Paladin)",
