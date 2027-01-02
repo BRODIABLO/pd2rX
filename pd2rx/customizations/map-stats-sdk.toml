@@ -60,3 +60,6 @@ file = "plugin/core-events/map_open.cpp"
 contains = ["come for ordinary monsters at their first spawn (BRODIABLO/Diablo#1428, rank 36)"]
 why = "A comment only: PD2R's says that no SDK service reports a spawning monster. PluginSDK 0.6.0 has one, which did not come for ordinary monsters here."
 verify = "None needed; the spawn core hook is PD2R's."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

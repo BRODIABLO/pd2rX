@@ -2,7 +2,7 @@
 
 from html import escape
 
-from .page import notes
+from .page import new_mark, notes
 
 HEADING = 2
 
@@ -34,7 +34,9 @@ def render(page, entry, icon):
     page.heading(HEADING, entry["name"], entry=True)
     for found in entry["tables"]:
         if found["title"]:
-            page.add(f'<p><b>{escape(found["title"])}</b></p>')
+            page.add(f'<p><b>{escape(found["title"])}</b>{new_mark(found)}</p>')
+        elif new_mark(found):
+            page.add(f"<p>{new_mark(found)}</p>")
         page.add(table(found))
     for row in entry.get("fix_rows", []):
         page.add(f'<p class="fix" title="{escape(row["why"])}">{escape(" - ".join(row["cells"]))} '

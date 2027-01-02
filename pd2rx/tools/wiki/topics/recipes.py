@@ -132,47 +132,44 @@ FAMILIES = {"Blood": ("gg4r", "gpr", "crfb"), "Caster": ("gg4a", "gpv", "crfc"),
             "Safety": ("gg4e", "gpg", "crfs"), "Vampiric": ("gg4z", "skz", "crfv"),
             "Bountiful": ("gg4t", "gpy", "crfu"), "Brilliant": ("gg4d", "gpw", "crfp")}
 
-# {page: [(wiki heading, [(table title, rule, only pd2rX has it)])]}
+# {page: [(wiki heading, [(table title, rule)])]}
 GROUPS = {"Recipes": [
     ("Socketing Recipes", [
-        ("Add sockets", lambda r: gear(r) and r.o == "useitem" and (r.mod == "sock" or "sock=1" in r.out), False),
-        ("Empty sockets", lambda r: "uns" in r.out, False)]),
+        ("Add sockets", lambda r: gear(r) and r.o == "useitem" and (r.mod == "sock" or "sock=1" in r.out)),
+        ("Empty sockets", lambda r: "uns" in r.out)]),
     ("Upgrading Recipes", [
-        ("Upgrade an item to exceptional or elite", lambda r: "exc" in r.out or "eli" in r.out, False)]),
+        ("Upgrade an item to exceptional or elite", lambda r: "exc" in r.out or "eli" in r.out)]),
     ("Other Modification Recipes", [
-        ("Demonic Cube reroll", lambda r: r.op == REROLL, False),
-        ("Repair and recharge", lambda r: "rep" in r.out or "rch" in r.out, False),
-        ("Vial of Lightsong", lambda r: r.has("lsvl"), False),
-        ("Lilith's Mirror", lambda r: r.has("llmr"), False)]),
+        ("Demonic Cube reroll", lambda r: r.op == REROLL),
+        ("Repair and recharge", lambda r: "rep" in r.out or "rch" in r.out),
+        ("Vial of Lightsong", lambda r: r.has("lsvl")),
+        ("Lilith's Mirror", lambda r: r.has("llmr"))]),
     ("Equipment Creation Recipes", [
-        ("Quest items", lambda r: r.has("msf", "qf1"), False),
+        ("Quest items", lambda r: r.has("msf", "qf1")),
         ("Ammunition, javelins and throwing axes",
          lambda r: len(r.inputs) == 1 and r.codes[0] in ("aqv", "cqv") and r.o in ("aqv", "cqv")
-         or r.o in ("jav", "tax"), False),
-        ("Restore a low quality item", lambda r: gear(r) and "low" in r.inputs[0][1:], False),
-        ("Named magic items", lambda r: any(t.startswith(("pre=", "suf=")) for t in r.out), False),
+         or r.o in ("jav", "tax")),
+        ("Restore a low quality item", lambda r: gear(r) and "low" in r.inputs[0][1:]),
+        ("Named magic items", lambda r: any(t.startswith(("pre=", "suf=")) for t in r.out)),
         ("New socketed items, rings and amulets",
-         lambda r: r.o == "usetype" and r.mod == "sock" or r.codes[0] in ("rin", "amu") and r.quantity(r.codes[0]) == 3,
-         False),
-        ("Reroll a magic or rare item", lambda r: r.codes[0] == "any" and r.o == "usetype", False)]),
+         lambda r: r.o == "usetype" and r.mod == "sock" or r.codes[0] in ("rin", "amu") and r.quantity(r.codes[0]) == 3),
+        ("Reroll a magic or rare item", lambda r: r.codes[0] == "any" and r.o == "usetype")]),
     ("Promotion Recipes", [
-        ("Promote gems", lambda r: only_gems(r) and not runes_in(r), False),
-        ("Promote runes", lambda r: only_gems(r) and joined(r), False),
-        ("Break runes down", lambda r: only_gems(r) and runes_in(r) and not joined(r), True)]),
+        ("Promote gems", lambda r: only_gems(r) and not runes_in(r)),
+        ("Promote runes", lambda r: only_gems(r) and joined(r)),
+        ("Break runes down", lambda r: only_gems(r) and runes_in(r) and not joined(r))]),
     ("Consumables", [
         ("Jewel Fragments and Hellfire Ashes",
-         lambda r: r.has("jew") and not craft(r) or r.o == "cm2f" or r.has("Hellfire Torch") and r.has("key"), False),
-        ("Potions", lambda r: r.o in ("rvs", "rvl", "yps"), False),
-        ("Token of Absolution", lambda r: r.o == "toa", False),
-        ("Open a portal", lambda r: "Portal" in r.o, False),
-        ("Boss access items", lambda r: r.o in ("dcma", "rtma", "luca"), False),
-        ("Change boss difficulty", lambda r: r.mod == "uber-difficulty", False)]),
-    ("Sunder charms", [("Upgrade a sunder charm", lambda r: r.codes[0].startswith("PreCrafted"), True)]),
-    ("Soul Beacon", [("Soul Beacon and class tokens", beacon, True)]),
-    ("Splash Upgrades", [("Raise the splash tier", lambda r: r.op == SPLASH, True)]),
+         lambda r: r.has("jew") and not craft(r) or r.o == "cm2f" or r.has("Hellfire Torch") and r.has("key")),
+        ("Potions", lambda r: r.o in ("rvs", "rvl", "yps")),
+        ("Token of Absolution", lambda r: r.o == "toa"),
+        ("Open a portal", lambda r: "Portal" in r.o),
+        ("Boss access items", lambda r: r.o in ("dcma", "rtma", "luca")),
+        ("Change boss difficulty", lambda r: r.mod == "uber-difficulty")]),
+    ("Sunder charms", [("Upgrade a sunder charm", lambda r: r.codes[0].startswith("PreCrafted"))]),
+    ("Soul Beacon", [("Soul Beacon and class tokens", beacon)]),
+    ("Splash Upgrades", [("Raise the splash tier", lambda r: r.op == SPLASH)]),
 ]}
-# Single rows only pd2rX has, inside a group both have: the Colossal Summit portal.
-PD2RX_ONLY = {2284}
 
 
 def word(gen, code):
@@ -181,13 +178,14 @@ def word(gen, code):
     if re.fullmatch(r"r\d\dg", code):
         code = code[:-1]
     if code in gen.bases:
-        name = gen.base_name(gen.bases[code])
-        # A throwing potion's game name is a colored glyph and its tier digit: read the table's name instead.
-        if not name.isdigit():
-            return name
         table = gen.bases[code]["name"]
+        # pd2rX names a throwing potion with a colored glyph and its tier digit, PD2R with words: read the table's
+        # name instead, so that the recipes of both pair (the PD2R marks compare them).
         thrown = re.fullmatch(r"TPot (\w+) (\w+)", table)
-        return f"{thrown[2]} {thrown[1].replace('Light', 'Lightning')} Throwing Potion" if thrown else table
+        if thrown:
+            return f"{thrown[2]} {thrown[1].replace('Light', 'Lightning')} Throwing Potion"
+        name = gen.base_name(gen.bases[code])
+        return table if name.isdigit() else name
     return gen.tr(code, gen.type_name(code))
 
 
@@ -461,8 +459,8 @@ def by_item_type(found):
     return out
 
 
-def table(title, head, found, pd2rx=False):
-    return {"title": title + (" (pd2rX)" if pd2rx else ""), "head": head,
+def table(title, head, found):
+    return {"title": title, "head": head,
             "rows": [[needs, makes] for needs, makes in found]}
 
 
@@ -510,7 +508,7 @@ def recipe_entries(context, rows):
     out = []
     for heading, groups in GROUPS["Recipes"]:
         tables, used = [], []
-        for title, rule, ours in groups:
+        for title, rule in groups:
             own = OWN_RECIPES.get(title)
             picked = [r for r in rows if rule(r) and (own is not None or r.op not in SWITCHED_ON)]
             used += picked
@@ -518,11 +516,9 @@ def recipe_entries(context, rows):
                 found = own(context, picked)
             else:
                 found = deposits(context, picked) + stripped(context, [r for r in picked if not r.has("sfg")])
-            for needs, makes in stripped(context, [r for r in picked if r.line in PD2RX_ONLY]):
-                found[found.index((needs, makes))] = (needs, [*makes, "pd2rX"])
             if title in BY_ITEM_TYPE:
                 found = by_item_type(either_puzzle(found))
-            tables.append(table(title, ["Ingredients", "Result"], found, ours))
+            tables.append(table(title, ["Ingredients", "Result"], found))
         out.append(entry(heading, used, tables))
     return out
 

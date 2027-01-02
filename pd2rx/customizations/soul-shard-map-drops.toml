@@ -289,3 +289,9 @@ file = "plugin/tests/soul_shard_drop_check.cpp"
 contains = ["River of Blood completes on its second boss", "a single-boss map completes on that boss, once"]
 why = "Host check of the T1-T4 map categories, gate names and the completion progress (#915)."
 verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "Soul Shards drop in tier 1 to 4 maps."

@@ -1,4 +1,4 @@
-"""Run `pd2rx-ci`'s `ci` job steps locally, in the workflow's order (BRODIABLO/Diablo#869).
+"""Run the steps of `pd2rx-ci`'s check jobs locally, in the workflow's order (BRODIABLO/Diablo#869).
 
 Usage:
     python pd2rx/tools/ci_local.py                       # the working tree, the branch against origin/main
@@ -17,9 +17,10 @@ a dirty checkout, or one at another commit, runs on that worktree at once. The w
 gate's own code (this file and the hook) still runs from the checkout. Without --head the steps run on the working
 tree, uncommitted edits included.
 
-The steps are the `ci` job's steps in .github/workflows/pd2rx-ci.yml, minus the runner setup (Environment, Pin the
-toolkit, Python packages), which `prepare_environment` replaces. pd2rx/tests/test_ci_local.py fails when the two lists
-differ. The plugin build runs only when the range changes a file it can read (plugin_needed.py), or with --full. The run
+The steps are those of the jobs the `ci` job waits for in .github/workflows/pd2rx-ci.yml, one job after the other, minus
+the setup of GitHub's machines (SETUP_STEPS), which `prepare_environment` replaces. pd2rx/tests/test_ci_local.py fails
+when the two lists differ. The plugin build runs only when the range changes a file it can read (plugin_needed.py), or with --full;
+it is always the whole build, where a pull request's CI builds only what the change reaches (affected_build.py). The run
 stops at the first failing step, prints its name and output, and exits 1.
 
 With --head a pass of the full steps is recorded under the pushed commit's tree ID, whether the plugin step ran, and a
@@ -79,10 +80,10 @@ LOCK_NAME = "pd2rx-ci-local.lock"
 PASSES_NAME = "pd2rx-ci-passed"  # the trees whose pushes passed every step, in the git common dir
 PASSES_KEPT = 200
 
-# The workflow's runner-setup steps, the machine's job, its question which plugin_needed() answers here, and the build
-# folder it keeps between runs, which a worktree has anyway.
-SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Plugin inputs", "Last plugin build",
-               "Keep the plugin build")
+# The steps that set up GitHub's machines: a clone here has the toolkit, the packages and the history's files. And the
+# question which plugin_needed() answers here.
+SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Wiki text", "Compared files", "Plugin inputs",
+               "Plugin part")
 
 
 @dataclass(frozen=True)
@@ -97,9 +98,10 @@ STEPS = (
     Step("Tool tests", (("python", "pd2rx/tools/run_tests.py", "tools/tests"),),
          ("python pd2rx/tools/run_tests.py tools/tests",)),
     Step("Ruff", (("ruff", "check", "."),), ("ruff check .",)),
-    Step("Customization register",
-         (("python", "pd2rx/tools/run_tests.py", "pd2rx/tests"), ("python", "pd2rx/tools/check_customizations.py")),
-         ("python pd2rx/tools/run_tests.py pd2rx/tests", "python pd2rx/tools/check_customizations.py")),
+    Step("Register tests", (("python", "pd2rx/tools/run_tests.py", "pd2rx/tests"),),
+         ("python pd2rx/tools/run_tests.py pd2rx/tests",)),
+    Step("Customization register", (("python", "pd2rx/tools/check_customizations.py"),),
+         ("python pd2rx/tools/check_customizations.py",)),
     # CI passes the PR's base branch; the base is always main here.
     Step("Player changelog", (("python", "pd2rx/tools/check_changelog.py", "--base", "origin/main"),),
          ("python pd2rx/tools/check_changelog.py",)),
@@ -412,8 +414,9 @@ def ascii_temp(env, repo: Path) -> Path | None:
     # an 8.3 short name (C:\Users\VINCEN~1) is ASCII, but Python and git expand it to the accented long path
     if all(os.path.realpath(env[n]).isascii() for n in ("TEMP", "TMP", "TMPDIR") if env.get(n)):
         return None
-    windir = os.environ.get("SystemRoot")  # os.environ is case-insensitive on Windows; a copy of it is not
-    temp = (Path(windir) / "Temp" if windir else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
+    # not under %SystemRoot%\Temp: a user may not list that folder, and the MSBuild of Visual Studio 2026 fails on a TEMP there
+    shared = os.environ.get("ProgramData")  # os.environ is case-insensitive on Windows; a copy of it is not
+    temp = (Path(shared) if shared else Path(repo.anchor) / "Temp") / "pd2rx-ci-local"
     temp.mkdir(parents=True, exist_ok=True)
     return temp
 
@@ -654,7 +657,7 @@ def plugin_tool_problems(env: dict) -> list[str]:
     them, minutes into the run."""
     if shutil.which("cmake", path=env.get("PATH")):
         return []
-    return ["cmake is not on PATH, and plugin\\build.ps1 runs it: add the Visual Studio 2022 CMake folder "
+    return ["cmake is not on PATH, and plugin\\build.ps1 runs it: add the Visual Studio CMake folder "
             "(...\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin) to PATH"]
 
 

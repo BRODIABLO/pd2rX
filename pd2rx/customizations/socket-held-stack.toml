@@ -25,3 +25,10 @@ file = "plugin/tests/socket_stack_check.cpp"
 contains = ["a held stack of 10: one in the socket, nine queued, nothing on the cursor", "the hook returns 0 only when D2R's insert did"]
 why = "The host check follows the one-click order instead of the refused first click."
 verify = "socket_stack_check prints 'all passed'."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "changed"
+text = "Socketing from a held stack of runes or gems takes one click."
+pd2r = "it takes two clicks"

@@ -24,3 +24,6 @@ file = "docs/features/map-clear-sizes.md"
 contains = ["<!-- table: tools/map_clear_sizes.py -->", "Expected error"]
 why = "The table, its sources, model and error."
 verify = "tools/map_clear_sizes.py --game <D2R> --check."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

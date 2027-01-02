@@ -62,3 +62,9 @@ contains = ["ItemStatCostRows = 676;"]
 excludes = ["ItemStatCostRows = 655;", "ItemStatCostRows = 672;", "ItemStatCostRows = 673;"]
 why = "itemstatcost.txt now has 676 rows (PD2R's 655, 16 pinned fillers, pd2rx_soul_points at 671, splash_tier at 672 from BRODIABLO/Diablo#1358, three wide map penalties at 673..675 from BRODIABLO/Diablo#1800); PD2R's test_itemstatcost_rows ties this constant to the row count, and the map stack compare reads stats 0..rows-1."
 verify = "python -m unittest tools/tests/test_itemstatcost_rows.py passes; maps still stack."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "The Beacon of Hope is a new unique, one per character."

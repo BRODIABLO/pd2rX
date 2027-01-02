@@ -142,38 +142,51 @@ python pd2rx/tools/fold_changelog.py --dry-run             # print the folded ch
 python -m unittest discover -s pd2rx/tests
 ```
 
-## CI time limit
+## CI
 
-The `ci` job of `pd2rx-ci.yml` stops after 90 minutes (BRODIABLO/Diablo#1964). The limit is there for a hung step, not
-to bound a normal run: the four `pd2rx` runners share one PC with the lanes' builds and games. Runs of 2026-12-28:
+The checks of `pd2rx-ci.yml` run on GitHub's own machines, which are free for a public repository, in five jobs side by
+side. On our PC they shared eight cores with each other, the lanes' builds and the games: 16 of 20 good runs around
+2026-12-31 took 46 to 81 minutes, after up to two hours of waiting for a runner.
 
-| `ci` job | Quiet PC | Busy PC |
-|---|---|---|
-| Whole job | 16 to 23 min | 30 to 45 min, and runs cancelled at the old 45-minute limit |
-| Customization register | 3.5 to 6 min | up to 19 min |
-| Plugin build and tests | 7 to 11 min | up to 25 min, cancelled unfinished |
+| Job | Runs |
+|---|---|
+| `tool-tests` | PD2R's tool tests, ruff |
+| `register-tests` | the tests of `pd2rx/tools`, with the private wiki text |
+| `register` | the customization register, the player changelog, the wiki check |
+| `plugins (1/2)`, `plugins (2/2)` | the plugin build with its ctest checks, half on each machine |
+| `ci` | passes when the others did; the one check `merge-on-green.yml` requires |
 
-These are the times before the changes below.
+Each job stops after 45 minutes. The limit is there for a hung step, not to bound a normal run. The jobs that read no
+pull request code (`fold-changelog`, `merge-on-green.yml`, `upstream-sync.yml`, the release) still run on our PC.
 
-**What keeps it short** (BRODIABLO/Diablo#2148). A pull request runs what its changes can affect; a push to `main` and a
-manual run always run everything and build from nothing.
+**What keeps it short** (BRODIABLO/Diablo#2148):
 
-- **A test module is left out when nothing it read has changed since it passed** (`pd2rx/tools/run_tests.py
-  --skip-unchanged`). Each passing module leaves a proof on the PC, in `%ProgramData%\pd2rx-ci\proofs`, for all runners:
-  the files it opened, the folders it listed, the paths it looked for, its imports, with their state
-  (`pd2rx/tools/proofs.py`). Nothing is listed by hand. The log says for each module that runs which input changed.
-- **A module marked `always runs` in the log** did something a proof cannot follow, mostly starting a program inside the
-  repository. Start it in a temporary folder (`cwd=`), or name what it reads in `CHILD_READS`; `proofs.py` says how.
+- **The jobs clone the history without its old files** (`filter: blob:none`), or no history at all. The `Compared files`
+  step then fetches the old files the register and the wiki check read, all at once.
 - **The plugin build is skipped on a pull request that cannot affect it.** `pd2rx/tools/plugin_needed.py` lists what the
   build and its checks never read (the wiki, docs, changelog fragments, the register, test and tool code of `pd2rx/`);
   any other changed path, known or not, runs the build. `pd2rx/tests/test_plugin_needed.py` fails when a check starts to
   read a listed path.
-- **A plugin build starts from the runner's last one** (`pd2rx/tools/kept_build.py`), so MSBuild compiles only what
-  changed. A change to the build files, a generator, the toolkit pin or the compiler starts from nothing. Every check runs.
-- **Two at once in a job:** test processes, plugin projects and ctest checks. The reason for two is in `run_tests.py`.
+- **A pull request that changes only plugin sources builds only what reads them** (`pd2rx/tools/affected_build.py`): the
+  plugins and native checks that are compiled from a changed file, and what depends on those. CMake and the `#include`
+  lines say which; nothing is listed by hand. A change to a header many plugins read builds all of those. Any other
+  change the build reads (a table, a CMake file, the toolkit pin, a deleted source) builds everything, as `main` always
+  does.
+- **Two machines share the plugin build** (`affected_build.py --part 1/2`). The script gives each target to one part, about
+  as many files to each; a library both need is built twice. A third machine is one more entry in the workflow's `part`.
+- **They fetch no large art:** their `sparse-checkout` leaves out `art/`, `files/data/hd/` and the map tiles, but for what
+  `plugin_needed.READ` names. The test jobs fetch everything: a test that lists a missing folder would pass on nothing.
+- **What the build never reads starts none** (`pd2rx/tools/plugin_needed.py`): the wiki, docs, most art and sound, release
+  files and the other workflows. Add a folder there only when the whole build passes without it.
+- **Four at once in a job:** test processes, compiled files and ctest checks, one for each core of GitHub's machine. A local
+  run keeps to two; the reason is in `run_tests.py`.
 - **One process reads many files of a commit:** `git cat-file --batch` (`pd2rx/tools/git_blobs.py`), and a test that needs a
   Git repository copies one made once (`seeded` in `pd2rx/tests/git_fixture.py`). A process start costs 0.3 to 0.6 s at
   100% CPU, so use both in new code.
+
+Every test runs in every CI run. `run_tests.py --proofs DIR --skip-unchanged` (`pd2rx/tools/proofs.py`) and
+`pd2rx/tools/kept_build.py` need a folder that outlives the run, so CI, which starts on a new machine each time, no
+longer uses them.
 
 **No step is skipped because the pre-push gate ran.** A branch push runs only the gate's quick checks, so a pull request's
 CI run is the only full one. Nor does a full gate run stand in for CI after a push to `main`: its record of passed trees
@@ -190,17 +203,17 @@ What a push runs depends on the branch it goes to:
 
 - **Any branch but `main`: the quick checks only** (`ci_local.py --quick`): the layout ratchet
   (`tools/tests/test_layout.py`), the rule registry, the player changelog, ruff and the wiki check. `pd2rx-ci` runs every
-  step before a pull request merges, on this same PC, so the push does not repeat the tool tests, the customization
+  step before a pull request merges, so the push does not repeat the tool tests, the customization
   register or the plugin build, and never waits for the build lock.
 - **`main`: the full gate**, because CI runs there only after the code is in.
 
-The full gate, `pd2rx/tools/ci_local.py`, runs the `ci` job's steps on your machine, in the workflow's order and with
-its commands: tool tests, ruff, the register tests and check, the player changelog check, the wiki check, and the plugin
+The full gate, `pd2rx/tools/ci_local.py`, runs the steps of those four jobs on your machine, in the workflow's order
+and with its commands: tool tests, ruff, the register tests and check, the player changelog check, the wiki check, and the plugin
 build and tests (`plugin/build.ps1 -Tests`). The plugin step runs only when the pushed range changes something the
 build reads (`pd2rx/tools/plugin_needed.py`), or with `--full`. The run stops at the first failing step and prints its name and output
 (`FAIL <step>`). `pd2rx/tests/test_ci_local.py` parses `.github/workflows/pd2rx-ci.yml` and fails when the workflow's steps,
 their order or their commands differ from `ci_local.py`'s, so the two cannot drift: change both in one PR. The
-workflow's runner setup (Environment, Pin the toolkit, Python packages) is replaced by checks in `ci_local.py` that fail
+workflow's machine setup (`SETUP_STEPS`) is replaced by checks in `ci_local.py` that fail
 with the fix.
 
 **One-time setup.** `core.hooksPath` lives in the repository's shared config, so one `git config` in the pd2rX clone
@@ -276,7 +289,7 @@ ends.
   missing or off the pin, the gate fails and names the install command.
 - `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
   checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
-- `TEMP` and `TMP` are pointed at `%SystemRoot%\Temp\pd2rx-ci-local` for the run when the profile path has accents, as CI points
+- `TEMP` and `TMP` are pointed at `%ProgramData%\pd2rx-ci-local` for the run when the profile path has accents, as CI points
   them at the runner temp.
 
 ```

@@ -63,3 +63,9 @@ file = "docs/README.md"
 contains = ['features/ground-tags.md']
 why = "Indexes the ground tags page."
 verify = "docs/README.md links it."
+
+[[wiki]]
+page = "Item Notes"
+section = ""
+mark = "new"
+text = "Ground labels, tooltips and shops tag Grail items, items worth selling and shop items worth crafting."

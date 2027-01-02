@@ -14,6 +14,12 @@ if(MSVC AND DEFINED ENV{PD2R_MSVC_MP})
 	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/MP$ENV{PD2R_MSVC_MP}>)
 endif()
 
+if(MSVC AND MSVC_VERSION GREATER_EQUAL 1950)
+	# pd2rX: Visual Studio 2026 (seen with 19.52) miscompiles at /O2: a 16-byte member cleared with `= {}` after a struct
+	# copy still reads as its old value. guest_progress_check fails without this. Try it without on a newer compiler.
+	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/d2SSAOptimizer->)
+endif()
+
 function(core_options target)
 	if(MSVC)
 		target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /EHsc /utf-8>)
@@ -295,6 +301,9 @@ target_link_libraries(plugin_d2rl_horror_night PRIVATE horror_night_casc winmm w
 # Native checks: every tests/<name>_check.cpp is a host executable (not shipped, not in `all`). A check that needs an
 # extra production source names it in PD2R_CHECK_EXTRA_<name>.
 set(PD2R_CHECK_EXTRA_altar_page_check core-events/altar_page.cpp)
+# The shared pickup wrapper with both of its rules (BRODIABLO/Diablo#2188).
+set(PD2R_CHECK_EXTRA_heirloom_carry_check core-events/generic/heirloom_carry.cpp core-events/generic/pickup_block.cpp
+	core-events/ubers/beacon_drop.cpp)
 set(PD2R_CHECK_EXTRA_invader_owner_check core-events/quantity_drops.cpp)
 set(PD2R_CHECK_EXTRA_fortify_death_check core-events/maps/native_stats.cpp core-events/maps/native_area.cpp
 	core-events/quantity_drops.cpp core-events/tc_roll.cpp)
@@ -318,6 +327,7 @@ target_compile_definitions(item_notes_totals_check PRIVATE PD2RX_EXCEL_DIR="${_f
 target_compile_definitions(item_notes_highlights_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1629
 target_compile_definitions(ground_tags_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1539
 target_compile_definitions(map_notes_wiring_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#1538
+target_compile_definitions(heirloom_carry_check PRIVATE PD2RX_EXCEL_DIR="${_function_excel}")  # BRODIABLO/Diablo#2188
 target_include_directories(plugin_core_ui PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_include_directories(guest_receipt_check PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 # The one check that needs SQLite links the store library instead of a source.

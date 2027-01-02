@@ -95,15 +95,31 @@ int main() {
 	const PluginContext context {.contextSize = PluginContextSize, .api = &api, .exeBase = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr)),
 	                             .pluginConfigPath = config.c_str()};
 
-	Check(Installed(context, folder, "").find("drop off, stash shift+right, cube ctrl+shift+right, identify ctrl+right ") != std::string::npos,
+	Check(Installed(context, folder, "").find("drop off, stash shift+right, cube ctrl+shift+left, identify ctrl+right ") != std::string::npos,
 	      "the report names the default binds");
+	const auto file = [&] {
+		std::ifstream in(folder / "core-ui-hotkeys.toml", std::ios::binary);
+		return std::string(std::istreambuf_iterator<char>(in), {});
+	};
+	const std::string second = "# pd2rX layout 2\ncube = \"ctrl+shift+right\"\n";
+	Check(Installed(context, folder, second.c_str()).find("cube ctrl+shift+left,") != std::string::npos &&
+	          file() == "# pd2rX layout 3\ncube = \"ctrl+shift+left\"\n", "a layout 2 file gets the Cube's new click, in the file too");
+	std::filesystem::remove(folder / "core-ui-hotkeys.toml");
+	char first[512] = "";
+	hotkeys::Install(&context, first, sizeof first);
+	Check(file() == hotkeys::DefaultFile && hotkeys::identify::Migrate(file()) == file() && std::string(first).find("cube ctrl+shift+left,") != std::string::npos,
+	      "a new player's file has the new click and is never moved");
+	Check(Installed(context, folder, (second + "identify = \"ctrl+shift+left\"\n").c_str()).find("cube ctrl+shift+right, identify ctrl+shift+left ") != std::string::npos,
+	      "identify has the new click: the Cube keeps its old one");
+	Check(Installed(context, folder, "identify = \"ctrl+shift+left\"\n").find("cube ctrl+shift+right, identify ctrl+shift+left ") != std::string::npos,
+	      "so it does without a Cube line");
 	Check(Installed(context, folder, "stash = \"alt+left\"\ncube = \"off\"\n").find("drop off, stash alt+left, cube off, identify ctrl+right ") !=
 	          std::string::npos, "the report names the player's binds");
 	Installed(context, folder, "identify = 'off'\nstash = 'Alt + Left'  # mine\ncube = 'nonsense'\n");
 	using hotkeys::Act;
 	Check(!hotkeys::g_binds[static_cast<int>(Act::Identify)].on, "'off' in single quotes turns an action off");
 	Check(hotkeys::Match(ModifierBit(Modifier::Alt), false) == static_cast<int>(Act::Stash), "a bind in single quotes is read");
-	Check(hotkeys::Match(ModifierBit(Modifier::Control) | ModifierBit(Modifier::Shift), true) == static_cast<int>(Act::Cube),
+	Check(hotkeys::Match(ModifierBit(Modifier::Control) | ModifierBit(Modifier::Shift), false) == static_cast<int>(Act::Cube),
 	      "a bind that is none keeps the default");
 	Installed(context, folder, "drop = 'ctrl+right'\n");
 	Check(hotkeys::Match(ModifierBit(Modifier::Control), true) == static_cast<int>(Act::Identify), "PD2's old drop bind in single quotes moves to identify");

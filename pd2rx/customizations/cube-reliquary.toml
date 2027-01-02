@@ -63,3 +63,6 @@ file = "pd2rx/tests/test_cathedral_panels.py"
 contains = ["test_the_shipped_art_is_the_registered_painting", "test_the_cube_layouts_line_up_with_the_painting"]
 why = "Keeps the shipped Cube and Altar art equal to the registered paintings, and the Cube widgets on their painted cells. (BRODIABLO/Diablo#2102)"
 verify = "Run the test module."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

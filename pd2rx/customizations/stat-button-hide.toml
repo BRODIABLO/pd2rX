@@ -21,3 +21,10 @@ file = "plugin/CMakeLists.txt"
 contains = ["PD2R_CORE_UI_STAT_BUTTONS", "core-ui/stat_buttons/*.cpp"]
 why = "core-ui builds the stat_buttons folder (stat button hide, BRODIABLO/Diablo#1356)."
 verify = "plugin/build.ps1 builds core-ui with stat_point_buttons.cpp."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "changed"
+text = "The + buttons of the Character screen hide when you have no stat points left."
+pd2r = "they stay shown with no points left"

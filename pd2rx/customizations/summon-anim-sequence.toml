@@ -24,3 +24,6 @@ file = "docs/pd2/summon-ai.md"
 contains = ["## Skills without a sequence (pd2rX, BRODIABLO/Diablo#1389)"]
 why = "The ShadowMaster page records why the pets skip the owner skills opened for the Amazon Soul."
 verify = "The page has the section 'Skills without a sequence'."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

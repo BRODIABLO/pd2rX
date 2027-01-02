@@ -57,3 +57,6 @@ file = "tools/tests/test_hook_owners.py"
 contains = ["def test_cube_rows_are_switched_on_from_the_sdk(self):"]
 why = "No plugin writes a loaded cube row."
 verify = "python -m unittest discover -s tools/tests -p test_hook_owners.py"
+
+[[wiki]]
+skip = "Players see no difference: the same recipe rows are switched on by another service."

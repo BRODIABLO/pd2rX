@@ -5,3 +5,6 @@ file = "docs/controller.md"
 contains = ["Lightning UI"]
 why = "Document the controller screens and the boundary of the visual review."
 verify = "Check against the controller layouts and the Lightning UI acceptance ledger."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

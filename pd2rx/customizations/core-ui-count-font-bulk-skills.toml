@@ -55,3 +55,9 @@ file = "plugin/CMakeLists.txt"
 contains = ["PD2R_CORE_UI_BULK", "core-ui/bulk_skill_points_parts/*.cpp"]
 why = "core-ui builds the sources of the bulk_skill_points_parts folder (Bulk Skill Point Allocation)."
 verify = "plugin/build.ps1 builds core-ui with bulk_skill_points.cpp."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "new"
+text = "Ctrl + click on a skill spends several skill points at once."

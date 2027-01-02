@@ -1,7 +1,9 @@
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
@@ -191,6 +193,20 @@ class UniquesSetsTest(unittest.TestCase):
             over = [x for b in entry["blocks"] for x in b["bonuses"]
                     if (m := re.search(r"\((\d) items\)$", x)) and int(m[1]) > pieces]
             self.assertEqual(over, [], entry["name"])
+
+    def test_the_skin_table_is_read_in_pd2rs_older_format_and_in_ours(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, uniques_sets.ALT_SKINS)
+            path.parent.mkdir(parents=True)
+            path.write_text('{"Old One", 322, 40, 5, {"a"}},\n{false, "New One", 309, 50, Pick::Fixed, {"b"}},\n',
+                            encoding="utf-8")
+            context = SimpleNamespace(gen=SimpleNamespace(tables=SimpleNamespace(root=Path(folder))))
+            self.assertEqual(uniques_sets.alt_skins(context), {"Old One", "New One"})
+
+    def test_a_skin_a_wiki_note_says_is_noted_on_its_entry(self):
+        entry = {"imported": {"notes": [{"text": "A special Alternate skin."}]}, "blocks": [{"row": "A", "meta": []}]}
+        uniques_sets.mark_alt_skins(None, entry, {"A"})
+        self.assertEqual((entry["alt_skin"], entry["blocks"][0]["meta"]), (True, []))
 
     def test_a_sets_notes_are_the_prose_outside_boxes_and_tables(self):
         body = ("'''Notes:''' \n\nOnly Hell Bovines drop this set.\n==== Horns ====\n<div class=\"x\">\n"

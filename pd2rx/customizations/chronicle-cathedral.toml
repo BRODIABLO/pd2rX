@@ -16,3 +16,6 @@ contains = ['"filename": "PANEL/DropdownButton_Center"', '"x": -390, "y": 6, "wi
 excludes = ["DropdownButton_Large"]
 why = "The game's own Chronicle list layout with one change: the All filter uses the regular dropdown art at its real size. The scaled large one drew without the middle of its frame. (BRODIABLO/Diablo#2050)"
 verify = "Open the Chronicle: the All filter has one unbroken frame, and its list opens and filters."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

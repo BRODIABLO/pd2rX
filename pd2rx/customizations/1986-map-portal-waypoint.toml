@@ -40,3 +40,17 @@ file = "docs/features/map-system.md"
 contains = ["it goes to the free spot just left or right of the pad instead"]
 why = "Says where the map portal opens on the waypoint."
 verify = "Read the Decisions section."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "A map opened on the Harrogath waypoint puts its portal beside the waypoint."
+pd2r = "the portal can cover the waypoint"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Map portal"
+mark = "changed"
+text = "A map opened on the Harrogath waypoint puts its portal beside the waypoint."
+pd2r = "the portal can cover the waypoint"

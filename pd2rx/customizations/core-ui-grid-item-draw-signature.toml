@@ -24,3 +24,6 @@ file = "plugin/tests/grid_item_draw_check.cpp"
 contains = ['#include "item_quantity.h"']
 why = "Host check of the grid item draw signature against the captured game image's bytes: one match, two copies not unique, a hooked entry no match, callees read from the match."
 verify = "plugin/build.ps1 -Tests runs grid_item_draw_check and it passes."
+
+[[wiki]]
+skip = "how the plugins are built and reach the engine; no rule changes"

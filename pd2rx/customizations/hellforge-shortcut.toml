@@ -114,3 +114,10 @@ key = { Sound = "angel_act4_stone_hd" }
 cells = { FileName = "none.flac" }
 why = "The HD redirect row of hellforge-hadriel-voice."
 verify = "As hellforge-hadriel-line, with HD audio."
+
+[[wiki]]
+page = "Campaign Changes"
+section = ""
+mark = "changed"
+text = "Once Hephasto is dead, one click breaks the Soulstone on the Hellforge."
+pd2r = "the forge takes several hammer strikes"

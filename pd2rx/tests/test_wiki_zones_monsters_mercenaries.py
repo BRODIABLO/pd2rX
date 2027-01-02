@@ -54,7 +54,7 @@ class TextTests(unittest.TestCase):
         self.assertEqual(len(auras["rows"]) - 1, len(offered))
 
     def test_corrected_statements_show_and_open_ones_are_off(self):
-        for kept in ("amulet and two rings. {pd2rX}", "either kind of quiver", "level 80 or above",
+        for kept in ("amulet and two rings.", "either kind of quiver", "level 80 or above",
                      "66% pierce", "HP: 40 Def: 62 Resist: 83", "[[pd2rX Mercenaries]]"):
             self.assertIn(kept, self.shown)
         for gone in ("improved AI", "summon skills", "set bonuses", "is doubled", "Barbarian helms", "Gold Find",

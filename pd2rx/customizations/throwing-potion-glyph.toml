@@ -33,3 +33,6 @@ file = "files/data/hd/ui/fonts/kodia.ttf"
 contains = ['uniE939']
 why = "Adds the throwing potion glyph U+E939, so throwing potions do not look like drinkable potions."
 verify = "Throwing potion names show the ringed flask in flight; every other item glyph is unchanged; no box shows."
+
+[[wiki]]
+skip = "art or files covered by the text of caleb-pictograms"

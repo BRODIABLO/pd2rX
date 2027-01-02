@@ -76,3 +76,9 @@ kind = "file"
 file = "files/data/hd/character/enemy/pd2rx_mendeln_shadow/torso_lod4.model"
 why = "Keep the Shadow on the original rig at detail level 4 with separate head and armor death targets."
 verify = "In a Hell map, check the Shadow at both zooms, watch the waves and final nova, then confirm the Shadow disappears. Compare campaign Nihlathak and arena Mendeln."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Mendeln's shadow in the map event looks like a spectre."

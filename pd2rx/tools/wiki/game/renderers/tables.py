@@ -37,7 +37,8 @@ def table(column, rows, ruled):
         x += width
     column.y += height + 11
     wrapped = [[column.font.wrap(pages.plain(cell), width - pages.MIN_GAP, SIZE)
-                for cell, width in zip(entry["row"], columns)] for entry in rows]
+                for cell, width in zip([entry["row"][0] + pages.new_mark(entry), *entry["row"][1:]], columns)]
+               for entry in rows]
     heights = [max(map(len, cells)) for cells in wrapped]
     x = 10
     for i, width in enumerate(columns):

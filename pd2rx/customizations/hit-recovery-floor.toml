@@ -24,3 +24,6 @@ file = "plugin/tests/hit_recovery_floor_check.cpp"
 contains = ["a total below -25 counts as -25", "a lower total is never faster"]
 why = "Host check of the limit at -24, -25, -26, -35, -36, -60, -119, -120 and -121 (BRODIABLO/Diablo#1965)."
 verify = "plugin/build.ps1 -Tests runs hit_recovery_floor_check."
+
+[[wiki]]
+skip = "stops a crash or a freeze; no page has to say it"

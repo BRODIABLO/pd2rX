@@ -56,3 +56,6 @@ file = "docs/deviations/10-gate-itemstatcost.md"
 contains = ["`itemstatcost.inc_splash_radius.Send Bits`"]
 why = "PD2R split the gate-pattern list by table, so pd2rX's rows moved with it."
 verify = "tools/tests/test_deviation_tables.py passes."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

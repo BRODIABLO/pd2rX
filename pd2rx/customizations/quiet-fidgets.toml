@@ -70,3 +70,10 @@ file = "tools/reference/manifest.json"
 contains = ['"bb1a4685f16f51f11b784cd3e9c15b2058debb41c004faa35098022ec8176b78"']
 why = "Pin the updated checks fixture."
 verify = "python tools/upstream_reference.py verify passes."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "changed"
+text = "Characters no longer look around while they stand idle."
+pd2r = "characters play look-around idle animations"

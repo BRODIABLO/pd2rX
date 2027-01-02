@@ -53,7 +53,7 @@ def type_name(gen, code):
 def item_name(gen, row):
     """A base item's name. The game shows a potion as its icon and at most a number, which reads as no name here."""
     # an orb's name starts with its icon, which the table text leaves as a digit
-    name = re.sub(r"^\d (?=.*\bOrb\b)", "", gen.base_name(row))
+    name = re.sub(r"^\d ?(?=.*Orb\b)", "", gen.base_name(row))
     if re.search(r"[A-Za-z]", name):
         return name
     named = NEW_POTIONS.get(row["namestr"])

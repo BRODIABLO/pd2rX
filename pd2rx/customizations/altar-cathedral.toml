@@ -39,3 +39,6 @@ file = "tools/tests/test_altar_panel.py"
 contains = ["test_the_committed_art_is_what_the_builder_makes"]
 why = "Pin the altar's Cathedral art in both HD layouts and its builder. (BRODIABLO/Diablo#1936)"
 verify = "Run the test module."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

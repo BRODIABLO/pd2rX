@@ -24,3 +24,6 @@ file = "plugin/tests/cast_rate_floor_check.cpp"
 contains = ["a total below -35 counts as -35", "chill, then a curse", "a lower total is never faster"]
 why = "Host check of the limit for players and monsters, with chill before and after a curse (BRODIABLO/Diablo#1970)."
 verify = "plugin/build.ps1 -Tests runs cast_rate_floor_check."
+
+[[wiki]]
+skip = "stops a crash or a freeze; no page has to say it"

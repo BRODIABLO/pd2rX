@@ -9,9 +9,9 @@ from html import escape
 from importlib import import_module
 from pathlib import Path
 
-from .. import marks, menu
+from .. import marks, menu, pd2r
 from . import icons
-from .page import Page, file_name, menu_items, next_note, shell, text_blocks
+from .page import Page, file_name, menu_items, new_mark, next_note, rule_lines, shell, text_blocks
 
 ASSETS = ("style.css", "site.js")
 
@@ -34,8 +34,13 @@ def entries(page, renderer, found, pictures):
     for entry in renderer.order(found["entries"]):
         start = len(page.parts)
         renderer.render(page, entry, pictures.get(entry["name"]))
-        if entry.get("checking"):  # the first part is the entry's heading
+        page.parts.insert(start + 1, rule_lines(entry))  # the first part is the entry's heading
+        if entry.get("checking"):
             page.parts.insert(start + 1, f'<p class="chk">{marks.LABEL}</p>')
+        if "row" not in entry:  # a table row says it in its first cell, not on its group's heading
+            page.parts[start] = page.parts[start].replace("</h", new_mark(entry) + "</h", 1)
+        if entry.get("pd2r_removed"):
+            page.add(f'<p>{pd2r.was("")} PD2R also has: {escape("; ".join(entry["pd2r_removed"]))}</p>')
 
 
 def removed_note(page, found, built_from):
@@ -46,6 +51,7 @@ def removed_note(page, found, built_from):
 
 def introduction(page, renderer, found):
     """The wiki's sections before the entries; the last one is the heading the entries stand under."""
+    page.add(rule_lines(found))  # the page's lead
     for section in found.get("imported_intro") or [{"heading": found["title"], "blocks": []}] * (renderer.HEADING == 3):
         page.heading(2, section["heading"])
         page.add(text_blocks(section["blocks"]))

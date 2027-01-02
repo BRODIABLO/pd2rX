@@ -35,9 +35,19 @@ class Rule(unittest.TestCase):
         for changed in (path("plugin", "core-ui", "x.cpp"), path("plugin", "tests", "x_check.cpp"), "toolkit.version",
                         "files/data/global/excel/skills.txt", path("files", "data", "hd", "items", "items.json"),
                         "tools/guest_item_grid.py", "tools/entry_uses.py", "tools/check_plugin_repro.py",
-                        "docs/features/map-clear-sizes.md"):
+                        "docs/features/map-clear-sizes.md", path("companions", "config", "filter", "pd2r-x.json"),
+                        path("files", "data", "hd", "global", "ui", "items", "misc", "x.sprite"),
+                        path("files", "data", "hd", "global", "sfx", "item", "x.flac"),
+                        path("files", "data", "local", "lng", "strings", "x.json")):
             with self.subTest(changed):
                 self.assertTrue(self.needs(changed))
+
+    def test_art_sound_release_files_and_other_workflows_skip_the_build(self):
+        self.assertFalse(self.needs(path("files", "data", "hd", "character", "enemy", "x.json"),
+                                    path("files", "data", "hd", "global", "sfx", "monster", "x.flac"),
+                                    path("files", "data", "global", "ui", "layouts", "x.json"),
+                                    path(".github", "workflows", "release.yml"), path("release", "notes", "x.md"),
+                                    path("companions", "x.json"), path("tools", "x.py"), "NOTICE.md", "mod.json"))
 
     def test_an_unknown_path_needs_the_build_beside_any_number_of_known_ones(self):
         for unknown in ("new.txt", path("new-folder", "x.md"), path("pd2rx", "new-folder", "x"), path("pd2rx", "wiki"),
@@ -63,7 +73,7 @@ class TheBuildReadsNothingUnread(unittest.TestCase):
     """The list above stays true: no build file, check or script the build runs names an unread path in its code."""
 
     SCRIPTS = ("tools/guest_item_grid.py", "tools/entry_uses.py", "tools/check_plugin_repro.py")
-    NAMES = re.compile(r"(?:(?<![\w/.-])|(?<=/)(?=\.\./))(?:\.\./)*(?:%s)(?![\w-])" % "|".join(
+    NAMES = re.compile(r"(?:(?<![\w/.-])|(?<=/)(?=\.\./))(?:\.\./)*(?:%s)(?![\w-])[\w/.-]*" % "|".join(
         re.escape(p.rstrip("/")) for p in (*plugin_needed.UNREAD, *plugin_needed.UNREAD_FILES)))
 
     def named(self, text, suffix):
@@ -73,7 +83,7 @@ class TheBuildReadsNothingUnread(unittest.TestCase):
             # a prose message may say "docs"; a path has a slash or a file ending
             return [q for q in re.findall(r'"([^"\n]*)"', text) for m in [self.NAMES.search(q)]
                     if m and " " not in q and ("/" in q or "." in q)]
-        return [m[0] for m in self.NAMES.finditer(re.sub(r"#.*$", "", text, flags=re.MULTILINE))]
+        return [m[0] for m in self.NAMES.finditer(re.sub(r"#.*$", "", text, flags=re.MULTILINE)) if "/" in m[0] or "." in m[0]]
 
     def test_nothing_in_the_build_names_an_unread_path(self):
         files = [f for f in (ROOT / "plugin").rglob("*") if f.suffix in (".txt", ".cmake", ".ps1", ".py", ".in")
@@ -84,8 +94,15 @@ class TheBuildReadsNothingUnread(unittest.TestCase):
         self.assertGreater(len(files), 200)
         found = [f"{f.relative_to(ROOT).as_posix()}: {name}" for f in files
                  for name in self.named(f.read_text(encoding="utf-8", errors="replace"), f.suffix)]
-        found = [line for line in found if not line.endswith(plugin_needed.READ)]
+        found = [line for line in found if not any(entry.rstrip("/") in line.split(": ", 1)[1] for entry in plugin_needed.READ)]
         self.assertEqual(found, [], "the plugin build reads a path plugin_needed.UNREAD lists: take it off that list, or add it to READ")
+
+    def test_cmake_names_no_folder_of_a_finished_dll(self):
+        """CMake names a plugin's folder without plugin/, which the test above does not see."""
+        folders = [p.split("/")[1] for p in plugin_needed.UNREAD if p.startswith("plugin/")]
+        text = re.sub(r"#.*$", "", (ROOT / "plugin/CMakeLists.txt").read_text(encoding="utf-8"), flags=re.MULTILINE)
+        self.assertEqual([folder for folder in folders if re.search(rf"(?<![\w-]){re.escape(folder)}/", text)], [])
+        self.assertEqual([folder for folder in folders if list((ROOT / "plugin" / folder).rglob("*.cpp"))], [])
 
     def test_cmake_runs_no_other_script_of_the_repository(self):
         text = (ROOT / "plugin/CMakeLists.txt").read_text(encoding="utf-8")
@@ -93,7 +110,7 @@ class TheBuildReadsNothingUnread(unittest.TestCase):
 
     def test_a_new_read_is_found(self):
         self.assertEqual(self.named('std::ifstream in(root / "pd2rx/wiki/pin.txt");', ".cpp"), ["pd2rx/wiki/pin.txt"])
-        self.assertEqual(self.named('file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../docs/README.md" X)', ".txt"), ["../docs"])
+        self.assertEqual(self.named('file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../docs/README.md" X)', ".txt"), ["../docs/README.md"])
         self.assertEqual(self.named("// see docs/README.md\n#include \"../common/docs.h\"", ".cpp"), [])
 
 

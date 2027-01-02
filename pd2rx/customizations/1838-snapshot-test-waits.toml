@@ -7,3 +7,6 @@ file = "plugin/tests/presentation_flow_check.cpp"
 contains = ['while (published < 200000 || (reads - before < 1000 && waiting())) pd2::appearance::Publish(make(++published));']
 why = "On a busy PC the writer could finish before any reader thread ran, so the check failed with no torn read and no read at all. It now waits, with a bound, for reads made during its publications, and its failure names both counts."
 verify = "plugin/build.ps1 -Tests runs presentation_flow_check and it passes."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

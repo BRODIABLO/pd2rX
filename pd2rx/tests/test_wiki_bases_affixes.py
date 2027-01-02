@@ -3,6 +3,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
@@ -201,6 +202,13 @@ class Pages(unittest.TestCase):
         self.assertRegex(rows["Aegis"][6], r"^\d+%, 37-57 smite$")
         self.assertRegex(rows["Buckler"][6], r"^0%, 1-3 smite$")
         self.assertRegex(rows["Boots"][6], r"^\S+ kick$")
+
+    def test_an_orb_name_carries_no_icon_digit(self):
+        # PD2R's strings write the icon's digit without a space: such a name never matches ours and reads as new
+        gen = SimpleNamespace(base_name=lambda row: row["name"])
+        for name in ("4 Horadrim Orb", "4Horadrim Orb", "Horadrim Orb"):
+            self.assertEqual(_bases_affixes.item_name(gen, {"name": name}), "Horadrim Orb")
+        self.assertEqual(_bases_affixes.item_name(gen, {"name": "4Orb of Destruction"}), "Orb of Destruction")
 
     def test_items_cut_from_pd2rx_are_not_listed(self):
         gen = content.Context(ROOT, [], None, None).gen

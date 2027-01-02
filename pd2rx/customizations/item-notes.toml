@@ -288,3 +288,9 @@ file = "plugin/tests/item_notes_highlights_check.cpp"
 contains = [' not one below ', 'then caster']
 why = "Host check of each highlight limit, the jewel order and the recoloured text."
 verify = "cmake --build plugin/build --config Release --target item_notes_highlights_check exits 0."
+
+[[wiki]]
+page = "Item Notes"
+section = ""
+mark = "new"
+text = "Magic, rare and crafted items can show extra notes: affix level, craft recipes and more (Options, Gameplay, Item Notes)."

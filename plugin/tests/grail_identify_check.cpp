@@ -2,6 +2,7 @@
 // host notices of an identified unique or set item only, one listener for one kind and side, and one credit per drop.
 #include "grail_identify.h"
 #include "maps/discovery_rules.h"
+#include "runeword_row.h"
 
 #include <cstdio>
 
@@ -10,6 +11,7 @@ namespace {
 namespace changes = D2RL::ItemInteractions;
 namespace items = D2RL::Items;
 namespace units = D2RL::Units;
+namespace runeword = pd2::runeword;
 
 int g_failures = 0;
 
@@ -144,8 +146,8 @@ int main() {
 	event.kind = changes::ItemChangeKind::Socketed;
 	event.otherItem = 98;
 	Check(runeword() == grail::NoticeRead::NoItem, "an unreadable base is reported");
-	Check(grail::runewordRow(0x1000, 200, 0x1000 + 131 * grail::runewordStride) == 131 && grail::runewordRow(0x1000, 131, 0x1000 + 131 * grail::runewordStride) == -1 &&
-	          grail::runewordRow(0x1000, 200, 0x1001) == -1 && grail::runewordRow(0x1000, 200, 0) == -1,
+	Check(runeword::RowAt(0x1000, 200, 0x1000 + 131 * runeword::Stride) == 131 && runeword::RowAt(0x1000, 131, 0x1000 + 131 * runeword::Stride) == -1 &&
+	          runeword::RowAt(0x1000, 200, 0x1001) == -1 && runeword::RowAt(0x1000, 200, 0) == -1,
 	      "a record outside the Runes table is no row");
 
 	// One credit per drop, however many reports come: a notice and a plugin's own report may both name it

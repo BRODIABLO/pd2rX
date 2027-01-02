@@ -40,3 +40,6 @@ file = "plugin/tests/blade_sentinel_check.cpp"
 contains = ["a monster owner never reaches D2R's player-only attack rating", "a player owner keeps D2R's attack rating"]
 why = "Host check of the attack rating choice (BRODIABLO/Diablo#1460)."
 verify = "plugin/build.ps1 -Tests runs blade_sentinel_check."
+
+[[wiki]]
+skip = "crash fix"

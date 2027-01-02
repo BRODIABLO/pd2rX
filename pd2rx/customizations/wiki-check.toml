@@ -5,7 +5,7 @@ id = "wiki-check-in-ci"
 kind = "file"
 file = ".github/workflows/pd2rx-ci.yml"
 contains = ["repository: BRODIABLO/pd2rX-wiki", "PD2RX_WIKI_DEPLOY_KEY", "persist-credentials: false", "python pd2rx/tools/check_wiki.py"]
-why = "The ci job checks that a pull request leaves the wiki building and current; it reads the private wiki text with a read-only deploy key."
+why = "The register job checks that a pull request leaves the wiki building and current; it reads the private wiki text with a read-only deploy key."
 verify = "A pull request shows a green Wiki step in pd2rx-ci."
 
 [[change]]
@@ -23,3 +23,6 @@ file = "CONTRIBUTING.md"
 contains = ["## pd2rX: wiki text is part of done", "Wiki: none - <reason>"]
 why = "Contributors change the wiki text in the same pull request as the change it describes."
 verify = "CONTRIBUTING.md ends with the pd2rX wiki section."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

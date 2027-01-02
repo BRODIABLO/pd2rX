@@ -1,0 +1,17 @@
+# --- BRODIABLO/Diablo#2245: map immunities read preset monsters by the act in the DS1 header, as the game does.
+
+[[change]]
+id = "map-immunities-header-act"
+kind = "file"
+file = "tools/map_immunities.py"
+contains = ["def monpreset_places(", "def ds1_monsters(path: Path, places"]
+why = "PD2R reads a DS1's monster ids by the level's act; the game uses the act in the DS1 header."
+verify = "tools/tests/test_map_immunities.py."
+
+[[change]]
+id = "map-immunities-header-act-test"
+kind = "file"
+file = "tools/tests/test_map_immunities.py"
+contains = ['self.assertIn("SkovosBoss", pools["m14"][1])']
+why = "Pins the header act on a preset whose header act differs from its level's."
+verify = "tools/tests/test_map_immunities.py."
