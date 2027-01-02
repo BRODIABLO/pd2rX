@@ -1590,8 +1590,8 @@
   "section": "Blink",
   "wiki_sha": "fac343a24364053b",
   "find": "*<b>Mana Cost:</b> 0",
-  "text": "",
-  "why": "left off: whether a cast from charges takes no mana needs a live cast"
+  "text": "*<b>Mana Cost:</b> none, Blink is cast from item charges only",
+  "why": "game 0x436840: a charged cast takes a charge, no mana"
  },
  {
   "page": "Item Skills",
@@ -1637,14 +1637,6 @@
  },
  {
   "page": "Item Skills",
-  "section": "Vampire Form",
-  "wiki_sha": "64f4ef56fa2df19c",
-  "find": "Vampire Form has different (slower) [[Breakpoints]] for Faster Cast Rate:",
-  "text": "",
-  "why": "left off: the cast breakpoints need the animation data or a live count"
- },
- {
-  "page": "Item Skills",
   "section": "Delirium Form",
   "wiki_sha": "6a9d9fa95e4a469a",
   "checked": [
@@ -1659,8 +1651,8 @@
   "section": "Delirium Form",
   "wiki_sha": "6a9d9fa95e4a469a",
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act3-bonefetish.shtml Bone Fetish], and grants the following while transformed:",
-  "text": "While transformed, you gain the following:",
-  "why": "the model the form takes needs a look in game (states gfxclass)"
+  "text": "This skill changes your character's physical appearance into a Bone Fetish. While transformed, you gain the following:",
+  "why": "states.txt gfxclass is the monstats row of that model; game 0x33a373"
  },
  {
   "page": "Item Skills",
@@ -1678,8 +1670,8 @@
   "section": "Cow Form",
   "wiki_sha": "28e07a25684b13e9",
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act1-cow.shtml Hell Bovine], and grants the following while transformed:",
-  "text": "While transformed, you gain the following:",
-  "why": "the model the form takes needs a look in game (states gfxclass)"
+  "text": "This skill changes your character's physical appearance into a Hell Bovine. While transformed, you gain the following:",
+  "why": "states.txt gfxclass is the monstats row of that model; game 0x33a373"
  },
  {
   "page": "Rogue Scout Skills",
@@ -2245,5 +2237,91 @@
    "Burning Duration (Trail)"
   ],
   "why": "srvhit 9 passes SHitCalc1 as the lifetime (PD2 +0x3e0b0, pd2rX 0x45d020): blaze2trail 60, blaze2ignite 35."
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Meteor (Mercenary-Only)",
+  "wiki_sha": "9768b5c0b0482e79",
+  "find": "Merc Meteor's Ground Damage is \"Burning\" Damage, which is applied every frame (x3 times due to how Burning ground works). Values above are over the full 12 frame duration (36x the game file data) and rounded. See below for unrounded per-frame data: ",
+  "text": "Merc Meteor's ground damage is burning damage, applied every frame: three flames burn a middle-size monster at the centre, a big one can stand in more, a small one in fewer. The burning damage above is per second.",
+  "why": "game 0x1d1b370: 18 flames, srvdo 5 hits every frame; values per second as the Meteor tooltip"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Auras",
+  "wiki_sha": "6d9ee4e4af6d1c52",
+  "checked": [
+   "Mercenaries' native Auras and Auras"
+  ],
+  "why": "game 0x5616f0 and D2RCore 0x573d31: one effect list per state; auras are the Paladin rows"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Auras",
+  "wiki_sha": "6d9ee4e4af6d1c52",
+  "find": "** For example, an Act 1 Fire Mercenary's Vigor Aura will not benefit from wearing [[Harmony]] - the skill Aura will override the item Aura.",
+  "text": "For example, an Act 1 Fire Mercenary's Vigor Aura does not add to the Vigor of Harmony: of two copies of the same aura only the higher level works.",
+  "why": "D2RCore 0x573d31: same aura, lower level does nothing, higher replaces"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "checked": [
+   "Mercenaries have \"Hard Levels\" in their Skills, so they will gain those effects.",
+   "Mercenaries can also get synergies on their Skills, in the same way players do.",
+   "Since Mercenaries get 'Hard' levels past 20, unlike players, synergy bonuses can be even higher than players get.",
+   "Skills and Auras have minimum level requirements, so mercenaries won't be able to use some skills at lower levels.",
+   "Mercenaries will benefit from the following +Skill bonuses:",
+   "+X to All Skills",
+   "+X to non-class Fire/Cold/Lightning/Magic Skills (as applicable to a skill)",
+   "Specific skill bonuses will only work if the skill is the exact same skill Players use (i.e., not a Mercenary-only skill).",
+   "Mercenaries will not benefit from:",
+   "+X to Class Skills (not even Act 5 Barbarians)",
+   "+X to Class Skill Trees (e.g. +X to Offensive Auras or +X to Combat Skills)",
+   "Passive Skills and Auras are always active, and thus are not listed."
+  ],
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "** Mercenary Skills will also grant synergies to Skills granted by items. For example, an Act 2 Offensive mercenary wearing [[Doom]] will recieve (up to) +198% Cold Damage on Doom's Holy Freeze from his (up to) Hard Level 18 Blessed Aim.",
+  "text": "Mercenary Skills also grant synergies to Skills granted by items.",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice); the Doom example numbers are not proven"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "** +X to specific Skills if they use the Skill (e.g. a Barbarian helmet with +3 to Bash for an Act 5 Combat Mercenary, or a +3 Prayer Scepter for an Act 3 Cold Mercenary). The (Class Only) tag does not apply as long as the skill is an exact match.",
+  "text": "+X to specific Skills if they use the Skill (e.g. +3 to Bash on a helmet for a Combat Barbarian, or +3 to Prayer on a scepter for a Cold Iron Wolf)",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "* Each time mercenaries attack or use a skill, they choose which skill to use at random based on set probabilities. ",
+  "text": "Each time mercenaries attack or use a skill, they choose which skill to use at random based on set probabilities. Whirlwind and the Ascendant's Amplify Damage have extra conditions.",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "** For more information see Below: ([[#Act_1:_Rogue_Scout|Act 1]], [[#Act_2:_Desert_Guard|Act 2]], [[#Act_3:_Iron_Wolf|Act 3]], [[#Act_4:_Ascendant|Act 4]], [[#Act_5:_Barbarian|Act 5]]) ",
+  "text": "The chances are listed with each skill on the page of each act.",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Vampire Form",
+  "wiki_sha": "64f4ef56fa2df19c",
+  "checked": [
+   "Vampire Form has different (slower) Breakpoints for Faster Cast Rate:"
+  ],
+  "why": "animdata VASCHTH 15 frames at speed 160; game 0x33a1f0 and 0x350c14"
  }
 ]
