@@ -144,7 +144,8 @@ output says so.
 
 `build_wiki.py site` compares its tables with those of the latest pd2rX release (`--release auto`, the default, asks
 GitHub; `--release TAG` and `--release none` do not). A value that differs is marked "next release" and shows the
-released value. Every page names the commit and the release it was built from. While there is no release, pages say
+released value. On item and table pages this covers each detail line, stat line and cell, new and removed items and
+rows; entries of one name are paired with the release's most alike one. Every page names the commit and the release it was built from. While there is no release, pages say
 so and nothing is marked.
 
 ## A page group's lane
@@ -197,7 +198,8 @@ files named after it, with no list to edit; a kind without them stops the build:
 A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
 
 - An entry without `imported` shows its `corrections[].text` as paragraphs on the website, never in game.
-- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1.
+- A row of our own may carry `start` (0 for a hard-level table); without it the values start at level 1. A row that
+  counts something other than levels carries `head` instead: what it counts, then its columns (`["Charges", "1", "2"]`).
 - `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
   kind's own `key(entries)`.
 - `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.

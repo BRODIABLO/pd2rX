@@ -17,6 +17,7 @@ from wiki import content, marks, site, snapshot  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental as skill_rows, runewords  # noqa: E402
 
+CHILD_READS = ("pd2rx/tools/",)  # Git also reads the commits of SYNC, which never change (pd2rx/tools/proofs.py)
 SYNC = "a3651e94b6b5520b5d9e891b4fb23c4aa68af1c9"  # merged PD2R 5641c016: changed skills.txt, added two runewords
 NEW = {("RWChests", "Authority"), ("RWWeapons", "Void")}
 # the sync changed these skills' synergy numbers; Penetrate is the unchanged control

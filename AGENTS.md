@@ -40,9 +40,11 @@ worktree at the `toolkit.version` pin. Toolkit main is only for pin bumps.
 
 ## Branches
 
-- The development branch is `next` (`[project].default_branch` in `.d2r-project.toml`). Work branches from `origin/next`
-  and targets it. `main` takes only release and hotfix promotions; agents never merge into, or arm auto-merge on, a PR
-  targeting `main` (promotions are owner-merged only).
+- pd2rX develops on `main`; it has no `next` branch. Work branches from `origin/main` and pull requests target it.
+  Where this file, `.d2r-project.toml` or the docs inherited from PD2R name `next` as the development branch, that
+  is PD2R's own repository.
+- Merges into `main` are the owner's: by hand, or through the `merge-on-green` label plus the owner's
+  `merge-on-green: <full head sha>` comment (`pd2rx/tools/merge_on_green.py`).
 - `research/*`: findings fold into `docs/research` on `next`, then delete the branch (tag `archive/research/<name>` first
   if non-doc files stay off it).
 - `pd2-import`: orphan branch of raw PD2 imports (ADR 0007). Never merge, never delete.

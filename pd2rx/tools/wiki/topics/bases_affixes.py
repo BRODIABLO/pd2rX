@@ -137,10 +137,11 @@ def entries(context, file, head):
 def build(context):
     if missing(context, "armor", "weapons", "misc") or unlisted(context, "Item Bases"):
         return empty("item-bases", "Item Bases")
-    found = entries(context, "weapons.txt", WEAPON_HEAD) + entries(context, "armor.txt", ARMOR_HEAD)
-    found += entries(context, "misc.txt", QUIVER_HEAD)
-    pages = [{"id": "Item Bases", "title": "Item Bases", "label": "Item Bases", "wiki_page": "Item Bases",
-              "entries": found}]
+    # in game one page of every base passes the limit of 1,000 widgets
+    split = {"Item Bases": entries(context, "weapons.txt", WEAPON_HEAD),
+             "Armor Bases": entries(context, "armor.txt", ARMOR_HEAD) + entries(context, "misc.txt", QUIVER_HEAD)}
+    pages = [{"id": name, "title": name, "label": name, "wiki_page": "Item Bases", "entries": found}
+             for name, found in split.items()]
     text = context.page("Item Bases")
     if text is not None:
         parts = source.sections(text, 2)
@@ -148,4 +149,4 @@ def build(context):
                                                                    if h in parts], "Item Base Tables")
     return hyphenated({"id": "item-bases", "title": "Item Bases", "kind": "tables", "pages": pages,
                        "all_page": {"id": "All Item Bases", "title": "All Item Bases", "wiki_page": "Item Bases",
-                                    "sections": ["Item Bases"]}})
+                                    "sections": list(split)}})

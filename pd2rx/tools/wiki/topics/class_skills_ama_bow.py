@@ -1,0 +1,9 @@
+"""Amazon Bow and Crossbow Skills (BRODIABLO/Diablo#2070)."""
+
+from ._class_skills import topic
+
+ORDER = 210.2  # place among the topics
+
+
+def build(context):
+    return topic(context, "Bow and Crossbow Skills")

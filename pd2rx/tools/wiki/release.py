@@ -10,9 +10,11 @@ from pathlib import Path
 
 from . import content, markup, snapshot
 from .site.runewords import kinds
+from .topics.uniques_sets import ALT_SKIN_LINE
 
 REPOSITORY = "BRODIABLO/pd2rX"
 FACTS = ("required_level", "sockets", "runes", "description")
+PARTS = ("meta", "lines", "bonuses")  # an item block's lines
 
 
 def latest(repository=REPOSITORY):
@@ -43,8 +45,38 @@ def commit(root):
 
 
 def entries(built):
-    return {(topic["id"], page["id"], entry["name"]): entry
-            for topic in built["topics"] for page in topic["pages"] for entry in page["entries"]}
+    """{(topic, page, name): the entries of that name}; item and table pages repeat names."""
+    found = {}
+    for topic in built["topics"]:
+        for page in topic["pages"]:
+            for entry in page["entries"]:
+                found.setdefault((topic["id"], page["id"], entry["name"]), []).append(entry)
+    return found
+
+
+def boxes(entry):
+    """The item boxes of an entry; a prose entry's "blocks" are paragraphs, not boxes."""
+    return [block for block in entry.get("blocks", []) if "bonuses" in block]
+
+
+def said(entry):
+    """What an item or a table row says, to tell apart the entries of one name."""
+    return set(enumerate(entry.get("row", []))) | {
+        (block["title"], line) for block in boxes(entry) for part in PARTS for line in block[part]}
+
+
+def pairs(news, olds):
+    """[(new, old)] of the entries of one name, equal ones first, then the most alike; one side may be None."""
+    now, then = [said(x) for x in news], [said(x) for x in olds]
+    order = sorted(((i, j) for i in range(len(news)) for j in range(len(olds))),
+                   key=lambda p: (now[p[0]] != then[p[1]], -len(now[p[0]] & then[p[1]])))
+    found, taken = {}, set()
+    for i, j in order:
+        if i not in found and j not in taken:
+            found[i] = j
+            taken.add(j)
+    return ([(new, olds[found[i]] if i in found else None) for i, new in enumerate(news)]
+            + [(None, old) for j, old in enumerate(olds) if j not in taken])
 
 
 def mark_lines(variant, olds):
@@ -96,7 +128,44 @@ def mark_synergies(synergies, olds):
     return [effect if skill == effect else f"{skill}: {effect}" for skill, said in free.items() for effect in said]
 
 
+def mark_blocks(entry, old):
+    """The item boxes of `entry`: a line the release says differently is noted as [number, its words or None] in the
+    block's "released", one only the release has in "released_only". Returns the titles of the boxes only it has."""
+    was = {block["title"]: block for block in boxes(old)}
+    for block in boxes(entry):
+        then = was.pop(block["title"], None)
+        if then is None:
+            block["new"] = True
+            continue
+        gone = []
+        for part in PARTS:
+            variant = {"lines": [{"text": text} for text in block[part]]}
+            mark_lines(variant, [{"types": [], "lines": [{"text": text} for text in then[part]]}])
+            marks = [[number, line["released"]] for number, line in enumerate(variant["lines"]) if "released" in line]
+            if marks:
+                block.setdefault("released", {})[part] = marks
+            gone += variant.get("released_only", [])
+        if gone:
+            block["released_only"] = gone
+    return list(was)
+
+
+def mark_row(entry, old):
+    """A table row: "released_row" holds, per cell, the release's words where they differ, else None."""
+    if "row" in entry and entry["row"] != old["row"]:
+        entry["released_row"] = [None if a == b else a for a, b in zip(old["row"], entry["row"])]
+
+
+def drop_unsaid(entry, old):
+    """The head leaves the Alternate skin line off an entry whose wiki notes say it. The release is built without the
+    wiki text, so its boxes have the line: it is no difference."""
+    if any("lternate skin" in note["text"] for note in entry.get("imported", {}).get("notes", [])):
+        for block in boxes(old):
+            block["meta"] = [line for line in block["meta"] if line != ALT_SKIN_LINE]
+
+
 def mark_entry(entry, old):
+    drop_unsaid(entry, old)
     was = {name: old.get(name) for name in FACTS if name in entry and entry[name] != old.get(name)}
     gone = []
     for variant in entry.get("variants", []):
@@ -127,6 +196,8 @@ def mark_entry(entry, old):
             row["released"] = value
     gone += [f"{label} (row)" for label in [*rows, *fixed]]
     gone += mark_synergies(entry.get("synergies", []), old.get("synergies", []))
+    gone += mark_blocks(entry, old)
+    mark_row(entry, old)
     if was:
         entry["released_facts"] = was
     if gone:
@@ -135,15 +206,22 @@ def mark_entry(entry, old):
 
 def mark(built, released):
     """Note on `built` what differs from `released`; returns {page id: [names only the release has]}."""
-    old = entries(released)
-    for where, entry in entries(built).items():
-        if where in old:
-            mark_entry(entry, old.pop(where))
-        else:
-            entry["released_new"] = True
-    removed = {}
-    for _, page, name in old:
-        removed.setdefault(page, []).append(name)
+    old, removed = entries(released), {}
+
+    def pair(where, news, olds):
+        for entry, then in pairs(news, olds):
+            if then is None:
+                entry["released_new"] = True
+            elif entry is None:  # a removed row's released value is its cells
+                name = " | ".join(then["row"]) if "row" in then else where[2]
+                removed.setdefault(where[1], []).append(name)
+            else:
+                mark_entry(entry, then)
+
+    for where, news in entries(built).items():
+        pair(where, news, old.pop(where, []))
+    for where, olds in old.items():
+        pair(where, [], olds)
     return removed
 
 

@@ -795,7 +795,7 @@ Act 3 - Mephisto Waypoint W	792	0	1	1	0	0	0	1	12	12	0	1	0	0	1	Act3/Travincal/Mep
 Act 3 - Mephisto Waypoint E	793	0	1	1	0	0	0	1	12	12	0	1	0	0	1	Act3/Travincal/MephEWarp.ds1	0	0	0	0	0	53256
 Act 3 - Mephisto Waypoint S	794	0	1	1	0	0	0	1	12	12	0	1	0	0	1	Act3/Travincal/MephSWarp.ds1	0	0	0	0	0	53256
 Act 3 - Mephisto Waypoint N	795	0	1	1	0	0	0	1	12	12	0	1	0	0	1	Act3/Travincal/MephNWarp.ds1	0	0	0	0	0	53256
-Act 3 - Mephisto Complex	796	102	1	1	0	0	0	1	0	0	0	1	0	0	1	Act3/Travincal/MephComp.ds1	0	0	0	0	0	53256
+Act 3 - Mephisto Complex	796	102	1	1	0	0	0	1	0	0	0	1	0	0	1	pd2rx/mephcomp.ds1	0	0	0	0	0	53256
 Act 4 - Fortress	797	103	0	1	1	0	1	1	0	0	1	1	1	-5	1	Act4/Fort/Fortress.ds1	0	0	0	0	0	127
 Act 4 - Fortress Transition	798	0	1	1	1	0	1	1	8	24	0	1	0	-4	1	Act4/Mesa/FortMesa.ds1	0	0	0	0	0	511
 Act 4 - Mesa Border 1	799	0	1	1	1	0	1	1	8	8	0	0	0	-4	3	Act4/Mesa/Border1a.ds1	Act4/Mesa/Border1b.ds1	Act4/Mesa/Border1c.ds1	Act4/Mesa/Border1o.ds1	0	0	511

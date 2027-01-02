@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fold_changelog  # noqa: E402
+import git_blobs  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 REGISTER = "pd2rx/customizations.toml"
@@ -60,21 +61,25 @@ def declares_no_changelog(repo: Path, base: str) -> bool:
     return bool(NO_CHANGELOG.search(git(repo, "log", "--format=%B", f"{base}..HEAD").decode("utf-8")))
 
 
+def parsed(raw: bytes | None) -> dict:
+    return tomllib.loads(raw.decode("utf-8")) if raw is not None else {}
+
+
 def show(repo: Path, ref: str, path: str) -> dict:
-    result = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], capture_output=True)
-    return tomllib.loads(result.stdout.decode("utf-8")) if result.returncode == 0 else {}
+    return parsed(git_blobs.read(repo, ref, [path], subprocess.run)[path])
 
 
 def register_at(repo: Path, ref: str) -> dict:
     """The register at `ref`: `upstream` from pd2rx/customizations.toml, plus every [[change]] in it and in
     pd2rx/customizations/*.toml (one file per change)."""
-    register = show(repo, ref, REGISTER)
     listed = subprocess.run(["git", "-C", str(repo), "ls-tree", "-z", "--name-only", f"{ref}", ENTRIES],
                             capture_output=True)
     names = [p for p in listed.stdout.decode("utf-8").split("\0") if p.endswith(".toml")] if listed.returncode == 0 else []
+    files = git_blobs.read(repo, ref, [REGISTER, *sorted(names)], subprocess.run)
+    register = parsed(files[REGISTER])
     changes = list(register.get("change", []))
     for name in sorted(names):
-        changes += show(repo, ref, name).get("change", [])
+        changes += parsed(files[name]).get("change", [])
     return {**register, "change": changes}
 
 
@@ -109,11 +114,11 @@ def valid_fragment(repo: Path, path: str) -> str | None:
 
 def run(repo: Path, base: str) -> tuple[int, list[str]]:
     changes = changed(repo, base)
-    register = register_at(repo, "HEAD")
-    if register_at(repo, base).get("upstream") != register.get("upstream"):
+    register, before = register_at(repo, "HEAD"), register_at(repo, base)
+    if before.get("upstream") != register.get("upstream"):
         return 0, ["OK: PD2R sync (register `upstream` moved); PD2R's changelog covers it"]
     # union of both registers: a PR that removes a customization (file restored, entry deleted) still counts
-    registered = {e["file"] for r in (register, register_at(repo, base)) for e in r.get("change", [])}
+    registered = {e["file"] for r in (register, before) for e in r.get("change", [])}
     triggers = customization_paths([p for _, p in changes], registered)
     if not triggers:
         return 0, ["OK: no customization changed (docs, tools, tests and CI need no fragment)"]

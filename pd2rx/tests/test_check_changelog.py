@@ -30,7 +30,13 @@ class CheckChangelog(unittest.TestCase):
     def setUp(self):
         git_fixture.isolate_tool(self, cl)
         self.tmp = tempfile.TemporaryDirectory()
-        self.repo = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+        home = Path(self.tmp.name)
+        git_fixture.seeded("check_changelog", self.start, home)
+        self.repo = home
+
+    def start(self, folder):
+        self.repo = folder
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "t@t")
         self.git("config", "user.name", "t")
@@ -41,9 +47,6 @@ class CheckChangelog(unittest.TestCase):
         self.commit("base")
         self.git("branch", "base")
         self.git("switch", "-q", "-c", "pr")
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def git(self, *args):
         git_fixture.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)

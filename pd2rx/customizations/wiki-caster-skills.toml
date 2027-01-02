@@ -1,0 +1,17 @@
+# --- BRODIABLO/Diablo#2071: caster skill pages.
+
+[[change]]
+id = "wiki-caster-skills"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/_caster_skills.py"
+contains = ["PAGES = {", '"Cold Spells"', "def build(context, page):"]
+why = "The website and the in-game wiki show pd2rX's caster skill pages with per-level numbers computed from its own tables, so they follow every balance change."
+verify = "pd2rx/tests/test_wiki_caster_skills.py passes."
+
+[[change]]
+id = "wiki-skill-overview"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/caster_skills_changes.py"
+contains = ['PAGE, TITLE = "Skill Changes", "Skill Overview"']
+why = "Players find the main skill differences from the original game on one page, with pd2rX's values where PD2's wiki states another."
+verify = "pd2rx/tests/test_wiki_caster_skills_changes.py passes."
