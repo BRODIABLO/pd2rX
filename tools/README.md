@@ -140,6 +140,7 @@ for the fork trial, the `main` promotion and the remaining self-hosted release j
 - `skill_previews/generate.py`: writes and checks (`--check`) the Skill Previews pages from the skill tables and the clips on disk (BRODIABLO/Diablo#1806).
 - `skill_preview_recorder/`: records a skill's preview clip on a test slot from its scene record, and lists missing or old clips (BRODIABLO/Diablo#1807). Test: `test_skill_preview_recorder.py`.
 - `make_unique_icons.py`: the uniques' HD inventory icons and their ground models (#3579).
+- `throwing_potions.py`: the cold and lightning throwing potions' bottles, recoloured from D2R's gas potions (#4044). Test: `test_throwing_potions.py`.
 - `genesis_footsteps.py` builds the Silver Smoke effect from the installed Chronicle graph and verifies its output before the Cosmetics previews render.
 - `angelic_footsteps.py` builds the white-gold Angelic Footprints effect the same way.
 - `angelic_wings.py` builds the white-gold Angelic Wings ribbons, which take their facing from the way the unit walks.

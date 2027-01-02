@@ -5,7 +5,7 @@
 id = "right-click-reroll-rules"
 kind = "file"
 file = "plugin/common/demonic_reroll.h"
-contains = ["constexpr auto Judge(const Facts& facts) noexcept -> Refusal {", "struct RerollServiceV1 {"]
+contains = ["constexpr auto Judge(const Facts& facts) noexcept -> Refusal {", "struct RerollServiceV2 {"]
 why = "Which items a Demonic Cube takes, the refusals, the tooltip lines, and the service core-rules gives core-ui."
 verify = "plugin/build.ps1 -Tests runs demonic_reroll_check and it passes."
 
@@ -13,7 +13,7 @@ verify = "plugin/build.ps1 -Tests runs demonic_reroll_check and it passes."
 id = "right-click-reroll-service"
 kind = "file"
 file = "plugin/core-rules/cube_rules.cpp"
-contains = ["auto RerollInInventory(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {", "auto PublishReroll(const D2RL::PluginContext* context) noexcept -> bool {"]
+contains = ["auto RerollInInventory(void* of, uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept -> bool {", "auto PublishReroll(const D2RL::PluginContext* context) noexcept -> bool {"]
 why = "core-rules and core-ui are two DLLs. core-rules publishes its one reroll, so the right click has no copy of it."
 verify = "The core-rules log does not say 'its service was not published', and a right-click reroll logs `reroll: done` there."
 

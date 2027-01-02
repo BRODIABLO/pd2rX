@@ -1,4 +1,5 @@
 #include "transfer.h"
+#include "connect_time.h"
 #include "peer_left.h"
 #include <D2RLPlugin/lifecycle_events.h>
 #include <D2RLPlugin/network.h>
@@ -21,8 +22,10 @@ net::ChannelHandle channel {};
 std::atomic<uint64_t> session {}, serial {};
 std::atomic<uintptr_t> generation {};
 std::atomic<unsigned> retries {};
+pd2::ConnectTime connectTime;
 std::atomic<bool> guest {};
 std::atomic<bool> active {};
+std::atomic<bool> localSeen {};  // a local player has been in a game of this process
 
 // One outstanding job per peer. Neither a recycled peer handle nor a discarded
 // game-thread callback can claim the next connection's request.
@@ -33,12 +36,13 @@ struct Peer {
 	uintptr_t ticket;
 	Request pending;
 	uint16_t intent;  // the pending request's message: Transfer, Identify, EmptyCube or StashUpgrade
+	uint64_t queued;
 };
 
 constexpr bool ValidFor(uint16_t intent, const Request& r) noexcept {
 	return intent == Identify ? ValidIdentify(r) : intent == EmptyCube ? ValidEmpty(r) : intent == StashUpgrade ? ValidUpgrade(r) : intent == Transfer && Valid(r);
 }
-std::array<Peer, 8> peers {};
+std::array<Peer, 64> peers {};  // eight full games
 std::mutex guard;
 uintptr_t nextTicket = 0;
 uint64_t nextEpoch = 0;
@@ -59,6 +63,18 @@ void Dispatch(const D2RL::PluginContext* ctx, void* token) noexcept {
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (!job.handle || network->getPeerPlayer(ctx, channel, job.handle, &player) != net::Result::Success ||
 	    player == D2RL::InvalidPlayerHandle) return;
+	if (!active) {
+		// Without a local player there can be several games (#4174). A player handle that names two guests names neither.
+		std::array<net::PeerHandle, peers.size()> others {};
+		{
+			std::lock_guard lock(guard);
+			for (size_t i = 0; i < peers.size(); ++i) if (peers[i].handle != job.handle) others[i] = peers[i].handle;
+		}
+		for (const auto other : others) {
+			D2RL::PlayerHandle same = D2RL::InvalidPlayerHandle;
+			if (other && network->getPeerPlayer(ctx, channel, other, &same) == net::Result::Success && same == player) return;
+		}
+	}
 	{
 		std::lock_guard lock(guard);
 		bool live = false;
@@ -94,7 +110,8 @@ void ForgetLeft(const D2RL::PluginContext* ctx, net::PeerHandle peer) noexcept {
 
 void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHandle peer, uint16_t id,
              const void* data, uint32_t size, void*) noexcept {
-	if (!active || !peer || ch != channel || !data || guest) return;
+	// A server without a local player never becomes active. Elsewhere a guest asks again until the host's player is ready.
+	if ((!active && localSeen) || !peer || ch != channel || !data || guest) return;
 	// As in #363, acknowledge a guest hello after the transport is ready. A retry
 	// gets the same epoch and cannot reset the replay counter.
 	if (id == Welcome && size == sizeof(Version) && !std::memcmp(data, &Version, size)) {
@@ -122,10 +139,12 @@ void Receive(const D2RL::PluginContext* ctx, net::ChannelHandle ch, net::PeerHan
 	uintptr_t ticket = 0;
 	{
 		std::lock_guard lock(guard);
+		const uint64_t now = pd2::ConnectTime::Now();
 		for (auto& p : peers) {
 			if (p.handle != peer || p.epoch != r.session || p.last >= r.serial) continue;
 			p.last = r.serial;
-			if (p.ticket) return;
+			if (p.ticket && now - p.queued <= 10'000) return;  // older work was discarded by the loader
+			p.queued = now;
 			p.pending = r;
 			p.intent = id;
 			p.ticket = ticket = ++nextTicket;
@@ -146,7 +165,8 @@ void Accept(const D2RL::PluginContext*, net::ChannelHandle ch, uint16_t id, cons
 }
 
 void Connect(const D2RL::PluginContext* ctx, void* token) noexcept {
-	if (!guest || session || generation != reinterpret_cast<uintptr_t>(token) || retries++ >= 600) return;
+	if (!guest || session || generation != reinterpret_cast<uintptr_t>(token) || !connectTime.Left()) return;
+	++retries;
 	net::ChannelInfo info {.structSize = net::ChannelInfoSize};
 	if (network->getChannelInfo(ctx, channel, &info) != net::Result::Success) return;
 	if (info.connectionState == net::ConnectionState::Connected) {
@@ -162,6 +182,7 @@ void Connection(const D2RL::PluginContext* ctx, const net::ConnectionEvent* even
 	if (!event || event->channel != channel || event->state != net::ConnectionState::Disconnected) return;
 	if (guest && session.exchange(0)) {
 		retries = 0;
+		connectTime.Start();
 		threads->runOnUiThread(ctx, Connect, reinterpret_cast<void*>(++generation));
 	}
 	std::lock_guard lock(guard);
@@ -170,18 +191,21 @@ void Connection(const D2RL::PluginContext* ctx, const net::ConnectionEvent* even
 
 void Reset(const D2RL::PluginContext* ctx, const life::GameplayEvent* event, void*) noexcept {
 	active = false;
+	const bool first = !localSeen.exchange(true) && event->kind == life::GameplayEventKind::LocalPlayerReady;
 	const auto tag = ++generation;
 	guest = false;
 	session = 0;
 	{
+		// A guest of this process's first game can say hello before the host's own player is ready, and has its answer
 		std::lock_guard lock(guard);
-		peers = {};
+		for (auto& p : peers) p = first ? Peer {.handle = p.handle, .epoch = p.epoch, .last = p.last} : Peer {};
 	}
 	if (event->kind != life::GameplayEventKind::LocalPlayerReady) return;
 	guest = threads->runOnGameThread(ctx, [](const D2RL::PluginContext*, void*) noexcept {}, nullptr) == D2RL::Threads::Result::Unavailable;
 	active = true;
 	if (guest) {
 		retries = 0;
+		connectTime.Start();
 		Connect(ctx, reinterpret_cast<void*>(tag));
 	}
 }

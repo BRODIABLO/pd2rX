@@ -1,0 +1,71 @@
+# --- PD2R's merge up to 1b5824a8a645: what pd2rX adapts of it.
+# PD2R now ships three fixes pd2rX carried early: the throwing potion models (PD2R#4045), the Death Sentry crash (PD2R#4051)
+# and a store of the map Gheed's own (PD2R#4100). Their register files are gone.
+
+[[change]]
+id = "sync-1b58-missing-owner-sdk"
+kind = "file"
+file = "plugin/core-rules/missile/missing_owner.cpp"
+contains = ["sdk_functions::Wrap<MissileSrvHitFn>(d2r::sig::MissileSrvHitTable, Hits[i], g_hits[i], Guards[i])", "PD2R_RULE(InstallMissingOwner, 895)"]
+excludes = ["PatchWriteU64"]
+why = "PD2R#4076 and PD2R#4106 write D2R's hit function table; D2RLoader 1.4.2 runs hit functions from its own, so pd2rX registers the guards through sdk_functions. Order 890 is taken here."
+verify = "plugin/build.ps1 -Tests runs missing_owner_check; on a TCP/IP pair, the guest casts Abyss, Miasma or Blade Warp and uses Save and Exit at once, and the host plays on."
+
+[[change]]
+id = "sync-1b58-missing-owner-check"
+kind = "file"
+file = "plugin/tests/missing_owner_check.cpp"
+contains = ["SlotFunction"]
+why = "Checks the guards as sdk_functions registers them."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-target-history-gap"
+kind = "file"
+file = "plugin/core-rules/missile/target_history.cpp"
+contains = ["registerMissileCollisionListener"]
+why = "Names the PluginSDK 0.6.0 gap that keeps PD2R#4149's three call redirects: no event tells that a missile's hit was accepted. Comment change only."
+verify = "The plugin builds; plugin/build.ps1 -Tests passes."
+
+[[change]]
+id = "sync-1b58-player-proof-native-type"
+kind = "file"
+file = "plugin/common/player_proof.h"
+contains = ["D2RL::Native::Unit* native, void* user"]
+why = "SDK 0.6.0 types the native item pointer (Native::Unit*) where PD2R's SDK uses void*. Type change only."
+verify = "The plugin builds against SDK 0.6.0."
+
+[[change]]
+id = "sync-1b58-event-players-native-type"
+kind = "file"
+file = "plugin/core-events/maps/event_players.h"
+contains = ["D2RL::Native::Unit* native, void* user"]
+why = "SDK 0.6.0 types the native item pointer (Native::Unit*) where PD2R's SDK uses void*. Type change only."
+verify = "The plugin builds against SDK 0.6.0."
+
+[[change]]
+id = "sync-1b58-monsters-remaining-native-type"
+kind = "file"
+file = "plugin/core-ui/monsters_remaining.cpp"
+contains = ["g_levelOf(reinterpret_cast<const D2RL::Native::Unit*>(unit)) == level"]
+why = "SDK 0.6.0 types the unit of its level read. Type change only."
+verify = "The plugin builds against SDK 0.6.0."
+
+[[change]]
+id = "sync-1b58-socket-rests-per-game"
+kind = "file"
+file = "plugin/core-rules/socket_rules.cpp"
+contains = ["FillerKey("]
+why = "PD2R#4185 knows guests by their game too; pd2rX's rest of a socketed stack keeps its game the same way."
+verify = "plugin/build.ps1 -Tests runs hosted_guests_check; on a TCP/IP pair, a guest sockets one rune of a stack and the rest returns to that guest."
+
+[[change]]
+id = "sync-1b58-map-objects-counts"
+kind = "file"
+file = "tools/tests/test_map_objects.py"
+contains = ["self.assertEqual(len(counts), 62)"]
+why = "Counts PD2R#4055's added objects and pd2rX's Bitter Depths chests together."
+verify = "Run tools/tests/test_map_objects.py."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

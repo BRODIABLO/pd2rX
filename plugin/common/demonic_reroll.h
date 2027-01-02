@@ -12,17 +12,17 @@
 
 namespace pd2rx::reroll {
 
-// core-rules publishes this once its reroll is ready. SDK handles belong to the plugin that got them, so only unit ids cross.
+// core-rules publishes this once its reroll is ready. SDK handles belong to the plugin that got them, so only the game and unit ids cross.
 inline constexpr const char* ServiceProvider = "core-rules";
-inline constexpr const char* ServiceName = "pd2rx.reroll.v1";
-inline constexpr uint32_t ServiceVersion = 1;
+inline constexpr const char* ServiceName = "pd2rx.reroll.v2";
+inline constexpr uint32_t ServiceVersion = 2;
 
-struct RerollServiceV1 {
+struct RerollServiceV2 {
 	uint32_t serviceSize;
 	uint32_t serviceVersion;
 	// Host, game thread: rerolls player unit `playerId`'s inventory item for one Demonic Cube of the stack `cubesId`, also in
-	// that inventory. False: nothing was used or changed. It checks neither corrupted nor mirrored: the caller does.
-	bool (*reroll)(uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept;
+	// that inventory. `game` is the item's own D2R game: unit ids start again in each game. False: nothing was used or changed. It checks neither corrupted nor mirrored: the caller does.
+	bool (*reroll)(void* game, uint32_t playerId, uint32_t itemId, uint32_t cubesId) noexcept;
 };
 
 using pd2::cuberefuse::Code;

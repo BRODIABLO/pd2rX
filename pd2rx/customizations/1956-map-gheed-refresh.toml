@@ -14,7 +14,7 @@ id = "map-gheed-refresh-rule"
 kind = "file"
 file = "plugin/common/gheed_restock.h"
 contains = ["auto FilterRefresh(const D2RL::Network::ClientCommandRequest* request, IsMapGheed&& isMapGheed) noexcept"]
-why = "The refresh command's layout and the refusal, without engine types (BRODIABLO/Diablo#1956)."
+why = "The refresh command's layout, the refusal and the store record's fields, without engine types (BRODIABLO/Diablo#1956)."
 verify = "plugin/tests/gheed_restock_check.cpp."
 
 [[change]]
@@ -29,7 +29,7 @@ verify = "plugin/build.ps1 -Tests runs gheed_restock_check."
 id = "map-gheed-refresh-doc"
 kind = "file"
 file = "docs/features/map-system.md"
-contains = ["In the map Gheed's window the host refuses that button's command"]
+contains = ["- **Refresh Stock.**"]
 why = "Says Refresh Stock is refused at map Gheed."
 verify = "Read the map event's Gheed section."
 

@@ -5,6 +5,7 @@
 // comes back to the inventory. A map's stack still takes only a whole stack that fits (MapRefusal).
 #include "../stash_affinity.h"
 
+#include "connect_time.h"
 #include "log.h"
 #include "log_once.h"
 #include "map_slots.h"
@@ -79,7 +80,7 @@ constexpr uint16_t ChannelId = 1, MessageTabOpen = 1, MessageGlow = 2, MessageDe
 constexpr uint16_t MessageDepositAll = 7;  // a guest's one-press deposit; the host finds the items itself
 constexpr uint16_t MessageSlot = 4, MessageSlotReply = 5, MessageCounts = 6;  // a guest's Maps and Bossing slots (pd2rX #114)
 constexpr uint64_t ChannelToken = 0x5044325232313937ull;  // channel 1 revision with confirmed pages, Ctrl deposits, slot actions, the item they name, one-press deposits and boss slots 65-80
-constexpr int MaxPeers = 16;
+constexpr int MaxPeers = 64;  // eight full games
 struct DepositRequest {
 	uint32_t id, code, page, base;
 	int32_t x, y;
@@ -147,8 +148,10 @@ inline std::atomic<bool> g_connected {false};
 inline std::atomic<bool> g_remoteGuest {false};
 inline std::atomic<uint32_t> g_sent {0}, g_received {0}, g_deposited {0};
 inline std::atomic<bool> g_tabDirty {false}, g_sendLogged {false};  // the last tab state did not reach the host
-inline std::atomic<int> g_connectTries {0};
+inline pd2::ConnectTime g_connectTime;
 
+inline std::atomic<bool> g_localSeen {false};    // a local player has been in a game of this process
+inline std::atomic<uint64_t> g_lastUpdate {0};  // the guests' watch on a server without one (#4174)
 inline std::atomic<uintptr_t> g_generation {0};
 inline uintptr_t g_seen = 0;  // the watch generation g_noted belongs to (game thread only)
 inline uint32_t g_shown = 0;  // the base whose maps are on the Maps page (game thread only)
