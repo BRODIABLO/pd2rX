@@ -35,11 +35,11 @@ static Schema::ItemFacts Item(const Schema::Conditions& c, std::uint32_t code) {
     item.identifiedKnown = item.statsKnown = true;
     item.quantity = 1000000;
     item.quality = c.qualities.empty() ? 2U : c.qualities.front();
-    item.sockets = c.sockets.enabled ? static_cast<std::uint32_t>(c.sockets.eq ? c.sockets.eq.value() : c.sockets.gte.value()) : 0;
+    item.sockets = !c.sockets.enabled ? 0 : c.sockets.hasEq ? c.sockets.eq : c.sockets.min;
     item.ethereal = c.etherealEnabled && c.etherealExpected;
     item.identified = true;
     for (const auto& stat : c.stats) {
-        const auto value = static_cast<std::int32_t>(stat.value.gte.value());
+        const auto value = stat.value.min;
         if (stat.kind == Schema::StatKind::AllResist) {
             for (const std::uint16_t id : {39, 41, 43, 45}) item.SetOrAddStat(id, 0, value);
         } else {
@@ -66,11 +66,24 @@ static Schema::EvaluatedDecision Decide(const Schema::FilterRuleTable& table, co
     return out;
 }
 
+static std::vector<std::size_t> g_first;  // each group's first rule below
+
 // Each group's conditions, parsed by the plugin's own reader, in the data's order.
 static std::shared_ptr<Schema::FilterRuleTable> GroupRules(std::size_t s) {
     std::string text = "{\"version\":3,\"rules\":[";
-    for (const auto& g : g_catalog.groups)
-        text += std::string(text.back() == '[' ? "" : ",") + "{\"show\":{\"conditions\":" + C::Dump(g.conditions) + "}}";
+    std::size_t rules = 0;
+    g_first.clear();
+    for (const auto& kept : g_catalog.kept) {
+        text += std::string(text.back() == '[' ? "" : ",") + "{\"show\":{\"conditions\":" + C::Dump(kept) + "}}";
+        ++rules;
+    }
+    for (const auto& g : g_catalog.groups) {
+        g_first.push_back(rules);
+        for (const auto& conditions : C::ConditionsTexts(g, {})) {
+            text += std::string(text.back() == '[' ? "" : ",") + "{\"show\":{\"conditions\":" + conditions + "}}";
+            ++rules;
+        }
+    }
     std::string error;
     auto table = Schema::ParseFilterRuleTable(text + "]}", Root / "companions" / "config" / "filter" / g_catalog.profiles[s], 1, {},
                                               Root / "files", &error);
@@ -79,8 +92,10 @@ static std::shared_ptr<Schema::FilterRuleTable> GroupRules(std::size_t s) {
 }
 
 // The code of an item that belongs to group g, or 0.
+static const Schema::Conditions& Of(const Schema::FilterRuleTable& groups, std::size_t g) { return groups.rules[g_first[g]].conditions; }
+
 static std::uint32_t Representative(const Schema::FilterRuleTable& groups, std::size_t g, const std::string& code) {
-    const auto& c = groups.rules[g].conditions;
+    const auto& c = Of(groups, g);
     std::vector<std::uint32_t> candidates;
     if (!code.empty()) candidates = {Tables::PackCode(code)};
     else if (!c.codes.empty()) candidates = c.codes;
@@ -90,9 +105,9 @@ static std::uint32_t Representative(const Schema::FilterRuleTable& groups, std::
         for (const char* any : {"amu", "rin", "cm1", "cap", "hax", "pa1", "ssd", "lsd", "bst"}) candidates.push_back(Tables::PackCode(any));
     for (const auto candidate : candidates) {
         const auto item = Item(c, candidate);
-        std::size_t owner = 0;
-        while (owner < groups.rules.size() && !groups.rules[owner].conditions.Matches(item)) ++owner;
-        if (owner == g) return candidate;
+        std::size_t first = 0;
+        while (first < groups.rules.size() && !groups.rules[first].conditions.Matches(item)) ++first;
+        if (first >= g_first[g] && (g + 1 == g_first.size() || first < g_first[g + 1])) return candidate;
     }
     return 0;
 }
@@ -118,7 +133,7 @@ static void CheckData(const Schema::FilterRuleTable& groups) {
             ++claimed;
             ++items;
             for (std::size_t s = 0; s < C::Strictness; ++s) {
-                const auto got = Level(Decide(*g_profiles[s], Item(groups.rules[g].conditions, item)));
+                const auto got = Level(Decide(*g_profiles[s], Item(Of(groups, g), item)));
                 if (got != group.levels[s] && ++wrong <= 20)
                     Check(false, group.id + " " + group.name + " " + code + " strictness " + std::to_string(s) + ": data " +
                                      group.levels[s] + ", profile " + got);
@@ -243,8 +258,8 @@ static void CheckChanges(const Schema::FilterRuleTable& groups) {
     C::Changes hidden;
     hidden.SetGroup(g_catalog.groups[plain].id, {"hide", {}});
     const auto table = Combined(0, hidden);
-    const auto eth = Item(groups.rules[ethereal].conditions, code);
-    Check(!Decide(*table, Item(groups.rules[plain].conditions, code)).show, "plain elite bases are hidden");
+    const auto eth = Item(Of(groups, ethereal), code);
+    Check(!Decide(*table, Item(Of(groups, plain), code)).show, "plain elite bases are hidden");
     Check(Same(Decide(*table, eth), Decide(*g_profiles[0], eth)), "ethereal elite bases keep their own group");
 
     // Every group and every level gives rules that load.
@@ -255,6 +270,14 @@ static void CheckChanges(const Schema::FilterRuleTable& groups) {
         C::Changes one;
         for (const auto& group : g_catalog.groups) one.SetGroup(group.id, {std::string(level), {}});
         (void)Combined(0, one);
+    }
+
+    // Quest items are in no group: no change touches them.
+    Schema::ItemFacts quest = Item(Of(groups, plain), Tables::PackCode("d33"));
+    for (std::size_t s = 0; s < C::Strictness; ++s) {
+        C::Changes every;
+        for (const auto& group : g_catalog.groups) every.SetGroup(group.id, {"hide", {}});
+        Check(Same(Decide(*Combined(s, every), quest), Decide(*g_profiles[s], quest)), "a change leaves quest items");
     }
 
     (void)Combined(3, Parse(R"({"version":1,"groups":{"gone.1":{"level":"hide"}}})"));

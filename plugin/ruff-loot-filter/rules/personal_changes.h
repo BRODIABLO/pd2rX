@@ -106,6 +106,7 @@ struct Catalog {
     std::vector<std::string> profiles;  // the shipped profile of each strictness, loosest first
     std::vector<Category> categories;
     std::vector<Group> groups;  // in priority order: an item belongs to the first group whose conditions match it
+    std::vector<Json::Value> kept;  // items no change touches: quest items
 
     // The strictness of a shipped profile, or -1: a player's own filter is used exactly as it is.
     [[nodiscard]] int StrictnessOf(std::string_view fileName) const noexcept {
@@ -133,6 +134,7 @@ struct Catalog {
     error = "not loot filter category data";
     if (data["version"].as_int64() != 1 || data["profiles"].size() != Strictness) return false;
     for (const auto& name : data["profiles"].arrayValues) out.profiles.push_back(name.as_string());
+    out.kept = data["kept"].arrayValues;
     for (const auto& category : data["categories"].arrayValues) {
         out.categories.push_back({category["id"].as_string(), category["name"].as_string(), category["looks"]});
         for (const auto& group : category["groups"].arrayValues) {
@@ -325,7 +327,11 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
     return "{\"show\":{\"conditions\":" + conditions + (look.empty() ? "" : "," + fields.substr(1, fields.size() - 2)) + "}}";
 }
 
-[[nodiscard]] inline std::string ConditionsText(const Group& group, const std::string& code) {
+// A rule's "code" array holds at most this many.
+inline constexpr std::size_t MaximumCodes = 64;
+
+// The group's conditions, or one item's: as several texts when the group names more codes than one rule takes.
+[[nodiscard]] inline std::vector<std::string> ConditionsTexts(const Group& group, const std::string& code) {
     auto conditions = group.conditions;
     if (!code.empty()) {
         Json::Value item;
@@ -336,7 +342,21 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
         over.objectValues.emplace_back("code", item);
         Merge(conditions, over);
     }
-    return Dump(conditions);
+    const auto& codes = conditions["code"];
+    if (!codes.is_array() || codes.size() <= MaximumCodes) return {Dump(conditions)};
+    const auto all = codes.arrayValues;
+    std::vector<std::string> out;
+    for (std::size_t from = 0; from < all.size(); from += MaximumCodes) {
+        Json::Value part;
+        part.kind = Json::Kind::Array;
+        part.arrayValues.assign(all.begin() + from, all.begin() + std::min(from + MaximumCodes, all.size()));
+        Json::Value over;
+        over.kind = Json::Kind::Object;
+        over.objectValues.emplace_back("code", std::move(part));
+        Merge(conditions, over);
+        out.push_back(Dump(conditions));
+    }
+    return out;
 }
 
 // Puts the rules of the changes ahead of the table's own: single items first, then groups. An entry for a group or an
@@ -369,16 +389,20 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
                             : parent != changes.groups.end() && !parent->second.level.empty()
                                 ? parent->second.level
                                 : group.levels[static_cast<std::size_t>(strictness)];
-        rules.push_back(RuleText(catalog, group, ConditionsText(group, code), level, {&groupLook, &entry.look}));
-        owners.push_back(g);
+        for (const auto& conditions : ConditionsTexts(group, code)) {
+            rules.push_back(RuleText(catalog, group, conditions, level, {&groupLook, &entry.look}));
+            owners.push_back(g);
+        }
     }
     for (std::size_t g = 0; g < catalog.groups.size(); ++g) {
         const auto& group = catalog.groups[g];
         const auto found = changes.groups.find(group.id);
         if (found == changes.groups.end()) continue;
         const auto& level = found->second.level.empty() ? group.levels[static_cast<std::size_t>(strictness)] : found->second.level;
-        rules.push_back(RuleText(catalog, group, ConditionsText(group, {}), level, {&found->second.look}));
-        owners.push_back(g);
+        for (const auto& conditions : ConditionsTexts(group, {})) {
+            rules.push_back(RuleText(catalog, group, conditions, level, {&found->second.look}));
+            owners.push_back(g);
+        }
     }
     for (const auto& [id, entry] : changes.groups) {
         if (!catalog.Find(id) && warn) warn(("No such group in the category data, its change is skipped: " + id).c_str());
@@ -392,9 +416,15 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
     };
     // The conditions of every group up to the last changed one: a change leaves what an earlier group claims.
     std::vector<std::string> earlier;
+    std::vector<std::size_t> before;  // how many of them come before group g
     const auto last = *std::max_element(owners.begin(), owners.end());
-    for (std::size_t g = 0; g < last; ++g)
-        earlier.push_back("{\"show\":{\"conditions\":" + Dump(catalog.groups[g].conditions) + "}}");
+    for (const auto& kept : catalog.kept) earlier.push_back("{\"show\":{\"conditions\":" + Dump(kept) + "}}");
+    for (std::size_t g = 0; g <= last; ++g) {
+        before.push_back(earlier.size());
+        if (g == last) break;
+        for (const auto& conditions : ConditionsTexts(catalog.groups[g], {}))
+            earlier.push_back("{\"show\":{\"conditions\":" + conditions + "}}");
+    }
     const auto claimed = parse(earlier);
     if (!claimed) return Applied::BadData;
     const auto added = parse(rules);
@@ -402,7 +432,7 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
 
     for (std::size_t i = 0; i < added->rules.size(); ++i) {
         auto& rule = added->rules[i];
-        for (std::size_t g = 0; g < owners[i]; ++g) rule.except.push_back(claimed->rules[g].conditions);
+        for (std::size_t k = 0; k < before[owners[i]]; ++k) rule.except.push_back(claimed->rules[k].conditions);
     }
     for (const auto* from : {added.get(), claimed.get()}) {
         table.usesQuantity |= from->usesQuantity;

@@ -548,6 +548,7 @@ struct FilterRuleTable {
         const auto need = PropertyFor(rule.conditions, item, xrayMode);
         if (!need) continue;
         if (*need != NextProperty::None) return *need;
+        if (rule.conditions.quantity.enabled && !item.quantityKnown) return NextProperty::None;  // it cannot be read later
         if (!rule.conditions.Matches(item, xrayMode)) continue;
         bool excluded = false;
         for (const auto& other : rule.except) {
@@ -562,6 +563,69 @@ struct FilterRuleTable {
         if (!excluded && !rule.continueEvaluation) return NextProperty::None;
     }
     return NextProperty::None;
+}
+
+[[nodiscard]] inline bool ResolveDecision(const FilterRuleTable* table,
+                                          const ItemFacts& item,
+                                          EvaluatedDecision& out) noexcept {
+    out = {};
+    if (!table) return false;
+    bool matched = false;
+    for (const auto& rule : table->rules) {
+        const auto state = EvaluateRuleFailOpen(rule, item, table->xrayMode);
+        if (state == MatchState::NoMatch) continue;
+        if (state == MatchState::Unknown) break;
+        matched = true;
+        out.matched = true;
+        out.show = rule.show;
+        if (rule.hasName) {
+            out.hasName = true;
+            out.name = rule.name;
+            out.bytes = rule.bytes;
+        }
+        if (rule.hasBackground) {
+            out.hasBackground = true;
+            out.background = rule.background;
+        }
+        if (rule.hasTextColor) {
+            out.hasTextColor = true;
+            out.textColor = rule.textColor;
+        }
+        if (rule.hasBorderColor) {
+            out.hasBorderColor = true;
+            out.borderColor = rule.borderColor;
+        }
+        if (rule.show) {
+            if (rule.hasDropSound) {
+                out.hasDropSound = true;
+                out.dropSound = rule.dropSound;
+            }
+            if (rule.hasMinimapIcon) {
+                out.hasMinimapIcon = true;
+                out.minimapShape = rule.minimapShape;
+                out.minimapBorderColor = rule.minimapBorderColor;
+                out.minimapFillColor = rule.minimapFillColor;
+                out.minimapSizePx = rule.minimapSizePx;
+            }
+            if (rule.hasLightBeam) {
+                out.hasLightBeam = true;
+                out.lightBeam = rule.lightBeam;
+            }
+            if (rule.hasLightGlow) {
+                out.hasLightGlow = true;
+                out.lightGlow = rule.lightGlow;
+            }
+        }
+        if (!rule.continueEvaluation) break;
+    }
+    if (!out.show) {
+        out.hasDropSound = false;
+        out.dropSound = {};
+        out.hasMinimapIcon = false;
+        out.hasLightBeam = false;
+        out.hasLightGlow = false;
+    }
+    return matched;
 }
 
 [[nodiscard]] inline bool CanEverHideCode(const FilterRuleTable* table,

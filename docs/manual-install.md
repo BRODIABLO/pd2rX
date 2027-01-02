@@ -56,6 +56,10 @@ a blue glow without a shaft.
 For a beam without an aura, add `"lightGlow": {"enabled": false}` to the same `show` block as the beam.
 Omitting `lightGlow` keeps the usual warm glow on drops with a configured beam.
 
+`<mod>\d2rloader\config\loot-filter-changes.json` holds your changes to single items or item groups on top of the seven
+bundled profiles, and applies to all characters. Group ids and item codes are in `loot-filter-categories.json` beside it;
+the wiki page Loot Filter shows the format. Keep the file when you move to a new folder.
+
 ## Upgrade from 0.7.0 or earlier (and every later update)
 
 Do not extract over the old install. Older installs have a **folder** named `PD2Resurrected.mpq` where this package has

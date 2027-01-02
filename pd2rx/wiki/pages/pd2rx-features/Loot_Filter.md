@@ -8,6 +8,25 @@ There are seven: Starter, Regular, Semi-strict, Strict, Very Strict, Ultra Stric
 
 Choose one at Esc > Loot Filter (HD mode). You can also turn filtering off. <!-- same -->
 
+## Your own changes
+
+You can change single items or groups of items on top of any of the seven profiles, without editing the profile. Write them in `d2rloader\config\loot-filter-changes.json`. There is no menu for this yet. <!-- plugin/ruff-loot-filter/rules/personal_changes.h ParseChanges -->
+
+```
+{
+  "version": 1,
+  "groups": { "runes.5": { "level": "hide" } },
+  "items": { "runes.5/r08": { "level": "good" } }
+}
+```
+
+- Group ids and item codes are listed in `d2rloader\config\loot-filter-categories.json`. <!-- companions/config/loot-filter-categories.json -->
+- The levels are `chase`, `high`, `notable`, `good`, `show` and `hide`. <!-- personal_changes.h Levels -->
+- An item's setting beats its group's. Your changes stay when you switch profiles. <!-- plugin/tests/loot_changes_check.cpp CheckChanges -->
+- Your own filter files are not changed by this file. <!-- personal_changes.h StrictnessOf -->
+- The game applies an edit of the file while you play, with Reload Edited Filters on. <!-- plugin.cpp Poll -->
+- If the file is damaged, it is renamed to `loot-filter-changes.damaged.json` and the profile works without it. <!-- personal_changes.h SetAside -->
+
 ## Hidden items
 
 Hold Ctrl to show and pick up hidden items. On a controller, hold LB. Gold is always picked up. <!-- plugin.cpp toggle "Ctrl Shows Hidden Items"; pickup.h -->

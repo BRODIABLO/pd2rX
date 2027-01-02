@@ -15,6 +15,7 @@
 #include "map_icons.h"
 #include "pickup.h"
 #include "rule_store.h"
+#include "rules/personal_changes.h"
 #include "sell_price.h"
 #include "settings.h"
 #include "settings_client.h"
@@ -88,6 +89,7 @@ Settings g_settings;
 Schema::FilterPathInputs g_paths;
 std::filesystem::path g_active;
 Schema::LiveReloadWatcher g_ruleWatch;
+Schema::LiveReloadWatcher g_changesWatch;
 std::uint64_t g_rulesRetryAt = 0;  // 0: no try is due
 std::uint64_t g_settingsRetryAt = 0;
 const char* g_readyNote = "";  // ends the Ready line; set before the worker starts
@@ -132,6 +134,44 @@ void SetLoadError(std::string text) {
     g_loadError = std::move(text);
 }
 
+[[nodiscard]] std::filesystem::path ConfigFile(const char* name) { return g_paths.pluginConfigPath.parent_path() / name; }
+
+// The player's changes (loot-filter-changes.json) on top of a shipped profile; another filter is used as it is. Anything
+// that goes wrong leaves the profile's own rules. False when a file cannot be read now.
+[[nodiscard]] bool AddChanges(Schema::FilterRuleTable& table) {
+    namespace C = RuffLootFilter::Changes;
+    const auto file = ConfigFile(C::ChangesFile);
+    const auto stamp = Schema::ReadFilterFileStamp(file);
+    g_changesWatch.Resync(stamp);
+    if (!stamp.exists) return true;
+    std::string text, error;
+    C::Catalog catalog;
+    if (!C::ReadText(ConfigFile(C::DataFile), text) || !C::ParseCatalog(text, catalog, error)) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] %s cannot be used, so your changes are not applied. %s", C::DataFile, error.c_str());
+        return true;
+    }
+    const int strictness = catalog.StrictnessOf(Utf8(g_active.filename()));
+    if (strictness < 0) return true;
+    if (!C::ReadText(file, text)) return false;
+    C::Changes changes;
+    auto result = C::Applied::BadChanges;
+    if (C::ParseChanges(text, changes, error))
+        result = C::Apply(table, catalog, changes, strictness, g_active, Schema::ResolveActiveModRoot(g_paths),
+                          [](const char* line) { Warn(line); }, error);
+    if (result == C::Applied::Ok) {
+        D2RL::LogInfoF(g_context, "[RuffLootFilter] Your changes: %zu groups, %zu items.", changes.groups.size(), changes.items.size());
+    } else if (result == C::Applied::BadData) {
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] %s cannot be used, so your changes are not applied. %s", C::DataFile, error.c_str());
+    } else {
+        const auto aside = C::SetAside(file);
+        D2RL::LogWarnF(g_context, "[RuffLootFilter] %s is damaged: %s. %s%s The filter works without your changes.", C::ChangesFile,
+                       error.c_str(), aside.empty() ? "It is left as it is." : "It is now ",
+                       aside.empty() ? "" : Utf8(aside.filename()).c_str());
+        g_changesWatch.Resync(Schema::ReadFilterFileStamp(file));
+    }
+    return true;
+}
+
 // A file that cannot be read now is tried again later. Those tries are silent until one can read it.
 void LoadRules(bool edited, bool again = false) {
     std::string error;
@@ -142,8 +182,10 @@ void LoadRules(bool edited, bool again = false) {
         else Warn(text);
     };
     const auto name = Utf8(g_active.filename());
-    const bool loaded = g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), log, error, &unreadable);
-    g_rulesRetryAt = unreadable ? GetTickCount64() + RetryMs : 0;
+    bool changesHeld = false;
+    const bool loaded = g_rules.Load(g_active, Schema::ResolveActiveModRoot(g_paths), log, error, &unreadable,
+                                     [&](Schema::FilterRuleTable& table) { changesHeld = !AddChanges(table); });
+    g_rulesRetryAt = unreadable || changesHeld ? GetTickCount64() + RetryMs : 0;
     if (again && unreadable) return;
     if (!lines.empty()) Warn(lines.c_str());
     if (loaded) {
@@ -243,6 +285,8 @@ void Poll() {
     if (g_autoReload.on && !g_active.empty()) {
         const auto stamp = Schema::ReadFilterFileStamp(g_active);
         if (stamp.exists && g_ruleWatch.Observe(stamp, now, QuietMs)) LoadRules(true);
+        const auto changes = Schema::ReadFilterFileStamp(ConfigFile(RuffLootFilter::Changes::ChangesFile));
+        if (g_changesWatch.Observe(changes, now, QuietMs)) LoadRules(true);
     }
 }
 

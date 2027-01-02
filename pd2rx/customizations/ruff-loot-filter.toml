@@ -396,6 +396,38 @@ contains = ['"plugin/loot-filter")']
 why = "The sync code and pd2rx/README.md name PD2R's filter folder, which pd2rX deletes; the dangling-path rule must allow it."
 verify = "python -m unittest tools.tests.test_layout passes."
 
+[[change]]
+id = "ruff-loot-filter-personal-changes"
+kind = "file"
+file = "plugin/ruff-loot-filter/rules/personal_changes.h"
+contains = ['namespace RuffLootFilter::Changes']
+why = "A player's changes to the seven profiles become rules ahead of the profile's own (BRODIABLO/Diablo#2095)."
+verify = "plugin/build.ps1 -Tests runs loot_changes_check."
+
+[[change]]
+id = "ruff-loot-filter-categories"
+kind = "file"
+file = "companions/config/loot-filter-categories.json"
+contains = ['"High runes (Zod to Lo)"']
+why = "The 13 categories, their groups, items and level at each strictness, taken from the seven profiles."
+verify = "plugin/build.ps1 -Tests runs loot_changes_check."
+
+[[change]]
+id = "ruff-loot-filter-changes-check"
+kind = "file"
+file = "plugin/tests/loot_changes_check.cpp"
+contains = ['an interrupted save leaves the previous file']
+why = "Host test: the category data against the profiles, changes, resets, strictness changes and saving."
+verify = "plugin/build.ps1 -Tests runs loot_changes_check."
+
+[[change]]
+id = "ruff-loot-filter-categories-test"
+kind = "file"
+file = "tools/tests/test_loot_filter_categories.py"
+contains = ['test_every_item_code_is_in_the_tables']
+why = "Every item code of the category data is in pd2rX's tables."
+verify = "python -m unittest tools.tests.test_loot_filter_categories passes."
+
 [[wiki]]
 page = "Loot Filter"
 section = ""
