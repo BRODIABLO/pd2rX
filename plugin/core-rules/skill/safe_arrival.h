@@ -82,6 +82,27 @@ constexpr auto Moving(uint32_t mode) noexcept -> bool {
 	return mode == 2 || mode == 3 || mode == 6;
 }
 
+// Marks the unit whose thorns are dealt while this object lives: thorns only return damage, so they are no hit of its own.
+// On a missile hit they are dealt before the loader judges the missile's hit, and would end a summon's protection just
+// before it. Host game thread only.
+class ThornsDealt {
+public:
+	ThornsDealt(uint32_t type, uint32_t id) noexcept : type_(type), id_(id), outer_(current_) { current_ = this; }
+	~ThornsDealt() { current_ = outer_; }
+	ThornsDealt(const ThornsDealt&) = delete;
+	auto operator=(const ThornsDealt&) -> ThornsDealt& = delete;
+
+	// The unit's thorns are being dealt now; another unit's hit in between is that unit's own
+	[[nodiscard]] static auto By(uint32_t type, uint32_t id) noexcept -> bool {
+		return current_ != nullptr && current_->type_ == type && current_->id_ == id;
+	}
+
+private:
+	uint32_t type_, id_;
+	const ThornsDealt* outer_;
+	static inline const ThornsDealt* current_ = nullptr;
+};
+
 struct Guard {
 	uint64_t player = 0;
 	bool here = false;   // false: on the way to `level`

@@ -20,7 +20,8 @@ a summon's player is read from the game.
   mouse or pad button since the arrival. A guest's input is not known: a skill change or a used item counts at once, an attack, cast or object as soon as
   it shows in the guest's mode, also after the walk to the target. Not covered: a guest who uses an object that shows no mode (a waypoint) that early.
 - **Stops** hits, crushing blows, life ticks and every timed state a monster puts on the player. Rathma's teleport lock (`disable_tele`) stays.
-- **Summons** are safe with their own player, until each hits something. `UnitInfo::owner` is empty for a summon
+- **Summons** are safe with their own player, until each hits something. Thorns only return damage, so they do not count
+  (`ThornsDealt`, set in `plugin/core-rules/skill/thorns.cpp`): on a missile hit they are dealt before the loader judges that hit. `UnitInfo::owner` is empty for a summon
   ([D2RLoader/D2RLoader#272](https://github.com/D2RLoader/D2RLoader/issues/272)), so its player comes from its AI data (`plugin/common/kill_owner.h`). A
   mercenary is safe only with one player in the game.
 - **Switch:** `[safe_loading] enabled` in `core-rules.toml` (`d2rloader/config`). It is on by default and works at once. The host's counts for everyone.

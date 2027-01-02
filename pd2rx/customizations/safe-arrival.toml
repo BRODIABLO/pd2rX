@@ -4,9 +4,9 @@
 id = "safe-arrival-rule"
 kind = "file"
 file = "plugin/core-rules/skill/safe_arrival.cpp"
-contains = ["PD2R_RULE(InstallSafeArrival, 10200)", ".priority = INT32_MIN + 1, .callback = OnBlow", "event->amount = 0;", "safe_loading.enabled", "std::atomic<bool> g_trace {false};", "pressed = pickup && NotGold(context, *event);", "pd2::lan::PlayerOwner("]
+contains = ["PD2R_RULE(InstallSafeArrival, 10200)", ".priority = INT32_MIN + 1, .callback = OnBlow", "event->amount = 0;", "safe_loading.enabled", "std::atomic<bool> g_trace {false};", "pressed = pickup && NotGold(context, *event);", "pd2::lan::PlayerOwner(", "arrival::ThornsDealt::By("]
 excludes = ["HookBySignature", "RedirectCall", "LifeTickAction::Skip"]
-why = "A player who joins or arrives through a loading screen takes no damage and no curse until they act, 60 seconds at most. PluginSDK listeners only; the crushing blow listener runs after core-rules' own, which writes the amount. A summon's player is a native read (kill_owner.h): UnitInfo::owner is empty for a summon (D2RLoader/D2RLoader#272)."
+why = "A player who joins or arrives through a loading screen takes no damage and no curse until they act, 60 seconds at most. PluginSDK listeners only; the crushing blow listener runs after core-rules' own, which writes the amount. A summon's player is a native read (kill_owner.h): UnitInfo::owner is empty for a summon (D2RLoader/D2RLoader#272). A summon's thorns are no hit of its own."
 verify = "Core-rules logs 'safe arrival: no damage after a loading screen on (SDK listeners)' at load. With `safe-arrival-trace on` (off at start), it logs 'is safe in area' on an arrival and 'safe arrival: over, command' on the first act."
 
 [[change]]
@@ -21,7 +21,7 @@ verify = "With `safe-arrival-trace on`, after a door, and with gold beside the a
 id = "safe-arrival-rules-header"
 kind = "file"
 file = "plugin/core-rules/skill/safe_arrival.h"
-contains = ["inline constexpr int32_t Longest = 60 * 25;", "constexpr auto Harmful("]
+contains = ["inline constexpr int32_t Longest = 60 * 25;", "constexpr auto Harmful(", "class ThornsDealt"]
 why = "When the protection starts and ends and which states it keeps off, without engine types."
 verify = "plugin/tests/safe_arrival_check.cpp."
 

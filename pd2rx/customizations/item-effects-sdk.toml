@@ -5,9 +5,9 @@
 id = "item-effects-sdk-thorns"
 kind = "file"
 file = "plugin/core-rules/skill/thorns.cpp"
-contains = ["item_effects::Add(context, 6, OnThorns)", "item_effects::FirstLayer(call.unit, call.event, stat) == call.Layer()"]
+contains = ["item_effects::Add(context, 6, OnThorns)", "item_effects::FirstLayer(call.unit, call.event, stat) == call.Layer()", "pd2rx::arrival::ThornsDealt dealt("]
 excludes = ["HookBySignature(", "RedirectCall(", "PatchWriteU64("]
-why = "Thorns stands in for event function 6 on the SDK's listener, for melee and missile hits, once per stat and hit (BRODIABLO/Diablo#1591)."
+why = "Thorns stands in for event function 6 on the SDK's listener, for melee and missile hits, once per stat and hit (BRODIABLO/Diablo#1591). It marks its damage for the safe arrival (BRODIABLO/Diablo#2057)."
 verify = "Core-rules logs 'thorns: PD2 event 6 on' at load and 'item effects: event function 6 runs PD2's rule' on the first hit taken. With two thorns rings a melee attacker and an archer each lose the total once per hit."
 
 [[change]]
@@ -67,7 +67,7 @@ verify = "The plugin builds."
 id = "item-effects-sdk-thorns-check"
 kind = "file"
 file = "plugin/tests/thorns_check.cpp"
-contains = ["a second node of the stat adds no second hit"]
+contains = ["a second node of the stat adds no second hit", "the mark ends with the hit"]
 why = "Runs thorns through the SDK listener instead of the removed hook (BRODIABLO/Diablo#1591)."
 verify = "plugin/build.ps1 -Tests runs thorns_check."
 

@@ -668,6 +668,20 @@ void HelpersAndGuests() {
 	Check(Blow(Summon) == 0 && Tick(Summon) == 0 && !State(Summon, Origin::Native, Decrepify, Monster),
 	      "a golem takes no crushing blow, no poison and no curse");
 	Check(Hits(Minion), "a monster's own minion is not protected");
+	{
+		const arrival::ThornsDealt dealt(static_cast<uint32_t>(UnitType::Monster), Iron);
+		Check(Hits(Monster, Iron), "an Iron Golem's thorns land");
+		Check(!Hits(Iron), "and the missile they answer is still stopped");
+		Check(Hits(Monster, Minion) && !Hits(Iron), "another unit's hit in between changes nothing for it");
+	}
+	Check(!Hits(Iron), "an Iron Golem is still safe after its thorns");
+	{
+		const arrival::ThornsDealt dealt(static_cast<uint32_t>(UnitType::Monster), Skeleton);
+		Check(Hits(Monster, Merc) && Hits(Merc), "a hit of its own during another unit's thorns ends the mercenary's protection");
+	}
+	Enter(Host, 6, 9000);
+	Check(Hits(Monster, Iron) && Hits(Iron), "an Iron Golem's own hit ends its protection");
+	Enter(Host, 5, 5000);
 	Check(Hits(Monster, SummonMissile) && Hits(Summon), "a summon whose missile hit something is not safe any more");
 	Check(!Hits(Skeleton) && !Hits(Iron) && !Hits(Merc) && !Hits(Host), "the others stay safe");
 	Check(Hits(Monster, Skeleton) && Hits(Skeleton) && !Hits(Iron), "a skeleton that hit something is not safe any more, the golem beside it is");

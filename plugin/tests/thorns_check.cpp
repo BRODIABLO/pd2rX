@@ -23,8 +23,13 @@ Unit* GetOwner(Game*, Unit*) noexcept { return owner; }
 Unit* GetPetOwner(Unit*) noexcept { return petOwner; }
 int32_t GetKey(Unit*) noexcept { return stateKey; }
 void SetKey(Unit*, int32_t key) noexcept { stateKey = key; }
-void Hit(Game*, Unit*, Unit*, int32_t, void*) noexcept {}
-void Deal(Game*, Unit*, Unit* target, void* damage) noexcept {
+// Safe arrival must know these hits as the wearer's thorns (BRODIABLO/Diablo#2057)
+bool Marked(Unit* unit) noexcept {
+    return pd2rx::arrival::ThornsDealt::By(At<uint32_t>(unit, UnitType), At<uint32_t>(unit, UnitIdField));
+}
+void Hit(Game*, Unit* unit, Unit*, int32_t, void*) noexcept { Check(Marked(unit), "the hit is marked as the wearer's thorns"); }
+void Deal(Game*, Unit* unit, Unit* target, void* damage) noexcept {
+    Check(Marked(unit), "the deal is marked as the wearer's thorns");
     Check(target == AsUnit(enemy), "damage goes to the attacker or missile owner");
     Check(stateKey == 2 && At<uint32_t>(damage, DamageResult) == 0x4021, "bank and reflected-hit flags");
     ++hits;
@@ -63,6 +68,7 @@ auto Raise(Game* game, uint32_t handler, uint32_t event, Unit* unit, Unit* targe
 namespace itemrules {
 auto OpenWounds(Game*, Unit*, Unit*, uint32_t stat) noexcept -> void {
     Check(stat == Wounds, "open wounds uses stat 135");
+    Check(!Marked(AsUnit(wearer)), "the mark ends with the hit");
     ++wounds;
 }
 }
@@ -84,6 +90,8 @@ int main() {
     auto* target = AsUnit(enemy);
     Put(game, GameDataFlag, uint8_t{2});
     Put(target, UnitType, int32_t{1});
+    Put(unit, UnitType, int32_t{1});
+    Put(unit, UnitIdField, uint32_t{402});
     Put(target, UnitMainFlags, uint32_t{4});
     Put(AsUnit(player), UnitMainFlags, uint32_t{4});
     auto run = [&](int stat, Unit* attacker) { return Thorns(game, unit, attacker, stat); };

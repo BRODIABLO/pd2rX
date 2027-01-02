@@ -6,6 +6,7 @@
 #include "pd2_engine.h"
 #include "log.h"
 #include "registry.h"
+#include "safe_arrival.h"
 #include "sig.h"
 
 #include <algorithm>
@@ -77,8 +78,11 @@ auto Thorns(Game* game, Unit* unit, Unit* attacker, int32_t stat) noexcept -> in
 	std::memcpy(reinterpret_cast<uint8_t*>(&damage) + DmgHitClass, &hitClass, sizeof(hitClass));
 	const int32_t oldKey = d2r::Engine<int32_t (*)(Unit*) noexcept>(d2r::sig::UnitStateKey)(unit);
 	d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey)(unit, d2r::DataFlag(game));
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept>(d2r::sig::HitEvents)(game, unit, attacker, 1, &damage);
-	d2r::Engine<void (*)(Game*, Unit*, Unit*, void*) noexcept>(d2r::sig::DealDamage)(game, unit, attacker, &damage);
+	{
+		const pd2rx::arrival::ThornsDealt dealt(At<uint32_t>(unit, UnitType), At<uint32_t>(unit, UnitIdField));
+		d2r::Engine<void (*)(Game*, Unit*, Unit*, int32_t, void*) noexcept>(d2r::sig::HitEvents)(game, unit, attacker, 1, &damage);
+		d2r::Engine<void (*)(Game*, Unit*, Unit*, void*) noexcept>(d2r::sig::DealDamage)(game, unit, attacker, &damage);
+	}
 	d2r::Engine<void (*)(Unit*, int32_t) noexcept>(d2r::sig::SetUnitStateKey)(unit, oldKey);
 	d2r::ReleaseDamage(damage);
 	if (stat == Physical) {

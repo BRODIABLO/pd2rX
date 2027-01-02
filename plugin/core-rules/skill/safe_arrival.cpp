@@ -282,7 +282,11 @@ void __cdecl OnHit(const D2RL::PluginContext* context, combat::HitEvent* event, 
 	// A summon or the mercenary hit something: that one is not safe any more
 	units::UnitInfo info {};
 	D2RL::UnitHandle unit = event->hit.attacker;
-	if (Info(context, unit, info) && info.identity.type == life::UnitType::Missile) {
+	const bool known = Info(context, unit, info);
+	if (known && arrival::ThornsDealt::By(static_cast<uint32_t>(info.identity.type), info.identity.id)) {
+		return;  // it only returns damage
+	}
+	if (known && info.identity.type == life::UnitType::Missile) {
 		unit = info.owner != D2RL::InvalidUnitHandle ? info.owner : event->hit.source;
 	}
 	g_guards.Fought(unit, PlayerBehind(context, unit));
