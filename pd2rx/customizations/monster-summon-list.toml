@@ -24,3 +24,6 @@ file = "plugin/tests/monster_summon_list_check.cpp"
 contains = ["!JoinsList(8) && !JoinsList(9) && !JoinsList(11)", "a monster's summon never reaches D2R's assertion"]
 why = "Host check: a monster's summon skips the target list, a player's joins it, a missing call site is reported (BRODIABLO/Diablo#1532)."
 verify = "plugin/build.ps1 -Tests runs monster_summon_list_check."
+
+[[wiki]]
+skip = "stops a crash or a freeze; no page has to say it"

@@ -90,3 +90,9 @@ file = "plugin/tests/soul_shard_drop_check.cpp"
 contains = ["Uber Tristram rolls once, on the third distinct prime, in any order", "Rathma rolls once, on the second clone to die"]
 why = "Host check of the pinnacle categories, gates and once-only completions (#916)."
 verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "Pinnacle bosses can drop Soul Shards."

@@ -57,3 +57,9 @@ key = { "Stat" = "inc_splash_radius" }
 cells = { "Send Bits" = "11", "Send Param Bits" = "9" }
 why = "The panel line reads inc_splash_radius on the client (#1361). PD2R sends it in 5 signed bits with no param, so a mastery's state stat (up to 40, on a weapon item-type layer) arrived clamped to 15 and on layer 0, and overwrote the client's own value. 11 signed bits hold every list's value (Charge's distance list passes 127) and 9 param bits every item type. Network width only: saves and the server's radius are unchanged."
 verify = "With Axe Mastery 20 and an axe, the Advanced Stats line's radius equals the one `core-rules splash trace on` logs for a hit, and stays so."
+
+[[wiki]]
+page = "Splash Tiers"
+section = ""
+mark = "new"
+text = "The Advanced Stats panel shows your Splash Tier and radius."

@@ -49,3 +49,6 @@ file = "docs/controller.md"
 contains = ["## Dark Cathedral Sacrifice Altar", "1162 x 1507", "581 x 753"]
 why = "Document the shared Altar artwork, preserved controller geometry and pending live appearance check. (BRODIABLO/Diablo#2102)"
 verify = "Compare the documented geometry with both HD SacrificeAltar layouts."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

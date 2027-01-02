@@ -31,3 +31,6 @@ kind = "file"
 file = "files/data/hd/global/ui/ProjectMenu/CompendiumFocus.lowend.sprite"
 why = "Supply the selected character's gold frame and diamond at low texture quality."
 verify = "Check the frame and diamond at low texture quality with a long character name."
+
+[[wiki]]
+skip = "art or files covered by the text of character-selection-ui"

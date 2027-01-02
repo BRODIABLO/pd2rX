@@ -19599,3 +19599,9 @@ kind = "file"
 file = "docs/deviations/10-gate-monstats.md"
 contains = ["Monster, bow, crossbow and Necromancer sounds"]
 why = "Lists the varied monster sounds on the deviation list."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Monsters, bows and the Necromancer have more varied sounds."

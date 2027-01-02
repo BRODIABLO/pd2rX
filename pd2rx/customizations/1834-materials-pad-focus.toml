@@ -23,3 +23,6 @@ file = "plugin/tests/map_grid_check.cpp"
 contains = ['pad, Materials, after a take: the focused button stays']
 why = "Host check of the slot buttons under the pad and the mouse."
 verify = "plugin/build.ps1 -Tests runs map_grid_check and it passes."
+
+[[wiki]]
+skip = "fault fix"

@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-from map_immunities import DATA, EXCEL, MAPS, ROOT, _rows, ds1_objects
+from map_immunities import DATA, EXCEL, MAPS, ROOT, _rows, ds1_monsters, monpreset_places
 from native_map_rooms import MIN_AREA, NO_WALK, ROOM, dt1_blocks
 from pd2_25d_stage import hidden_floor
 from pd2_blank_tiles import HIDDEN
@@ -374,10 +374,8 @@ def placed_monsters(ids: list, places: list, monstats: dict, supers: dict) -> Mo
 
 
 def preset_monsters(path: Path, places: dict, monstats: dict, supers: dict) -> Monsters:
-    """Expected monsters a version 18 DS1 places. Their ids are monpreset rows of the act in the DS1's own header, which
-    is not always the level's; `places` holds each act's `Place` values."""
-    act, objects = ds1_objects(path)
-    return placed_monsters([i for kind, i in objects if kind == 1], places.get(act + 1, []), monstats, supers)
+    """Expected monsters a version 18 DS1 places; `places` holds each act's `Place` values."""
+    return placed_monsters(*ds1_monsters(path, places), monstats, supers)
 
 
 def path_length(width: int, free: bytearray, rooms: dict) -> tuple:
@@ -434,9 +432,7 @@ def table(stock) -> list:
     preset = stock("excel/objpreset.txt").decode("utf-8-sig")   # the mod ships none, so D2R reads the game's
     waypoints = waypoint_ids(list(csv.DictReader(io.StringIO(preset), delimiter="\t")), _rows(EXCEL / "objects.txt"))
     supers = {r["Superunique"]: r for r in _rows(EXCEL / "superuniques.txt")}
-    places: dict = {}
-    for r in _rows(EXCEL / "monpreset.txt"):
-        places.setdefault(int(r["Act"] or 0), []).append(r["Place"])
+    places = monpreset_places()
     multi = {int(entry): [int(n) for n in more.split(",")] for entry, more in
              re.findall(r"\{(\d+), \{([\d, ]+)\}\}", (MAPS / "native_area.h").read_text("utf-8"))}
     dt1s: dict = {}

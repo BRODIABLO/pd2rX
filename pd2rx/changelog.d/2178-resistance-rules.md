@@ -1,0 +1,1 @@
+- Resistances follow original PD2: the highest maximum is 90% for you, your mercenary and your summons, and a monster's resistance below 0 counts half against you and your allies.

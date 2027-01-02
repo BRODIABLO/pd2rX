@@ -32,3 +32,6 @@ file = "docs/features/stash-affinity.md"
 contains = ["While the pause menu is up, `core-ui stash <tab>` is refused"]
 why = "Documents the refusal. (BRODIABLO/Diablo#1733)"
 verify = "Read the Maps tab section."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

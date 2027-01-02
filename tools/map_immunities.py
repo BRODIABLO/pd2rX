@@ -39,9 +39,19 @@ def _rows(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
-def ds1_monsters(path: Path) -> list[int]:
-    """The monpreset ids of a version 18 DS1's monster objects."""
-    return [oid for kind, oid in ds1_objects(path)[1] if kind == 1]
+def monpreset_places() -> dict[int, list[str]]:
+    """Each act's monpreset.txt `Place` values."""
+    places: dict[int, list[str]] = {}
+    for r in _rows(EXCEL / "monpreset.txt"):
+        places.setdefault(int(r["Act"] or 0), []).append(r["Place"])
+    return places
+
+
+def ds1_monsters(path: Path, places: dict[int, list[str]]) -> tuple[list[int], list[str]]:
+    """The monpreset ids of a version 18 DS1's monster objects, and the `Place` values they index: those of the act in
+    the DS1's own header, which is not always the level's."""
+    act, objects = ds1_objects(path)
+    return [oid for kind, oid in objects if kind == 1], places.get(act + 1, [])
 
 
 def pools() -> dict[str, tuple[int, set[str]]]:
@@ -49,9 +59,7 @@ def pools() -> dict[str, tuple[int, set[str]]]:
     monstats = [r["Id"] for r in _rows(EXCEL / "monstats.txt") if r["Id"] != "Expansion"]  # row ids skip the divider
     levels = {int(r["Id"]): r for r in _rows(EXCEL / "levels.txt") if r["Id"].isdigit()}
     prests = _rows(EXCEL / "lvlprest.txt")
-    places: dict[int, list[str]] = {}
-    for r in _rows(EXCEL / "monpreset.txt"):
-        places.setdefault(int(r["Act"] or 0), []).append(r["Place"])
+    places = monpreset_places()
 
     area = (MAPS / "native_area.h").read_text("utf-8")
     imperial = re.search(r"ImperialBossRoom = (\d+);", area).group(1)
@@ -69,14 +77,13 @@ def pools() -> dict[str, tuple[int, set[str]]]:
         found = set(bosses.get(level, ()))
         if int(row["NumMon"] or 0):
             found |= {row[f"nmon{i}"] for i in range(1, 26) if row.get(f"nmon{i}")}
-        act = places[int(row["Act"]) + 1]
         for prest in prests:
             if prest["LevelId"] != str(level):
                 continue
             for name in (prest[f"File{i}"] for i in range(1, 7)):
                 if name not in ("", "0"):
-                    found |= {act[i] for i in ds1_monsters(DATA / "global/tiles" / name.lower())
-                              if 0 <= i < len(act) and act[i].endswith("Boss") and act[i] in monstats}
+                    ids, act = ds1_monsters(DATA / "global/tiles" / name.lower(), places)
+                    found |= {act[i] for i in ids if 0 <= i < len(act) and act[i].endswith("Boss") and act[i] in monstats}
         return found
 
     out = {}

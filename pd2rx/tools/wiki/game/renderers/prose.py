@@ -20,11 +20,9 @@ def words(text):
         elif part.startswith("[http"):
             address, _, label = part[1:-1].partition(" ")
             out.append(f"{label} ({address})" if label else address)
-        elif part == "{pd2rX}":
-            out.append(" [pd2rX]")
         else:
             out.append(part[2:-2] if part.startswith("**") and len(part) > 4 else part)
-    return "".join(out)
+    return pages.plain("".join(out))  # the mark in words, before anything is measured
 
 
 def link_grid(column, text, links):

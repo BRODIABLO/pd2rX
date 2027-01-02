@@ -2159,3 +2159,9 @@ key = { Sound = "vilechild_death_hd5" }
 cells = { "Volume Min" = "200", "Volume Max" = "200" }
 why = "Diablood v2.0: louder monster death sound (raised to at least 200; PD2R rows already at 200 or louder are left as they are)."
 verify = "Kill the monster; its death sound is louder."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Monster deaths are bloodier and louder (Diablood)."

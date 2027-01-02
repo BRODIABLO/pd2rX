@@ -72,3 +72,9 @@ file = "plugin/CMakeLists.txt"
 contains = ["core-ui/cube_moves/*.cpp core-ui/shadow_inspect_parts/*.cpp core-ui/whisper/*.cpp)"]
 why = "core-ui's source glob takes Shadow Inspect's feature folder."
 verify = "plugin/build.ps1 builds core-ui with plugin/core-ui/shadow_inspect_parts/shadow_inspect.cpp."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "new"
+text = "Key 9 shows the gear of your nearest Shadow Warrior or Shadow Master."

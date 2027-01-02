@@ -74,3 +74,6 @@ file = "tools/tests/layout_baseline.json"
 excludes = ["docs/features/core-rules/server-rules-1.md: d8d5b7228c1f"]
 why = "The slow row is now short enough for the layout check, so its baseline entry is gone."
 verify = "py -3 -m unittest discover -s tools/tests -p test_layout.py"
+
+[[wiki]]
+skip = "PD2R behavior on PluginSDK services"

@@ -216,7 +216,43 @@ class Pages(unittest.TestCase):
             tops = [node["fields"]["rect"]["y"] for node in walk(view) if node["type"] == "TextBoxWidget"]
             self.assertTrue(tops, panel["name"])
             self.assertLessEqual(spot(view)[1] + tops[0], 160, panel["name"])
-            self.assertEqual({b - a for a, b in zip(tops, tops[1:])} - {pages.CONTENTS_PITCH}, set(), panel["name"])
+            buttons = [spot(node) for node in walk(view) if target_of(node)]
+            self.assertEqual(tops, [y for _x, y, _w, _height in buttons], panel["name"])
+            self.assertEqual(tops[1:], [y + height for _x, y, _w, height in buttons[:-1]], panel["name"])
+
+    def test_a_long_contents_name_wraps_instead_of_shrinking(self):
+        """No name is drawn under the smallest size or loses a character, and its button covers every line
+        (BRODIABLO/Diablo#2249)."""
+        names = ["Verdungo's Hearty Cord", "Blood Raven's Charge", "PD2 Resurrected, the port pd2rX builds on",
+                 "Rainbow Facet (Lightning, Level Up) [New in pd2rX]", "W" * 60]
+        changed = planned()
+        for topic in changed["topics"]:
+            for i, name in enumerate(names):
+                topic["pages"][0]["entries"][i]["name"] = name
+        measure = font.load(ROOT)
+        for source in (CONTENT, long_text(), changed):
+            game.write(source, ROOT, self.data)
+            columns = {f"pd2rx-wiki/{page.panel}": page.column for page in pages.pages(source, measure)}
+            for panel in self.panels():
+                view = named(panel, "ContentsView")
+                texts = [node for node in view["children"] if node["type"] == "TextBoxWidget"]
+                buttons = [node for node in view["children"] if target_of(node)]
+                marks = columns[panel["name"]].marks
+                self.assertEqual((len(texts), len(buttons)), (len(marks), len(marks)), panel["name"])
+                for (label, _y), text, button in zip(marks, texts, buttons):
+                    fields, size = text["fields"], text["fields"]["style"]["pointSize"]
+                    lines, (_x, top, _w, height) = fields["text"].split("\n"), spot(button)
+                    self.assertGreaterEqual(size, pages.CONTENTS_SMALLEST, label)
+                    self.assertEqual("".join("".join(lines).split()), "".join(pages.plain(label).split()))
+                    self.assertTrue(all(measure.width(line, size) <= fields["rect"]["width"] for line in lines), label)
+                    # the button holds every line, and the text box is tall enough for them
+                    self.assertEqual(spot(text)[1], top, label)
+                    self.assertGreaterEqual(fields["rect"]["height"], len(lines) * size * pages.PITCH, label)
+                    self.assertLessEqual(fields["rect"]["height"], height, label)
+                    if len(lines) > 1:
+                        self.assertEqual(fields["style"]["alignment"]["v"], "top", label)
+        self.assertEqual(pages.contents_lines(measure, "Nokozan Relic"), (["Nokozan Relic"], pages.CONTENTS_SIZE))
+        self.assertEqual(pages.contents_lines(measure, names[0])[0], ["Verdungo's", "Hearty Cord"])
 
     def test_every_contents_entry_opens_its_section(self):
         """The way into a section is a marker as tall as the view, at the section's top (BRODIABLO/Diablo#2067)."""

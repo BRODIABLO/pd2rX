@@ -15,3 +15,6 @@ file = "docs/features/core-rules/skill-functions-shared.md"
 contains = ["dropped in pd2rX: at frame + 6 a fresh summon (Grizzly, wolves) moves before the client has loaded its HD model"]
 why = "The core-rules feature table records that the shared summon creator's first-think patch is dropped in pd2rX, and why."
 verify = "The 'Summon first think (the shared summon creator)' row reads 'dropped in pd2rX'."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

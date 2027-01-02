@@ -790,3 +790,6 @@ kind = "file"
 file = "tools/skill_preview_recorder/scenes/441.fingerprint"
 why = "The data hash its clip was recorded from."
 verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[wiki]]
+skip = "art or files covered by the text of 1806-skill-previews"

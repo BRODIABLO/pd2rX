@@ -225,3 +225,6 @@ file = "plugin/tests/sdk_functions_double.h"
 contains = ["auto Replace(const sigscan::Entry&, int, uint64_t, const void*) noexcept -> bool { return false; }"]
 why = "The double of the SDK layer for the checks that compile one rule on its own."
 verify = "plugin/build.ps1 -Tests runs taunt_check and power_strike_check."
+
+[[wiki]]
+skip = "PD2R behavior kept working on D2RLoader 1.4.2"

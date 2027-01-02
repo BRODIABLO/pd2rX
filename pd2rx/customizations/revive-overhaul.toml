@@ -187,3 +187,10 @@ file = "plugin/tests/revive_overhaul_check.cpp"
 contains = ["another class under that name is not", "a skill no elite runs as its aura"]
 why = "BRODIABLO/Diablo#1336: host check of a guest's record line."
 verify = "revive_overhaul_check passes in plugin/build.ps1 -Tests."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "changed"
+text = "Revived monsters stay close to you and catch up when they fall behind."
+pd2r = "they can wander and trail farther before catching up"

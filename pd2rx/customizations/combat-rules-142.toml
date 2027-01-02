@@ -116,3 +116,6 @@ file = "plugin/core-rules/skill/dodge_no_mode.cpp"
 contains = ["dodge/avoid without a mode: a %s plays no animation"]
 why = "The install line does not show that the rule runs on a rewritten loader."
 verify = "An Amazon with Dodge and Avoid logs a line for each once a session and never freezes."
+
+[[wiki]]
+skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"

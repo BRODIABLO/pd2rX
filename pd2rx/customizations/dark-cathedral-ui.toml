@@ -351,3 +351,9 @@ file = "files/data/hd/global/ui/lobby/creategame/creategame_textboxes.sprite"
 contains = ["SpA1"]
 why = "Crimson line for a native sprite the D2RLoader Multiplayer panel draws (Vincent: no gold, clean crimson lines), made by pd2rx/docs/dark-cathedral-ui/cathedral_multiplayer.py from the game's own sprite."
 verify = "Compare the file hash with pd2rx/docs/dark-cathedral-ui/final-sha256.json and check the Multiplayer screen in game."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Menus, panels and the stash have a Dark Cathedral look."

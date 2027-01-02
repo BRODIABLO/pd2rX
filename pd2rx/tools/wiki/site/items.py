@@ -2,7 +2,7 @@
 
 from html import escape
 
-from .page import next_note, next_release, notes
+from .page import new_mark, next_note, next_release, notes
 
 HEADING = 2
 
@@ -21,7 +21,7 @@ def render(page, entry, picture):
     if entry.get("released_new"):
         page.add(next_note(f"{entry['name']} is new."))
     for block in entry["blocks"]:
-        title = f"<p><b>{escape(block['title'])}</b></p>" if block["title"] != entry["name"] else ""
+        title = f"<p><b>{escape(block['title'])}</b>{new_mark(block)}</p>" if block["title"] != entry["name"] else ""
         meta = "<br>".join(said(block, "meta"))
         stats = "".join(f"<li>{x}</li>" for x in said(block, "lines"))
         stats += "".join(f'<li class="fix">{x}</li>' for x in said(block, "bonuses"))

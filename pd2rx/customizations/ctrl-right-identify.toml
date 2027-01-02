@@ -113,3 +113,10 @@ file = "docs/research/multiplayer/native-hooks-2143.md"
 contains = ["An identify request names the item"]
 why = "The channel's second request."
 verify = "The row names the identify request."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "changed"
+text = "Ctrl + right click identifies an item with a scroll, a tome or the Horadric Almanac."
+pd2r = "Ctrl + right click drops the item and Shift + left click identifies with the Almanac"
