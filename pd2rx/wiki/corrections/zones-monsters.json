@@ -596,8 +596,8 @@
     "section": "Prime Evils",
     "wiki_sha": "be536189aa75827a",
     "find": "Immune to Dim Vision, Terror, Confuse, and Attract",
-    "text": "Bosses are immune to Dim Vision, Terror and Attract. Some of the Prime Evils' minions are not",
-    "why": "LEFT-OFF-CODE-23 and 42 row 3: boss and switchai tests; Confuse is a bug candidate, left off."
+    "text": "Prime Evil bosses are immune to Dim Vision, Terror, Confuse, and Attract. Some of their minions are not, such as Diablo Clone's skeletons.",
+    "why": "D2R's AI test refuses monstats `boss` or a blank `switchai`; confuse_boss.cpp makes Confuse obey it, as in PD2 (BRODIABLO/Diablo#2400). The dclone* skeletons are prime evils with `boss` blank and `switchai` 1."
   },
   {
     "page": "Monsters",
