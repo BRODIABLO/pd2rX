@@ -96,10 +96,13 @@ class MapsTextTests(unittest.TestCase):
                          ["General Info", "Map Events", "Map Modification", "Affixes", "Immunes"])
 
     def test_statements_a_check_still_decides_stay_off(self):
-        for text in ("Average rare map", "often incorrect", "15-20 super chests", "transform into their",
+        for text in ("Average rare map", "often incorrect", "transform into their",
                      "Shrieking Terrors", "Shrieking Terror", "Act 5 Nightmare",
                      "New map"):
             self.assertNotIn(text, self.said)
+
+    def test_the_vault_states_its_super_chests(self):
+        self.assertIn("15-20 super chests", self.said)
 
     def test_the_standard_of_heroes_has_no_source(self):
         self.assertIn("Standard of Heroes", self.said)

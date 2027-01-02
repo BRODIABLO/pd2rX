@@ -1,8 +1,9 @@
-// The Temple of the Triune's chests (ProjectDiablo.dll 0x103a94b0, read for #438). PD2 wraps the chest operate
-// (OperateFn 4): for its LucionChest (object 623) in mode 0 it plays the chest sound, sets mode 1,
-// drops LucionChestLow (at most 3 items) and LucionChestHigh (at most 2 + tier: 2, 3 or 4) at the item level of the
-// player's area, and opens on event 1 after the open frames. D2R's own chest roll never runs for it. Any other chest
-// runs D2R's operate.
+// The Temple of the Triune's chests, and Bitter Depths' vault chests (BRODIABLO/Diablo#2209, placed by
+// tools/map_objects.py) (ProjectDiablo.dll 0x103a94b0, read for #438; 0x103a9520 has no level test). PD2 wraps the
+// chest operate (OperateFn 4): for its LucionChest (object 623) in mode 0 it plays the chest sound, sets mode 1,
+// drops LucionChestLow (at most 3 items) and LucionChestHigh (at most 2 + tier: 2, 3 or 4; tier 0 off the Temple) at
+// the item level of the player's area, and opens on event 1 after the open frames. D2R's own chest roll never runs for
+// it. Any other chest runs D2R's operate.
 //
 // The World service's operate decision runs this for the LucionChest row only (object_functions.h, Intercept): every other
 // chest stays wholly stock, and the row keeps OperateFn 4, by which Auto Interact knows a chest. The sound, the item level and the TC drop are engine calls.
@@ -13,6 +14,7 @@
 
 #include "../core-rules/sdk_functions/object_functions.h"
 #include "pd2_engine.h"
+#include "placements.h"
 #include "log.h"
 #include "log_once.h"
 
@@ -28,6 +30,13 @@ using d2r::Unit;
 constexpr int32_t LucionChest = 623;      // objects.txt row (pinned by test_object_ids)
 constexpr uint32_t TierKey = 0x55425254;  // 'UBRT', as map_open.cpp
 constexpr int LowMax = 3;
+
+// The uber tier that counts for a chest. PD2's Tomb event resets it (0x1037071d), so its Bitter Depths vault is tier 0
+// after any uber of the same game; only the Temple's level (`temple`) reads the counter (BRODIABLO/Diablo#2209).
+constexpr auto ChestTier(int32_t level, int32_t temple, int32_t counter) noexcept -> int32_t {
+	return level == temple ? counter : 0;
+}
+static_assert(ChestTier(1, 1, 2) == 2 && ChestTier(2, 1, 2) == 0 && ChestTier(2, 1, 1) == 0);
 
 // PD2: the High TC's cap is 3 at tier 1, 4 at tier 2, else 2
 constexpr auto HighMax(int32_t tier) noexcept -> int {
@@ -79,8 +88,9 @@ auto OperateTempleChest(ObjectOperate* args) noexcept -> int32_t {
 	const auto ilvl = static_cast<int32_t>(d2r::Engine<uint64_t (*)(Game*, int32_t, uint8_t, bool) noexcept>(
 		d2r::sig::AreaMonsterLevelFn)(game, level, At<uint8_t>(game, GameDifficulty), At<uint8_t>(game, GameDataFlag) != 1));
 	uint32_t key = TierKey;
-	const int32_t tier = *d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
-		reinterpret_cast<uint8_t*>(game) + GameCounters, &key);
+	const int32_t tier = ChestTier(level, placements::LevelOf("temple"),
+	                               *d2r::Engine<int32_t* (*)(uint8_t*, uint32_t*) noexcept>(d2r::sig::GameCounter)(
+									   reinterpret_cast<uint8_t*>(game) + GameCounters, &key));
 	const int32_t low = Drop(game, chest, player, "LucionChestLow", ilvl, LowMax);
 	const int32_t high = Drop(game, chest, player, "LucionChestHigh", ilvl, HighMax(tier));
 	const auto* record = d2r::Engine<const uint8_t* (*)(uint32_t, int32_t) noexcept>(d2r::sig::ObjectRecord)(d2r::DataFlag(game),

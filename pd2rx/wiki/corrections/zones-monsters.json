@@ -289,14 +289,6 @@
   },
   {
     "page": "Maps",
-    "section": "Map Events",
-    "wiki_sha": "d55e85192c533ba8",
-    "find": "with 15-20 super chests",
-    "text": "with super chests",
-    "why": "The number of chests needs a game check."
-  },
-  {
-    "page": "Maps",
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
     "find": "Regular/Magic Map, Jewel",
