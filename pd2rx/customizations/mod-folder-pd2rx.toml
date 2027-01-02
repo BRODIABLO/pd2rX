@@ -97,3 +97,9 @@ contains = ['<a href="pd2rx/docs/install.md">Install pd2rX</a>', "pd2rX installs
 excludes = ["pd2rX-<version>.7z", "installs by hand", "releases/latest\">Download pd2rX"]
 why = "PD2R's install section sends players to the Resurrected launcher and PD2R Releases, which install PD2Resurrected; pd2rX installs only through the pd2rX launcher (BRODIABLO/resurrected-launcher), into mods/pd2rX with its own saves, and the README links the player guide pd2rx/docs/install.md (BRODIABLO/Diablo#1304)."
 verify = "README's header link and Install section point at the launcher guide and the launcher's Latest release (pending), name no pd2rX archive, and keep the pd2rX save folder."
+
+[[wiki]]
+page = "FAQ"
+section = ""
+mark = "new"
+text = "pd2rX has its own mod and save folders, so it installs beside PD2R."

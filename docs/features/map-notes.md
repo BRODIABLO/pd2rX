@@ -51,7 +51,9 @@ restart. Where a fixed limit above also colours a line, the stronger colour wins
 
 `core-ui` reads through PluginSDK: `UnitService::getLocalPlayer` and `getPlayerInfo` (class, level) and
 `StatService::readStat` (maximum life 7, replenish life 74, hit recovery 99, resistances 39, 41, 43, their maximums
-40, 42, 44, defense 31, dexterity 2, defense percents 171 and 16, defense override 182). For Holy Shield it reads the
+40, 42, 44, defense 31, dexterity 2, defense percents 171 and 16, defense override 182). The maximums are read as
+`ValueKind::Native`, before `core-rules` holds them at 15 (the limit of 90): what a character has over 15 makes up for a
+map that lowers the maximum (BRODIABLO/Diablo#2178). For Holy Shield it reads the
 skill and level (350, 351) in the stat list of state 101 with `forEachStatList` and `readListStat`, and the skill's
 `calc1` with `SkillService::evaluateSkillCalc`.
 
@@ -160,8 +162,8 @@ Inferred, to confirm in game:
 
 - Demon Road: the tables give its eruptions physical damage only, though they may look like fire.
 - Torajan Jungle's poison comes from the eggs and maggots the boss hatches.
-- Skovos Stronghold has no boss: no swap and no boss in its DS1s.
-- City of Ureh's DS1s also name `BastionBoss`; it is not counted.
+- Skovos Stronghold has no boss swap, but its DS1s place `SkovosBoss`. The Immunities line counts it; the Boss damage line
+  does not list it yet (`none` above).
 - Monsters that a boss summons by a skill are counted only where `monstats.txt` `spawn` names them or the skill carries
   damage (the Throne boss's hydra).
 

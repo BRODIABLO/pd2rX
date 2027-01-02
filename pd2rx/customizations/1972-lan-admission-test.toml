@@ -7,3 +7,6 @@ file = "tools/tests/test_lan_admission.py"
 contains = ["class HostWaits:", "await host_reaches(receipt)"]
 why = "The test ends the host's pauses and receipt deadline itself, so a busy PC cannot fail it. (BRODIABLO/Diablo#1972)"
 verify = "python -m unittest discover -s tools/tests -p test_lan_admission.py passes."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

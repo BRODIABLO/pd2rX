@@ -55,3 +55,6 @@ file = "docs/features/core-rules/skill-functions-shared.md"
 contains = ["## Kept revives and summons with no free spot"]
 why = "BRODIABLO/Diablo#1687: what happens to a kept revive or summon that finds no room at a join."
 verify = "Read the section."
+
+[[wiki]]
+skip = "fault fix"

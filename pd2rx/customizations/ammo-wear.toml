@@ -41,3 +41,6 @@ file = "docs/features/core-rules/item-rules.md"
 contains = ["`item/ammo_wear.cpp`"]
 why = "The weapon durability row names the listener that replaced the byte patch (BRODIABLO/Diablo#1406)."
 verify = "The row 'Weapons and armor lose durability at half the rate' names item/ammo_wear.cpp."
+
+[[wiki]]
+skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"

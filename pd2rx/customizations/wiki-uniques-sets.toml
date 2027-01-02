@@ -7,3 +7,6 @@ file = "pd2rx/tools/wiki/topics/uniques_sets.py"
 contains = ["def unique_topic", "NO_LINE"]
 why = "The unique and set item pages of the pd2rX wiki, with numbers from our tables (BRODIABLO/Diablo#2073)."
 verify = "py -3.12 -B -m unittest discover -s pd2rx/tests -p test_wiki_uniques_sets.py"
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

@@ -32,3 +32,6 @@ file = "plugin/tests/cube_leftover_check.cpp"
 contains = ["base.Begin(1, true);"]
 why = "Its base step cases pass whether the other bumper is held. (BRODIABLO/Diablo#1665)"
 verify = "plugin/build.ps1 -Tests passes."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

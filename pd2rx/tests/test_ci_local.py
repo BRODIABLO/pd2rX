@@ -21,6 +21,7 @@ import git_fixture
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import ci_local  # noqa: E402
+import plugin_needed  # noqa: E402
 
 # what the gates and the hook these tests start read here (pd2rx/tools/proofs.py)
 CHILD_READS = ("pd2rx/hooks/pre-push", "pd2rx/tools/ci_local.py", "pd2rx/tools/plugin_needed.py")
@@ -135,13 +136,32 @@ class PluginSelection(unittest.TestCase):
         steps = {s.get("name"): s for s in workflow_steps()}
         self.assertIn("python pd2rx/tools/plugin_needed.py --base", steps["Plugin inputs"]["run"])
         self.assertEqual(steps["Plugin inputs"]["id"], "plugin")
-        self.assertEqual(steps["Affected plugins"]["if"],
-                         "steps.plugin.outputs.needed != 'false' && github.event_name == 'pull_request'")
-        self.assertEqual(steps["Affected plugins"]["id"], "affected")
+        self.assertEqual(steps["Plugin part"]["if"], "steps.plugin.outputs.needed != 'false'")
+        self.assertEqual(steps["Plugin part"]["id"], "part")
         self.assertEqual(steps["Plugin build and tests"]["if"],
-                         "steps.plugin.outputs.needed != 'false' && steps.affected.outputs.built != 'true'")
+                         "steps.plugin.outputs.needed != 'false' && steps.part.outputs.built != 'true'")
         self.assertEqual([name for name, s in steps.items() if name and "if" in s],
-                         ["Wiki text", "Affected plugins", "Plugin build and tests"])
+                         ["Wiki text", "Plugin part", "Plugin build and tests"])
+
+    def test_the_plugin_machines_build_every_part(self):
+        plugins = workflow_jobs()["plugins"]
+        parts = plugins["strategy"]["matrix"]["part"]
+        self.assertEqual(parts, [f"{n}/{len(parts)}" for n in range(1, len(parts) + 1)])
+        part = next(s for s in plugins["steps"] if s.get("name") == "Plugin part")
+        self.assertEqual(part["env"]["PART"], "${{ matrix.part }}")
+        self.assertEqual(part["run"].count("affected_build.py --part $env:PART"), 2)
+
+    def test_the_plugin_machines_leave_out_only_what_the_build_never_reads(self):
+        lines = workflow_jobs()["plugins"]["steps"][0]["with"]["sparse-checkout"].split()
+        self.assertEqual(lines[0], "/*")
+        left_out = [line[2:] for line in lines if line.startswith("!/")]
+        back = [line[1:] for line in lines[1:] if line.startswith("/")]
+        for folder in left_out:
+            with self.subTest(folder):
+                self.assertIn(folder, plugin_needed.UNREAD)
+                for read in plugin_needed.READ:
+                    if read.startswith(folder):
+                        self.assertTrue(read.startswith(tuple(back)), read)
 
     def test_ci_passes_only_when_every_check_job_did(self):
         """merge-on-green requires the `ci` check alone, and reads a skipped job as green."""

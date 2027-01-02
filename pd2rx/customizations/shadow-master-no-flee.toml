@@ -16,3 +16,10 @@ file = "plugin/core-rules/summon_ai.h"
 contains = ["pd2rX's Shadow Master idle-reselection stub (BRODIABLO/Diablo#848)"]
 why = "The install comment counts the added idle-reselection stub."
 verify = "Core-rules builds."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "changed"
+text = "An idle Shadow Master keeps the target it chases."
+pd2r = "an idle Shadow Master picks a new target around you"

@@ -23,3 +23,9 @@ file = "tools/install.ps1"
 contains = ['"d2rl-ruffneckk-mapsense.dll")']
 why = "BRODIABLO/Diablo#1162 renamed the installed DLL to `zz-d2rl-ruffneckk-mapsense.dll`, so the manifest no longer names the old game-wide `d2rloader/plugins/d2rl-ruffneckk-mapsense.dll`. install.ps1 lists the old name as ours so an upgrade moves it aside; a manual install would otherwise keep it beside the new copy and load MapSense twice."
 verify = "tools/install.ps1 -DryRun on a D2R folder holding d2rloader/plugins/d2rl-ruffneckk-mapsense.dll reports 'would move' for it."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "new"
+text = "MapSense comes with pd2rX."

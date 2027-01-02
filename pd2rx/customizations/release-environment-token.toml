@@ -16,3 +16,6 @@ file = "tools/tests/test_release_workflows.py"
 contains = ["test_only_the_publish_job_has_the_release_environment_and_the_release_token", "test_the_published_and_the_previous_feed_are_kept_as_an_artifact"]
 why = "Static guards over the release environment, the token scope name and its single reader, the dry-run default, the early setup checks and the feed artifact."
 verify = "Run tools/tests/test_release_workflows.py."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

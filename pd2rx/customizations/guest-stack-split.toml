@@ -55,3 +55,10 @@ file = "docs/research/items/stack-split.md"
 contains = ["### TCP/IP guest (BRODIABLO/Diablo#1335)"]
 why = "PD2R's note says a guest gets no split; in pd2rX it does."
 verify = "Read the section."
+
+[[wiki]]
+page = "Multiplayer"
+section = ""
+mark = "changed"
+text = "TCP/IP guests can also split maps, and stacks onto special grids or occupied shared stash cells."
+pd2r = "guests split only onto empty cells and matching stacks"

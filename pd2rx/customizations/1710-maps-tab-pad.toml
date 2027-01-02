@@ -89,3 +89,6 @@ key = { id = 51591 }
 cells = { enUS = "Next Map", zhTW = "Next Map", deDE = "Next Map", esES = "Next Map", frFR = "Next Map", itIT = "Next Map", koKR = "Next Map", plPL = "Next Map", esMX = "Next Map", jaJP = "Next Map", ptBR = "Next Map", ruRU = "Next Map", zhCN = "Next Map" }
 why = "LB and RB pick a map on the Maps tab, no longer a base."
 verify = "The Maps tab of the controller stash shows the hint."
+
+[[wiki]]
+skip = "art or files covered by the text of 1709-maps-tab"

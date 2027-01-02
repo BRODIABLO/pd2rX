@@ -31,3 +31,6 @@ file = "plugin/core-ui/stash_affinity_parts/stacking.cpp"
 contains = ['(peer->page == aff::BossingPage && map_slots::tall(map_slots::index(item.code))));']
 why = "A guest's put of a tall item into its cell was refused: the slot is on the Bossing view and the cell on the Maps page."
 verify = "plugin/build.ps1 -Tests runs guest_slots_check and it passes."
+
+[[wiki]]
+skip = "stops a crash or a freeze; no page has to say it"

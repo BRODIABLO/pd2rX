@@ -7,3 +7,6 @@ file = "docs/agents/game-check.md"
 contains = ["then `cheat easykill 0`: `god 1` turns the native easykill on"]
 why = "god 1 turns the native easykill on; checks that read hit results or charge-up counts need it off."
 verify = "The Cheats line of docs/agents/game-check.md says to run cheat easykill 0 after god 1."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

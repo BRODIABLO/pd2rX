@@ -24,3 +24,9 @@ file = "plugin/core-ui/stat_buttons/splash_line.cpp"
 contains = ["sigscan::Entry ClientPetUnitId", "Write(g_context, g_widgets, MercPanel, Widget, player, Mercenary(player));"]
 why = "core-ui fills the mercenary panel's line through #1361's writer, with the player's tier and the client mercenary's radius bonuses (#1362). The mercenary is found as D2R's own panel finds it (the player's hireable pet)."
 verify = "With a hired mercenary, opening their panel logs one `splash line: HirelingInventoryPanel` line."
+
+[[wiki]]
+page = "Splash Tiers"
+section = ""
+mark = "new"
+text = "The mercenary panel shows your mercenary's splash tier and radius."

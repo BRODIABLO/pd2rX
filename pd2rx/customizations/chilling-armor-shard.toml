@@ -91,3 +91,10 @@ file = "docs/deviations/10-gate-skills.md"
 contains = ["| pd2rX Chilling Armor: no bolt copy on the wearer | `skills.Chilling Armor.cltmissilea` `skills.MonChillingArmor.cltmissilea` `skills.Chilling Armor SelfAura.cltmissilea` |"]
 why = "The table-diff gate counts the three cltmissilea cells as this deviation."
 verify = "pd2_diff.py --scope alpha reports no open cltmissilea cell."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "changed"
+text = "Chilling Armor's ice shard is visible."
+pd2r = "the ice shard cannot be seen"

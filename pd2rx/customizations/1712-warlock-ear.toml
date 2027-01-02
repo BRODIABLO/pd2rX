@@ -246,3 +246,9 @@ file = "tools/tests/test_map_recipes.py"
 contains = ["test_treacherous_fits_the_bits_a_saved_map_holds"]
 why = "The eight ears' recipes and the save width of treacherous."
 verify = "It passes."
+
+[[wiki]]
+page = "New pd2rX Items"
+section = ""
+mark = "new"
+text = "The Corrupted Warlock's Ear is an eighth invader ear for rare maps."

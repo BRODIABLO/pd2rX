@@ -160,3 +160,9 @@ file = "release.toml"
 contains = ['"d2rl-horror-night", "d2rl-ruffneckk-merc-belt"]', '"d2rloader/plugins/d2rl-ruffneckk-merc-belt.dll",']
 why = "Releases stage Merc Belt's DLL and pack it with the other reproducible plugins."
 verify = "A staged release holds d2rloader/plugins/d2rl-ruffneckk-merc-belt.dll in the plugins pack."
+
+[[wiki]]
+page = "pd2rX Mercenaries"
+section = ""
+mark = "new"
+text = "Your mercenary has a potion belt and drinks from it when low on life."

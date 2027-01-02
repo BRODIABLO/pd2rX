@@ -197,3 +197,6 @@ file = "files/data/hd/global/ui/pd2rx_mercenary_c/equipment_desktop.sprite"
 contains = ["SpA1"]
 why = "Use the dark mercenary equipment panel while preserving the paperdoll, stats and XP."
 verify = "Run pd2rx/docs/lightning-ui/verify_corrections.py and inspect both qualities and input modes."
+
+[[wiki]]
+skip = "art or files covered by the text of dark-cathedral-ui"

@@ -15,3 +15,10 @@ file = "plugin/tests/terror_zone_chests_check.cpp"
 contains = ["terrorized: all 14 lower Hell chest classes roll Act 5 (H) Chest C with its own Picks"]
 why = "As terror-zone-chests."
 verify = "plugin/build.ps1 -Tests runs terror_zone_chests_check."
+
+[[wiki]]
+page = "Drops"
+section = ""
+mark = "changed"
+text = "In a terrorized Hell zone, chests drop from the last act's loot table."
+pd2r = "chests keep their own act's loot table"

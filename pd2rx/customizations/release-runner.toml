@@ -47,3 +47,6 @@ file = "docs/process/maintainer-release.md"
 contains = ["Add `--init-feed` for the first release only"]
 why = "The manual catalog recovery needs the same flag for the first release."
 verify = "Read Retry and partial publication."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

@@ -3,8 +3,40 @@
 import re
 from html import escape
 
+from .. import pd2r
+
 UNCHECKED = ' class="unc" title="From the PD2 wiki, not checked"'
 CORRECTED = ' class="fix" title="Corrected for pd2rX"'
+
+
+EXPLAINED = (' <span class="pd2rx">[New in pd2rX]</span> and <span class="pd2rx">[Changed in pd2rX]</span> compare '
+             'this page with PD2R, the mod pd2rX builds on.')
+
+
+def marked(body):
+    """`body` with every pd2r token in words."""
+    def words(m):
+        said = "New in pd2rX" if m[1] is None else "Changed in pd2rX" + (f" - PD2R: {m[1]}" if m[1] else "")
+        return f' <span class="pd2rx">[{said}]</span>'
+    return pd2r.TOKEN.sub(words, body)
+
+
+def new_mark(item):
+    """The token of an entry, variant, row or table that PD2R lacks."""
+    return pd2r.NEW if item.get("pd2r_new") else ""
+
+
+def rule_lines(item):
+    """The register's words about an entry or a page (`wiki/rules.py`), each with its mark's token."""
+    return "".join(f"<p>{escape(said)}</p>" for said in item.get("rules", []))
+
+
+def fact_mark(item, name, show=str):
+    """The token of a number or list that PD2R gives otherwise."""
+    facts = item.get("pd2r_facts", {})
+    if name not in facts:
+        return ""
+    return pd2r.was("none" if facts[name] is None else escape(show(facts[name])))
 
 
 def next_release(released):
@@ -128,6 +160,8 @@ def shell(page, name, imported, files, built=None):
     adapted = f""" Text and layout are adapted from the Project Diablo 2 \
 Wiki: {links}. The adapted text is available under <a href="{escape(imported["license_url"])}">\
 {escape(imported["license"])}</a>, with changes for pd2rX.""" if sources else ""
+    body = marked("".join(page.parts))
+    explained = EXPLAINED if 'class="pd2rx"' in body else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page.title)} - pd2rX Wiki</title><link rel="stylesheet" href="style.css"></head><body>
@@ -135,7 +169,7 @@ Wiki: {links}. The adapted text is available under <a href="{escape(imported["li
 {tab}</div><div id="search">\
 <input placeholder="Search pd2rX Wiki" aria-label="Search"><div id="hits"></div></div></div>
 <nav id="side"><a id="logo" href="index.html">pd2rX</a>{side}</nav>
-<main><h1>{escape(page.title)}</h1>{"".join(page.parts)}</main>
-<div id="foot">{footer(built)}Numbers come from pd2rX's game tables unless marked.{adapted} pd2rX is not affiliated with the Project Diablo 2 team or wiki.</div>
+<main><h1>{escape(page.title)}</h1>{body}</main>
+<div id="foot">{footer(built)}Numbers come from pd2rX's game tables unless marked.{explained}{adapted} pd2rX is not affiliated with the Project Diablo 2 team or wiki.</div>
 <script src="search.js"></script><script src="site.js"></script></body></html>
 """

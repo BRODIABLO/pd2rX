@@ -133,3 +133,9 @@ kind = "file"
 file = "docs/features/skill-previews/README.md"
 why = "How the Skill Previews pages are made and how to add a clip."
 verify = "docs/README.md links to it."
+
+[[wiki]]
+page = "Skill Previews"
+section = ""
+mark = "new"
+text = "A Previews button on the skill tree shows a video of each active skill."

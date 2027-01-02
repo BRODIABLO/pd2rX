@@ -43,3 +43,6 @@ file = "docs/deviations/08-engine-approximated-2.md"
 contains = ["| Potions while uninterruptable (state 54) | approximated |"]
 why = "Backpack potions pass in state 54 and other items do not, both unlike PD2 (BRODIABLO/Diablo#1409)."
 verify = "py -3 -m unittest discover -s tools/tests -p test_deviation_tables.py"
+
+[[wiki]]
+skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"

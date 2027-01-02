@@ -5504,3 +5504,9 @@ key = { id = 27955 }
 cells = { enUS = "%s to Move to Cube" }
 why = "The inventory tooltip says Move to Cube instead of Move to Horadric Cube (from My Reimagined)."
 verify = "With the Cube open, an inventory item's tooltip says Move to Cube."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Item names start with a small picture of their kind."

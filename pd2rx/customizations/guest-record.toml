@@ -31,3 +31,6 @@ file = "plugin/CMakeLists.txt"
 contains = ["set(PD2R_CHECK_EXTRA_guest_record_check core-rules/sdk_functions/guest_record.cpp)"]
 why = "guest_record_check compiles the transport (BRODIABLO/Diablo#1336)."
 verify = "guest_record_check builds."
+
+[[wiki]]
+skip = "plugin internals, nothing a player sees"

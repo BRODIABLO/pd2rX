@@ -32,3 +32,10 @@ file = "docs/features/right-click-map-orbs.md"
 contains = ["# Right-click map orbs"]
 why = "How the feature plays and how it works."
 verify = "Read it."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "Right-click a map orb, then click a map in the inventory to use it without the Cube."
+pd2r = "you use a map orb on a map in the Horadric Cube"

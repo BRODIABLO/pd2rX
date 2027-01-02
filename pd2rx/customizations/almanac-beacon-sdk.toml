@@ -77,3 +77,6 @@ file = "tools/tests/test_inifuss_scroll.py"
 contains = ["test_almanac_leaves_the_deciphered_scroll_on_the_native_handler", "ClientCommandOutcome::PassThrough;"]
 why = "The use of any item but the Almanac goes on to D2R, so the deciphered Scroll of Inifuss keeps its own handler (BRODIABLO/Diablo#1538)."
 verify = "python -m unittest discover -s tools/tests -p test_inifuss_scroll.py"
+
+[[wiki]]
+skip = "PD2R behavior on PluginSDK services"

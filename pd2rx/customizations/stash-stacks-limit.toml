@@ -25,3 +25,6 @@ file = "plugin/tests/stash_stack_check.cpp"
 contains = ["the count check's answers give the limit", "an add with a lower limit is found before anything moves"]
 why = "The host check covers the asked limit, an unreadable one, and an add whose limit differs."
 verify = "stash_stack_check prints 'all passed'."
+
+[[wiki]]
+skip = "PD2R behavior kept working on D2RLoader 1.4.2"

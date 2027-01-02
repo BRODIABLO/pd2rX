@@ -335,3 +335,6 @@ file = "plugin/core-rules/skill/blade_sentinel.cpp"
 contains = ["#include \"../sdk_functions/monster_ai.h\"", "context->InstallInlineHook(AiInitBladeCreeper.rva, InitEntry, sizeof(InitEntry), &SentinelInit, &g_sentinelInit)"]
 why = "D2RLoader 1.4.2 runs its own copy of the monster AI table, so Blade Sentinel's init is hooked at its entry there (BRODIABLO/Diablo#1417)."
 verify = "Slot on D2RLoader 1.4.2: the core-rules log says the Blade Sentinel rule is on, and a cast sentinel hits monsters on its path."
+
+[[wiki]]
+skip = "how the plugins are built and reach the engine; no rule changes"

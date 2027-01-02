@@ -27,3 +27,6 @@ file = "tools/tests/test_monster_curse_list.py"
 contains = ["test_rows_give_pd2_fill"]
 why = "The curse values now come from D2R's srvdo 30 reading the rows, so the test holds the cells that make its fill PD2's."
 verify = "python -m unittest discover -s tools/tests -p test_monster_curse_list.py"
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

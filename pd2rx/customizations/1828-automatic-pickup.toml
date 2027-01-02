@@ -50,3 +50,6 @@ contains = ["both wrapped through the SDK (`stageFunctionWrap`)", "StatCallback 
 excludes = ["StatCallbackInit, FindUnit"]
 why = "The skill-while-equipped and zero-charge rows name the new mechanism. So does the ethereal and missing-life row, whose game checks moved below the table to keep it under the layout limit."
 verify = "Those three rows name StatCallback and stageFunctionWrap."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

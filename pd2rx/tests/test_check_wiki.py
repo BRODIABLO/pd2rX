@@ -79,6 +79,8 @@ class Replay(unittest.TestCase):
         git(cls.repo, "add", "-A", "-f")
         git(cls.repo, "commit", "-q", "-m", "base")
         cls.base = git(cls.repo, "rev-parse", "HEAD")
+        for commit in ("a", "b"):  # the PD2R commits the register names, which the marks are read against
+            git(cls.repo, "tag", commit)
 
     def setUp(self):
         git(self.repo, "reset", "-q", "--hard", self.base)

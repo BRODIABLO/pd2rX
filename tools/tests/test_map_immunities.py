@@ -28,6 +28,9 @@ class MapImmunities(unittest.TestCase):
         self.assertIn("DemonRoadBoss", pools["m27"][1])  # a boss only the DS1 places
         self.assertIn("ImperialPalaceBoss", pools["m36"][1])  # a later level of a multi-level map
         self.assertIn("ZharTheMad", pools["m33"][1])
+        # a DS1's preset ids go by the act in its header, not the level's (act V for these two)
+        self.assertIn("SkovosBoss", pools["m14"][1])  # an act I DS1
+        self.assertNotIn("BastionBoss", pools["m38"][1])  # an act III DS1, whose id is BastionBoss in act V
         void = next(monsters for level, monsters in pools.values() if level == map_immunities.OUTER_VOID)
         self.assertIn("BastionBoss", void)
         self.assertNotIn("frogdemon1", void)

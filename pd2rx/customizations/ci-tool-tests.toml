@@ -39,3 +39,6 @@ file = "tools/tests/test_install_plugins.py"
 contains = ["cwd=self.tmp, capture_output=True, text=True)"]
 why = "BRODIABLO/Diablo#2148: as ci-hosted-workflow-test-folder, for install.ps1."
 verify = "As ci-hosted-workflow-test-folder."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

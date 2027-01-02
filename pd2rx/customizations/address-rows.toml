@@ -53,3 +53,6 @@ file = "tools/README.md"
 contains = ["`address_rows.py`"]
 why = "How to regenerate the rows for the next loader build."
 verify = "Read the Install section."
+
+[[wiki]]
+skip = "how the plugins are built and reach the engine; no rule changes"
