@@ -1,0 +1,9 @@
+# --- BRODIABLO/Diablo#2070: wiki pages of the class skills.
+
+[[change]]
+id = "wiki-class-skills"
+kind = "file"
+file = "pd2rx/tools/wiki/topics/_class_skills.py"
+contains = ["def topic(context, title):", "PAGES = {"]
+why = "The class skill pages compute their per-level rows from the tables and ship only proven wiki statements."
+verify = "pd2rx/tests/test_wiki_class_skills.py passes."

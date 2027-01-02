@@ -34,7 +34,12 @@ class CheckCustomizations(unittest.TestCase):
         git_fixture.isolate_tool(self, cc)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.repo = Path(self.tmp.name)
+        home = Path(self.tmp.name)
+        git_fixture.seeded("check_customizations", self.start, home)
+        self.repo = home
+
+    def start(self, folder):
+        self.repo = folder
         self.git("init", "-q")
         self.git("config", "user.email", "t@t")
         self.git("config", "user.name", "t")

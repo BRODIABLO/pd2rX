@@ -19,3 +19,4 @@ Part of the [deviation list](README.md). How the rows work: [gate patterns](10-g
 | Dt1Mask of lvlprest `Ureh City Map`, `Nemyr Monastery`: a different number than PD2's ([#2330](https://github.com/synpoox/pd2-resurrected/issues/2330)) | `lvlprest.ureh city map.dt1mask` `lvlprest.nemyr monastery.dt1mask` |
 | PvP: PD2's PvP Map, Pvp Map 2 and BR Arena, and every PvP rule | `lvlprest.pvp map.*` `lvlprest.pvp map 2.*` `lvlprest.br arena.*` |
 | Guild halls (Guild 1 to 5) | `lvlprest.pd2guild?.*` |
+| Mephisto's council places: PD2's, in a copy of D2R's preset at `pd2rx/mephcomp.ds1` | `lvlprest.act 3 - mephisto complex.file1` |

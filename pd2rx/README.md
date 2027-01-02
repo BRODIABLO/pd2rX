@@ -142,29 +142,56 @@ python pd2rx/tools/fold_changelog.py --dry-run             # print the folded ch
 python -m unittest discover -s pd2rx/tests
 ```
 
-## CI time limit
+## CI
 
-The `ci` job of `pd2rx-ci.yml` stops after 90 minutes (BRODIABLO/Diablo#1964). The limit is there for a hung step, not
-to bound a normal run: the four `pd2rx` runners share one PC with the lanes' builds and games. Runs of 2026-12-28:
+The checks of `pd2rx-ci.yml` run on GitHub's own machines, which are free for a public repository, in five jobs side by
+side. On our PC they shared eight cores with each other, the lanes' builds and the games: 16 of 20 good runs around
+2026-12-31 took 46 to 81 minutes, after up to two hours of waiting for a runner.
 
-| `ci` job | Quiet PC | Busy PC |
-|---|---|---|
-| Whole job | 16 to 23 min | 30 to 45 min, and runs cancelled at the old 45-minute limit |
-| Customization register | 3.5 to 6 min | up to 19 min |
-| Plugin build and tests | 7 to 11 min | up to 25 min, cancelled unfinished |
+| Job | Runs |
+|---|---|
+| `tool-tests` | PD2R's tool tests, ruff |
+| `register-tests` | the tests of `pd2rx/tools`, with the private wiki text |
+| `register` | the customization register, the player changelog, the wiki check |
+| `plugins (1/2)`, `plugins (2/2)` | the plugin build with its ctest checks, half on each machine |
+| `ci` | passes when the others did; the one check `merge-on-green.yml` requires |
 
-In a quiet run the register tests take 3 to 6 minutes and the register check about 20 s. In the plugin step the compile
-takes 7 to 10 minutes and ctest under 1.5 minutes.
+Each job stops after 45 minutes. The limit is there for a hung step, not to bound a normal run. The jobs that read no
+pull request code (`fold-changelog`, `merge-on-green.yml`, `upstream-sync.yml`, the release) still run on our PC.
 
-**No step is skipped because the pre-push gate ran.** The gate runs the same commands, but nothing shows CI that it ran on
-the same commit: on a pull request CI checks out the merge of the head into `main`, not the pushed commit; the gate's
-record of passed trees stays in the pushing clone; a `--no-verify` push or a commit made on GitHub never meets the gate;
-and the gate itself skips the plugin step when the push changes neither `plugin/` nor `toolkit.version`.
+**What keeps it short** (BRODIABLO/Diablo#2148):
 
-**Nothing runs side by side inside the job.** Running the register check beside the register tests would save about 20 s
-on a quiet PC. The compile and ctest run one project and one test at a time (`hosted.yml` sets
-`CMAKE_BUILD_PARALLEL_LEVEL` and `PD2R_MSVC_MP`; `pd2rx-ci` does not). A parallel compile needs more memory on a PC that
-is short of it when CI is slow, and it was not measured, so it is left as it is.
+- **The jobs clone the history without its old files** (`filter: blob:none`), or no history at all. The `Compared files`
+  step then fetches the old files the register and the wiki check read, all at once.
+- **The plugin build is skipped on a pull request that cannot affect it.** `pd2rx/tools/plugin_needed.py` lists what the
+  build and its checks never read (the wiki, docs, changelog fragments, the register, test and tool code of `pd2rx/`);
+  any other changed path, known or not, runs the build. `pd2rx/tests/test_plugin_needed.py` fails when a check starts to
+  read a listed path.
+- **A pull request that changes only plugin sources builds only what reads them** (`pd2rx/tools/affected_build.py`): the
+  plugins and native checks that are compiled from a changed file, and what depends on those. CMake and the `#include`
+  lines say which; nothing is listed by hand. A change to a header many plugins read builds all of those. Any other
+  change the build reads (a table, a CMake file, the toolkit pin, a deleted source) builds everything, as `main` always
+  does.
+- **Two machines share the plugin build** (`affected_build.py --part 1/2`). The script gives each target to one part, about
+  as many files to each; a library both need is built twice. A third machine is one more entry in the workflow's `part`.
+- **They fetch no large art:** their `sparse-checkout` leaves out `art/`, `files/data/hd/` and the map tiles, but for what
+  `plugin_needed.READ` names. The test jobs fetch everything: a test that lists a missing folder would pass on nothing.
+- **What the build never reads starts none** (`pd2rx/tools/plugin_needed.py`): the wiki, docs, most art and sound, release
+  files and the other workflows. Add a folder there only when the whole build passes without it.
+- **Four at once in a job:** test processes, compiled files and ctest checks, one for each core of GitHub's machine. A local
+  run keeps to two; the reason is in `run_tests.py`.
+- **One process reads many files of a commit:** `git cat-file --batch` (`pd2rx/tools/git_blobs.py`), and a test that needs a
+  Git repository copies one made once (`seeded` in `pd2rx/tests/git_fixture.py`). A process start costs 0.3 to 0.6 s at
+  100% CPU, so use both in new code.
+
+Every test runs in every CI run. `run_tests.py --proofs DIR --skip-unchanged` (`pd2rx/tools/proofs.py`) and
+`pd2rx/tools/kept_build.py` need a folder that outlives the run, so CI, which starts on a new machine each time, no
+longer uses them.
+
+**No step is skipped because the pre-push gate ran.** A branch push runs only the gate's quick checks, so a pull request's
+CI run is the only full one. Nor does a full gate run stand in for CI after a push to `main`: its record of passed trees
+stays in the pushing clone; a `--no-verify` push or a commit made on GitHub never meets the gate; and the gate skips the
+plugin step when the push changes nothing the build reads.
 
 **A timeout reports `cancelled`, and no workflow reports that:** `merge-on-green.yml` acts only on a successful run. For a
 marked PR the orchestrator's merge wait covers it: the wait ends by itself after about 113 minutes, longer than one job,
@@ -172,18 +199,27 @@ prints the PR's state (`final: OPEN ...`), and the orchestrator then reads the C
 
 ## Local pre-push gate
 
-`pd2rx-ci` fails most often on things a local run catches: PD2R's layout ratchet (`tools/tests/test_layout.py`) and the
-customization register. `pd2rx/tools/ci_local.py` runs the `ci` job's steps on your machine, in the workflow's order and
-with its commands: tool tests, ruff, the register tests and check, the player changelog check, and the plugin build and
-tests (`plugin/build.ps1 -Tests`). The plugin step runs only when the pushed range changes `plugin/` or `toolkit.version`,
-or with `--full`. The run stops at the first failing step and prints its name and output (`FAIL <step>`).
-`pd2rx/tests/test_ci_local.py` parses `.github/workflows/pd2rx-ci.yml` and fails when the workflow's steps, their order or
-their commands differ from `ci_local.py`'s, so the two cannot drift: change both in one PR. The workflow's runner setup
-(Environment, Pin the toolkit, Python packages) is replaced by checks in `ci_local.py` that fail with the fix.
+What a push runs depends on the branch it goes to:
+
+- **Any branch but `main`: the quick checks only** (`ci_local.py --quick`): the layout ratchet
+  (`tools/tests/test_layout.py`), the rule registry, the player changelog, ruff and the wiki check. `pd2rx-ci` runs every
+  step before a pull request merges, so the push does not repeat the tool tests, the customization
+  register or the plugin build, and never waits for the build lock.
+- **`main`: the full gate**, because CI runs there only after the code is in.
+
+The full gate, `pd2rx/tools/ci_local.py`, runs the steps of those four jobs on your machine, in the workflow's order
+and with its commands: tool tests, ruff, the register tests and check, the player changelog check, the wiki check, and the plugin
+build and tests (`plugin/build.ps1 -Tests`). The plugin step runs only when the pushed range changes something the
+build reads (`pd2rx/tools/plugin_needed.py`), or with `--full`. The run stops at the first failing step and prints its name and output
+(`FAIL <step>`). `pd2rx/tests/test_ci_local.py` parses `.github/workflows/pd2rx-ci.yml` and fails when the workflow's steps,
+their order or their commands differ from `ci_local.py`'s, so the two cannot drift: change both in one PR. The
+workflow's machine setup (`SETUP_STEPS`) is replaced by checks in `ci_local.py` that fail
+with the fix.
 
 **One-time setup.** `core.hooksPath` lives in the repository's shared config, so one `git config` in the pd2rX clone
 covers the main checkout and every lane worktree, present and future (a relative path is read from each worktree's root).
-A lane checks it with `git config core.hooksPath` and sets it when empty:
+A lane checks it with `git config core.hooksPath` and sets it when it prints anything but `pd2rx/hooks`: an absolute path
+makes every worktree run that one checkout's hook, however old it is.
 
 ```
 git config core.hooksPath pd2rx/hooks
@@ -206,7 +242,10 @@ So push from a clean checkout and leave it alone while the gate runs. The gate's
 always runs from your checkout, and edits to ignored files are not detected. A manual `ci_local.py` run without
 `--head` tests the working tree, uncommitted edits included.
 
-**Quick checks first** (BRODIABLO/Diablo#1569). Before anything slow, a run checks the layout ratchet, the
+A full pass is recorded, so a later push of the same tree skips the steps. A quick pass is not: a push of that tree to
+`main` still runs the full gate.
+
+**Quick checks first** (BRODIABLO/Diablo#1569). Before anything slow, a full run checks the layout ratchet, the
 rule registry, the player changelog and the machine's needs below, on the pushed commit, so a failure that takes seconds
 is not found after the wait and the build. The full steps then run them again: they are still `pd2rx-ci`'s job. A dirty
 checkout pays one more temporary checkout for this.
@@ -214,19 +253,19 @@ checkout pays one more temporary checkout for this.
 **One plugin build at a time** (BRODIABLO/Diablo#965, #1862). The compiler is the heavy resource the runs share, so only
 the "Plugin build and tests" step takes the machine's lock. The other steps read their own checkout (temporary checkouts
 and Python's temporary files have unique names, the venv and the toolkit are only read) and run at once with any other
-run: a range that changes neither `plugin/` nor `toolkit.version` never waits. `ci_local.py` holds an OS lock on
-`%SystemRoot%\Temp\pd2rx-ci-local.lock` (`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides it) for the
-build step, whichever worktree or shell it starts from. A second build waits its turn, first come first served: its
-ticket is a numbered file in `pd2rx-ci-local.lock.queue` beside the lock. It prints `wait Gate busy` with the holder's
-pid, worktree and start time and how many runs are queued ahead. After one hour (`PD2RX_CI_WAIT`, in seconds) it prints
-`FAIL Gate busy` and exits 75, and the hook refuses the push. Write no retry loop: push once. The OS frees the lock and
-the tickets when their process exits, so a dead holder or waiter blocks nobody. The files stay on disk, so their
-presence says nothing. A checkout with an older gate takes the same lock for its whole run, so a plugin build waits for
-it; with no ticket, it can also get in ahead of the queue. An edit to the checkout while a run waits voids it like any
-other, and the rerun queues again.
+run: a branch push, or a range that changes nothing the plugin build reads, never waits. `ci_local.py` holds an
+OS lock on `%SystemRoot%\Temp\pd2rx-ci-local.lock` (`/tmp/pd2rx-ci-local.lock` off Windows; `PD2RX_CI_LOCK` overrides
+it) for the build step, whichever worktree or shell it starts from. A second build waits its turn, first come first
+served: its ticket is a numbered file in `pd2rx-ci-local.lock.queue` beside the lock. It prints `wait Gate busy` with
+the holder's pid, worktree and start time and how many runs are queued ahead. After one hour (`PD2RX_CI_WAIT`, in
+seconds) it prints `FAIL Gate busy` and exits 75, and the hook refuses the push. Write no retry loop: push once. The OS
+frees the lock and the tickets when their process exits, so a dead holder or waiter blocks nobody. The files stay on
+disk, so their presence says nothing. A checkout with an older gate takes the same lock for its whole run, so a plugin
+build waits for it; with no ticket, it can also get in ahead of the queue. An edit to the checkout while a run waits
+voids it like any other, and the rerun queues again.
 
-**Push without waiting** (BRODIABLO/Diablo#1862). A push takes minutes, longer under load. To push from a session that
-may end first, run this from the worktree, with the environment a normal push needs (`D2R_TOOLKIT`, CMake on `PATH`):
+**Push without waiting** (BRODIABLO/Diablo#1862). To push from a session that may end before the push does, run this from
+the worktree, with the environment a normal push needs (`D2R_TOOLKIT`, and CMake on `PATH` for a push to `main`):
 
 ```
 python pd2rx/tools/push_detached.py                  # git push -u origin <current branch>
@@ -234,9 +273,10 @@ python pd2rx/tools/push_detached.py --status         # this branch's newest one:
 ```
 
 It returns at once. The push runs the same hook in its own process (`--no-verify` is refused), waits up to four hours
-for a build turn unless `PD2RX_CI_WAIT` says otherwise, and writes `<record>.log` and `<record>.exit` (the exit code of
-`git push`) in `pd2rx-push/` in the git common dir, where any later session can read them. A record with no exit file
-whose process is gone is a failed push. Leave the worktree as it is until the push ends.
+for a build turn on a push to `main` unless `PD2RX_CI_WAIT` says otherwise, and writes `<record>.log` and
+`<record>.exit` (the exit code of `git push`) in `pd2rx-push/` in the git common dir, where any later session can read
+them. A record with no exit file whose process is gone is a failed push. Leave the worktree as it is until the push
+ends.
 
 **What the machine needs** (the gate says so and fails when one is missing):
 
@@ -249,11 +289,12 @@ whose process is gone is a failed push. Leave the worktree as it is until the pu
   missing or off the pin, the gate fails and names the install command.
 - `d2rAI-toolkit` checked out at `toolkit.version`, at `D2R_TOOLKIT` or in a `d2rAI-toolkit` folder beside a parent of the
   checkout, as `plugin/build.ps1` finds it. `ci_local.py` sets `D2R_TOOLKIT` and `PYTHONPATH` to it, as CI does.
-- `TEMP` and `TMP` are pointed at `%SystemRoot%\Temp\pd2rx-ci-local` for the run when the profile path has accents, as CI points
+- `TEMP` and `TMP` are pointed at `%ProgramData%\pd2rx-ci-local` for the run when the profile path has accents, as CI points
   them at the runner temp.
 
 ```
 python pd2rx/tools/ci_local.py                 # the branch against origin/main, like a pull request
 python pd2rx/tools/ci_local.py --full          # also build the plugins and run their tests
+python pd2rx/tools/ci_local.py --quick         # only the quick checks of a branch push
 python -m unittest discover -s pd2rx/tests
 ```

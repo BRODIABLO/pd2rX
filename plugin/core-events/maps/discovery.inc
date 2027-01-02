@@ -1,16 +1,19 @@
 // Included once by Core Maps. Use the existing per-drop handler in all areas.
 // Never infer the age of an item from its flag or from where the item is stored.
 #include "discovery_rules.h"
+#include "discovery_rows.h"
+#include "log_once.h"
 #include "discovery_storage.h"
 #include "discovery_history.h"
 #include "set_home.h"
+#include "runeword_row.h"
 #include "grail_identify.h"
 #include <D2RLPlugin/api.h>
 #include <algorithm>
 #include <filesystem>
-#include <initializer_list>
 #include <list>
 #include <mutex>
+#include <optional>
 #include <span>
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -50,6 +53,7 @@ static HostReports reports;
 static const D2RL::DataTableService* tables{};
 static bool observing{};
 static bool nativeRecipes{};
+static bool dropColumns{};  // the drop rule can read the unique and set rows
 static net::ChannelHandle channel{};
 static std::atomic<uint32_t> local{UINT32_MAX};
 static std::atomic<uint64_t> generation{};
@@ -59,7 +63,10 @@ static std::list<uintptr_t> pendingFeedback;
 static uint64_t current{};
 static bool tracing{};
 static std::mutex peerLock;
-enum Message : uint16_t { PresenceMessage=1, DiscoveryMessage, ConfirmationMessage };
+enum Message : uint16_t { PresenceMessage=1, DiscoveryMessage, ConfirmationMessage, DropMessage };
+// Host to guest: an unidentified unique or set item fell in the guest's act. The guest's client decides whether its
+// Grail misses it, and nothing is saved (BRODIABLO/Diablo#2052).
+struct DropNotice { uint32_t player, quality, record, bank; };
 struct Presence {
     uint64_t token;
     uint32_t player, reserved;
@@ -229,16 +236,90 @@ static bool committed(SaveResult result) noexcept {
     return result==SaveResult::Saved || result==SaveResult::Duplicate;
 }
 
+static void playDiscoverySound() noexcept {
+    const auto sound=discovery_feedback::playSound;
+    if(sound) sound(discovery_feedback::discoverySound,nullptr,0,0,0);
+}
+
+// A queued payload is the epoch, then 16 bits of kind and 16 of record. A drop's kind is DropKind, its table bank
+// and its category; an award's is the category alone.
+constexpr unsigned DropKind=0x8000;
+
+static void queueFeedback(uintptr_t payload,uint64_t epoch) noexcept;
+static void presentAward(const Ctx* ctx,void* data) noexcept;
+
+static void presentDrop(const Ctx* ctx,int type,int record,D2RL::DataTables::Bank bank) noexcept {
+    if(!dropColumns) return;
+    try {
+        DiscoverySnapshot known{};
+        {
+            // A history that is not loaded, or failed to load, keeps the drop silent.
+            std::lock_guard lock(historyLock);
+            if(historyPath.empty() || !history.copyTo(known)) return;
+        }
+        BaseRows rows(*tables,ctx,bank,type);
+        const auto rowOf=[&](int id) { return rows.read(id); };
+        const bool announce=announcesDrop(type,record,rowOf,[&](int key) { return known[type].contains(key); });
+        if(!rows.readable()) {
+            static std::atomic<bool> warned{};
+            if(!warned.exchange(true)) plog::Warn("Grail drop rows could not be read: drops stay silent");
+            return;
+        }
+        if(!announce) {
+            if(tracing) plog::Info("Grail drop feedback category=%d row=%d silent",type,record);
+            return;
+        }
+        const bool chat=discovery_feedback::showDrop(ctx);
+        playDiscoverySound();
+        if(tracing)
+            plog::Info("Grail drop feedback category=%d row=%d chat=%d sound=%d",type,record,int(chat),
+                       discovery_feedback::playSound?discovery_feedback::discoverySound:0);
+    } catch(...) {
+        static std::atomic<bool> warned{};
+        if(!warned.exchange(true)) plog::Warn("Grail drop could not be announced");
+    }
+}
+
+// Any thread: the line and the sound are posted on this client's UI thread.
+static void queueDrop(const DropNotice& notice) noexcept {
+    const auto type=category(notice.quality);
+    if(type<0 || type>1 || notice.record>=65536 || notice.bank>=0x40 || !threads || !threads->runOnUiThread) return;
+    const auto epoch=generation.load();
+    const auto kind=DropKind | (notice.bank<<8) | static_cast<unsigned>(type);
+    queueFeedback((static_cast<uintptr_t>(static_cast<uint32_t>(epoch))<<32)
+        | (static_cast<uintptr_t>(kind)<<16) | static_cast<uintptr_t>(notice.record),epoch);
+}
+
 static void presentAward(const Ctx* ctx,void* data) noexcept {
     const auto payload=reinterpret_cast<uintptr_t>(data);
     if((payload>>32)!=static_cast<uint32_t>(generation.load()) || local.load()==UINT32_MAX) return;
     const auto type=static_cast<unsigned>((payload>>16)&0xffff);
     const auto identity=static_cast<unsigned>(payload&0xffff);
+    if(type&DropKind) {
+        presentDrop(ctx,static_cast<int>(type&0xff),static_cast<int>(identity),
+                    static_cast<D2RL::DataTables::Bank>((type>>8)&0x3f));
+        return;
+    }
     const bool chat=discovery_feedback::show(ctx,type,identity);
-    const auto sound=discovery_feedback::playSound;
-    if(sound) sound(discovery_feedback::discoverySound,nullptr,0,0,0);
+    playDiscoverySound();
     plog::Info("Grail discovery feedback category=%u identity=%u chat=%d sound=%d",
-               type,identity,int(chat),sound?discovery_feedback::discoverySound:0);
+               type,identity,int(chat),discovery_feedback::playSound?discovery_feedback::discoverySound:0);
+}
+
+static void queueFeedback(uintptr_t payload,uint64_t epoch) noexcept {
+    const auto queued=threads->runOnUiThread(context,presentAward,reinterpret_cast<void*>(payload));
+    if(queued==D2RL::Threads::Result::Success) return;
+    if(queued==D2RL::Threads::Result::Busy || queued==D2RL::Threads::Result::Unavailable) {
+        try {
+            std::lock_guard lock(historyLock);
+            if(epoch==generation.load()) pendingFeedback.push_back(payload);
+            return;
+        } catch(...) {
+            // A saved marker still counts if presentation cannot be retained.
+        }
+    }
+    static std::atomic<bool> warned{};
+    if(!warned.exchange(true)) plog::Warn("Grail discovery feedback could not be queued");
 }
 
 static SaveResult persistAndReport(Award award,uint64_t epoch,uint64_t token=0) noexcept {
@@ -252,18 +333,7 @@ static SaveResult persistAndReport(Award award,uint64_t epoch,uint64_t token=0) 
     // a delayed callback so it cannot present an old award in a new game.
     const auto payload=(static_cast<uintptr_t>(static_cast<uint32_t>(epoch))<<32)
         | (static_cast<uintptr_t>(type)<<16) | static_cast<uintptr_t>(identity);
-    const auto queued=threads->runOnUiThread(context,presentAward,reinterpret_cast<void*>(payload));
-    if(queued==D2RL::Threads::Result::Success) return result;
-    if(queued==D2RL::Threads::Result::Busy || queued==D2RL::Threads::Result::Unavailable) {
-        try {
-            std::lock_guard lock(historyLock);
-            if(epoch==generation.load()) pendingFeedback.push_back(payload);
-            return result;
-        } catch(...) {
-            // A saved marker still counts if presentation cannot be retained.
-        }
-    }
-    plog::Warn("Grail discovery feedback could not be queued");
+    queueFeedback(payload,epoch);
     return result;
 }
 
@@ -287,6 +357,12 @@ static void hostMessage(const Ctx*,net::ChannelHandle,net::PeerHandle peer,uint1
     }
 }
 static void receive(const Ctx* ctx,net::ChannelHandle,uint16_t kind,const void* data,uint32_t size,void*) noexcept {
+    if(kind==DropMessage && size==sizeof(DropNotice) && data) {
+        DropNotice notice{};
+        std::memcpy(&notice,data,sizeof notice);
+        if(notice.player==local.load()) queueDrop(notice);
+        return;
+    }
     if(kind!=DiscoveryMessage || size!=sizeof(AwardMessage) || !data) return;
     AwardMessage a{};
     std::memcpy(&a,data,sizeof a);
@@ -394,6 +470,18 @@ static void warnOnce(std::atomic<bool>& warned,const char* what,uint32_t result)
     if(!warned.exchange(true)) plog::Warn("Grail %s (result %u)",what,result);
 }
 
+// Whether the connected peer plays this roster player; empty when the game does not say yet.
+static std::optional<bool> peerPlays(const Ctx* ctx,net::PeerHandle peer,const Player& player) noexcept {
+    namespace units=D2RL::Units;
+    D2RL::PlayerHandle connected{};
+    D2RL::UnitHandle unit{};
+    units::PlayerInfo info{.structSize=units::PlayerInfoSize};
+    if(network->getPeerPlayer(ctx,channel,peer,&connected)!=net::Result::Success || !connected ||
+       identifyServices.units->handleFromPlayer(ctx,connected,&unit)!=units::Result::Success ||
+       identifyServices.units->getPlayerInfo(ctx,unit,&info)!=units::Result::Success) return std::nullopt;
+    return info.unitId==player.id && info.clientId==player.client;
+}
+
 // The players of the host's game. A player whose client or act cannot be read is left out, so a failed read credits nobody.
 static Roster roster() noexcept {
     namespace units=D2RL::Units;
@@ -444,16 +532,9 @@ static void resolvePeers(const Ctx* ctx,const Roster& live,const std::array<Peer
         const auto* player=live.find(peer.presence.player);
         if(!player) { verifyPeers.store(true); continue; }
         if(player->id==local.load()) continue;
-        D2RL::PlayerHandle connected{};
-        D2RL::UnitHandle unit{};
-        units::PlayerInfo info{.structSize=units::PlayerInfoSize};
-        if(network->getPeerPlayer(ctx,channel,peer.handle,&connected)!=net::Result::Success || !connected ||
-           identifyServices.units->handleFromPlayer(ctx,connected,&unit)!=units::Result::Success ||
-           identifyServices.units->getPlayerInfo(ctx,unit,&info)!=units::Result::Success) {
-            verifyPeers.store(true);
-            continue;
-        }
-        if(info.unitId!=player->id || info.clientId!=player->client) continue;
+        const auto plays=peerPlays(ctx,peer.handle,*player);
+        if(!plays) verifyPeers.store(true);
+        if(!plays.value_or(false)) continue;
         boundPeers[count++]={peer,player->client};
     }
 }
@@ -633,6 +714,39 @@ void DropWatch::finished(const Unit* item) const noexcept {
     if(observing && item && !seen) warnOnce(warned,"drop came without a notice and does not count",0);
 }
 
+// Tells every player in the drop's act; each client compares with its own Grail.
+static void announceDrop(const Ctx* ctx,Item row,uint32_t bank,uint32_t act,const Roster& players) noexcept {
+    std::array<Peer,16> connections;
+    {
+        std::lock_guard lock(peerLock);
+        connections=peers;
+    }
+    for(unsigned i=0;i<players.count;++i) {
+        const auto& player=players.players[i];
+        if(player.act!=act) continue;
+        const DropNotice notice{player.id,row.quality,row.record,bank};
+        if(player.id==local.load()) {
+            queueDrop(notice);
+            continue;
+        }
+        if(!channel) continue;
+        for(const auto& peer:connections) {
+            if(!peer.handle || peer.presence.player!=player.id) continue;
+            const auto plays=peerPlays(ctx,peer.handle,player);
+            if(!plays) {
+                static pd2::LogOnce unresolved;
+                if(unresolved.First(pd2::Key(player.id,1)))
+                    plog::Warn("Grail drop notice not sent: the peer of player %u could not be resolved",player.id);
+            }
+            if(!plays.value_or(false)) continue;
+            const auto sent=network->sendToClient(ctx,channel,peer.handle,DropMessage,&notice,sizeof notice);
+            if(tracing)
+                plog::Info("Grail drop notice host player=%u quality=%u row=%u send=%u",player.id,row.quality,row.record,
+                           static_cast<unsigned>(sent));
+        }
+    }
+}
+
 static void drop(const Ctx* ctx,D2RL::UnitHandle unit) noexcept {
     ReadItem read{};
     const auto readable=Read(ctx,identifyServices,unit,&read);
@@ -658,8 +772,11 @@ static void drop(const Ctx* ctx,D2RL::UnitHandle unit) noexcept {
         return;
     }
     try {
-        const auto result=ledger.dropped(key,row,place.act,roster());
+        const auto players=roster();
+        const auto result=ledger.dropped(key,row,place.act,players);
         trace("drop-registration",key,row,UINT32_MAX,name(result));
+        if(result==DropResult::Registered)
+            announceDrop(ctx,row,static_cast<uint32_t>(place.bank),place.act,players);
     } catch(...) {
         plog::Warn("Grail drop could not be recorded");
         trace("drop-registration",key,row,UINT32_MAX,"allocation-failed");
@@ -781,39 +898,20 @@ static void report(const Unit* item,const Unit* player) noexcept {
         warnOnce(warned,"item report could not be queued",0);
 }
 
-// D2RLoader 1.4.2 says that a Runeword is complete, but not which one: getItemDetails gives runewordRecordId -1 and
-// prefixIds[0] is 0. D2R's own ResolveRuneword(item) returns the row's record; DataTableService gives the table that holds it.
-static bool qualifyRecipes() noexcept {
-    struct Witness {
-        uint32_t offset;
-        std::initializer_list<uint8_t> bytes;
-    };
-    const Witness witnesses[]{
-        {0,{0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x74,0x24,0x18,0x48,0x89,0x7c,0x24,0x20,
-            0x55,0x41,0x54,0x41,0x55,0x41,0x56,0x41,0x57,0x48,0x8b,0xec,0x48,0x83,0xec,0x60}},
-        {0x243,{0x48,0x8b,0x40,0x08,0x45,0x33,0xff,0x48,0x85,0xc0,0x74,0x91}},
-        {0x275,{0x4c,0x69,0x75,0xc8,0xe8,0x00,0x00,0x00,0x4d,0x03,0x75,0x00}},
-    };
-    const auto& entry=d2r::sig::ResolveRuneword;
-    if(entry.state!=sigscan::State::Ok) return false;
-    for(const auto& witness:witnesses)
-        if(std::memcmp(reinterpret_cast<const void*>(entry.address+witness.offset),
-                       witness.bytes.begin(),witness.bytes.size())!=0) return false;
-    return true;
-}
-
+// The row of a finished Runeword (common/runeword_row.h).
 static int32_t findRecipe(const Ctx* ctx,D2RL::UnitHandle item) noexcept {
     D2RL::Units::UnitInfo unit{.structSize=D2RL::Units::UnitInfoSize};
     D2RL::DataTables::TableView runes{.structSize=D2RL::DataTables::TableViewSize};
     if(!nativeRecipes || identifyServices.units->getUnitInfo(ctx,item,&unit)!=D2RL::Units::Result::Success ||
        tables->getTable(ctx,unit.bank,D2RL::DataTables::TableId::Runes,&runes)!=D2RL::DataTables::Result::Success ||
-       runes.rowSize!=runewordStride) return -1;
-    const void* record{};
+       runes.rowSize!=pd2::runeword::Stride) return -1;
+    struct Work { const D2RL::DataTables::TableView& runes; int32_t row; } work{runes,-1};
     const auto resolve=[](const Ctx*,D2RL::Native::Game*,D2RL::Native::Unit* native,void* data) noexcept {
-        *static_cast<const void**>(data)=d2r::Engine<const void* (*)(Unit*) noexcept>(d2r::sig::ResolveRuneword)(reinterpret_cast<Unit*>(native));
+        auto& out=*static_cast<Work*>(data);
+        out.row=pd2::runeword::RowOf(out.runes,reinterpret_cast<Unit*>(native));
     };
-    if(identifyServices.units->withNativeUnit(ctx,item,resolve,&record)!=D2RL::Units::Result::Success) return -1;
-    return runewordRow(reinterpret_cast<uintptr_t>(runes.rows),runes.rowCount,reinterpret_cast<uintptr_t>(record));
+    if(identifyServices.units->withNativeUnit(ctx,item,resolve,&work)!=D2RL::Units::Result::Success) return -1;
+    return work.row;
 }
 
 struct MakerWork {
@@ -901,9 +999,17 @@ static void install(const Ctx* ctx) noexcept {
     // Read once before hooks install. Tracing cannot influence the ledger or awards.
     wchar_t traceSetting[2]{};
     tracing=GetEnvironmentVariableW(L"PD2RX_GRAIL_DISCOVERY_TRACE",traceSetting,2)==1 && traceSetting[0]==L'1';
-    nativeRecipes=qualifyRecipes() && ctx->QueryService(&tables)==ServiceQueryResult::Success &&
+    const bool tableService=ctx->QueryService(&tables)==ServiceQueryResult::Success &&
         D2RL::HasDataTableServiceField(tables,D2RL::DataTableServiceRequiredSize);
+    nativeRecipes=pd2::runeword::Qualified() && tableService;
     if(!nativeRecipes) plog::Warn("Grail maker discovery disabled: native recipe witness mismatch or no table service");
+    // Drop notices read the unique and set rows by column; without that they stay silent.
+    if(!tableService || !D2RL::HasDataTableServiceField(tables,D2RL::DataTableServiceGetColumnInfoFieldEnd) ||
+       !tables->getRow || !tables->getColumnInfo || !tables->readColumn) {
+        plog::Warn("Grail drop notices off: no table columns");
+    } else {
+        dropColumns=true;
+    }
     const net::ChannelRegistration registration{.structSize=net::ChannelRegistrationSize,
         .localChannelId=14,.compatibilityToken=0x475241494c41434bull,
         .hostMessage=hostMessage,.clientMessage=receive,.connectionState=connection};

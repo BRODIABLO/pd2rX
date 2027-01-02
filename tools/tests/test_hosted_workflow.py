@@ -111,7 +111,7 @@ class HostedAggregator(unittest.TestCase):
             with self.subTest(python=python, native=native):
                 run = subprocess.run([bash_executable(), "-e", "-c", step["run"]],
                                      env=dict(os.environ, PYTHON_RESULT=python, NATIVE_RESULT=native),
-                                     text=True, capture_output=True, timeout=30)
+                                     cwd=tempfile.gettempdir(), text=True, capture_output=True, timeout=30)
                 self.assertEqual(run.returncode, int(python != "success" or native != "success"), run.stderr)
                 if run.returncode:
                     self.assertIn(f"hosted-python={python or 'missing'}, hosted-native={native or 'missing'}", run.stdout)

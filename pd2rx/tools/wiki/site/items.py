@@ -2,7 +2,7 @@
 
 from html import escape
 
-from .page import notes
+from .page import next_note, next_release, notes
 
 HEADING = 2
 
@@ -18,10 +18,22 @@ def order(entries):
 
 def render(page, entry, picture):
     page.heading(HEADING, entry["name"], entry=True)
+    if entry.get("released_new"):
+        page.add(next_note(f"{entry['name']} is new."))
     for block in entry["blocks"]:
         title = f"<p><b>{escape(block['title'])}</b></p>" if block["title"] != entry["name"] else ""
-        meta = "".join(f"<br>{escape(m)}" for m in block["meta"])[4:]
-        stats = "".join(f"<li>{escape(x)}</li>" for x in block["lines"])
-        stats += "".join(f'<li class="fix">{escape(x)}</li>' for x in block["bonuses"])
-        page.add('<div class="box">', title, f"<p>{meta}</p>" if meta else "", f"<ul>{stats}</ul></div>")
+        meta = "<br>".join(said(block, "meta"))
+        stats = "".join(f"<li>{x}</li>" for x in said(block, "lines"))
+        stats += "".join(f'<li class="fix">{x}</li>' for x in said(block, "bonuses"))
+        page.add('<div class="box">', title, next_note("this item is new.") if block.get("new") else "",
+                 f"<p>{meta}</p>" if meta else "", f"<ul>{stats}</ul>",
+                 *(next_note(f"\"{line}\" is removed.") for line in block.get("released_only", [])), "</div>")
+    for name in entry.get("released_only", []):
+        page.add(next_note(f"{name} is removed."))
     page.add(notes(entry))
+
+
+def said(block, part):
+    """One part's lines, each with its mark when the latest release says it differently."""
+    released = dict(block.get("released", {}).get(part, []))
+    return [escape(text) + (next_release(released[i]) if i in released else "") for i, text in enumerate(block[part])]

@@ -1,0 +1,972 @@
+{
+  "dependencies": {
+    "particles": [
+      {
+        "path": "data/hd/vfx/particles/pd2rx_dclone/fist_L.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/pd2rx_dclone/fist_R.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/pd2rx_dclone/eye.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/pd2rx_dclone/breath.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/pd2rx_dclone/knuckle.particles"
+      },
+      {
+        "path": "data/hd/vfx/particles/pd2rx_dclone/neckfire.particles"
+      }
+    ],
+    "models": [
+      {
+        "path": "data/hd/character/enemy/diablo/lhandVFX.model"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/rhandVFX.model"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/spirit.model"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/torso.model"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/VFXshell.model"
+      }
+    ],
+    "skeletons": [
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/giant.skeleton"
+      }
+    ],
+    "animations": [],
+    "textures": [
+      {
+        "path": "data/hd/character/common/common_alb.texture"
+      },
+      {
+        "path": "data/hd/character/common/common_cloud_threshold.texture"
+      },
+      {
+        "path": "data/hd/character/common/common_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/common/common_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_burned_ALB.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_burned_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_burned_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_ktint.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_body_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_horns_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_horns_ktint.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_horns_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_horns_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_burned_ALB.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_burned_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_burned_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_ktint.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_legs_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_body_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_body_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_body_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_horns_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_horns_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_horns_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_legs_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_legs_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/diablo/textures/diablo_spirit_legs_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/ember.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/dclone_alb.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/dclone_ash.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/dclone_nrm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/dclone_orm.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/dclone_msk.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/shard.texture"
+      },
+      {
+        "path": "data/hd/character/enemy/pd2rx_dclone/spark.texture"
+      }
+    ],
+    "physics": [],
+    "json": [
+      {
+        "path": "data/hd/character/enemy/uberdiablonew/uberdiablonew_state_machine.json"
+      },
+      {
+        "path": "data/hd/missiles/diablo_lightning.json"
+      },
+      {
+        "path": "data/hd/missiles/ground_fire_big.json"
+      },
+      {
+        "path": "data/hd/missiles/ground_fire_medium.json"
+      },
+      {
+        "path": "data/hd/missiles/ground_fire_small.json"
+      },
+      {
+        "path": "data/hd/overlays/monster/diablolightning.json"
+      }
+    ],
+    "variantdata": [
+      {
+        "path": "data/hd/character/enemy/diablo/diablo_variant.json"
+      }
+    ],
+    "objecteffects": [],
+    "other": []
+  },
+  "type": "UnitDefinition",
+  "name": "pd2rx_dclone",
+  "entities": [
+    {
+      "type": "Entity",
+      "name": "entity_root",
+      "id": 315426896,
+      "components": [
+        {
+          "type": "UnitRootComponent",
+          "name": "component_root",
+          "state_machine_filename": "data/hd/character/enemy/uberdiablonew/uberdiablonew_state_machine.json",
+          "doNotInheritRotation": false,
+          "rotationOverride": {
+            "x": 0.0,
+            "y": 0.3826834,
+            "z": 0.0,
+            "w": 0.9238795
+          },
+          "doNotUseHDHeight": false,
+          "hideAllMeshWhenInOpenedMode": false,
+          "onCreateEventName": "",
+          "animations": []
+        },
+        {
+          "type": "SkeletonDefinitionComponent",
+          "name": "component_skeleton",
+          "filename": "data/hd/character/enemy/pd2rx_dclone/giant.skeleton",
+          "enableWeaponAttachInertialization": false
+        },
+        {
+          "type": "VariantDefinitionComponent",
+          "name": "component_variant",
+          "filename": "data/hd/character/enemy/diablo/diablo_variant.json"
+        },
+        {
+          "type": "DefinitionPreloadComponent",
+          "name": "Root_DefinitionPreloadComponent",
+          "missiles": [
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "Root_UnitDefinitionList_Entry1",
+              "filename": "data/hd/missiles/ground_fire_big.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "Root_UnitDefinitionList_Entry2",
+              "filename": "data/hd/missiles/ground_fire_small.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "Root_UnitDefinitionList_Entry3",
+              "filename": "data/hd/missiles/diablo_lightning.json"
+            },
+            {
+              "type": "UnitDefinitionListEntry",
+              "name": "Root_UnitDefinitionList_Entry4",
+              "filename": "data/hd/missiles/ground_fire_medium.json"
+            }
+          ],
+          "overlays": [
+            {
+              "type": "OverlayDefinitionListEntry",
+              "name": "Root_OverlayDefinitionList_Entry1",
+              "filename": "data/hd/overlays/monster/diablolightning.json"
+            }
+          ],
+          "minions": []
+        },
+        {
+          "type": "IKComponent",
+          "name": "entity_root_IK",
+          "preset": {}
+        },
+        {
+          "type": "DeadAnimationSpeedOverrideComponent",
+          "name": "entity_root_DeadAnimationSpeedOverrideComponent",
+          "speed": 1.0
+        },
+        {
+          "type": "FidgetAnimationComponent",
+          "name": "entity_root_FidgetAnimation",
+          "neutralSet": {
+            "type": "FidgetAnimationSet",
+            "name": "entity_root_FidgetAnimation_neutralSet",
+            "options": [
+              {
+                "type": "FidgetAnimationOption",
+                "name": "entity_root_FidgetAnimation_neutralSet_options_0",
+                "stateName": "Fidget01",
+                "weight": 1.0,
+                "cooldownMin": 0.0,
+                "cooldownMax": 0.0
+              }
+            ],
+            "firstFidgetDelayMin": 0.0,
+            "firstFidgetDelayMax": 0.0,
+            "subsequentFidgetDelayMin": 5.0,
+            "subsequentFidgetDelayMax": 10.0
+          },
+          "townNeutralSet": {},
+          "frontendSet": {},
+          "characterSelectSet": {}
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_torso",
+      "id": 1187527945,
+      "components": [
+        {
+          "type": "UnitPartComponent",
+          "name": "component_part_torso",
+          "part": "torso",
+          "variant": "lit"
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "component_model_torso",
+          "filename": "data/hd/character/enemy/pd2rx_dclone/torso.model",
+          "visibleLayers": 1,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_right_hand",
+      "id": 3073791334,
+      "components": [
+        {
+          "type": "UnitPartComponent",
+          "name": "entity_right_hand_UnitPart",
+          "part": "rhand",
+          "variant": "lit"
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "entity_right_hand_ModelDefinition",
+          "filename": "data/hd/character/enemy/diablo/rhandVFX.model",
+          "visibleLayers": 1073741824,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_left_hand",
+      "id": 749959446,
+      "components": [
+        {
+          "type": "UnitPartComponent",
+          "name": "entity_left_hand_UnitPart",
+          "part": "lhand",
+          "variant": "lit"
+        },
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "entity_left_hand_ModelDefinition",
+          "filename": "data/hd/character/enemy/diablo/lhandVFX.model",
+          "visibleLayers": 1073741824,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_VFXShell",
+      "id": 3939047416,
+      "components": [
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "entity_VFXShell_ModelDefinition",
+          "filename": "data/hd/character/enemy/diablo/VFXshell.model",
+          "visibleLayers": 1073741824,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "UnitPartComponent",
+          "name": "entity_VFXShell_UnitPart",
+          "part": "special3",
+          "variant": "lit"
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "entity_spirit",
+      "id": 3116316498,
+      "components": [
+        {
+          "type": "ModelDefinitionComponent",
+          "name": "entity_spirit_ModelDefinition",
+          "filename": "data/hd/character/enemy/diablo/spirit.model",
+          "visibleLayers": 1073741824,
+          "lightMask": 19,
+          "shadowMask": 3,
+          "ghostShadows": false,
+          "floorModel": false,
+          "terrainBlendEnableYUpBlend": false,
+          "terrainBlendMode": 1
+        },
+        {
+          "type": "UnitPartComponent",
+          "name": "entity_spirit_UnitPart",
+          "part": "special4",
+          "variant": "lit"
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_fist_L",
+      "id": 4200220107,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_fist_L_VfxDefinition",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/fist_L.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_fist_L_EntityAttachmentDefinition",
+          "targetbone": "arm_elbowBendy_02_L_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_fist_L_Transform",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_fist_R",
+      "id": 4200220111,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_fist_R_VfxDefinition",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/fist_R.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_fist_R_EntityAttachmentDefinition",
+          "targetbone": "arm_elbowBendy_02_R_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_fist_R_Transform",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 1,
+            "y": 0,
+            "z": 0,
+            "w": 0
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_eye_L",
+      "id": 4200220131,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_eye_L_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/eye.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_eye_L_EntityAttachmentDefinitionComponent",
+          "targetbone": "head_main_00_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_eye_L_TransformDefinitionComponent",
+          "position": {
+            "x": 0.244,
+            "y": -0.236,
+            "z": 1.873
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": -0.057656275458756664,
+            "y": 0.23560416930768271,
+            "z": 0.23060419014099,
+            "w": 0.9423312245672849
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_eye_R",
+      "id": 4200220134,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_eye_R_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/eye.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_eye_R_EntityAttachmentDefinitionComponent",
+          "targetbone": "head_main_00_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_eye_R_TransformDefinitionComponent",
+          "position": {
+            "x": -0.244,
+            "y": -0.236,
+            "z": 1.873
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": -0.057656275458756664,
+            "y": -0.23560416930768271,
+            "z": -0.23060419014099,
+            "w": 0.9423312245672849
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_breath",
+      "id": 4200220140,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_breath_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/breath.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_breath_EntityAttachmentDefinitionComponent",
+          "targetbone": "head_main_00_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_breath_TransformDefinitionComponent",
+          "position": {
+            "x": 0,
+            "y": -0.64,
+            "z": 1.935
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_knuckle_R0",
+      "id": 4200220170,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_knuckle_R0_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/knuckle.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_knuckle_R0_EntityAttachmentDefinitionComponent",
+          "targetbone": "arm_wrist_00_R_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_knuckle_R0_TransformDefinitionComponent",
+          "position": {
+            "x": 0.41128324142576095,
+            "y": -1.0513805133971492,
+            "z": -0.21193034258510307
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_knuckle_R1",
+      "id": 4200220171,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_knuckle_R1_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/knuckle.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_knuckle_R1_EntityAttachmentDefinitionComponent",
+          "targetbone": "arm_wrist_00_R_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_knuckle_R1_TransformDefinitionComponent",
+          "position": {
+            "x": 0.28314585432806927,
+            "y": -0.9706826057625704,
+            "z": -0.6973875034855211
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_knuckle_L0",
+      "id": 4200220172,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_knuckle_L0_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/knuckle.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_knuckle_L0_EntityAttachmentDefinitionComponent",
+          "targetbone": "arm_wrist_00_L_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_knuckle_L0_TransformDefinitionComponent",
+          "position": {
+            "x": -0.411285690202932,
+            "y": 1.0513921507025084,
+            "z": 0.21191926814046827
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_knuckle_L1",
+      "id": 4200220173,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_knuckle_L1_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/knuckle.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_knuckle_L1_EntityAttachmentDefinitionComponent",
+          "targetbone": "arm_wrist_00_L_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_knuckle_L1_TransformDefinitionComponent",
+          "position": {
+            "x": -0.2831484092133569,
+            "y": 0.9706941287374787,
+            "z": 0.6973764380430737
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_neckfire10",
+      "id": 4200220210,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_neckfire10_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/neckfire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_neckfire10_EntityAttachmentDefinitionComponent",
+          "targetbone": "neck_main_00_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_neckfire10_TransformDefinitionComponent",
+          "position": {
+            "x": 0.0,
+            "y": -0.6561548418087045,
+            "z": -1.5201620589626725
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_neckfire11",
+      "id": 4200220211,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_neckfire11_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/neckfire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_neckfire11_EntityAttachmentDefinitionComponent",
+          "targetbone": "neck_main_00_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_neckfire11_TransformDefinitionComponent",
+          "position": {
+            "x": 0.72,
+            "y": -0.10046230377155842,
+            "z": -1.1829591479879376
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_neckfire12",
+      "id": 4200220212,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_neckfire12_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/neckfire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_neckfire12_EntityAttachmentDefinitionComponent",
+          "targetbone": "neck_main_00_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_neckfire12_TransformDefinitionComponent",
+          "position": {
+            "x": -0.72,
+            "y": -0.10046230377155842,
+            "z": -1.1829591479879376
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_neckfire13",
+      "id": 4200220213,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_neckfire13_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/neckfire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_neckfire13_EntityAttachmentDefinitionComponent",
+          "targetbone": "neck_main_01_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_neckfire13_TransformDefinitionComponent",
+          "position": {
+            "x": 0.86,
+            "y": 0.13500932356405554,
+            "z": -1.0258100731622712
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    },
+    {
+      "type": "Entity",
+      "name": "vfx_dclone_neckfire14",
+      "id": 4200220214,
+      "components": [
+        {
+          "type": "VfxDefinitionComponent",
+          "name": "vfx_dclone_neckfire14_VfxDefinitionComponent",
+          "filename": "data/hd/vfx/particles/pd2rx_dclone/neckfire.particles",
+          "hardKillOnDestroy": true
+        },
+        {
+          "type": "EntityAttachmentDefinitionComponent",
+          "name": "vfx_dclone_neckfire14_EntityAttachmentDefinitionComponent",
+          "targetbone": "neck_main_01_M_JNT"
+        },
+        {
+          "type": "TransformDefinitionComponent",
+          "name": "vfx_dclone_neckfire14_TransformDefinitionComponent",
+          "position": {
+            "x": -0.86,
+            "y": 0.13500932356405554,
+            "z": -1.0258100731622712
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "inheritOnlyPosition": false
+        }
+      ]
+    }
+  ]
+}

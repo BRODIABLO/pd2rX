@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import push_detached  # noqa: E402
 
+CHILD_READS = ("pd2rx/tools/push_detached.py",)  # the worker these tests start (pd2rx/tools/proofs.py)
+
 # the gate of the fixture: it waits for the file `open` when told to, and fails when a file `refuse` exists
 HOOK = """#!/bin/sh
 echo "gate: running"

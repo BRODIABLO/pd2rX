@@ -21,6 +21,10 @@ import git_fixture
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import ci_local  # noqa: E402
+import plugin_needed  # noqa: E402
+
+# what the gates and the hook these tests start read here (pd2rx/tools/proofs.py)
+CHILD_READS = ("pd2rx/hooks/pre-push", "pd2rx/tools/ci_local.py", "pd2rx/tools/plugin_needed.py")
 
 
 def path(*parts: str) -> str:
@@ -28,9 +32,14 @@ def path(*parts: str) -> str:
     return "/".join(parts)
 
 
+def workflow_jobs() -> dict[str, dict]:
+    return yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))["jobs"]
+
+
 def workflow_steps() -> list[dict]:
-    workflow = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))
-    return workflow["jobs"]["ci"]["steps"]
+    """The steps of the jobs the `ci` job waits for, one job after the other."""
+    jobs = workflow_jobs()
+    return [step for name in jobs["ci"]["needs"] for step in jobs[name]["steps"]]
 
 
 COMMAND = re.compile(r"""(?<!["\w/.-])\b(?:python|ruff|powershell)\b[^;}\n]*""")
@@ -47,7 +56,7 @@ def stray_commands(run: str, markers: tuple) -> list[str]:
 
 
 class StepsMatchWorkflow(unittest.TestCase):
-    """ci_local.py's steps and pd2rx-ci.yml's `ci` job steps cannot drift apart."""
+    """ci_local.py's steps and the steps of pd2rx-ci.yml's check jobs cannot drift apart."""
 
     def named(self) -> list[dict]:
         return [s for s in workflow_steps() if "name" in s]
@@ -59,7 +68,7 @@ class StepsMatchWorkflow(unittest.TestCase):
     def test_every_workflow_step_is_a_setup_step_or_a_gate_step_in_order(self):
         names = self.gate_names(self.named())
         self.assertEqual(names, [s.name for s in ci_local.STEPS],
-                         "pd2rx-ci.yml's ci job and ci_local.STEPS differ: add, remove or reorder the step in both")
+                         "pd2rx-ci.yml's check jobs and ci_local.STEPS differ: add, remove or reorder the step in both")
 
     def test_setup_steps_are_all_in_the_workflow(self):
         names = {s["name"] for s in self.named()}
@@ -98,10 +107,11 @@ class StepsMatchWorkflow(unittest.TestCase):
         self.assertNotEqual(self.gate_names(self.named() + [{"name": "Something new"}]), [s.name for s in ci_local.STEPS])
 
     def test_a_step_only_ci_local_has_is_detected(self):
-        self.assertNotEqual(self.gate_names(self.named()[:-1]), [s.name for s in ci_local.STEPS])
+        steps = [s for s in self.named() if s["name"] != ci_local.STEPS[-1].name]
+        self.assertNotEqual(self.gate_names(steps), [s.name for s in ci_local.STEPS])
 
     def test_a_reordered_step_is_detected(self):
-        steps = self.named()
+        steps = [s for s in self.named() if s["name"] not in ci_local.SETUP_STEPS]
         steps[-2], steps[-1] = steps[-1], steps[-2]
         self.assertNotEqual(self.gate_names(steps), [s.name for s in ci_local.STEPS])
 
@@ -120,7 +130,55 @@ class PluginSelection(unittest.TestCase):
         self.assertTrue(ci_local.plugin_needed(["toolkit.version"]))
 
     def test_other_changes_skip_the_build(self):
-        self.assertFalse(ci_local.plugin_needed(["pd2rx/tools/ci_local.py", path("tools", "x.py"), path("files", "data", "a.txt"), "plugins.txt"]))
+        self.assertFalse(ci_local.plugin_needed(["pd2rx/tools/ci_local.py", "pd2rx/README.md", path("docs", "x.md")]))
+
+    def test_the_workflow_asks_the_same_rule_and_skips_only_on_a_plain_no(self):
+        steps = {s.get("name"): s for s in workflow_steps()}
+        self.assertIn("python pd2rx/tools/plugin_needed.py --base", steps["Plugin inputs"]["run"])
+        self.assertEqual(steps["Plugin inputs"]["id"], "plugin")
+        self.assertEqual(steps["Plugin part"]["if"], "steps.plugin.outputs.needed != 'false'")
+        self.assertEqual(steps["Plugin part"]["id"], "part")
+        self.assertEqual(steps["Plugin build and tests"]["if"],
+                         "steps.plugin.outputs.needed != 'false' && steps.part.outputs.built != 'true'")
+        self.assertEqual([name for name, s in steps.items() if name and "if" in s],
+                         ["Wiki text", "Plugin part", "Plugin build and tests"])
+
+    def test_the_plugin_machines_build_every_part(self):
+        plugins = workflow_jobs()["plugins"]
+        parts = plugins["strategy"]["matrix"]["part"]
+        self.assertEqual(parts, [f"{n}/{len(parts)}" for n in range(1, len(parts) + 1)])
+        part = next(s for s in plugins["steps"] if s.get("name") == "Plugin part")
+        self.assertEqual(part["env"]["PART"], "${{ matrix.part }}")
+        self.assertEqual(part["run"].count("affected_build.py --part $env:PART"), 2)
+
+    def test_the_plugin_machines_leave_out_only_what_the_build_never_reads(self):
+        lines = workflow_jobs()["plugins"]["steps"][0]["with"]["sparse-checkout"].split()
+        self.assertEqual(lines[0], "/*")
+        left_out = [line[2:] for line in lines if line.startswith("!/")]
+        back = [line[1:] for line in lines[1:] if line.startswith("/")]
+        for folder in left_out:
+            with self.subTest(folder):
+                self.assertIn(folder, plugin_needed.UNREAD)
+                for read in plugin_needed.READ:
+                    if read.startswith(folder):
+                        self.assertTrue(read.startswith(tuple(back)), read)
+
+    def test_ci_passes_only_when_every_check_job_did(self):
+        """merge-on-green requires the `ci` check alone, and reads a skipped job as green."""
+        jobs = workflow_jobs()
+        ci = jobs["ci"]
+        self.assertEqual(set(ci["needs"]), set(jobs) - {"ci", "fold-changelog"})
+        self.assertEqual(ci["if"], f"always() && {jobs[ci['needs'][0]]['if']}")
+        step, = ci["steps"]
+        self.assertEqual(step["env"]["RESULTS"], "${{ join(needs.*.result, ' ') }}")
+        self.assertIn(f'[ "$RESULTS" = "{" ".join(["success"] * len(ci["needs"]))}" ]', step["run"])
+
+    def test_the_check_jobs_run_on_github_machines(self):
+        """Never on our PC, where they wait for each other, the lanes and the games."""
+        jobs = workflow_jobs()
+        for name in jobs["ci"]["needs"]:
+            self.assertEqual(jobs[name]["runs-on"], "windows-latest", name)
+            self.assertNotIn("continue-on-error", jobs[name], name)
 
     def test_full_selects_it_always(self):
         self.assertTrue(ci_local.plugin_needed([], full=True))
@@ -497,13 +555,17 @@ class ChangedPaths(unittest.TestCase):
     def setUp(self):
         git_fixture.isolate_tool(self, ci_local)
         self.tmp = tempfile.TemporaryDirectory()
-        self.repo = Path(self.tmp.name)
+        home = Path(self.tmp.name)
+        git_fixture.seeded("changed_paths", self.start, home)
+        self.repo = home
+
+    def start(self, folder):
+        self.repo = folder
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "t@t")
         self.git("config", "user.name", "t")
         self.commit("base.txt")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        self.main = self.git("rev-parse", "HEAD")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -540,16 +602,10 @@ class PushedCommitFixture(unittest.TestCase):
     def setUp(self):
         git_fixture.isolate_tool(self, ci_local)
         self.tmp = tempfile.TemporaryDirectory()
-        self.repo = Path(self.tmp.name) / "repo"
         self.parent = Path(self.tmp.name) / "gates"
-        self.repo.mkdir()
-        self.git("init", "-q", "-b", "main")
-        self.git("config", "user.email", "t@t")
-        self.git("config", "user.name", "t")
-        (self.repo / "check.py").write_text("import sys\nsys.exit(open('marker.txt').read().strip() != 'good')\n",
-                                            encoding="utf-8")
-        self.head = self.commit("good")
-        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        home = Path(self.tmp.name) / "repo"
+        self.head = git_fixture.seeded("pushed_commit", self.start, home)
+        self.repo = home
         step = ci_local.Step("Marker", (("python", "check.py"),), ("python check.py",))
         self.trees = []
         self.during_first_run = None  # an edit a test makes while the first run is going
@@ -563,6 +619,17 @@ class PushedCommitFixture(unittest.TestCase):
                             ("plugin_tool_problems", lambda env: []),
                             ("ascii_temp", lambda env, repo: self.parent)):
             self.enterContext(mock.patch.object(ci_local, name, value))
+
+    def start(self, folder):
+        self.repo = folder
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t")
+        self.git("config", "user.name", "t")
+        (self.repo / "check.py").write_text("import sys\nsys.exit(open('marker.txt').read().strip() != 'good')\n",
+                                            encoding="utf-8")
+        head = self.commit("good")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        return head
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -796,9 +863,9 @@ class QuickChecks(PushedCommitFixture):
         quick = ci_local.Step("Quick", (("python", "check.py"),), ())
         self.enterContext(mock.patch.object(ci_local, "QUICK_STEPS", (quick,)))
 
-    def push(self, head):
+    def push(self, head, *flags):
         with contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")) as out:  # main() reconfigures it
-            code = ci_local.main(["--head", head])
+            code = ci_local.main(["--head", head, *flags])
             out.flush()
             self.output = out.buffer.getvalue().decode("utf-8")
         return code
@@ -861,11 +928,43 @@ class QuickChecks(PushedCommitFixture):
             self.assertEqual(self.push(head), 0, self.output)
         self.assertIn("skip Build: another run passed", self.output)
 
+    def branch_steps(self):
+        """Stand-ins for the full steps, and for a branch push's with --quick."""
+        branch = (ci_local.Step("Branch", (("python", "check.py"),), ()),)
+        self.enterContext(mock.patch.object(ci_local, "STEPS", self.plugin_steps()))
+        self.enterContext(mock.patch.object(ci_local, "BRANCH_STEPS", branch))
+
+    def test_a_branch_push_of_a_plugin_change_runs_only_its_steps_and_never_waits(self):
+        self.branch_steps()
+        (self.repo / "toolkit.version").write_text("x", encoding="utf-8")
+        head = self.commit("good")
+        with ci_local.single_gate(self.lock, "another lane's plugin build"):
+            self.assertEqual(self.push(head, "--quick"), 0, self.output)
+        self.assertEqual(re.findall(r"^ok   (\w+)", self.output, re.M), ["Branch"])
+        self.assertNotIn("Gate busy", self.output)
+
+    def test_a_failing_branch_push_is_refused(self):
+        self.branch_steps()
+        self.assertEqual(self.push(self.commit("bad"), "--quick"), 1)
+        self.assertIn("FAIL Branch", self.output)
+
+    def test_a_quick_pass_does_not_count_for_a_push_of_the_same_tree_to_main(self):
+        self.branch_steps()
+        self.assertEqual(self.push(self.head, "--quick"), 0, self.output)
+        self.assertEqual(ci_local.passed_keys(self.repo), set())
+        self.assertEqual(self.push(self.head), 0, self.output)
+        self.assertIn("ok   Marker", self.output)
+        self.assertNotIn("already passed", self.output)
+
 
 class QuickStepList(unittest.TestCase):
+    def test_a_branch_push_runs_the_quick_checks_ruff_and_the_wiki_check(self):
+        self.assertEqual([s.name for s in ci_local.BRANCH_STEPS],
+                         ["Layout", "Rule registry", "Player changelog", "Ruff", "Wiki"])
+
     def test_every_quick_check_exists_and_is_also_in_the_full_steps(self):
         full = [argv for step in ci_local.STEPS for argv in step.commands]
-        for step in ci_local.QUICK_STEPS:
+        for step in ci_local.BRANCH_STEPS:
             for argv in step.commands:
                 if argv[1:3] == ("-m", "unittest"):
                     self.assertTrue((ROOT / argv[3]).is_file(), argv[3])
@@ -912,6 +1011,14 @@ class PrePushHook(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(calls), 1)
         self.assertIn("ci_local.py --base " + "b" * 40 + " --head " + "a" * 40, calls[0])
+
+    def test_only_a_push_to_main_runs_the_full_gate(self):
+        for remote, quick in (("main", False), ("ticket/1-x", True), ("x/main", True), ("main-x", True)):
+            with self.subTest(remote):
+                self.log.unlink(missing_ok=True)
+                result, calls = self.push(f"refs/heads/main {'a' * 40} refs/heads/{remote} {'b' * 40}\n")
+                self.assertEqual((result.returncode, len(calls)), (0, 1), result.stderr)
+                self.assertEqual("--quick" in calls[0].split(), quick)
 
     def test_failure_refuses_the_push(self):
         result, calls = self.push(f"refs/heads/t {'a' * 40} refs/heads/t {'b' * 40}\n", exit_code=1)

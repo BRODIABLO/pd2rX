@@ -18,6 +18,13 @@ ADDED = {"dmg-norm": "", "dmg-fire": "Fire ", "dmg-ltng": "Lightning ", "dmg-col
 MAP_LENGTHS = {"map_mon_coldlength": "Chill", "map_mon_poisonlength": "Poison"}
 
 
+def counted(row):
+    """What a skill row's table counts by, then its columns: the row's own `head`, else levels from its `start`."""
+    start = row.get("start", 1)
+    return tuple(row.get("head") or ("Level" if start else "Hard Level",
+                                     *(str(start + i) for i in range(len(row["values"])))))
+
+
 def num(value):
     return f"{value:.4f}".rstrip("0").rstrip(".")
 

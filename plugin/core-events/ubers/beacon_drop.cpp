@@ -6,22 +6,22 @@
 // thread after D2R's own drop; UnitService lists the players of the game and InventoryService each player's items, the
 // shared stash tabs included, for the host and a TCP/IP client alike. A player whose list fails is unread, which earns no
 // drop and blocks no pickup. WorldService rolls the treasure class "pd2rX Beacon", which holds only the Beacon, with Hell
-// Baal as the source: D2R places the item by the body at his level, wherever the players are. The pickup block wraps client
-// command 0x16 (pick up from the ground), on the host game thread, and drops the command for a holder: the item stays on
-// the ground. The unique's carry1 still refuses a second Beacon in the inventory (uniqueitems.txt). Deaths and pickups write
+// Baal as the source: D2R places the item by the body at his level, wherever the players are. The pickup block is a rule of
+// generic/pickup_block.h, the wrapper of client command 0x16 (pick up from the ground) on the host game thread: it drops
+// the command for a holder, and the item stays on the ground. The unique's carry1 still refuses a second Beacon in the inventory (uniqueitems.txt). Deaths and pickups write
 // no log line (no per-event disk logging, #2101): they count, and the core-events status command prints the counters with
 // the last verdict and the last per-source Beacon counts; a game check reads them from that reply before and after each
 // action.
 #include "beacon_drop.h"
 
 #include "beacon.h"
+#include "generic/pickup_block.h"
 #include "log.h"
 
 #include <D2RLPlugin/data_tables.h>
 #include <D2RLPlugin/inventory.h>
 #include <D2RLPlugin/item.h>
 #include <D2RLPlugin/lifecycle_events.h>
-#include <D2RLPlugin/network.h>
 #include <D2RLPlugin/units.h>
 #include <D2RLPlugin/world.h>
 
@@ -35,14 +35,12 @@ namespace beacon = pd2rx::beacon;
 namespace dt = D2RL::DataTables;
 namespace inv = D2RL::Inventory;
 namespace items = D2RL::Items;
-namespace net = D2RL::Network;
 namespace units = D2RL::Units;
 namespace world = D2RL::World;
 
 constexpr int MaxPlayers = 8;
 
 const D2RL::InventoryService* g_inventory = nullptr;
-const D2RL::ItemService* g_items = nullptr;
 const D2RL::DataTableService* g_tables = nullptr;
 const D2RL::UnitService* g_units = nullptr;
 const D2RL::WorldService* g_world = nullptr;
@@ -181,40 +179,21 @@ void OnMonsterDeath(const D2RL::PluginContext* context, const D2RL::Lifecycle::M
 	Record(dropped ? Dropped : DropFailed, all.count, holders, unread, sum);
 }
 
-auto OnPickup(const D2RL::PluginContext* context, const net::ClientCommandRequest* request, void*) noexcept -> net::ClientCommandOutcome {
-	uint32_t itemId = 0;
-	D2RL::UnitHandle unit = D2RL::InvalidUnitHandle;
-	items::ItemInfo item {.structSize = items::ItemInfoSize};
-	const bool pickup = g_ready && request != nullptr && beacon::PickupItemId(request->bytes, request->size, &itemId);
-	const auto identity = units::Identity(D2RL::Lifecycle::UnitType::Item, itemId);
-	if (pickup &&
-	    g_units->handleFromIdentity(context, &identity, &unit) == units::Result::Success &&
-	    g_items->getItemInfoForUnit(context, unit, &item) == items::Result::Success && item.code == beacon::Code) {
-		const bool known = request->player != D2RL::InvalidPlayerHandle;
-		const Holdings h = known ? Read(context, request->player) : Holdings {};
-		const int holders = h.Total() > 0 ? 1 : 0, unread = h.Total() == 0 && h.unread ? 1 : 0;
-		if (beacon::ShouldRefusePickup(beacon::Code, h.Total())) {
-			g_pickupsRefused.fetch_add(1, std::memory_order_relaxed);  // a client's retries count too
-			Record(Refused, 1, holders, unread, h);
-			return net::ClientCommandOutcome::Done;
-		}
-		g_pickupsAllowed.fetch_add(1, std::memory_order_relaxed);
-		Record(known ? Allowed : NoSender, known ? 1 : 0, holders, unread, h);
+auto HolderPickup(const D2RL::PluginContext* context, D2RL::PlayerHandle picker, const items::ItemInfo& item) noexcept -> bool {
+	if (item.code != beacon::Code) {
+		return false;
 	}
-	request->callNext(request);
-	return net::ClientCommandOutcome::PassThrough;
-}
-
-auto InstallPickupBlock(const D2RL::PluginContext* context) noexcept -> const char* {
-	const D2RL::NetworkService* network = nullptr;
-	if (context->QueryService(&network) != D2RL::ServiceQueryResult::Success ||
-	    !D2RL::HasNetworkServiceField(network, D2RL::NetworkServiceWrapClientCommandFieldEnd)) {
-		return "no client command wrappers";
+	const bool known = picker != D2RL::InvalidPlayerHandle;
+	const Holdings h = known ? Read(context, picker) : Holdings {};
+	const int holders = h.Total() > 0 ? 1 : 0, unread = h.Total() == 0 && h.unread ? 1 : 0;
+	if (beacon::ShouldRefusePickup(beacon::Code, h.Total())) {
+		g_pickupsRefused.fetch_add(1, std::memory_order_relaxed);  // a client's retries count too
+		Record(Refused, 1, holders, unread, h);
+		return true;
 	}
-	const net::ClientCommandWrapperRegistration wrap {
-		.structSize = net::ClientCommandWrapperRegistrationSize, .opcode = beacon::PickupOpcode, .callback = OnPickup};
-	net::ClientCommandWrapperHandle handle = net::InvalidClientCommandWrapperHandle;
-	return network->wrapClientCommand(context, &wrap, &handle) == net::Result::Success ? nullptr : "0x16 not wrapped";
+	g_pickupsAllowed.fetch_add(1, std::memory_order_relaxed);
+	Record(known ? Allowed : NoSender, known ? 1 : 0, holders, unread, h);
+	return false;
 }
 
 }  // namespace
@@ -223,10 +202,9 @@ auto InstallBeaconDrop(const D2RL::PluginContext* context, char* report, size_t 
 	constexpr auto Ok = D2RL::ServiceQueryResult::Success;
 	if (context->QueryService(&g_inventory) != Ok || !D2RL::HasInventoryServiceField(g_inventory, D2RL::InventoryServiceRequiredSize) ||
 	    context->QueryService(&g_tables) != Ok || !D2RL::HasDataTableServiceField(g_tables, D2RL::DataTableServiceFindRowByNameFieldEnd) ||
-	    context->QueryService(&g_items) != Ok || !D2RL::HasItemServiceField(g_items, D2RL::ItemServiceUnitReadsFieldEnd) ||
 	    context->QueryService(&g_units) != Ok || !D2RL::HasUnitServiceField(g_units, D2RL::UnitServiceForEachPlayerFieldEnd) ||
 	    context->QueryService(&g_world) != Ok || !D2RL::HasWorldServiceField(g_world, D2RL::WorldServiceRollTreasureClassFieldEnd)) {
-		std::snprintf(report, reportSize, "off: an inventory, data table, item, unit or world service is missing");
+		std::snprintf(report, reportSize, "off: an inventory, data table, unit or world service is missing");
 		return 0;
 	}
 	const D2RL::LifecycleService* lifecycle = nullptr;
@@ -247,7 +225,7 @@ auto InstallBeaconDrop(const D2RL::PluginContext* context, char* report, size_t 
 		return 0;
 	}
 	g_ready = true;
-	const char* pickup = InstallPickupBlock(context);
+	const char* pickup = AddPickupRefusal(context, HolderPickup);
 	plog::Info("beacon: drop rule on; pickup block %s", pickup == nullptr ? "on (client command 0x16)" : pickup);
 	std::snprintf(report, reportSize, "Hell Baal drops a Beacon of Hope while a player holds none; pickup block %s",
 	              pickup == nullptr ? "on" : pickup);

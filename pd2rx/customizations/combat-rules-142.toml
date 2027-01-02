@@ -89,9 +89,9 @@ verify = "A monster's Whirlwind aimed at the player logs a server line once a se
 id = "combat-rules-142-proof-unsummon"
 kind = "file"
 file = "plugin/core-rules/skill/unsummon.cpp"
-contains = ["went down at %d,%d on unsummon", "went down at %d,%d on replace"]
+contains = ["iron golem item: %s on %s: %s"]
 why = "The install line does not show that the rule runs on a rewritten loader."
-verify = "Unsummoning an Iron Golem and replacing one each log a line once a session, and the item lies on the ground."
+verify = "Unsummoning an Iron Golem and replacing one each log an 'iron golem item' line once a session that names the item and where it went."
 
 [[change]]
 id = "combat-rules-142-proof-cloak"
