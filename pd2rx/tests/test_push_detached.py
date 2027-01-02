@@ -34,10 +34,11 @@ while read -r line; do
     case "$line" in
         capabilities) printf 'push\\n\\n' ;;
         list*) git ls-remote "$2" | tr '\\t' ' ' | grep -v ' HEAD$'; echo ;;
-        "push "*) spec=${line#push }
+        "push "*) batch=1; spec=${line#push }
             git -c core.hooksPath=/dev/null push -q "$2" "$spec" >&2 && echo "ok ${spec#*:}" || echo "error ${spec#*:} failed"
             ;;
-        "") echo ;;
+        "") [ -n "$batch" ] || exit 0  # outside a batch, a blank line ends the commands
+            batch=; echo ;;
     esac
 done
 """
@@ -170,7 +171,7 @@ class DetachedPush(unittest.TestCase):
     def test_named_refspecs_are_pinned_too(self):
         self.like_https()
         for argv, ref in ((("origin", "work"), "work"), (("origin", "HEAD"), "work"), (("origin",), "work"),
-                          (("-f", "origin", "+HEAD:other"), "other"), (("origin", "work:refs/heads/full"), "full")):
+                          (("-f", "origin", "+HEAD:refs/heads/other"), "other"), (("origin", "work:refs/heads/full"), "full")):
             with self.subTest(argv=argv):
                 checked = self.push_and_commit_during_the_gate("--", *argv)
                 self.assertEqual(self.git("ls-remote", "origin", f"refs/heads/{ref}").split("\t")[0], checked)
@@ -181,9 +182,29 @@ class DetachedPush(unittest.TestCase):
             self.assertEqual(self.call("--", *argv), 2, argv)
         self.assertIsNone(self.record())
 
+    def test_a_destination_git_would_have_to_look_up_is_refused(self):
+        # git expands these against the remote's refs: HEAD:v1 updates a remote tag v1, not a branch
+        for spec in ("HEAD:v1", "work:heads/foo", "+HEAD:other"):
+            self.assertEqual(self.call("--", "origin", spec), 2, spec)
+            self.assertIn("in full", self.output.strip().splitlines()[-1])
+        self.assertIsNone(self.record())
+
+    def test_the_remote_of_the_repo_option_is_the_one_pushed_to(self):
+        other = self.folder / "other.git"
+        self.git("init", "-q", "--bare", str(other))
+        self.git("remote", "add", "other", str(other))
+        for argv in (("--repo=other",), ("--repo", "other")):
+            with self.subTest(argv=argv):
+                self.git("commit", "-q", "--allow-empty", "-m", argv[0])
+                self.assertEqual(self.call("--", *argv), 0, self.output)
+                self.assertEqual(self.finish(), 0, self.text(".log"))
+                self.assertEqual(self.git("ls-remote", "other", "refs/heads/work").split("\t")[0],
+                                 self.git("rev-parse", "HEAD"))
+                self.assertEqual(self.pushed(), "")
+
     def test_a_deletion_and_a_tag_are_passed_on(self):
         self.git("tag", "-a", "v1", "-m", "v1")
-        for argv in (("origin", "work", "work:gone", "v1"), ("origin", ":gone"), ("--delete", "origin", "work")):
+        for argv in (("origin", "work", "work:refs/heads/gone", "v1"), ("origin", ":gone"), ("--delete", "origin", "work")):
             self.assertEqual(self.call("--", *argv), 0, self.output)
             self.assertEqual(self.finish(), 0, self.text(".log"))
         self.assertEqual(self.git("ls-remote", "--heads", "origin"), "")

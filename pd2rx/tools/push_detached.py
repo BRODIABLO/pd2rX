@@ -13,7 +13,8 @@ failed step gives a non-zero exit code and pushes nothing.
 What is pushed is fixed when the tool is called: each source is replaced by its commit, so the push sends the commit its
 gate checked, and a commit made meanwhile stays local, which the log and --status say in their last line
 (BRODIABLO/Diablo#2255). Over HTTPS, git would otherwise read a branch name again after the gate. --all, --mirror and
-patterns push by name only, so they are refused.
+patterns push by name only, so they are refused, and so is a `source:destination` whose destination does not start with
+refs/, since git would look it up on the remote.
 
 --status exits 0 when the push succeeded, 1 when it failed or its process ended without a result, 3 while it runs.
 """
@@ -103,9 +104,9 @@ def rev(repo: Path, *args: str) -> str:
     return ci_local.git(repo, "rev-parse", "--verify", "--quiet", *args, check=False)
 
 
-def pin(repo: Path, args: list[str], branch: str) -> tuple[list[str], list[list[str]]] | None:
+def pin(repo: Path, args: list[str], branch: str) -> tuple[list[str], list[list[str]]]:
     """`git push` arguments with every source fixed to its object now, and for each branch pushed that way
-    [branch, remote, remote ref, commit]. None when `args` can only be pushed by name."""
+    [branch, remote, remote ref, commit]. ValueError says why `args` are refused."""
     options, names = [], []
     rest = iter(args)
     for arg in rest:
@@ -116,15 +117,19 @@ def pin(repo: Path, args: list[str], branch: str) -> tuple[list[str], list[list[
         else:
             names.append(arg)
     if any(o in BY_NAME for o in options) or any("*" in n or n == ":" for n in names[1:]):
-        return None
+        raise ValueError("--all, --mirror and patterns push branches by name, so not only what the gate checked; "
+                         "name them after --")
     if "--delete" in options or short_flag(options, "d"):
         return args, []  # destinations only
     remote, specs = (names[0], names[1:]) if names else ("", [])
     if not specs:
         if "--tags" in options or not branch:
             return args, []
-        remote = remote or next(filter(None, (ci_local.git(repo, "config", "--get", key, check=False) for key in (
-            f"branch.{branch}.pushRemote", "remote.pushDefault", f"branch.{branch}.remote"))), "origin")
+        named = [o.removeprefix("--repo=") for o in options if o.startswith("--repo=")]
+        named += [value for o, value in zip(options, options[1:]) if o == "--repo"]
+        remote = remote or (named[-1] if named else "") or next(filter(None, (
+            ci_local.git(repo, "config", "--get", key, check=False) for key in (
+                f"branch.{branch}.pushRemote", "remote.pushDefault", f"branch.{branch}.remote"))), "origin")
         specs = [f"refs/heads/{branch}"]  # never the upstream's name, which may be main
     pinned, branches, tag = [], [], False
     for spec in specs:
@@ -136,11 +141,10 @@ def pin(repo: Path, args: list[str], branch: str) -> tuple[list[str], list[list[
             pinned.append(spec)  # a deletion, or a source git will refuse itself
             continue
         full = rev(repo, "--symbolic-full-name", source)
+        if dest and not dest.startswith("refs/"):
+            raise ValueError(f"name the destination of {spec} in full, refs/heads/... or refs/tags/...")
         dest = dest or full
         if not dest.startswith("refs/"):
-            kind = "" if dest.startswith(("heads/", "tags/")) else "tags/" if full.startswith("refs/tags/") else "heads/"
-            dest = f"refs/{kind}{dest}" if dest and dest != "HEAD" else ""
-        if not dest:
             pinned.append(spec)  # no destination to name, as on a detached HEAD
             continue
         pinned.append(f"{force}{sha}:{dest}")
@@ -260,10 +264,10 @@ def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
     if not (repo / "pd2rx" / "hooks" / "pre-push").is_file():  # git would push without any gate
         print(f"refused: {repo} has no pd2rx/hooks/pre-push, so nothing would check the push")
         return 2
-    pinned = pin(repo, args, branch)
-    if pinned is None:
-        print("refused: --all, --mirror and patterns push branches by name, so not only what the gate checked; "
-              "name them after --")
+    try:
+        pinned = pin(repo, args, branch)
+    except ValueError as err:
+        print(f"refused: {err}")
         return 2
     record = start(repo, pinned[0], branch, pinned[1])
     if state(record)[0] == "lost":

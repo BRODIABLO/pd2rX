@@ -277,7 +277,8 @@ for a build turn on a push to `main` unless `PD2RX_CI_WAIT` says otherwise, and 
 `<record>.exit` (the exit code of `git push`) in `pd2rx-push/` in the git common dir, where any later session can read
 them. A record with no exit file whose process is gone is a failed push. The push sends the commit each branch was at
 when you ran the tool, which is the commit the gate reads: a commit made meanwhile stays local, and the last line of the
-log and of `--status` says so. `--all`, `--mirror` and patterns push by name only, so the tool refuses them.
+log and of `--status` says so. `--all`, `--mirror` and patterns push by name only, so the tool refuses them. It also
+refuses a `source:destination` whose destination does not start with `refs/`: write `HEAD:refs/heads/<branch>`.
 
 **What the machine needs** (the gate says so and fails when one is missing):
 
