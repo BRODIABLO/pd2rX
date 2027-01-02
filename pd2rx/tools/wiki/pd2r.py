@@ -23,8 +23,8 @@ NEW = "{{pd2rx:new}}"
 # Group 1 is PD2R's text: "" for "changed" with no text to show, None for "new".
 TOKEN = re.compile(r"\{\{(?:pd2rx:new|pd2r:(.*?))\}\}", re.DOTALL)
 # fields that say which thing this is, that no table gives (see `marks.numbers`) or that no page shows
-SAME = {"name", "title", "label", "heading", "skill", "key", "head", "source", "covers", "value", "depth",
-        "compared", "imported", "corrections", "icon_frame", "skill_id", "checking", "links", "alt_skin"}
+SAME = {"name", "title", "label", "heading", "group", "skill", "key", "head", "source", "covers", "value",
+        "depth", "compared", "imported", "corrections", "icon_frame", "skill_id", "checking", "links", "alt_skin"}
 FACTS = {"runes"}  # lists of words that are no lines of text
 
 

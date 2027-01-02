@@ -1,6 +1,7 @@
 """What the wiki notes as differing from PD2R (BRODIABLO/Diablo#2221), offline."""
 
 import copy
+import re
 import shutil
 import subprocess
 import sys
@@ -463,17 +464,32 @@ class Register(unittest.TestCase):
 
 @unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
 class BuiltPages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.web, cls.data = Path(temp.name, "web"), Path(temp.name, "data")
+        wiki = ["--wiki", str(CHECKOUT)]
+        with mock.patch("builtins.print"):
+            build_wiki.main(["site", str(cls.web), *wiki, "--release", "none"])
+            build_wiki.main(["game", str(Path(temp.name, "game")), *wiki, "--into", str(cls.data)])
+
     def test_no_page_of_either_wiki_shows_a_raw_mark_token(self):
-        with tempfile.TemporaryDirectory() as temp:
-            temp, wiki = Path(temp), ["--wiki", str(CHECKOUT)]
-            with mock.patch("builtins.print"):
-                build_wiki.main(["site", str(temp / "web"), *wiki, "--release", "none"])
-                build_wiki.main(["game", str(temp / "game"), *wiki, "--into", str(temp / "data")])
-            for pages in (temp / "web/site", temp / "data"):
-                files = [path for path in pages.rglob("*") if path.is_file()]
-                self.assertGreater(len(files), 50)
-                raw = [path.name for path in files if any(t in path.read_bytes() for t in (b"{pd2rX}", b"{{pd2r"))]
-                self.assertEqual(raw, [])
+        for pages_of in (self.web / "site", self.data):
+            files = [path for path in pages_of.rglob("*") if path.is_file()]
+            self.assertGreater(len(files), 50)
+            raw = [path.name for path in files if any(t in path.read_bytes() for t in (b"{pd2rX}", b"{{pd2r"))]
+            self.assertEqual(raw, [])
+
+    def test_no_mark_or_tag_is_inside_an_id_or_a_link(self):
+        found, wrong = 0, []
+        for path in sorted((self.web / "site").glob("*.html")):
+            for name, value in re.findall(r'\s(id|href)="([^"]*)', path.read_text(encoding="utf-8")):
+                found += 1
+                if re.search(r"<|\{\{|\[(?:New|Changed) in pd2rX", value):
+                    wrong.append(f"{path.name}: {name}={value}")
+        self.assertGreater(found, 1000)
+        self.assertEqual(wrong, [])
 
 
 if __name__ == "__main__":
