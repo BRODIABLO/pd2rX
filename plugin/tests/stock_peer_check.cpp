@@ -198,7 +198,13 @@ bool Handles() {
 	if (!Sync(2, 202, 3) || !g_guests.Contains(202)) return false;  // a new player is judged again
 	declined = 0;
 	CheckGuest(UnitOfPlayer(101), 202);  // the handle of another guest: neither can be trusted
-	return declined && !g_guests.PeerFor(101) && !g_guests.PeerFor(202);
+	if (!declined || g_guests.PeerFor(101) || g_guests.PeerFor(202)) return false;
+	// A guest of another game with the same unit id says nothing about this one
+	Start();
+	if (!Sync(1, 101, 3)) return false;
+	declined = 0;
+	CheckGuest(UnitInGame(2, UnitOfPlayer(101)), 303);
+	return !declined && g_guests.Contains(101);
 }
 
 bool Declined() {
@@ -257,12 +263,11 @@ int main() {
 		return player < gone.size() && gone[player] ? D2RL::Inventory::Result::NotFound : D2RL::Inventory::Result::Success;
 	};
 	D2RL::UnitService units {};
-	units.handleFromPlayer = [](const D2RL::PluginContext*, Player player, D2RL::UnitHandle* unit) noexcept {
-		*unit = player;
-		return D2RL::Units::Result::Success;
-	};
-	units.getUnitInfo = [](const D2RL::PluginContext*, D2RL::UnitHandle unit, D2RL::Units::UnitInfo* info) noexcept {
-		info->identity.id = UnitOfPlayer(unit);
+	units.withNativePlayer = [](const D2RL::PluginContext*, Player player, D2RL::Units::NativePlayerCallback callback, void* user) noexcept {
+		alignas(8) static std::array<uint8_t, 0x400> game {}, unit {};  // one game, id 0
+		const uint32_t id = UnitOfPlayer(player);
+		std::memcpy(unit.data() + d2r::rva::UnitIdField, &id, sizeof(id));
+		callback(nullptr, reinterpret_cast<D2RL::Native::Game*>(game.data()), reinterpret_cast<D2RL::Native::Unit*>(unit.data()), user);
 		return D2RL::Units::Result::Success;
 	};
 	g_units = &units;

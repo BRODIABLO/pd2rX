@@ -135,7 +135,7 @@ auto Command(const D2RL::PluginContext* ctx, const net::ClientCommandRequest* re
 	RefreshGuestSession();
 	const auto [game, sender] = OriginOf(req->clientId);
 	const uint32_t unit = sender ? d2r::At<uint32_t>(sender, d2r::rva::UnitIdField) : g_localId.load();
-	if (unit != g_localId.load()) CheckGuest(unit, req->player);
+	if (unit != g_localId.load()) CheckGuest(GuestUnitOf(game.game, sender), req->player);
 	const auto peer = g_guests.PeerFor(req->player);
 	if (!peer) return pass();
 	Click click {};

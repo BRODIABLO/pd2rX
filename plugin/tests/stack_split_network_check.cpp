@@ -140,11 +140,12 @@ int main() {
 	// #3728: twenty guests join and leave without a Disconnected event; the first guest stays.
 	static uint64_t here, token;
 	const auto deliver = network.sendToClient;
-	network.sendToClient = [](Context, uint64_t, uint64_t to, uint16_t id, const void* data, uint32_t) noexcept {
+	const auto greet = +[](Context, uint64_t, uint64_t to, uint16_t id, const void* data, uint32_t) noexcept {
 		if (to != peer && to != here) return net::Result::StaleHandle;
 		if (id == 1) std::memcpy(&token, data, sizeof(token));
 		return net::Result::Success;
 	};
+	network.sendToClient = greet;
 	const auto hello = [&](uint64_t from) {
 		here = from;
 		token = 0;
@@ -212,6 +213,7 @@ int main() {
 
 	// #4166: the local player's game starts, or ends without naming a peer. The guest of another game is still connected, so
 	// it keeps its token. The one that left gets a new slot.
+	network.sendToClient = greet;
 	const auto other = hello(200);
 	ready.callback(&ctx, nullptr, nullptr);
 	CHECK(hello(200) == other);

@@ -116,7 +116,7 @@ int main() {
 	Check(Runs(ToStash, GuestUnit) && Runs(ToShared, GuestUnit), "the host's lock is not the guest's");
 	g_locked = false;
 	Check(Runs(ToStash, HostUnit) && Runs(ToShared, HostUnit) && resent == 0, "unlocked: a charm goes");
-	g_guests.Set(1, GuestPlayer, GuestUnit, 3);  // pd2rX: the lock is tied to the guest's unit too
+	g_guests.Set(1, GuestPlayer, UnitInGame(1, GuestUnit), 3);  // pd2rX: the lock is tied to the guest's unit too
 	Check(!Runs(ToStash, GuestUnit) && guestResent == ItemId && resent == 0, "a guest's lock: its charm stays and is sent to it again");
 	Check(!Runs(ToShared, GuestUnit) && guestResent == ItemId && resent == 0, "a guest's lock: nor to a shared stash page");
 	Check(said[HostUnit] == 5 && said[GuestUnit] == 2, "the guest's two in one frame: two packets, both to the guest alone, and none for a move that goes");

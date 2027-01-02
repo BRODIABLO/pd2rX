@@ -694,20 +694,22 @@ void Reset(uint64_t peer) noexcept;
 bool Departed(D2RL::PlayerHandle player) noexcept;
 }
 
-// The native unit ID behind a handle of ours.
-auto UnitIdOf(const D2RL::PluginContext* context, D2RL::PlayerHandle player, uint32_t& id) noexcept -> bool {
-	D2RL::UnitHandle unit {};
-	D2RL::Units::UnitInfo info {.structSize = D2RL::Units::UnitInfoSize};
-	if (g_units->handleFromPlayer(context, player, &unit) != D2RL::Units::Result::Success ||
-	    g_units->getUnitInfo(context, unit, &info) != D2RL::Units::Result::Success) return false;
-	id = info.identity.id;
-	return true;
+auto GuestUnitOf(const void* game, const void* player) noexcept -> uint64_t {
+	return UnitInGame(d2r::At<uint16_t>(game, d2r::rva::GameIdField), d2r::At<uint32_t>(player, d2r::rva::UnitIdField));
+}
+
+// The unit, with its game, behind a handle of ours.
+auto UnitOfHandle(const D2RL::PluginContext* context, D2RL::PlayerHandle player, uint64_t& unit) noexcept -> bool {
+	return g_units->withNativePlayer(context, player, [](const D2RL::PluginContext*, D2RL::Native::Game* game, D2RL::Native::Unit* native, void* out) noexcept {
+		*static_cast<uint64_t*>(out) = GuestUnitOf(game, native);
+	}, &unit) == D2RL::Units::Result::Success;
 }
 
 // In a guest's command, before anything trusts request.player: the sender's unit must be the unit of the connection that has
 // that handle. If not, this guest gets no lock and no consolidation, and its padlock shows unlocked.
-void CheckGuest(uint32_t unit, D2RL::PlayerHandle player) noexcept {
-	const auto result = g_guests.Check(unit, player, [](uint64_t peer) noexcept {
+void CheckGuest(uint64_t guest, D2RL::PlayerHandle player) noexcept {
+	const auto unit = static_cast<uint32_t>(guest);
+	const auto result = g_guests.Check(guest, player, [](uint64_t peer) noexcept {
 		constexpr uint64_t Off = 0;
 		g_takes.Forget(peer);
 		g_network->sendToClient(g_context, g_channel, peer, AckGuestLock, &Off, sizeof(Off));
@@ -740,8 +742,8 @@ void ApplyGuestState(const D2RL::PluginContext* context, void* token) noexcept {
 	    player == D2RL::InvalidPlayerHandle) {
 		return;
 	}
-	uint32_t unit = 0;
-	if (!UnitIdOf(context, player, unit)) return;  // the guest asks again
+	uint64_t unit = 0;
+	if (!UnitOfHandle(context, player, unit)) return;  // the guest asks again
 	RefreshGuestSession();
 	g_guests.Prune([context, peer, player](net::PeerHandle candidate, D2RL::PlayerHandle saved) noexcept {
 		if (candidate == peer) return saved == player; // already resolved above, including handle reuse
@@ -1001,7 +1003,7 @@ auto OnCommand(const D2RL::PluginContext*, const net::ClientCommandRequest* requ
 	if (player != nullptr) {
 		const bool local = d2r::At<uint32_t>(player, d2r::rva::UnitIdField) == g_localId.load();
 		RefreshGuestSession();
-		if (!local) CheckGuest(d2r::At<uint32_t>(player, d2r::rva::UnitIdField), request->player);
+		if (!local) CheckGuest(GuestUnitOf(game, player), request->player);
 		const bool locked = local ? g_locked.load(std::memory_order_relaxed)
 		                          : request->clientId != net::InvalidClientCommandClientId && g_guests.Contains(request->player);
 		const bool refused = Refuses(game, player, local, locked, request->bytes, request->size);
@@ -1177,7 +1179,7 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	                                        .hostMessage = OnHostMessage,
 	                                        .clientMessage = OnClientMessage,
 	                                        .connectionState = OnConnection};
-	const bool guests = Query(g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceGetUnitInfoFieldEnd) &&
+	const bool guests = Query(g_units, D2RL::HasUnitServiceField, D2RL::UnitServiceWithNativePlayerFieldEnd) &&
 	                    Query(g_threads, D2RL::HasThreadServiceField, D2RL::ThreadServiceRequiredSize) &&
 	                    g_network->registerChannel(context, &channel, &g_channel) == net::Result::Success;
 	Query(stock_impl::inventoryService, D2RL::HasInventoryServiceField, D2RL::InventoryServiceRequiredSize);

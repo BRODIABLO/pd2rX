@@ -163,5 +163,21 @@ contains = ["in English only"]
 why = "pd2rX words the Rejuvenation cap and the Token of Absolution its own way, in English only."
 verify = "Run tools/tests/test_item_line_languages.py."
 
+[[change]]
+id = "sync-1b58-guest-games-check"
+kind = "file"
+file = "plugin/tests/guest_games_check.cpp"
+contains = ["units.withNativePlayer = "]
+why = "pd2rX's padlock asks the SDK for the unit and game behind a guest's handle; the check has a double of it."
+verify = "plugin/build.ps1 -Tests runs it."
+
+[[change]]
+id = "sync-1b58-entry-uses"
+kind = "file"
+file = "plugin/core-rules/entry_uses.inc"
+contains = ["InstallMissingOwner"]
+why = "Written by tools/entry_uses.py for the merged code."
+verify = "plugin/build.ps1 -Tests runs entry_uses_check."
+
 [[wiki]]
 skip = "PD2R merge adaptations; a player rule has its own file"

@@ -203,6 +203,14 @@ int main() {
 		return inv::Result::Busy;
 	};
 	D2RL::ItemService items {};
+	D2RL::UnitService units {};  // pd2rX: the unit and game behind a handle
+	units.withNativePlayer = [](Context context, D2RL::PlayerHandle player, D2RL::Units::NativePlayerCallback callback, void* user) noexcept {
+		World& w = *worlds[player == 22];
+		callback(context, reinterpret_cast<D2RL::Native::Game*>(static_cast<Game*>(w.game)),
+		         reinterpret_cast<D2RL::Native::Unit*>(static_cast<Unit*>(w.player)), user);
+		return D2RL::Units::Result::Success;
+	};
+	g_units = &units;
 	g_network = &network;
 	g_threads = &threads;
 	impl::inventoryService = &inventory;

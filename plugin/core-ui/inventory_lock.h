@@ -18,12 +18,15 @@ constexpr size_t MaxGuests = 64;  // eight full games (#4174)
 enum class HandleCheck { Known, Matched, Differs };
 
 // One locked entry per connection. PlayerHandle values here come from getPeerPlayer, unit IDs from that handle's unit.
+// A guest's unit in its game
+constexpr auto UnitInGame(uint16_t game, uint32_t unit) noexcept -> uint64_t { return uint64_t {game} << 32 | unit; }
+
 class GuestLocks {
 	struct Entry {
 		uint64_t peer = 0;
 		D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 		uint64_t update = 0;  // Increasing sequence in the high bits, desired lock state in bit 0.
-		uint32_t unit = 0;
+		uint64_t unit = 0;  // UnitInGame: two games of one process have equal unit ids
 		HandleCheck check = HandleCheck::Known;
 
 		constexpr bool On() const noexcept { return check != HandleCheck::Differs; }
@@ -39,7 +42,7 @@ public:
 	// proves it. The first match is reported once. A guest whose handles differ stays off until its player changes, and
 	// `off(peer)` is called for it.
 	template <class Off>
-	constexpr auto Check(uint32_t unit, D2RL::PlayerHandle player, Off off) noexcept -> HandleCheck {
+	constexpr auto Check(uint64_t unit, D2RL::PlayerHandle player, Off off) noexcept -> HandleCheck {
 		auto result = HandleCheck::Known;
 		if (player == D2RL::InvalidPlayerHandle) return result;  // the SDK had no handle to give: that proves nothing
 		for (auto& entry : entries) {
@@ -90,7 +93,7 @@ public:
 	}
 
 	// The update now in force, 0 when the guest is off or no entry is free.
-	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint32_t unit, uint64_t update) noexcept -> uint64_t {
+	constexpr auto Set(uint64_t peer, D2RL::PlayerHandle player, uint64_t unit, uint64_t update) noexcept -> uint64_t {
 		Entry* free = nullptr;
 		for (auto& entry : entries) {
 			if (entry.peer == peer) {
