@@ -23,9 +23,12 @@ auto StashBindIsShiftRight() noexcept -> bool;
 // and stays home. False: the stack fits, so the caller moves it whole.
 auto CubeSplit(D2RL::PlayerHandle player, const D2RL::Items::ItemInfo& item, D2RL::Items::Result* status, bool requireStack = false) noexcept -> bool;
 
-// UI thread, from the input listener (binds/item_moves.cpp): a right click on a grid cell. item: null for an empty cell.
-// True when the click is ours and D2R must not see it.
-auto RightClick(const D2RL::Items::ItemInfo* item, uint32_t mods) noexcept -> bool;
+// UI thread, from the input listener (binds/item_moves.cpp): a right click on a grid cell, or a left one when IsCubeLeft. item:
+// null for an empty cell. True when the click is ours and D2R must not see it.
+auto GridClick(const D2RL::Items::ItemInfo* item, uint32_t mods, bool right) noexcept -> bool;
+// True when a left click with these modifiers is the Cube bind. It comes through GridClick, not D2R's item event: the stash search
+// list then covers the cells behind it, and a guest's stash item moves too (BRODIABLO/Diablo#2055).
+auto IsCubeLeft(uint32_t mods) noexcept -> bool;
 // UI thread. Plays the drop sound of the client item with this unit id.
 void DropSound(uint32_t runtimeId) noexcept;
 

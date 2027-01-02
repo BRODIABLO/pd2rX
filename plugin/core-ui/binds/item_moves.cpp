@@ -11,6 +11,7 @@
 #include "shard_corrupt.h"
 #include "stock_take.h"
 #include "cube_owner.h"
+#include "stash_upgrade.h"
 #include "log.h"
 #include "map_grid.h"
 #include "map_slots.h"
@@ -361,18 +362,20 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 	if (g_widgets->getUiFocus(g_context, &focus) != D2RL::Widgets::Result::Success) return InputEventResult::Native;
 	const auto& entry = pad ? focus.focused : focus.hovered;
 	const uint32_t mods = Modifiers(event->modifiers);
+	const bool bound = right || (left && hotkeys::IsCubeLeft(mods));  // #2055: the clicks GridClick takes
 	bool ours = false;
 	if (uint32_t classId = 0; CellClass(entry, &classId)) {
 		const bool cube = pad && controller_split::ModifierAndRbHeld();
+		const bool upgrade = right && mods == ModifierBit(Modifier::Shift) && hotkeys::stash_upgrade::Has(classId);  // #2055: in place of the take
 		uint32_t limit = 0;
 		if (right && mods == ModifierBit(Modifier::Shift) && hotkeys::StashBindIsShiftRight()) limit = 50;  // #2180
 		if (left && mods == ModifierBit(Modifier::Control)) limit = 50;                                      // #2185
 		if (cube) limit = 50;                                                                                // #2899
 		else if (pad && controller_split::RbAloneHeld()) limit = 5;                                          // #1515
-		if (limit != 0 && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
+		if ((limit != 0 || upgrade) && g_move.open) return InputEventResult::Consume;  // a double click must not cancel the first take's merge
 		inventory_lock::CancelStock();
-		ours = limit != 0 && TakeFromTab(classId, limit, cube);
-	} else if (items::ItemInfo info {}; (right || (pad && controller_split::ModifierAndRbHeld())) && MapSlotItem(entry, &info, pad)) {
+		ours = upgrade ? hotkeys::stash_upgrade::Click(classId) : limit != 0 && TakeFromTab(classId, limit, cube);
+	} else if (items::ItemInfo info {}; (bound || (pad && controller_split::ModifierAndRbHeld())) && MapSlotItem(entry, &info, pad)) {
 		// #1620: consumed, so the button under the pad focus does not also take from the slot. What the chord does not move
 		// (a single map) stays the button's, as on any stash cell
 		D2RL::PlayerHandle player {};
@@ -382,15 +385,15 @@ in::InputEventResult __cdecl OnInput(const D2RL::PluginContext*, in::InputEvent*
 			hotkeys::shard::PutAway();  // as any other right click: the next left click on the map must not corrupt it
 			stash_affinity::QueueMapClick(-map_slots::index(info.code), 0, false, false, info.runtimeId);
 			ours = true;  // also while the last take is still running: the stack never goes whole
-		} else if (right) {
-			ours = hotkeys::RightClick(&info, mods);
+		} else if (bound) {
+			ours = hotkeys::GridClick(&info, mods, right);
 		} else if (g_inventory->getLocalPlayer(g_context, &player) == inv::Result::Success) {
 			ours = pad_binds::SlotToCube(player, info);
 		}
-	} else if (right && (entry.flags & D2RL::Widgets::FocusItemSlot) != 0 && (items::ContainerBit(entry.place.container) & Grids) != 0) {
+	} else if (bound && (entry.flags & D2RL::Widgets::FocusItemSlot) != 0 && (items::ContainerBit(entry.place.container) & Grids) != 0) {
 		D2RL::ItemHandle item {};
 		const bool held = g_units->toItemHandle(g_context, entry.item, &item) == D2RL::Units::Result::Success && Info(item, &info);
-		ours = hotkeys::RightClick(held ? &info : nullptr, mods);
+		ours = hotkeys::GridClick(held ? &info : nullptr, mods, right);
 	} else if (right && (MapSlotId(entry) != 0 || MapGridCell(entry) != 0)) {
 		hotkeys::shard::PutAway();  // the map row, an empty cell or an empty slot: nothing to take, still a right click
 	} else if (const int id = pad && controller_split::ModifierAndRbHeld() ? MapSlotId(entry) : 0; id != 0) {

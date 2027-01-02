@@ -6,7 +6,7 @@
 id = "ctrl-right-identify-hotkeys"
 kind = "file"
 file = "plugin/core-ui/hotkeys.cpp"
-contains = ["identify::HasSource(player)", "identify::Migrate(whole)", 'identify = \"ctrl+right\"']
+contains = ["identify::HasSource(player)", "identify::Migrate(whole, &moved)", 'identify = \"ctrl+right\"']
 why = "Identify takes Ctrl + right click on every item of the grids, and drop is off by default."
 verify = "In game, Ctrl + right click an unidentified unique with a scroll in the belt: the scroll is spent, the item is identified, the yellow Holy Grail line shows and core-events logs one 'Grail identified'."
 
@@ -38,7 +38,7 @@ verify = "In game, Ctrl + right click an unidentified unique with a scroll in th
 id = "ctrl-right-identify-transfer"
 kind = "file"
 file = "plugin/core-ui/binds/transfer.cpp"
-contains = ["0x5044325242494e02ULL", "ValidIdentify(r)"]
+contains = ["0x5044325242494e03ULL", "ValidIdentify(r)"]
 why = "A guest's identify request on the existing channel; the token moved to v2."
 verify = "plugin/tests/guest_transfer_check.cpp passes."
 

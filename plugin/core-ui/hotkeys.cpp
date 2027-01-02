@@ -1,12 +1,15 @@
 // PD2's inventory hotkeys, configurable (#1567). Defaults, in the inventory, stash and Cube:
 //   Ctrl + right click          identify it with a Horadric Almanac, a Scroll of Identify (inventory or belt) or a Tome of Identify
 //   Shift + right click         move it to the stash, or back to the inventory when it is in the stash or Cube
-//   Ctrl + Shift + right click  move it to the Cube (Cube open or not)
+//   Ctrl + Shift + left click   move it to the Cube (Cube open or not), or from the Cube back to the inventory; a potion that
+//                               the mercenary's belt takes is left to Merc Belt
+// Fixed: Shift + right click on the Horadric Cube empties it into the inventory (BRODIABLO/Diablo#2055, binds/cube_clicks.cpp),
+// and on a stash tab's stack with a Cube upgrade it makes one upgrade (binds/stash_upgrade.cpp).
 // Off by default: drop, PD2's Ctrl + right click (pd2rX gives that click to identify, BRODIABLO/Diablo#1564).
 // d2rloader\config\core-ui-hotkeys.toml (written on first run) rebinds each action as "modifiers+button", e.g. cube = "alt+right".
 //
 // Left clicks come from the SDK's item interaction event. D2R sends no such event for a right click, so the SDK input listener in
-// binds/item_moves.cpp hands it to RightClick here, before D2R acts (#1423). Local moves and drops are SDK item
+// binds/item_moves.cpp hands it to GridClick here, before D2R acts (#1423), and a left click that is the Cube bind too. Local moves and drops are SDK item
 // transactions on the game thread; a joined client asks for its moves with SDK move requests. Identify runs on the host
 // (binds/identify.cpp), a guest's through binds/transfer.cpp. Every action plays its game sound (identify: sounds.txt 13; moves: the item's drop sound).
 // The stash move sends Gems/Materials/Runes tab items to their tab (#1774), and maps,
@@ -18,6 +21,8 @@
 #include "binds/identify.h"
 #include "hotkey_gate.h"
 #include "binds/guest_stash.h"
+#include "binds/cube_clicks.h"
+#include "binds/stash_upgrade.h"
 #include "binds/cube_owner.h"
 #include "binds/item_moves.h"
 #include "binds/receipt.h"
@@ -71,13 +76,13 @@ const D2RL::InventoryService* g_inventory = nullptr;
 const D2RL::GameRuleService* g_rules = nullptr;  // optional: without it a Cube move caps at aff::WithdrawMax
 
 constexpr char DefaultFile[] =
-    "# pd2rX layout 2\n"
+    "# pd2rX layout 3\n"
     "# PD2 inventory hotkeys (core-ui). Each action is \"modifiers+button\": modifiers shift, ctrl, alt; button left or right.\n"
     "# \"off\" turns an action off. Restart the game after a change.\n"
     "# drop is off, or exactly \"ctrl+right\" with identify on another click.\n"
     "drop = \"off\"\n"
     "stash = \"shift+right\"\n"
-    "cube = \"ctrl+shift+right\"\n"
+    "cube = \"ctrl+shift+left\"\n"
     "identify = \"ctrl+right\"\n";
 
 auto Parse(const std::string& value, Bind* bind) noexcept -> bool {
@@ -102,8 +107,9 @@ auto Parse(const std::string& value, Bind* bind) noexcept -> bool {
 }
 
 void LoadConfig(const wchar_t* configPath) noexcept {
-	const char* defaults[] = {"off", "shift+right", "ctrl+shift+right", "ctrl+right"};
+	const char* defaults[] = {"off", "shift+right", "ctrl+shift+left", "ctrl+right"};
 	for (int i = 0; i < static_cast<int>(Act::Count); ++i) Parse(defaults[i], &g_binds[i]);  // "off" is no bind: it stays off
+	bool ownCube = false;  // the file has a Cube line that can be read
 	if (configPath != nullptr) {
 		std::wstring path = configPath;
 		const size_t slash = path.find_last_of(L"\\/");
@@ -119,13 +125,16 @@ void LoadConfig(const wchar_t* configPath) noexcept {
 			char line[256];
 			while (std::fgets(line, sizeof line, file) != nullptr) whole += line;
 			std::fclose(file);
-			const std::string now = identify::Migrate(whole);
+			identify::Moved moved;
+			const std::string now = identify::Migrate(whole, &moved);
 			if (now != whole) {  // written once: the new file carries the layout line
 				if ((file = _wfopen(path.c_str(), L"wb")) != nullptr) {
 					std::fwrite(now.data(), 1, now.size(), file);
 					std::fclose(file);
 				}
-				plog::Info("hotkeys: core-ui-hotkeys.toml moved to pd2rX's layout: Ctrl + right click identifies, drop is off");
+				plog::Info("hotkeys: core-ui-hotkeys.toml moved to pd2rX's layout 3%s%s", moved.identify ? ": the old identify and drop defaults are Ctrl + right click and off" : "",
+				           moved.cube ? "; the Cube bind is now Ctrl + Shift + left click" : "");
+				if (moved.cubeKept) plog::Warn("hotkeys: the Cube bind stays Ctrl + Shift + right click: another action has Ctrl + Shift + left click");
 			}
 			for (size_t at = 0; at < now.size();) {
 				size_t end = now.find('\n', at);
@@ -146,9 +155,20 @@ void LoadConfig(const wchar_t* configPath) noexcept {
 						g_binds[i].on = false;
 					} else if (!Parse(value, &g_binds[i])) {
 						plog::Warn("hotkeys: %s = \"%s\" is not modifiers+button; the default stays", key.c_str(), value.c_str());
+						continue;
 					}
+					ownCube = ownCube || i == static_cast<int>(Act::Cube);
 				}
 			}
+		}
+	}
+	// no Cube line, and the default's click is the player's for something else: that one keeps it
+	Bind& cube = g_binds[static_cast<int>(Act::Cube)];
+	for (const Act other : {Act::Stash, Act::Identify}) {
+		const Bind& b = g_binds[static_cast<int>(other)];
+		if (!ownCube && cube.on && b.on && !b.right && !cube.right && b.mods == cube.mods) {
+			cube.right = true;
+			plog::Warn("hotkeys: %s has Ctrl + Shift + left click, so the Cube bind is Ctrl + Shift + right click", ActName[static_cast<int>(other)]);
 		}
 	}
 	for (int i = 0; i < static_cast<int>(Act::Count); ++i) {
@@ -211,6 +231,7 @@ struct Job {
 	uint32_t runtimeId;
 	items::ItemContainer container;
 	int sound;  // played after the action succeeds
+	bool empty = false;  // #2055: the item is the Cube, to be emptied; act is not read
 };
 Job g_job {};
 std::atomic<bool> g_busy {false};
@@ -329,6 +350,10 @@ void SoundOnUi(int id) noexcept {
 }
 
 void Run(const Job& job, const binds::Request* guest = nullptr) noexcept {
+	if (job.empty) {
+		if (cube_clicks::Empty(job.player, job.runtimeId, job.container) > 0 && job.sound > 0) SoundOnUi(job.sound);
+		return;
+	}
 	if (job.act == Act::Identify) {
 		if (identify::Run(job.player, job.runtimeId, job.code)) SoundOnUi(job.sound);
 		return;
@@ -433,6 +458,17 @@ constexpr uint32_t Ours = items::ContainerBit(items::ItemContainer::Inventory) |
                           items::ContainerBit(items::ItemContainer::PersonalStash) | items::ContainerBit(items::ItemContainer::SharedStash) |
                           items::ContainerBit(items::ItemContainer::CustomPage);
 
+// UI thread. True when the job was queued, or swallowed because one is still waiting.
+auto QueueJob(const Job& job) noexcept -> bool {
+	if (g_busy.exchange(true)) return true;
+	g_job = job;
+	if (g_threads->runOnGameThread(g_context, GameThreadJob, nullptr) != D2RL::Threads::Result::Success) {
+		g_busy = false;
+		return false;
+	}
+	return true;
+}
+
 // UI thread. True when the action was queued or deliberately swallowed (the caller then drops D2R's own click).
 auto Queue(Act act, D2RL::PlayerHandle player, const items::ItemInfo& info, int sound, bool quick = false) noexcept -> bool {
 	// Equipment, belt and the like are not ours: let D2R act
@@ -443,16 +479,19 @@ auto Queue(Act act, D2RL::PlayerHandle player, const items::ItemInfo& info, int 
 		PlayUi(sound);
 		return true;
 	}
-	if (g_busy.exchange(true)) return true;
-	g_job = {act, player, info.code, info.runtimeId, info.container, sound};
-	if (g_threads->runOnGameThread(g_context, GameThreadJob, nullptr) != D2RL::Threads::Result::Success) {
-		g_busy = false;
-		return false;
-	}
-	return true;
+	return QueueJob({act, player, info.code, info.runtimeId, info.container, sound});
+}
+
+// UI thread, Shift + right click on the Cube. The click is ours whatever comes of it: D2R's own would act on the Cube.
+void EmptyClick(D2RL::PlayerHandle player, const items::ItemInfo& cube) noexcept {
+	if (!cube_clicks::CanEmpty(player)) return;  // empty, or nothing in it fits
+	const int sound = ItemSound(cube.runtimeId);
+	if (!item_moves::Guest()) QueueJob({.act = Act::Cube, .player = player, .code = cube.code, .runtimeId = cube.runtimeId, .container = cube.container, .sound = sound, .empty = true});
+	else if (!item_moves::Busy() && binds::SendEmpty(cube)) PlayUi(sound);  // as SendGuestTransfer: the host plays no sound
 }
 
 // ---- left click ----
+bool g_gridClicks = false;  // the input listener is up, so the Cube bind on the left button comes through GridClick
 auto PanelOpen(int id) noexcept -> bool;
 constexpr int PanelStash = 0x18, PanelCube = 0x19;
 auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions::ItemInteractionEvent* event, void*) noexcept
@@ -469,10 +508,11 @@ auto __cdecl OnActivate(const D2RL::PluginContext*, const D2RL::ItemInteractions
 	const auto [act, quick] = pd2::hotkey_gate::LeftAct(Match(event->modifiers, false), event->modifiers == ModifierBit(Modifier::Control),
 	                                                    event->container == items::ItemContainer::Inventory, g_binds[static_cast<int>(Act::Stash)].on,
 	                                                    PanelOpen(PanelStash), PanelOpen(PanelCube));
-	if (act < 0) return Decision::Continue;
+	if (act < 0 || (g_gridClicks && act == static_cast<int>(Act::Cube))) return Decision::Continue;
 	items::ItemInfo info {.structSize = items::ItemInfoSize};
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	if (g_items->getItemInfo(g_context, event->item, &info) != items::Result::Success) return Decision::Continue;
+	if (act == static_cast<int>(Act::Cube) && cube_clicks::BeltTakes(info, event->modifiers, false, cube_clicks::BeltLoaded())) return Decision::Continue;
 	if (quick && pd2::affinity::Normal(info.code)==pd2::affinity::Code("rtmf")) return Decision::Continue;
 	if (quick && pd2::affinity::HomeOf(info.code).category == pd2::affinity::Category::None) return Decision::Continue;
 	// Joined clients cannot queue #2115 on a local game thread. Only consume a reserved Ctrl-click
@@ -529,20 +569,27 @@ void GuestStash(D2RL::PlayerHandle player, const items::ItemInfo& item) noexcept
 
 }  // namespace
 
-auto RightClick(const items::ItemInfo* item, uint32_t mods) noexcept -> bool {
+auto GridClick(const items::ItemInfo* item, uint32_t mods, bool right) noexcept -> bool {
+	if (!right && (item == nullptr || !IsCubeLeft(mods))) return false;
+	if (item != nullptr && Match(mods, right) == static_cast<int>(Act::Cube) && cube_clicks::BeltTakes(*item, mods, right, cube_clicks::BeltLoaded())) return false;
 	if (mods == 0 && (item == nullptr || item->container != items::ItemContainer::Cube)) {
 		// pd2rX: a bare right click on a Worldstone Shard arms it
 		if (shard::RightClick(item != nullptr ? item->runtimeId : 0)) return true;
 	} else {
 		shard::PutAway();
 	}
-	const int act = mods == 0 ? -1 : Match(mods, true);
+	const int act = mods == 0 ? -1 : Match(mods, right);
+	const bool empties = item != nullptr && cube_clicks::IsEmptyClick(mods, right) && cube_clicks::IsCube(*item);
 	D2RL::PlayerHandle player = D2RL::InvalidPlayerHandle;
 	D2RL::ItemHandle cursor = D2RL::InvalidItemHandle;
 	// Only with an empty cursor and an item under the mouse; any doubt is D2R's own click
-	if (act < 0 || item == nullptr || (items::ContainerBit(item->container) & Ours) == 0 ||
+	if ((act < 0 && !empties) || item == nullptr || (items::ContainerBit(item->container) & Ours) == 0 ||
 	    g_inventory->getLocalPlayer(g_context, &player) != D2RL::Inventory::Result::Success ||
 	    g_inventory->getCursorItem(g_context, player, &cursor) != D2RL::Inventory::Result::NotFound) return false;
+	if (empties) {  // before the stash bind, which has the same click by default: with the stash open or shut
+		EmptyClick(player, *item);
+		return true;
+	}
 	const Act what = static_cast<Act>(act);
 	// a stash move needs the stash panel open (no remote stash), else the click is D2R's (#2619); a Cube move works with the Cube shut and any panel up
 	if (!pd2::hotkey_gate::Runs(what, PanelOpen(PanelStash))) return false;
@@ -585,6 +632,16 @@ void binds::Execute(D2RL::PlayerHandle player, const binds::Request& request) no
 
 void binds::ExecuteIdentify(D2RL::PlayerHandle player, const binds::Request& request) noexcept {
 	identify::Run(player, request.id, request.code);
+}
+
+void binds::ExecuteEmpty(D2RL::PlayerHandle player, const binds::Request& request) noexcept {
+	D2RL::ItemHandle held {};
+	if (!binds::ValidEmpty(request) || g_inventory->getCursorItem(g_context, player, &held) != D2RL::Inventory::Result::NotFound) return;
+	Run({.act = Act::Cube, .player = player, .code = request.code, .runtimeId = request.id, .container = request.from, .sound = 0, .empty = true});
+}
+
+void binds::ExecuteUpgrade(D2RL::PlayerHandle player, const binds::Request& request) noexcept {
+	if (binds::ValidUpgrade(request)) stash_upgrade::Run(player, request.id);
 }
 
 auto SendGuestTransfer(Act act, const items::ItemInfo& item) noexcept -> bool {
@@ -647,9 +704,14 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 	uint64_t at = 0;
 	if (sigscan::ScanUnique(context->exeBase, "48 89 5c 24 08 48 89 74 24 10 57 48 83 ec 20 48 8b f9 33 db e8 ?? ?? ?? ?? 41 b8 9b 02 00 00", 0, &at) == 1) g_itemSound = reinterpret_cast<ItemSoundFn>(context->exeBase + at);
 	if (g_sounds == nullptr || g_itemSound == nullptr) plog::Warn("hotkeys: item sounds are off (no sound service, or the signature was not found)");
-	// last: the listener can call RightClick as soon as it is registered
+	// last: the listener can call GridClick as soon as it is registered
 	const bool right = item_moves::Install(context);
+	g_gridClicks = right;
 	if (!right) plog::Warn("hotkeys: right-click binds, stack tab clicks and guest moves are off (an SDK 0.6.0 service is missing)");
+	if (const Bind& cube = g_binds[static_cast<int>(Act::Cube)]; right && !cube_clicks::Install(context, g_inventory, g_items, {cube.mods, cube.right, cube.on, Chord(cube)})) {
+		plog::Warn("hotkeys: the tooltip's Cube lines are off (no tooltip service)");
+	}
+	if (right && !stash_upgrade::Install(context, g_inventory, g_items)) plog::Warn("hotkeys: stash tab upgrades are off (an SDK 0.6.0 service is missing)");
 	const Bind& bind = g_binds[static_cast<int>(Act::Identify)];
 	if (identifies && bind.on && (right || !bind.right)) {
 		// D2R's drop line names Ctrl + right click, so it goes only when that click is ours and does not drop
@@ -665,6 +727,8 @@ void Install(const D2RL::PluginContext* context, char* report, size_t size) noex
 auto Ui() noexcept -> GridUi { return {g_panel, g_key, PlayUi}; }
 
 auto IsStashRight(uint32_t mods) noexcept -> bool { return mods != 0 && Match(mods, true) == static_cast<int>(Act::Stash); }
+
+auto IsCubeLeft(uint32_t mods) noexcept -> bool { return mods != 0 && Match(mods, false) == static_cast<int>(Act::Cube); }
 
 auto StashBindIsShiftRight() noexcept -> bool {
 	const Bind& b = g_binds[static_cast<int>(Act::Stash)];
@@ -685,7 +749,7 @@ void MapSound(int id) noexcept {
 
 namespace {
 
-// Inventory hotkeys: Ctrl, Shift and Ctrl+Shift right click identify, stash and Cube;
+// Inventory hotkeys: Ctrl and Shift + right click identify and stash, Ctrl + Shift + left click moves to the Cube;
 // configurable (#1567)
 parts::PartReg g_part(30, "hotkeys", false, hotkeys::Install);
 parts::CountersReg g_counters(35, [](char* out, size_t size) noexcept { std::snprintf(out, size, "hotkeys: %u item sounds played", hotkeys::g_played.load()); });
