@@ -82,3 +82,9 @@ kind = "file"
 file = "plugin/auto-pickup/patches/6-sdk-pickup.patch"
 why = "BRODIABLO/Diablo#1694: sixth source patch - items, potions and gold go through PluginSDK 0.6.0's pickUpGroundItem; the direct pickup call, the belt-slot hook and the client-command table fallback are gone."
 verify = "git apply -p3 after patch 5 applies cleanly in an LF export; the Release build's CTest passes 29/29 and the DLL hash matches the README."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "new"
+text = "Auto Pickup comes with pd2rX."

@@ -112,3 +112,6 @@ file = "docs/features/core-rules/cube-ops.md"
 contains = ["## Splash ladder upgrades"]
 why = "The core-rules hook list describes op 32 (#1360)."
 verify = "The section names op 32 and BRODIABLO/Diablo#1360."
+
+[[wiki]]
+skip = "The splash upgrade rows are marked new, and each names the level it needs."

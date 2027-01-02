@@ -23,6 +23,7 @@ Exit codes: 0 = pass, 1 = FAIL.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -37,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_changelog  # noqa: E402
 import item_database as db  # noqa: E402
 import mark_wiki  # noqa: E402
-from wiki import content, game, marks, site, snapshot  # noqa: E402
+from wiki import content, game, marks, pd2r, rules, site, snapshot  # noqa: E402
 from wiki.marks import numbers, sections  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -182,11 +183,14 @@ def build_head(repo, checkout, work):
     """(content, report, broken links) of the working tree; raises what the builder raises."""
     pin = (repo / WIKI_TEXT / "pin.txt").read_text(encoding="utf-8").strip()
     built, report = content.build(repo, content.load_corrections(repo / WIKI_TEXT / "corrections"), checkout, pin)
+    # what is rendered carries the marks; `built` stays bare, for the comparison with the base
+    shown = pd2r.apply(copy.deepcopy(built), repo, checkout)
+    rules.place(shown, repo)  # `rules.problems` names what is wrong with them
     into = work / "game"
-    game.write(built, repo, into)
+    game.write(shown, repo, into)
     broken = broken_panel_links(into / game.LAYOUTS / game.pages.NS)
     if checkout is not None:
-        broken += broken_site_links(site.render(built, repo))
+        broken += broken_site_links(site.render(shown, repo))
     return built, report, broken
 
 
@@ -279,6 +283,7 @@ def run(repo: Path, base: str, checkout: Path | None = None) -> tuple[int, list[
         out += ["corrections that are not applied:"] + [f"  {line}" for line in report["flagged"]]
     missing, notes = uncovered(repo, built, new)
     out += notes
+    missing += rules.problems(repo, built, changes)  # adds the register's texts to `built`: nothing compares it after
     stale = [" / ".join(where) for where, _, needs in differences if needs]
     code = [path for path in changes if plugin_code(path)]
     text = [path for path in changes if path.startswith(WIKI_TEXT) and path not in NOT_TEXT]

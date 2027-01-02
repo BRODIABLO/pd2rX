@@ -6642,3 +6642,10 @@ key = { "uniquemod" = "aura" }
 cells = { "upick (H)" = "10" }
 why = "Reweight this random unique modifier. Its constants cell stays unchanged."
 verify = "Compare random unique modifiers on each difficulty with the odds in the validation plan."
+
+[[wiki]]
+page = "Campaign Changes"
+section = ""
+mark = "changed"
+text = "Campaign and map monsters walk faster and react sooner."
+pd2r = "they walk slower and react later"

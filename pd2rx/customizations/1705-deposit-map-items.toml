@@ -93,3 +93,9 @@ file = "plugin/tests/gold_deposit_check.cpp"
 contains = ['"a full first tab passes the rest on"']
 why = "Covers the gold deposit: personal stash first, a full tab, no room, unreadable tabs and the pages that take none. (BRODIABLO/Diablo#1705)"
 verify = "plugin/build.ps1 -Tests runs gold_deposit_check and it passes."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "new"
+text = "Stash Page Grid's Deposit Materials button (Shift+D) also puts maps, map materials, boss items and carried gold in the stash."

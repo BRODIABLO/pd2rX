@@ -20,7 +20,7 @@
     "section": "General",
     "wiki_sha": "c1d7f5584385c393",
     "find": "* The 3 red portal zones in Act 5 (Abaddon, Pit of Acheron, Infernal Pit) have had their density increased by 40-50%, and Mausoleum & Crypt have had their density increased by 9%",
-    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 46 zones, the Secret Cow Level included.{pd2rX}",
+    "text": "* The 3 red portal zones in Act 5 have had their density increased by 150% (Abaddon, Pit of Acheron) and 186% (Infernal Pit), and Mausoleum & Crypt by 78%\n* pd2rX has higher monster density than PD2 in 46 zones, the Secret Cow Level included.{{pd2r:fewer monsters in those zones}}",
     "why": "levels.txt MonDen(H): 1.13c 800/800/700 and 1056, pd2rX 2000 and 1884; customizations/balanced-density.toml."
   },
   {
@@ -556,7 +556,7 @@
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
     "find": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>",
-    "text": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>\n|-\n| [[File:Map_Ear.png]] || Corrupted Warlock's Ear{pd2rX} || Magic/Rare Map or Dungeon || <span class=d2-gold>+10% Monster Rarity<br>Monsters have +8% of Physical Damage as extra Magic Damage<br>Players have -10% Attack and Cast Speed</span>",
+    "text": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>\n|-\n| [[File:Map_Ear.png]] || Corrupted Warlock's Ear{{pd2rx:new}} || Magic/Rare Map or Dungeon || <span class=d2-gold>+10% Monster Rarity<br>Monsters have +8% of Physical Damage as extra Magic Damage<br>Players have -10% Attack and Cast Speed</span>",
     "why": "cubemain.txt map + ear warlock; pd2rX#1712."
   },
   {
@@ -1068,7 +1068,7 @@
     "section": "Equipment",
     "wiki_sha": "2c11e021cbff7c9c",
     "find": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. ",
-    "text": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. \n* Mercenaries can also wear an amulet and two rings. {pd2rX}",
+    "text": "* All mercenaries can equip helms, chests, <span class=\"nmod\">gloves, boots, & belts</span>. \n* Mercenaries can also wear an amulet and two rings.",
     "why": "pd2rX's inventory.txt gives hired mercenaries an amulet and two ring slots."
   },
   {
@@ -1076,7 +1076,7 @@
     "section": "Equipment",
     "wiki_sha": "2c11e021cbff7c9c",
     "find": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.",
-    "text": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.\n* A Rogue can use either kind of quiver with a bow or a crossbow. {pd2rX}",
+    "text": "* Act 1 mercenaries (Rogue Scouts) can equip bows <span class=\"nmod\">(including Amazon bows), crossbows, & quivers</span>.\n* A Rogue can use either kind of quiver with a bow or a crossbow.",
     "why": "pd2rX change: PD2 needs the matching quiver."
   },
   {

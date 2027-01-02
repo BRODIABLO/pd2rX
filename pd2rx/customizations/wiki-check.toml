@@ -23,3 +23,6 @@ file = "CONTRIBUTING.md"
 contains = ["## pd2rX: wiki text is part of done", "Wiki: none - <reason>"]
 why = "Contributors change the wiki text in the same pull request as the change it describes."
 verify = "CONTRIBUTING.md ends with the pd2rX wiki section."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

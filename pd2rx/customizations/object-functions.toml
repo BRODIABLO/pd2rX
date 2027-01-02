@@ -110,3 +110,6 @@ file = "plugin/CMakeLists.txt"
 contains = ["core-rules/sdk_functions/object_functions.cpp", "add_custom_target(pd2rx_function_rows"]
 why = "Builds the adapter into core-events too, and makes the generated row list once for every target that reads it."
 verify = "Core-rules, core-events and object_functions_check build."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

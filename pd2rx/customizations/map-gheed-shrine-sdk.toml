@@ -77,3 +77,6 @@ contains = ["`WorldService::registerObjectOperateListener` queues the share for 
 excludes = ["PlayerIterate"]
 why = "The shrine row names the listener; only the gem shrine still wraps a table slot."
 verify = "Read the Shrines row."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

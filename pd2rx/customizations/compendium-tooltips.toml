@@ -35,3 +35,6 @@ file = "plugin/compendium/README.md"
 contains = ["0.3.11: while core-events holds no Grail history"]
 why = "BRODIABLO/Diablo#1978: a failed history read looked like 0 progress and every card unfound, as if the record were lost."
 verify = "On a test character only, make its Grail history unreadable, start a game and open Uniques, Sets and Runewords: each says 'Grail history unreadable' and shows no card."
+
+[[wiki]]
+skip = "PD2R behavior kept working on D2RLoader 1.4.2"

@@ -49,3 +49,10 @@ file = "NOTICE.md"
 contains = ["**Rack Randomizer**", "Copyright (c) 2026 MadMike"]
 why = "MadMike's MIT notice for the ported Rack Randomizer, which the repository's own MIT license does not cover."
 verify = "NOTICE.md lists Rack Randomizer with its author, license and source."
+
+[[wiki]]
+page = "Drops"
+section = ""
+mark = "changed"
+text = "Offline, weapon racks and armor stands roll a random base instead of the one the map seed fixes."
+pd2r = "the map seed fixes the base"

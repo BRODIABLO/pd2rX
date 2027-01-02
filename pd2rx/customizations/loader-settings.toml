@@ -54,3 +54,6 @@ file = "docs/features/stash-affinity.md"
 contains = ["plugin/common/loader_settings.h"]
 why = "BRODIABLO/Diablo#1470: the stash doc names the restore of the other settings."
 verify = "The paragraph on add_shared_tabs names loader_settings.h."
+
+[[wiki]]
+skip = "plugin internals, nothing a player sees"

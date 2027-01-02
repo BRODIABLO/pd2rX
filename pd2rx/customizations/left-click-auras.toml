@@ -40,3 +40,6 @@ file = "docs/loader-1.4.md"
 contains = ["0.1.2-pd2rx.1"]
 why = "The companion table names the build pd2rX ships."
 verify = "docs/loader-1.4.md's Left Click Auras row links pd2rx/companions/left-click-auras/README.md."
+
+[[wiki]]
+skip = "PD2R has the same behavior; pd2rX keeps it working on D2RLoader 1.4.2"

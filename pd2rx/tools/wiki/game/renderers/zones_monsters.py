@@ -1,5 +1,6 @@
 """In-game pages of the `zones_monsters` kind: the prose pages' text, and one text box per level table column."""
 
+from ... import pd2r
 from .. import pages
 from . import prose
 
@@ -49,9 +50,31 @@ SUBSECTIONS = ("Maps",)  # the pages whose Contents also lists the smaller headi
 ROWS = 40  # lines of one text box; a longer table goes on under a repeated head
 
 
+def starred(rows):
+    """(rows, note): a narrow cell has no room for a mark's words, so it gets "*" and one note says them."""
+    head, notes = rows[0], []
+    first = [pd2r.plain(row[0]) for row in rows[1:]]
+    out = [head]
+    for row, name in zip(rows[1:], first):
+        said, cells = [], []
+        for column, cell in enumerate(row):
+            token = pd2r.TOKEN.search(cell)
+            if token:
+                cell = (pd2r.plain(cell) or "-") + "*"
+                said.append("new in pd2rX" if token[1] is None else f"{head[column]} in PD2R: {token[1] or 'none'}")
+            cells.append(cell)
+        if said:
+            if first.count(name) > 1:  # the second column tells rows of one name apart
+                name = f"{name} {pd2r.plain(row[1])}"
+            notes.append(f"{name}: {', '.join(said)}")
+        out.append(cells)
+    return out, "* " + "; ".join(notes) if notes else ""
+
+
 def grid(column, rows):
     """A long table as one text box per column, so it costs few widgets. Each column is as wide as its longest
     cell, and they share what is left of the page."""
+    rows, note = starred(rows)
     cells = [[pages.plain(x) or "-" for x in line] for line in rows]
     needed = [max(column.font.width(line[i], SIZE) for line in cells) + pages.MIN_GAP + 2 for i in range(len(cells[0]))]
     widths = [width * ROOM / sum(needed) for width in needed]
@@ -68,6 +91,8 @@ def grid(column, rows):
                         size, top=True)
             x += width
         column.y += height + 24
+    if note:
+        column.y += column.block(10, column.y, pages.TEXT_WIDTH, [note], pages.LIGHT, SIZE) + 24
 
 
 def name_widths(font, rows):
@@ -133,7 +158,7 @@ def page(font, topic, page):
         if entry["level"] == 2:
             column.box(10, column.y, pages.TEXT_WIDTH, 3, pages.CRIMSON)
             column.y += 12
-        column.y += column.line(10, column.y, pages.TEXT_WIDTH, entry["title"], pages.GOLD,
+        column.y += column.line(10, column.y, pages.TEXT_WIDTH, entry["title"] + pages.new_mark(entry), pages.GOLD,
                                 40 if entry["level"] == 2 else 34) + 10
         for block in entry["blocks"]:
             if block["type"] == "grid":

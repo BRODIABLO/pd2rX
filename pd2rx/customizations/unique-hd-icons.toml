@@ -544,3 +544,9 @@ file = "files/data/hd/global/ui/items/weapon/spear/pd2rx_zeraes_resolve.sprite"
 id = "unique-hd-icons-zeraes-resolve-lowend"
 kind = "file"
 file = "files/data/hd/global/ui/items/weapon/spear/pd2rx_zeraes_resolve.lowend.sprite"
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "53 uniques have their own inventory picture."

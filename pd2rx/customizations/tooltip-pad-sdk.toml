@@ -143,3 +143,6 @@ file = "tools/tests/test_tab_count_lines.py"
 contains = ["UnstackedCells"]
 why = "Holds the plugin's list of unstacked tab items to misc.txt."
 verify = "py -3 tools/tests/test_tab_count_lines.py passes."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

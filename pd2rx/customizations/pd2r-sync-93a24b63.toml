@@ -91,3 +91,6 @@ file = "docs/features/core-rules/missile-functions.md"
 contains = ["as CombatService `applyTimedState` (SDK 0.6.0)"]
 why = "The function list names the service that puts the debuff."
 verify = "The target debuff row names applyTimedState."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

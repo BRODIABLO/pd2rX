@@ -25,3 +25,6 @@ file = "docs/features/core-rules/server-rules-1.md"
 contains = ["The SDK's site hook (`stageSiteHook`) runs before each call instead"]
 why = "The hook list names the two site hooks instead of the key use hook the loader bypasses (BRODIABLO/Diablo#1413)."
 verify = "The Skeleton Key Unlimited row names stageSiteHook."
+
+[[wiki]]
+skip = "PD2R behavior kept working on D2RLoader 1.4.2"

@@ -90,3 +90,9 @@ kind = "file"
 file = "files/data/hd/character/enemy/pd2rx_mendeln/torso_lod4.model"
 why = "Keep Mendeln visible at detail level 4 with the native head, armor and death skeleton."
 verify = "In Hell, inspect Mendeln in the opening arena at both zooms, cast and kill him, then enter Rathma's arena. Check campaign Nihlathak separately."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Mendeln wears a bone crown, ivory armor and crimson robes."

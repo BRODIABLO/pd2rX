@@ -57,7 +57,7 @@ class CubePages(unittest.TestCase):
         self.assertEqual(never - {*self.left_out}, set())
 
     def table(self, title):
-        return next(t for e in self.entries for t in e["tables"] if t["title"].removesuffix(" (pd2rX)") == title)
+        return next(t for e in self.entries for t in e["tables"] if t["title"] == title)
 
     def entry(self, name):
         return next(e for e in self.entries if e["name"] == name)

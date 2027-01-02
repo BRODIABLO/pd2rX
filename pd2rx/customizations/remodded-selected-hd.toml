@@ -857,3 +857,9 @@ file = "files/data/hd/character/enemy/rmd_tmauler1/rmd_tmauler1_torso_lod0.model
 id = "rmd-hd-holyshield-rim-mask"
 kind = "file"
 file = "files/data/hd/vfx/textures/mask/t_fx_holyshield_glov.texture"
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Several skills and monsters have new HD art from ReMoDDeD."

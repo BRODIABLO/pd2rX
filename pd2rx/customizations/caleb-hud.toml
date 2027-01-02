@@ -1225,3 +1225,9 @@ file = "files/data/hd/objects/env_wood/log.json"
 contains = ['vfx_shrine_baal_magic']
 why = "Blue flame lootables from Caleb's Loot Filter: the game's object with one vfx entity added so it stands out."
 verify = "Find this object in game: a blue flame burns on it."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Darker tooltips and labels and a blue flame on lootable objects, from Caleb's Loot Filter."

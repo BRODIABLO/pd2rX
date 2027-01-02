@@ -407,3 +407,9 @@ kind = "file"
 file = "files/data/hd/vfx/particles/missiles/msllps/vfx_msllps.particles"
 why = "The thrown bottle's effect draws the potion's own model."
 verify = "Throw cold and lightning potions of each size; the bottle in hand, on the ground and in flight is blue or yellow."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Cold and lightning throwing potions are blue and yellow."

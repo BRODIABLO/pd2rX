@@ -123,3 +123,9 @@ kind = "file"
 file = "docs/deviations/10-gate-sounds.md"
 contains = ["sewer ambience and the Act 5 town track"]
 why = "Lists the new ambience and Act 5 track on the deviation list."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Caves, crypts, sewers and other areas have BKVince's ambience, as does the Act 5 town music."

@@ -1494,3 +1494,9 @@ file = "tools/tests/test_item_skill_param_bits.py"
 contains = ["if sid in PINNED:", "pd2rx/identities.toml"]
 why = "Soul tier skills (701+) are pinned past 9 param bits; an extended save stores their 32-bit layer (#909), so the test skips skills pinned in identities.toml (Vincent, #917)."
 verify = "python -m unittest tools.tests.test_item_skill_param_bits passes; a Soul survives save/reload in the live check."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "The Amazon Soul summon is unlocked and upgraded in the Cube, up to tier 10."

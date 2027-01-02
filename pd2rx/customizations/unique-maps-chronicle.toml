@@ -73,3 +73,10 @@ key = { index = "Na-Krul's Abyss Map" }
 cells = { disableChronicle = "1" }
 why = "A map is not a Chronicle item: Na-Krul's Abyss Map (m40) shows no Chronicle line and gives no discovery (#1740)."
 verify = "An unidentified Na-Krul's Abyss Map shows no Eligible for Chronicle line, and the Chronicle panel does not list it."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "Unique maps do not count for the Chronicle."
+pd2r = "unique maps count for the Chronicle"

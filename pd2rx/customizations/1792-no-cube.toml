@@ -55,3 +55,10 @@ file = "plugin/tests/stack_split_return_check.cpp"
 contains = ["Check(PutDown(true, false) == 0, \"a returned stack does not\");"]
 why = "Host check that a stack our own move returns is not split."
 verify = "plugin/build.ps1 -Tests runs it and it passes."
+
+[[wiki]]
+page = "Stash and Inventory"
+section = ""
+mark = "changed"
+text = "Without a Horadric Cube, no quick move or stack split sends an item into the Cube."
+pd2r = "they can send items into a Cube you do not have"

@@ -59,6 +59,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0  # the wiki also builds the merged PD2R commit's tables (BRODIABLO/Diablo#2221)
       - name: Release setup
         # the owner's setup, checked before any long step (BRODIABLO/Diablo#1302): each message names the variable to set
         # (Settings > Secrets and variables > Actions > Variables). A missing catalog release stops the gate below with the

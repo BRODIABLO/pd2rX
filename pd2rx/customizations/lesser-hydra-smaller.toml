@@ -20,3 +20,10 @@ file = "files/data/hd/character/monsters.json"
 contains = ['"lesserhydra1": "ruff_lesserhydra1"', '"lesserhydra2": "ruff_lesserhydra2"', '"lesserhydra3": "ruff_lesserhydra3"']
 why = "PD2R draws Lesser Hydra with the stock Hydra model, so the two Sorceress skills look identical. Copies of the stock hydra1-3 models at root scale 0.55 instead of 0.8 make Lesser Hydra visibly smaller (Vincent, 2026-12-21)."
 verify = "Cast Hydra and Lesser Hydra side by side on a live slot; the Lesser Hydra heads are clearly smaller and the game log has no missing-file error."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "changed"
+text = "The Lesser Hydra is smaller."
+pd2r = "the Lesser Hydra is larger"
