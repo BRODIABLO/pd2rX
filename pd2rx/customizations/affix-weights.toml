@@ -2714,3 +2714,10 @@ file = "tools/reference/manifest.json"
 contains = ['"bc8588b5c6f0675e9fe4f4c8ada762e4ed75996e197784a07eb8da948d832ca1"']
 why = "Pins the parity fixture whose one input digest was changed by hand. A PD2R fixture refresh needs it again (BRODIABLO/Diablo#1567)."
 verify = "python tools/upstream_reference.py verify passes."
+
+[[wiki]]
+page = "Drops"
+section = ""
+mark = "changed"
+text = "Strong magic and rare affixes roll more often and weak ones less; no affix rolls higher."
+pd2r = "PD2R's affix odds"

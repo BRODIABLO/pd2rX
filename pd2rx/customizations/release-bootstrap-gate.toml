@@ -32,3 +32,6 @@ file = "tools/README.md"
 contains = ["release_bootstrap_gate.py"]
 why = "The tools index lists the release bootstrap gate."
 verify = "Run tools/tests/test_layout.py."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

@@ -109,3 +109,6 @@ file = "plugin/tests/guest_deposit_check.cpp"
 contains = ["setStat sets a count editItem refuses", "a failed setStat conserves the total"]
 why = "The check's item counts come from doubles of the SDK's unit and stat services, which the stash cells now read."
 verify = "plugin/build.ps1 -Tests runs guest_deposit_check and it passes."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

@@ -3,8 +3,9 @@
 import re
 from html import escape
 
+from .. import pd2r
 from ..properties import counted
-from .page import CORRECTED, changelog, mark, next_note, next_release, notes
+from .page import CORRECTED, changelog, fact_mark, mark, new_mark, next_note, next_release, notes
 
 HEADING = 2
 
@@ -29,6 +30,11 @@ def new_row(row):
     return next_release(None) if row["released"] is None else ' <span class="next">next release</span>'
 
 
+def row_mark(row):
+    """Once on the label; each changed value names PD2R's itself."""
+    return new_mark(row) or (pd2r.was("") if row.get("pd2r_changed") else "")
+
+
 def released(row, index):
     values = row.get("released")
     return "" if not values or values[index] is None else next_release(values[index])
@@ -48,7 +54,7 @@ def tables(entry):
     out = []
     for (name, *columns), rows in groups.items():
         head = "".join(f"<th>{escape(column)}</th>" for column in columns)
-        body = "".join(f'<tr><th{look}>{escape(row["label"])}{new_row(row)}</th>'
+        body = "".join(f'<tr><th{look}>{escape(row["label"])}{new_row(row)}{row_mark(row)}</th>'
                        + "".join(f"<td{look}>{escape(value)}{released(row, i)}</td>"
                                  for i, value in enumerate(row["values"])) + "</tr>"
                        for row, look in rows)
@@ -72,15 +78,15 @@ def render(page, entry, icon):
         page.add(next_note(f"{entry['name']} is new."))
     text = re.sub(r"(^|\. )([a-z])", lambda m: m[1] + m[2].upper(), entry["description"])
     page.add(f'<div class="sk"><img src="{icon}" alt=""><ul>', line.format("", "Description", escape(text) + was.get("description", "")),
-             line.format("", "Required Level", f'{entry["required_level"]}{was.get("required_level", "")}'),
+             line.format("", "Required Level", f'{entry["required_level"]}{was.get("required_level", "")}{fact_mark(entry, "required_level")}'),
              *first, "</ul></div>")
     rest = [line.format("", escape(f["label"]), escape(f["value"])
-                        + (next_release(f["released"]) if "released" in f else "")) for f in fixed] + rest
+                        + (next_release(f["released"]) if "released" in f else "") + new_mark(f)) for f in fixed] + rest
     if rest:
         page.add("<ul>", *rest, "</ul>")
     page.add(tables(entry), notes(entry))
     bonuses = [f'<li>{escape(s["skill"] + ": " if s["skill"] else "")}{escape(s["effect"])}'
-               f'{next_release(s["released"]) if "released" in s else ""}</li>'
+               f'{next_release(s["released"]) if "released" in s else ""}{new_mark(s)}</li>'
                for s in entry["synergies"]]
     bonuses += [f'<li{mark(s)}>{escape(s["text"])}</li>' for s in entry.get("imported", {}).get("synergies", [])]
     if bonuses:

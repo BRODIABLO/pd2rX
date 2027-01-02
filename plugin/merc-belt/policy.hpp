@@ -2,6 +2,8 @@
 // tests/merc_belt_check.cpp checks them.
 #pragma once
 
+#include "../common/rejuvenation_cap.h"
+
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -101,11 +103,12 @@ inline constexpr auto Find(uint32_t code) noexcept -> const Potion* {
 // and stores life in 1/256 points. This is the hpregen value of the healing state.
 inline constexpr auto RegenPerFrame(const Potion& p) noexcept -> int { return p.frames > 0 ? p.amount * 2 * 256 / p.frames : 0; }
 
-// A rejuvenation potion's life in 1/256 points, stopped at the maximum.
+// A rejuvenation potion's life in 1/256 points, stopped at the maximum and at PD2's 2000 points.
 inline constexpr auto RejuvenationLife(const Potion& p, int32_t life, int32_t maxLife) noexcept -> int32_t {
 	const auto add = static_cast<int64_t>(maxLife) * p.amount / 100;
 	const auto room = static_cast<int64_t>(maxLife) - life;
-	return static_cast<int32_t>(add < room ? add : room > 0 ? room : 0);
+	const auto gain = add < room ? add : room > 0 ? room : 0;
+	return static_cast<int32_t>(gain < rejuvenation::Cap ? gain : rejuvenation::Cap);
 }
 
 struct Settings {

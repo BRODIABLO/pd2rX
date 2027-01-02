@@ -162,3 +162,9 @@ file = "files/data/hd/items/armor/helmet/wormskull.json"
 contains = ['{"type":"Transform","name":"entity_root_OverrideAttachmentTransform_playerClassTransforms_Necromancer","translation":{"x":0.0,"y":0.028,"z":-0.063},"rotation":{"x":5.0,"y":0.0,"z":0.0},"scale":{"x":1.1,"y":1.05,"z":1.32}}']
 why = "Align Wormskull with the shorter Necromancer head. Preserve all other class transforms."
 verify = "Equip Wormskull and check the eye openings, nose and rim while turning."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "The Necromancer has new head models."

@@ -24,12 +24,15 @@ def page(font, topic, page):
         y = top + 14
         warn = bool(entry.get("checking"))  # once, on its own line under the name
         if len(entry["blocks"]) > 1:
-            y += column.line(x + 22, y, inner, entry["name"], pages.GOLD, 42)
+            y += column.line(x + 22, y, inner, entry["name"] + pages.new_mark(entry), pages.GOLD, 42)
             if warn:
                 y += column.line(x + 22, y, inner, marks.LABEL, pages.RED, 26)
                 warn = False
         for block in entry["blocks"]:
-            y += column.line(x + 22, y + 6, inner, block["title"], pages.GOLD, 38) + 6
+            new = pages.new_mark(block)
+            if len(entry["blocks"]) == 1:  # a one-item card: the block title is the name
+                new = new or pages.new_mark(entry)
+            y += column.line(x + 22, y + 6, inner, block["title"] + new, pages.GOLD, 38) + 6
             if warn:  # a one-item card: the block title is the name
                 y += column.line(x + 22, y, inner, marks.LABEL, pages.RED, 26)
                 warn = False

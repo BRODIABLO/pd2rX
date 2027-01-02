@@ -29,7 +29,7 @@ verify = "plugin/build.ps1 -Tests runs item_moves_check and it passes."
 id = "quick-moves-sdk-hotkeys"
 kind = "file"
 file = "plugin/core-ui/hotkeys.cpp"
-contains = ["auto RightClick(const items::ItemInfo* item, uint32_t mods) noexcept -> bool {", ".container = items::ItemContainer::Ground"]
+contains = ["auto GridClick(const items::ItemInfo* item, uint32_t mods, bool right) noexcept -> bool {", ".container = items::ItemContainer::Ground"]
 why = "The right-click binds take the SDK's item instead of a hooked widget, and a drop is one transaction."
 verify = "With drop = \"ctrl+right\" and identify = \"off\", Ctrl + right click with the stash open drops the item, and the log line reads result 0."
 
@@ -37,7 +37,7 @@ verify = "With drop = \"ctrl+right\" and identify = \"off\", Ctrl + right click 
 id = "quick-moves-sdk-hotkeys-header"
 kind = "file"
 file = "plugin/core-ui/hotkeys.h"
-contains = ["auto RightClick(const D2RL::Items::ItemInfo* item, uint32_t mods) noexcept -> bool;"]
+contains = ["auto GridClick(const D2RL::Items::ItemInfo* item, uint32_t mods, bool right) noexcept -> bool;"]
 why = "What the input listener calls."
 verify = "plugin/build.ps1 builds core-ui."
 
@@ -152,3 +152,6 @@ file = "plugin/tests/guest_stash_check.cpp"
 deleted = true
 why = "It tested guest_stash.cpp, which is gone. item_moves_check.cpp covers the requests that replace it."
 verify = "The file does not exist and plugin/build.ps1 -Tests passes."
+
+[[wiki]]
+skip = "PD2R behavior on PluginSDK services"

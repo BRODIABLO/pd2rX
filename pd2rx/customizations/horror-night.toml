@@ -3542,3 +3542,9 @@ file = "NOTICE.md"
 contains = ["https://github.com/latedozer/Horror-mod", "https://github.com/grant0711/d2r-castalia"]
 why = "Credits A Darker Atmosphere (latedozer) and Castalia's Heart of Darkness (grant0711), both MIT."
 verify = "NOTICE.md names both, with their licence and commit."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "A darker atmosphere with storms, thunder and whispers (A Darker Atmosphere)."

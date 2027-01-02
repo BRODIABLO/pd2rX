@@ -395,3 +395,10 @@ file = "tools/tests/test_layout.py"
 contains = ['"plugin/loot-filter")']
 why = "The sync code and pd2rx/README.md name PD2R's filter folder, which pd2rX deletes; the dangling-path rule must allow it."
 verify = "python -m unittest tools.tests.test_layout passes."
+
+[[wiki]]
+page = "Loot Filter"
+section = ""
+mark = "changed"
+text = "pd2rX has its own loot filter plugin, built from PyreFly's Pyre Loot Filter."
+pd2r = "it ships its own prebuilt loot filter"

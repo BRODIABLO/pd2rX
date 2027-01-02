@@ -2,8 +2,8 @@
 
 from html import escape
 
-from .. import markup
-from .page import changelog, mark, next_note, next_release, notes
+from .. import markup, pd2r
+from .page import changelog, fact_mark, mark, new_mark, next_note, next_release, notes
 
 HEADING = 3
 # itemtypes.txt names in the words of the wiki; any other name is shown as it is.
@@ -48,7 +48,8 @@ def table(variant):
         before = row["before"]
         ours = [lines[i] for i in row.get("lines", [])]
         after = " ".join(ours or [row.get("wiki", "")])
-        changed = "removed" in row or any(read(before) != read(after) for read in (markup.numbers, markup.key))
+        changed = "removed" in row or any(read(before) != read(pd2r.plain(after))
+                                          for read in (markup.numbers, markup.key))
         if "removed" in row:
             cell = '<td class="n">Removed</td>'
         elif ours:
@@ -78,6 +79,18 @@ def types_were(variant, facts):
     return was(facts, "sockets")
 
 
+def pd2r_types(variant, entry):
+    """The token of item classes that PD2R gives otherwise."""
+    if "pd2r_types" not in variant:
+        return fact_mark(entry, "sockets")
+    said = []
+    for old in variant["pd2r_types"]:
+        excluded = f' (not {kinds(old["excluded"])})' if old["excluded"] else ""
+        sockets = entry.get("pd2r_facts", {}).get("sockets", entry["sockets"])
+        said.append(f'{sockets}-Socket {kinds(old["types"])}{excluded}')
+    return pd2r.was(escape(" and ".join(said)))
+
+
 def render(page, entry, icon):
     page.heading(HEADING, entry["name"], entry=True)
     facts = entry.get("released_facts", {})
@@ -85,9 +98,9 @@ def render(page, entry, icon):
         page.add(next_note(f"{entry['name']} is new."))
     for variant in entry["variants"]:
         excluded = f' (not {escape(kinds(variant["excluded"]))})' if variant["excluded"] else ""
-        page.add(f'<div class="box"><p><b>{entry["sockets"]}-Socket {escape(kinds(variant["types"]))}</b>{excluded}{types_were(variant, facts)}</p>'
-                 f'<p><b>{escape(" • ".join(entry["runes"]))}</b>{was(facts, "runes")}</p>'
-                 f'<p><b>Required Level:</b> {entry["required_level"]}{was(facts, "required_level")}</p></div>', table(variant))
+        page.add(f'<div class="box"><p><b>{entry["sockets"]}-Socket {escape(kinds(variant["types"]))}</b>{excluded}{types_were(variant, facts)}{new_mark(variant)}{pd2r_types(variant, entry)}</p>'
+                 f'<p><b>{escape(" • ".join(entry["runes"]))}</b>{was(facts, "runes")}{fact_mark(entry, "runes", " • ".join)}</p>'
+                 f'<p><b>Required Level:</b> {entry["required_level"]}{was(facts, "required_level")}{fact_mark(entry, "required_level")}</p></div>', table(variant))
         if variant.get("new"):
             page.add(next_note("this item class is new."))
         for line in variant.get("released_only", []):

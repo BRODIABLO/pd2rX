@@ -3,6 +3,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
@@ -25,15 +26,27 @@ class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         built, _ = content.build(ROOT, [])
+        cls.topics = {topic["id"]: topic for topic in built["topics"]}
         cls.pages = {page["id"]: page for topic in built["topics"] for page in topic["pages"]}
 
     def names(self, page):
         return {entry["name"] for entry in self.pages[page]["entries"]}
 
+    def bases(self):
+        return self.pages["Item Bases"]["entries"] + self.pages["Armor Bases"]["entries"]
+
     def test_bases_runes_and_gems_are_listed(self):
         self.assertIn("Hand Axe", self.names("Item Bases"))
-        self.assertIn("Old Book", self.names("Item Bases"))
+        self.assertIn("Old Book", self.names("Armor Bases"))
         self.assertTrue({"Ber", "Perfect Topaz"} <= self.names("Runes"))
+
+    def test_armor_and_quivers_have_their_own_page(self):
+        # one page of every base passes the game's widget limit
+        groups = {name: {e["group"] for e in self.pages[name]["entries"]} for name in ("Item Bases", "Armor Bases")}
+        self.assertIn("Sword", groups["Item Bases"])
+        self.assertFalse(groups["Item Bases"] & groups["Armor Bases"])
+        self.assertTrue({"Armor", "Shield", "Bow Quiver"} <= groups["Armor Bases"])
+        self.assertEqual(self.topics["item-bases"]["all_page"]["sections"], ["Item Bases", "Armor Bases"])
 
     def test_every_affix_page_has_rows_and_tables_are_closed(self):
         entries = self.pages["Item Affixes"]["entries"]
@@ -62,7 +75,7 @@ class Pages(unittest.TestCase):
         self.assertEqual(stats(("charged", "Lower Resist", "-28", "6")), ["Level 6 Lower Resist (49 Charges)"])
 
     def test_no_raw_property_reaches_a_page(self):
-        for page in ("Item Bases", "Item Affixes", "Runes"):
+        for page in ("Item Bases", "Armor Bases", "Item Affixes", "Runes"):
             for entry in self.pages[page]["entries"]:
                 text = " ".join([*entry["row"], *entry.get("notes", [])])
                 self.assertNotRegex(text, r"%[+ds]|length:|item_num|map_|-\d+ Charges|\[parameter|\[roll")
@@ -70,7 +83,7 @@ class Pages(unittest.TestCase):
     def test_no_cell_breaks_inside_a_word_or_a_number_range(self):
         measure = font.load(ROOT)
         head, checked = None, []
-        for page in ("Item Bases", "Item Affixes", "Runes", "New Items"):
+        for page in ("Item Bases", "Armor Bases", "Item Affixes", "Runes", "New Items"):
             for entry in self.pages[page]["entries"]:
                 head = entry.get("head", head)
                 checked.append((page, head, entry["row"]))
@@ -88,7 +101,7 @@ class Pages(unittest.TestCase):
         self.assertEqual(sorted(broken)[:12], [])
 
     def test_every_item_has_a_name(self):
-        names = [name for page in ("Item Bases", "Item Affixes", "Runes", "New Items") for name in self.names(page)]
+        names = [name for page in ("Item Bases", "Armor Bases", "Item Affixes", "Runes", "New Items") for name in self.names(page)]
         gen = content.Context(ROOT, [], None, None).gen
         names += [cells[i] for cells in bases_affixes_new.known(gen).values() for i in (0, 2)]
         self.assertEqual(sorted({name for name in names if not name.strip() or name.strip().isdigit()}), [])
@@ -101,7 +114,7 @@ class Pages(unittest.TestCase):
                          ["Adds [20-30]-[64-101] Cold Damage"])
 
     def test_a_throwing_potion_shows_its_missile_damage(self):
-        rows = {e["name"]: e["row"] for e in self.pages["Item Bases"]["entries"]}
+        rows = {e["name"]: e["row"] for e in self.bases()}
         shown = {name: rows[name][6] for name in ("Fulminating Potion", "Oil Potion", "Chilling Potion",
                                                   "Freezing Potion", "Shock Potion", "Rancid Gas Potion")}
         self.assertEqual(shown, {"Fulminating Potion": "5-15", "Oil Potion": "26-64", "Chilling Potion": "3-6 cold",
@@ -124,7 +137,7 @@ class Pages(unittest.TestCase):
         self.assertEqual({row[3] for row in rows}, {"80"})
 
     def test_every_range_on_our_pages_uses_a_plain_hyphen(self):
-        dashed = [(page, text) for page in ("Item Bases", "Item Affixes", "Runes", "New Items")
+        dashed = [(page, text) for page in ("Item Bases", "Armor Bases", "Item Affixes", "Runes", "New Items")
                   for text in strings(self.pages[page]) if re.search("[\u2013\u2014]", text)]
         self.assertEqual(dashed[:5], [])
         topic = _bases_affixes.hyphenated({"blocks": [{"text": "1\u20132 total affixes", "corrected": False}]})
@@ -136,7 +149,7 @@ class Pages(unittest.TestCase):
 
     def test_no_table_header_is_shrunk_or_cut(self):
         built, laid = self.laid_out()
-        for page in ("Item Bases", "Item Affixes", "Runes", "New Items"):
+        for page in ("Item Bases", "Armor Bases", "Item Affixes", "Runes", "New Items"):
             titles = [title for topic in built["topics"] for found in topic["pages"] if found["id"] == page
                       for entry in found["entries"] for title, _ in entry.get("head", [])]
             headers = [widget["fields"] for widget in laid[page].column.children
@@ -185,10 +198,17 @@ class Pages(unittest.TestCase):
                       " ".join(ours))
 
     def test_shields_show_block_and_smite_and_boots_their_kick(self):
-        rows = {e["name"]: e["row"] for e in self.pages["Item Bases"]["entries"]}
+        rows = {e["name"]: e["row"] for e in self.bases()}
         self.assertRegex(rows["Aegis"][6], r"^\d+%, 37-57 smite$")
         self.assertRegex(rows["Buckler"][6], r"^0%, 1-3 smite$")
         self.assertRegex(rows["Boots"][6], r"^\S+ kick$")
+
+    def test_an_orb_name_carries_no_icon_digit(self):
+        # PD2R's strings write the icon's digit without a space: such a name never matches ours and reads as new
+        gen = SimpleNamespace(base_name=lambda row: row["name"])
+        for name in ("4 Horadrim Orb", "4Horadrim Orb", "Horadrim Orb"):
+            self.assertEqual(_bases_affixes.item_name(gen, {"name": name}), "Horadrim Orb")
+        self.assertEqual(_bases_affixes.item_name(gen, {"name": "4Orb of Destruction"}), "Orb of Destruction")
 
     def test_items_cut_from_pd2rx_are_not_listed(self):
         gen = content.Context(ROOT, [], None, None).gen
@@ -202,7 +222,7 @@ class Pages(unittest.TestCase):
         self.assertNotIn("Only in pd2rX", {e["group"] for e in entries})
 
     def test_quivers_are_listed_with_their_automods(self):
-        entries = self.pages["Item Bases"]["entries"]
+        entries = self.bases()
         rows = {e["name"]: e for e in entries}
         head = next(e["head"] for e in entries if e["name"] == "Blunt Arrows")
         titles = [title for title, _ in head]
@@ -214,7 +234,7 @@ class Pages(unittest.TestCase):
         self.assertRegex(note, r"^Automods, by base: Blunt Arrows: \+2 to Maximum Damage; Sharp Arrows: \+10")
 
     def automod_notes(self):
-        return {e["group"]: note for e in self.pages["Item Bases"]["entries"] for note in e.get("notes", [])
+        return {e["group"]: note for e in self.bases() for note in e.get("notes", [])
                 if note.startswith("Automods")}
 
     def test_automods_say_whether_the_item_level_or_the_base_decides(self):

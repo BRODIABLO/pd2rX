@@ -64,3 +64,9 @@ kind = "file"
 file = "plugin/tests/grail_history_check.cpp"
 why = "Checks that characters of one mode share their discoveries, that old records merge once and stay, and that Softcore and Hardcore never mix."
 verify = "The check runs in plugin/build.ps1 -Tests."
+
+[[wiki]]
+page = "Compendium"
+section = ""
+mark = "new"
+text = "A yellow chat line announces each Compendium discovery."

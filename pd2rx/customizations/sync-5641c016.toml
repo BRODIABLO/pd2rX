@@ -279,3 +279,6 @@ file = "plugin/core-rules/item/books.cpp"
 contains = ["auto HandsOf(Unit* unit, Unit* weapon)"]
 why = "HandStatSum's read of both hands is a function of its own, so melee splash can pass it to pd2rX's SDK radius sum (weapon_type_splash.h)."
 verify = "plugin/build.ps1 -Tests runs hand_layers_check; two two-handed swords on a Barbarian splash with One Handed Weapon Mastery's radius."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

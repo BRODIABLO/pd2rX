@@ -128,3 +128,9 @@ file = "files/data/hd/global/ui/items/misc/potion/strong_mana_potion.sprite"
 contains = ["SpA1"]
 why = "Better Potion Visibility: health and mana potion icons stand out in inventory and belt."
 verify = "Drop lesser, light, strong and greater health and mana potions; each shows the new icon on the ground, in inventory and on the belt."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Health and mana potions have brighter icons."

@@ -37,3 +37,9 @@ file = "plugin/core-ui/wiki/wiki.cpp"
 contains = ["auto ShowTop(const Handle& panel) noexcept -> bool"]
 why = "A page of the in-game wiki opened by a link or a menu entry starts at its top, although D2R keeps a closed page's scroll position: the marker S0 moves to the view's top edge while it takes the focus. (BRODIABLO/Diablo#2224)"
 verify = "plugin/build.ps1 -Tests: wiki_check passes. In game, a page read to its end and opened again shows its top."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "new"
+text = "The in-game wiki closes in one step with Esc or its red X."

@@ -120,3 +120,9 @@ file = "tools/tests/test_to_hit.py"
 contains = ['def test_map_notes_copy_matches_the_mirror(']
 why = "The map notes judge defense and attack rating with PD2's chance to hit; their copy of the formula is pinned to the same mirror as core-rules'."
 verify = "tools/tests/test_to_hit.py passes."
+
+[[wiki]]
+page = "Item Notes"
+section = ""
+mark = "new"
+text = "Map items show danger colors, boss damage and experience notes."

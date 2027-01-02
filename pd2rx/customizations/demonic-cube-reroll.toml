@@ -71,3 +71,10 @@ file = "docs/features/core-rules/cube-ops.md"
 contains = ["Nothing is paid until the new item is complete"]
 why = "Describes the kept stats and the new order of steps."
 verify = "Read the Demonic Cube rerolls section."
+
+[[wiki]]
+page = "Recipes"
+section = "Other Modification Recipes"
+mark = "changed"
+text = "A Demonic Cube reroll keeps the item's base defense, maximum durability, indestructibility, lower requirements and alternate skin."
+pd2r = "rolls them again"

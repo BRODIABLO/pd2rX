@@ -8,6 +8,8 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Wiki
 
+- The wiki has pages for Sorceress, Necromancer, Paladin, mercenary and item-only skills.
+- The wiki has General Changes, Game Mechanics and Breakpoints pages.
 - The wiki has the skill pages of the Amazon, Assassin, Barbarian and Druid, on the website and in game.
 - The wiki has the Warlock: all 31 skills in three trees, with numbers, synergies and explanations.
 - New pages: weapon and armor bases, item prefixes, suffixes and jewel affixes, runes and gems, new items.
@@ -48,9 +50,20 @@ Player-facing changes, newest first. Entries follow PD2R unless noted. A bot fol
 
 #### Skills
 
+- The Iron Golem's item always returns to your inventory, also when the golem or you die.
 - Decrepify no longer affects Mephisto, Diablo, Baal and the other prime evils, and Life Tap no longer affects six map bosses, as in PD2.
 - You can cast Teleport, Hurricane and Armageddon in town.
 - Twister, Tornado and Shock Wave can now deal critical and deadly strikes, and missiles roll them on each hit as in PD2.
+
+#### Stash
+
+- Ctrl + Shift + left click sends an item to the Cube. This was Ctrl + Shift + right click.
+- Shift + right click the Horadric Cube to empty it into your backpack.
+- Shift + right click a rune, gem, skull or small rejuvenation stack in the stash tabs to upgrade it.
+
+#### Items
+
+- A rejuvenation potion restores at most 2000 life and 2000 mana, as in PD2.
 
 ## 0.11.0-alpha.pd2rx (2026-12-31)
 

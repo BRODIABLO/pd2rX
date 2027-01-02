@@ -33,3 +33,6 @@ file = "plugin/tests/blow_life_check.cpp"
 contains = ["lives that differ from PD2's write", "credits that differ from PD2's"]
 why = "Host check that the event's amount leaves the same life and credits the same damage as PD2's write."
 verify = "plugin/build.ps1 -Tests runs blow_life_check."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

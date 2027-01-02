@@ -42,3 +42,6 @@ file = "tools/tests/test_release_workflows.py"
 contains = ["def test_the_release_accepts_one_game_build_and_checks_it_first"]
 why = "Pins the one-build rule."
 verify = "Run tools/tests/test_release_workflows.py."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

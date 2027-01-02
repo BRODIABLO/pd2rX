@@ -105,6 +105,10 @@ jobs:
           $runs = gh run list --repo $env:REPO --workflow pd2rx-ci.yml --branch main --status completed --limit 10 --json conclusion
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the newest CI run on main.' }
           $mainRuns = @(($runs -join "`n") | ConvertFrom-Json)
+          # only these runs of a check replace one another: a manual run on the branch checks less
+          $prRunList = gh run list --repo $env:REPO --workflow pd2rx-ci.yml --commit $info.headRefOid --event pull_request --limit 100 --json databaseId
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the CI runs of the head.' }
+          $prRuns = @(($prRunList -join "`n") | ConvertFrom-Json)
           $payload = [ordered]@{
             labels   = @($info.labels | ForEach-Object { $_.name })
             state    = $info.state
@@ -114,6 +118,7 @@ jobs:
             main_ci_runs = @($mainRuns | ForEach-Object { $_.conclusion })
             comments = $comments
             checks   = @($info.statusCheckRollup)
+            pr_runs  = @($prRuns | ForEach-Object { $_.databaseId })
           }
           $path = Join-Path $env:RUNNER_TEMP 'merge-on-green.json'
           [IO.File]::WriteAllText($path, ($payload | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))

@@ -88,3 +88,9 @@ file = "plugin/tests/soul_shard_drop_check.cpp"
 contains = ["the unique maps (T5) have their own ordinary and completion gates", "a unique map completes on its final boss, not on a wing or entrance level"]
 why = "Host check of the T5 gates, the unique map minibosses and the final bosses (#1295)."
 verify = "cmake --build plugin/build --config Release --target soul_shard_drop_check exits 0."
+
+[[wiki]]
+page = "Soul Shards and Beacon"
+section = ""
+mark = "new"
+text = "Soul Shards drop in unique maps."

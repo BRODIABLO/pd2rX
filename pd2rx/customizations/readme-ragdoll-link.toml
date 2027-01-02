@@ -6,3 +6,6 @@ contains = ['https://www.nexusmods.com/diablo2resurrected/mods/1402', "1.1.0 by 
 excludes = ["not bundled with pd2rX"]
 why = "Credits 4Spartah's D2R Ragdoll Physics Mod, which pd2rX bundles with his permission (bundle-d2r-ragdoll.toml), and links its Nexus page."
 verify = "README's Install section has a 'Ragdoll Physics' line that says the mod is bundled and links the Nexus page."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

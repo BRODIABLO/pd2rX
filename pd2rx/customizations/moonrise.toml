@@ -119,3 +119,6 @@ file = "files/data/hd/vfx/textures/px_moonrise/unit.texture"
 contains = ["<DE("]
 why = "Keep the three rear window lights behind the selected character."
 verify = "Watch a full glow cycle as the Warlock moves his hand in front of the windows."
+
+[[wiki]]
+skip = "art or files covered by the text of character-selection-ui"

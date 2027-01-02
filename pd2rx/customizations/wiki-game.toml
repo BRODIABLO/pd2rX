@@ -21,3 +21,6 @@ file = ".github/workflows/release.yml"
 contains = ['py -3 pd2rx/tools/build_wiki.py game out/wiki --into out/data', 'PD2RX_WIKI_BUTTON: ""']
 why = "The release build writes the in-game wiki pages before the packs are made, without the Wiki button: the step empties PD2RX_WIKI_BUTTON. (BRODIABLO/Diablo#2065)"
 verify = "A release dry run lists the pd2rx-wiki layouts in its packs."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

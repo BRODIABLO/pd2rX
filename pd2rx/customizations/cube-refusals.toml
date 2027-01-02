@@ -63,3 +63,31 @@ file = "docs/deviations/05-engine-cut.md"
 contains = ["Cube contents PD2 refuses: the stack limit"]
 why = "The PD2 cube refusals left out, with the reasons."
 verify = "py -3 -m unittest tools.tests.test_deviation_tables passes."
+
+[[wiki]]
+page = "Recipes"
+section = ""
+mark = "changed"
+text = "The Cube refuses every recipe while a mirrored item is inside."
+pd2r = "does not refuse it"
+
+[[wiki]]
+page = "Recipes"
+section = "Socketing Recipes"
+mark = "changed"
+text = "The Cube refuses a Puzzlepiece with a unique or set item, and a Puzzlebox, Puzzlepiece or Larzuk's Malus with throwing potions."
+pd2r = "does not refuse them"
+
+[[wiki]]
+page = "Recipes"
+section = "Other Modification Recipes"
+mark = "changed"
+text = "The Cube refuses a Demonic Cube with a corrupted item, and a Vial of Lightsong with a bow, crossbow, throwing potion, Phase Blade or indestructible item."
+pd2r = "does not refuse them"
+
+[[wiki]]
+page = "Crafting"
+section = ""
+mark = "changed"
+text = "Circlets, coronets, tiaras and diadems cannot be crafted as helms in the Cube."
+pd2r = "does not refuse them"

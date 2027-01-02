@@ -106,3 +106,6 @@ file = "plugin/tests/uber_entry_heal_check.cpp"
 contains = ["auto TxtOperateFn(int32_t) noexcept -> int32_t { return 0; }"]
 why = "Stands in for pd2rX's object functions, which uber_entry.cpp calls."
 verify = "plugin/build.ps1 -Tests runs it."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

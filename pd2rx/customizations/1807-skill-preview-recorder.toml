@@ -95,3 +95,6 @@ kind = "file"
 file = "tools/skill_preview_recorder/scenes/64.fingerprint"
 why = "pd2rX records its skill preview clips with its own tool (BRODIABLO/Diablo#1807)."
 verify = "tools/skill_preview_recorder list calls no recorded clip stale."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"
