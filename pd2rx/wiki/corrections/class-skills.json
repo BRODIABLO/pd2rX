@@ -669,8 +669,8 @@
     "section": "Valkyrie",
     "wiki_sha": "a97e1bd7e3c519f8",
     "find": "*Decoy: +20 Strength per Level ''(results in 15% Enhanced Damage per Level from Spear Strength scaling)''",
-    "text": "*Decoy: +20 Strength per Level",
-    "why": "skills.txt Valkyrie aurastatcalc1; the damage figure in parentheses is not proven."
+    "text": "*Decoy: +15% damage per base level of Decoy",
+    "why": "skills.txt Valkyrie aurastatcalc1: 20 Strength per base Decoy level, 15% damage with a spear. Measured in game (run 20270101-2070-live-c1): 20% ruled out."
   },
   {
     "page": "Passive and Magic Skills",
@@ -1025,8 +1025,8 @@
     "section": "Summon Grizzly",
     "wiki_sha": "3abae4aba062b7ee",
     "find": "Grizzlies choose between normal Attacks (85%) and a [[Bash]]-like Skill (15%) that has Knockback and a 0.6 second (15 frame) Stun. ",
-    "text": "Grizzlies also use a Bash-like Skill that has Knockback and a 0.6 second stun.",
-    "why": "skills.txt BearSmite Param1 15, ResultFlags 8; the split between the two attacks is not proven."
+    "text": "Grizzlies have a 50% chance to use Bash instead of its normal attack. Bash has Knockback and a 0.6 second stun.",
+    "why": "skills.txt BearSmite Param1 15, ResultFlags 8; monstats.txt aip3 50. Measured in game (run 20270101-2070-live-c1): 83 of 152 swings were Bash."
   },
   {
     "page": "Summoning Skills",

@@ -83,6 +83,11 @@ def shadow(monster, attributes_formula, resist):
             "All Resistances +%": resist, "Mana Cost": "mana"}
 
 
+# a tooltip's synergy line that a game check found wrong: (skill, its synergy) -> the value and the line we show
+SYNERGY_FIXES = {("Valkyrie", "Decoy"): ("15", "+15% damage per base level of Decoy")}  # the tooltip says 20%
+TEXT_FIXES = {"to it's own": "to its own"}  # the game's own descriptions
+
+
 # page title: class, the skill that names its tree, and {skill: {the wiki's row label: formula}}. A formula is a column
 # of the skill's skills.txt row, `desc:` a skilldesc.txt column, `miss:` a missile's damage and `of:` another skill's.
 PAGES = {
@@ -580,6 +585,12 @@ def topic(context, title):
     for entry, row, desc in found:
         heading = page.get("headings", {}).get(entry["name"], entry["name"])  # the wiki's; ours go by skill
         entry["corrections"] = context.corrections(title, entry["name"])
+        for wrong, right in TEXT_FIXES.items():
+            if wrong in entry.get("description", ""):
+                entry["description"] = entry["description"].replace(wrong, right)
+        for synergy in entry["synergies"]:
+            if fix := SYNERGY_FIXES.get((entry["name"], synergy["skill"])):
+                synergy["value"], synergy["effect"] = fix
         if heading in bodies:
             entry["imported"] = {"order": order.index(heading),
                                  **imported(context, tables, title, entry, row, desc, bodies[heading])}

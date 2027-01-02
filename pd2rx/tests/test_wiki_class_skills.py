@@ -200,6 +200,22 @@ class DamageRates(unittest.TestCase):
         self.assertEqual(rows["Fists of Fire", "Burning Damage (min)"][-1], "529")
 
 
+class TextFixes(unittest.TestCase):
+    def pages(self, module):
+        page = module.build(content.Context(ROOT, [], None, None))["pages"][0]
+        return {e["name"]: e for e in page["entries"]}
+
+    def test_the_valkyrie_decoy_synergy_states_the_measured_damage(self):
+        synergies = self.pages(class_skills_ama_passive)["Valkyrie"]["synergies"]
+        [decoy] = [s for s in synergies if s["skill"] == "Decoy"]
+        self.assertEqual(decoy["effect"], "+15% damage per base level of Decoy")
+
+    def test_the_shadow_descriptions_say_its_own(self):
+        skills = self.pages(class_skills_ass_shadow)
+        for name in ("Shadow Warrior", "Shadow Master"):
+            self.assertIn("to its own", skills[name]["description"])
+
+
 class WikiSection(unittest.TestCase):
     def test_the_changelog_of_the_original_wiki_ships(self):
         body = '{| class="non-table"\n|+ Changelog\n|-\n|\nSeason 1:\n*Damage increased.\n|}\n'
