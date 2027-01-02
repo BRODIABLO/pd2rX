@@ -31,9 +31,14 @@ def path(*parts: str) -> str:
     return "/".join(parts)
 
 
+def workflow_jobs() -> dict[str, dict]:
+    return yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))["jobs"]
+
+
 def workflow_steps() -> list[dict]:
-    workflow = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))
-    return workflow["jobs"]["ci"]["steps"]
+    """The steps of the jobs the `ci` job waits for, one job after the other."""
+    jobs = workflow_jobs()
+    return [step for name in jobs["ci"]["needs"] for step in jobs[name]["steps"]]
 
 
 COMMAND = re.compile(r"""(?<!["\w/.-])\b(?:python|ruff|powershell)\b[^;}\n]*""")
@@ -50,7 +55,7 @@ def stray_commands(run: str, markers: tuple) -> list[str]:
 
 
 class StepsMatchWorkflow(unittest.TestCase):
-    """ci_local.py's steps and pd2rx-ci.yml's `ci` job steps cannot drift apart."""
+    """ci_local.py's steps and the steps of pd2rx-ci.yml's check jobs cannot drift apart."""
 
     def named(self) -> list[dict]:
         return [s for s in workflow_steps() if "name" in s]
@@ -62,7 +67,7 @@ class StepsMatchWorkflow(unittest.TestCase):
     def test_every_workflow_step_is_a_setup_step_or_a_gate_step_in_order(self):
         names = self.gate_names(self.named())
         self.assertEqual(names, [s.name for s in ci_local.STEPS],
-                         "pd2rx-ci.yml's ci job and ci_local.STEPS differ: add, remove or reorder the step in both")
+                         "pd2rx-ci.yml's check jobs and ci_local.STEPS differ: add, remove or reorder the step in both")
 
     def test_setup_steps_are_all_in_the_workflow(self):
         names = {s["name"] for s in self.named()}
@@ -130,15 +135,30 @@ class PluginSelection(unittest.TestCase):
         steps = {s.get("name"): s for s in workflow_steps()}
         self.assertIn("python pd2rx/tools/plugin_needed.py --base", steps["Plugin inputs"]["run"])
         self.assertEqual(steps["Plugin inputs"]["id"], "plugin")
-        self.assertEqual(steps["Plugin build and tests"]["if"], "steps.plugin.outputs.needed != 'false'")
+        self.assertEqual(steps["Affected plugins"]["if"],
+                         "steps.plugin.outputs.needed != 'false' && github.event_name == 'pull_request'")
+        self.assertEqual(steps["Affected plugins"]["id"], "affected")
+        self.assertEqual(steps["Plugin build and tests"]["if"],
+                         "steps.plugin.outputs.needed != 'false' && steps.affected.outputs.built != 'true'")
         self.assertEqual([name for name, s in steps.items() if name and "if" in s],
-                         ["Last plugin build", "Plugin build and tests", "Keep the plugin build"])
+                         ["Wiki text", "Affected plugins", "Plugin build and tests"])
 
-    def test_only_a_pull_request_leaves_out_tests_or_starts_from_a_kept_build(self):
-        job = yaml.safe_load((ROOT / ci_local.WORKFLOW).read_text(encoding="utf-8"))["jobs"]["ci"]
-        self.assertEqual(job["env"]["PD2RX_SKIP_UNCHANGED"], "${{ github.event_name == 'pull_request' }}")
-        restore = next(s for s in job["steps"] if s.get("name") == "Last plugin build")
-        self.assertTrue(restore["if"].endswith("&& github.event_name == 'pull_request'"))
+    def test_ci_passes_only_when_every_check_job_did(self):
+        """merge-on-green requires the `ci` check alone, and reads a skipped job as green."""
+        jobs = workflow_jobs()
+        ci = jobs["ci"]
+        self.assertEqual(set(ci["needs"]), set(jobs) - {"ci", "fold-changelog"})
+        self.assertEqual(ci["if"], f"always() && {jobs[ci['needs'][0]]['if']}")
+        step, = ci["steps"]
+        self.assertEqual(step["env"]["RESULTS"], "${{ join(needs.*.result, ' ') }}")
+        self.assertIn(f'[ "$RESULTS" = "{" ".join(["success"] * len(ci["needs"]))}" ]', step["run"])
+
+    def test_the_check_jobs_run_on_github_machines(self):
+        """Never on our PC, where they wait for each other, the lanes and the games."""
+        jobs = workflow_jobs()
+        for name in jobs["ci"]["needs"]:
+            self.assertEqual(jobs[name]["runs-on"], "windows-latest", name)
+            self.assertNotIn("continue-on-error", jobs[name], name)
 
     def test_full_selects_it_always(self):
         self.assertTrue(ci_local.plugin_needed([], full=True))

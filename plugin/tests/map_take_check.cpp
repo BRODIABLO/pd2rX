@@ -115,7 +115,7 @@ auto Move(PlayerHandle, ItemHandle handle, const items::ItemDestination& to) noe
 }
 auto MoveTo(PlayerHandle, items::ItemInfo&, uint32_t, int32_t, int32_t) noexcept -> Result { return Result::Conflict; }
 auto ToStorage(PlayerHandle, items::ItemInfo&) noexcept -> Result { return Result::Conflict; }
-auto Merge(PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool) noexcept -> Result { return Result::Conflict; }
+auto Merge(PlayerHandle, items::ItemInfo&, items::ItemInfo&, bool, bool*) noexcept -> Result { return Result::Conflict; }
 bool StackAllowed(const items::ItemInfo&, const items::ItemInfo&) noexcept { return false; }
 void Withdraw(PlayerHandle, const Noted&) noexcept {}
 void ResendCursor(PlayerHandle, uint32_t) noexcept {}

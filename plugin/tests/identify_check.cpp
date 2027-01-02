@@ -71,13 +71,30 @@ int main() {
 	CHECK("other text keeps its bytes", Without(move + "\n\nx", drop) == move + "\n\nx" && Without(move, "") == move);
 
 	const std::string old = "# PD2 inventory hotkeys\ndrop = \"ctrl+right\"\nstash = \"shift+right\"\r\nidentify = \"shift+left\"\n";
-	const std::string now = "# pd2rX layout 2\n# PD2 inventory hotkeys\ndrop = \"off\"\nstash = \"shift+right\"\r\nidentify = \"ctrl+right\"\n";
+	const std::string now = "# pd2rX layout 3\n# PD2 inventory hotkeys\ndrop = \"off\"\nstash = \"shift+right\"\r\nidentify = \"ctrl+right\"\n";
 	CHECK("an older file gets the new drop and identify, the rest stays", Migrate(old) == now);
 	CHECK("a moved file is left alone", Migrate(now) == now);
 	const std::string own = "drop = \"off\"\nidentify = \"alt+left\"";
-	CHECK("the player's own binds stay", Migrate(own) == "# pd2rX layout 2\n" + own);
-	const std::string back = "# pd2rX layout 2\ndrop = \"ctrl+right\"\nidentify = \"shift+left\"\n";
-	CHECK("a choice made after the move stays", Migrate(back) == back);
+	CHECK("the player's own binds stay", Migrate(own) == "# pd2rX layout 3\n" + own);
+	const std::string choice = "ctrl+right\"\nidentify = \"shift+left\"\n";
+	CHECK("a choice made after layout 2 stays", Migrate("# pd2rX layout 2\ndrop = \"" + choice) == "# pd2rX layout 3\ndrop = \"" + choice);
+
+	// BRODIABLO/Diablo#2055: the Cube's default click moves to the left button, once
+	const auto cube = [](const std::string& head, const std::string& chord, const std::string& rest = "") { return head + "stash = \"shift+right\"\r\ncube = " + chord + "\n" + rest; };
+	const std::string second = "# pd2rX layout 2\r\n", third = "# pd2rX layout 3\r\n";
+	Moved moved;
+	CHECK("the default Cube line of layout 2 moves", Migrate(cube(second, "\"ctrl+shift+right\""), &moved) == cube(third, "\"ctrl+shift+left\"") && moved.cube && !moved.cubeKept && !moved.identify);
+	CHECK("so does the one of an older file", Migrate(cube("", "'Control + Shift + Right'  # old"), &moved) == "# pd2rX layout 3\n" + cube("", "\"ctrl+shift+left\"") && moved.cube && moved.identify);
+	for (const std::string chord : {"\"alt+right\"", "\"off\"", "\"ctrl+shift+alt+right\"", "\"ctrl+right\"", "\"shift+right\""}) {
+		CHECK("a Cube bind of the player's own stays", Migrate(cube(second, chord), &moved) == cube(third, chord) && !moved.cube && !moved.cubeKept);
+	}
+	const std::string again = cube(third, "\"ctrl+shift+right\"");
+	CHECK("the old click chosen after the move stays", Migrate(again) == again);
+	for (const std::string other : {"identify = \"ctrl+shift+left\"\n", "stash = 'Shift + Control + Left'\n"}) {
+		const std::string file = cube(second, "\"ctrl+shift+right\"", other), kept = cube(third, "\"ctrl+shift+right\"", other);
+		CHECK("another action has the new click: the Cube line stays", Migrate(file, &moved) == kept && moved.cubeKept && !moved.cube);
+	}
+	CHECK("only the last line of a key counts", Migrate(cube(second, "\"ctrl+shift+right\"", "identify = \"ctrl+shift+left\"\nidentify = \"off\"\n"), &moved).find("cube = \"ctrl+shift+left\"") != std::string::npos && moved.cube);
 	std::printf("identify: %d failure(s)\n", g_fail);
 	return g_fail != 0;
 }

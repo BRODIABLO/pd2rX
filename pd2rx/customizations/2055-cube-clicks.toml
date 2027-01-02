@@ -1,0 +1,49 @@
+# --- BRODIABLO/Diablo#2055: mouse shortcuts to fill and empty the Horadric Cube and to upgrade a stash tab's stack.
+
+[[change]]
+id = "2055-cube-clicks-rules"
+kind = "file"
+file = "plugin/core-ui/binds/cube_clicks.h"
+contains = ["constexpr bool BeltTakes(", "constexpr bool IsEmptyClick("]
+why = "Which items the Cube bind and Shift + right click on the Cube take, and which potions are left to Merc Belt."
+verify = "plugin/build.ps1 -Tests runs cube_clicks_check."
+
+[[change]]
+id = "2055-cube-clicks-code"
+kind = "file"
+file = "plugin/core-ui/binds/cube_clicks.cpp"
+contains = ["int Empty(D2RL::PlayerHandle player", "ItemTooltipRegion::ActionFooter", "ItemTooltipEditPart::ActionFooter"]
+why = "Empties the Cube on the host, one transaction an item, and writes the tooltip lines of the Cube and upgrade clicks. D2R's own line to the Cube is taken out beside ours."
+verify = "In game, Shift + right click on a full Cube moves its items to the backpack; with little room the rest stays inside."
+
+[[change]]
+id = "2055-stash-upgrade-rules"
+kind = "file"
+file = "plugin/core-ui/binds/stash_upgrade.h"
+contains = ["inline auto ReadRow(", "constexpr auto Check("]
+why = "Which cubemain rows are an upgrade (some of one rune, gem, skull or rejuvenation potion for one of the next) and when one can run. Row offsets and the two-part stash change after Skorbis' suite (MIT)."
+verify = "plugin/build.ps1 -Tests runs stash_upgrade_check, which lists the 61 upgrades of the committed cubemain.txt."
+
+[[change]]
+id = "2055-stash-upgrade-code"
+kind = "file"
+file = "plugin/core-ui/binds/stash_upgrade.cpp"
+contains = ["ExistingItemOperationKind::AdvancedStashChange", "ExistingItemOperationKind::Place", ".operationCount = 2", "MakeItemTypeFourCC(\"gem \")"]
+why = "Shift + right click on a stash tab's stack makes one Cube upgrade, in one host transaction, for a TCP/IP guest too. A next item that was never stored is made first and placed by that transaction."
+verify = "In game, Shift + right click on 3 Tal leaves 0 Tal and one more Ral, also when no Ral was ever stored; no Ral is left in the backpack."
+
+[[change]]
+id = "2055-cube-clicks-check"
+kind = "file"
+file = "plugin/tests/cube_clicks_check.cpp"
+contains = ["the whole Cube goes to the backpack"]
+why = "Host test of emptying the Cube, the Cube bind, Merc Belt's potions and a guest's requests."
+verify = "plugin/build.ps1 -Tests runs cube_clicks_check."
+
+[[change]]
+id = "2055-stash-upgrade-check"
+kind = "file"
+file = "plugin/tests/stash_upgrade_check.cpp"
+contains = ["the committed cubemain.txt gives exactly the ticket's 61 upgrades"]
+why = "Host test of the quick upgrade on the committed cube table: the list, one click, refusals, the tooltip and a changed recipe."
+verify = "plugin/build.ps1 -Tests runs stash_upgrade_check."

@@ -34,8 +34,10 @@ Yes, but it is off until you set it up. Press Ctrl+P to pick the items. See [[Qu
 
 ## What are the item hotkeys?
 - Shift + right click: stash. <!-- plugin/core-ui/hotkeys.cpp DefaultFile -->
-- Ctrl + Shift + right click: send to the Cube, or back. You need a Horadric Cube. <!-- same; FACTS Send-to-Cube -->
+- Ctrl + Shift + left click: send to the Cube, or back. You need a Horadric Cube. <!-- same; FACTS Send-to-Cube -->
 - Ctrl + right click: identify. <!-- same -->
+- Shift + right click on the Horadric Cube: empty it into the backpack. <!-- plugin/core-ui/binds/cube_clicks.cpp Empty -->
+- Shift + right click on a rune, gem, skull or small rejuvenation potion in the stash tabs: one Cube upgrade. <!-- plugin/core-ui/binds/stash_upgrade.cpp -->
 - Shift+D: move gems, runes, materials, maps, boss items and gold to the stash. Maps in the Cube stay there. <!-- FACTS Stacks, deposit -->
 
 See [[Stash and Inventory]].

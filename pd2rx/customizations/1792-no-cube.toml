@@ -21,7 +21,7 @@ id = "1792-cube-bind"
 kind = "file"
 file = "plugin/core-ui/hotkeys.cpp"
 contains = ["if (to == items::ItemContainer::Cube && !pd2::cube_owner::Owned(g_context, g_inventory, job.player)) {", "!pd2::cube_owner::Owned(g_context, g_inventory, job.player) ||"]
-why = "Ctrl + Shift + right click, on the server: single player, host and a guest's Cube request."
+why = "Ctrl + Shift + left click, on the server: single player, host and a guest's Cube request."
 verify = "plugin/build.ps1 -Tests runs padlock_charm_check and it passes."
 
 [[change]]

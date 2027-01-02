@@ -12,16 +12,16 @@ verify = "python -m unittest tools.tests.test_no_game_files passes."
 id = "fork-validation-knows-pd2rx-ci"
 kind = "file"
 file = "tools/tests/test_fork_validation.py"
-contains = ["PD2RX_TRUST = ", "PD2RX_JOBS = {", '("pd2rx-ci.yml", "ci"): PD2RX_TRUST,', 'path.name == "merge-on-green.yml"']
-why = "pd2rx-ci.yml runs PR code on our self-hosted runner; the test requires its no-fork-PR guard. merge-on-green.yml runs on workflow_run on the same runner, with the default branch's code only. PD2R's test (PD2R #3248) allows self-hosted jobs only in release.yml and no workflow_run, so pd2rX's runner jobs are listed apart, each checked against its repository guard."
+contains = ["PD2RX_JOBS = {", '("pd2rx-ci.yml", "fold-changelog"): PD2RX_REPO', 'path.name == "merge-on-green.yml"']
+why = "pd2rx-ci.yml folds the changelog on our self-hosted runner, on a push to main only. merge-on-green.yml runs on workflow_run on the same runner, with the default branch's code only. PD2R's test (PD2R #3248) allows self-hosted jobs only in release.yml and no workflow_run, so pd2rX's runner jobs are listed apart, each checked against its repository guard."
 verify = "python -m unittest tools.tests.test_fork_validation passes."
 
 [[change]]
 id = "pd2rx-ci-workflow"
 kind = "file"
 file = ".github/workflows/pd2rx-ci.yml"
-contains = ["name: pd2rx-ci", "python pd2rx/tools/check_customizations.py", "check_changelog.py", "fold_changelog.py", "timeout-minutes: 90"]
-why = "pd2rX's own CI on the pd2rx runner, in place of PD2R's switched-off checks (BRODIABLO/Diablo#845); it also checks player changelog fragments and folds them on merge (BRODIABLO/Diablo#866). Its `ci` job may run 90 minutes, because a busy PC takes a good run past 45 (BRODIABLO/Diablo#1964)."
+contains = ["name: pd2rx-ci", "python pd2rx/tools/check_customizations.py", "check_changelog.py", "fold_changelog.py", "needs: [tool-tests, register-tests, register, plugins]"]
+why = "pd2rX's own CI, in place of PD2R's switched-off checks (BRODIABLO/Diablo#845); it also checks player changelog fragments and folds them on merge (BRODIABLO/Diablo#866). Its checks run side by side on GitHub's machines, which are free for a public repository, and not on the PC the lanes build and play on."
 verify = "A PR shows the pd2rx-ci check; it runs the register check and the fragment check; a merge with a fragment gets a fold commit."
 
 [[change]]

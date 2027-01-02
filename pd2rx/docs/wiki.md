@@ -121,7 +121,7 @@ current entry. Choosing another page or closing the wiki drops the wait.
 ## Pull request check
 
 Wiki text is part of a change's definition of done. `pd2rx/tools/check_wiki.py --base origin/main [--wiki CHECKOUT]`
-is the `Wiki` step of `pd2rx-ci`'s `ci` job (BRODIABLO/Diablo#2068). It builds the content file for the merge base
+is the `Wiki` step of `pd2rx-ci`'s `register` job (BRODIABLO/Diablo#2068). It builds the content file for the merge base
 and for the head, with the in-game pages and the website for the head, and names the sections that differ. It fails
 when:
 
