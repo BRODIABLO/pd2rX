@@ -19,7 +19,8 @@ from wiki.topics import mechanics  # noqa: E402
 
 PAGE = (Path(__file__).parent / "test_wiki_mechanics_general.wiki").read_text(encoding="utf-8")
 # the lines of PAGES-READY.md's "General Changes" corrections table, one number per row
-ROWS = (12, 39, 40, 41, 42, 50, 59, 60, 62, 64, 65, 84, 90, 91, 98, 107, 107, 122, 131, 135, 137, 139, 171, 231, 234)
+# A row whose wiki line is true has no correction: 137 since #2178
+ROWS = (12, 39, 40, 41, 42, 50, 59, 60, 62, 64, 65, 84, 90, 91, 98, 107, 107, 122, 131, 135, 139, 171, 231, 234)
 # the same for its "Game Mechanics" table; 135 and 170 and 371 and 481 are more than one change
 GAME_PAGE = (Path(__file__).parent / "test_wiki_mechanics_game.wiki").read_text(encoding="utf-8")
 GAME_ROWS = (8, 9, 31, 39, 81, 85, 90, 135, 135, 170, 170, 294, 298, 300, 334, 371, 371, 382, 392, 401, 426,
