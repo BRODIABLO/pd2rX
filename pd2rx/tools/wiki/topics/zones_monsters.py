@@ -133,10 +133,13 @@ def terror(context):
     rows[1:] = sorted(rows[1:], key=lambda row: row[0])
     return [{"type": "ul", "items": [
         "D2R's Terror Zones stand in for PD2's Corrupted Zones. One group of zones is terrorized at a time, and the "
-        f"group changes every {config['zone_duration_minutes']} minutes.",
-        "They appear in all three difficulties, ladder and non-ladder, and have no Heralds.",
-        f"Monsters give {defaults[0]['boost_experience_percent']}% more experience. Their level stays within "
-        f"{bounds[0]}, {bounds[1]} and {bounds[2]}.",
+        f"group changes every {config['zone_duration_minutes']} minutes, also during a game.",
+        "They appear in all three difficulties, ladder and non-ladder, and have no Heralds. A game has them once Eve "
+        "of Destruction is completed in that difficulty, and completing it starts the zone in the same game.",
+        f"Monsters there are {defaults[0]['boost_level']} levels above the level the host had on joining, held to "
+        f"{bounds[0]}, {bounds[1]} and {bounds[2]}, and never below their normal level. They give "
+        f"{defaults[0]['boost_experience_percent']}% more experience. The number of monsters does not change.",
+        "PD2 picks its Corrupted Zone once per game, in Hell only, and raises it to level 85.",
         "Monsters in an active Terror Zone can drop the Talisman of Transgression, the Worldstone Shard and T1 maps.",
         f"There are {len(config['zones'])} groups."]},
         {"type": "table", "rows": rows}]

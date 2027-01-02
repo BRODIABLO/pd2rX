@@ -27,6 +27,22 @@ while [ -f "$FIXTURE/hold" ]; do sleep 0.1; done
 exit 0
 """
 
+# A remote helper that, like git's own for HTTPS, is handed the refspec after the gate and resolves its source then.
+# It sends to the bare remote without a hook, since the gate already ran in the push that called it.
+HELPER = """#!/bin/sh
+while read -r line; do
+    case "$line" in
+        capabilities) printf 'push\\n\\n' ;;
+        list*) git ls-remote "$2" | tr '\\t' ' ' | grep -v ' HEAD$'; echo ;;
+        "push "*) batch=1; spec=${line#push }
+            git -c core.hooksPath=/dev/null push -q "$2" "$spec" >&2 && echo "ok ${spec#*:}" || echo "error ${spec#*:} failed"
+            ;;
+        "") [ -n "$batch" ] || exit 0  # outside a batch, a blank line ends the commands
+            batch=; echo ;;
+    esac
+done
+"""
+
 
 class DetachedPush(unittest.TestCase):
     def setUp(self):
@@ -111,6 +127,88 @@ class DetachedPush(unittest.TestCase):
         self.call()
         self.assertEqual(self.finish(), 1)
         self.assertEqual(self.pushed(), "")
+
+    def like_https(self):
+        """Put the remote behind HELPER: a plain path is sent by the commit the gate read, whatever is asked."""
+        helper = self.folder / "bin" / "git-remote-relay"
+        helper.parent.mkdir()
+        helper.write_text(HELPER, encoding="utf-8", newline="\n")
+        helper.chmod(0o755)
+        self.enterContext(mock.patch.dict(os.environ, PATH=f"{helper.parent}{os.pathsep}{os.environ['PATH']}"))
+        self.git("remote", "set-url", "origin", f"relay::{(self.folder / 'remote.git').as_posix()}")
+
+    def push_and_commit_during_the_gate(self, *argv) -> str:
+        """Start a push, commit while its gate runs, let it end; return the commit the gate read."""
+        checked = self.git("rev-parse", "HEAD")
+        (self.folder / "hold").write_text("", encoding="utf-8")
+        self.assertEqual(self.call(*argv), 0, self.output)
+        deadline = time.monotonic() + 60
+        while "gate: running" not in self.text(".log"):
+            self.assertLess(time.monotonic(), deadline, "the gate did not start")
+            time.sleep(0.1)
+        self.git("commit", "-q", "--allow-empty", "-m", "during the gate")
+        (self.folder / "hold").unlink()
+        self.assertEqual(self.finish(), 0, self.text(".log"))
+        return checked
+
+    def test_a_commit_made_during_the_gate_stays_local_and_the_last_line_says_so(self):
+        self.like_https()
+        checked = self.push_and_commit_during_the_gate()
+        self.assertEqual(self.pushed(), checked)
+        newer = self.git("rev-parse", "HEAD")[:8]
+        for text in (self.output, self.text(".log")):
+            last = text.strip().splitlines()[-1]
+            self.assertIn("stays local", last)
+            self.assertIn(newer, last)
+        self.assertEqual(self.git("rev-parse", "--abbrev-ref", "work@{upstream}"), "origin/work")
+
+    def test_a_push_with_nothing_committed_meanwhile_says_nothing_of_it(self):
+        self.assertEqual(self.call(), 0, self.output)
+        self.assertEqual(self.finish(), 0, self.output)
+        self.assertNotIn("stays local", self.output + self.text(".log"))
+        self.assertEqual(self.git("rev-parse", "--abbrev-ref", "work@{upstream}"), "origin/work")
+
+    def test_named_refspecs_are_pinned_too(self):
+        self.like_https()
+        for argv, ref in ((("origin", "work"), "work"), (("origin", "HEAD"), "work"), (("origin",), "work"),
+                          (("-f", "origin", "+HEAD:refs/heads/other"), "other"), (("origin", "work:refs/heads/full"), "full")):
+            with self.subTest(argv=argv):
+                checked = self.push_and_commit_during_the_gate("--", *argv)
+                self.assertEqual(self.git("ls-remote", "origin", f"refs/heads/{ref}").split("\t")[0], checked)
+        self.assertEqual(self.git("for-each-ref", "--format=%(upstream)", "refs/heads/work"), "")  # no -u asked
+
+    def test_what_can_only_be_pushed_by_name_is_refused(self):
+        for argv in (("--all", "origin"), ("--mirror", "origin"), ("origin", "refs/heads/*:refs/heads/*"), ("origin", ":")):
+            self.assertEqual(self.call("--", *argv), 2, argv)
+        self.assertIsNone(self.record())
+
+    def test_a_destination_git_would_have_to_look_up_is_refused(self):
+        # git expands these against the remote's refs: HEAD:v1 updates a remote tag v1, not a branch
+        for spec in ("HEAD:v1", "work:heads/foo", "+HEAD:other"):
+            self.assertEqual(self.call("--", "origin", spec), 2, spec)
+            self.assertIn("in full", self.output.strip().splitlines()[-1])
+        self.assertIsNone(self.record())
+
+    def test_the_remote_of_the_repo_option_is_the_one_pushed_to(self):
+        other = self.folder / "other.git"
+        self.git("init", "-q", "--bare", str(other))
+        self.git("remote", "add", "other", str(other))
+        for argv in (("--repo=other",), ("--repo", "other")):
+            with self.subTest(argv=argv):
+                self.git("commit", "-q", "--allow-empty", "-m", argv[0])
+                self.assertEqual(self.call("--", *argv), 0, self.output)
+                self.assertEqual(self.finish(), 0, self.text(".log"))
+                self.assertEqual(self.git("ls-remote", "other", "refs/heads/work").split("\t")[0],
+                                 self.git("rev-parse", "HEAD"))
+                self.assertEqual(self.pushed(), "")
+
+    def test_a_deletion_and_a_tag_are_passed_on(self):
+        self.git("tag", "-a", "v1", "-m", "v1")
+        for argv in (("origin", "work", "work:refs/heads/gone", "v1"), ("origin", ":gone"), ("--delete", "origin", "work")):
+            self.assertEqual(self.call("--", *argv), 0, self.output)
+            self.assertEqual(self.finish(), 0, self.text(".log"))
+        self.assertEqual(self.git("ls-remote", "--heads", "origin"), "")
+        self.assertIn(self.git("rev-parse", "v1") + "\trefs/tags/v1", self.git("ls-remote", "origin"))
 
     def test_skipping_the_gate_is_refused(self):
         for flag in ("--no-verify", "--no-veri"):
