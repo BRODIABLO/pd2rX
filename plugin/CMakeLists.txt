@@ -14,6 +14,12 @@ if(MSVC AND DEFINED ENV{PD2R_MSVC_MP})
 	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/MP$ENV{PD2R_MSVC_MP}>)
 endif()
 
+if(MSVC AND MSVC_VERSION GREATER_EQUAL 1950)
+	# pd2rX: Visual Studio 2026 (seen with 19.52) miscompiles at /O2: a 16-byte member cleared with `= {}` after a struct
+	# copy still reads as its old value. guest_progress_check fails without this. Try it without on a newer compiler.
+	add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/d2SSAOptimizer->)
+endif()
+
 function(core_options target)
 	if(MSVC)
 		target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4 /permissive- /EHsc /utf-8>)
