@@ -679,7 +679,6 @@
     "checked": [
       "Cooldown",
       "Number of Valkyries can be increased",
-      "Pierce: +2% Lightning Resistance Pierce per Level",
       "Power Strike: +20% Lightning (& Nova) Damage per Level",
       "Critical Strike",
       "Note: Valkyries are given"
@@ -966,8 +965,6 @@
     "checked": [
       "Maximum Number of Spirits",
       "Number of Spirits can be increased",
-      "Carrion Vine: +12 Life Replenish per Level",
-      "Solar Creeper: +12 Life Replenish per Level",
       "Charges sources"
     ],
     "why": "skills.txt Oak Sage aurastatcalc2 *12, petmax; runes Heart of the Oak; uniqueitems Spirit Keeper, Nature's Peace."

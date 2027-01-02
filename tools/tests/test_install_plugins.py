@@ -234,7 +234,7 @@ class InstallHarness(unittest.TestCase):
     def run_install(self, fail="", *extra, data=True):
         return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.repo / "tools" / "install.ps1"),
                                "-Game", str(self.game), *(["-Data", str(self.repo)] if data else []), "-Toolkit", str(KIT), *extra],
-                              env=dict(self.env, FAKE_FAIL=fail), capture_output=True, text=True)
+                              env=dict(self.env, FAKE_FAIL=fail), cwd=self.tmp, capture_output=True, text=True)
 
     def calls(self):
         return self.log.read_text().splitlines() if self.log.exists() else []

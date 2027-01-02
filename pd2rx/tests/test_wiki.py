@@ -19,6 +19,8 @@ from wiki import content, corrections, markup, menu, site, source  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import druid_elemental, runewords  # noqa: E402
 
+CHILD_READS = ("pd2rx/tools/", "pd2rx/tests/fixtures/wiki/")  # the builds these tests start (pd2rx/tools/proofs.py)
+
 SAMPLE = (ROOT / "pd2rx/tests/fixtures/wiki/Sample_Skills.wiki").read_text(encoding="utf-8")
 
 
@@ -470,7 +472,7 @@ class Site(Samples):
             self.assertIn('<li><a href="All_Druid_Skills.html">Druid</a></li>', menu)
             self.assertIn('<li><a href="index.html">Main Page</a></li>', menu)
             dimmed = re.findall(r'<span class="no"[^>]*>([^<]*)</span>', menu)
-            self.assertEqual(dimmed, ["Maps", "Warlock", "Mercenary Skills"])
+            self.assertEqual(dimmed, ["Maps", "Armor Bases", "Warlock", "Mercenary Skills"])
         for name in self.written:
             if name.endswith((".html", ".js")):
                 for left_out in ("Guilds", "Dueling", "PvP", "Support FAQ", "Bugs", "Ladder"):
