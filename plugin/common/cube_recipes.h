@@ -83,6 +83,9 @@ inline void __cdecl Copy(const D2RL::PluginContext* context, const D2RL::Lifecyc
 			plog::Warn("cube recipes: bank %u rows are %u bytes, not %d; its recipes are off", bank, view.rowSize,
 			           d2r::rva::CubeRecordSize);
 		} else {
+			if (view.rowCount == 0) {
+				plog::Warn("cube recipes: bank %u is empty; its recipes are off", bank);
+			}
 			copy = std::make_shared<const Table>(static_cast<const uint8_t*>(view.rows), view.rowCount);
 		}
 		const std::scoped_lock lock(g_state.guard);

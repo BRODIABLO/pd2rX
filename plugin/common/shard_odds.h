@@ -152,7 +152,7 @@ inline auto TargetText(const Plan& plan, const std::vector<Row>& rows, Target ta
 	const std::string noun = target.map ? "map" : "item";
 	const std::string lost = target.filled ? ", socketed items are lost" : "";
 	line(Kind::Magic, Red, "Replaced by a magic " + noun + lost);
-	line(Kind::Rare, Red, "Replaced by a random rare" + lost);
+	line(Kind::Rare, Red, std::string("Replaced by a random rare with ") + (target.socketless ? "a corrupted bonus" : "sockets or a corrupted bonus") + lost);
 	line(Kind::Set, Red, "Replaced by a set " + noun + lost);
 	line(Kind::Unique, target.map ? Gold : Red, "Replaced by a unique " + noun + lost);
 	line(Kind::Sockets, White, target.socketless ? "No change" : "Adds sockets");

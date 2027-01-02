@@ -49,7 +49,7 @@ software cursor the hand stays. If the tables are not found, the log says so and
 
 | Line | Outcome |
 |---|---|
-| Replaced by a random rare | a rare of the same base, ethereal if the old weapon or armor was; the old item and everything in its sockets are gone |
+| Replaced by a random rare with sockets or a corrupted bonus | a rare of the same base with one more corruption result on it ([below](#the-bonus-of-a-new-rare)), ethereal if the old weapon or armor was; the old item and everything in its sockets are gone. An item that can never have sockets only says "a corrupted bonus" |
 | Replaced by a magic item | Annihilus only: a magic small charm |
 | Replaced by a unique map | tier 1 to 3 maps, 1% |
 | Adds sockets | items without sockets that can have them |
@@ -59,6 +59,20 @@ software cursor the hand stays. If the tables are not found, the log says so and
 The shard's own description has the same odds: white boots, gloves and belts turn into a random rare half the time, and nothing happens the other half.
 
 A mirrored item, an item already corrupted, a white map, a unique map, a stack of more than one map and an item in a locked inventory row are refused. A refused item stays in its cell.
+
+## The bonus of a new rare
+
+A rare made by a Worldstone Shard also gets a corruption result, as in PD2 (BRODIABLO/Diablo#2086). The rule, read from PD2's
+code, is in [shard-rare-bonus.md](../pd2/shard-rare-bonus.md). It is the same whatever the old item was:
+
+- The game rolls 250 to 999 on the rows for a magic or better item, so the rare result cannot come up again.
+- A rare without sockets gets sockets a third of the time (250 of 750 rolls) if its rows have them. Otherwise it gets a bonus.
+- A rare that came with sockets, a belt, gloves, boots, a ring or an amulet always gets a bonus.
+- If it rolls sockets its base cannot have, it gets nothing more. It is corrupted all the same.
+
+The Cube and the right click use the same code (`common/rare_bonus.h`, `common/rare_bonus_walk.h`). It makes the rare without the
+mark its row carries, then puts the bonus row's mods on. If no row matches, the rare gets the row's own mark. Maps that turn
+unique and the magic small charm from Annihilus do not take part.
 
 ## Common rolls
 
@@ -118,7 +132,8 @@ roll and refusal; every log line starts with `shard:`.
 ## Checks
 
 `shard_odds_check` covers the odds on the committed cubemain.txt, ethereal items included, and `shard_channel_check` covers the
-guest channel. `ethereal_corruption_check` covers the row's `eth` flag.
+guest channel. `ethereal_corruption_check` covers the row's `eth` flag. `rare_bonus_check` covers the new rare's
+roll. The new rare's bonus is not checked in game yet.
 
 Checked in single player on D2RLoader 1.4.2 (2026-12-22): replaced, sockets and bonus results, tier 1 to 3 maps, throwing
 weapons, the refusals, and the saved items and shard counts after a rejoin. A corrupted Annihilus applies its new stats

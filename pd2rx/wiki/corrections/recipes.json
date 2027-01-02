@@ -113,14 +113,6 @@
   },
   {
     "page": "Corruptions",
-    "section": "Equipment Corruptions",
-    "wiki_sha": "60ffa5382a3286fb",
-    "find": "If the corrupted item becomes a random <span class=\"d2-yellow\">rare</span>, it will be corrupted with either sockets or a corruption modifier in addition to its normal attributes. If the original item was ethereal, the item it becomes will also be ethereal. Corrupted items cannot be corrupted again, but they can be modified by nearly all other [[recipes]].",
-    "text": "A corrupted item that becomes a random rare gets no sockets or corruption modifier on top. An ethereal item that becomes a rare stays ethereal. Corrupted items cannot be corrupted again, but nearly all other recipes still modify them.",
-    "why": "Seen in game with a right-click and with the Cube; cubemain rows 220 and 274-306; ethereal: BRODIABLO/Diablo#2181."
-  },
-  {
-    "page": "Corruptions",
     "section": "Equipment Corruption Modifiers",
     "wiki_sha": "f0238ae35e5041e5",
     "find": "Boots have a 38% chance to get a \"Resist\"-Modifier.",
