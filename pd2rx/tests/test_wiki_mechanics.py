@@ -19,7 +19,8 @@ from wiki.topics import mechanics  # noqa: E402
 
 PAGE = (Path(__file__).parent / "test_wiki_mechanics_general.wiki").read_text(encoding="utf-8")
 # the lines of PAGES-READY.md's "General Changes" corrections table, one number per row
-ROWS = (12, 39, 40, 41, 42, 50, 59, 60, 62, 64, 65, 84, 90, 91, 98, 107, 107, 122, 131, 135, 137, 139, 171, 231, 234)
+# A row whose wiki line is true has no correction: 137 since #2178
+ROWS = (12, 39, 40, 41, 42, 50, 59, 60, 62, 64, 65, 84, 90, 91, 98, 107, 107, 122, 131, 135, 139, 171, 231, 234)
 # the same for its "Game Mechanics" table; 135 and 170 and 371 and 481 are more than one change
 GAME_PAGE = (Path(__file__).parent / "test_wiki_mechanics_game.wiki").read_text(encoding="utf-8")
 GAME_ROWS = (8, 9, 31, 39, 81, 85, 90, 135, 135, 170, 170, 294, 298, 300, 334, 371, 371, 382, 392, 401, 426,
@@ -91,8 +92,34 @@ class Wikitext(unittest.TestCase):
         self.assertIn("==== C ====", found[2][2])
 
 
+# lines added once code or a game check had settled them on both sides
+SHOWN = (
+    "* Targeting monsters has been improved - if you hold the button on an enemy and it dies, most attack skills "
+    "continue instead of your character stopping all actions\n",
+    "* Most active skills can be bound to left click, including auras, curses and Teleport. Self-buffs (Energy "
+    "Shield, Enchant, the cold armors, Fade), most summons, Werewolf and Werebear, Shout, Battle Orders, Battle "
+    "Command and most Assassin traps can only be bound to right click.\n",
+    "* You can carry several Wirt's Legs at once.\n",
+    "(activates the skill when the key is pressed rather than just switching to the skill)\n",
+    "* Options for auto-partying\n",
+    "* Chat log persists between games\n",
+    "* Item names on the ground can stay on, or be shown with the Show Items key.\n",
+    "* The red portal to Nihlathak's Temple in Harrogath near Anya no longer closes permanently",
+    "at least its required level + 7: item level 13 for level 6 skills, 19 for 12, 25 for 18, 31 for 24 and 37 for 30",
+    "Level 1 skills can roll at any item level. Warlock items are the exception: they keep Diablo II: "
+    "Resurrected's own roll.",
+    "(Holy Shield, Smite, most Barbarian combat skills, Poison Strike on Necromancer shields)",
+    "to mercenaries and pets, and can be further reduced by Physical Damage Reduction",
+    "* Dolls have a small delay before exploding when killed\n",
+    "* Traps and Shadows no longer reduce the number of champion and unique packs that spawn nearby\n",
+    "* Auras no longer change the speed of a Charge already under way\n",
+    "* Cloak of Shadows can be cast at the Ancients on Arreat Summit, but not in the Pandemonium Event areas, at "
+    "Uber Tristram, in the arenas of the Diablo Clone, Rathma and Lucion, or in some endgame maps\n",
+)
+
+
 class GeneralChangesCorrections(unittest.TestCase):
-    TITLE, TEXT, SHEET = "General Changes", PAGE, ROWS
+    TITLE, TEXT, SHEET, SHOWN = "General Changes", PAGE, ROWS, SHOWN
 
     def setUp(self):
         path = ROOT / "pd2rx/wiki/corrections/mechanics.json"
@@ -101,6 +128,12 @@ class GeneralChangesCorrections(unittest.TestCase):
     def test_every_row_of_the_fact_sheet_has_its_correction(self):
         found = (re.match(r"PAGES-READY line (\d+):", e["why"]) for e in self.entries)
         self.assertEqual(Counter(int(m[1]) for m in found if m), Counter(self.SHEET))
+
+    def test_the_settled_lines_are_shown(self):
+        shown = "".join(corrections.apply(body, [e for e in self.entries if e["section"] == (name or mechanics.INTRO)])[0]
+                        for _level, name, body in wikitext.sections(self.TEXT))
+        for text in self.SHOWN:
+            self.assertIn(text, shown)
 
     def test_each_correction_applies_once_to_the_page(self):
         left = list(self.entries)
@@ -118,6 +151,8 @@ class GeneralChangesCorrections(unittest.TestCase):
 
 class GameMechanicsCorrections(GeneralChangesCorrections):
     TITLE, TEXT, SHEET = "Game Mechanics", GAME_PAGE, GAME_ROWS
+    SHOWN = ("The exceptions are the Diablo Clone and its minions, Rathma, Mendeln, "
+             "Rathma's Conjured Souls, the Void Knights, and [[Lucion]] and its minions.",)
 
     def page_blocks(self):
         found = []
@@ -142,6 +177,10 @@ BREAKPOINT_PAGE = (Path(__file__).parent / "test_wiki_mechanics_breakpoints.wiki
 
 class BreakpointCorrections(GeneralChangesCorrections):
     TITLE, TEXT = "Breakpoints", BREAKPOINT_PAGE
+    # the Act 2 mercenary's Jab: frames 26 to 2, its first and its second hit
+    SHOWN = tuple("! %s\n|%s\n" % (hit, "||".join(" %s " % v for v in row)) for hit, row in (
+        ("Hit 1", [""] * 19 + [-20, -16, 0, 25, 67, ""]),
+        ("Hit 2 (from the start of the attack)", [""] * 14 + [-20, -17, -9, 0, 13, 29, 50] + [""] * 4)))
 
     def test_every_row_of_the_fact_sheet_has_its_correction(self):
         # PAGES-READY.md's Breakpoints tables became one correction per changed wiki line

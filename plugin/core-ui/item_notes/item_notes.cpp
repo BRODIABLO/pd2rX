@@ -252,10 +252,9 @@ auto ReadMapValue(D2RL::UnitHandle player, int stat) noexcept -> int {
 	           : 0;
 }
 
-auto ReadValue(D2RL::UnitHandle unit, int stat) noexcept -> int {
+auto ReadValue(D2RL::UnitHandle unit, int stat, D2RL::Stats::ValueKind kind = D2RL::Stats::ValueKind::Effective) noexcept -> int {
 	int32_t value = 0;
-	return stat >= 0 && g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, D2RL::Stats::ValueKind::Effective,
-	                                      &value) == D2RL::Stats::Result::Success
+	return stat >= 0 && g_stats->readStat(g_context, unit, static_cast<uint32_t>(stat), 0, kind, &value) == D2RL::Stats::Result::Success
 	           ? value
 	           : 0;
 }
@@ -473,29 +472,6 @@ auto HolyShieldPercent(D2RL::UnitHandle player) noexcept -> int {
 	           : 0;
 }
 
-// The values the map limits depend on, by itemstatcost.txt row; maximum life and replenish life are in 1/256 as the game
-// stores them
-template <typename Read>
-auto CharacterStats(Read&& read) noexcept -> notes::maps::Character {
-	constexpr int Dexterity = 2, MaxLife = 7, ItemDefensePercent = 16, Defense = 31, FireRes = 39, MaxFireRes = 40, LightRes = 41,
-	              MaxLightRes = 42, ColdRes = 43, MaxColdRes = 44, Replenish = 74, HitRecovery = 99, SkillDefensePercent = 171,
-	              DefenseOverride = 182;
-	notes::maps::Character out;
-	out.maxLife256 = read(MaxLife);
-	out.replenish = read(Replenish);
-	out.hitRecovery = read(HitRecovery);
-	out.fireRes = read(FireRes);
-	out.coldRes = read(ColdRes);
-	out.lightRes = read(LightRes);
-	out.maxFireRes = read(MaxFireRes);
-	out.maxColdRes = read(MaxColdRes);
-	out.maxLightRes = read(MaxLightRes);
-	out.baseDefense = read(Defense) + read(Dexterity) / 4;
-	out.defensePercent = read(SkillDefensePercent) + read(ItemDefensePercent);
-	out.defenseOverride = read(DefenseOverride);
-	return out;
-}
-
 // The local player without the map they are in, resistances as the character screen shows them in Hell
 auto ReadCharacter() noexcept -> notes::maps::Character {
 	notes::maps::Character out;
@@ -507,14 +483,16 @@ auto ReadCharacter() noexcept -> notes::maps::Character {
 	    g_units->getPlayerInfo(g_context, player, &info) != D2RL::Units::Result::Success) {
 		return out;
 	}
-	out = CharacterStats([player](int stat) noexcept { return ReadValue(player, stat); });
+	out = notes::maps::CharacterStats([player](int stat) noexcept { return ReadValue(player, stat); },
+	                                  [player](int stat) noexcept { return ReadValue(player, stat, D2RL::Stats::ValueKind::Native); });
 	out.classId = static_cast<int>(info.classId);
 	out.level = static_cast<int>(info.level);
 	out.fireRes += notes::maps::HellResistPenalty;
 	out.coldRes += notes::maps::HellResistPenalty;
 	out.lightRes += notes::maps::HellResistPenalty;
 	out.defensePercent += HolyShieldPercent(player);
-	g_fromMap = CharacterStats([player](int stat) noexcept { return ReadMapValue(player, stat); });
+	const auto fromMap = [player](int stat) noexcept { return ReadMapValue(player, stat); };
+	g_fromMap = notes::maps::CharacterStats(fromMap, fromMap);
 	return notes::maps::WithoutMap(out, g_fromMap);
 }
 
