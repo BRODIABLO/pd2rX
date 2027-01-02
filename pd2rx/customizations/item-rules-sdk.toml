@@ -85,3 +85,6 @@ file = "docs/research/items/item-prices.md"
 contains = ["now the SDK vendor price listener"]
 why = "The research note names how the repair cap is applied now."
 verify = "Read the note."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

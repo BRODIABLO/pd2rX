@@ -821,3 +821,9 @@ key = { Sound = "weapon_onehandswingsmall_hd_6" }
 cells = { "Volume Min" = "255", "Volume Max" = "255" }
 why = "BKVince's swing is vanilla's audio 6 dB quieter; as in BKVince, the row plays it at volume 255 (vanilla 108-142)."
 verify = "Swing a small one-handed weapon: the swing is about as loud as vanilla's."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Heroes and weapons have new hurt, death and swing sounds."

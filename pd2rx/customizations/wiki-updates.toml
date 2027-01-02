@@ -7,3 +7,6 @@ file = ".github/workflows/wiki-updates.yml"
 contains = ["name: wiki-updates", "pd2rx/tools/wiki_updates.py switch", "steps.switch.outputs.on == 'true'", "PD2RX_WIKI_TOKEN"]
 why = "Follows the PD2 wiki once a day, once pd2rx/wiki/updates.json switches it on (BRODIABLO/Diablo#2079)."
 verify = "With the switch off, a manual run of wiki-updates runs only the Switch step."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

@@ -18,3 +18,10 @@ file = "tools/tests/test_alt_skins.py"
 deleted = true
 why = "PD2R's test checks PD2R's 23-row table and 1 / N odds, which pd2rX's alt_skins.cpp replaces; pd2rx/tests/test_alt_skins.py checks pd2rX's table, sprites and odds."
 verify = "python -m unittest pd2rx/tests/test_alt_skins.py passes."
+
+[[wiki]]
+page = "Drops"
+section = ""
+mark = "changed"
+text = "29 uniques and Natalya's Shadow can drop with a rare alternate inventory skin."
+pd2r = "PD2's 23 uniques can drop with an alternate skin"

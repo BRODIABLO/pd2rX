@@ -23,3 +23,6 @@ file = "release.toml"
 contains = ["Saves played on this version may not load in an older pd2rX build."]
 why = "PD2R's notice names PD2R 0.3.x and 0.4.0, which no pd2rX player has."
 verify = "The launcher shows this notice before it installs pd2rX."
+
+[[wiki]]
+skip = "release tooling, nothing a player sees"

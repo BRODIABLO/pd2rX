@@ -133,3 +133,10 @@ file = "docs/pd2/patch-table/missing-features.md"
 contains = ["Built: `plugin/core-rules/item/affix_counts.cpp`"]
 why = "#1829's magic affix rule is built."
 verify = "The #1829 line names item/affix_counts.cpp."
+
+[[wiki]]
+page = "Drops"
+section = ""
+mark = "changed"
+text = "Magic and rare items get the PD2 number of affixes for their type and item level."
+pd2r = "the Progressive Affixes companion sets the affix counts"

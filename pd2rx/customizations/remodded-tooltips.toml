@@ -844,3 +844,9 @@ key = { id = 11076 }
 cells = { enUS = "ÿc2Armor:ÿc0" }
 why = "Remodded gem tooltips: slot label in green, the bonus in white. pd2rX ships vanilla's item-gems.json (pd2rx/vanilla/strings/ is its baseline) for these four labels."
 verify = "A gem or rune tooltip shows Weapons:, Armor:, Helms: and Shields: in green and each bonus in white."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Item tooltips use ReMoDDeD styling."

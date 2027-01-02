@@ -21,3 +21,6 @@ file = "docs/research/maps/map-stacking.md"
 contains = ['## #1707: a rolled Tier 4 map dropped on its stored slot was lost']
 why = "Records the cause of the lost map and what else the map code test decides. (BRODIABLO/Diablo#1707)"
 verify = "python pd2rx/tools/check_customizations.py"
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

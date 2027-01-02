@@ -57,6 +57,16 @@ with `pages.icon_file`. A
 topic's `kind` names the module there that draws its entries (`site/<kind>.py`). Topics
 with the same `all_page` share one "All" page; its `sections` without a page are dimmed.
 
+PD2R marks (BRODIABLO/Diablo#2221): `site` and `game` run the builder on the tables of the merged PD2R commit too
+(`upstream` in `pd2rx/customizations.toml`; a tree without that file gets no marks) and marks what differs as new or
+changed, with PD2R's value (`pd2r.py`). A renderer prints `{{pd2r..}}` tokens as they are (`new_mark` and `fact_mark`
+in `site/page.py` and `game/pages.py`). The website's page shell and the in-game `plain` turn them into words; an
+in-game cell too narrow for words shows `*` with a footnote (`footnotes`). Each marked page explains the mark once; in
+game that block at the top also holds the register's words and "PD2R also has" (`headnotes`). The pages of our own
+(kind `prose`) are not compared. The reference holds the same imported text and
+corrections as our build, so on the zone and monster pages only what comes from the tables gets a mark. A topic's names must not depend on strings pd2rX renames, or the two builds do not
+pair.
+
 Pages of our own (BRODIABLO/Diablo#2214):
 
 - `wiki_page: null` (on a page or an `all_page`): the PD2 wiki lacks it, so no "PD2 Wiki Page" tab and no credit of
@@ -97,6 +107,8 @@ page whose topic has that `all_page`, and lists its trees while one of them is o
 Contents entries come from a page's `Column.marks`, so a new page kind only adds its marks. Each entry sends
 `PanelManager:OpenPanel:pd2rx-wiki/<Page>/<n>`, and the page holds an invisible widget `S<n>` as tall as the view at
 section n. Any button may send that message, for another page too. Menu and Contents have their own scroll views.
+A Contents name is never under `CONTENTS_SMALLEST` (24 points, BRODIABLO/Diablo#2249): a longer one wraps in the same
+text widget, in as few lines as it takes, and its button covers them all.
 A page grows by one widget for each written menu entry of its group and two for each group; with every planned page the
 Druid Elemental page comes to 966 of 1,000 widgets (wiki text of 2026-12-31).
 
@@ -117,6 +129,9 @@ no entry there. The console command `core-ui` prints its counters.
 For `/<n>` it gives `S<n>` the focus, which makes D2R scroll it into view (PluginSDK has no scroll call), and takes the
 focus off again. On a page that is just opening this waits for the next UI update, together with the menu's scroll to its
 current entry. Choosing another page or closing the wiki drops the wait.
+
+D2R keeps a closed page's scroll position, so an opening without `/<n>` scrolls the page to its top: `S0` moves to the
+view's top edge, gets the focus and moves back. A page without any section would keep its position.
 
 ## Pull request check
 
@@ -203,6 +218,34 @@ A skill kind that reuses the `skills` drawing has these (BRODIABLO/Diablo#2214):
 - `pages.skill_page(font, page, icons, color_key=False)` leaves out the in-game color key; the website's key is the
   kind's own `key(entries)`.
 - `topics/druid_elemental.py imported(context, entry, body, page=...)` reads another wiki page's section.
+
+## A page group adds marks
+
+What differs from PD2R in the tables needs nothing from a page group. Set `entry["key"]` where an entry's name is not
+unique or is a string pd2rX renames, and in a renderer print `new_mark` and `fact_mark` where the comparison sets
+`pd2r_new` and `pd2r_facts`. The website's heading mark, "PD2R also has" and `rules` are drawn for every kind; in game a renderer prints its
+heading's `new_mark`, and the rest is drawn for it.
+
+A change the tables do not show (a plugin rule, a right click) is written by its own register file, one `[[wiki]]`
+table per page that has to say it (`pd2rx/tools/wiki/rules.py`):
+
+```
+[[wiki]]
+page = "RWHelms"      # content page id
+section = "Bulwark"   # an entry's name; "" is the page's lead
+mark = "changed"      # or "new"
+text = "..."          # short player words, a plain "-", never an em dash
+pd2r = "..."          # PD2R's behavior, only and always with "changed"
+```
+
+`"new"` is only for what PD2R has nothing like: if PD2R does it another way, the mark is `"changed"`.
+
+A change no page has to mention has one table with only `skip = "why"`: tools, CI, a fix players do not see, or numbers
+the table marks already show. A rule without a page of its own goes to its topic page among the "pd2rX Features" pages (the file name in
+`pd2rx/wiki/pages/pd2rx-features/` with spaces, as `Quality of Life`), section `""`.
+
+A section that an existing page lacks stops the site build. A page that is not built yet is listed in `report.json` under
+`unbuilt_rules`. `rules.problems` also names a changed register file without `[[wiki]]`, for the pull request check.
 
 ## Add a correction
 

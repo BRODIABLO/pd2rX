@@ -26,3 +26,6 @@ file = "plugin/tests/multiple_shot_check.cpp"
 contains = ["another target of the same type does not count", "an impact answers for one hit"]
 why = "Runs Multiple Shot's impact match on fake units: owner, target, use once and unreadable units. It fails when the unit id is read at a wrong offset (BRODIABLO/Diablo#1573)."
 verify = "plugin/build.ps1 -Tests runs multiple_shot_check."
+
+[[wiki]]
+skip = "PD2R's behavior, rebuilt on PluginSDK services; no rule changes"

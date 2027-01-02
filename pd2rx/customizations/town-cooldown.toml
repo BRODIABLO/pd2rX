@@ -42,3 +42,10 @@ file = "docs/deviations/08-engine-approximated-2.md"
 contains = ["| Skill cooldowns in town | approximated |"]
 why = "What stays different from PD2: a cooldown carried into or out of town (BRODIABLO/Diablo#2184)."
 verify = "Read the row."
+
+[[wiki]]
+page = "Quality of Life"
+section = ""
+mark = "changed"
+text = "Skill cooldowns do not block casting in town, except for Werewolf, Werebear and Vampire Form."
+pd2r = "skill cooldowns also count in town"

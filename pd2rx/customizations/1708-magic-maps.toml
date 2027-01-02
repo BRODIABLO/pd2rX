@@ -68,3 +68,17 @@ key = { id = 50990 }
 cells = { enUS = "ÿc4Sold by:ÿc0 Anya\nMonsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", zhTW = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", deDE = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", esES = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", frFR = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", itIT = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", koKR = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", plPL = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", esMX = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", jaJP = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", ptBR = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", ruRU = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses", zhCN = "Monsters have +100% increased health\nMonsters deal +40% damage\n-50% base monster density\nMonsters grant +100% experience\nMonsters have +100% chance to drop additional items\n \nCube with a map to add fortify bonuses" }
 why = "PD2's Orb of Fortification text has the line 'Monsters have +100% chance to drop additional items' (BRODIABLO/Diablo#1708)."
 verify = "Legacy graphics: hover the orb."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "Maps can be magic again, as in PD2."
+pd2r = "maps are never magic"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Magic maps"
+mark = "changed"
+text = "Maps can be magic again, as in PD2."
+pd2r = "maps are never magic"

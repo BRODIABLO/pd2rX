@@ -262,15 +262,18 @@ def block(context, row, code):
 def alt_skins(context):
     """The unique and set rows of the alternate skin table."""
     path = context.gen.tables.root / ALT_SKINS
-    return set(re.findall(r'\{(?:true|false), "([^"]+)",', path.read_text(encoding="utf-8"))) if path.is_file() else set()
+    return set(re.findall(r'\{(?:(?:true|false), )?"([^"]+)", \d+,', path.read_text(encoding="utf-8"))) if path.is_file() else set()
 
 
 def mark_alt_skins(context, entry, skinned):
     """Says it on the items the entry's own wiki notes do not."""
     said = any("lternate skin" in note["text"] for note in entry.get("imported", {}).get("notes", []))
     for item in entry["blocks"]:
-        if item.pop("row", None) in skinned and not said:
-            item["meta"].append(ALT_SKIN_LINE)
+        if item.pop("row", None) in skinned:
+            if said:
+                entry["alt_skin"] = True  # for `pd2r.compare`, which reads no wiki note
+            else:
+                item["meta"].append(ALT_SKIN_LINE)
 
 
 def tell_apart(entries):

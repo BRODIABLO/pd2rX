@@ -153,7 +153,7 @@ class ReviewTests(unittest.TestCase):
         rarity = {r["description"].rsplit(" ", 1)[1]: "map-glob-monsterrarity" in r.values() for r in rows}
         self.assertEqual([name for name, has in rarity.items() if has], ["warlock"])
         [warlock] = [row for row in ears if "Warlock" in row[0]]
-        self.assertIn("{pd2rX}", warlock[0])
+        self.assertIn("{{pd2rx:new}}", warlock[0])
         for line in ("+10% Monster Rarity", "+8% of Physical Damage as extra Magic Damage",
                      "-10% Attack and Cast Speed"):
             self.assertIn(line, warlock[2])

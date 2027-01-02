@@ -61,3 +61,6 @@ file = "plugin/tests/guest_slots_check.cpp"
 contains = ['a repeated request is not run again']
 why = "Checks that refusals, repeats, late replies and disconnects lose and double nothing. (BRODIABLO/pd2rX#114)"
 verify = "plugin/build.ps1 -Tests runs guest_slots_check and item_moves_check and they pass."
+
+[[wiki]]
+skip = "plugin internals, nothing a player sees"

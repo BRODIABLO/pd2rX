@@ -24,3 +24,6 @@ file = "docs/deviations/10-gate-monstats2.md"
 contains = ["`monstats2.necroarcher.Utrans*`"]
 why = "Gate pattern that covers the three cells under the deviation row above."
 verify = "python -m unittest tools.tests.test_upstream_reference passes."
+
+[[wiki]]
+skip = "crash fix"

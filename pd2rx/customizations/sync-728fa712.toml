@@ -18,3 +18,6 @@ file = "plugin/tests/sub_missile_owner_check.cpp"
 contains = ["the rule takes D2R's srvhit 4"]
 why = "Checks the guard as sdk_functions registers it."
 verify = "plugin/build.ps1 -Tests runs it."
+
+[[wiki]]
+skip = "PD2R merge adaptations; a player rule has its own file"

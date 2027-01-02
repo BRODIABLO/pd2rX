@@ -1,13 +1,14 @@
 """The content file as layout panels in the Dark Cathedral look: menu, page and contents columns."""
 
+import json
 import re
 from itertools import groupby
 from typing import NamedTuple
 
-from .. import marks, menu as site_menu
+from .. import marks, menu as site_menu, pd2r
 from ..properties import counted
 from ..site import renderer_of
-from ..site.runewords import kinds, order
+from ..site.runewords import kinds, order, pd2r_types
 from .groups import CLASS_PAGES, MENU
 
 NS = "pd2rx-wiki"
@@ -32,7 +33,11 @@ MIN_GAP = 18  # between two numbers of neighbouring columns: 6 pixels at 720p
 CREDITS = ("Based on Skorbis", "Ingame Wiki", "(MIT), with work", "by Finkster", "and jeffjks")
 TEXT_CREDIT = ("Text: PD2 Wiki,", "CC BY-SA 4.0")
 FOOTER_SIZE, FOOTER_PITCH = 28, 42
-CONTENTS_PITCH = 56
+CONTENTS_PITCH = 56  # from one Contents entry of one line to the next
+CONTENTS_TEXT, CONTENTS_SIZE = 350, 28  # the room and the point size of a Contents name
+CONTENTS_SMALLEST = 24  # no Contents name is smaller, to be read at 720p; a longer one wraps
+MARKED = re.compile(r'\{\{pd2r|"pd2r_')  # a page with a token or a note of `wiki/pd2r.py` in it
+EXPLAINED = "[New in pd2rX] / [Changed in pd2rX]: compared with PD2R, the mod pd2rX builds on."
 
 
 class Page(NamedTuple):
@@ -51,7 +56,40 @@ def slug(name):
 
 def plain(text):
     """Game text: plain hyphens, and no "~", which reads as a minus sign in the game font."""
-    return re.sub(r"~\s*", "about ", str(text).replace("\u2014", "-").replace("\u2013", "-"))
+    text = pd2r.TOKEN.sub(said, str(text))
+    return re.sub(r"~\s*", "about ", text.replace("\u2014", "-").replace("\u2013", "-"))
+
+
+def said(token):
+    """The words of one pd2r token."""
+    if token[1] is None:
+        return " [New in pd2rX]"
+    return " [Changed in pd2rX" + (f" - PD2R: {token[1]}]" if token[1] else "]")
+
+
+def new_mark(item):
+    """The token of an entry, variant or table that PD2R lacks."""
+    return pd2r.NEW if item.get("pd2r_new") else ""
+
+
+def fact_mark(item, name, show=str):
+    """The token of a number or list that PD2R gives otherwise."""
+    facts = item.get("pd2r_facts", {})
+    return "" if name not in facts else pd2r.was("none" if facts[name] is None else show(facts[name]))
+
+
+def headnotes(topic, page):
+    """The top of a page with marks: what they mean, the register's words, and what only PD2R has. Two text blocks at
+    most, so that a page at the widget limit keeps its room."""
+    if not MARKED.search(json.dumps(page)) and not page.get("rules"):
+        return []
+    out = [EXPLAINED + (" * = see the note." if topic["kind"] in ("skills", "zones_monsters") else ""), *page.get("rules", [])]
+    for entry in page["entries"]:
+        name = entry["name"] or page["title"]
+        out += [f"{name}: {rule}" for rule in entry.get("rules", [])]
+        if entry.get("pd2r_removed"):
+            out.append(f"{name}{pd2r.was('')} PD2R also has: " + "; ".join(entry["pd2r_removed"]))
+    return out
 
 
 def widget(kind, name, fields, children=None):
@@ -106,6 +144,18 @@ class Column:
         self.text(x, y, width, height, "\n".join(lines), color, size, top=True)
         return height
 
+    def head(self, paragraphs):
+        """Wrapped text above everything laid out so far; its first paragraph is larger, to be read at 720p."""
+        top, at = self.y, len(self.children)
+        height = self.block(10, 20, TEXT_WIDTH, paragraphs[:1], LIGHT, 28)
+        if paragraphs[1:]:
+            height += self.block(10, 20 + height, TEXT_WIDTH, paragraphs[1:], LIGHT, 26)
+        height = round(height) + 16
+        for child in self.children[:at]:
+            child["fields"]["rect"]["y"] += height
+        self.marks = [(label, mark + height) for label, mark in self.marks]
+        self.y = top + height
+
     def box(self, x, y, width, height, color):
         self.children.append(box(self.name("R"), x, y, width, height, color))
 
@@ -129,14 +179,17 @@ def runeword_page(font, page):
         column.box(x, top, card, 1, CARD)
         column.box(x, top, card, 3, CRIMSON)
         y = top + 14
-        y += column.line(x + 22, y, inner, entry["name"], GOLD, 38)
+        y += column.line(x + 22, y, inner, entry["name"] + new_mark(entry), GOLD, 38)
         if entry.get("checking"):
             y += column.line(x + 22, y, inner, marks.LABEL, RED, 26)
-        y += column.block(x + 22, y, inner, [" + ".join(entry["runes"])], ORANGE)
-        y += column.block(x + 22, y, inner, [f"Required Level: {entry['required_level']}"], LIGHT)
+        runes = " + ".join(entry["runes"]) + fact_mark(entry, "runes", " + ".join)
+        y += column.block(x + 22, y, inner, [runes], ORANGE)
+        required = f"Required Level: {entry['required_level']}{fact_mark(entry, 'required_level')}"
+        y += column.block(x + 22, y, inner, [required], LIGHT)
         for variant in entry["variants"]:
             excluded = f" (not {kinds(variant['excluded'])})" if variant["excluded"] else ""
             types = f"{entry['sockets']}-Socket {kinds(variant['types'])}{excluded}"
+            types += new_mark(variant) + pd2r_types(variant, entry)
             y += column.block(x + 22, y, inner, [types], LIGHT)
             y += column.block(x + 22, y + 6, inner, [line["text"] for line in variant["lines"]], BLUE) + 6
         for note in notes_of(entry):
@@ -175,6 +228,28 @@ def notes_of(entry):
     return entry.get("imported", {}).get("notes", [])
 
 
+def shown_columns(name, columns):
+    """(the levels a table of levels has a column for, the places of the columns it shows); a counter shows all."""
+    levels = {"Level": LEVELS, "Hard Level": HARD_LEVELS}.get(name)
+    return levels, [i for i, column in enumerate(columns) if levels is None or int(column) in levels]
+
+
+def footnotes(entry):
+    """The words behind each "*" of the entry's tables: a cell has no room for them."""
+    out = []
+    for row in entry["rows"]:
+        if row.get("pd2r_new"):
+            out.append(f"* {row['label']}: new in pd2rX")
+        elif row.get("pd2r_changed"):
+            name, *columns = counted(row)
+            levels, places = shown_columns(name, columns)
+            old = [f"{'level' if levels else name} {columns[place]}: {token[1] or 'none'}" for place in places
+                   if (token := pd2r.TOKEN.search(str(row["values"][place])))]
+            out.append(f"* {row['label']} - PD2R: {', '.join(old)}" if old else
+                       f"* {row['label']}: other than PD2R at levels not shown here")
+    return out
+
+
 def skill_tables(column, entry):
     """One table per run of levels, ours and the wiki's rows of the same levels together."""
     imported = entry.get("imported", {}).get("rows", [])
@@ -187,8 +262,7 @@ def skill_tables(column, entry):
         if not row.get("replaced_by_pd2rx"):
             groups.setdefault(counted(row), []).append((row, look(row)))
     for (name, *columns), rows in groups.items():
-        shown = {"Level": LEVELS, "Hard Level": HARD_LEVELS}.get(name)
-        places = [i for i, column in enumerate(columns) if shown is None or int(column) in shown]
+        shown, places = shown_columns(name, columns)
         # a counter's table (Charges, Consecutive Casts) is one line a row: its columns pass the page's widget limit
         header = name if shown else f"{name}: {' / '.join(columns)}"
         column.y += 6
@@ -200,14 +274,15 @@ def skill_tables(column, entry):
         for number, (row, color) in enumerate(rows):
             if number % 2 == 0:
                 column.box(10, column.y, TEXT_WIDTH, 48, STRIPE)
-            values = [str(row["values"][place]) for place in places]
+            star = "*" if row.get("pd2r_new") or row.get("pd2r_changed") else ""
+            values = [pd2r.TOKEN.sub("*", str(row["values"][place])) for place in places]
             if shown:
-                column.line(24, column.y + 2, LABEL_WIDTH, row["label"], color, 28)
+                column.line(24, column.y + 2, LABEL_WIDTH, row["label"] + star, color, 28)
                 for i, value in enumerate(values):
                     column.line(530 + i * VALUE_WIDTH + MIN_GAP / 2, column.y + 2, VALUE_WIDTH - MIN_GAP, value, color,
                                 28, "center")
             else:
-                column.line(24, column.y + 2, TEXT_WIDTH - 24, f"{row['label']}: {' / '.join(values)}", color, 28)
+                column.line(24, column.y + 2, TEXT_WIDTH - 24, f"{row['label']}{star}: {' / '.join(values)}", color, 28)
             column.y += 48
         column.y += 14
 
@@ -231,23 +306,29 @@ def skill_page(font, page, icons, color_key=True):
         column.children.append(widget("ImageWidget", column.name("I"), {
             "rect": {"x": 10, "y": round(column.y), "scale": 0.9}, "filename": icon_file(entry) if "icons" in entry else icons,
             "frame": entry.get("icon_frame", 0)}))
-        column.line(150, column.y - 4, 900, entry["name"], GOLD, 42)
+        column.line(150, column.y - 4, 900, entry["name"] + new_mark(entry), GOLD, 42)
         if entry.get("checking"):  # on the name's row, at the right edge: it costs no height
             column.line(1070, column.y + 4, TEXT_WIDTH - 1060, marks.LABEL, RED, 30, "right")
         fixed = entry.get("fixed", [])  # ours; the wiki's line of the same label gives way
         ours = {f["label"] for f in fixed}
         facts = [f for f in extra.get("facts", []) if f["label"] not in ours]
         about = [entry["description"][:1].upper() + entry["description"][1:],
-                 f"Required Level: {entry['required_level']}",
+                 f"Required Level: {entry['required_level']}{fact_mark(entry, 'required_level')}",
                  *(f"{f['label']}: {f['value']}" for f in facts if f["label"] == "Required Skills")]
+        rest = [f"{f['label']}: {f['value']}{new_mark(f)}" for f in [*fixed, *facts] if f["label"] != "Required Skills"]
+        notes = footnotes(entry)  # in a block the entry has anyway: they cost no widget
+        if rest:
+            rest += notes
+        else:
+            about += notes
         height = column.block(150, column.y + 60, TEXT_WIDTH - 150, about, LIGHT)
         column.y += max(130, 60 + height) + 8
-        rest = [f"{f['label']}: {f['value']}" for f in [*fixed, *facts] if f["label"] != "Required Skills"]
         if rest:
             column.y += column.block(10, column.y, TEXT_WIDTH, rest, ORANGE) + 8
         skill_tables(column, entry)
         # a synergy without a skill is a whole line of the game's tooltip
-        ours = [f"{s['skill']}: {s['effect']}" if s["skill"] else s["effect"] for s in entry["synergies"]]
+        ours = [(f"{s['skill']}: {s['effect']}" if s["skill"] else s["effect"]) + new_mark(s)
+                for s in entry["synergies"]]
         theirs = extra.get("synergies", [])
         if ours or theirs:
             column.y += column.block(10, column.y, TEXT_WIDTH, [f"{entry['name']} Receives Bonuses From:"], LIGHT)
@@ -277,6 +358,9 @@ def pages(content, font):
         lay_out = renderer_of(topic["kind"], f"{__package__}.renderers", "page").page
         for page in topic["pages"]:
             _group, _label, title, column = lay_out(font, topic, page)
+            notes = headnotes(topic, page)
+            if notes:
+                column.head(notes)
             out.append(Page(page["id"], topic.get("all_page", {}).get("id"), slug(page["id"]), page["label"], title,
                             column))
     return out
@@ -351,6 +435,18 @@ def tab_label(font, label):
     return "\n".join(lines), size
 
 
+def contents_lines(font, label):
+    """(lines, size) of a Contents entry: one line while that needs no size under CONTENTS_SMALLEST, else as few lines
+    as the name takes, as large as they allow. A word is cut only when it is too wide for a line even at
+    CONTENTS_SMALLEST; no character of a name is ever dropped."""
+    size = font.fit(label, CONTENTS_TEXT, CONTENTS_SIZE)
+    if size >= CONTENTS_SMALLEST:
+        return [label], size
+    size = min(range(CONTENTS_SIZE, CONTENTS_SMALLEST - 1, -1), key=lambda s: (
+        any(font.width(word, s) > CONTENTS_TEXT for word in label.split()), len(font.wrap(label, CONTENTS_TEXT, s))))
+    return font.wrap(label, CONTENTS_TEXT, size), size
+
+
 def menu_list(font, every, current):
     """The groups of the menu, with the entries of the current page's group and the trees of its class."""
     x, y, column = 12, 0, Column(font)
@@ -411,14 +507,19 @@ def contents(font, page):
     """The page's sections as one list from the top; each entry opens its section (`/<n>`, see wiki.cpp)."""
     head, rows = Column(font), Column(font)
     head.text(0, 60, CONTENTS_WIDTH, 60, "Contents", GOLD, 36, "center")
+    top = 0
     for i, (label, _top) in enumerate(page.column.marks):
-        top = i * CONTENTS_PITCH
+        lines, size = contents_lines(font, plain(label))
+        # one widget however many lines: the fullest pages have no room for a second one
+        height = round(max(len(lines) * size, CONTENTS_SIZE) * PITCH)
+        pitch = CONTENTS_PITCH + height - round(CONTENTS_SIZE * PITCH)
         rows.box(0, top + 20, 22, 4, CRIMSON)
-        rows.line(38, top, 350, label, LIGHT, 28)
-        # a button centers its own text, so it lies empty over the line
+        rows.text(38, top, CONTENTS_TEXT, height, "\n".join(lines), LIGHT, size, top=len(lines) > 1)
+        # a button centers its own text, so it lies empty over the lines
         rows.children.append(widget("ButtonWidget", f"Jump{i}", {
-            "rect": rect(0, top, 392, CONTENTS_PITCH), "sound": "select",
+            "rect": rect(0, top, 392, pitch), "sound": "select",
             "onClickMessage": f"PanelManager:OpenPanel:{NS}/{page.panel}/{i}"}))
+        top += pitch
     return head.children + side_view("Contents", 34, 392, HEIGHT - SIDE_TOP - 60, 434, rows.children)
 
 

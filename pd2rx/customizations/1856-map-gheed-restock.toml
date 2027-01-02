@@ -40,3 +40,17 @@ file = "docs/deviations/04-features-approximated-2.md"
 contains = ["Once built, his stock stays all game less what players bought"]
 why = "The row said D2R restocks his store."
 verify = "Read the row."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "Map Gheed keeps his stock for the whole game."
+pd2r = "a town restock leaves him with plain stock"
+
+[[wiki]]
+page = "pd2rX Maps"
+section = "Gheed on maps"
+mark = "changed"
+text = "Map Gheed keeps his stock for the whole game."
+pd2r = "a town restock leaves him with plain stock"

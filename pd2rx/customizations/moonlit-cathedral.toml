@@ -5124,3 +5124,9 @@ contains = ['"name":"MC5_0_248","fields":{"rect":{"x":696,"y":256,"scale":1}', '
 excludes = ['"name":"MC5_0_249"', '"filename":"mc12d6/flame48"']
 why = "Re-cut the tower explosion (flame0-48, 8 px wide) into 33 strips 12 px wide with rolled guard columns, so every strip edge lands on a whole pixel at 720p, 1080p, 1440p and 4K. At 720p each 8 px strip was 2.67 px wide, and rounded edges overlapped one pixel at every third seam, which drew a grid over the explosion (BRODIABLO/Diablo#1298). The visible pixels are unchanged."
 verify = "Run pd2rx/tests/test_moonlit_cathedral.py, then watch the tower explosion in character creation at 1280x720 and at 4K: no vertical lines, and the explosion stays in step with the rest of the scene."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Character creation has a new Moonlit Cathedral scene."

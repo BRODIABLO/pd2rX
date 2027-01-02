@@ -23,3 +23,6 @@ file = "plugin/tests/map_stack_check.cpp"
 contains = ["check(\"a fortified stack gives its skirmish mark\", gives(fort, 12, 50, 0));"]
 why = "Host check of which stats go in as properties and which are left to be set."
 verify = "plugin/build.ps1 -Tests runs it and it passes."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

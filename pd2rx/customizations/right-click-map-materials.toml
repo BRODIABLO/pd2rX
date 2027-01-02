@@ -24,3 +24,10 @@ file = "docs/features/right-click-map-materials.md"
 contains = ["# Right-click Fortification and Catalyst Shard"]
 why = "How the feature plays and how it works."
 verify = "Read it."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "Right-click an Orb of Fortification or a Catalyst Shard, then click a map to use it without the Cube."
+pd2r = "you apply them to a map in the Horadric Cube"

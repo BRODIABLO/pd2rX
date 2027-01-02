@@ -13,3 +13,9 @@ file = "companions/config/auto-waypoint.toml"
 contains = ["enabled = true", "radius = 20", "light_waypoint = true", "announce = true", "interval_ms = 250", "[d2rl]", 'match = ["enabled", "radius"]']
 why = "Uses the My Reimagined proximity, lighting and announcement defaults. D2RLoader compares the enable flag and range on join."
 verify = "Confirm that companions fetch writes the settings under d2rloader/config and the source and installed TOML have identical values."
+
+[[wiki]]
+page = "Companions"
+section = ""
+mark = "new"
+text = "Auto Waypoint comes with pd2rX."

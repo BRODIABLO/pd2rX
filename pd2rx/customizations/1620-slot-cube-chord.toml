@@ -29,3 +29,6 @@ file = "plugin/core-ui/stash_affinity.h"
 contains = ["on the game thread, or on the UI thread for the"]
 why = "The chord reads StackCount on the UI thread, so its contract names that thread too."
 verify = "plugin/build.ps1 builds core-ui."
+
+[[wiki]]
+skip = "PD2R has the same chord; pd2rX keeps it working under its slot buttons"

@@ -24,3 +24,6 @@ file = "docs/research/items/ir7-equipped-items.md"
 contains = ["Only two callers reach that plan in D2RCore 1.4.2"]
 why = "Records which SDK item actions reach D2RCore's pickup plan."
 verify = "The 'In the port' section names createItem and withdrawAdvancedStashItem."
+
+[[wiki]]
+skip = "fixes a fault; no page has to say it"

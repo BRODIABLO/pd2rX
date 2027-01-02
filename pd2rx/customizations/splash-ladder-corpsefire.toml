@@ -39,3 +39,9 @@ file = "docs/features/core-rules/server-rules-2.md"
 contains = ["pd2rX: Corpsefire's death moves every player in the Den of Evil at splash tier 0 to tier 1"]
 why = "The core-rules hook list row for the pd2rX Corpsefire unlock (#1359)."
 verify = "The row names splash_unlock and links BRODIABLO/Diablo#1359."
+
+[[wiki]]
+page = "Splash Tiers"
+section = ""
+mark = "new"
+text = "Killing Corpsefire in the Den of Evil gives Splash Tier 1."

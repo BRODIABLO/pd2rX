@@ -23,3 +23,9 @@ kind = "file"
 file = "files/data/hd/missiles/arrow/missiles_arrow_orm.texture"
 why = "BKVince arrow occlusion, roughness and metal texture."
 verify = "Arrows show the BKVince look, not vanilla's."
+
+[[wiki]]
+page = "Appearance and Sound"
+section = ""
+mark = "new"
+text = "Arrows in flight are easier to see."

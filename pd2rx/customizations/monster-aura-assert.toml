@@ -24,3 +24,6 @@ file = "plugin/tests/monster_aura_check.cpp"
 contains = ["the mod's aura skips D2R's range scaling"]
 why = "Host check of the auras that skip range scaling and the independent parts (BRODIABLO/Diablo#970)."
 verify = "plugin/build.ps1 -Tests runs monster_aura_check."
+
+[[wiki]]
+skip = "stops a crash or a freeze; no page has to say it"

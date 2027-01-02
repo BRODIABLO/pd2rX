@@ -6,7 +6,7 @@
 
 `content` writes OUT/content.json and OUT/report.json; without `--wiki` the file has no imported text.
 `site` writes the same two files and the website in OUT/site, marking what differs from the latest release
-(`--release`). `game` writes them and puts the in-game pages
+(`--release`) and from PD2R. `game` writes them, marks what differs from PD2R and puts the in-game pages
 in the mod data folder DATA; `--button`, or PD2RX_WIKI_BUTTON=1, adds the pause menu's Wiki button. Output is never committed: OUT inside the
 checkout must be a folder git ignores, such as `out/`.
 """
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import item_database as db
-from wiki import content, game, release, site
+from wiki import content, game, pd2r, release, rules, site
 
 WIKI = db.ROOT / "pd2rx" / "wiki"
 
@@ -57,6 +57,9 @@ def main(argv=None):
     if args.command == "site":
         tag = release.latest() if args.release == "auto" else None if args.release == "none" else args.release
         release.add(built, args.root, tag)
+    if args.command != "content":  # check_wiki.py diffs `content` builds, which take no marks
+        pd2r.apply(built, args.root, checkout)
+        report["unbuilt_rules"] = rules.apply(built, args.root)  # register texts for pages not built yet
     args.out.mkdir(parents=True, exist_ok=True)
     for name, value in (("content.json", built), ("report.json", report)):
         (args.out / name).write_text(db.dump(value, 1), encoding="utf-8", newline="\n")

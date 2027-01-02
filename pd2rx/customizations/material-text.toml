@@ -630,3 +630,9 @@ key = { id = 51189 }
 cells = { enUS = "ÿc5Needs only the map - no jewel, rune or gem\nÿc5Does not work on corrupted mapsÿc0\nto reroll its affixes\nCube with a ÿc9Rare Mapÿc0" }
 why = "Vendor, corruption, batch and map quality facts added under the old text (#1743)."
 verify = "python -m unittest pd2rx.tests.test_material_text"
+
+[[wiki]]
+page = "Item Notes"
+section = ""
+mark = "new"
+text = "Materials, runes and the Worldstone Shard explain their use in their description."

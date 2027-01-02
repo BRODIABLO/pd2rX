@@ -15,3 +15,6 @@ file = "pd2rx/tools/wiki/site/__init__.py"
 contains = ['def renderer_of(kind, package=__name__, function="render"):']
 why = "A topic kind's website and in-game renderers are found by file name, so two page groups that each add a kind merge without a conflict."
 verify = "pd2rx/tests/test_wiki.py PageGroups passes."
+
+[[wiki]]
+skip = "repository tools, tests, CI and docs; the game does not change"

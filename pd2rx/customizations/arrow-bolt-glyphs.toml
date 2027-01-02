@@ -87,3 +87,6 @@ key = { id = 50965 }
 cells = { enUS = " War Bolts", zhTW = " War Bolts", deDE = " War Bolts", esES = " War Bolts", frFR = " War Bolts", itIT = " War Bolts", koKR = " War Bolts", plPL = " War Bolts", esMX = " War Bolts", jaJP = " War Bolts", ptBR = " War Bolts", ruRU = " War Bolts", zhCN = " War Bolts" }
 why = "The name gains its tier numeral and the bolt case U+E938, matching the other item names."
 verify = "The name on the ground and in its tooltip starts with its tier and glyph; no box shows."
+
+[[wiki]]
+skip = "art or files covered by the text of caleb-pictograms"
