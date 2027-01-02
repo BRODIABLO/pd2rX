@@ -284,6 +284,155 @@ static void CheckChanges(const Schema::FilterRuleTable& groups) {
     (void)Combined(3, Parse(R"({"version":1,"groups":{")" + high.id + R"(":{"look":{"dropSound":5}}}})"), C::Applied::BadChanges);
 }
 
+// The group of the data an item belongs to, or the number of groups.
+static std::size_t Owner(const Schema::FilterRuleTable& groups, const Schema::ItemFacts& item) {
+    std::size_t first = 0;
+    while (first < groups.rules.size() && !groups.rules[first].conditions.Matches(item)) ++first;
+    if (first == groups.rules.size() || first < g_first.front()) return g_first.size();
+    return static_cast<std::size_t>(std::upper_bound(g_first.begin(), g_first.end(), first) - g_first.begin()) - 1;
+}
+
+// A group's "mixed" list names the strictness levels where the profile hides some of its items and shows others, or
+// shows what the level says is hidden: ethereal and socketed variants that another rule of the profile takes.
+static void CheckMixed(const Schema::FilterRuleTable& groups, const Json::Value& data) {
+    std::vector<std::set<std::size_t>> found(g_catalog.groups.size()), listed(g_catalog.groups.size());
+    std::size_t g = 0;
+    for (const auto& category : data["categories"].arrayValues)
+        for (const auto& group : category["groups"].arrayValues) {
+            for (const auto& s : group["mixed"].arrayValues) listed[g].insert(static_cast<std::size_t>(s.as_uint64()));
+            ++g;
+        }
+    for (g = 0; g < g_catalog.groups.size(); ++g) {
+        auto codes = g_catalog.groups[g].items;
+        if (codes.empty()) codes.push_back({});
+        for (const auto& code : codes) {
+            const auto representative = Representative(groups, g, code);
+            if (representative == 0) continue;
+            for (const bool ethereal : {false, true}) {
+                for (std::uint32_t sockets = 0; sockets <= 6; ++sockets) {
+                    auto item = Item(Of(groups, g), representative);
+                    item.ethereal = ethereal;
+                    item.sockets = sockets;
+                    if (Owner(groups, item) != g) continue;
+                    for (std::size_t s = 0; s < C::Strictness; ++s) {
+                        if (Decide(*g_profiles[s], item).show != (g_catalog.groups[g].levels[s] != "hide")) found[g].insert(s);
+                    }
+                }
+            }
+        }
+    }
+    for (g = 0; g < g_catalog.groups.size(); ++g) {
+        std::string want;
+        for (const auto s : found[g]) want += std::to_string(s) + " ";
+        Check(found[g] == listed[g], "mixed list of " + g_catalog.groups[g].id + " is: " + want);
+    }
+}
+
+// A change of looks alone changes no item's shown or hidden result, in any shipped profile.
+static void CheckLooksKeepVisibility(const Schema::FilterRuleTable& groups) {
+    const auto look = Parse(R"({"version":1,"groups":{"a":{"look":{"dropSound":"Filter02"}}}})").groups.at("a");
+    std::set<std::uint32_t> codes{Tables::PackCode("gld")};
+    std::vector<std::vector<Schema::StatCondition>> stats{{}};
+    for (const auto& rule : groups.rules) {
+        const auto& c = rule.conditions;
+        for (const auto* list : {&c.codes, &c.typeCodes, &c.tierCodes}) codes.insert(list->begin(), list->end());
+        if (!c.stats.empty()) stats.push_back(c.stats);
+    }
+    const auto variant = [](std::uint32_t code, std::uint32_t quality, std::uint32_t sockets, bool ethereal, bool identified,
+                            const std::vector<Schema::StatCondition>& with) {
+        Schema::Conditions c;
+        c.stats = with;
+        auto item = Item(c, code);
+        item.quality = quality;
+        item.sockets = sockets;
+        item.ethereal = ethereal;
+        item.identified = identified;
+        return item;
+    };
+    // `full`: every quality, socket count and stat set. Else the few that single-item changes are tried with.
+    const auto compare = [&](const Schema::FilterRuleTable& plain, const Schema::FilterRuleTable& changed,
+                             const std::set<std::uint32_t>& which, bool full, int& wrong) {
+        const auto one = [&](Schema::ItemFacts item) {
+            const auto quantities = item.code == Tables::PackCode("gld")
+                                        ? std::vector<std::uint32_t>{1, 999, 1000, 4999, 5000, 9999, 10000, 1000000}
+                                        : std::vector<std::uint32_t>{1};
+            for (const auto quantity : quantities) {
+                item.quantity = quantity;
+                if (Decide(plain, item).show != Decide(changed, item).show) ++wrong;
+            }
+        };
+        for (const auto code : which)
+            for (std::uint32_t quality = 1; quality <= (full ? 8U : 3U); ++quality)
+                for (std::uint32_t sockets = 0; sockets <= 6; sockets += full ? 1 : 4)
+                    for (const bool ethereal : {false, true}) {
+                        one(variant(code, quality, sockets, ethereal, false, {}));
+                        for (std::size_t w = 0; w < (full ? stats.size() : 1); ++w)
+                            one(variant(code, quality, sockets, ethereal, true, stats[w]));
+                    }
+    };
+    for (std::size_t s = 0; s < C::Strictness; ++s) {
+        C::Changes every;
+        for (const auto& group : g_catalog.groups) every.SetGroup(group.id, look);
+        int wrong = 0;
+        compare(*g_profiles[s], *Combined(s, every), codes, true, wrong);
+        Check(wrong == 0, "group looks keep what is shown, strictness " + std::to_string(s) + ": " + std::to_string(wrong) + " differ");
+        wrong = 0;
+        for (std::size_t g = 0; g < g_catalog.groups.size(); ++g) {
+            const auto& group = g_catalog.groups[g];
+            C::Changes items;
+            std::set<std::uint32_t> own;
+            for (const auto& code : group.items) {
+                items.SetItem(group.id, code, look);
+                own.insert(Tables::PackCode(code));
+            }
+            if (!items.Empty()) compare(*g_profiles[s], *Combined(s, items), own, false, wrong);
+        }
+        Check(wrong == 0, "item looks keep what is shown, strictness " + std::to_string(s) + ": " + std::to_string(wrong) + " differ");
+    }
+
+    const auto& runeword = *g_catalog.Find("runeword.5");
+    const auto base = variant(Tables::PackCode("7ha"), 2, 4, true, true, {});
+    for (const std::size_t s : {std::size_t{5}, std::size_t{6}}) {
+        C::Changes one;
+        one.SetGroup(runeword.id, look);
+        Check(Decide(*g_profiles[s], base).show && Decide(*Combined(s, one), base).show,
+              "a runeword look keeps an ethereal elite base shown, strictness " + std::to_string(s));
+    }
+}
+
+// A change to gold keeps the profile's smallest amount unless it hides gold; no other group's change touches gold.
+static void CheckGold() {
+    const auto gold = g_catalog.groups[GroupOf("misc", "gld")].id;
+    static constexpr std::uint32_t Minimum[C::Strictness] = {0, 1000, 1000, 5000, 10000, 10000, 10000};
+    const auto pile = [](std::uint32_t quantity) {
+        auto item = Item({}, Tables::PackCode("gld"));
+        item.quantity = quantity;
+        return item;
+    };
+    const char* changes[] = {R"({"level":"good"})", R"({"look":{"dropSound":"Filter02"}})"};
+    for (std::size_t s = 0; s < C::Strictness; ++s) {
+        const auto at = std::to_string(s);
+        std::vector<std::uint32_t> amounts{std::max(Minimum[s], 1U), Minimum[s] + 1};
+        if (Minimum[s] > 0) amounts.push_back(Minimum[s] - 1);
+        for (const std::string change : changes) {
+            const auto own = Combined(s, Parse(R"({"version":1,"groups":{")" + gold + "\":" + change + "}}"));
+            const auto item = Combined(s, Parse(R"({"version":1,"items":{")" + gold + "/gld\":" + change + "}}"));
+            const auto other = Combined(s, Parse(R"({"version":1,"groups":{"misc.1":)" + change + "}}"));
+            for (const auto amount : amounts) {
+                const auto plain = Decide(*g_profiles[s], pile(amount));
+                Check(plain.show == (amount >= Minimum[s]), "the profile's gold minimum, strictness " + at);
+                for (const auto* table : {own.get(), item.get()})
+                    Check(Decide(*table, pile(amount)).show == plain.show,
+                          "a gold change keeps the minimum, strictness " + at + ", " + std::to_string(amount) + " " + change);
+                Check(Same(Decide(*other, pile(amount)), plain),
+                      "another group's change leaves gold, strictness " + at + ", " + std::to_string(amount) + " " + change);
+            }
+        }
+        const auto hidden = Combined(s, Parse(R"({"version":1,"groups":{")" + gold + R"(":{"level":"hide"}}})"));
+        Check(!Decide(*hidden, pile(1000000)).show, "hidden gold is hidden, strictness " + at);
+    }
+}
+
 static void CheckFiles() {
     const auto dir = fs::temp_directory_path() / "pd2rx-loot-changes-check";
     fs::remove_all(dir);
@@ -335,6 +484,12 @@ int main() {
     const auto groups = GroupRules(0);
     if (!groups) return 1;
     CheckData(*groups);
+    Json::Value json;
+    std::size_t line{};
+    Check(Json::Parse(text, json, &line, &error), "the category data parses");
+    CheckMixed(*groups, json);
+    CheckLooksKeepVisibility(*groups);
+    CheckGold();
     CheckNoChanges();
     CheckChanges(*groups);
     CheckFiles();

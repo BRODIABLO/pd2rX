@@ -22,6 +22,7 @@ You can change single items or groups of items on top of any of the seven profil
 
 - Group ids and item codes are listed in `d2rloader\config\loot-filter-categories.json`. <!-- companions/config/loot-filter-categories.json -->
 - The levels are `chase`, `high`, `notable`, `good`, `show` and `hide`. <!-- personal_changes.h Levels -->
+- Gold is the group `misc.gold`. A change keeps the smallest pile your profile shows, unless you hide gold. <!-- personal_changes.h Apply goldMin -->
 - An item's setting beats its group's. Your changes stay when you switch profiles. <!-- plugin/tests/loot_changes_check.cpp CheckChanges -->
 - Your own filter files are not changed by this file. <!-- personal_changes.h StrictnessOf -->
 - The game applies an edit of the file while you play, with Reload Edited Filters on. <!-- plugin.cpp Poll -->

@@ -107,6 +107,7 @@ struct Catalog {
     std::vector<Category> categories;
     std::vector<Group> groups;  // in priority order: an item belongs to the first group whose conditions match it
     std::vector<Json::Value> kept;  // items no change touches: quest items
+    std::array<std::uint64_t, Strictness> goldMin{};  // the smallest pile of gold each profile shows
 
     // The strictness of a shipped profile, or -1: a player's own filter is used exactly as it is.
     [[nodiscard]] int StrictnessOf(std::string_view fileName) const noexcept {
@@ -132,7 +133,9 @@ struct Catalog {
         return false;
     }
     error = "not loot filter category data";
-    if (data["version"].as_int64() != 1 || data["profiles"].size() != Strictness) return false;
+    if (data["version"].as_int64() != 1 || data["profiles"].size() != Strictness || data["goldMin"].size() != Strictness)
+        return false;
+    for (std::size_t i = 0; i < Strictness; ++i) out.goldMin[i] = data["goldMin"][i].as_uint64();
     for (const auto& name : data["profiles"].arrayValues) out.profiles.push_back(name.as_string());
     out.kept = data["kept"].arrayValues;
     for (const auto& category : data["categories"].arrayValues) {
@@ -331,8 +334,17 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
 inline constexpr std::size_t MaximumCodes = 64;
 
 // The group's conditions, or one item's: as several texts when the group names more codes than one rule takes.
-[[nodiscard]] inline std::vector<std::string> ConditionsTexts(const Group& group, const std::string& code) {
+// A gold pile smaller than `minimum` does not match.
+[[nodiscard]] inline std::vector<std::string> ConditionsTexts(const Group& group, const std::string& code,
+                                                              std::uint64_t minimum = 0) {
     auto conditions = group.conditions;
+    if (minimum > 0) {
+        Json::Value from;
+        from.kind = Json::Kind::Object;
+        std::string error;
+        std::size_t line{};
+        if (Json::Parse("{\"quantity\":{\"gte\":" + std::to_string(minimum) + "}}", from, &line, &error)) Merge(conditions, from);
+    }
     if (!code.empty()) {
         Json::Value item;
         item.kind = Json::Kind::String;
@@ -359,14 +371,30 @@ inline constexpr std::size_t MaximumCodes = 64;
     return out;
 }
 
-// Puts the rules of the changes ahead of the table's own: single items first, then groups. An entry for a group or an
-// item the data does not have is skipped with a warning. Without changes the table stays as it is.
+// Puts the rules of the changes ahead of the table's own: single items first, then groups. A change of looks alone
+// adds no rule where the strictness hides the group, so that the profile still decides what is shown. An entry for a
+// group or an item the data does not have is skipped with a warning. Without changes the table stays as it is.
 [[nodiscard]] inline Applied Apply(Schema::FilterRuleTable& table, const Catalog& catalog, const Changes& changes,
                                    int strictness, const std::filesystem::path& profile, const std::filesystem::path& modRoot,
                                    const Schema::LogFn& warn, std::string& error) {
     if (changes.Empty() || strictness < 0 || static_cast<std::size_t>(strictness) >= Strictness) return Applied::Ok;
     std::vector<std::string> rules;
     std::vector<std::size_t> owners;  // the group of each rule
+
+    // The rules of one entry. `level` is what the player set, or empty; `listed` is then the strictness's own level.
+    const auto add = [&](std::size_t g, const std::string& code, const std::string& level,
+                         std::initializer_list<const Json::Value*> parts) {
+        const auto& group = catalog.groups[g];
+        const auto& listed = group.levels[static_cast<std::size_t>(strictness)];
+        if (level.empty() && listed == "hide") return;
+        const auto& used = level.empty() ? listed : level;
+        const bool gold = group.items.size() == 1 && group.items.front() == "gld";
+        const auto minimum = gold && used != "hide" ? catalog.goldMin[static_cast<std::size_t>(strictness)] : 0;
+        for (const auto& conditions : ConditionsTexts(group, code, minimum)) {
+            rules.push_back(RuleText(catalog, group, conditions, used, parts));
+            owners.push_back(g);
+        }
+    };
 
     const auto index = [&](std::string_view id) {
         const auto* group = catalog.Find(id);
@@ -385,24 +413,14 @@ inline constexpr std::size_t MaximumCodes = 64;
         const auto parent = changes.groups.find(group.id);
         const Json::Value none;
         const auto& groupLook = parent == changes.groups.end() ? none : parent->second.look;
-        const auto& level = !entry.level.empty() ? entry.level
-                            : parent != changes.groups.end() && !parent->second.level.empty()
-                                ? parent->second.level
-                                : group.levels[static_cast<std::size_t>(strictness)];
-        for (const auto& conditions : ConditionsTexts(group, code)) {
-            rules.push_back(RuleText(catalog, group, conditions, level, {&groupLook, &entry.look}));
-            owners.push_back(g);
-        }
+        const auto& level = !entry.level.empty() || parent == changes.groups.end() ? entry.level : parent->second.level;
+        add(g, code, level, {&groupLook, &entry.look});
     }
     for (std::size_t g = 0; g < catalog.groups.size(); ++g) {
         const auto& group = catalog.groups[g];
         const auto found = changes.groups.find(group.id);
         if (found == changes.groups.end()) continue;
-        const auto& level = found->second.level.empty() ? group.levels[static_cast<std::size_t>(strictness)] : found->second.level;
-        for (const auto& conditions : ConditionsTexts(group, {})) {
-            rules.push_back(RuleText(catalog, group, conditions, level, {&found->second.look}));
-            owners.push_back(g);
-        }
+        add(g, {}, found->second.level, {&found->second.look});
     }
     for (const auto& [id, entry] : changes.groups) {
         if (!catalog.Find(id) && warn) warn(("No such group in the category data, its change is skipped: " + id).c_str());
