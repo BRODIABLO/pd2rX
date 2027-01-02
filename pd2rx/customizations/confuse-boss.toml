@@ -1,0 +1,42 @@
+# --- BRODIABLO/Diablo#2400: PD2's bosses refuse Confuse. In PD2R it lands and makes them attack faster.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "confuse-boss-rule"
+kind = "file"
+file = "plugin/core-rules/skill/confuse_boss.cpp"
+contains = ["g_aiTest(target, true, true, true, true)", "event->action = combat::StateAction::Reject", ".stateId = ConfuseState"]
+why = "D2R's Confuse callback still adds the curse when its AI test refuses the target, because PD2's row names a stat (attackrate). PD2 adds nothing (BRODIABLO/Diablo#2400)."
+verify = "With `confuse-trace on` in Hell, Confuse logs 'rejected' on Griswold and 'applied' on a zombie."
+
+[[change]]
+id = "confuse-boss-check"
+kind = "file"
+file = "plugin/tests/confuse_boss_check.cpp"
+contains = ["Confuse is kept off a boss", "Confuse lands on another monster", "Confuse is kept off the caster's own summon"]
+why = "Host check of the rule."
+verify = "plugin/build.ps1 -Tests runs confuse_boss_check."
+
+[[change]]
+id = "confuse-boss-list-check"
+kind = "file"
+file = "plugin/tests/list_curse_check.cpp"
+contains = ["a rejected Confuse leaves the target's curse as it was"]
+why = "The curse slot code runs around the refusal: it must give the target's own curse back unchanged."
+verify = "plugin/build.ps1 -Tests runs list_curse_check."
+
+[[change]]
+id = "confuse-boss-doc-row"
+kind = "file"
+file = "docs/features/core-rules/server-rules-1.md"
+contains = ["| Confuse (state 59) does nothing to a monster whose AI it may not change"]
+why = "The rule's row."
+verify = "The row names confuse_boss.cpp."
+
+[[change]]
+id = "confuse-boss-doc-curses"
+kind = "file"
+file = "docs/research/items/ir4-curses.md"
+contains = ["Confuse is refused outright on a target that is not hostile"]
+why = "The research page on Attract and Confuse described only the slots."
+verify = "The section 'Attract and Confuse (#3974)'."
