@@ -1182,9 +1182,10 @@ auto RunOutcome(Game* game, Unit* player, const uint8_t* outcome, MatchOut* out)
 		plog::Error("corruption: the new rare is not in the cube; it has no corruption");
 		return;
 	}
-	const int32_t value = bonus::Give(d2r::DataFlag(game), rare, outcome);
+	bonus::Give(d2r::DataFlag(game), rare, outcome);
+	// The executor sent the rare before it had the bonus, and nothing after it sends it again
+	Send({game, player}, rare, 1, 0);
 	++g_rareBonuses;
-	plog::Info("corruption: rare %u got the bonus of row value %d", At<uint32_t>(rare, d2r::rva::UnitIdField), value);
 }
 
 // The executor hook's body past the reroll; cube_stacks' job runs it too (RunCubeRecipe)

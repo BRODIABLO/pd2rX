@@ -44,7 +44,7 @@ verify = "The test passes."
 id = "2086-cube"
 kind = "file"
 file = "plugin/core-rules/cube_rules.cpp"
-contains = ["auto RunOutcome("]
+contains = ["auto RunOutcome(", "Send({game, player}, rare, 1, 0);"]
 why = "A Cube press gives the new rare its bonus."
 verify = "In game: Cube a shard with gear until it becomes a rare."
 
@@ -79,3 +79,6 @@ file = "docs/README.md"
 contains = ["(pd2/shard-rare-bonus.md)"]
 why = "The docs index lists the rule page."
 verify = "tools/tests/test_layout.py passes."
+
+[[wiki]]
+skip = "the Corruptions page says it in its own sentence, with our correction of that sentence removed"
