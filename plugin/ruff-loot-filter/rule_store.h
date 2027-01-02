@@ -4,6 +4,7 @@
 #include "rules/filter_files.h"
 
 #include <filesystem>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -20,12 +21,15 @@ public:
     }
 
     [[nodiscard]] bool Load(const std::filesystem::path& file, const std::filesystem::path& modRoot,
-                            const Schema::LogFn& log, std::string& error, bool* unreadable = nullptr) {
-        Table fresh = Schema::LoadFilterRuleTable(file, generation_ + 1U, log, modRoot, &error, unreadable);
+                            const Schema::LogFn& log, std::string& error, bool* unreadable = nullptr,
+                            const std::function<void(Schema::FilterRuleTable&)>& adjust = {}) {
+        const auto fresh = Schema::LoadFilterRuleTable(file, generation_ + 1U, log, modRoot, &error, unreadable);
         if (!fresh) return false;
+        if (adjust) adjust(*fresh);
         ++generation_;
+        Table next = fresh;
         std::lock_guard lock(mutex_);
-        current_.swap(fresh);
+        current_.swap(next);
         return true;
     }
 

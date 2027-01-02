@@ -17,6 +17,7 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -401,6 +402,8 @@ struct FilterRule {
     LightBeam lightBeam{};
     bool hasLightGlow{};
     LightGlow lightGlow{};
+    // A rule made from a player's change leaves alone what an earlier group of the category data claims.
+    std::vector<Conditions> except;
 };
 
 struct EvaluatedDecision {
@@ -473,7 +476,65 @@ struct FilterRuleTable {
     if (!rule.usesConditions) {
         return rule.code == item.code ? MatchState::Match : MatchState::NoMatch;
     }
-    return EvaluateConditionsFailOpen(rule.conditions, item, xrayMode);
+    auto state = EvaluateConditionsFailOpen(rule.conditions, item, xrayMode);
+    for (const auto& other : rule.except) {
+        if (state == MatchState::NoMatch) break;
+        const auto excluded = EvaluateConditionsFailOpen(other, item, xrayMode);
+        if (excluded == MatchState::Match) return MatchState::NoMatch;
+        if (excluded == MatchState::Unknown) state = MatchState::Unknown;
+    }
+    return state;
+}
+
+// Nothing: these conditions cannot match the item. None: nothing more to read. Else the property to read next.
+[[nodiscard]] inline std::optional<NextProperty> PropertyFor(const Conditions& c, const ItemFacts& item,
+                                                             bool xrayMode) noexcept {
+    if (c.CheapCannotMatch(item)) return std::nullopt;
+    if (c.quantity.enabled) {
+        if (!item.quantityKnown) return NextProperty::None;
+        if (!c.quantity.Matches(item.quantity)) return std::nullopt;
+    }
+    if (!c.qualities.empty() && item.qualityKnown &&
+        !Conditions::ContainsSorted(c.qualities, item.quality))
+        return std::nullopt;
+    if (c.itemLevel.enabled && item.itemLevelKnown && !c.itemLevel.Matches(item.itemLevel))
+        return std::nullopt;
+    if (c.sockets.enabled && item.socketsKnown && !c.sockets.Matches(item.sockets))
+        return std::nullopt;
+    if (c.sellPrice.enabled && item.sellPriceKnown && !c.sellPrice.Matches(item.sellPrice))
+        return std::nullopt;
+    if (c.etherealEnabled && item.etherealKnown && item.ethereal != c.etherealExpected)
+        return std::nullopt;
+    if (c.identifiedEnabled && item.identifiedKnown && item.identified != c.identifiedExpected)
+        return std::nullopt;
+    if (c.superiorEnabled && item.qualityKnown && (item.quality == 3U) != c.superiorExpected)
+        return std::nullopt;
+    if (!c.stats.empty()) {
+        if (IsStatsKnownIneligible(item, xrayMode)) return std::nullopt;
+        if (IsStatsEligible(item, xrayMode) && item.statsKnown) {
+            bool allStatsMatch = true;
+            for (const auto& sc : c.stats) {
+                if (!sc.Matches(item)) {
+                    allStatsMatch = false;
+                    break;
+                }
+            }
+            if (!allStatsMatch) return std::nullopt;
+        }
+    }
+
+    if ((!c.qualities.empty() && !item.qualityKnown) ||
+        (c.itemLevel.enabled && !item.itemLevelKnown) ||
+        (c.superiorEnabled && !item.qualityKnown) ||
+        (!c.stats.empty() && !xrayMode && !Tables::IsGoldCode(item.code) &&
+         (!item.qualityKnown || !item.identifiedKnown)))
+        return NextProperty::QualityLevel;
+    if (c.sockets.enabled && !item.socketsKnown) return NextProperty::Sockets;
+    if (c.etherealEnabled && !item.etherealKnown) return NextProperty::Ethereal;
+    if (c.identifiedEnabled && !item.identifiedKnown) return NextProperty::Identified;
+    if (!c.stats.empty() && !item.statsKnown) return NextProperty::Stats;
+    if (c.sellPrice.enabled && !item.sellPriceKnown) return NextProperty::SellPrice;
+    return NextProperty::None;
 }
 
 [[nodiscard]] inline NextProperty NextRequiredProperty(const std::vector<FilterRule>& rules,
@@ -484,53 +545,22 @@ struct FilterRuleTable {
             if (rule.code == item.code && !rule.continueEvaluation) return NextProperty::None;
             continue;
         }
-        const auto& c = rule.conditions;
-        if (c.CheapCannotMatch(item)) continue;
-        if (c.quantity.enabled) {
-            if (!item.quantityKnown) return NextProperty::None;
-            if (!c.quantity.Matches(item.quantity)) continue;
-        }
-        if (!c.qualities.empty() && item.qualityKnown &&
-            !Conditions::ContainsSorted(c.qualities, item.quality))
-            continue;
-        if (c.itemLevel.enabled && item.itemLevelKnown && !c.itemLevel.Matches(item.itemLevel))
-            continue;
-        if (c.sockets.enabled && item.socketsKnown && !c.sockets.Matches(item.sockets))
-            continue;
-        if (c.sellPrice.enabled && item.sellPriceKnown && !c.sellPrice.Matches(item.sellPrice))
-            continue;
-        if (c.etherealEnabled && item.etherealKnown && item.ethereal != c.etherealExpected)
-            continue;
-        if (c.identifiedEnabled && item.identifiedKnown && item.identified != c.identifiedExpected)
-            continue;
-        if (c.superiorEnabled && item.qualityKnown && (item.quality == 3U) != c.superiorExpected)
-            continue;
-        if (!c.stats.empty()) {
-            if (IsStatsKnownIneligible(item, xrayMode)) continue;
-            if (IsStatsEligible(item, xrayMode) && item.statsKnown) {
-                bool allStatsMatch = true;
-                for (const auto& sc : c.stats) {
-                    if (!sc.Matches(item)) {
-                        allStatsMatch = false;
-                        break;
-                    }
-                }
-                if (!allStatsMatch) continue;
+        const auto need = PropertyFor(rule.conditions, item, xrayMode);
+        if (!need) continue;
+        if (*need != NextProperty::None) return *need;
+        if (rule.conditions.quantity.enabled && !item.quantityKnown) return NextProperty::None;  // it cannot be read later
+        if (!rule.conditions.Matches(item, xrayMode)) continue;
+        bool excluded = false;
+        for (const auto& other : rule.except) {
+            const auto more = PropertyFor(other, item, xrayMode);
+            if (!more) continue;
+            if (*more != NextProperty::None) return *more;
+            if (other.Matches(item, xrayMode)) {
+                excluded = true;
+                break;
             }
         }
-
-        if ((!c.qualities.empty() && !item.qualityKnown) ||
-            (c.itemLevel.enabled && !item.itemLevelKnown) ||
-            (c.superiorEnabled && !item.qualityKnown) ||
-            (!c.stats.empty() && !xrayMode && !Tables::IsGoldCode(item.code) &&
-             (!item.qualityKnown || !item.identifiedKnown)))
-            return NextProperty::QualityLevel;
-        if (c.sockets.enabled && !item.socketsKnown) return NextProperty::Sockets;
-        if (c.etherealEnabled && !item.etherealKnown) return NextProperty::Ethereal;
-        if (c.identifiedEnabled && !item.identifiedKnown) return NextProperty::Identified;
-        if (!c.stats.empty() && !item.statsKnown) return NextProperty::Stats;
-        if (c.sellPrice.enabled && !item.sellPriceKnown) return NextProperty::SellPrice;
-        if (c.Matches(item, xrayMode) && !rule.continueEvaluation) return NextProperty::None;
+        if (!excluded && !rule.continueEvaluation) return NextProperty::None;
     }
     return NextProperty::None;
 }
@@ -1465,6 +1495,10 @@ inline bool ParseConditions(const Json::Value& value, Conditions& dest,
 }
 
 // `outUnreadable`: the file itself could not be read, such as while another program holds it, so a later try can work.
+inline std::shared_ptr<FilterRuleTable> ParseFilterRuleTable(
+    const std::string& raw, const std::filesystem::path& configPath, std::uint64_t nextGeneration,
+    const LogFn& logWarn, const std::filesystem::path& modRootHint, std::string* outHumanError);
+
 inline std::shared_ptr<FilterRuleTable> LoadFilterRuleTable(
     const std::filesystem::path& configPath, std::uint64_t nextGeneration,
     const LogFn& logWarn, const std::filesystem::path& modRootHint = {},
@@ -1510,6 +1544,16 @@ inline std::shared_ptr<FilterRuleTable> LoadFilterRuleTable(
         if (logWarn) logWarn("LOOT_RULES_REFUSED config-read-failed last-valid-rules-preserved=1");
         return nullptr;
     }
+    return ParseFilterRuleTable(raw, configPath, nextGeneration, logWarn, modRootHint, outHumanError);
+}
+
+// The rules of a filter file's text. `configPath` only says where to look for the game's tables.
+inline std::shared_ptr<FilterRuleTable> ParseFilterRuleTable(
+    const std::string& raw, const std::filesystem::path& configPath, std::uint64_t nextGeneration,
+    const LogFn& logWarn, const std::filesystem::path& modRootHint, std::string* outHumanError) {
+    const auto setErr = [&](std::string msg) {
+        if (outHumanError) *outHumanError = std::move(msg);
+    };
     Json::Value config;
     std::size_t parseLine{};
     std::string parseError;
