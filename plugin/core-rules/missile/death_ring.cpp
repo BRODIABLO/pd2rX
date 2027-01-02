@@ -59,7 +59,8 @@ const D2RL::UnitService* g_units = nullptr;
 core::GenerateUnitCastIdFn g_newCast = nullptr;
 core::SetUnitCastIdFn g_setCast = nullptr;
 combat::ListenerHandle g_listener {};
-int g_logged = 0;  // host game thread only
+bool g_failed = false;  // host game thread only, as g_logged
+int g_logged = 0;
 
 // The cold of every missile of one ring, 8.8 fixed point
 constexpr auto RingCold(int32_t rolled, int32_t param6) noexcept -> int32_t {
@@ -119,7 +120,10 @@ void Ring(const D2RL::PluginContext* context, const units::UnitInfo& dying, cons
 	if (g_tables->getRow(context, dying.bank, dt::TableId::Skills, debuff.sourceSkillId, &row) != dt::Result::Success ||
 	    !Cell(context, row, "srvmissileb", &missile) || !Cell(context, row, "Param4", &count) || !Cell(context, row, "Param6", &scale) ||
 	    g_units->withNativeUnit(context, owner, RollCold, &roll) != units::Result::Success) {
-		plog::Warn("death ring: skill %d or its caster could not be read, so no ring", roll.skill);
+		if (!g_failed) {
+			g_failed = true;
+			plog::Warn("death ring: skill %d or its caster could not be read, so no ring; logged once", roll.skill);
+		}
 		return;
 	}
 	missile = static_cast<int16_t>(missile);  // an empty link is -1, whichever way the service widens it
@@ -222,4 +226,4 @@ auto InstallDeathRing(const D2RL::PluginContext* context, char* report, size_t r
 	return why == nullptr;
 }
 
-PD2R_RULE(InstallDeathRing, 711)
+PD2R_RULE(InstallDeathRing, 10220)

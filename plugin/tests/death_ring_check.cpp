@@ -24,7 +24,7 @@ ring::units::UnitInfo victim {};
 bool sourceGone = false;
 std::vector<uint32_t> casts;
 uint32_t lastCast = 40;
-int rolls = 0, rolledSkill = 0, rolledLevel = 0;
+int rolls = 0, rolledSkill = 0, rolledLevel = 0, warnings = 0;
 ring::combat::UnitKilledCallback killed = nullptr;
 uint8_t unitBytes[0x400] {};
 
@@ -105,7 +105,7 @@ auto Query(Context, D2RL::ServiceId id, uint32_t, const void** service) noexcept
 	return D2RL::ServiceQueryResult::Success;
 }
 
-const D2RL::PluginApi Api {.apiSize = D2RL::PluginApiSize, .queryService = Query};
+const D2RL::PluginApi Api {.apiSize = D2RL::PluginApiSize, .logWarn = [](Context, const char*) noexcept { ++warnings; }, .queryService = Query};
 const D2RL::PluginContext Plugin {.contextSize = D2RL::PluginContextSize, .api = &Api};
 
 auto Kill(D2RL::UnitHandle killer) -> size_t {
@@ -125,6 +125,7 @@ auto Debuff() -> ring::stats::StatListInfo {
 }  // namespace
 
 int main() {
+	plog::Init(&Plugin, "death ring check");
 	Check(ring::Install(&Plugin) != nullptr && killed == nullptr, "without the damage roll nothing is installed");
 	d2r::sig::ElementalDamage.address = reinterpret_cast<uintptr_t>(&Elemental);
 	d2r::sig::ElementalDamage.state = sigscan::State::Ok;
@@ -174,4 +175,10 @@ int main() {
 	victim.identity.type = D2RL::Lifecycle::UnitType::Monster;
 	cells["srvmissileb"] = 0xffff;
 	Check(Kill(Druid) == 0, "no srvmissileb, no ring");
+	cells.erase("Param6");
+	Check(warnings == 0, "no warning so far");
+	for (int i = 0; i < 20; ++i) {
+		Check(Kill(Druid) == 0, "an unreadable skill row: no ring");
+	}
+	Check(warnings == 1, "20 failed deaths write one warning");
 }

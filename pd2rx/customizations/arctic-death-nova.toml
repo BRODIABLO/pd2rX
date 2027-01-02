@@ -5,7 +5,7 @@
 id = "arctic-death-nova-rule"
 kind = "file"
 file = "plugin/core-rules/missile/death_ring.cpp"
-contains = ["registerUnitKilledListener(", "PD2R_RULE(InstallDeathRing, 711)", "int64_t {rolled} * param6 / 128"]
+contains = ["registerUnitKilledListener(", "PD2R_RULE(InstallDeathRing, 10220)", "int64_t {rolled} * param6 / 128"]
 why = "PD2 0x103796c0 fires the ring in a debuffed monster's death; PD2R fires none (BRODIABLO/Diablo#2166)."
 verify = "Kill a monster under Arctic Blast's debuff: core-rules logs 'death ring: 32 of missile ...'."
 

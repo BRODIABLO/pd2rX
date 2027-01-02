@@ -94,3 +94,6 @@ Read statically on 2027-01-01, not measured in game. PD2 side: the installed `Pr
   with D2RCore's `GenerateUnitCastId` and `SetUnitCastId`, so the skill's own hits do not shield a neighbour.
 - Death signal: PluginSDK's unit-killed notice, which comes while the states are still on the monster. A timed state's
   end notice comes too late to tell the two debuffs apart.
+- Radius: `Vel` 20 starts at 15/16 of a subtile per frame and `Accel` -1400 is taken off at every fifth path update, so a
+  missile stops after 14 frames and 8.0 subtiles (5.33 yards). D2R's step was read from the game's code by the toolkit's
+  `assetkit/fx/context.py`. PD2's row 958 has the same values, so the PD2 wiki's 4.89 yards fits neither game.
