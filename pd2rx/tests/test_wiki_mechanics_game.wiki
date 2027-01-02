@@ -1,0 +1,692 @@
+== Numbers (Rounding) ==
+The Diablo 2 engine operates primarily on integer math. To maintain synchronization and performance on late 1990s-era computers, the game rounds down most calculations to keep computational and memory overhead low.
+
+If a value is calculated using integer math, the game rounds down (truncates) the result at '''every step''' of a calculation.
+
+'''Values that are Rounded:'''
+
+* "Instant" Damage 
+** Physical Attacks and Spells, Instant Elemental Attacks and Spells excluding Poison damage, Percent-Based Damage (Static Field and Crushing Blow) 
+* Player Stats (Strength/Dex/Vitality/Energy)
+* Player and Monster Resistances
+* Equipment Affixes 
+** Per-level affixes are stored as fractions and rounded down after multiplication
+* Gold 
+* Experience
+* Defense and Attack Rating
+* Chance to Hit and Block
+* Life and Mana Leech
+* Animation Frames (See [[Breakpoints]] for more information)
+
+'''Values that are not Rounded:'''
+
+The game tracks these values in 256ths (sub-integer precision via bit-shifting).
+
+* "Per-Frame" Damage
+** Poison Damage, Open Wounds, Burning Ground, Shock Web, Channeled Skills (Inferno, Arctic Blast, and Wake of Inferno)
+* Life, Mana, and Stamina (Stored as 256x the visible value) 
+* Mana Costs 
+* Mana and Life Regeneration
+* Player Speed ([[Velocity]])
+* Projectile Speed
+
+Many values and attributes that are not rounded are ''displayed'' as rounded values in the Game UI, especially the character screen (Damage) and skill descriptions (Mana Cost). UI information has no direct connection to the actual game logic.
+
+== Melee Splash ==
+
+Melee splash is an instant AoE, with no Next Hit Delay, that damages all enemies 360° around the target. The main target does not take splash damage.	
+
+An attack's splash damage is rolled once and applied according to each enemy's resistances, but effects that have a chance of applying (Crushing Blow, Open Wounds) are rolled individually for each enemy hit in melee splash.
+
+These are included in the splash:
+* Skill damage
+* Normal attack damage (the values you see when you select the basic attack as your skill)
+* Elemental and physical damage from charms and gear
+* Critical Strike and Deadly Strike (still only applies to the physical damage)
+* Life and Mana leech (reduced by 1/2, and still only applies to the physical portion of the attack)
+* Crushing Blow
+* Open Wounds
+
+These are ''not'' included in the splash:
+* Missile damage (such as the Nova portion of Power Strike)
+* Stun
+* Knockback
+* Any other on-hit effects
+
+{| class="non-table mw-collapsible mw-collapsed"
+|+ Melee Splash Example
+|-
+|
+* Lightning Strike for 1-10000 lightning damage and 1-10000 chain lightning damage
+* Normal attack damage of 1000-5000 (900-4900 of that is physical)
+
+The total splash damage would be 1001-15000 damage. 
+
+And if they crit then the splash damage would be 1451-17450. 
+
+The 1-10000 damage from the Chain Lightning is not applied.
+
+|}
+
+=== Splash Radius ===
+{| class="wikitable"
+|+ Base Splash Radius
+! scope="col" | Splash Distance (Tiles)
+! scope="col" | 2 !! scope="col" | 3 !! scope="col" | 4 !! scope="col" | 5 !! scope="col" | 6 !! scope="col" | 7 !! scope="col" | 8 !! scope="col" | 9 !! scope="col | 10
+|-
+! scope="row" | Radius (yards)
+|1.33||2||2.66||3.33||4||4.66||5.33||6||6.66
+|-
+! scope="row" | Creatures/Items
+|Ravens||Skeletons<br />Wolves||Normal Weapons<br />Fire Golem||Exceptional Weapons<br />Elite Weapons<br />Grizzlies<br />Clay/Blood/Iron Golems<br />"Splashing" Map Affix <br /> || || || || ||
+|}<!--This data is verified from gamefiles - skills.txt, monprop.txt, missiles.txt, and the discord mod support channel -->
+Every +20% "Increased Melee Splash Radius" will increase the distance of the relevant splash effect by 1 Tile. Incremental amounts smaller than units of +20% have no effect.
+
+There is no upper limit of Splash Radius.
+
+=== Melee splash and ranged weapons ===
+There are a few gloves ([[The Hand of Broc]], [[Bloodfist]], and [[Steelrend]]) that have melee splash on them and they can be used to give ranged weapons, like bows and crossbows, melee splash.
+
+This allows shapeshifters to use a ranged weapon in place of a melee weapon, while still gaining the benefits of melee splash. The specific base Splash Radius will match the Item Tier of the Weapon, not the gloves (e.g., Hand of Broc with a Demon Crossbow will have a 5-tile splash, whereas Steelrend with a Short Bow will have a 4-tile splash).
+
+This does ''not'' mean that ranged attacks (i.e. shooting with a bow) will have splash damage. Melee splash is always limited to melee attacks.
+
+==Dual Wielding==
+There are two extra important mechanics that apply when dual wielding: attack speed and item affix application when attacking.
+
+===Attack Speed===
+Project Diablo 2 uses the "fastest" weapon base to calculate all Attack Speeds when dual wielding. This is a formalization of the Lord of Destruction "WSM bug" as an official mechanic.
+
+The "fastest" weapon is determined by the formula (IAS - WSM), which will pick the true fastest weapon most of the time, but there are edge cases where a slower weapon will override a faster one.
+*Example: A Barbarian wearing a 45% IAS Glaive (20 WSM) and a 0% IAS Balanced Knife (-20 WSM) will attack using the speed of the Glaive (45 - 20 = 25) instead of the Knife (0 + 20 = 20), even though the Glaive results in slower attacks (7.5 fpa vs. 7 fpa for Double Throw)
+
+This applies to ''all'' attacks when dual-wielding, even if the attack only uses one weapon - a fast weapon can be equipped as an offhand to bypass the speed of a slow attacking weapon.
+
+===Local and Global Affixes===
+When two weapons are equipped, only one weapon attacks at a time. The Diablo 2 engine only allows some weapon affixes to apply to all weapons when attacking, and the rest only apply to a weapon's own attacks.
+
+This only applies to ''Attacks'' when dual wielding. Non-Attack skills, even physical ones such as Mind Blast, will benefit from all affixes on both weapons.
+
+This also only applies to affixes on equipped ''weapons''; all affixes on non-weapons always apply to all attacks.
+
+<b>The following are "Local" affixes, meaning they only apply to the weapon they belong to when attacking with it:</b>
+*% Attack Rating
+*+ Attack Rating
+*Chance to Cast Effects
+*+ Fire, Lightning, Cold, Poison, and Magic Damage
+*% Crushing Blow  & Crushing Blow Efficiency 
+*% Enhanced Damage 
+*+ Minimum/Maximum Damage
+*+ Damage
+*% Damage to Demons/Undead 
+*% Deadly Strike & Critical Strike
+*% Maximum Deadly Strike 
+*Freezes Target, Hit Blinds Target, Hit Causes Monster to Flee
+*-% Target Defense & Ignore Target's Defense
+*-X Monster Defense per Hit
+*% Increased Attack Speed
+*Knockback
+*% Life/Mana Steal
+*% Open Wounds
+*% Piercing Attack
+*Prevent Monster Heal
+*Slain Monsters Rest in Peace
+*% Slows Target 
+* -% to Enemy Physical Resistance
+<b>Affixes without 100% confirmation on global/local status</b>
+*% Critical/Deadly Strike Multiplier (probably local) 
+<b>The following are "Global" affixes, meaning they apply to all attacks when equipped, even if it is from a different weapon:</b>
+* +% to (Element) Skill Damage
+* -% to Enemy (Non-Physical Element) Resistance
+* + Open Wounds Damage
+* + Skills
+* + Attributes
+* + to Life/Mana
+* +% Maximum Life/Mana 
+* Replenish Life
+* % Regenerate Mana 
+* + to Life/Mana After Each Kill
+* % Damage Taken Goes to Mana
+* Attacker Takes Damage
+* % Extra Gold From Monsters
+* % Better Chance of Getting Magic Items
+* % Increased Chance of Blocking
+* % Faster Hit Recovery / Block Rate / Cast Rate / Run/Walk
+* + Defense
+* +% Enhanced Defense
+* + Magic/Physical Damage Reduction (Flat and %)
+* +% Resistances
+* +% Maximum Resistances
+* + Absorb (Flat and %)
+* Poison Length Reduced by %
+* Half Freeze Duration / Cannot Be Frozen
+
+== Critical Damage ==
+
+Critical damage has been balanced to improve itemization by making the power of Deadly Strike more comparable to other item stats.
+
+There are 2 different sources of critical damage:
+* '''Deadly Strike''': Items (Various) and Skills ([[Blessed Aim]], [[Spirit of Barbs]])
+* '''Critical Strike''': Items ([[The Gladiator's Bane]], [[Insight]]) and Skills ([[One Handed Mastery]], [[Throwing Mastery]], [[Claw and Dagger Mastery]], [[Critical Strike]], [[Joust]]) 
+
+Critical damage only affects the physical damage portion of an attack. 
+
+Both Critical Strike and Deadly Strike cannot occur on the same attack. Critical Strike is always checked before Deadly Strike in the calculation order so Deadly Strike can never trigger if Critical Strike triggered.
+
+{| class="wikitable" style="text-align: center;"
+! Crit Damage Type !! Default Maximum Chance !! Default Damage Multiplier 
+|-
+! Critical Strike
+| 75% || 200% (2x)
+|-
+! Deadly Strike
+| 75% || 150% (1.5x)
+|}
+
+The Maximum % of Deadly Stike can be improved with items (e.g.: [[Wraithskin]], [[Headstriker]]), but no item or skill currently exists to improve the Maximum % of Critical Strike.
+
+The Damage Multiplier of both types of Critical Damage can be improved with various items (e.g.: [[Death Cleaver]], [[Wraithskin]]) and skills ([[Javelin and Spear Mastery]]). 
+
+These are additive with the default multiplier for that type of critical damage, so +25% Deadly Strike Multiplier will make Deadly Strikes deal 1.75x damage. 
+
+With Critical strike and deadly strike having different multipliers, an average damage multiplier is useful to consider in addition to the traditional Total Crit Chance. 
+The following 4 numbers can be seen in the advanced stats, with eDC being calculated: 
+
+:CC = Critical Strike Chance
+:CM = Critical Strike Multiplier
+:DC = Deadly Strike Chance
+:DM = Deadly Strike Multiplier
+:eDC = Effective Deadly Strike Chance = DC * (1 - CC)
+'''Total Crit Chance''': <span class="d2-white">1 - ((1 - DC) * (1 - CC))</span>
+
+'''Average Damage Multiplier''' = <span class="d2-white">(CC * CM) + (DC * (1 - CC) * DM) + (1 - CC - DC * (1 - CC))</span> OR
+
+'''Average Damage Multiplier''' = <span class="d2-white">(CC * CM) + (eDC * DM) + (1 - CC - eDC)</span> 
+
+**The three summed items are the contribution of Critical Strike, Deadly Strike, and normal damage, in that order. 
+
+{| class="non-table mw-collapsible mw-collapsed"
+|+ Critical Damage Examples
+|-
+|
+: As an example, consider an Amazon with:
+:* 60% CC from Critical Strike
+:* +30% CM from Javelin and Spear Mastery
+:* 10% DC from gear
+:* +0% DM
+:: '''Total Crit Chance:''' <span class="d2-white">1 - ((1 - 0.1) * (1 - 0.6))</span> = 64%
+:: '''Average Damage Multiplier:''' <span class="d2-white">(0.6 * 2.3) + (0.1 * (1 - 0.6) * 1.5) + (1 - 0.6 - 0.1 * (1 - 0.6)) = 1.38 + 0.06 + 0.36</span> = 1.80. 
+
+: So the average attack from this character will deal 80% more than their attack that doesn't crit. 
+
+
+: Another example, a barbarian with:
+:* 30% CC from One Handed Mastery
+:* +0% CM
+:* 85% DC from gear
+:* +75% DM from Death Cleaver and Wraithskin
+:: '''Total Crit Chance:''' <span class="d2-white">1 - ((1 - 0.85) * (1 - 0.3))</span> = 89.5%
+:: '''Average Damage Multiplier:''' <span class="d2-white">(0.3 * 2) + (0.85 * (1 - 0.3) * 2.25 + (1 - 0.3 - 0.85 * (1 - 0.3)) = 0.6 + 1.339 + 0.105</span> = 2.044 
+
+
+A few more sample calculations: 
+
+{| class="wikitable"
+! scope="col" | Critical Damage
+! scope="col" | No Crit !! scope="col" | Full DS !! scope="col" | Amazon !! scope="col" | Zon + DS !! scope="col" | PokeZon !! scope="col" | PokeZon<br />+ DS !! scope="col" | Barb/Sin<br />+ DS !! scope="col" | Death Cleaver<br />+Wraithskin !! scope="col" | Barb<br />DC+Wraith
+|-
+! scope="row" | Crit Chance
+| 0% || 0% || 70% || 70% || 70% || 70% || 30% || 0% || 30%
+|-
+! scope="row" | Crit Multiplier
+| 2.0 || 2.0 || 2.0 || 2.0 || 2.4 || 2.4 || 2.0 || 2.0 || 2.0
+|-
+! scope="row" | Deadly Chance
+| 0% || 75% || 0% || 75% || 0% || 75% || 75% || 85% || 85%
+|-
+! scope="row" | Deadly Multiplier
+| 1.5 || 1.5 || 1.5 || 1.5 || 1.5 || 1.5 || 1.5 || 2.25 || 2.25
+|-
+! scope="row" | '''Average Damage Multiplier'''
+| <span class="d2-white"> 1.000 || <span class="d2-white">1.375 || <span class="d2-white">1.700 || <span class="d2-white">1.813 || <span class="d2-white">1.980 || <span class="d2-white">2.093 || <span class="d2-white">1.563 || <span class="d2-white">2.063 || <span class="d2-white">2.044</span>
+
+|}
+|}
+
+== Life and Mana Steal ==
+
+=== Leech Reductions ===
+'''Attack leech reduction'''
+* ''Melee Splash:'' 1/2 [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+* ''Ranged Attacks:'' 1/2 [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+
+'''Skill leech reduction'''
+* ''Blade Shield:'' 1/2 [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+* ''Blade Fury:'' 3/4 [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+* ''Leap Attack:'' 1/3 [<span class="d2-red">Life</span>]
+
+'''Difficulty leech reduction'''
+* ''Normal:'' N/A
+* ''Nightmare:'' 1/2 [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+* ''Hell:'' 1/3 [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+
+'''Zone leech reduction'''
+* ''PvP maps:'' set leech to 0% [<span class="d2-red">Life</span>/<span class="d2-blue">Mana</span>]
+
+'''Drain Effectiveness leech reduction'''
+* This is a specific set modifier on Bosses and other monster types. 
+** For example, Skeletons and many other Undead monsters have a Drain Effectiveness of 0, making them unable to be leeched from.
+** For Drain effectiveness of many key Bosses in Project Diablo 2, see: [[Monsters]].
+** If not listed on the above page, it is ''probably''  unchanged from LoD. LoD Drain Effectiveness numbers can be found elsewhere, such as [https://www.theamazonbasin.com/wiki/index.php/Drain_effectiveness The Amazon Basin.]
+
+=== Leech Formula ===
+
+<math>\color{Tan} 
+\text{leeched life or mana} = \lfloor \lfloor \lfloor \text{leech} \cdot \text{attack reduction} \cdot \text{skill reduction} \rfloor \cdot 64 \cdot \text{difficulty reduction} \rfloor \cdot \text{physical damage} \cdot \text{drain effectiveness} \div 64 \div 100 \rfloor
+</math>
+
+''Note: Bracketed values are rounded down''
+
+{| class="non-table mw-collapsible mw-collapsed"
+|+ Leech Formula Examples
+|-
+|
+As an example, consider a Barbarian with 7% Life leech, using Leap Attack (5k damage) against The Cow Queen:
+
+<math>\color{Tan}
+\begin{aligned}
+& \lfloor \lfloor \lfloor 7 \cdot \frac{1}{2} \cdot \frac{1}{3} \rfloor \cdot 64 \cdot \frac{1}{3} \rfloor \cdot 5000 \cdot 0.2 \div 64 \div 100 \rfloor \\
+& \lfloor \lfloor 1 \cdot 64 \cdot \frac{1}{3} \rfloor \cdot 5000 \cdot 0.2 \div 64 \div 100 \rfloor \\
+& \lfloor 21 \cdot 5000 \cdot 0.2 \div 64 \div 100 \rfloor = 3\text{ hp leeched}
+\end{aligned}
+</math>
+
+
+Another example, consider a Paladin with 9% Life leech, using Zeal (3k damage) against a Death Beatle:
+
+<math>\color{Tan}
+\begin{aligned}
+& \lfloor \lfloor \lfloor 9 \cdot \frac{1}{2} \rfloor \cdot 64 \cdot \frac{1}{3} \rfloor \cdot 3000 \cdot 0.5 \div 64 \div 100 \rfloor \\
+& \lfloor \lfloor 4 \cdot 64 \cdot \frac{1}{3} \rfloor \cdot 3000 \cdot 0.5 \div 64 \div 100 \rfloor \\
+& \lfloor 85 \cdot 3000 \cdot 0.5 \div 64 \div 100 \rfloor = 19\text{ hp leeched}
+\end{aligned}
+</math>
+|}
+
+== Crushing Blow ==
+Crushing Blow reduces a target's life by a fraction of their current life. Attacks can have up to 100% chance to cause a Crushing Blow. Crushing Blow is Physical Damage, and will be reduced by Physical Damage Resistance (only %-based PDR, not flat PDR).
+
+Crushing Blow's default life reduction was reduced from 1/4 to 1/8 of current life in Project Diablo 2.
+
+When calculating Crushing Blow Damage, first a divisor is chosen based on monster type:
+{| class="wikitable"
+|+ Monster Type Crushing Blow divisors
+! scope="col" | Type 
+! scope="col" | Divisor (PD2) !! scope="col" | <span class="omod">Divisor (LoD)</span>
+|-
+! scope="row" | Most Enemies
+| 8 || <span class="omod">4</span>
+|-
+! scope="row" | Superuniques
+| 8 || <span class="omod">8</span>
+|-
+! scope="row" | Prime Evils*
+| 80* || <span class="omod">8</span>
+|-
+! scope="row" | Map Bosses
+| 30 || <span class="omod">N/A</span>
+|-
+! scope="row" | Players and Mercenaries
+| 10 || <span class="omod">10</span>
+|-
+|}
+
+After a divisor is chosen based on monster type, it is multiplied based on type of damage:
+{| class="wikitable"
+|+ Crushing Blow Damage Type Penalty
+! scope="col" | Type 
+! scope="col" | Multiplier (PD2) !! scope="col" | Multiplier (LoD)
+|-
+! scope="row" | Melee 
+| 1 || <span class="omod">1</span>
+|-
+! scope="row" | Ranged 
+| 1.5 || <span class="omod">2</span>
+|-
+|}
+
+This results in the following damage:
+{| class="wikitable"
+|+ Crushing Blow Damage
+! scope="col" | Target
+! scope="col" | Melee<br />(PD2) !! scope="col" | Ranged<br />(PD2) !! scope="col" | Melee<br />(LoD) !! scope="col" | Ranged<br />(LoD)
+|-
+! scope="row" | Most Enemies
+| <span class="nmod">1/8</span> || <span class="nmod">1/12</span> || <span class="omod">1/4</span> || <span class="omod">1/8</span>
+|-
+! scope="row" | Superuniques
+| <span class="nmod">1/8</span> || <span class="nmod">1/12</span> || <span class="omod">1/8</span> || <span class="omod">1/16</span>
+|-
+! scope="row" | Prime Evils*
+| <span class="nmod">1/80*</span> ||<span class="nmod">1/120*</span> || <span class="omod">1/8</span> || <span class="omod">1/16</span>
+|-
+! scope="row" | Map Bosses
+| <span class="nmod">1/30</span> ||<span class="nmod">1/45</span> || <span class="omod">N/A</span> || <span class="omod">N/A</span>
+|-
+! scope="row" | Players and Mercenaries
+| <span class="nmod">1/10</span> || <span class="nmod">1/15</span> || <span class="omod">1/10</span> || <span class="omod">1/20</span>
+|}
+
+"Most Enemies" applies to Normal, Minion, Champion, and Unique monsters.
+
+[[Monsters#Prime_Evils|Prime Evils]] are affected by additional diminishing returns as they take damage: <math>\color{Tan} \text{CBDamage} = \frac{1}{(8 + \text{missing hp}\%)\ \cdot 10}</math>. Prime Evils does not include Map Bosses in this context.
+
+<!-- https://discord.com/channels/701658302085595158/854090213285298186/1471564709864931328
+https://github.com/ThePhrozenKeep/D2MOO/blob/19019806df7f3e877fa105b05395d1e3597e2316/source/D2Game/src/SKILLS/SkillItem.cpp#L1372 -->
+The full order of calculation for Crushing Blow is (Monster Type divisor -> Player Count scaling -> Damage type Modifier -> Crushing Blow Efficiency -> (convert fraction into HP damage) -> Physical Resistance)
+=== Player Count Scaling ===
+Crushing blow has an additional reduction of effectiveness in party games (or simulated ones in Single Player). Player Count Scaling does not apply to Players and Mercenaries.
+
+The formula is as follows: 
+
+<math>\color{Tan} \text{CBDamage} = \frac{1}{divisor + \left( \frac{\text{pCount} \cdot 70}{50} \right)} \text{  or  } \frac{1}{divisor + (1.4 \cdot \text{pCount})}</math>
+
+This results in the following (shown for melee normal enemies with no other modifiers):
+
+{| class="wikitable"
+! scope="col" | Player Count
+! scope="col" | 1 !! scope="col" | 2 !! scope="col" | 3 !! scope="col" | 4 !! scope="col" | 5 !! scope="col" | 6 !! scope="col" | 7 !! scope="col" | 8 
+|-
+! scope="row" | Damage (Current Life)
+| <math>\color{tan}{\frac{1}{8}}</math> <br /> or 12.5% || <math>\color{Tan} \frac{5}{54}</math> <br /> or 9.26% || <math>\color{Tan} \frac{5}{61}</math> <br /> or 8.20% || <math>\color{Tan} \frac{5}{68}</math><br /> or 7.35% || <math>\color{Tan} \frac{1}{15}</math><br /> or 6.67% || <math>\color{Tan} \frac{5}{82}</math><br />or 6.10%||  <math>\color{Tan} \frac{5}{89}</math><br /> or 5.62% ||  <math>\color{Tan} \frac{5}{96}</math><br /> or 5.21%
+|}
+
+=== Crushing Blow Efficiency ===
+
+Crushing Blow Efficiency is a new affix in Project Diablo 2 that increases the percentage of current life that Crushing Blow reduces. 
+
+The formula is as follows:
+
+<math>\color{tan}\text{CBDamage} = \frac{1 + \frac{CBE}{100}}{divisor}</math>
+
+This results in the following: (shown for melee normal enemies with no other modifiers)
+
+{| class="wikitable"
+! scope="col" | Crushing Blow Efficiency %
+! scope="col" | 0 !! scope="col" | 10 !! scope="col" | 25 !! scope="col" | 50 !! scope="col" | 100
+|-
+! scope="row" | Damage (Current Life)
+| <math>\color{tan}{\frac{1}{8}}</math> <br /> or 12.5% || <math>\color{tan}\frac{1.1}{8}</math> <br /> or 13.75% || <math>\color{tan}\frac{1.25}{8}</math> <br /> or 15.625% || <math>\color{tan}\frac{1.5}{8}</math> <br /> or 18.75% || <math>\color{tan}\frac{2}{8}</math> <br /> or 25%
+|}
+
+== Open Wounds ==
+
+* Open Wounds deals physical damage over time
+** The damage depends on the level of the character who applies it (shown below for all levels)
+** The damage is <span class="nmod">now affected by "+X Open Wounds Damage per Second"</span> which is a new attribute that often accompanies "X% Chance of Open Wounds"
+** The damage is <span class="nmod">now affected by Physical Damage Reduction</span> (e.g. [[Battle Cry]], [[Amplify Damage]], [[Defiance]], etc)
+** The damage is ''not'' affected by other damage modifiers
+* Open Wounds is <span class="nmod">now also applied by "Attacker Takes Damage of X"</span> as well as attacks
+* Open Wounds <span class="nmod">now lasts 5 seconds</span> (was <span class="omod">8 seconds</span>) and <span class="nmod">now stacks up to 3 times per target</span>
+* Open Wounds <span class="nmod">now has a ¼ penalty against mercenaries and pets</span>
+* Open Wounds <span class="nmod">no longer has a <span class="omod">½ penalty</span> against stronger enemies</span> (champions, uniques, super uniques, bosses, prime evils)
+
+{| class="wikitable mw-collapsible"
+|+ Open Wounds Damage per Second
+|-
+! scope="col" | Character Level
+! scope="col" | 1 !! scope="col" | 2 !! scope="col" | 3 !! scope="col" | 4 !! scope="col" | 5 !! scope="col" | 6 !! scope="col" | 7 !! scope="col" | 8 !! scope="col" | 9 !! scope="col" | 10 !! scope="col" | 11 !! scope="col" | 12 !! scope="col" | 13 !! scope="col" | 14 !! scope="col" | 15 !! scope="col" | 16 !! scope="col" | 17 !! scope="col" | 18 !! scope="col" | 19 !! scope="col" | 20 !! scope="col" | 21 !! scope="col" | 22 !! scope="col" | 23 !! scope="col" | 24 !! scope="col" | 25
+|-
+! scope="row" | Damage&nbsp;per&nbsp;Second
+|3||4||5||6||7||8||9||10||10||11||12||13||14||15||16||17||19||21||23||25||26||28||30||32||33
+|-
+| class="mid-column" colspan="26" |
+|-
+! scope="col" | Character Level
+! scope="col" | 26 !! scope="col" | 27 !! scope="col" | 28 !! scope="col" | 29 !! scope="col" | 30 !! scope="col" | 31 !! scope="col" | 32 !! scope="col" | 33 !! scope="col" | 34 !! scope="col" | 35 !! scope="col" | 36 !! scope="col" | 37 !! scope="col" | 38 !! scope="col" | 39 !! scope="col" | 40 !! scope="col" | 41 !! scope="col" | 42 !! scope="col" | 43 !! scope="col" | 44 !! scope="col" | 45 !! scope="col" | 46 !! scope="col" | 47 !! scope="col" | 48 !! scope="col" | 49 !! scope="col" | 50
+|-
+! scope="row" | Damage&nbsp;per&nbsp;Second
+|35||37||39||40||42||45||47||50||53||55||58||61||63||66||68||71||74||76||79||82||85||89||92||96||99
+|-
+| class="mid-column" colspan="26" |
+|-
+! scope="col" | Character Level
+! scope="col" | 51 !! scope="col" | 52 !! scope="col" | 53 !! scope="col" | 54 !! scope="col" | 55 !! scope="col" | 56 !! scope="col" | 57 !! scope="col" | 58 !! scope="col" | 59 !! scope="col" | 60 !! scope="col" | 61 !! scope="col" | 62 !! scope="col" | 63 !! scope="col" | 64 !! scope="col" | 65 !! scope="col" | 66 !! scope="col" | 67 !! scope="col" | 68 !! scope="col" | 69 !! scope="col" | 70 !! scope="col" | 71 !! scope="col" | 72 !! scope="col" | 73 !! scope="col" | 74 !! scope="col" | 75
+|-
+! scope="row" | Damage&nbsp;per&nbsp;Second
+|103||106||110||113||117||120||124||127||131||134||139||143||148||152||156||161||165||170||174||178||183||187||191||196||200
+|-
+| class="mid-column" colspan="26" |
+|-
+! scope="col" | Character Level
+! scope="col" | 76 !! scope="col" | 77 !! scope="col" | 78 !! scope="col" | 79 !! scope="col" | 80 !! scope="col" | 81 !! scope="col" | 82 !! scope="col" | 83 !! scope="col" | 84 !! scope="col" | 85 !! scope="col" | 86 !! scope="col" | 87 !! scope="col" | 88 !! scope="col" | 89 !! scope="col" | 90 !! scope="col" | 91 !! scope="col" | 92 !! scope="col" | 93 !! scope="col" | 94 !! scope="col" | 95 !! scope="col" | 96 !! scope="col" | 97 !! scope="col" | 98 !! scope="col" | 99 !! scope="col" | 
+|-
+! scope="row" | Damage&nbsp;per&nbsp;Second
+|205||209||213||218||222||227||231||235||240||244||249||253||257||262||266||271||275||279||284||288||293||297||301||306||
+|}
+Also see: [https://www.theamazonbasin.com/wiki/index.php/Open_Wounds Vanilla Info about Open Wounds], [[Deep Wounds]]
+
+== Curse Duration / Resistance ==
+
+<span class="nmod">"Reduced Curse Duration" and "Curse Resistance" are new stats which reduce the duration/effect of curses against you by x%. They both cap at 75%.</span>
+
+Skills and Items related to Curse Duration / Resistance:
+
+* '''Skills related to Curse Duration / Resistance:''' [[Cleansing]], [[Fade]], [[Item_Skills#Lesser_Fade|Lesser Fade]]
+
+* '''"Reduced Curse Duration" Item-Sources:''' [[Crown of Ages]] (50%), [[Odium]] (40%), [[Occultist]] (25-35%), [[RWWeapons#Purity|Purity]] (30%), [[Twilight's Reflection]] (20-30%), 
+
+* '''"Curse Resistance" Weapon-Sources:''' [[Rune Master]], [[Executioner's Justice]] & [[Wraith Flight]] (20%), [[The Gavel of Pain]] & [[Bonehew]] (10-20%)
+
+* '''"Curse Resistance" Non-Weapon-Sources:'''  [[Wraithskin]] (40-50%), [[Templar's Might]], [[Twilight's Reflection]], [[Head Hunter's Glory]] & [[Martyrdom]] (20-30%), [[Raekor's Virtue]] (25%), [[Leviathan]], [[Shadow Dancer]] & [[RWChests#Gloom|Gloom]] (20%), [[Spirit Shroud]], [[Moser's Blessed Circle]] & [[Saracen's Chance]] (10%), [[Overlord's Helm]] (<span class="d2-red">-20%</span>)
+
+== Resistances ==
+Players' Resistances (<span class="d2-red">Fire</span>/<span class="d2-blue">Cold</span>/<span class="d2-yellow">Lightning</span>/<span class="d2-green">Poison</span>) cap at <span class="nmod">90%</span> (down from <span class="omod">95%</span> in Lord of Destruction). The normal cap is still 75% but equipped items can increase it up to 90%.
+
+== Reducing Resistances ==
+Resistances are now reduced at <span class="nmod">1/2 effectiveness</span> (was <span class="omod">1/5 effectiveness</span>) when those resistances are above 99% (immunes) or below 0%.
+
+This effectiveness penalty only applies to effects caused by players and pets. Negative resistances caused by monsters (e.g. Conviction, Amplify Damage) are always applied at full effectiveness.
+
+=== Breaking Immunes ===
+These effects "reduce" or "lower" enemy resistances and ''will'' break immunities. They all apply an effect to the enemy which persists and reduces their resistance while it is active, which allows all players to benefit:
+* [[Sanctuary (Skill)|Sanctuary]] (<span class="d2-orange">Magic</span>)
+* [[Battle Cry]] (<span class="d2-gold">Physical</span>)
+* [[Amplify Damage]] (<span class="d2-gold">Physical</span>)
+* [[Decrepify]] (<span class="d2-gold">Physical</span>)
+* [[Poison Creeper]] (<span class="d2-green">Poison</span>)
+* [[Lower Resist]] (<span class="d2-red">Fire</span>/<span class="d2-blue">Cold</span>/<span class="d2-yellow">Lightning</span>/<span class="d2-green">Poison</span>)
+* [[Conviction]] (<span class="d2-red">Fire</span>/<span class="d2-blue">Cold</span>/<span class="d2-yellow">Lightning</span>)
+* [[Inferno]] (<span class="d2-red">Fire</span>)
+* [[Arctic Blast]] (<span class="d2-blue">Cold</span>)
+* [[Static Field]] (<span class="d2-yellow">Lightning</span>)
+* [[Throwing#Special_Throwing_Weapons|Throwing Potions]] (<span class="d2-red">Fire</span>/<span class="d2-blue">Cold</span>/<span class="d2-yellow">Lightning</span>/<span class="d2-green">Poison</span>)
+
+These effects "penetrate" or "pierce" enemy resistances and will ''not'' break immunities. They are calculated on each individual attack or spell, and only benefit the character who uses them:
+* [[Cold Mastery]]
+* [[Fire Mastery]]
+* [[Penetrate]]
+* [[Berserk]]
+* [[Poison Strike]]
+* -% to Enemy Resistance from items (e.g. [[Kira's Guardian]], [[Rainbow Facet]], [[Famine]], [[Death's Web]], many others)
+
+=== Effectiveness vs Immunes ===
+The above Skills that "reduce" resistances are the only effects capable of breaking an immunity. 
+
+However, they function at only '''1/2 effectiveness''' against any enemy with 100% or more resistance. 
+
+All of these effects are applied simultaneously; even if one skill would be strong enough to break the immunity on its own, every active reduction skill is still halved.
+* When calculating the final reduction, the game halves the skill value and '''[[#Numbers_(Rounding)| rounds down]]''' to the nearest whole number before subtracting it from the enemy's resistance.
+* As an example, an enemy with 110% Fire Resistance and Level 11 Lower Resist (-21%):
+:* <span class="d2-white">21 / 2 = 10.5</span>  [Apply the 1/2 penalty]
+:* <span class="d2-white">10.5 → 10</span>  [Round down to the nearest whole integer]
+:* <span class="d2-white">110 - 10 = 100</span>  [Final resistance; the immunity is '''not''' broken]
+* If multiple skills are used, each is halved and rounded individually before being subtracted from the total:
+:* <span class="d2-white">Skill A (-21%): 21 / 2 = 10.5 → 10</span>
+:* <span class="d2-white">Skill B (-31%): 31 / 2 = 15.5 → 15</span>
+:* <span class="d2-white">110 - 10 - 15 = 85</span>  [Final resistance; immunity is broken]
+* Effects which "penetrate" resistances rather than "reduce" them (e.g. [[Rainbow Facet]], [[Cold Mastery]], or other -% Resistance on gear) only function '''after''' an immunity has been broken. If the calculation above brings an enemy to 99% or lower, these penetration effects then apply at full 100% effectiveness.
+
+=== Effectiveness vs Negative Resistance ===
+
+When taking an enemy below 0% resistance, the effectiveness penalty only applies to whatever portion becomes negative. Everything applies at full effectiveness and then afterward, if the enemy's resistance is negative, it gets halved.
+
+: As an example let's take an enemy with <span class="d2-blue">25%</span> cold resistance, and apply Lower Resist and Conviction from before as well as an extra "-12% to Enemy Cold Resistance":
+:* <span class="d2-blue">25</span> <span class="d2-white">- 30 = -5</span>  &emsp;[Lower Resist]
+:* <span class="d2-white">-5 - 30 = -35</span>  &emsp;[Conviction]
+:* <span class="d2-white">-35 - 12 = -47</span>  &emsp;[-Enemy Resist]
+:* <span class="d2-white">-47 / 2 = -23</span>  &emsp;[apply the 1/2 penalty to get the final enemy cold resist]
+
+Resists can be reduced as low as -100%
+
+=== Poison Length Reduced ===
+
+Poison Length Reduced (PLR) shortens poison duration without reducing its damage per second. A skill that deals 1000 damage over 2 seconds, against an enemy that has 50% plr will deal the same damage-per-second, over a shorter amount of time, in this case dealing 500 damage over 1 second. Attacker '''-% Enemy Poison Resistance''' reduces both the target's poison resistance and PLR, increasing damage and duration. Like resistance below 0%, the effect of -enemy poison resistance below 0% is applied at half effectiveness: for example, -50% effective PLR increases poison duration by 25%. Poison duration is calculated in game frames (25 frames per second), with fractions discarded.
+
+Most monsters in Project Diablo 2 have no poison length reduced, with some notable exceptions. For example, [[Ubers]] have the poison length reduced stat, and the Ancients in Act 5 can spawn with items that give them poison length reduced.
+
+== Item drop mechanics ==
+
+=== Item drop Basics ===
+Lets look at a high-level example of how the drop process works.
+
+Mephisto is killed! What does the game do to determine your reward?
+# calculates the number of items to drop (max 6)
+# selects item types
+# selects item qualities
+# selects certain unique or set items (when applicable)
+# selects item properties (when applicable)
+
+The number of players only affects item #1, the number of potential drops. It has no effect on the quality of the items that drop (this is where magic find comes into play). Now the question is, how does the number of players affect how many items drop?
+
+Any time you do something that drops loot (opening a chest, killing a monster, etc.) the game selects from a list of treasure classes (TC) that will decide what kind of items will drop. Each TC has a list of items (or other TCs) that can drop, as well as a probability that that given item will drop. There is also a number of "picks" for each TC that decides how many potential items can drop. The last piece of the puzzle is "NoDrop", which is a probability that a pick will drop no items. NoDrop is the ''only'' parameter that player count affects.
+
+There's a lot that goes into how the new NoDrop value is calculated when more players join the game, but the short version is: the higher the player count, the lower the NoDrop chance (potentially reaching 0 with enough players). 
+
+There are some TCs that ''start'' with NoDrop at 0. These are not affected by player count, since 0 is the lowest possible value.
+
+=== What's different in PD2? ===
+
+The baseline drop rate in PD2 is roughly equivalent to vanilla's p5/5 (5 partied players in a game) for solo play, and scales up per player until it's slightly above the equivalent of vanilla's p8/8 when there is a full game of 8 players. This means that overall NoDrop for all TCs is significantly lower, and it becomes easier to reach a NoDrop of 0 with fewer players.
+
+You still get loot increases from more players like vanilla, but the difference between a solo player and a group of 8 is overall much smaller.
+
+Rune TCs are also the same as in vanilla, so [https://discord.com/channels/701658302085595158/739761245074489355/829461448509358111 rune drop rates are the same]. Miniscule differences may exist in some cases due to new valuable items such as [[Larzuk's Puzzlebox]] being able to drop.
+
+=== How does PD2 compare to LoD? ===
+It's hard to directly compare the two since there are hundreds of TCs, and PD2 has even more than LoD (mostly because of maps). But we can compare a TC from LoD to a TC from PD2 and see how the NoDrop chance has changed.
+
+Let's look at the TCs called <span class="d2-white">Swarm 2 (H)</span>, a worst case scenario, and <span class="d2-white">Act 2 (H) H2H A</span>, a common case used by many monsters. In these examples, the first number is the amount of players in the game and the second number is the amount of players in the party. So p3/2 means 3 players in the game but only 2 in your party. If you used the <span class="d2-white">/players 8</span> command in single player that would be equivalent to p8/1.
+
+
+Chance for NoDrop to be selected by the "pick" (i.e. the chance that ''no'' item drops):
+
+{| class="wikitable"
+! scope="col" | Treasure Class
+! scope="col" | LoD !! scope="col" | PD2
+|-
+! scope="row" | Swarm 2 (H)
+|
+* p1/1, p2/1 = <span class="omod">83.33%</span>
+* p2/2, p3/1, p3/2, p4/1 = <span class="omod">69.14%</span>
+* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class="omod">57.63%</span>
+* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class="omod">47.92%</span>
+* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class="omod">39.02%</span>
+* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class="omod">32.43%</span>
+* p7/7, p8/6, p8/7 = <span class="omod">26.47%</span>
+* p8/8 = <span class="omod">21.88%</span>
+|
+* p1/1, p2/1 = <span class="nmod">40.85%</span>
+* p2/2, p3/1, p3/2, p4/1 = <span class="nmod">16.64%</span>
+* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class="nmod">6.68%</span>
+* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class="nmod">2.75%</span>
+* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class="nmod">0.99%</span>
+* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class="nmod">0.33%</span>
+* p7/7, p8/6, p8/7 = <span class="nmod">0.17%</span>
+* p8/8 = <span class="nmod">0%</span>
+|-
+! scope="row" | Act 2 (H) H2H A
+|
+* p1/1, p2/1 = <span class="omod">62.50%</span>
+* p2/2, p3/1, p3/2, p4/1 = <span class="omod">38.78%</span>
+* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class="omod">24.05%</span>
+* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class="omod">14.29%</span>
+* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class="omod">9.09%</span>
+* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class="omod">4.76%</span>
+* p7/7, p8/6, p8/7 = <span class="omod">3.23%</span>
+* p8/8 = <span class="omod">1.64%</span>
+|
+* p1/1, p2/1 = <span class="nmod">9.52%</span>
+* p2/2, p3/1, p3/2, p4/1 = <span class="nmod">0.88%</span>
+* p3/3, p4/2, p4/3, p5/1, p5/2, p6/1 = <span class="nmod">0%</span>
+* p4/4, p5/3, p5/4, p6/2, p6/3, p7/1, p7/2, p8/1 = <span class="nmod">0%</span>
+* p5/5, p6/4, p6/5, p7/3, p7/4, p8/2, p8/3 = <span class="nmod">0%</span>
+* p6/6, p7/5, p7/6, p8/4, p8/5 = <span class="nmod">0%</span>
+* p7/7, p8/6, p8/7 = <span class="nmod">0%</span>
+* p8/8 = <span class="nmod">0%</span>
+|}
+
+=== Key drop rates ===
+
+{| class="wikitable"
+! scope="col" | Players
+! scope="col" | 1 !! scope="col" | 2 !! scope="col" | 3 !! scope="col" | 4 !! scope="col" | 5 !! scope="col" | 6 !! scope="col" | 7 !! scope="col" | 8
+|-
+! scope="row" | Blood Raven
+|12.127%||12.161%||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>
+|-
+! scope="row" | Countess
+|7.350%||6.274%||5.906%||<span class="omod">5.906%</span>||<span class="omod">5.906%</span>||<span class="omod">5.906%</span>||<span class="omod">5.906%</span>||<span class="omod">5.906%</span>
+|-
+! scope="row" | Bloodwitch
+|12.127%||12.161%||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>
+|-
+! scope="row" | Summoner
+|13.541%||13.595%||<span class="omod">13.595%</span>||<span class="omod">13.595%</span>||<span class="omod">13.595%</span>||<span class="omod">13.595%</span>||<span class="omod">13.595%</span>||<span class="omod">13.595%</span>
+|-
+! scope="row" | Izual
+|12.127%||12.161%||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>||<span class="omod">12.161%</span>
+|-
+! scope="row" | Nihlathak
+|12.618%||12.645%||<span class="omod">12.645%</span>||<span class="omod">12.645%</span>||<span class="omod">12.645%</span>||<span class="omod">12.645%</span>||<span class="omod">12.645%</span>||<span class="omod">12.645%</span>
+|-
+! colspan="9"|
+|-
+! scope="row" | Countess (LoD)
+|7.353%||9.434%||10.000%||10.204%||<span class="omod">10.204%</span>||<span class="omod">10.204%</span>||<span class="omod">10.204%</span>||<span class="omod">10.204%</span>
+|-
+! scope="row" | Summoner&nbsp;(LoD)
+|8.929%||12.195%||13.158%||13.514%||<span class="omod">13.514%</span>||<span class="omod">13.514%</span>||<span class="omod">13.514%</span>||<span class="omod">13.514%</span>
+|-
+! scope="row" | Nihlathak (LoD)
+|8.197%||10.870%||11.628%||11.905%||<span class="omod">11.905%</span>||<span class="omod">11.905%</span>||<span class="omod">11.905%</span>||<span class="omod">11.905%</span>
+|}
+==Distance==
+In the Diablo 2 engine, all distances (such as spell radii, aura ranges, and melee splash) are calculated using an internal coordinate system based on a grid of "tiles".
+
+However, in-game tooltips and skill descriptions always display these distances in "yards". Yards always have a specific conversion rate to game tiles of 2:3. 
+
+In other words, multiply the Yards by 1.5 to know the actual tile distance of an effect.
+The table below outlines the conversions from internal game tiles to yards:
+
+{| class="wikitable scroll"
+|-
+! Tiles !! 1 !! 2 !! 3 !! 4 !! 5 !! 6 !! 7 !! 8 !! 9 !! 10 !! 11 !! 12 !! 13 !! 14 !! 15 !! 16 !! 17 !! 18 !! 19 !! 20 !! 21 !! 22 !! 23 !! 24 !! 25 !! 26 !! 27 !! 28 !! 29 !! 30
+|-
+! Yards 
+| 0.66 || 1.33 || 2 || 2.66 || 3.33 || 4 || 4.66 || 5.33 || 6 || 6.66 || 7.33 || 8 || 8.66 || 9.33 || 10 || 10.66 || 11.33 || 12 || 12.66 || 13.33 || 14 || 14.66 || 15.33 || 16 || 16.66 || 17.33 || 18 || 18.66 || 19.33 || 20
+|}
+
+; Approximate distances to screen edges from player (PD2 expanded widescreen resolution, 1068x600):
+: Top: 18 Yards
+: Bottom: 15 Yards
+: Left and Right: 16.33 Yards
+: Top Corners: 23 Yards
+: Bottom Corners: 20 Yards
+
+; Visual Representations of distance:
+: LoD (4:3): https://www.theamazonbasin.com/wiki/index.php/Radius
+: D2R (16:9): https://maxroll.gg/d2/resources/run-walk-mechanics
+
+==Movement Speed==
+For more information on Movement Speed, see: [[Breakpoints#Faster_Run/Walk_Thresholds|Faster Run/Walk Thresholds]]

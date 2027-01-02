@@ -15,7 +15,13 @@ ICONS = "files/data/hd/global/ui/spells/druid/drskillicon.sprite"
 SKILL_PAGE_OF = "Hurricane"  # skills on the same tab of the Druid's tree as this one
 SYNERGY_LINE = "76"
 TEXT_LINE = "18"  # in the synergy block: a bonus in words, from no skill
+# "<skill>: <number> <words>", by line type: a percentage, a plain number, or a decimal as `calca.calcb`
+WORDED_LINES = {"63": "+{}%", "67": "+{}", "42": "+{}"}
+UNITS = {"StrIncRadiusplev": " yd"}  # the game's words name no unit
 PER_USE = {"Arctic Blast": 25, "Firestorm": 75}  # tables hold these per frame; the wiki shows them per second
+# a table headed so counts the levels of a Skeletal Mage's missile, not of the skill
+MISSILE_LEVELS = "missile"
+MISSILE_HEAD = "Necromage Missile Level"
 BOUNDS = ((2, 8), (9, 16), (17, 22), (23, 28), (29, 999))
 PER_FRAME = re.compile(r"\s*See below for unrounded per-frame data:$")  # tables we do not import
 FRACTIONAL = ("Mana Cost", "Cooldown (seconds)")
@@ -70,19 +76,44 @@ def effect(template, value):
     return template.replace("%s: ", "").replace("%+d", f"+{value}").replace("%%", "%")
 
 
+def constant(row, formula):
+    """A synergy line's number: a literal, or one of the skill's parameters."""
+    param = re.fullmatch(r"par(\d)", formula.strip())
+    return row[f"Param{param[1]}"] if param else formula.strip()
+
+
+def words_line(context, row, desc, i):
+    kind, words = desc[f"dsc3line{i}"], desc[f"dsc3textb{i}"]
+    value = constant(row, desc[f"dsc3calca{i}"])
+    if kind == "42":
+        tenths = constant(row, desc.get(f"dsc3calcb{i}") or "0")
+        value = value if tenths in ("", "0") else f"{value}.{tenths}"
+    effect = f"{WORDED_LINES[kind].format(value)}{UNITS.get(words, '')} {context.gen.tr(words).strip()}"
+    return {"skill": context.gen.tr(desc[f"dsc3texta{i}"]), "value": value, "effect": effect, "source": "pd2rx"}
+
+
 def synergies(context, row, desc):
     found = []
     for i in range(1, 8):
-        if desc.get(f"dsc3line{i}") == SYNERGY_LINE:
-            formula = desc[f"dsc3calca{i}"].strip()
-            param = re.fullmatch(r"par(\d)", formula)
-            value = row[f"Param{param[1]}"] if param else formula
+        if desc.get(f"dsc3line{i}") in WORDED_LINES:
+            found.append(words_line(context, row, desc, i))
+        elif desc.get(f"dsc3line{i}") == SYNERGY_LINE:
+            value = constant(row, desc[f"dsc3calca{i}"])
             found.append({"skill": context.gen.tr(desc[f"dsc3textb{i}"]),
                           "value": value,
                           "effect": effect(context.gen.tr(desc[f"dsc3texta{i}"], ""), value), "source": "pd2rx"})
         elif desc.get(f"dsc3line{i}") == TEXT_LINE:
             found.append({"skill": "", "value": "", "effect": context.gen.tr(desc[f"dsc3texta{i}"]), "source": "pd2rx"})
     return found
+
+
+def same_bonus(synergies, skill, said):
+    """(our numbers for it, whether one of them is the wiki's) for a wiki synergy "<skill>: <said>"; a skill may give a bonus and
+    widen the radius."""
+    radius = "radius" in said.lower()
+    ours = [s["value"] for s in synergies if s["skill"] == skill and ("radius" in s["effect"].lower()) == radius]
+    number = re.search(r"[+-](\d+(?:\.\d+)?)", said)
+    return ours, bool(number) and any(abs(db.number(v) - db.number(number[1])) < 0.1 for v in ours)
 
 
 def described(text):
@@ -126,8 +157,9 @@ def headed_tables(body):
 
 
 def wiki_tables(body):
-    """[(start level, label, values)] of `headed_tables`."""
-    return [(0 if head[0] == "Hard Level" else 1, label, values) for head, label, values in headed_tables(body)]
+    """[(start level, label, values)] of `headed_tables`; a table by missile level starts at MISSILE_LEVELS."""
+    starts = {"Hard Level": 0, MISSILE_HEAD: MISSILE_LEVELS}
+    return [(starts.get(head[0], 1), label, values) for head, label, values in headed_tables(body)]
 
 
 def differing_level(label, wiki, ours):
@@ -156,7 +188,6 @@ def imported(context, entry, body, page=PAGE):
                 f"pd2rX {row['values'][level - 1]}")
     in_synergies = False
     main = re.sub(r"\{\|.*?\n\|\}", "", body, flags=re.S)
-    values = {s["skill"]: s["value"] for s in entry["synergies"]}
     worded = {s["effect"] for s in entry["synergies"] if not s["skill"]}
     for line in main.split("\n"):
         raw, text = line.strip(), markup.plain(line).lstrip("*: ")
@@ -182,12 +213,12 @@ def imported(context, entry, body, page=PAGE):
             if re.sub(r" \([^()]*\)$", "", text) in worded:  # the wiki adds a remark in parentheses
                 continue
             skill, _, rest = text.partition(":")
-            said = re.search(r"\+(\d+)", rest)
-            if skill not in values:
+            known, exact = same_bonus(entry["synergies"], skill, rest)
+            if not known:
                 result["synergies"].append({"text": text, **context.value_marks(page, name, text, text)})
-            if not said or values.get(skill) != said[1]:
+            if not exact:
                 context.report["differences"].append(
-                    f"{page} / {name}: wiki synergy {text}, pd2rX {values.get(skill, 'none')}")
+                    f"{page} / {name}: wiki synergy {text}, pd2rX {', '.join(known) or 'none'}")
         else:
             in_synergies = False
             result["notes"] += context.notes(page, name, [PER_FRAME.sub("", text)])

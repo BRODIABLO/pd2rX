@@ -303,10 +303,19 @@
     "page": "Elemental Skills",
     "section": "Cyclone Armor",
     "wiki_sha": "eae684121c2eb823",
+    "find": "'''On Block Sources:''' [[Skywarden]] (16% cast level 35)",
+    "text": "On Block Sources: Skywarden (16% cast level 35)\n\nOther Sources: Infinity (level 3, polearms and spears)",
+    "why": "uniqueitems.txt Skywarden block-skill 16%, level 35; runes.txt Infinity (itype pole, spea) has oskill Cyclone Armor 3."
+  },
+  {
+    "page": "Elemental Skills",
+    "section": "Cyclone Armor",
+    "wiki_sha": "eae684121c2eb823",
     "checked": [
-      "On Block Sources"
+      "On Block Sources",
+      "Other Sources"
     ],
-    "why": "uniqueitems.txt Skywarden block-skill 16%, level 35."
+    "why": "uniqueitems.txt Skywarden; runes.txt Infinity oskill Cyclone Armor 3."
   },
   {
     "page": "Elemental Skills",
