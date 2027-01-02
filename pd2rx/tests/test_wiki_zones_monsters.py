@@ -64,6 +64,15 @@ class PlacementTests(unittest.TestCase):
         self.assertEqual(text["items"][-1], "There are 34 groups.")
         self.assertEqual(len(table["rows"]), 35)
 
+    def test_terror_zones_state_their_levels_and_gate(self):
+        text = " ".join(zones_monsters.terror(context())[0]["items"])
+        for there in ("also during a game", "once Eve of Destruction is completed in that difficulty",
+                      "2 levels above the level the host had on joining, held to 3-45 in Normal, 40-71 in "
+                      "Nightmare and 70-96 in Hell, and never below their normal level",
+                      "The number of monsters does not change",
+                      "PD2 picks its Corrupted Zone once per game, in Hell only, and raises it to level 85"):
+            self.assertIn(there, text)
+
     def test_a_tree_without_levels_has_no_page(self):
         fixture = ROOT / "pd2rx/tests/fixtures/wiki/root"
         self.assertEqual(zones_monsters.build(content.Context(fixture, [], None, None))["pages"], [])

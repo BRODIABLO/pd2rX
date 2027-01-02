@@ -85,7 +85,9 @@ class TextTests(unittest.TestCase):
                      "cannot be blocked, parried, dodged, avoided or evaded",
                      "Each cast is randomly Amplify Damage (-50% physical resist)",
                      "ends with a small red nova that deals physical damage",
-                     "halves the poison damage per second, not its length"):
+                     "halves the poison damage per second, not its length",
+                     "569,500, 642,700 and 633,600 life in a one player game",
+                     "1,260, 1,155 and 1,176 defense (3,360, 2,940 and 3,150)"):
             self.assertIn(line, shown.replace("[[", "").replace("]]", ""))
         self.assertNotIn("stone pillar", shown)
 

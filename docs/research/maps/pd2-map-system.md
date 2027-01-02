@@ -70,8 +70,8 @@ boss drop specials). Plus `map_force_event` (500), `heroic` (458), `treacherous`
 func 11).
 
 **Magic and rare affixes.** 118 magic prefixes (`magicprefix` rows 672-897) and 124 magic suffixes (`magicsuffix` rows 750-1021). Each tier band
-is a separate row with itype pairs `t1m,t2m` / `t2m,t3m` / `t3m,t4m`, so (as the wiki says) T1 rolls the first range, T2 the first or
-second, T3 the second or third, dungeons the third. Almost every affix carries a filler pair of `map-glob-density` plus
+is a separate row with itype pairs `t1m,t2m` / `t2m,t3m` / `t3m,t4m`. Because the types chain (above), T1 rolls the first range, T2
+the first two and T3 all three; dungeons roll the third. The wiki's "T3 rolls the second or third" is false. Almost every affix carries a filler pair of `map-glob-density` plus
 `map-play-addxp` or `map-play-mag-gold%`, which is why the three headline numbers grow with every affix. Specials: Champion's
 (monster rarity), Duplicated (extra boss), of the Adventurer (+1 area level, `frequency` 0), of Darkness (light radius, `frequency`
 0), and nine monster-group prefixes (Stygian doll 690, Lustful succubus 885, Vampiric 1170, Bovine 391, Reanimated 698, Ghastly 1111,
