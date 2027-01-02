@@ -1280,14 +1280,6 @@
   "why": "plugin/core-rules/skill/immune_resist_cut.cpp; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
  },
  {
-  "page": "Offensive Auras",
-  "section": "Concentration",
-  "wiki_sha": "7e7917ac33ba5c40",
-  "find": "|-\n! scope=\"row\" | Blessed Hammer Damage +%\n|30||37||45||52||60||67||75||82||90||97||105||112||120||127||135||142||150||157||165||172||180||187||195||202||210||217||225||232||240||247||255||262||270||277||285||292||300||307||315||322||330||337||345||352||360||367||375||382||390||397||405||412||420||427||435||442||450||457||465||472\n",
-  "text": "",
-  "why": "left off: the Blessed Hammer share of Concentration is engine code, not read"
- },
- {
   "page": "Defensive Auras",
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
@@ -1311,8 +1303,8 @@
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
   "find": "* Prayer now costs 1 mana every 2 seconds",
-  "text": "",
-  "why": "left out: skills.txt minmana 2, so Prayer never costs 1 mana"
+  "text": "Prayer costs half a mana per Skill Level, at least 2 mana, every 2 seconds.",
+  "why": "skills.txt mana 1, lvlmana 1, manashift 7, minmana 2, perdelay 50; the same cells in PD2."
  },
  {
   "page": "Defensive Auras",
@@ -1355,24 +1347,8 @@
   "section": "Cleansing",
   "wiki_sha": "816cae8405cd253c",
   "find": "Poison and Curse Duration Reduction has a cap of -75%, however Poison (but not Curse) Duration has a +100% penalty in Hell Difficulty making its effective cap -175%.",
-  "text": "",
-  "why": "left off: the cap and the Hell penalty are not read from engine code"
- },
- {
-  "page": "Defensive Auras",
-  "section": "Cleansing",
-  "wiki_sha": "816cae8405cd253c",
-  "find": "Cleansing Aura's active Curse/Poison Duration Reduction works independently from matching stats on equipment (and Cleansing's own Passive bonus):",
-  "text": "",
-  "why": "left off: the pulse is engine code, not read"
- },
- {
-  "page": "Defensive Auras",
-  "section": "Cleansing",
-  "wiki_sha": "816cae8405cd253c",
-  "find": ": Instead of reducing the total Duration when the Curse/Poison is inflicted, Cleansing \"pulses\" its effect every 2 seconds, reducing a Curse/Poison's remaining Duration by the Aura's percentage.",
-  "text": "",
-  "why": "left off: the pulse is engine code, not read"
+  "text": "Poison Length Reduction stops at 75%. In Hell the penalty of 100 can double Poison's duration, so 175% is needed to reach the cap.",
+  "why": "PD2 0x10302f30 and pd2rX D2RCore 0x477150, 0x476c1f: difficulty penalty, cap 75, floor -100."
  },
  {
   "page": "Defensive Auras",
@@ -1538,8 +1514,8 @@
   "section": "Charge",
   "wiki_sha": "9b914c0ca9c339be",
   "find": "*'''Mana Cost''': 9",
-  "text": "Melee Splash Radius by distance charged: +20% from 2.66 yards, +40% from 5.33 yards, +60% from 8 yards.",
-  "why": "charge.cpp distance/4*20"
+  "text": "Melee Splash Radius grows by 20% for every 2.66 yards (4 subtiles) charged, with no cap.",
+  "why": "PD2 0x103b4b38-0x103b4b50 and pd2rX charge.cpp: distance / 4 x 20, no cap."
  },
  {
   "page": "Combat Skills (Paladin) 2",
@@ -2235,5 +2211,32 @@
    "Archers have 100% Pierce"
   ],
   "why": "Skeleton Archer Bow holds a passive skill_pierce of 100 and the arrow has no CollideKill, the same cells in PD2."
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "checked": [
+   "Blessed Hammer Damage +%"
+  ],
+  "why": "Blessed Hammer adds the caster's concentration bonus x 4 / 8: 1.13c D2Game +0x994c0 (kept by PD2), pd2rX 0x561f80 -> 0x33ae70; all values match (60 + 15 per level) / 2."
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "checked": [
+   "Cleansing Aura's active Curse/Poison Duration Reduction works independently from matching stats on equipment"
+  ],
+  "why": "srvdo 65 pulses every 50 frames and cuts the frames left: pd2rX 0x5616f0 -> 0x561de0, the same row in PD2 (1.13c function)."
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "checked": [
+   "Cleansing \"pulses\" its effect every 2 seconds"
+  ],
+  "why": "srvdo 65 pulses every 50 frames and cuts the frames left: pd2rX 0x5616f0 -> 0x561de0, the same row in PD2 (1.13c function)."
  }
 ]
