@@ -307,14 +307,6 @@
     "page": "General Changes",
     "section": "General Balancing",
     "wiki_sha": "69df3b0563393c02",
-    "find": "* Maximum resistances for characters/mercenaries reduced from 95% to 90%\n",
-    "text": "",
-    "why": "left off: bug #2178"
-  },
-  {
-    "page": "General Changes",
-    "section": "General Balancing",
-    "wiki_sha": "69df3b0563393c02",
     "find": ", and all starting items are low quality",
     "text": "",
     "why": "left off: LIVE-2 saw normal quality"
@@ -342,14 +334,6 @@
     "find": "* Permanent summons now persist between games (excludes reanimates, revives, ravens)",
     "text": "* Summons persist, ravens, revives and bound demons included; decoys, traps, Hydras, Blade Sentinels and item reanimates do not.",
     "why": "PAGES-READY line 135: bind-and-summon.toml, revive-overhaul.toml"
-  },
-  {
-    "page": "General Changes",
-    "section": "General Balancing",
-    "wiki_sha": "69df3b0563393c02",
-    "find": "above 99% or below 0%",
-    "text": "above 99%",
-    "why": "PAGES-READY line 137: below 0% is bug #2178"
   },
   {
     "page": "General Changes",
@@ -1033,38 +1017,6 @@
   },
   {
     "page": "Game Mechanics",
-    "section": "Resistances",
-    "wiki_sha": "55ff0495250aa8bc",
-    "find": " cap at <span class=\"nmod\">90%</span> (down from <span class=\"omod\">95%</span> in Lord of Destruction).",
-    "text": ":",
-    "why": "left off: maximum resistance 90, bug #2178"
-  },
-  {
-    "page": "Game Mechanics",
-    "section": "Resistances",
-    "wiki_sha": "55ff0495250aa8bc",
-    "find": " up to 90%.",
-    "text": ".",
-    "why": "left off: maximum resistance 90, bug #2178"
-  },
-  {
-    "page": "Game Mechanics",
-    "section": "Reducing Resistances",
-    "wiki_sha": "cda2fc1b5e81abd7",
-    "find": " or below 0%",
-    "text": "",
-    "why": "left off: negative resistance halved, bug #2178"
-  },
-  {
-    "page": "Game Mechanics",
-    "section": "Reducing Resistances",
-    "wiki_sha": "cda2fc1b5e81abd7",
-    "find": " Negative resistances caused by monsters (e.g. Conviction, Amplify Damage) are always applied at full effectiveness.",
-    "text": "",
-    "why": "left off: negative resistance halved, bug #2178"
-  },
-  {
-    "page": "Game Mechanics",
     "section": "Effectiveness vs Immunes",
     "wiki_sha": "8ee115ef981b0785",
     "find": "every active reduction skill is still halved.",
@@ -1083,17 +1035,9 @@
     "page": "Game Mechanics",
     "section": "Effectiveness vs Negative Resistance",
     "wiki_sha": "461a77ba44ae7c57",
-    "find": "When taking an enemy below 0% resistance, the effectiveness penalty only applies to whatever portion becomes negative. Everything applies at full effectiveness and then afterward, if the enemy's resistance is negative, it gets halved.\n\n: As an example let's take an enemy with <span class=\"d2-blue\">25%</span> cold resistance, and apply Lower Resist and Conviction from before as well as an extra \"-12% to Enemy Cold Resistance\":\n:* <span class=\"d2-blue\">25</span> <span class=\"d2-white\">- 30 = -5</span>  &emsp;[Lower Resist]\n:* <span class=\"d2-white\">-5 - 30 = -35</span>  &emsp;[Conviction]\n:* <span class=\"d2-white\">-35 - 12 = -47</span>  &emsp;[-Enemy Resist]\n:* <span class=\"d2-white\">-47 / 2 = -23</span>  &emsp;[apply the 1/2 penalty to get the final enemy cold resist]\n",
-    "text": "",
-    "why": "left off: negative resistance halved, bug #2178"
-  },
-  {
-    "page": "Game Mechanics",
-    "section": "Poison Length Reduced",
-    "wiki_sha": "39f25c415d884b15",
-    "find": " Like resistance below 0%, the effect of -enemy poison resistance below 0% is applied at half effectiveness: for example, -50% effective PLR increases poison duration by 25%.",
-    "text": "",
-    "why": "left off: negative resistance halved, bug #2178"
+    "find": "apply Lower Resist and Conviction from before",
+    "text": "apply a level 11 Lower Resist (-30) and a -30 Conviction",
+    "why": "Lower Resist is 19+1*lvl; the example before it uses level 2"
   },
   {
     "page": "Game Mechanics",
