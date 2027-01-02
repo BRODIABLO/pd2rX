@@ -1065,8 +1065,8 @@
     "section": "Blade Fury",
     "wiki_sha": "0b61baae8bdd13d3",
     "find": "Life and Mana Leech work at 75% effectiveness on all Blades; Chance to Cast effects are reduced by 80% on split Blades.",
-    "text": "Life and Mana Leech work at 75% effectiveness on all Blades; split Blades lose their Leech 80% of the time.",
-    "why": "Split Blades' leech is dropped: original PD2 ProjectDiablo.dll 0x103a7130 and core-rules SrvDmgBladeFragment. Which Blades lose Chance to Cast is not proven, so that part is left off."
+    "text": "Life and Mana Leech work at 75% effectiveness on all Blades; split Blades lose their Leech 80% of the time. Each Blade that hits, the first included, has a 21% chance to be able to trigger Chance to Cast on striking or on kill.",
+    "why": "srvdmg 19 sets result flag 0x20 when a roll 0-99 is above dParam1 20, for every Blade, which skips the on-striking and on-kill events; the same in PD2 (0x103a71a0). Computed, not measured."
   },
   {
     "page": "Traps",
@@ -1797,5 +1797,76 @@
     "find": "* '''Targeting Range''': 14 Yards",
     "text": "Death Sentry only explodes corpses; it never attacks an enemy directly. It needs an enemy in range, and uses a corpse close to that enemy.",
     "why": "AI think read in both games; monstats deathsentry has no second skill. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Fists of Fire",
+    "wiki_sha": "f5ac4595e6c31629",
+    "checked": [
+      "Nova Radius: 7.6 Yards"
+    ],
+    "why": "missiles.txt Vel 24, Accel -1000, Range 13 with the speed steps both games share (centre of the nova); the wiki leaves out the 0.75 start speed. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Claws of Thunder",
+    "wiki_sha": "1e9885596172f746",
+    "checked": [
+      "Nova Radius: 7.6 Yards"
+    ],
+    "why": "missiles.txt Vel 24, Accel -1000, Range 13 with the speed steps both games share (centre of the nova); the wiki leaves out the 0.75 start speed. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "checked": [
+      "Cloud Radius: 6.7 Yards"
+    ],
+    "why": "Measured in game 2027-01-01 (#2070): zombies hit up to 10 subtiles from the struck enemy, not at 10.6."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Cobra Strike",
+    "wiki_sha": "c3d04c1feb42ad91",
+    "checked": [
+      "Cloud Duration: 0.72 Seconds"
+    ],
+    "why": "Measured in game 2027-01-01 (#2070): 128 cloud pieces lived 18 frames each; the poison they leave lasts 1 second."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Blades of Ice",
+    "wiki_sha": "48def50a6349062c",
+    "checked": [
+      "Range: 13.3 Yards"
+    ],
+    "why": "missiles.txt Vel 18, Range 25 with the Accel -80 of the row; the wiki leaves it out. Computed, not measured."
+  },
+  {
+    "page": "Martial Arts",
+    "section": "Phoenix Strike",
+    "wiki_sha": "9851dd6e1a1eef48",
+    "checked": [
+      "Burning Duration: 1 Second"
+    ],
+    "why": "royalstrikemeteor uses hit 14, which gives its flames skills.txt Param3 = 25 frames instead of the missile row Range; the same cells in PD2. Computed, not measured."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "checked": [
+      "A cast makes 3 growths"
+    ],
+    "why": "skills.txt calc1 = min(24, ln12) and do 26 with missiles.txt Param1 9, Range 20, the same cells in PD2. Computed, not measured."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Fire",
+    "wiki_sha": "e1ffb23bf8cb6125",
+    "find": "* '''Fire Wave Width''': 12 Yards",
+    "text": "* '''Fire Wave Width''': 10 Yards between the outermost flame centres",
+    "why": "Side waves Vel 8, Range 20: 5 yards each way, the same rows in PD2. Contact reach is still open. Computed, not measured."
   }
 ]
