@@ -1,8 +1,10 @@
 // BRODIABLO/Diablo#2066: one wiki page at a time, and Esc or the red X closes them all. The game is a fake panel manager:
 // a message goes to the listener first, and opens or closes a panel only when the listener lets it pass.
 // BRODIABLO/Diablo#2067: "/<n>" after a page's name shows that section, through the focus.
+// BRODIABLO/Diablo#2224: an opening without a section starts at the page's top, also when the page was scrolled before.
 #include "../core-ui/wiki/wiki.cpp"
 
+#include <map>
 #include <set>
 #include <utility>
 
@@ -19,6 +21,8 @@ unsigned g_opens = 0;               // OpenPanel messages D2R acted on
 bool g_refuse = false;              // dispatchUiAction fails
 unsigned g_held = 0;                // handles not released yet
 std::string g_focus;                // what happened to the focus since the last look, in order
+std::map<std::string, int> g_scroll;  // where each page is scrolled to; kept while it is closed
+std::map<std::string, int> g_marks;   // "<Page>:S<n>" -> its y
 bool g_refuseDelay = false;         // runOnUiThreadAfter fails
 
 struct Later {
@@ -80,8 +84,23 @@ int main() {
 		*handle = static_cast<w::WidgetHandle>(g_names.size());
 		return w::Result::Success;
 	};
+	widgets.getWidgetRect = [](const PluginContext*, w::WidgetHandle handle, w::Rect* rect) noexcept {
+		const auto& name = g_names[static_cast<size_t>(handle) - 1];
+		*rect = {0, g_marks.try_emplace(name, 93 + 500 * (name.back() - '0')).first->second, 1790, 1400};
+		return w::Result::Success;
+	};
+	widgets.setWidgetRect = [](const PluginContext*, w::WidgetHandle handle, const w::Rect* rect) noexcept {
+		g_marks[g_names[static_cast<size_t>(handle) - 1]] = rect->y;
+		return w::Result::Success;
+	};
 	widgets.focusWidget = [](const PluginContext*, w::WidgetHandle handle) noexcept {
-		g_focus += g_names[static_cast<size_t>(handle) - 1] + " ";
+		const auto& name = g_names[static_cast<size_t>(handle) - 1];
+		g_focus += name + " ";
+		const size_t colon = name.find(':');
+		if (name[colon + 1] == 'S') {  // the scroll view brings a section's marker to its top edge
+			const int y = g_marks.try_emplace(name, 93 + 500 * (name.back() - '0')).first->second;
+			g_scroll[name.substr(0, colon)] = y;
+		}
 		return w::Result::Success;
 	};
 	widgets.clearFocus = [](const PluginContext*) noexcept {
@@ -178,7 +197,7 @@ int main() {
 	Choose(weapons);
 	Expect(Focus().empty(), "an opening moved the focus before the page was laid out");
 	Tick();
-	Expect(Focus() == "clear RWWeapons:Current clear ", "an opening did not bring the menu's current entry into view");
+	Expect(Focus() == "clear RWWeapons:Current RWWeapons:S0 clear ", "an opening did not bring the menu's current entry into view");
 	Choose("pd2rx-wiki/RWWeapons/2");
 	Expect(Focus() == "clear RWWeapons:S2 clear ", "a section of the open page was not shown at once");
 	Expect(g_open == Panels {weapons} && g_later.empty(), "a section of the open page opened something");
@@ -191,7 +210,7 @@ int main() {
 	Choose("pd2rx-wiki/RWWeapons/1");
 	Choose(druid);
 	Tick();
-	Expect(Focus() == "clear ElementalSkills:Current clear ", "a jump ran although another page was chosen after it");
+	Expect(Focus() == "clear ElementalSkills:Current ElementalSkills:S0 clear ", "a jump ran although another page was chosen after it");
 	Choose("pd2rx-wiki/RWWeapons/1");
 	Choose("pd2rx-wiki/RWWeapons/2");  // the page is open but not laid out yet: the last click counts
 	Focus(), Tick();
@@ -201,8 +220,27 @@ int main() {
 	Tick();
 	Expect(Focus().empty(), "a jump ran on a closed wiki");
 
+	// A page keeps its scroll position while closed: an opening starts at the top, a Contents entry at its section.
+	g_open.clear();
+	g_scroll = {{"RWWeapons", 6000}, {"ElementalSkills", 6000}};
+	Choose(weapons);
+	Tick();
+	Expect(g_scroll["RWWeapons"] == 0, "a page opened by a link did not start at its top");
+	Expect(g_marks["RWWeapons:S0"] == 93, "the first section's marker did not go back to its place");
+	Choose("pd2rx-wiki/RWWeapons/0");
+	Expect(g_scroll["RWWeapons"] == 93, "the first section's Contents entry did not jump to it");
+	Choose("pd2rx-wiki/RWWeapons/2");
+	Expect(g_scroll["RWWeapons"] == 1093, "a Contents entry of the open page did not jump");
+	Choose(weapons);
+	Expect(g_scroll["RWWeapons"] == 1093, "the open page's own entry moved it");
+	Choose("pd2rx-wiki/ElementalSkills/1");
+	Tick();
+	Expect(g_scroll["ElementalSkills"] == 593, "a Contents entry of a reopened page did not jump");
+	Focus();
+
 	Choose(weapons);
 	Tick(), Focus();
+	Expect(g_scroll["RWWeapons"] == 0, "a page opened again did not start at its top");
 	for (const char* bad : {"pd2rx-wiki/RWWeapons/9", "pd2rx-wiki/RWWeapons/", "pd2rx-wiki/RWWeapons/x", "pd2rx-wiki/RWWeapons/1x",
 	                        "pd2rx-wiki/RWWeapons/-1", "pd2rx-wiki/RWWeapons/99999999999", "pd2rx-wiki/RWWeapons/1/1"}) {
 		Choose(bad);

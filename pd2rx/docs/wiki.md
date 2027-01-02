@@ -130,6 +130,9 @@ For `/<n>` it gives `S<n>` the focus, which makes D2R scroll it into view (Plugi
 focus off again. On a page that is just opening this waits for the next UI update, together with the menu's scroll to its
 current entry. Choosing another page or closing the wiki drops the wait.
 
+D2R keeps a closed page's scroll position, so an opening without `/<n>` scrolls the page to its top: `S0` moves to the
+view's top edge, gets the focus and moves back. A page without any section would keep its position.
+
 ## Pull request check
 
 Wiki text is part of a change's definition of done. `pd2rx/tools/check_wiki.py --base origin/main [--wiki CHECKOUT]`
