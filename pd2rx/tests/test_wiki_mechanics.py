@@ -274,7 +274,7 @@ class BreakpointPage(unittest.TestCase):
 
     def test_blade_fury_and_the_measured_rogue_strafe_are_stated(self):
         text = json.dumps(self.entries)
-        for there in ("a blade every 4 frames while it is held (5 before)", "do not apply to it",
+        for there in ("at least 4 frames apart while it is held (5 in the original game)", "do not apply to it",
                       "Long Battle Bow (base speed 10): it fires 5 arrows, 4 frames apart",
                       "12 frames after it with +105%"):
             self.assertIn(there, text)

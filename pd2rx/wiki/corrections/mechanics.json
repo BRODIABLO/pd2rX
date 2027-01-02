@@ -1100,7 +1100,7 @@
     "section": "Introduction",
     "wiki_sha": "a502da557f5402ac",
     "find": "* [[Blade Fury]] is now affected by attack speed (same breakpoints as other traps)",
-    "text": "* [[Blade Fury]] throws a blade every 4 frames while it is held (5 before). Attack speed does not shorten this interval, so the trap breakpoints do not apply to it.",
+    "text": "* [[Blade Fury]] throws its blades at least 4 frames apart while it is held (5 in the original game). Attack speed cannot make this shorter, and the trap breakpoints do not apply to it.",
     "why": "LEFT-OFF-CODE-41 S7: skills.txt par4 4 (1.13c 5), gate in server do 48; LIVE-13 H1 in pd2rX."
   },
   {
