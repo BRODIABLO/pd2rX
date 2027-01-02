@@ -275,8 +275,9 @@ python pd2rx/tools/push_detached.py --status         # this branch's newest one:
 It returns at once. The push runs the same hook in its own process (`--no-verify` is refused), waits up to four hours
 for a build turn on a push to `main` unless `PD2RX_CI_WAIT` says otherwise, and writes `<record>.log` and
 `<record>.exit` (the exit code of `git push`) in `pd2rx-push/` in the git common dir, where any later session can read
-them. A record with no exit file whose process is gone is a failed push. Leave the worktree as it is until the push
-ends.
+them. A record with no exit file whose process is gone is a failed push. The push sends the commit each branch was at
+when you ran the tool, which is the commit the gate reads: a commit made meanwhile stays local, and the last line of the
+log and of `--status` says so. `--all`, `--mirror` and patterns push by name only, so the tool refuses them.
 
 **What the machine needs** (the gate says so and fails when one is missing):
 
