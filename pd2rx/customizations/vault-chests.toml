@@ -1,0 +1,66 @@
+# --- BRODIABLO/Diablo#2209: Bitter Depths' 20 vault chests (LucionChest), which D2R left out of PD2's map.
+# Offer upstream; drop this file once PD2R carries it.
+
+[[change]]
+id = "vault-chests-preset"
+kind = "row"
+file = "files/data/global/excel/objpreset.txt"
+key = { "Index" = "142", "Act" = "2" }
+cells = { "ObjectClass" = "LucionChest", "*Notes" = "PD2R", "*eol" = "0" }
+why = "The act 2 preset row bitterdepths.ds1's LucionChests are translated to."
+verify = "tools/tests/test_map_objects.py passes."
+
+[[change]]
+id = "vault-chests-translate"
+kind = "file"
+file = "tools/map_objects.py"
+contains = ['CLASSES = {623: "lucionchest"}', "CLASSES.get(index - 150)"]
+why = "bitterdepths.ds1 places its chests as id 773: 1.13c takes an id of 150 and up as the objects.txt row id - 150, and D2R leaves it out."
+verify = "tools/tests/test_map_objects.py passes; in game, Hell Bitter Depths has LucionChests at the map file's 20 places."
+
+[[change]]
+id = "vault-chests-test"
+kind = "file"
+file = "tools/tests/test_map_objects.py"
+contains = ["def test_bitter_depths_vault_chests(self):"]
+why = "Compares the built map's 20 chests with the map file."
+verify = "Run tools/tests/test_map_objects.py."
+
+[[change]]
+id = "vault-chests-tier"
+kind = "file"
+file = "plugin/core-events/lucion_chests.cpp"
+contains = ["static_assert(ChestTier(1, 1, 2) == 2 && ChestTier(2, 1, 2) == 0", 'placements::LevelOf("temple")']
+why = "PD2's Tomb event resets the uber tier (ProjectDiablo.dll 0x1037071d), so a vault chest drops at tier 0; only the Temple's chests take the game's tier."
+verify = "Core-events builds; a vault chest logs 'temple: chest 623 opened, tier 0'."
+
+[[change]]
+id = "vault-chests-docs"
+kind = "file"
+file = "docs/features/map-system.md"
+contains = ["Depths' 20 vault chests are translated"]
+why = "The object preset section names the translated class-id preset."
+verify = "Read the section."
+
+[[change]]
+id = "vault-chests-research-doc"
+kind = "file"
+file = "docs/research/maps/pd2-only-levels.md"
+contains = ["Act 2's 773 (Bitter Depths' 20 LucionChests) is translated by"]
+why = "The list of ids past D2R's rows says which one is now translated."
+verify = "Read the row."
+
+[[change]]
+id = "vault-chests-tools-readme"
+kind = "file"
+file = "tools/README.md"
+contains = ["positive ids of 150 and up"]
+why = "The tool list names the positive class-id presets that map_objects.py now translates too."
+verify = "Read the line."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "The Bitter Depths treasure vault has its 20 super chests, as in PD2."
+pd2r = "the vault has no super chests"
