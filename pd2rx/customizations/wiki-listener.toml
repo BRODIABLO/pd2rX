@@ -30,6 +30,14 @@ contains = ["auto TakeSection(std::string& page) noexcept -> int", "g_threads->r
 why = "A Contents entry of the in-game wiki shows its section: OpenPanel:pd2rx-wiki/<Page>/<n> focuses the marker S<n>, after the first layout when the page was closed. (BRODIABLO/Diablo#2067)"
 verify = "plugin/build.ps1 -Tests: wiki_check passes. In game, each Contents entry brings its section into view."
 
+[[change]]
+id = "wiki-page-top"
+kind = "file"
+file = "plugin/core-ui/wiki/wiki.cpp"
+contains = ["auto ShowTop(const Handle& panel) noexcept -> bool"]
+why = "A page of the in-game wiki opened by a link or a menu entry starts at its top, although D2R keeps a closed page's scroll position: the marker S0 moves to the view's top edge while it takes the focus. (BRODIABLO/Diablo#2224)"
+verify = "plugin/build.ps1 -Tests: wiki_check passes. In game, a page read to its end and opened again shows its top."
+
 [[wiki]]
 page = "Quality of Life"
 section = ""
