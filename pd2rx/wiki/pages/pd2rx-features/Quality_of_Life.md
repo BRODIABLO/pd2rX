@@ -28,7 +28,6 @@ Left-click buys an item without a Yes/No window. <!-- register faster-buying: ve
 
 ## Safe after a loading screen
 
-After a loading screen nothing hurts you until you act. <!-- plugin/core-rules/skill/safe_arrival.cpp (BRODIABLO/Diablo#2057) -->
 - It starts when you join a game or arrive by waypoint, portal, stairs, door or an NPC's ride. Walking into the next area or casting Teleport does not start it. <!-- plugin/core-rules/skill/safe_arrival.h At, Leaving -->
 - You take no damage, and monsters cannot curse, poison, chill or slow you. Poison you already had does no damage. <!-- safe_arrival.cpp OnHit, OnBlow, OnTick, OnState -->
 - A monster's hit that is stopped this way can still drain your mana. <!-- pd2rx/docs/safe-arrival.md -->

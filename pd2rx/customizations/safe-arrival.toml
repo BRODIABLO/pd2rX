@@ -32,3 +32,9 @@ file = "plugin/tests/safe_arrival_check.cpp"
 contains = ["void StartRules()", "void EndRules()", "void EarlyActs()", "void Automatic()", "void TraceSwitch()"]
 why = "Host test of the start and end rules and of what is stopped."
 verify = "ctest runs safe_arrival_check."
+
+[[wiki]]
+page = "Quality of Life"
+section = "Safe after a loading screen"
+mark = "new"
+text = "After a loading screen nothing hurts you until you act."
