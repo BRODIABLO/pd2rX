@@ -96,10 +96,16 @@ class MapsTextTests(unittest.TestCase):
                          ["General Info", "Map Events", "Map Modification", "Affixes", "Immunes"])
 
     def test_statements_a_check_still_decides_stay_off(self):
-        for text in ("Average rare map", "often incorrect", "transform into their",
+        for text in ("often incorrect", "transform into their",
                      "Shrieking Terrors", "Shrieking Terror", "Act 5 Nightmare",
                      "New map"):
             self.assertNotIn(text, self.said)
+
+    def test_the_rare_map_averages_are_pd2rx_values(self):
+        for text in ("+66% density, +11% experience, +53%", "+78% density, +14% experience, +93%",
+                     "+107% density, +20% experience, +150%", "PD2's T1 to T3 averages are up to 1 point higher"):
+            self.assertIn(text, self.said)
+        self.assertNotIn("+85% density", self.said)
 
     def test_the_vault_states_its_super_chests(self):
         self.assertIn("15-20 super chests", self.said)

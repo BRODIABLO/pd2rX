@@ -1,0 +1,10 @@
+[[change]]
+id = "wiki-map-research-affix-ranges"
+kind = "file"
+file = "docs/research/maps/pd2-map-system.md"
+contains = ["T1 rolls the first range, T2"]
+why = "The research note repeated the PD2 wiki's false claim about which affix ranges T3 maps roll."
+verify = "Read the Magic and rare affixes paragraph."
+
+[[wiki]]
+skip = "a research note, nothing players see"
