@@ -49,3 +49,11 @@ file = "docs/research/maps/pd2-only-levels.md"
 contains = ["Act 2's 773 (Bitter Depths' 20 LucionChests) is translated by"]
 why = "The list of ids past D2R's rows says which one is now translated."
 verify = "Read the row."
+
+[[change]]
+id = "vault-chests-tools-readme"
+kind = "file"
+file = "tools/README.md"
+contains = ["positive ids of 150 and up"]
+why = "The tool list names the positive class-id presets that map_objects.py now translates too."
+verify = "Read the line."
