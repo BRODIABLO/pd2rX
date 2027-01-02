@@ -162,8 +162,8 @@ Inferred, to confirm in game:
 
 - Demon Road: the tables give its eruptions physical damage only, though they may look like fire.
 - Torajan Jungle's poison comes from the eggs and maggots the boss hatches.
-- Skovos Stronghold has no boss: no swap and no boss in its DS1s.
-- City of Ureh's DS1s also name `BastionBoss`; it is not counted.
+- Skovos Stronghold has no boss swap, but its DS1s place `SkovosBoss`. The Immunities line counts it; the Boss damage line
+  does not list it yet (`none` above).
 - Monsters that a boss summons by a skill are counted only where `monstats.txt` `spawn` names them or the skill carries
   damage (the Throne boss's hydra).
 
