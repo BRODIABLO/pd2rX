@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pd2rx" / "tools"))
 import build_wiki  # noqa: E402
 import item_database as db  # noqa: E402
+from test_wiki_zones_monsters import CHECKOUT, HAS_TEXT  # noqa: E402
 from wiki import content, game, pd2r, rules, site  # noqa: E402
 from wiki.game import font, pages  # noqa: E402
 from wiki.topics import recipes  # noqa: E402
@@ -458,6 +459,21 @@ class Register(unittest.TestCase):
         content_file = content.build(ROOT, [])[0]
         rules.apply(content_file, ROOT)
         self.assertTrue(any(e.get("rules") for t in content_file["topics"] for p in t["pages"] for e in p["entries"]))
+
+
+@unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
+class BuiltPages(unittest.TestCase):
+    def test_no_page_of_either_wiki_shows_a_raw_mark_token(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp, wiki = Path(temp), ["--wiki", str(CHECKOUT)]
+            with mock.patch("builtins.print"):
+                build_wiki.main(["site", str(temp / "web"), *wiki, "--release", "none"])
+                build_wiki.main(["game", str(temp / "game"), *wiki, "--into", str(temp / "data")])
+            for pages in (temp / "web/site", temp / "data"):
+                files = [path for path in pages.rglob("*") if path.is_file()]
+                self.assertGreater(len(files), 50)
+                raw = [path.name for path in files if any(t in path.read_bytes() for t in (b"{pd2rX}", b"{{pd2r"))]
+                self.assertEqual(raw, [])
 
 
 if __name__ == "__main__":
