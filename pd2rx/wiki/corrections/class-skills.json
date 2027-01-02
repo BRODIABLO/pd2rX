@@ -1189,8 +1189,8 @@
     "section": "Fire Blast",
     "wiki_sha": "55718dafb65a6010",
     "find": "Fire Blast's Bombs scatter randomly near the selected target, landing up to ~3.33 Yards away. They have no Next Hit Delay.",
-    "text": "Fire Blast's Bombs scatter randomly near the selected target: up to 2.66 Yards away on each axis at base level 20, not at all below base level 3. They have no Next Hit Delay.",
-    "why": "srvdo 43 with skills.txt range (1 + base level / 3) / 2 + 1, the same cells in PD2; no scatter below range 2 (computed)."
+    "text": "Fire Blast's Bombs have no Next Hit Delay.",
+    "why": "bomb on ground NextHit blank; the scatter distance is not proven."
   },
   {
     "page": "Traps",
@@ -1218,8 +1218,8 @@
     "section": "Shock Web",
     "wiki_sha": "81731ea4047b1a33",
     "find": "Shock Web's Spikes scatter randomly near the selected target, landing up to ~3.33 Yards away. Enemies can take damage from multiple Spikes at one time. ",
-    "text": "Shock Web's Spikes scatter randomly near the selected target: up to 1.33 Yards away on each axis at level 1, 2.66 at level 20 and 3.33 at level 24. Enemies can take damage from multiple Spikes at one time.",
-    "why": "srvdo 43 with skills.txt range (4 + level / 3) / 3 + 1, the same cells in PD2; each axis rolls separately (computed)."
+    "text": "Enemies can take damage from multiple Shock Web Spikes at one time.",
+    "why": "shock field on ground NextHit blank; the scatter distance is not proven."
   },
   {
     "page": "Traps",
@@ -1434,14 +1434,6 @@
   },
   {
     "page": "Traps",
-    "section": "Wake of Inferno",
-    "wiki_sha": "4d88ca6bb24f34d2",
-    "find": "* '''Range''': 6.66 Yards",
-    "text": "* '''Range''': 11.25 Yards",
-    "why": "Calc1 20 frames at Vel 18: 18 x 20 / 32, the same cells in PD2 (computed)."
-  },
-  {
-    "page": "Traps",
     "section": "Lightning Sentry",
     "wiki_sha": "8827e4b44462fc27",
     "find": "* '''Range''': 9.375 Yards",
@@ -1607,10 +1599,9 @@
     "page": "Summoning Skills",
     "section": "Summon Ravens",
     "wiki_sha": "b0034cd6653b86fe",
-    "checked": [
-      "Ravens cannot be targeted"
-    ],
-    "why": "monstats of the Raven, the same row in PD2."
+    "find": "Ravens cannot be targeted, attacked, or damaged. Auras do effect them.",
+    "text": "Ravens cannot be targeted or attacked.",
+    "why": "monstats2 of the Raven: isSel and isAtt blank, the same row in PD2. \"Damaged\" is not proven."
   },
   {
     "page": "Summoning Skills",
@@ -1650,37 +1641,25 @@
     "page": "Summoning Skills",
     "section": "Oak Sage",
     "wiki_sha": "5391935fa6be778b",
-    "checked": [
-      "Druid Spirits are passive"
-    ],
-    "why": "monstats of the three spirits, the same rows in PD2."
+    "find": "Druid Spirits are passive, invulnerable creatures.",
+    "text": "Druid Spirits are passive and cannot be attacked.",
+    "why": "monstats2 of the three spirits: isSel and isAtt blank, the same rows in PD2. \"Invulnerable\" is not proven."
   },
   {
     "page": "Summoning Skills",
     "section": "Heart of Wolverine",
     "wiki_sha": "048f97dddc9b2913",
-    "checked": [
-      "Druid Spirits are passive"
-    ],
-    "why": "monstats of the three spirits, the same rows in PD2."
+    "find": "Druid Spirits are passive, invulnerable creatures.",
+    "text": "Druid Spirits are passive and cannot be attacked.",
+    "why": "monstats2 of the three spirits: isSel and isAtt blank, the same rows in PD2. \"Invulnerable\" is not proven."
   },
   {
     "page": "Summoning Skills",
     "section": "Spirit of Barbs",
     "wiki_sha": "7bf4ed801221359a",
-    "checked": [
-      "Druid Spirits are passive"
-    ],
-    "why": "monstats of the three spirits, the same rows in PD2."
-  },
-  {
-    "page": "Summoning Skills",
-    "section": "Oak Sage",
-    "wiki_sha": "5391935fa6be778b",
-    "checked": [
-      "Oak Sage's Life Regeneration is not"
-    ],
-    "why": "itemstatcost hitpoints holds 1/256 of a life point and the aura pulses every 5 frames; the same cells in PD2."
+    "find": "Druid Spirits are passive, invulnerable creatures.",
+    "text": "Druid Spirits are passive and cannot be attacked.",
+    "why": "monstats2 of the three spirits: isSel and isAtt blank, the same rows in PD2. \"Invulnerable\" is not proven."
   },
   {
     "page": "Summoning Skills",
