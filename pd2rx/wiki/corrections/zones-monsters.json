@@ -204,24 +204,24 @@
     "section": "Level 85 Zone Info",
     "wiki_sha": "54cd7169012b6d03",
     "find": "|-\n| Stony Tomb 1 ||  ||  ||  || 3 ||  || 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Burning Dead Mage (110 Lightning), Horror (120 Lightning) -->\n",
-    "text": "",
-    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+    "text": "|-\n| Stony Tomb 1 ||  ||  ||  || 3 || 1 || 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Burning Dead Mage (110 Lightning), Horror (120 Lightning) -->\n",
+    "why": "LEFT-OFF-CODE-42 row 4: every Act 2 tomb level presets sarcophagus rooms; levels.txt and monstats.txt."
   },
   {
     "page": "Zones",
     "section": "Level 85 Zone Info",
     "wiki_sha": "54cd7169012b6d03",
-    "find": "|-\n| Stony Tomb 2 ||  ||  ||  || 2 || 0 + 1 || 0 + 1 || A2 Rocky Waste || 85 <!-- Dung Soldier (100 Lightning), Horror (120 Lightning), Creeping Feature (108 Cold 100 Poison) and Minions (100+ Poison) -->\n",
-    "text": "",
-    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+    "find": "| Stony Tomb 2 ||  ||  ||  || 2 || 0 + 1 || 0 + 1 || A2 Rocky Waste || 85",
+    "text": "| Stony Tomb 2 ||  ||  ||  || 2 || 1 + 1 || 1 + 1 || A2 Rocky Waste || 85",
+    "why": "LEFT-OFF-CODE-42 row 4: every Act 2 tomb level presets sarcophagus rooms; levels.txt and monstats.txt."
   },
   {
     "page": "Zones",
     "section": "Level 85 Zone Info",
     "wiki_sha": "54cd7169012b6d03",
     "find": "|-\n| Halls of the Dead 3 ||  ||  || 1 || 1 || 2 + 1 || 4 || A2 Dry Hills || 82\n",
-    "text": "",
-    "why": "Cold and Poison counts are not proven (sarcophagus and fire tower rooms), so the row is left off."
+    "text": "|-\n| Halls of the Dead 3 ||  ||  || 1 || 1 || 2 + 1 || 3 || A2 Dry Hills || 82\n",
+    "why": "LEFT-OFF-CODE-42 row 4: every Act 2 tomb level presets sarcophagus rooms; levels.txt and monstats.txt."
   },
   {
     "page": "Zones",
@@ -283,9 +283,9 @@
     "page": "Maps",
     "section": "Map Events",
     "wiki_sha": "d55e85192c533ba8",
-    "find": " The items may transform into their exceptional or elite versions when purchased.",
-    "text": "",
-    "why": "Gheed's items changing base is not proven."
+    "find": "sells 5 unidentified unique items for 1 million gold each. The items may transform into their exceptional or elite versions when purchased.",
+    "text": "sells up to 5 unidentified unique items for 1 million gold each. Each item already has its final base: buying it never upgrades it.",
+    "why": "LEFT-OFF-CODE-31 row 307: gheed_store.cpp and PD2 0x10384240; no upgrade roll on the buy path."
   },
   {
     "page": "Maps",
@@ -294,14 +294,6 @@
     "find": "Each invader will drop a full set of rare items (One item per equipment slot) and a special '''Ear''' that can be used to add special modifiers to maps.",
     "text": "Each invader drops items for every equipment slot (gloves, belt, boots, two rings, amulet, helm, body, weapon or shield), each rare, set or unique, and a special '''Ear''' that can be used to add special modifiers to maps.",
     "why": "invaders.cpp ClassDrops; the Invader treasure classes roll set and unique too."
-  },
-  {
-    "page": "Maps",
-    "section": "Map Events",
-    "wiki_sha": "d55e85192c533ba8",
-    "find": "with 15-20 super chests",
-    "text": "with super chests",
-    "why": "The number of chests needs a game check."
   },
   {
     "page": "Maps",
@@ -334,14 +326,6 @@
     "find": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Any Map or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || Drops from the [[Monsters#Uber_Ancients|Uber Ancients]] encounter.",
     "text": "| [[File:Standard_of_Heroes.png]] || Standard of Heroes || Magic, Rare or Unique Map, or Dungeon || <span class=d2-gold>+10% Experience Gained<br>+20% Monster Density<br>+20% Magic and Gold Find</span> || -",
     "why": "Normal maps are refused (map-recipes.md); the Uber Ancients that drop it are cut and no other source is proven."
-  },
-  {
-    "page": "Maps",
-    "section": "Map Modification",
-    "wiki_sha": "d275a4259bb64c22",
-    "find": "+10% Monster Rarity<br> ",
-    "text": "",
-    "why": "Only the Warlock's ear rolls it (cubemain.txt map + ear rows)."
   },
   {
     "page": "Maps",
@@ -556,7 +540,7 @@
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
     "find": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>",
-    "text": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>\n|-\n| [[File:Map_Ear.png]] || Corrupted Warlock's Ear{{pd2rx:new}} || Magic/Rare Map or Dungeon || <span class=d2-gold>+10% Monster Rarity<br>Monsters have +8% of Physical Damage as extra Magic Damage<br>Players have -10% Attack and Cast Speed</span>",
+    "text": "| [[File:Map_Ear.png]] || Corrupted Sorceress's Ear || Magic/Rare Map or Dungeon ||  <span class=d2-gold>Monsters have +10% Chance to Drop Additional Caster Weapons<br>Players have -25% to All Resistances<br>Monsters have +50% of Physical Damage as extra Lightning Damage </span>\n|-\n| [[File:Map_Ear.png]] || Corrupted Warlock's Ear{{pd2rx:new}} || Magic/Rare Map or Dungeon || <span class=d2-gold>Monsters have +8% of Physical Damage as extra Magic Damage<br>Players have -10% Attack and Cast Speed</span>",
     "why": "cubemain.txt map + ear warlock; pd2rX#1712."
   },
   {
@@ -580,8 +564,8 @@
     "section": "Regular Monsters",
     "wiki_sha": "5deb9d9074cc9295",
     "find": "* Dolls have a small delay before exploding when killed, their explosion has a smaller radius, and it deals less damage\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* Dolls explode about one second after they die, in a radius of 4.\n",
+    "why": "LEFT-OFF-CODE-23: DollMeteor on death, radius 4 and a 25 frame missile in the tables; the comparisons are open."
   },
   {
     "page": "Monsters",
@@ -612,8 +596,8 @@
     "section": "Prime Evils",
     "wiki_sha": "be536189aa75827a",
     "find": "Immune to Dim Vision, Terror, Confuse, and Attract",
-    "text": "Immune to Dim Vision",
-    "why": "Dim Vision checked in game; the other three are untested."
+    "text": "Bosses are immune to Dim Vision, Terror and Attract. Some of the Prime Evils' minions are not",
+    "why": "LEFT-OFF-CODE-23 and 42 row 3: boss and switchai tests; Confuse is a bug candidate, left off."
   },
   {
     "page": "Monsters",
@@ -707,9 +691,9 @@
     "page": "Monsters",
     "section": "Ubers",
     "wiki_sha": "1dc8dd851d6f07a8",
-    "find": " Monsters do not regenerate life while being damaged, so continuous damage such as Poison Damage or Open Wounds will halt their regeneration entirely. Prevent Monster Heal does not affect ubers. Note that ubers' immunities are not shown beneath their name like they are for other monsters.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "find": "All ubers regenerate life like most monsters, but their high life means they regenerate substantially more per second than most. Monsters do not regenerate life while being damaged, so continuous damage such as Poison Damage or Open Wounds will halt their regeneration entirely. Prevent Monster Heal does not affect ubers. Note that ubers' immunities are not shown beneath their name like they are for other monsters.",
+    "text": "Uber Izual, Lilith and Uber Duriel regenerate life in proportion to their maximum life; the Ubers in Uber Tristram, Rathma and Lucion do not. Poison and Open Wounds stop a monster's natural regeneration while they last; ordinary hits do not. Prevent Monster Heal does not affect the six classic Ubers. None of the six classic Ubers is immune to a damage type.",
+    "why": "LEFT-OFF-CODE-26: DamageRegen, the states that stop it, NoPreventMonsterHeal; monstats resistances up to 95."
   },
   {
     "page": "Monsters",
@@ -764,8 +748,8 @@
     "section": "Pinnacle Bosses",
     "wiki_sha": "d2ec3bb57c1d52d4",
     "find": " Returning grants temporary invulnerability to recover your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry removes your pre-buffs and heals every living boss of the fight by 20% of its maximum life. Entering again gives no protection.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals; LIVE-14 F1: no protection seen on re-entry."
   },
   {
     "page": "Pinnacle Bosses",
@@ -780,24 +764,24 @@
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": " Entering a Tier 0 portal grants temporary invulnerability while you get your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry through them removes your pre-buffs and heals the boss by 20% of its maximum life. Entering again gives no protection.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals; LIVE-14 F1: no protection seen on re-entry."
   },
   {
     "page": "Pinnacle Bosses",
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": "* [[Static Field]] does not damage Diablo-Clone or skeletons.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* [[Static Field]] does no damage to Diablo-Clone, Rathma, Mendeln or Lucion, but its lightning resistance debuff does land on them. It damages Diablo-Clone's skeletons like other monsters, down to the normal Static Field life floor.\n",
+    "why": "LEFT-OFF-CODE-42 rows 1 and 2: static_field.cpp leaves only the six bosses out of the damage; the debuff pass has no id list."
   },
   {
     "page": "Pinnacle Bosses",
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": "Firestorm and Lightning hose are both blockable, but do not proc \"on blocking\" events.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "Firestorm and Lightning hose can both be blocked, and a block stops the whole hit, including its fire or lightning damage. These blocks do not trigger \"on blocking\" effects.\n",
+    "why": "LEFT-OFF-CODE-35 row 1: both missiles have physical damage and no GetHit or KnockBack."
   },
   {
     "page": "Pinnacle Bosses",
@@ -836,8 +820,8 @@
     "section": "Diablo-Clone",
     "wiki_sha": "136a55d9dfb043ab",
     "find": "* The novas consist of outward-moving projectiles that pillars (or bodies) can intercept.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* The novas are made of outward-moving projectiles. Players stop them. In pd2rX the soul pillars and Diablo-Clone's skeletons stop them too; in PD2 the novas pass through both.\n",
+    "why": "LEFT-OFF-CODE-35 row 2: ubernova CollideFriend blank in PD2, 1 in pd2rX. Stone pillars are left off: LIVE-14 F3 did not settle them."
   },
   {
     "page": "Pinnacle Bosses",
@@ -852,8 +836,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " Entering grants temporary invulnerability while you recover your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " Each entry through them removes your pre-buffs and heals every living boss of the fight by 20% of its maximum life. Entering again gives no protection.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals; LIVE-14 F1: no protection seen on re-entry."
   },
   {
     "page": "Pinnacle Bosses",
@@ -884,8 +868,8 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " As of S13 your poison length is also halved, which means poison builds will deal less damage than non-poison builds.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": " The shared-damage rule halves the poison damage per second, not its length: each boss takes the halved poison for the same time. Separately, Rathma and Mendeln have a base poison length reduction of 30% in Hell, during the whole fight. It rises with the tier and with each player entry made before that boss appears, not with later ones.",
+    "why": "LEFT-OFF-CODE-34: rathma_life.cpp halves the rate; monprop res-pois-len 30 in Hell; uber_scaling.cpp adds 3 x tier + (entries - 1) once, at spawn, as PD2 0x103811d0 does from its spawn hook 0x10371ca0; Rathma and the clones spawn in later levels."
   },
   {
     "page": "Pinnacle Bosses",
@@ -899,9 +883,9 @@
     "page": "Pinnacle Bosses",
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
-    "find": " This skill is unparryable by [[Weapon Block]] and [[Holy Sword]], and unavoidable by [[Evade]] and [[Dodge]].",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "find": " The initial spear collision deals damage equaling a percentage of your life pool. This skill is unparryable by [[Weapon Block]] and [[Holy Sword]], and unavoidable by [[Evade]] and [[Dodge]].",
+    "text": " The spear deals 20%, 26% or 32% of your maximum life (Tier 0, 1, 2). This damage ignores resistances and cannot be blocked, parried, dodged, avoided or evaded.",
+    "why": "LEFT-OFF-CODE-36 row 1: PD2 0x103a7040 and summons.cpp SrvDmgRathmaSpear, before any avoid roll."
   },
   {
     "page": "Pinnacle Bosses",
@@ -921,19 +905,19 @@
   },
   {
     "page": "Pinnacle Bosses",
-    "section": "Rathma and Mendeln",
-    "wiki_sha": "ffacfb571564b3b7",
-    "find": " Their curses can compound other encounter hazards.",
-    "text": " They cast Amplify Damage, Weaken, Lower Resist or Decrepify, one picked at random. Their curses can compound other encounter hazards.",
-    "why": "monster_curse.cpp: srvdo 112 picks one of the four Mon curse rows evenly (Oblivion Knights, void knights)."
+    "section": "Lucion",
+    "wiki_sha": "a002e212b649515d",
+    "find": " Entering grants temporary invulnerability while you recover your body.",
+    "text": " Each entry through them removes your pre-buffs and heals the boss by 20% of its maximum life. Entering again gives no protection.",
+    "why": "LEFT-OFF-CODE-28: the portal removes states and heals; LIVE-14 F1: no protection seen on re-entry."
   },
   {
     "page": "Pinnacle Bosses",
     "section": "Lucion",
     "wiki_sha": "a002e212b649515d",
-    "find": " Entering grants temporary invulnerability while you recover your body.",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "find": " Rushes toward a target, producing damaging projectiles and a ground trail.",
+    "text": " Rushes past the target, leaving a ground trail that deals physical damage, and ends with a small red nova that deals physical damage.",
+    "why": "LEFT-OFF-CODE-36 row 3: luciondashtrail and luciondashnova have physical damage; ring on landing only."
   },
   {
     "page": "Pinnacle Bosses",
@@ -987,9 +971,9 @@
     "page": "Pinnacle Bosses",
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
-    "find": ", notably [[Amplify Damage]] and [[Lower Resist]]",
-    "text": ": Amplify Damage, Weaken, Lower Resist or Decrepify, one picked at random",
-    "why": "monster_curse.cpp: srvdo 112 picks one of the four Mon curse rows evenly (Oblivion Knights, void knights)."
+    "find": " Void Knights can also cast curses, notably [[Amplify Damage]] and [[Lower Resist]].",
+    "text": " Void Knights curse a player who comes close and has none of these curses. Each cast is randomly Amplify Damage (-50% physical resist), Weaken (-50% enhanced damage, physical damage only), Lower Resist (-25 to fire, lightning, cold and poison resist) or Decrepify (-30% speed, attack and cast rate, -10% physical resist), for 12 seconds.",
+    "why": "LEFT-OFF-CODE-36 row 2: monster_curse.cpp, oblivion_knight_curse.cpp and the four curse rows."
   },
   {
     "page": "Pinnacle Bosses",
@@ -1044,8 +1028,8 @@
     "section": "General",
     "wiki_sha": "9a1bdfd0c92973f1",
     "find": "* Mercenaries inherit the player's Magic and Gold Find when they kill enemies (e.g. if the player has 200% MF and the merc has 100% MF, the merc's total MF will be 300%)\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* When a mercenary makes the kill, its Magic Find and Gold Find are added to yours: with 200% on you and 100% on the mercenary, the kill counts 300%.\n",
+    "why": "LEFT-OFF-CODE-29: the drop adds the killer's and the owner's stats."
   },
   {
     "page": "Mercenaries",
@@ -1083,17 +1067,9 @@
     "page": "Mercenaries",
     "section": "Equipment",
     "wiki_sha": "2c11e021cbff7c9c",
-    "find": ", & Barbarian helms",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Equipment",
-    "wiki_sha": "2c11e021cbff7c9c",
     "find": "* Mercenaries can get set bonuses when equipping multiple set items.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* Mercenaries get set bonuses when they wear several items of the same set.\n",
+    "why": "LEFT-OFF-CODE-32 row 329: PD2 0x6fcf489a and D2R 0x46f875 call the set bonus for any wearer."
   },
   {
     "page": "Mercenaries",
@@ -1123,25 +1099,17 @@
     "page": "Mercenaries",
     "section": "Stats",
     "wiki_sha": "b9cfef6dcada1b53",
-    "find": "* <span class=\"nmod\">Mercenary stats have been adjusted:</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
-  },
-  {
-    "page": "Mercenaries",
-    "section": "Stats",
-    "wiki_sha": "b9cfef6dcada1b53",
     "find": "** <span class=\"nmod\">Stat scaling has been improved to be more consistent throughout the game</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "** Mercenaries gain less damage per level than in the original game: Rogue Scouts, Desert Guards and Barbarians (Iron Wolves have no change).\n",
+    "why": "LEFT-OFF-CODE-37: hireling.txt Dmg/Lvl against 1.13c."
   },
   {
     "page": "Mercenaries",
     "section": "Stats",
     "wiki_sha": "b9cfef6dcada1b53",
     "find": "** <span class=\"nmod\">Desert Guards and Barbarian mercenaries now gain slightly less damage per level</span>\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "** Their Life, Defense, Strength, Dexterity and Attack Rating per level are as in the original game.\n",
+    "why": "LEFT-OFF-CODE-37: those hireling.txt columns equal 1.13c."
   },
   {
     "page": "Mercenaries",
@@ -1220,8 +1188,8 @@
     "section": "Other Info",
     "wiki_sha": "24bf8942a6a52374",
     "find": "* Mercenaries only have Strength and Dexterity, so items with Vitality or Energy will have no effect. They do have life (of course) but do not have mana - they ignore mana costs when using their skills.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* Mercenaries have Strength and Dexterity only: Vitality and Energy on their items do nothing. They have no mana and their skills cost none.\n",
+    "why": "LEFT-OFF-CODE-32 row 333: op 8/9 and the skill cost functions act on players only."
   },
   {
     "page": "Mercenaries",
@@ -1238,5 +1206,13 @@
     "find": "See PD2's data files [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel] for updated info when game changes are made. General mercenary info is in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s13/global/excel/Hireling.txt Hireling.txt] and merc-specific skills are alongside other skills in [https://github.com/exiledagain/bug-free-eureka/tree/main/data/s12/global/excel/Skills.txt Skills.txt]. The files are best viewed in table format since they are tab-delineated, so they should be opened with Microsoft Excel (or similar programs) or their text should be copy/pasted into a spreadsheet.\n\nIf the files in these locations are not up to date, you can extract them yourself from ''pd2data.mpq'' (found in ''Diablo II/ProjectD2'') using an [http://www.zezula.net/en/mpq/download.html MPQ editor and D2 listfile] - the text files will be in ''/data/global/excel''.",
     "text": "The numbers on this page are read from pd2rX's hireling.txt and skills.txt, in files/data/global/excel.",
     "why": "The wiki pointed at PD2's data files."
+  },
+  {
+    "page": "Zones",
+    "section": "Level 85 Zone Info",
+    "wiki_sha": "54cd7169012b6d03",
+    "find": "| Flayer Dungeon 2 ||",
+    "text": "| Flayer Dungeon 1 || 1 ||  || 2 || 1 || 3 || 3 || A3 Flayer Jungle || 81\n|-\n| Flayer Dungeon 2 ||",
+    "why": "LEFT-OFF-CODE-30 row 4: a level 85 zone the chart lacks, with the monster lists of Flayer Dungeon 2."
   }
 ]

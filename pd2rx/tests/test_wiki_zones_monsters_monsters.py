@@ -59,12 +59,35 @@ class TextTests(unittest.TestCase):
 
     def test_open_statements_and_held_back_rates_are_off(self):
         shown = " ".join(map(text, self.entries.values()))
-        for gone in ("sub level 20", "Dolls", "Terror, Confuse", "Sanctuary", "closer to Mephisto", "19,770",
-                     "63,036", "Static Field", "1 in 75", "1 in 50 in Tier 2", "temporary invulnerability",
+        for gone in ("sub level 20", "smaller radius", "Terror, Confuse", "Sanctuary", "closer to Mephisto", "19,770",
+                     "63,036", "or skeletons", "All ubers regenerate", "not shown beneath", "1 in 75", "1 in 50 in Tier 2", "temporary invulnerability",
                      "Burning Souls", "Decayed Highlands", "{bloodraven}", "[[Monsters", "[[Desec"):
             self.assertNotIn(gone, shown)
         for kept in ("115,658", "300% damage to summons", "about 13 yards", "lasts about 20 seconds"):
             self.assertIn(kept, shown)
+
+    def test_the_settled_lines_are_on(self):
+        shown = " ".join(map(text, self.entries.values()))
+        for line in ("Dolls explode about one second after they die, in a radius of 4.",
+                     "Bosses are immune to Dim Vision, Terror and Attract", "minions are not",
+                     "Uber Izual, Lilith and Uber Duriel regenerate life in proportion to their maximum life",
+                     "ordinary hits do not", "Prevent Monster Heal does not affect the six classic Ubers",
+                     "None of the six classic Ubers is immune to a damage type",
+                     "heals the boss by 20% of its maximum life",
+                     "heals every living boss of the fight by 20% of its maximum life",
+                     "Static Field does no damage to Diablo-Clone, Rathma, Mendeln or Lucion",
+                     "its lightning resistance debuff does land on them",
+                     "It damages Diablo-Clone's skeletons like other monsters",
+                     "a block stops the whole hit", "Players stop them", "Entering again gives no protection",
+                     "in PD2 the novas pass through both",
+                     "It rises with the tier and with each player entry made before that boss appears, not with later ones.",
+                     "deals 20%, 26% or 32% of your maximum life (Tier 0, 1, 2)",
+                     "cannot be blocked, parried, dodged, avoided or evaded",
+                     "Each cast is randomly Amplify Damage (-50% physical resist)",
+                     "ends with a small red nova that deals physical damage",
+                     "halves the poison damage per second, not its length"):
+            self.assertIn(line, shown.replace("[[", "").replace("]]", ""))
+        self.assertNotIn("stone pillar", shown)
 
 
 @unittest.skipUnless(HAS_TEXT, "needs the pinned pd2rX-wiki checkout")
@@ -84,7 +107,7 @@ class ReviewTests(unittest.TestCase):
     def test_our_own_text_does_not_contradict_itself(self):
         headings = [b["text"] for e in self.entries.values() for b in e["blocks"] if b["type"] == "h3"]
         self.assertNotIn("The transition novas deal cold damage.", headings)
-        self.assertIn("Void Knights can also cast curses: Amplify Damage, Weaken", self.shown)
+        self.assertIn("Void Knights curse a player who comes close", self.shown)
         self.assertNotIn("curses, notably", self.shown)
 
     def test_wording_seen_in_game(self):
@@ -156,7 +179,8 @@ class FixRoundTests(unittest.TestCase):
 
     def test_the_four_curses_are_named(self):
         shown = text(self.entries["Rathma and Mendeln"])
-        self.assertEqual(shown.count("Amplify Damage, Weaken, Lower Resist or Decrepify"), 2)
+        for curse in ("Amplify Damage (", "Weaken (", "Lower Resist (", "Decrepify ("):
+            self.assertEqual(shown.count(curse), 1, curse)
 
     def test_pinnacle_wording(self):
         for gone in ("fights have slightly", "uses slow, weaker", "never visible and invulnerable"):
