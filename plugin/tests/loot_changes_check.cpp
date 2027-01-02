@@ -470,6 +470,51 @@ static void CheckFiles() {
     fs::remove_all(dir);
 }
 
+// A look that names one field of a look object keeps the object's other fields: a group's over its level's, and an
+// item's over its group's.
+static void CheckNestedLooks(const Schema::FilterRuleTable& groups) {
+    const auto& high = g_catalog.groups[GroupOf("runes", "r33")];
+    const auto zod = Item(groups.rules[0].conditions, Tables::PackCode("r33"));
+    const auto level = Decide(*g_profiles[3], zod);
+    const auto white = Schema::EvaluatedDecision{.textColor = {1, 1, 1, 1}}.textColor;
+    const auto groupLook = [&](const std::string& look) {
+        return R"({"version":1,"groups":{")" + high.id + R"(":{"look":)" + look + "}}";
+    };
+    const auto both = [&](const std::string& group, const std::string& item) {
+        return Decide(*Combined(3, Parse(groupLook(group) + R"(,"items":{")" + high.id + R"(/r33":{"look":)" + item + "}}}")),
+                      zod);
+    };
+
+    const std::string text = R"j({"tooltip":{"textColor":"RGBA(255, 255, 255, 1)"}})j";
+    const auto grouped = Decide(*Combined(3, Parse(groupLook(text) + "}")), zod);
+    const auto single = Decide(
+        *Combined(3, Parse(R"({"version":1,"items":{")" + high.id + R"(/r33":{"look":)" + text + "}}}")), zod);
+    for (const auto* d : {&grouped, &single}) {
+        Check(d->textColor == white && level.textColor != white, "a text color alone is used");
+        Check(level.hasBackground && d->hasBackground && d->background == level.background,
+              "a text color alone keeps the background");
+        Check(level.hasBorderColor && d->hasBorderColor && d->borderColor == level.borderColor,
+              "a text color alone keeps the border");
+    }
+
+    const auto tooltip = both(R"j({"tooltip":{"backgroundColor":"RGBA(255, 255, 255, 1)"}})j", text);
+    Check(tooltip.textColor == white && tooltip.background == white && tooltip.borderColor == level.borderColor,
+          "an item's tooltip field keeps its group's and its level's");
+    const auto icon = both(R"({"minimapIcon":{"size":30}})", R"j({"minimapIcon":{"fillColor":"RGBA(255, 255, 255, 1)"}})j");
+    Check(icon.minimapFillColor == white && icon.minimapSizePx == 30 && icon.minimapShape == level.minimapShape &&
+              icon.minimapBorderColor == level.minimapBorderColor,
+          "an item's icon field keeps its group's and its level's");
+    const auto beam = both(R"({"lightBeam":{"width":20}})", R"({"lightBeam":{"height":100}})");
+    Check(beam.lightBeam.width == 20 && beam.lightBeam.height == 100 && beam.lightBeam.color == level.lightBeam.color,
+          "an item's beam field keeps its group's and its level's");
+    const auto glow = both(R"({"lightGlow":{"enabled":true}})", R"j({"lightGlow":{"color":"RGBA(255, 255, 255, 1)"}})j");
+    Check(glow.hasLightGlow && glow.lightGlow.enabled && glow.lightGlow.color == white,
+          "an item's glow field keeps its group's");
+
+    // null is not a field by field change: it is refused as before.
+    (void)Combined(3, Parse(groupLook(R"({"tooltip":null})") + "}"), C::Applied::BadChanges);
+}
+
 int main() {
     std::string text, error;
     const auto data = Root / "companions" / "config" / C::DataFile;
@@ -492,6 +537,7 @@ int main() {
     CheckGold();
     CheckNoChanges();
     CheckChanges(*groups);
+    CheckNestedLooks(*groups);
     CheckFiles();
     std::printf(g_failed ? "%d failed\n" : "loot changes check passed\n", g_failed);
     return g_failed != 0;

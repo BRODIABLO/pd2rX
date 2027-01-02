@@ -319,13 +319,26 @@ inline void Merge(Json::Value& look, const Json::Value& over) {
     }
 }
 
+// Lays one look over another. A look object (tooltip, minimapIcon, lightBeam, lightGlow) is merged field by field, so a
+// change that names one field keeps the others. Anything else, null included, takes the place of what was there.
+inline void MergeLook(Json::Value& look, const Json::Value& over) {
+    look.kind = Json::Kind::Object;
+    for (const auto& [key, value] : over.objectValues) {
+        const auto found = std::find_if(look.objectValues.begin(), look.objectValues.end(),
+                                        [&](const auto& field) { return field.first == key; });
+        if (found == look.objectValues.end()) look.objectValues.emplace_back(key, value);
+        else if (found->second.is_object() && value.is_object()) Merge(found->second, value);
+        else found->second = value;
+    }
+}
+
 // The rule of one change. `parts` are the looks laid over the level's look, the strongest last.
 [[nodiscard]] inline std::string RuleText(const Catalog& catalog, const Group& group, const std::string& conditions,
                                           const std::string& level, std::initializer_list<const Json::Value*> parts) {
     if (level == "hide") return "{\"hide\":{\"conditions\":" + conditions + "}}";
     Json::Value look;
-    Merge(look, catalog.categories[group.category].looks[level]);
-    for (const auto* part : parts) Merge(look, *part);
+    MergeLook(look, catalog.categories[group.category].looks[level]);
+    for (const auto* part : parts) MergeLook(look, *part);
     const auto fields = Dump(look);
     return "{\"show\":{\"conditions\":" + conditions + (look.empty() ? "" : "," + fields.substr(1, fields.size() - 2)) + "}}";
 }
