@@ -4,7 +4,8 @@ import csv
 import unittest
 from pathlib import Path
 
-CUBE = Path(__file__).resolve().parents[2] / "files/data/global/excel/cubemain.txt"
+ROOT = Path(__file__).resolve().parents[2]
+CUBE = ROOT / "files/data/global/excel/cubemain.txt"
 WHITE = {"nor", "hiq", "low"}
 
 
@@ -42,6 +43,16 @@ class ShardRareBonus(unittest.TestCase):
                             top = int(r["value"])
                             added = added or "sock" in (r["mod 1"], r["mod 2"], r["mod 3"])
                     self.assertEqual((floor, top, added), (250, 1000, sockets and state == "nos"))
+
+    def test_every_plugin_that_gives_the_bonus_binds_the_rows(self):
+        # the rows are one copy per DLL: without Bind, Give finds none and the rare gets only the mark
+        users = set()
+        for plugin in (p for p in (ROOT / "plugin").glob("core-*") if p.is_dir()):
+            text = "".join(f.read_text(encoding="utf-8") for f in plugin.rglob("*.cpp"))
+            if '"rare_bonus.h"' in text:
+                users.add(plugin.name)
+                self.assertIn("cuberecipes::Bind(context)", text, plugin.name)
+        self.assertEqual(users, {"core-rules", "core-ui"})
 
 
 if __name__ == "__main__":

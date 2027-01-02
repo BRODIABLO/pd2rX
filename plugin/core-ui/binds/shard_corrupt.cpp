@@ -979,6 +979,8 @@ auto Run(D2RL::PlayerHandle player, const Request& request, bool guest) -> const
 			const auto status = g_items->editNativeItem(g_context, made, GiveRareBonus, &bonus);
 			if (status != items::Result::Success || bonus.value < 0) {
 				plog::Error("shard: a shard was used but the new rare got no corruption (%u)", static_cast<uint32_t>(status));
+			} else if (bonus.value == 0) {
+				plog::Error("shard: the new rare got only the mark, no bonus row matched");
 			} else if (!bonus.shown) {
 				plog::Warn("shard: the new rare's bonus was not sent to its player; it shows after a rejoin");
 			}

@@ -44,9 +44,17 @@ verify = "The test passes."
 id = "2086-cube"
 kind = "file"
 file = "plugin/core-rules/cube_rules.cpp"
-contains = ["auto RunOutcome(", "Send({game, player}, rare, 1, 0);"]
+contains = ["auto RunOutcome(", "Send({game, player}, rare, 1, 0);", "pd2::cuberecipes::Bind(context);", "++g_rareMarks;"]
 why = "A Cube press gives the new rare its bonus."
 verify = "In game: Cube a shard with gear until it becomes a rare."
+
+[[change]]
+id = "2086-cube-check"
+kind = "file"
+file = "plugin/tests/cube_rare_bonus_check.cpp"
+contains = ["a Cube rare gets the bonus row's mods and not the mark"]
+why = "Runs a Cube press through core-rules' install and table load: it must find the corruption rows."
+verify = "The check prints only PASS."
 
 [[change]]
 id = "2086-right-click"
