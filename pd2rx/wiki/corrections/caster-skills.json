@@ -147,22 +147,6 @@
  },
  {
   "page": "Cold Spells",
-  "section": "Frozen Orb",
-  "wiki_sha": "edd97c74c8072e82",
-  "find": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames) and travels 14 Yards. While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). Each Ice Bolt also has a range of 14 yards. The primary Orb does not deal damage, only the Ice Bolts do. When the Orb hits a wall or other impassable terrain, or at the end of its duration, the Orb explodes releasing 16 Ice Bolts in all directions. The explosion's Ice Bolts will not do damage if the Orb hit terrain, but they will if the Orb reached the end of its duration.",
-  "text": "Frozen Orb's primary Orb lasts 1.8 seconds (45 frames). While traveling, it fires an Ice Bolt outward in a \"spray\" pattern every 0.04 seconds (every frame). The primary Orb does not deal damage, only the Ice Bolts do.",
-  "why": "skills.txt and missiles.txt: frozenorb Vel 10, Range 45, Param1 1; frozenorbbolt 18 x 25; frozenorb has no damage. The burst at a wall is not proven and is left off"
- },
- {
-  "page": "Cold Spells",
-  "section": "Frozen Orb",
-  "wiki_sha": "edd97c74c8072e82",
-  "find": "Frozen Orb has no Cooldown in Project Diablo 2, but it was changed to the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] Cast Rate.",
-  "text": "Frozen Orb has no Cooldown.",
-  "why": "skills.txt: no localdelay. Its cast rate is not proven and is left off"
- },
- {
-  "page": "Cold Spells",
   "section": "Cold Mastery",
   "wiki_sha": "510dd7c7a7b19211",
   "checked": [
@@ -184,8 +168,8 @@
   "section": "Charged Bolt",
   "wiki_sha": "80c0eb79559e4436",
   "find": "Charged Bolt's Bolts increase their velocity as Skill Level increases. See below for information:  ",
-  "text": "Charged Bolt's Bolts increase their velocity as Skill Level increases.",
-  "why": "skills.txt and missiles.txt: chargedbolt VelLev 2; the table below it is left out"
+  "text": "Charged Bolt's Bolts get faster with Skill Level: 9.4 yards per second at levels 1-3, 10.2 at 4-7, 10.9 at 8-11, then 0.78 more every 4 levels. Their zigzag path is 14.6 yards long at level 1 and 20.7 at level 20.",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); VelLev 2 is divided by 8 (pd2rX 0x5374b3-0x5374bc)."
  },
  {
   "page": "Lightning Spells",
@@ -284,8 +268,8 @@
   "section": "Nova",
   "wiki_sha": "153000d6749f7bce",
   "find": "* '''Radius''': 7 Yards",
-  "text": "",
-  "why": "left off: the distance of the ring is not proven"
+  "text": "* '''Radius''': 7.3 Yards",
+  "why": "Measured in game (Diablo#2070, A7): last hit at 11 subtiles. Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); Vel 24, Accel -1000, Range 12."
  },
  {
   "page": "Lightning Spells",
@@ -333,14 +317,6 @@
  },
  {
   "page": "Lightning Spells",
-  "section": "Chain Lightning",
-  "wiki_sha": "995a7194447540df",
-  "find": "Chain Lightning remains on the [[Breakpoints#Faster_Cast_Rate|\"Slow Spell\"]] cast rate in Project Diablo 2.",
-  "text": "",
-  "why": "left off: the cast rate of its animation is not proven"
- },
- {
-  "page": "Lightning Spells",
   "section": "Thunder Storm",
   "wiki_sha": "a52db2d52536ace7",
   "find": "* '''Storm Range''': 11.33 Yards",
@@ -352,32 +328,16 @@
   "section": "Thunder Storm",
   "wiki_sha": "a52db2d52536ace7",
   "find": "* '''Nova Radius''': 6.17 Yards",
-  "text": "",
-  "why": "left off: the nova's distance is not proven"
- },
- {
-  "page": "Lightning Spells",
-  "section": "Thunder Storm",
-  "wiki_sha": "a52db2d52536ace7",
-  "find": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds. A nova will be released around the enemy that was struck, dealing damage in its Nova Radius. Damage ranges for the Strike and Nova are identical, but the two components roll damage independently.",
-  "text": "While Thunder Storm is active, lightning will strike an enemy within the Storm Range every (Delay between Strikes) seconds.",
-  "why": "skills.txt and missiles.txt: Param3 delay, hard-level table; the nova's rules are not proven and are left off"
- },
- {
-  "page": "Lightning Spells",
-  "section": "Energy Shield",
-  "wiki_sha": "d524376a872b69e9",
-  "find": "Energy Shield does not apply to poison damage.",
-  "text": "",
-  "why": "left off: the absorb code was not read"
+  "text": "* '''Nova Radius''': 6.7 Yards",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); thunderstormnova Vel 20, Range 15: reach 10 subtiles."
  },
  {
   "page": "Lightning Spells",
   "section": "Energy Shield",
   "wiki_sha": "d524376a872b69e9",
   "find": "For a detailed explanation of how Energy Shield absorbs and multiplies damage, see below.",
-  "text": "",
-  "why": "left off with the explanation it points to"
+  "text": "Energy Shield takes its share of the damage before resistances and other damage reductions. What your Mana cannot pay for hits Life.",
+  "why": "PD2 D2Game +0xdc469 and pd2rX 0x44eb35: the absorb event runs before the resist step; D2R 0x552060 stops when mana is out."
  },
  {
   "page": "Lightning Spells",
@@ -419,8 +379,8 @@
   "section": "Amplify Damage",
   "wiki_sha": "da06f5b955ce0fda",
   "find": "Amplify Damage can break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
-  "text": "",
-  "why": "left off: whether a curse breaks an immunity is not proven"
+  "text": "Amplify Damage can break Physical Immunity. Against an immune monster it takes only half of its value.",
+  "why": "PD2 ProjectDiablo.dll 0x1036df80 and pd2rX immune_resist_cut.cpp: a resistance cut is halved on a monster at 100 or more."
  },
  {
   "page": "Curses",
@@ -470,14 +430,6 @@
  },
  {
   "page": "Curses",
-  "section": "Dark Pact",
-  "wiki_sha": "342dc45e0ac0c98c",
-  "find": "Dark Pact only removes one Curse per cast, and will not remove an enemy's final Curse if they only have one.",
-  "text": "",
-  "why": "left off: which curses Dark Pact removes is not proven"
- },
- {
-  "page": "Curses",
   "section": "Iron Maiden",
   "wiki_sha": "5a2b97a10141da60",
   "checked": [
@@ -498,8 +450,8 @@
   "section": "Iron Maiden",
   "wiki_sha": "5a2b97a10141da60",
   "find": "Damage reduced by 75% against Players (confirmed) and Pets/Mercenaries (unconfirmed)",
-  "text": "",
-  "why": "left off: the reduction against players and pets is not proven"
+  "text": "Players and mercenaries cursed with Iron Maiden take 25% of its damage. Other pets take all of it.",
+  "why": "Event function 4 reads calc2 or calc3, both calc1 / 4, for a cursed player or mercenary and calc1 for every other monster (1.13c D2Game +0x4f090, kept by PD2; D2R 0x55b7e0)."
  },
  {
   "page": "Curses",
@@ -514,17 +466,8 @@
   "section": "Life Tap",
   "wiki_sha": "6fb1938ee08e9732",
   "find": "Life Tap is a similar but distinct mechanic compared to Life Steal. Life Tap is unaffected by Difficulty and Drain Effectiveness modifiers, but is affected by Curse Duration Reduction & Curse Resistance.",
-  "text": "Life Tap is a similar but distinct mechanic compared to Life Steal. ",
-  "why": "left off: how difficulty and drain effectiveness apply is not proven"
- },
- {
-  "page": "Curses",
-  "section": "Life Tap",
-  "wiki_sha": "6fb1938ee08e9732",
-  "checked": [
-   "Life Tap is a similar but distinct"
-  ],
-  "why": "the skill is a curse with its own event function"
+  "text": "Life Tap is a similar but distinct mechanic compared to Life Steal. It is not changed by Difficulty or Drain Effectiveness.",
+  "why": "Event function 5 heals physical damage x calc1 / 100 and reads no drain or difficulty (1.13c D2Game +0x4e760, D2R 0x55bcd0); left off: curse duration and resistance are not proven."
  },
  {
   "page": "Curses",
@@ -567,8 +510,8 @@
   "section": "Weaken",
   "wiki_sha": "3eb22d71da99509a",
   "find": "Weaken's above properties describe it when cast by a Player. When cast automatically by an item* (see below),  it is unaffected by synergies and Curse Mastery, and the following properties apply:\n{| class=\"wikitable\"\n|+Auto-Cast Weaken Skill Changes*\n! scope=\"col\" | Property \n! scope=\"col\" | Value\n|-\n! scope=\"row\" | Radius (yards)\n|<center>11.33</center>\n|}\n<nowiki>*</nowiki>Only applies to Doombringer and Blackleach Blade. Obsession, Ebonbane and Ondal's Almighty cast the \"true\" version of Weaken.",
-  "text": "Doombringer, Blackleach Blade and Smoke charges cast a fixed version: radius 11.3 yd, no synergies or Curse Mastery. Ebonbane, Ondal's Almighty and Obsession cast the full version.",
-  "why": "skills.txt: the item version is the Weaken Proc row; uniqueitems.txt and runes.txt: which version each item casts"
+  "text": "Enemy Defense stops at -100%.\n\nDoombringer, Blackleach Blade and Smoke charges cast a fixed version: radius 11.3 yd, no synergies or Curse Mastery. Ebonbane, Ondal's Almighty and Obsession cast the full version.",
+  "why": "skills.txt: the item version is the Weaken Proc row; uniqueitems.txt and runes.txt: which version each item casts; a defense below 0 counts as 0 in the hit roll (PD2 0x10304e70, D2R 0x44bd11)"
  },
  {
   "page": "Curses",
@@ -625,8 +568,8 @@
   "section": "Decrepify",
   "wiki_sha": "a87b82844934ff9b",
   "find": "Decrepify can break Physical Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
-  "text": "",
-  "why": "left off: whether a curse breaks an immunity is not proven"
+  "text": "Decrepify can break Physical Immunity. Against an immune monster only its physical resistance cut is halved.",
+  "why": "PD2 ProjectDiablo.dll 0x1036df80 and pd2rX immune_resist_cut.cpp: a resistance cut is halved on a monster at 100 or more."
  },
  {
   "page": "Curses",
@@ -669,8 +612,8 @@
   "section": "Lower Resist",
   "wiki_sha": "294e003f56afd58b",
   "find": "Lower Resist can break Immunities. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
-  "text": "",
-  "why": "left off: whether a curse breaks an immunity is not proven"
+  "text": "Lower Resist can break Immunities. Against an immune monster it takes only half of its value.",
+  "why": "PD2 ProjectDiablo.dll 0x1036df80 and pd2rX immune_resist_cut.cpp: a resistance cut is halved on a monster at 100 or more."
  },
  {
   "page": "Curses",
@@ -736,8 +679,8 @@
   "section": "Poison Strike",
   "wiki_sha": "ccec8998243b67ff",
   "find": "Poison Strike does not break Poison Immunity. See [[Game_Mechanics#Reducing_Resistances|Reducing Resistances]] for more information.",
-  "text": "",
-  "why": "left off: poison pierce against immunes is not proven"
+  "text": "Poison Strike does not break Poison Immunity.",
+  "why": "Its debuff is passive_pois_pierce, and pierce is skipped on a monster at 100 or more (PD2 0x10302f6d, D2RCore 0x476a49)."
  },
  {
   "page": "Poison and Bone Spells",
@@ -775,14 +718,6 @@
    "On Striking Sources"
   ],
   "why": "uniqueitems.txt, setitems.txt and runes.txt"
- },
- {
-  "page": "Poison and Bone Spells",
-  "section": "Corpse Explosion",
-  "wiki_sha": "fba1912b203e4eb7",
-  "find": "|5||5.33||5.66||6||6.33||6.66||7||7.33||7.66||8||8.33||8.66||9||9.33||9.66||10||10.33||10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66||<p>10.66",
-  "text": "",
-  "why": "left off: the skill tooltip's radius formula differs from the settled rule"
  },
  {
   "page": "Poison and Bone Spells",
@@ -826,8 +761,8 @@
   "section": "Desecrate",
   "wiki_sha": "da6d255eb0636cea",
   "find": "* '''Maximum Simultaneous Corpses''': 10",
-  "text": "",
-  "why": "left off: the srvdo code reads no corpse cap; needs a game check"
+  "text": "* '''Corpses''': 5 per cast, each lasts 16 seconds, with no limit on how many stay",
+  "why": "srvdo 161: 5 corpses with a 400 frame timer, petmax is evaluated and not used, in PD2 and in pd2rX; seen in game: 5 corpses gone after 400 frames."
  },
  {
   "page": "Poison and Bone Spells",
@@ -956,8 +891,8 @@
   "section": "Raise Skeleton Warrior",
   "wiki_sha": "f6bd668c210fe470",
   "find": "Despite appearing to wear Shields, Skeleton Warriors do not Block.",
-  "text": "",
-  "why": "left off: monstats ToBlock 3; needs a game check"
+  "text": "Skeleton Warriors have a 3% chance to Block.",
+  "why": "Seen in game 2027-01-01: the combat log rolls their block against 3 and some rolls succeed; monstats ToBlock 3, the same cell in PD2."
  },
  {
   "page": "Summoning Spells",
@@ -1052,14 +987,6 @@
  },
  {
   "page": "Summoning Spells 2",
-  "section": "Raise Skeleton Archer",
-  "wiki_sha": "90096828e2e4b654",
-  "find": "Archers have 100% Pierce.",
-  "text": "",
-  "why": "left off: arrow pierce needs a code read or a game check"
- },
- {
-  "page": "Summoning Spells 2",
   "section": "Iron Golem",
   "wiki_sha": "a370e09ace5ad6f2",
   "checked": [
@@ -1075,16 +1002,16 @@
   "section": "Iron Golem",
   "wiki_sha": "a370e09ace5ad6f2",
   "find": "Iron Golem will equip and benefit from the properties of the item it is made from. This includes Auras and \"Chance to Cast\" effects.",
-  "text": "",
-  "why": "left off: what the golem takes from its item needs a game check (srvdo 57)"
+  "text": "Iron Golem has the Auras and the \"Chance to Cast on Striking\" effects of the item it is made from.",
+  "why": "Seen in game 2027-01-01 with Flamebellow: Holy Fire pulses around the golem and Firestorm on its melee hits. Other kinds of chance to cast were not tried."
  },
  {
   "page": "Summoning Spells 2",
   "section": "Iron Golem",
   "wiki_sha": "a370e09ace5ad6f2",
   "find": "If Iron Golem is unsummoned or overridden by another Golem, the item used to make Iron Golem will fall to the ground. If Iron Golem is killed by an Enemy, the item is destroyed.",
-  "text": "",
-  "why": "left off: the item drop needs a game check (srvdo 57)"
+  "text": "The item comes back when you unsummon or replace Iron Golem, when it dies, or when you die: to your inventory, or the ground if full.",
+  "why": "pd2rX gives the item back at all four moments, to the backpack first: plugin/core-rules/skill/iron_golem_item.h (Moment, MakePlan) and unsummon.cpp; register iron-golem-item (#2054)."
  },
  {
   "page": "Summoning Spells 2",
@@ -1117,8 +1044,8 @@
   "section": "Blood Warp",
   "wiki_sha": "b4a59f2e774a7693",
   "find": "If cast again before Life is fully recovered, the Regen resets and unrecovered Life is lost.",
-  "text": "",
-  "why": "left off: recasting during the regeneration needs a code read of srvdo 190"
+  "text": "If cast again at the same level while Life is still coming back, the first cast's rate stays and its time starts over. The new cast adds no regeneration of its own.",
+  "why": "srvdo 190 (docs/research/skills/w12-blood-warp.md): a recast at the same level only moves the end of the running effect; the same in PD2."
  },
  {
   "page": "Summoning Spells 2",
@@ -1156,16 +1083,16 @@
   "section": "Revive",
   "wiki_sha": "19f7b1acf39d3dd2",
   "find": "Revives retain most of their Attributes, Skills and AI behavior they had as enemies, and thus have an extremely wide variety of potential stats, skills, & damage. ",
-  "text": "",
-  "why": "left off: the revived monster's skill filter needs a code read"
+  "text": "Revived monsters keep their own skills and behavior.",
+  "why": "srvdo 58 keeps the monster, its skill list and its own AI (1.13c D2Game +0x51340, kept by PD2; the same rows and function in pd2rX)."
  },
  {
   "page": "Summoning Spells 2",
   "section": "Revive",
   "wiki_sha": "19f7b1acf39d3dd2",
   "find": ": Notable exclusions to Revive abilities are any Skills that Buff or Heal, and Skills that spawn or resurrect other creatures.",
-  "text": "",
-  "why": "left off: the revived monster's skill filter needs a code read"
+  "text": "Revived Unravelers do not heal or raise your other minions. Revived monsters keep their own attack buffs, such as Frenzy.",
+  "why": "No general filter: each AI tests its target (Unravelers use Greater Mummy, D2R 0x5af3a0, 1.13c D2Game +0x7b8e0); Blood Lord's Frenzy has no test (D2R 0x5bbb40). Revived Overseers are left out: their heal search (D2R 0x5c2700) skips only hostile targets."
  },
  {
   "page": "Offensive Auras",
@@ -1271,16 +1198,16 @@
   "section": "Sanctuary",
   "wiki_sha": "c12a014e749c9910",
   "find": "* '''The wielder of Sanctuary Aura ignores the Physical Resistance/Immunity of Undead enemies",
-  "text": "",
-  "why": "left off: D2R ignores undead physical resistance only through skill_bypass_undead, which no pd2rX row or plugin gives (state 47 unhandled); 2071 scratch/DIFF-35.md"
+  "text": "While active, your physical damage ignores the physical resistance of undead, Prime Evils included.",
+  "why": "game check 2027-01-02, session live-d1 of #2071 (plugin-dev/compatibility-check/testing/runs/20270101-2071-live-d1/): no resistance step on zombie1, vampire6, zombieNihlMinion and ThroneBoss with the aura on; Prime Evils change with #2369"
  },
  {
   "page": "Offensive Auras",
   "section": "Sanctuary",
   "wiki_sha": "c12a014e749c9910",
   "find": "** Does not work against \"[[Monsters#Prime_Evils|Prime Evils]]\" and only applies to the wielder of the Aura, not any allies affected by it.",
-  "text": "",
-  "why": "left off with the sentence it qualifies"
+  "text": "Only the wielder of the aura gets this, not allies.",
+  "why": "skills.txt: Sanctuary's aurafilter 42883 (bit 0x8000, ignore allies) gives no ally the sanctuary state; no ally was tested in game"
  },
  {
   "page": "Offensive Auras",
@@ -1313,20 +1240,11 @@
   "why": "plugin/core-rules/skill/immune_resist_cut.cpp; runes.txt, uniqueitems.txt, sets.txt and hireling.txt give these auras and levels"
  },
  {
-  "page": "Offensive Auras",
-  "section": "Concentration",
-  "wiki_sha": "7e7917ac33ba5c40",
-  "find": "|-\n! scope=\"row\" | Blessed Hammer Damage +%\n|30||37||45||52||60||67||75||82||90||97||105||112||120||127||135||142||150||157||165||172||180||187||195||202||210||217||225||232||240||247||255||262||270||277||285||292||300||307||315||322||330||337||345||352||360||367||375||382||390||397||405||412||420||427||435||442||450||457||465||472\n",
-  "text": "",
-  "why": "left off: the Blessed Hammer share of Concentration is engine code, not read"
- },
- {
   "page": "Defensive Auras",
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
   "checked": [
-   "Prayer's active Healing is not normal Life Replenish",
-   "Only the wielder of Prayer Aura pays the Mana Cost"
+   "Prayer's active Healing is not normal Life Replenish"
   ],
   "why": "skills.txt Prayer: perdelay 50, aurastat1 hitpoints, passivestat1 hpregen, mana on the caster's row"
  },
@@ -1343,9 +1261,9 @@
   "page": "Defensive Auras",
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
-  "find": "* Prayer now costs 1 mana every 2 seconds",
-  "text": "",
-  "why": "left out: skills.txt minmana 2, so Prayer never costs 1 mana"
+  "find": "Only the wielder of Prayer Aura pays the Mana Cost, not any allies effected by it.",
+  "text": "Only the wielder of Prayer Aura pays the Mana Cost, not any allies affected by it. Prayer costs half a mana per Skill Level, at least 2 mana, every 2 seconds.",
+  "why": "skills.txt mana 1, lvlmana 1, manashift 7, minmana 2, perdelay 50; the same cells in PD2."
  },
  {
   "page": "Defensive Auras",
@@ -1388,24 +1306,8 @@
   "section": "Cleansing",
   "wiki_sha": "816cae8405cd253c",
   "find": "Poison and Curse Duration Reduction has a cap of -75%, however Poison (but not Curse) Duration has a +100% penalty in Hell Difficulty making its effective cap -175%.",
-  "text": "",
-  "why": "left off: the cap and the Hell penalty are not read from engine code"
- },
- {
-  "page": "Defensive Auras",
-  "section": "Cleansing",
-  "wiki_sha": "816cae8405cd253c",
-  "find": "Cleansing Aura's active Curse/Poison Duration Reduction works independently from matching stats on equipment (and Cleansing's own Passive bonus):",
-  "text": "",
-  "why": "left off: the pulse is engine code, not read"
- },
- {
-  "page": "Defensive Auras",
-  "section": "Cleansing",
-  "wiki_sha": "816cae8405cd253c",
-  "find": ": Instead of reducing the total Duration when the Curse/Poison is inflicted, Cleansing \"pulses\" its effect every 2 seconds, reducing a Curse/Poison's remaining Duration by the Aura's percentage.",
-  "text": "",
-  "why": "left off: the pulse is engine code, not read"
+  "text": "Poison Length Reduction stops at 75%. In Hell the penalty of 100 can double Poison's duration, so 175% is needed to reach the cap.",
+  "why": "PD2 0x10302f30 and pd2rX D2RCore 0x477150, 0x476c1f: difficulty penalty, cap 75, floor -100."
  },
  {
   "page": "Defensive Auras",
@@ -1520,8 +1422,8 @@
   "section": "Sacrifice",
   "wiki_sha": "b5e694adaa3912ab",
   "find": "* '''Damage to Self''': 3% of Maximum Life",
-  "text": "* '''Damage to Self''': 3% of the physical damage dealt by the hit, counted up to the target's current Life. Damage reduction lowers this cost, and it cannot take the Paladin below 4 Life.",
-  "why": "D2R srvdo 64 (0x5645c0): calc2 3% of the queued physical damage or the target's life, floor Param4 4; sacrifice_hit_flag.cpp; 2071 scratch/DIFF-35.md"
+  "text": "Damage to Self: Costs you 3% of the physical damage dealt. The hit counts up to the target's current Life, damage reduction lowers this cost, and it cannot take you below 4 Life.",
+  "why": "game check 2027-01-02, session live-d1 of #2071 (plugin-dev/compatibility-check/testing/runs/20270101-2071-live-d1/): 7 hits, always 3.0% of the damage dealt; D2R srvdo 64 (0x5645c0), Param4 4, sacrifice_hit_flag.cpp; #2397 changes it to PD2's 3% of maximum life"
  },
  {
   "page": "Combat Skills (Paladin)",
@@ -1571,8 +1473,8 @@
   "section": "Charge",
   "wiki_sha": "9b914c0ca9c339be",
   "find": "*'''Mana Cost''': 9",
-  "text": "Melee Splash Radius by distance charged: +20% from 2.66 yards, +40% from 5.33 yards, +60% from 8 yards.",
-  "why": "charge.cpp distance/4*20"
+  "text": "Melee Splash Radius grows by 20% for every 2.66 yards (4 subtiles) charged, with no cap.",
+  "why": "PD2 0x103b4b38-0x103b4b50 and pd2rX charge.cpp: distance / 4 x 20, no cap."
  },
  {
   "page": "Combat Skills (Paladin) 2",
@@ -1687,8 +1589,8 @@
   "section": "Blink",
   "wiki_sha": "fac343a24364053b",
   "find": "*<b>Mana Cost:</b> 0",
-  "text": "",
-  "why": "left off: whether a cast from charges takes no mana needs a live cast"
+  "text": "*<b>Mana Cost:</b> none, Blink is cast from item charges only",
+  "why": "game 0x436840: a charged cast takes a charge, no mana"
  },
  {
   "page": "Item Skills",
@@ -1734,14 +1636,6 @@
  },
  {
   "page": "Item Skills",
-  "section": "Vampire Form",
-  "wiki_sha": "64f4ef56fa2df19c",
-  "find": "Vampire Form has different (slower) [[Breakpoints]] for Faster Cast Rate:",
-  "text": "",
-  "why": "left off: the cast breakpoints need the animation data or a live count"
- },
- {
-  "page": "Item Skills",
   "section": "Delirium Form",
   "wiki_sha": "6a9d9fa95e4a469a",
   "checked": [
@@ -1756,8 +1650,8 @@
   "section": "Delirium Form",
   "wiki_sha": "6a9d9fa95e4a469a",
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act3-bonefetish.shtml Bone Fetish], and grants the following while transformed:",
-  "text": "While transformed, you gain the following:",
-  "why": "the model the form takes needs a look in game (states gfxclass)"
+  "text": "This skill changes your character's physical appearance into a Bone Fetish. While transformed, you gain the following:",
+  "why": "states.txt gfxclass is the monstats row of that model; game 0x33a373"
  },
  {
   "page": "Item Skills",
@@ -1775,8 +1669,8 @@
   "section": "Cow Form",
   "wiki_sha": "28e07a25684b13e9",
   "find": "This skill changes your character's physical appearance into a [https://classic.battle.net/diablo2exp/monsters/act1-cow.shtml Hell Bovine], and grants the following while transformed:",
-  "text": "While transformed, you gain the following:",
-  "why": "the model the form takes needs a look in game (states gfxclass)"
+  "text": "This skill changes your character's physical appearance into a Hell Bovine. While transformed, you gain the following:",
+  "why": "states.txt gfxclass is the monstats row of that model; game 0x33a373"
  },
  {
   "page": "Rogue Scout Skills",
@@ -2011,14 +1905,6 @@
  },
  {
   "page": "Fire Spells",
-  "section": "Inferno",
-  "wiki_sha": "46e89d553f26eda0",
-  "find": "* '''Startup Time''': 0.12 Seconds (3 frames)",
-  "text": "",
-  "why": "left off: the animation's frames are not proven"
- },
- {
-  "page": "Fire Spells",
   "section": "Blaze",
   "wiki_sha": "ca4da36cb1f9aa11",
   "checked": [
@@ -2042,16 +1928,8 @@
   "section": "Blaze",
   "wiki_sha": "ca4da36cb1f9aa11",
   "find": "* '''Burning Duration (Explosion)''': 1.4 Seconds (35 frames)",
-  "text": "",
-  "why": "left off: the burning's duration is not proven"
- },
- {
-  "page": "Fire Spells",
-  "section": "Blaze",
-  "wiki_sha": "ca4da36cb1f9aa11",
-  "find": "* '''Burning Duration (Trail)''': 2.4 Seconds (60 frames)",
-  "text": "",
-  "why": "left off: the burning's duration is not proven"
+  "text": "* '''Explosion Fire Duration''': 1.4 Seconds (35 frames)",
+  "why": "srvhit 9 passes SHitCalc1 as the lifetime (PD2 +0x3e0b0, pd2rX 0x45d020): blaze2trail 60, blaze2ignite 35. Not called burning: the explosion is one hit (measured, Diablo#2070)."
  },
  {
   "page": "Fire Spells",
@@ -2231,15 +2109,217 @@
   "section": "Inferno",
   "wiki_sha": "46e89d553f26eda0",
   "find": "|-\n! scope=\"row\" | Range (yards)\n|8||8.67||9.33||10||10.67||11.33||12||12.67||13.33||14||14.67||15.33||16||16.67||17.33||18||18.67||19.33||20||20.67||21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33||<p>21.33\n",
-  "text": "",
-  "why": "left off: the table gives a tooltip range that differs, and the real reach is not proven"
+  "text": "|-\n! scope=\"row\" | Flame Travel (yards)\n|7.8||8.5||9.1||9.7||10.3||10.8||11.3||11.8||12.2||12.7||13.1||13.4||13.8||14.1||14.5||14.7||14.9||15.2||15.4||15.6||15.7||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8||15.8\n",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); Vel 28, Accel -800, lifetime calc1 (11 frames, +1 a level, 32 at most)."
  },
  {
   "page": "Fire Spells",
   "section": "Fire Wall",
   "wiki_sha": "b1b0fade0acda3c3",
   "find": "|-\n! scope=\"row\" | Wall Length (yards)\n|4||6||7||8||10||11||12||14||15||16||18||19||20||22||23||24||26||27||28||30||31||32||34||35||36||38||39||40||42||43||44||46||47||48||50||51||52||54||55||56||58||59||60||62||63||64||66||67||68||70||71||72||74||75||76||78||79||80||82||83\n",
-  "text": "",
-  "why": "left off: the wiki's row is one level low and the length in game is not proven"
+  "text": "|-\n! scope=\"row\" | Wall Length (yards)\n|6||7.5||9||10.5||12||13.5||15||16.5||18||19.5||21||22.5||24||25.5||27||28.5||30||31.5||33||34.5||36||37.5||39||40.5||42||43.5||45||46.5||48||49.5||51||52.5||54||55.5||57||58.5||60||61.5||63||64.5||66||67.5||69||70.5||72||73.5||75||76.5||78||79.5||81||82.5||84||85.5||87||88.5||90||91.5||93||94.5\n",
+  "why": "Same missile cells and rules in PD2 (1.13c) and pd2rX (D2R); Range 7 + 2 x level, 0.5625 subtile a frame, both ways; first to last flame."
+ },
+ {
+  "page": "Curses",
+  "section": "Dark Pact",
+  "wiki_sha": "342dc45e0ac0c98c",
+  "checked": [
+   "Dark Pact only removes one Curse"
+  ],
+  "why": "PD2 0x1036d7d0 and the same rule in pd2rX; seen in game (check dark-pact): one of two curses consumed, a lone one stays."
+ },
+ {
+  "page": "Poison and Bone Spells",
+  "section": "Corpse Explosion",
+  "wiki_sha": "fba1912b203e4eb7",
+  "checked": [
+   "Radius (yards)"
+  ],
+  "why": "skills.txt calc: range 15 at level 1, 32 at most, over 3; the same in PD2 0x103afbb0 and D2R 0x55dc65."
+ },
+ {
+  "page": "Summoning Spells 2",
+  "section": "Raise Skeleton Archer",
+  "wiki_sha": "90096828e2e4b654",
+  "checked": [
+   "Archers have 100% Pierce"
+  ],
+  "why": "Skeleton Archer Bow holds a passive skill_pierce of 100 and the arrow has no CollideKill, the same cells in PD2."
+ },
+ {
+  "page": "Offensive Auras",
+  "section": "Concentration",
+  "wiki_sha": "7e7917ac33ba5c40",
+  "checked": [
+   "Blessed Hammer Damage +%"
+  ],
+  "why": "Blessed Hammer adds the caster's concentration bonus x 4 / 8: 1.13c D2Game +0x994c0 (kept by PD2), pd2rX 0x561f80 -> 0x33ae70; all values match (60 + 15 per level) / 2."
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "checked": [
+   "Cleansing Aura's active Curse/Poison Duration Reduction works independently from matching stats on equipment"
+  ],
+  "why": "srvdo 65 pulses every 50 frames and cuts the frames left: pd2rX 0x5616f0 -> 0x561de0, the same row in PD2 (1.13c function)."
+ },
+ {
+  "page": "Defensive Auras",
+  "section": "Cleansing",
+  "wiki_sha": "816cae8405cd253c",
+  "checked": [
+   "Instead of reducing the total Duration when the Curse/Poison is inflicted"
+  ],
+  "why": "srvdo 65 pulses every 50 frames and cuts the frames left: pd2rX 0x5616f0 -> 0x561de0, the same row in PD2 (1.13c function)."
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "checked": [
+   "Frozen Orb's primary Orb lasts"
+  ],
+  "why": "Distances: yards = Vel x Range / 32 (10 x 45, 18 x 25). Burst: srvhit 29, PD2 D2Game +0x3c850 and pd2rX 0x45fb50: 16 bolts at the end, none from the server at a wall, drawn by the client."
+ },
+ {
+  "page": "Cold Spells",
+  "section": "Frozen Orb",
+  "wiki_sha": "edd97c74c8072e82",
+  "checked": [
+   "Frozen Orb has no Cooldown"
+  ],
+  "why": "anim SQ seqnum 12: 19 frames in 1.13c D2Common and in the D2R table 0x2386650; PD2 does not replace it."
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Chain Lightning",
+  "wiki_sha": "995a7194447540df",
+  "checked": [
+   "Chain Lightning remains on the"
+  ],
+  "why": "anim SQ seqnum 12: 19 frames in 1.13c D2Common and in the D2R table 0x2386650; PD2 does not replace it."
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Thunder Storm",
+  "wiki_sha": "a52db2d52536ace7",
+  "checked": [
+   "While Thunder Storm is active"
+  ],
+  "why": "srvhit 5 (PD2 +0x3c700, pd2rX 0x45fd20) makes the nova missiles, which have their own damage cells equal to the skill."
+ },
+ {
+  "page": "Lightning Spells",
+  "section": "Energy Shield",
+  "wiki_sha": "d524376a872b69e9",
+  "checked": [
+   "Energy Shield does not apply to poison"
+  ],
+  "why": "The absorb event walks no poison field: PD2 0x10347020, pd2rX D2R 0x552060."
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Inferno",
+  "wiki_sha": "46e89d553f26eda0",
+  "checked": [
+   "Startup Time"
+  ],
+  "why": "PD2's sequence 6 (0x1049a660) casts after 3 frames; pd2rX skill_sequences.cpp plays the same records."
+ },
+ {
+  "page": "Fire Spells",
+  "section": "Blaze",
+  "wiki_sha": "ca4da36cb1f9aa11",
+  "checked": [
+   "Burning Duration (Trail)"
+  ],
+  "why": "srvhit 9 passes SHitCalc1 as the lifetime (PD2 +0x3e0b0, pd2rX 0x45d020): blaze2trail 60, blaze2ignite 35."
+ },
+ {
+  "page": "Iron Wolf Skills",
+  "section": "Meteor (Mercenary-Only)",
+  "wiki_sha": "9768b5c0b0482e79",
+  "find": "Merc Meteor's Ground Damage is \"Burning\" Damage, which is applied every frame (x3 times due to how Burning ground works). Values above are over the full 12 frame duration (36x the game file data) and rounded. See below for unrounded per-frame data: ",
+  "text": "Merc Meteor's ground damage is burning damage, applied every frame: three flames burn a middle-size monster at the centre, a big one can stand in more, a small one in fewer. The burning damage above is per second.",
+  "why": "game 0x1d1b370: 18 flames, srvdo 5 hits every frame; values per second as the Meteor tooltip"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Auras",
+  "wiki_sha": "6d9ee4e4af6d1c52",
+  "checked": [
+   "Mercenaries' native Auras and Auras"
+  ],
+  "why": "game 0x5616f0 and D2RCore 0x573d31: one effect list per state; auras are the Paladin rows"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Auras",
+  "wiki_sha": "6d9ee4e4af6d1c52",
+  "find": "** For example, an Act 1 Fire Mercenary's Vigor Aura will not benefit from wearing [[Harmony]] - the skill Aura will override the item Aura.",
+  "text": "For example, an Act 1 Fire Mercenary's Vigor Aura does not add to the Vigor of Harmony: of two copies of the same aura only the higher level works.",
+  "why": "D2RCore 0x573d31: same aura, lower level does nothing, higher replaces"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "checked": [
+   "Mercenaries have \"Hard Levels\" in their Skills, so they will gain those effects.",
+   "Mercenaries can also get synergies on their Skills, in the same way players do.",
+   "Since Mercenaries get 'Hard' levels past 20, unlike players, synergy bonuses can be even higher than players get.",
+   "Skills and Auras have minimum level requirements, so mercenaries won't be able to use some skills at lower levels.",
+   "Mercenaries will benefit from the following +Skill bonuses:",
+   "+X to All Skills",
+   "+X to non-class Fire/Cold/Lightning/Magic Skills (as applicable to a skill)",
+   "Specific skill bonuses will only work if the skill is the exact same skill Players use (i.e., not a Mercenary-only skill).",
+   "Mercenaries will not benefit from:",
+   "+X to Class Skills (not even Act 5 Barbarians)",
+   "+X to Class Skill Trees (e.g. +X to Offensive Auras or +X to Combat Skills)",
+   "Passive Skills and Auras are always active, and thus are not listed."
+  ],
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "** Mercenary Skills will also grant synergies to Skills granted by items. For example, an Act 2 Offensive mercenary wearing [[Doom]] will recieve (up to) +198% Cold Damage on Doom's Holy Freeze from his (up to) Hard Level 18 Blessed Aim.",
+  "text": "Mercenary Skills also grant synergies to Skills granted by items.",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice); the Doom example numbers are not proven"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "** +X to specific Skills if they use the Skill (e.g. a Barbarian helmet with +3 to Bash for an Act 5 Combat Mercenary, or a +3 Prayer Scepter for an Act 3 Cold Mercenary). The (Class Only) tag does not apply as long as the skill is an exact match.",
+  "text": "+X to specific Skills if they use the Skill (e.g. +3 to Bash on a helmet for a Combat Barbarian, or +3 to Prayer on a scepter for a Cold Iron Wolf)",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "* Each time mercenaries attack or use a skill, they choose which skill to use at random based on set probabilities. ",
+  "text": "Each time mercenaries attack or use a skill, they choose which skill to use at random based on set probabilities. Whirlwind and the Ascendant's Amplify Damage have extra conditions.",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Rogue Scout Skills",
+  "section": "Skill Info",
+  "wiki_sha": "5e9a10e9ca5d7809",
+  "find": "** For more information see Below: ([[#Act_1:_Rogue_Scout|Act 1]], [[#Act_2:_Desert_Guard|Act 2]], [[#Act_3:_Iron_Wolf|Act 3]], [[#Act_4:_Ascendant|Act 4]], [[#Act_5:_Barbarian|Act 5]]) ",
+  "text": "The chances are listed with each skill on the page of each act.",
+  "why": "game 0x5454e0 (level as base level), 0x33bacc (synergies), merc_class_tab hook (+skills), 0x5bf070 (random choice)"
+ },
+ {
+  "page": "Item Skills",
+  "section": "Vampire Form",
+  "wiki_sha": "64f4ef56fa2df19c",
+  "find": "Vampire Form has different (slower) [[Breakpoints]] for Faster Cast Rate:",
+  "text": "Vampire Form has slower Faster Cast Rate breakpoints than a Necromancer: 23 frames at 0% Faster Cast Rate, 22 at 6%, 21 at 11%, 20 at 18%, 19 at 24%, 18 at 35%, 17 at 48%, 16 at 65%, 15 at 86%, 14 at 120% and 13 at 180%.",
+  "why": "animdata VASCHTH 15 frames at speed 160; game 0x33a1f0 and 0x350c14"
  }
 ]

@@ -195,10 +195,10 @@ class Pages(unittest.TestCase):
         thorns = next(e for e in page("Desert Guard Skills")["entries"] if e["name"] == "Thorns Aura")
         self.assertEqual(thorns["synergies"], [])  # Defiance belongs to another mercenary
 
-    def test_mercenary_masteries_stop_at_their_own_highest_level(self):
+    def test_mercenary_masteries_count_only_the_levels_the_mercenary_has(self):
         mastery = values("Iron Wolf Skills", "Fire Mastery (Mercenary-Only)", "Fire Damage +%")
-        self.assertEqual((mastery[0], mastery[31], mastery[32]), ("19", "298", "303"))  # +9 to level 32, then +5
-        self.assertEqual(values("Iron Wolf Skills", "Fire Mastery (Mercenary-Only)", "Merc Level")[32], "-")
+        self.assertEqual((mastery[0], mastery[31], mastery[32]), ("19", "298", "307"))  # +9 a level up to 34, then +5
+        self.assertEqual(values("Iron Wolf Skills", "Fire Mastery (Mercenary-Only)", "Merc Level")[32:35], ["94", "97", "-"])
 
 
 if __name__ == "__main__":

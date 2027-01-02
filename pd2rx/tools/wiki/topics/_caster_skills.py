@@ -113,6 +113,21 @@ NECROMANCER = {"charclass": "nec", "class": "Necromancer", "frames": 70,
                "icons": "files/data/hd/global/ui/spells/necromancer/neskillicon.sprite",
                "trees": ["Summoning Spells", "Summoning Spells 2", "Poison and Bone Spells", "Curses"]}
 
+# {charclass: (icon sheet, its frames)}, for an entry that stands on a page of no single class
+SHEETS = {charclass: (f"files/data/hd/global/ui/spells/{folder}/{stem}skillicon.sprite", frames)
+          for charclass, folder, stem, frames in (
+              ("ama", "amazon", "am", 60), ("ass", "assassin", "as", 64), ("bar", "barbarian", "ba", 64),
+              ("dru", "druid", "dr", 62), ("nec", "necromancer", "ne", 70), ("pal", "paladin", "pa", 68),
+              ("sor", "sorceress", "so", 68), ("war", "warlock", "wa", 62))}
+
+
+def class_icon(entry, charclass, desc):
+    """Give `entry` its own icon from a class's sheet, when the skill has a frame there."""
+    frame = desc.get("IconCel")
+    if charclass in SHEETS and frame not in (None, ""):
+        sprite, frames = SHEETS[charclass]
+        entry.update(icon_frame=int(db.number(frame)), icons={"sprite": sprite, "frames": frames})
+
 
 def radius(base, per=3):
     """A hard-level radius row: Param`base` subtiles, one more per `per` levels."""

@@ -16,12 +16,15 @@ ORDER = 228.5  # place among the topics
 PAGE = "Mercenary Skills"
 ICONS, FRAMES, NO_ICON = "files/data/hd/global/ui/spells/submenu/skillicon.sprite", 48, 0
 LEVELS = 50  # skill levels shown, as on the wiki
-TOP = 99  # the highest mercenary level
+# The class sheet a Mercenary-Only skill's icon frame is on, by hireling.txt Act.
+ACT_SHEETS = {"1": "ama", "3": "sor", "4": "nec", "5": "bar"}
+TOP = 99  # exclusive bound: the highest mercenary level a skill is shown at is 98
+HARD = 34  # the highest skill level hireling.txt gives a mastery by mercenary level 98
 
 # {page: (hireling.txt Act, the wiki's heading of the act, {section: skills.txt row or None})}
 ACTS = {
     "Rogue Scout Skills": ("1", "Act 1: Rogue Scout", {
-        "Auras": None, "Basic Attack": None, "Dodge": "Dodge", "Evade": "Evade",
+        "Skill Info": None, "Auras": None, "Basic Attack": None, "Dodge": "Dodge", "Evade": "Evade",
         "Fire Arrow (Mercenary-Only)": "Merc Fire Arrow", "Exploding Arrow": "Exploding Arrow", "Vigor Aura": "Vigor",
         "Cold Arrow (Mercenary-Only)": "Merc Cold Arrow", "Freezing Arrow": "Freezing Arrow",
         "Meditation Aura": "Meditation", "Magic Arrow (Mercenary-Only)": "Merc Magic Arrow", "Strafe": "Strafe",
@@ -54,6 +57,7 @@ DIFFICULTY = {"2": "Nightmare", "3": "Hell"}
 # Text of our own where the skill has no tooltip, or its tooltip speaks of the player's skill.
 DESCRIPTIONS = {
     "Auras": "the auras of the mercenaries",
+    "Skill Info": "how the skills of the mercenaries work",
     "Basic Attack": "the mercenary's ordinary attack",
     "Merc Cold Arrow": "magically enhances your arrows or bolts by adding cold damage and a slowing effect",
     "MonWhirlwind": "a whirling dance of death that cuts a path through the legions of your enemies",
@@ -69,9 +73,9 @@ def meteor_ground(column):
 
 
 def mastery(column):
-    """A passive's value at level n; the mercenary's own (hard) levels stop at the skill's highest level."""
+    """A passive's value at level n; `blvl` counts only the mercenary's own (hard) levels."""
     def value(skill, n):
-        formula = skill.row[column].replace("blvl", str(min(n, int(skill.value("maxlvl")))))
+        formula = skill.row[column].replace("blvl", str(min(n, HARD)))
         formula = formula.replace("lvl", str(n))
         if not re.fullmatch(r"[\d +*,()min-]+", formula):
             raise SystemExit(f"wiki: {skill.row['skill']} {column} is no formula of levels: {formula}")
@@ -92,7 +96,8 @@ AR = ("Attack Rating +%", "floor", attack_rating)
 ROWS = {
     "Merc Fire Arrow": [*shared.FIRE, AR],
     "Merc Cold Arrow": [*shared.COLD, ("Cold Length (seconds)", "dec", lambda s, n: s.length(n)), AR],
-    "Merc Magic Arrow": [AR],  # its flat damage is left off: whether the weapon share scales it is unproven
+    # the share of weapon damage, SrcDam 96, scales the skill's own damage too
+    "Merc Magic Arrow": [*shared.damage("Magic", 0.75), AR],
     "A3 Merc Fire Ball": shared.FIRE,
     "A3 Merc Meteor": [*shared.damage("Physical", columns=("MinDam", "MaxDam")), *shared.FIRE,
                        ("Burning Damage (min)", "floor", meteor_ground("EMin")),
@@ -118,9 +123,6 @@ ROWS = {
 }
 # Damage words of a synergy, by skills.txt EType.
 ELEMENT = {"fire": "Fire ", "cold": "Cold ", "mag": "Magic ", "ltng": "Lightning "}
-CAPPED = ("A3 Mastery Fire", "A3 Mastery Cold", "A3 Mastery Ltng", "A4 Mastery")
-# Their formulas pass level 32 for the highest mercenaries; whether the game stops them there is unproven.
-UNPROVEN_ABOVE_32 = ("Bone Armor", "A4 AmpDmg")
 PLAIN_DAMAGE = ("Bash", "Concentrate", "Fist of the Heavens", "Holy Light")  # more than one kind of damage
 
 
@@ -135,15 +137,13 @@ def hires(rows, act, skill):
     return sorted(found)
 
 
-def levels_by_mercenary(table, row, cap=False):
+def levels_by_mercenary(table, row):
     """{mercenary level: skill level} from the level the skill can be used at."""
     out = {}
     for level in range(max(table[0][0], int(db.number(row["reqlevel"]))), TOP):
         hired, base, per = [hire for hire in table if hire[0] <= level][-1]
         found = base + ((level - hired) * per >> 5)
-        if cap:
-            found = min(found, int(db.number(row["maxlvl"])))
-        if found and not (found > 32 and row["skill"] in UNPROVEN_ABOVE_32):
+        if found:
             out[level] = found
     return out
 
@@ -201,9 +201,8 @@ def own_synergies(context, row, names, tables, act):
             value = str(int(db.number(row[f"Param{param or single}"])))
             most = max(levels_by_mercenary(hires(tables, act, other), skills[other]).values())
             kind = "" if row["skill"] in PLAIN_DAMAGE else ELEMENT.get(row["EType"], "")
-            limit = "" if other in UNPROVEN_ABOVE_32 else f" (up to Level {most})"
             out.append({"skill": names[other], "value": value,
-                        "effect": f"+{value}% {kind}Damage per Level{limit}"})
+                        "effect": f"+{value}% {kind}Damage per Level (up to Level {most})"})
     return out
 
 
@@ -240,7 +239,8 @@ def records(context, page):
         desc = descs.get(row["skilldesc"], {})
         text = DESCRIPTIONS.get(row_name) or shared.described(gen.tr(desc["str long"], ""))
         entry.update(skill_id=int(row["*Id"]), required_level=int(db.number(row["reqlevel"]) or 1), description=text)
-        levels = levels_by_mercenary(hires(tables, act, row_name), row, row_name in CAPPED)
+        shared.class_icon(entry, row["charclass"] or ACT_SHEETS.get(act), desc)
+        levels = levels_by_mercenary(hires(tables, act, row_name), row)
         entry["own"] = [(f"Attack Chance ({kind})", f"{percent}%")
                         for kind, percent in chances(tables, act, row_name).items()]
         entry["own"] += [("Level Drop", f"at Merc Level {merc}, from {before} to {after}")

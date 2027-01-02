@@ -114,6 +114,8 @@ def records(context):
             "rows": [{"label": label, "values": shared.computed(skill, rounding, function, range(1, levels + 1)),
                       "source": "pd2rx"} for label, rounding, function in rows],
             "hard": {}, "fixed": {label: function(skill) for label, function in fixed.items()}, "synergies": []})
+        if row["charclass"]:
+            shared.class_icon(entries[-1], row["charclass"], desc)
     return entries
 
 
