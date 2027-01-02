@@ -57,3 +57,10 @@ file = "tools/README.md"
 contains = ["positive ids of 150 and up"]
 why = "The tool list names the positive class-id presets that map_objects.py now translates too."
 verify = "Read the line."
+
+[[wiki]]
+page = "Maps and MapSense"
+section = ""
+mark = "changed"
+text = "The Bitter Depths treasure vault has its 20 super chests, as in PD2."
+pd2r = "the vault has no super chests"
