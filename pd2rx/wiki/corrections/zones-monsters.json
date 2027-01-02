@@ -331,14 +331,6 @@
     "page": "Maps",
     "section": "Map Modification",
     "wiki_sha": "d275a4259bb64c22",
-    "find": "Monsters have +100% Increased Health</span>",
-    "text": "Monsters have +100% Increased Health</span><br>On a map with several levels, the extra items and health bonuses apply to the first level only.",
-    "why": "LEFT-OFF-CODE-31 row 308: every ear gives rarity, extra items and life; only the entry level's call adds the drop bonus and treacherous stats (ms4-area-map-stats.md)."
-  },
-  {
-    "page": "Maps",
-    "section": "Map Modification",
-    "wiki_sha": "d275a4259bb64c22",
     "find": "3 Maps of matching Tier (any rarity) || Random map of same Tier",
     "text": "3 Normal Maps of the same Tier (at Tier 1, 3 separate maps of any rarity also work) || Random map of that Tier",
     "why": "cubemain.txt: only a stack of normal maps, or three loose Tier 1 maps, give a random map."
@@ -924,7 +916,7 @@
     "section": "Lucion",
     "wiki_sha": "a002e212b649515d",
     "find": " Rushes toward a target, producing damaging projectiles and a ground trail.",
-    "text": " Rushes toward a target, leaving a ground trail that deals physical damage, and ends with a small red nova that deals physical damage.",
+    "text": " Rushes past the target, leaving a ground trail that deals physical damage, and ends with a small red nova that deals physical damage.",
     "why": "LEFT-OFF-CODE-36 row 3: luciondashtrail and luciondashnova have physical damage; ring on landing only."
   },
   {
@@ -980,7 +972,7 @@
     "section": "Rathma and Mendeln",
     "wiki_sha": "ffacfb571564b3b7",
     "find": " Void Knights can also cast curses, notably [[Amplify Damage]] and [[Lower Resist]].",
-    "text": " Void Knights curse a player who comes close and has none of these curses. Each cast is randomly Amplify Damage (-50% physical resist), Weaken (-50% damage), Lower Resist (-25 to fire, lightning, cold and poison resist) or Decrepify (-30% speed, attack and cast rate, -10% physical resist), for 12 seconds.",
+    "text": " Void Knights curse a player who comes close and has none of these curses. Each cast is randomly Amplify Damage (-50% physical resist), Weaken (-50% enhanced damage, physical damage only), Lower Resist (-25 to fire, lightning, cold and poison resist) or Decrepify (-30% speed, attack and cast rate, -10% physical resist), for 12 seconds.",
     "why": "LEFT-OFF-CODE-36 row 2: monster_curse.cpp, oblivion_knight_curse.cpp and the four curse rows."
   },
   {

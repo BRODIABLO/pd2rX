@@ -166,7 +166,7 @@ class ReviewTests(unittest.TestCase):
         [shared] = [b["text"] for b in self.blocks if b.get("text", "").startswith("Shared by all ears")]
         self.assertNotIn("Monster Rarity", warlock[2])
         self.assertIn("+10% Monster Rarity", shared)
-        self.assertIn("apply to the first level only", shared)
+        self.assertNotIn("first level", shared)
         self.assertIn("+100% Increased Health", shared)
 
 
