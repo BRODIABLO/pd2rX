@@ -339,6 +339,16 @@ inline void MergeLook(Json::Value& look, const Json::Value& over) {
     Json::Value look;
     MergeLook(look, catalog.categories[group.category].looks[level]);
     for (const auto* part : parts) MergeLook(look, *part);
+    // A change may name only some keys of a look object. What the level does not complete is left out, not refused: the
+    // same changes file has to load at every strictness.
+    std::erase_if(look.objectValues, [](const auto& field) {
+        const auto& [part, value] = field;
+        if (!value.is_object()) return false;
+        if (part == "tooltip") return value.empty();
+        if (part == "lightGlow") return !value.contains("enabled");
+        return part == "minimapIcon" &&
+               !(value.contains("shape") && value.contains("borderColor") && value.contains("fillColor"));
+    });
     const auto fields = Dump(look);
     return "{\"show\":{\"conditions\":" + conditions + (look.empty() ? "" : "," + fields.substr(1, fields.size() - 2)) + "}}";
 }

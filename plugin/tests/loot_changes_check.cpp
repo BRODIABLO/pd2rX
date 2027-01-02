@@ -515,6 +515,62 @@ static void CheckNestedLooks(const Schema::FilterRuleTable& groups) {
     (void)Combined(3, Parse(groupLook(R"({"tooltip":null})") + "}"), C::Applied::BadChanges);
 }
 
+// A look object that names some of its keys never makes the changes file refused: a level may have none to complete it.
+static void CheckPartialLooks(const Schema::FilterRuleTable& groups) {
+    const char* const Partial[] = {
+        R"("tooltip":{})",
+        R"j("tooltip":{"textColor":"RGBA(255, 255, 255, 1)"})j",
+        R"j("tooltip":{"backgroundColor":"RGBA(255, 255, 255, 1)"})j",
+        R"j("tooltip":{"borderColor":"RGBA(255, 255, 255, 1)"})j",
+        R"("minimapIcon":{})",
+        R"("minimapIcon":{"size":30})",
+        R"("minimapIcon":{"shape":"star"})",
+        R"j("minimapIcon":{"borderColor":"RGBA(255, 255, 255, 1)"})j",
+        R"j("minimapIcon":{"fillColor":"RGBA(255, 255, 255, 1)"})j",
+        R"j("minimapIcon":{"shape":"star","fillColor":"RGBA(255, 255, 255, 1)","size":30})j",
+        R"("lightBeam":{})",
+        R"("lightBeam":{"width":20})",
+        R"("lightBeam":{"height":100})",
+        R"j("lightBeam":{"color":"RGBA(255, 255, 255, 1)"})j",
+        R"("lightBeam":{"durationMs":1000})",
+        R"("lightGlow":{})",
+        R"("lightGlow":{"enabled":true})",
+        R"j("lightGlow":{"color":"RGBA(255, 255, 255, 1)"})j",
+        R"("lightGlow":{"durationMs":1000})",
+    };
+    for (const std::string part : Partial) {
+        const auto entry = R"({"look":{)" + part + "}}";
+        std::string all, each;
+        for (const auto& group : g_catalog.groups) {
+            all += (all.empty() ? "\"" : ",\"") + group.id + "\":" + entry;
+            if (!group.items.empty()) each += (each.empty() ? "\"" : ",\"") + group.id + "/" + group.items.front() + "\":" + entry;
+        }
+        const auto changes = Parse(R"({"version":1,"groups":{)" + all + "}}");
+        const auto items = Parse(R"({"version":1,"items":{)" + each + "}}");
+        for (std::size_t s = 0; s < C::Strictness; ++s) {
+            const int failed = g_failed;
+            (void)Combined(s, changes);
+            (void)Combined(s, items);
+            if (g_failed != failed) Check(false, "partial look " + part + " at strictness " + std::to_string(s));
+        }
+    }
+
+    const auto* white = g_catalog.Find("white.2");
+    Check(white != nullptr && white->levels[4] == "show", "white.2 has the level show at strictness 4");
+    if (!white) return;
+    const auto g = static_cast<std::size_t>(white - g_catalog.groups.data());
+    const auto item = Item(Of(groups, g), Representative(groups, g, white->items.empty() ? std::string{} : white->items.front()));
+    const auto shown = Decide(*Combined(4, Parse(R"({"version":1,"groups":{"white.2":{"look":{"minimapIcon":{"size":30}}}}})")), item);
+    Check(shown.show && !shown.hasMinimapIcon, "an icon its level cannot complete is left out");
+
+    // null and bad values are still refused.
+    for (const std::string part : {R"("minimapIcon":null)", R"("lightGlow":null)", R"("minimapIcon":"star")",
+                                   R"j("minimapIcon":{"shape":5,"borderColor":"RGBA(0, 0, 0, 1)","fillColor":"RGBA(0, 0, 0, 1)"})j",
+                                   R"("lightGlow":{"enabled":null})"}) {
+        (void)Combined(4, Parse(R"({"version":1,"groups":{"white.2":{"look":{)" + part + "}}}}"), C::Applied::BadChanges);
+    }
+}
+
 int main() {
     std::string text, error;
     const auto data = Root / "companions" / "config" / C::DataFile;
@@ -538,6 +594,7 @@ int main() {
     CheckNoChanges();
     CheckChanges(*groups);
     CheckNestedLooks(*groups);
+    CheckPartialLooks(*groups);
     CheckFiles();
     std::printf(g_failed ? "%d failed\n" : "loot changes check passed\n", g_failed);
     return g_failed != 0;
