@@ -35,7 +35,58 @@ def pr(**changes):
     return base
 
 
+def run_of(conclusion, minute, name="ci", status="COMPLETED", workflow="pd2rx-ci"):
+    """A check run as `gh pr view --json statusCheckRollup` returns it; minute None: not started."""
+    started = "0001-01-01T00:00:00Z" if minute is None else f"2027-01-01T23:{minute:02d}:00Z"
+    return {"__typename": "CheckRun", "name": name, "workflowName": workflow, "status": status,
+            "conclusion": conclusion, "startedAt": started}
+
+
 class MergeOnGreenTests(unittest.TestCase):
+    def test_older_failed_and_cancelled_runs_give_way_to_a_newer_green_one(self):
+        # the shape of BRODIABLO/pd2rX#454 at ad3171371, in the order gh listed it
+        checks = [run_of("FAILURE", 30), run_of("CANCELLED", 5), run_of("CANCELLED", 13),
+                  run_of("SUCCESS", 47), run_of("SKIPPED", 1, name="fold-changelog")]
+        self.assertEqual(merge_on_green.decide(pr(checks=checks)), ("merge", SHA))
+
+    def test_newest_run_that_is_not_green_blocks_after_an_older_green_one(self):
+        for newest, reason in ((run_of("FAILURE", 47), "ci concluded failure"),
+                               (run_of("CANCELLED", 47), "ci concluded cancelled"),
+                               (run_of("", 47, status="IN_PROGRESS"), "ci has not completed"),
+                               (run_of("", None, status="QUEUED"), "ci has not completed")):
+            for checks in ([run_of("SUCCESS", 30), newest], [newest, run_of("SUCCESS", 30)]):
+                self.assertEqual(merge_on_green.decide(pr(checks=checks)), ("skip", reason))
+
+    def test_newest_skipped_ci_run_is_not_covered_by_an_older_success(self):
+        checks = [run_of("SUCCESS", 30), run_of("SKIPPED", 47)]
+        self.assertEqual(merge_on_green.decide(pr(checks=checks)),
+                         ("skip", "the ci check did not succeed on the head"))
+
+    def test_runs_of_different_checks_never_replace_each_other(self):
+        for other in (run_of("FAILURE", 30, name="lint"),
+                      run_of("FAILURE", 30, workflow="other")):
+            self.assertEqual(merge_on_green.decide(pr(checks=[other, run_of("SUCCESS", 47)])),
+                             ("skip", f"{other['name']} concluded failure"))
+
+    def test_an_older_run_still_running_blocks_the_merge(self):
+        checks = [run_of("", 30, status="IN_PROGRESS"), run_of("SUCCESS", 47)]
+        self.assertEqual(merge_on_green.decide(pr(checks=checks)), ("skip", "ci has not completed"))
+
+    def test_runs_whose_order_cannot_be_told_are_all_judged(self):
+        no_time = {k: v for k, v in run_of("FAILURE", 30).items() if k != "startedAt"}
+        for older in (run_of("FAILURE", None), run_of("FAILURE", 47), no_time,
+                      dict(run_of("FAILURE", 30), startedAt="yesterday"),
+                      dict(run_of("FAILURE", 30), startedAt=None)):
+            for checks in ([older, run_of("SUCCESS", 47)], [run_of("SUCCESS", 47), older]):
+                self.assertEqual(merge_on_green.decide(pr(checks=checks)),
+                                 ("skip", "ci concluded failure"))
+
+    def test_check_runs_without_a_workflow_name_never_replace_each_other(self):
+        # two apps may each report a "lint"; the rollup does not say which is which
+        checks = [run_of("SUCCESS", 47), run_of("FAILURE", 30, name="lint", workflow=""),
+                  run_of("SUCCESS", 47, name="lint", workflow="")]
+        self.assertEqual(merge_on_green.decide(pr(checks=checks)), ("skip", "lint concluded failure"))
+
     def test_marked_pr_with_matching_head_merges_on_green_ci(self):
         self.assertEqual(merge_on_green.decide(pr()), ("merge", SHA))
 

@@ -28,8 +28,9 @@ Input fields:
               author (`gh api repos/<repo>/collaborators/<login>/permission`)
   main_ci_runs  conclusions of the newest completed CI runs on main, newest
               first; `cancelled` runs are skipped (see main_conclusion)
-  checks      the PR's status check rollup: check runs (`status`, `conclusion`)
-              and status contexts (`state`), each with a `name`
+  checks      the PR's status check rollup: check runs (`name`, `workflowName`,
+              `status`, `conclusion`, `startedAt`) and status contexts (`state`,
+              `context`)
 
 The marker is the label `merge-on-green` plus the newest comment line
 `merge-on-green: <full head sha>` from the repository's owner (admin: pd2rX's
@@ -38,9 +39,16 @@ main takes owner merges only, AGENTS.md). The head must still equal that SHA
 must have succeeded on it (a fork PR skips it), every other check must be green,
 and main must not be red (Diablo ADR 0008 decision 10). Anything else skips, so the PR is left to the orchestrator.
 
+The rollup lists every check run of the head, older ones included (`gh` reads all
+its pages). Of the runs with one workflow and check name, only the newest by
+`startedAt` counts (BRODIABLO/Diablo#2312). All of them count, so one that is not
+green blocks, while any has not completed or has no start time (`gh` writes a
+missing one as year 1), or when they tie for newest.
+
 This is a copy of My Reimagined's merge_on_green.py
 (https://github.com/BRODIABLO/My-Reimagined/blob/main/tools/merge_on_green.py), itself a copy of
-Diablo's (BRODIABLO/Diablo#646). Keep the decision rules in step with those files.
+Diablo's (BRODIABLO/Diablo#646). Keep the decision rules in step with those files
+(the newest-run rule above is pd2rX's own so far).
 
 Both triggers cover the two orders: a marker posted after CI is already green
 merges on the `marker` trigger, with no CI rerun; a marker posted while CI runs
@@ -52,6 +60,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
 
 LABEL = "merge-on-green"
 MARKER = re.compile(r"^merge-on-green:[ \t]*([0-9a-fA-F]{40})[ \t]*$", re.MULTILINE)
@@ -110,6 +119,37 @@ def check_problem(check):
     return None
 
 
+def start_time(check):
+    """When a check run started; None when it does not say."""
+    try:
+        moment = datetime.strptime(check.get("startedAt") or "", "%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError):
+        return None
+    return moment if moment.year > 1 else None
+
+
+def newest_runs(runs):
+    """The runs of one check that count: the newest, or all when the order cannot be told."""
+    times = [start_time(run) for run in runs]
+    if None in times or any(run.get("status") != "COMPLETED" for run in runs):
+        return runs
+    return [run for run, time in zip(runs, times) if time == max(times)]
+
+
+def judged_checks(checks):
+    """The checks that count, one list per check.
+
+    Only check runs with the same workflow and name replace each other; a status
+    context, or a run of no workflow, stands alone.
+    """
+    grouped = {}
+    for index, check in enumerate(checks):
+        workflow = check.get("workflowName")
+        key = (workflow, check.get("name")) if workflow and "state" not in check else index
+        grouped.setdefault(key, []).append(check)
+    return [newest_runs(runs) for runs in grouped.values()]
+
+
 def decide(pr):
     if LABEL not in pr.get("labels", []):
         return "skip", f"no {LABEL} label"
@@ -130,10 +170,12 @@ def decide(pr):
     checks = [c for c in pr.get("checks", []) if c.get("name") != OWN_CHECK]
     if not checks:
         return "skip", "no checks on the head"
-    problems = [p for p in map(check_problem, checks) if p]
+    judged = judged_checks(checks)
+    problems = [p for runs in judged for p in map(check_problem, runs) if p]
     if problems:
         return "skip", "; ".join(problems)
-    if not any(c.get("name") == REQUIRED_CHECK and c.get("conclusion") == "SUCCESS" for c in checks):
+    if not any(all(c.get("name") == REQUIRED_CHECK and c.get("conclusion") == "SUCCESS" for c in runs)
+               for runs in judged):
         return "skip", f"the {REQUIRED_CHECK} check did not succeed on the head"
     return "merge", head
 
