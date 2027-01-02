@@ -1244,8 +1244,7 @@
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
   "checked": [
-   "Prayer's active Healing is not normal Life Replenish",
-   "Only the wielder of Prayer Aura pays the Mana Cost"
+   "Prayer's active Healing is not normal Life Replenish"
   ],
   "why": "skills.txt Prayer: perdelay 50, aurastat1 hitpoints, passivestat1 hpregen, mana on the caster's row"
  },
@@ -1262,8 +1261,8 @@
   "page": "Defensive Auras",
   "section": "Prayer",
   "wiki_sha": "cb5c276adef7fdf8",
-  "find": "* Prayer now costs 1 mana every 2 seconds",
-  "text": "Prayer costs half a mana per Skill Level, at least 2 mana, every 2 seconds.",
+  "find": "Only the wielder of Prayer Aura pays the Mana Cost, not any allies effected by it.",
+  "text": "Only the wielder of Prayer Aura pays the Mana Cost, not any allies affected by it. Prayer costs half a mana per Skill Level, at least 2 mana, every 2 seconds.",
   "why": "skills.txt mana 1, lvlmana 1, manashift 7, minmana 2, perdelay 50; the same cells in PD2."
  },
  {
@@ -2319,9 +2318,8 @@
   "page": "Item Skills",
   "section": "Vampire Form",
   "wiki_sha": "64f4ef56fa2df19c",
-  "checked": [
-   "Vampire Form has different (slower) Breakpoints for Faster Cast Rate:"
-  ],
+  "find": "Vampire Form has different (slower) [[Breakpoints]] for Faster Cast Rate:",
+  "text": "Vampire Form has slower Faster Cast Rate breakpoints than a Necromancer: 23 frames at 0% Faster Cast Rate, 22 at 6%, 21 at 11%, 20 at 18%, 19 at 24%, 18 at 35%, 17 at 48%, 16 at 65%, 15 at 86%, 14 at 120% and 13 at 180%.",
   "why": "animdata VASCHTH 15 frames at speed 160; game 0x33a1f0 and 0x350c14"
  }
 ]
