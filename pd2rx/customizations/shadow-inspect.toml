@@ -78,3 +78,15 @@ page = "Quality of Life"
 section = ""
 mark = "new"
 text = "Key 9 shows the gear of your nearest Shadow Warrior or Shadow Master."
+
+[[wiki]]
+page = "Shadow Disciplines"
+section = "Shadow Warrior"
+mark = "new"
+text = "Key 9 shows the gear of your nearest Shadow Warrior or Shadow Master."
+
+[[wiki]]
+page = "Shadow Disciplines"
+section = "Shadow Master"
+mark = "new"
+text = "Key 9 shows the gear of your nearest Shadow Warrior or Shadow Master."

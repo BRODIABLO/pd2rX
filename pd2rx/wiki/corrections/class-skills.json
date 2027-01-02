@@ -745,8 +745,7 @@
     "checked": [
       "Cooldown",
       "Maximum Number of Shadows",
-      "Number of Shadows can be increased",
-      "Shadow Masters equip"
+      "Number of Shadows can be increased"
     ],
     "why": "skills.txt localdelay 50, petmax; pd2rx/customizations/shadow-inspect.toml."
   },
@@ -758,8 +757,7 @@
       "Cooldown",
       "Maximum Number of Shadows",
       "Shadow Warrior uses the two Skills",
-      "Number of Shadows can be increased",
-      "Shadow Warriors equip"
+      "Number of Shadows can be increased"
     ],
     "why": "skills.txt localdelay 50, petmax; core-rules summons; pd2rx/customizations/shadow-inspect.toml."
   },
@@ -1103,8 +1101,8 @@
     "section": "Blade Sentinel",
     "wiki_sha": "eb5cb6076af86d39",
     "find": "When Blade Sentinel changes direction, it explodes, doing 75% weapon damage in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. There is no animation for this explosion. Blade Sentinel's explosion  benefits fully from all forms of Resistance Pierce -% at full effect, but does not deal Blade Sentinel's skill damage or receive the flat Attack Rating (it will receive the Attack Rating +%).",
-    "text": "When Blade Sentinel changes direction, it explodes, doing 75% weapon damage in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. There is no animation for this explosion.",
-    "why": "What else the explosion's damage takes is not proven."
+    "text": "When Blade Sentinel changes direction, it explodes, doing 75% of its damage, weapon damage included, in the explosion radius as long as it has been 0.48 Seconds (12 frames) since the last explosion. The explosion uses your Attack Rating. There is no animation for this explosion.",
+    "why": "Read in both games: PD2 0x103031a0 and pd2rX blade_sentinel.cpp add the skill damage and the weapon at 75%; the hit roll starts from the full Attack Rating (D2R 0x44ba60)."
   },
   {
     "page": "Traps",
@@ -1173,8 +1171,8 @@
     "section": "Death Sentry",
     "wiki_sha": "fd83408f197e63f8",
     "find": "Additional Damage: 3-5% of Corpse's Max Life (50% Physical, 50% Fire Damage) ",
-    "text": "Additional Damage: 3-5% of Corpse's Max Life",
-    "why": "The physical and fire split is not proven."
+    "text": "Additional Damage: 3-5% of Corpse's Max Life (50% Physical, 50% Fire Damage)",
+    "why": "srvdo 55 splits the corpse damage in two halves, physical and fire; the same function and cells in PD2."
   },
   {
     "page": "Traps",
@@ -1375,5 +1373,326 @@
     "find": "* Range caps max radius at level 28",
     "text": "* Range caps max radius at level 32",
     "why": "pd2rX skills.txt War Cry calc1 min(lvl/4,8); PD2 skilldesc 'war cry' desccalca2 min(8+(lvl/4),16)."
+  },
+  {
+    "page": "Javelin and Spear Skills",
+    "section": "Power Strike",
+    "wiki_sha": "6b54c8d7d07320bc",
+    "find": "* '''Nova Radius''': 4.30 Yards ",
+    "text": "* '''Nova Radius''': 4.57 Yards",
+    "why": "missiles.txt Vel 16, Accel -1000, Range 15, the same row in PD2: 6.84 to 6.86 subtiles by the speed steps of both games (computed, centre of the nova); the wiki leaves out the 0.75 start speed."
+  },
+  {
+    "page": "Passive and Magic Skills",
+    "section": "Valkyrie",
+    "wiki_sha": "a97e1bd7e3c519f8",
+    "find": "''Valk Power Strike'' Nova Radius: 4.30 yards",
+    "text": "Valk Power Strike Nova Radius: 4.57 Yards",
+    "why": "missiles.txt Vel 16, Accel -1000, Range 15, the same row in PD2: 6.84 to 6.86 subtiles by the speed steps of both games (computed, centre of the nova); the wiki leaves out the 0.75 start speed."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Fire Arrow",
+    "wiki_sha": "e0346c3118529783",
+    "checked": [
+      "Damage Radius"
+    ],
+    "why": "missiles.txt firearrow firewall Size 3: contact at 2 subtiles, 1.33 yards; the same row in PD2."
+  },
+  {
+    "page": "Bow and Crossbow Skills",
+    "section": "Guided Arrow",
+    "wiki_sha": "02e139d75e6347b2",
+    "find": "Guided Arrow always hits its target, Piercing it a maximum of 2 times.",
+    "text": "Guided Arrow ignores Attack Rating and pierces at most 2 times.",
+    "why": "Measured in game 2027-01-01 (#2070): 17 arrows with 100% pierce never passed through the target more than 3 times; 6 of 6 hit at -400000 Attack Rating. \"Always hits\" is not proven."
+  },
+  {
+    "page": "Traps",
+    "section": "Charged Bolt Sentry",
+    "wiki_sha": "1b875d860769dd7d",
+    "find": "* '''Fires 5 Shots'''",
+    "text": "* '''Shots''': 5, +1 per 4 base levels of Lightning Sentry",
+    "why": "skills.txt Charged Bolt Sentry, the same cells in PD2; the wiki leaves out the synergy."
+  },
+  {
+    "page": "Traps",
+    "section": "Wake of Fire",
+    "wiki_sha": "e1ffb23bf8cb6125",
+    "checked": [
+      "Fire Wave Range"
+    ],
+    "why": "missiles.txt: Vel x Range / 32, the rule measured in game on Fire Bolt; rounded."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Fury",
+    "wiki_sha": "0b61baae8bdd13d3",
+    "find": "* '''Mana Required to Begin Casting''': 3",
+    "text": "* '''Mana Required to Begin Casting''': 6",
+    "why": "skills.txt startmana 6 in pd2rX and in PD2; read in game 2027-01-01: no cast at 1, 2, 3 and 5 mana, a cast at 6."
+  },
+  {
+    "page": "Traps",
+    "section": "Lightning Sentry",
+    "wiki_sha": "8827e4b44462fc27",
+    "find": "* '''Range''': 9.375 Yards",
+    "text": "* '''Range''': 11.25 Yards at level 1, +1.88 per Level",
+    "why": "missiles.txt: Vel x (Range + level part) / 32, the same cells in PD2 (computed); the wiki leaves the level out."
+  },
+  {
+    "page": "Traps",
+    "section": "Blade Shield",
+    "wiki_sha": "786bb08ac68b3b64",
+    "checked": [
+      "Blade Shield checks Attack Rating"
+    ],
+    "why": "skills.txt ResultFlags 32 for Blade Shield and 33 for the one of Innocence; bit 1 skips the hit roll in both games (PD2 0x103038f0, D2R 0x437000)."
+  },
+  {
+    "page": "Traps",
+    "section": "Death Sentry",
+    "wiki_sha": "fd83408f197e63f8",
+    "checked": [
+      "Explosion Radius"
+    ],
+    "why": "skills.txt range, halved by srvdo 55; the same cells in PD2."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Mind Blast",
+    "wiki_sha": "82bd63051e5452da",
+    "checked": [
+      "Stun Length (seconds)"
+    ],
+    "why": "The columns start at 0 points. Read in game 2027-01-01: 2 seconds with 1 point, no stun with 2."
+  },
+  {
+    "page": "Warcries",
+    "section": "Howl",
+    "wiki_sha": "4c53df79ea2ee971",
+    "find": "Howl does not work on Champions, (Super)Uniques, Bosses, or [[Monsters#Prime_Evils|Prime Evils]].",
+    "text": "Howl does not work on Champions, Uniques or act bosses; the minions of a Unique do flee. Howl reaches 4.21 yards at level 1, 7.58 at level 10, 9.71 at level 20, 12.21 at level 40 and 14.71 at level 60.",
+    "why": "Immunity seen in game 2027-01-01 (10 champions, 4 Uniques and bosses). Reach computed with the speed steps both games share and measured on War Cry; the wiki table leaves out the top speed."
+  },
+  {
+    "page": "Warcries",
+    "section": "Shout",
+    "wiki_sha": "f348619b1d0a317b",
+    "find": "* '''Radius''': 12.5 Yards",
+    "text": "* '''Radius''': 12.6 Yards",
+    "why": "missiles.txt with the speed steps both games share (computed, centre of the wave; checked in game on War Cry)."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Orders",
+    "wiki_sha": "01a51ef6e75f5c56",
+    "find": "* '''Radius''': 12.5 Yards",
+    "text": "* '''Radius''': 12.6 Yards",
+    "why": "missiles.txt with the speed steps both games share (computed, centre of the wave; checked in game on War Cry)."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Command",
+    "wiki_sha": "4488666848c0785a",
+    "find": "* '''Radius''': 12.5 Yards",
+    "text": "* '''Radius''': 12.6 Yards",
+    "why": "missiles.txt with the speed steps both games share (computed, centre of the wave; checked in game on War Cry)."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Cry",
+    "wiki_sha": "caaa210b47967408",
+    "find": "* '''Radius''': 8.5 Yards",
+    "text": "* '''Radius''': 8.71 Yards",
+    "why": "missiles.txt with the speed steps both games share (computed, centre of the wave; checked in game on War Cry)."
+  },
+  {
+    "page": "Warcries",
+    "section": "Battle Cry",
+    "wiki_sha": "caaa210b47967408",
+    "checked": [
+      "Enemy Physical Resistance %",
+      "Battle Cry can break Physical Immunity"
+    ],
+    "why": "skills.txt Param5 4 and the compiled formula: -5 at level 1; the resistance goes down at 100 or more too. The same in PD2."
+  },
+  {
+    "page": "Warcries",
+    "section": "Find Potion",
+    "wiki_sha": "b12cf0154b01e463",
+    "checked": [
+      "Potions found with Find Potion"
+    ],
+    "why": "skills.txt Param3 30 and Param4 10: below 30 mana, below 40 rejuvenation, else healing. The same cells in PD2."
+  },
+  {
+    "page": "Warcries",
+    "section": "Find Item",
+    "wiki_sha": "f2afc8a20e39b42b",
+    "find": "Items found with Find Item have a 5% chance to be Magic and a 15% chance to be Superior Quality. This is higher than normal (~3% and ~5-10%, respectively, depending on various factors), but does not affect the chance of rare/set/unique drops due to the order of drop quality rolls.",
+    "text": "Items found with Find Item have a 5% chance to be Magic and a 15% chance to be Superior Quality.",
+    "why": "skills.txt Param1 to Param4: 0, 40, 15, 5 of one roll of 100, the same cells in PD2. The comparison with normal drops is not proven."
+  },
+  {
+    "page": "Warcries",
+    "section": "Taunt",
+    "wiki_sha": "a006708bff337c64",
+    "checked": [
+      "Taunt will force enemies"
+    ],
+    "why": "Seen in game 2027-01-01: two archers and a shaman walked up and stayed in melee; without Taunt the archers stood still."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Double Throw",
+    "wiki_sha": "f35b57633c3bb790",
+    "find": "Double Throw’s bounces recalculate damage using the weapon selected by your current attack-animation state, so they can switch weapons mid-chain instead of staying tied to the original throw. The main hand generally supplies bounce damage when you’re no longer attacking",
+    "text": "Double Throw's bounces use the weapon of your current attack animation, so they can switch weapons mid-chain.",
+    "why": "Measured in game 2027-01-01: 4 casts with a weak and a strong knife, a bounce does not keep the weapon that was thrown."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Concentrate",
+    "wiki_sha": "92fce3f3aaef6447",
+    "checked": [
+      "While Concentrate is tagged"
+    ],
+    "why": "The physical part is converted as the last step of the weapon damage, after the masteries, in both games."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Split Throw",
+    "wiki_sha": "7ffd2c16d820cbc5",
+    "checked": [
+      "Outgoing projectiles do full damage"
+    ],
+    "why": "missiles.txt of both projectiles, the same rows in PD2."
+  },
+  {
+    "page": "Combat Skills (Barbarian)",
+    "section": "Berserk",
+    "wiki_sha": "b5a607e6f088fc77",
+    "checked": [
+      "Berserk does not break Physical Immunity"
+    ],
+    "why": "The physical pierce stat is taken off a resistance below 100 only, in both games."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Shock Wave",
+    "wiki_sha": "4844c21af8b5be8c",
+    "find": "* '''Wave Damage Radius''': 2 Yards",
+    "text": "* '''Wave Damage Radius''': 1.33 Yards",
+    "why": "missiles.txt shockwave Size 3: contact at 2 subtiles on each side, 1.33 yards (computed); the same row in PD2."
+  },
+  {
+    "page": "Shape Shifting Skills",
+    "section": "Shock Wave",
+    "wiki_sha": "4844c21af8b5be8c",
+    "checked": [
+      "Shock Wave benefits from Critical Strike"
+    ],
+    "why": "True in pd2rX since BRODIABLO/pd2rX#452, as in PD2."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Ravens",
+    "wiki_sha": "b0034cd6653b86fe",
+    "find": "Ravens cannot be targeted, attacked, or damaged. Auras do effect them.",
+    "text": "Ravens cannot be targeted or attacked.",
+    "why": "monstats2 of the Raven: isSel and isAtt blank, the same row in PD2. \"Damaged\" is not proven."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Ravens",
+    "wiki_sha": "b0034cd6653b86fe",
+    "find": "Total time between attacks is ~2-3.5 seconds (AI Delay, Targeting & Repositioning, Attack Animation)",
+    "text": "Ravens attack about every 2 to 3.5 seconds, sometimes slower.",
+    "why": "Measured in game 2027-01-01: 48 gaps, 41 of them 52 to 88 frames, 7 of them 96 to 122."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "find": ": Vine patches have a 2 yard radius, are functionally identical to poison clouds, and last 4 seconds.",
+    "text": "Vine patches have a 1.33 yard radius and last 4 seconds.",
+    "why": "missiles.txt plague vines trail Size 3: contact at 2 subtiles, 1.33 yards (computed); the same row in PD2."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "find": "Creepers cannot be targeted or attacked, but can be damaged and killed (by projectiles and AoE damage) while above ground.",
+    "text": "Poison Creepers can be attacked and killed by monsters.",
+    "why": "Seen in game 2027-01-01: melee monsters attacked and killed them at level 1 and level 20."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Poison Creeper",
+    "wiki_sha": "0378850a14cdce1d",
+    "checked": [
+      "Poison Creeper can break Poison Immunity",
+      "Poison Creeper benefits from neither"
+    ],
+    "why": "skills.txt resistance stats of the cast; its summon step copies no pierce or mastery of the Druid, in both games."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Oak Sage",
+    "wiki_sha": "5391935fa6be778b",
+    "find": "Druid Spirits are passive, invulnerable creatures.",
+    "text": "Druid Spirits are passive and cannot be attacked.",
+    "why": "monstats2 of the three spirits: isSel and isAtt blank, the same rows in PD2. \"Invulnerable\" is not proven."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Heart of Wolverine",
+    "wiki_sha": "048f97dddc9b2913",
+    "find": "Druid Spirits are passive, invulnerable creatures.",
+    "text": "Druid Spirits are passive and cannot be attacked.",
+    "why": "monstats2 of the three spirits: isSel and isAtt blank, the same rows in PD2. \"Invulnerable\" is not proven."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Spirit of Barbs",
+    "wiki_sha": "7bf4ed801221359a",
+    "find": "Druid Spirits are passive, invulnerable creatures.",
+    "text": "Druid Spirits are passive and cannot be attacked.",
+    "why": "monstats2 of the three spirits: isSel and isAtt blank, the same rows in PD2. \"Invulnerable\" is not proven."
+  },
+  {
+    "page": "Summoning Skills",
+    "section": "Summon Grizzly",
+    "wiki_sha": "3abae4aba062b7ee",
+    "checked": [
+      "Number of Bears"
+    ],
+    "why": "skills.txt petmax: one more at base level 20, the same formula in PD2."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Warrior",
+    "wiki_sha": "14e194341f3db254",
+    "find": "Shadow Warriors equip randomly-generated equipment which can be viewed by using the Inspect hotkey (9) while hovering over a Shadow with the Unsummon skill on right-click. This equipment improves Damage, Attack Speed, Defense, and other Attributes. Chance to Cast effects from the equipment are functional. ",
+    "text": "Shadow Warriors equip randomly-generated equipment. This equipment improves Damage, Attack Speed, Defense, and other Attributes. Press 9 near a Shadow to see the equipment of the nearest one. Their skills use level (Shadow Warrior level / 3) + (skill level / 2).",
+    "why": "pd2rX core-ui shadow_inspect_parts: key 9 opens the gear of the nearest Shadow, with no hover. Chance to Cast from their gear is not proven. Level rule: summon_ai.cpp, as in PD2."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Master",
+    "wiki_sha": "6a77380f26114023",
+    "find": "Shadow Masters equip randomly-generated equipment which can be viewed by using the Inspect hotkey (9) while hovering over a Shadow with the Unsummon skill on right-click. This equipment improves Damage, Attack Speed, Defense, and other Attributes. Chance to Cast effects from the equipment are functional. ",
+    "text": "Shadow Masters equip randomly-generated equipment. This equipment improves Damage, Attack Speed, Defense, and other Attributes. Press 9 near a Shadow to see the equipment of the nearest one. Their skills use level (Shadow Master level / 2) + (skill level / 2), at least 1 and at most 24.",
+    "why": "pd2rX core-ui shadow_inspect_parts: key 9 opens the gear of the nearest Shadow, with no hover. Chance to Cast from their gear is not proven. Level rule: the same in PD2 (0x10360b60) and D2R; read in game 2027-01-01, level 10 at Shadow Master 20."
+  },
+  {
+    "page": "Shadow Disciplines",
+    "section": "Shadow Master",
+    "wiki_sha": "6a77380f26114023",
+    "checked": [
+      "Shadow Master can use any Assassin Skill"
+    ],
+    "why": "The same skill list and scores in PD2 (0x10360b60) and in pd2rX (docs/pd2/summon-ai.md)."
   }
 ]

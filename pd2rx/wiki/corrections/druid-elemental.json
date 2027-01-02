@@ -144,16 +144,8 @@
     "section": "Arctic Blast",
     "wiki_sha": "98ea4507d233ddf9",
     "find": "* '''Frost Nova Radius''': 4.89 Yards",
-    "text": "",
-    "why": "Left out: arcticblastexplode slows down in flight (Vel 20, Accel -1400), and its reach is not proven for pd2rX."
-  },
-  {
-    "page": "Elemental Skills",
-    "section": "Arctic Blast",
-    "wiki_sha": "98ea4507d233ddf9",
-    "find": "* '''Enemies killed by Arctic Blast Shatter into a Frost Nova",
-    "text": "",
-    "why": "Left out: no proof yet that a kill always releases the nova in pd2rX."
+    "text": "* '''Frost Nova Radius''': 5.33 Yards",
+    "why": "missiles.txt arcticblastexplode: Vel 20 and Accel -1400, applied every fifth frame, stop it after 8 subtiles; PD2's row is the same."
   },
   {
     "page": "Elemental Skills",
