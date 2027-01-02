@@ -348,8 +348,8 @@
     "section": "Affixes",
     "wiki_sha": "1d9f98c52f6659e1",
     "find": "* Average rare map values\n** T1: +71% density, +14% experience, +50% extra magic/gold\n** T2: +78% density, +16% experience, +75% extra magic/gold\n** T3: +85% density, +18% experience, +100% extra magic/gold\n",
-    "text": "",
-    "why": "How rare maps pick affixes is not proven, so no averages."
+    "text": "* Average values of a rare map (item level 85 or higher, 6 affixes, before corruptions and ears):\n** T1: +66% density, +11% experience, +53% extra magic/gold\n** T2: +72% density, +13% experience, +72% extra magic/gold\n** T3: +78% density, +14% experience, +93% extra magic/gold\n** Rare dungeons: +107% density, +20% experience, +150% extra magic/gold\n** PD2's T1 to T3 averages are up to 1 point higher: pd2rX rolls the \"of the Crafter\" affix more often.\n",
+    "why": "LEFT-OFF-CODE-43 row 304: computed from the affix tables with the game's picking rules."
   },
   {
     "page": "Maps",
@@ -724,8 +724,8 @@
     "section": "Uber Tristram Prime Evils",
     "wiki_sha": "8ce9cef579b28960",
     "find": "* Uber Mephisto, Diablo, and Baal now have 10% more health and 25% less defense\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* On Hell, Uber Mephisto, Uber Diablo and Uber Baal have 569,500, 642,700 and 633,600 life in a one player game (650,000 to 660,000 in the original game), and 1,260, 1,155 and 1,176 defense (3,360, 2,940 and 3,150).\n",
+    "why": "LEFT-OFF-CODE-44 row 320: level 120 reads monlvl row 110 in 1.13c, PD2 and D2R; PD2's own change."
   },
   {
     "page": "Monsters",
@@ -1076,8 +1076,8 @@
     "section": "Equipment",
     "wiki_sha": "2c11e021cbff7c9c",
     "find": "* When Desert Guards or Barbarian mercenaries use 1-handed weapons, their weapon damage is doubled - this makes 1-handed and 2-handed weapons more comparable.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* Desert Guards and Barbarian mercenaries deal a one-handed weapon's normal damage; it is not doubled.\n",
+    "why": "LEFT-OFF-CODE-40 row 330 (PD2 code) and LIVE-15 (pd2rX, Barbarian, measured)."
   },
   {
     "page": "Mercenaries",
@@ -1180,8 +1180,8 @@
     "section": "Other Info",
     "wiki_sha": "24bf8942a6a52374",
     "find": "* <span class=\"nmod\">Open Wounds now deals ¼ damage to mercenaries and pets, and can be further reduced by Physical Damage Reduction</span>.",
-    "text": "* Open Wounds now deals ¼ damage to mercenaries and pets.",
-    "why": "The further reduction by Physical Damage Reduction is not proven."
+    "text": "* Open Wounds deals a quarter of its damage to mercenaries and pets, and their Physical Damage Reduction lowers it further.",
+    "why": "LEFT-OFF-CODE-41 row 332 and LEFT-OFF-CODE-10 row 202: true in PD2 and pd2rX."
   },
   {
     "page": "Mercenaries",
@@ -1196,8 +1196,8 @@
     "section": "Other Info",
     "wiki_sha": "24bf8942a6a52374",
     "find": "* Mercenaries use the same [[Breakpoints#Attack_Speed|breakpoints]] for all weapon types. For example, Rogue Scouts will attack at the same speed with bows and crossbows (assuming they have the same WSM and IAS) whereas characters usually attack much slower with crossbows.\n",
-    "text": "",
-    "why": "Not proven yet: left off."
+    "text": "* A mercenary uses the same attack [[Breakpoints#Attack_Speed|breakpoints]] with every weapon type: a Rogue Scout attacks at the same speed with a bow and a crossbow of the same base speed and increased attack speed.\n",
+    "why": "LEFT-OFF-CODE-41 row 334: one attack animation per mercenary in animdata.d2, class from monstats2 BaseW."
   },
   {
     "page": "Mercenaries",

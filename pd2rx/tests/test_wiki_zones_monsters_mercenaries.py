@@ -59,11 +59,12 @@ class TextTests(unittest.TestCase):
                      "Barbarian helms", "the kill counts 300%", "gain less damage per level than in the original",
                      "Iron Wolves have no change", "Attack Rating per level are as in the original",
                      "set bonuses when they wear several items of the same set",
-                     "no mana and their skills cost none"):
+                     "no mana and their skills cost none", "it is not doubled.",
+                     "their Physical Damage Reduction lowers it further",
+                     "with a bow and a crossbow of the same base speed"):
             self.assertIn(kept, self.shown)
         for gone in ("improved AI", "summon skills", "is doubled",
-                     "Scaling", "advanced character", "breakpoints",
-                     "further reduced", "MercAuras", "exiledagain", "regardless of which difficulty they're",
+                     "Scaling", "advanced character", "further reduced", "MercAuras", "exiledagain", "regardless of which difficulty they're",
                      "Def: 18 "):
             self.assertNotIn(gone.lower(), self.shown.lower())
 

@@ -436,8 +436,8 @@
     "section": "Bug Fixes",
     "wiki_sha": "f8781af42daff697",
     "find": "* Quest items can no longer be upgraded into Hand Axes (upgrading recipe is disabled for them)\n",
-    "text": "",
-    "why": "left off: waits for a game check"
+    "text": "* Quest items cannot be upgraded.\n",
+    "why": "Vincent 2027-01-02: pd2rX keeps refusing quest items; LIVE-11: Hell Forge Hammer not upgraded."
   },
   {
     "page": "General Changes",
@@ -446,14 +446,6 @@
     "find": "* Lilith can no longer spawn outside the map\n",
     "text": "",
     "why": "left off: open for code"
-  },
-  {
-    "page": "General Changes",
-    "section": "Bug Fixes",
-    "wiki_sha": "f8781af42daff697",
-    "find": "* Fixed a bug which caused excess MDR to apply to physical damage if the target's Magic/elemental Damage Reduction was higher than the attack's magic/elemental damage\n",
-    "text": "",
-    "why": "left off: bug in pd2rX"
   },
   {
     "page": "General Changes",
@@ -1108,8 +1100,8 @@
     "section": "Introduction",
     "wiki_sha": "a502da557f5402ac",
     "find": "* [[Blade Fury]] is now affected by attack speed (same breakpoints as other traps)",
-    "text": "* [[Blade Fury]] is now affected by attack speed",
-    "why": "PAGES-READY line 16: left off: a game check still decides (H1)"
+    "text": "* [[Blade Fury]] throws a blade every 4 frames while it is held (5 before). Attack speed does not shorten this interval, so the trap breakpoints do not apply to it.",
+    "why": "LEFT-OFF-CODE-41 S7: skills.txt par4 4 (1.13c 5), gate in server do 48; LIVE-13 H1 in pd2rX."
   },
   {
     "page": "Breakpoints",
@@ -1939,9 +1931,17 @@
     "page": "Breakpoints",
     "section": "Multi-Hit Skills",
     "wiki_sha": "ee36e07d12877319",
+    "find": ":* Rows with multiple hits refer to the breakpoints for each individual hit (they'll last more frames when combined)",
+    "text": ":* Rows with multiple hits refer to the breakpoints for each individual hit (they'll last more frames when combined)\n:* Rogue Scout [[Strafe]], measured in game with a Long Battle Bow (base speed 10): it fires 5 arrows, 4 frames apart with no added attack speed and 3 frames apart with +65% or +105% increased attack speed. When the next Strafe follows at once, its first arrow comes 18 frames after the last one with no added attack speed and 12 frames after it with +105%.",
+    "why": "LIVE-14: Hell Strafe rogue, frames from the hit line stamps."
+  },
+  {
+    "page": "Breakpoints",
+    "section": "Multi-Hit Skills",
+    "wiki_sha": "ee36e07d12877319",
     "find": "! rowspan=\"3\" | Act 1 Merc<br>Rogue Scout\n! rowspan=\"3\" | [[Strafe]]\n! ?\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || \n|-\n! ?\n|  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || \n|-\n",
     "text": "",
-    "why": "left off: Rogue Strafe is not computed"
+    "why": "Its Total Attack Speed breakpoints are not computed; the LIVE-14 frames are in the note below."
   },
   {
     "page": "Breakpoints",

@@ -115,6 +115,8 @@ SHOWN = (
     "* Auras no longer change the speed of a Charge already under way\n",
     "* Cloak of Shadows can be cast at the Ancients on Arreat Summit, but not in the Pandemonium Event areas, at "
     "Uber Tristram, in the arenas of the Diablo Clone, Rathma and Lucion, or in some endgame maps\n",
+    "* Quest items cannot be upgraded.\n",
+    "* Fixed a bug which caused excess MDR to apply to physical damage",
 )
 
 
@@ -187,7 +189,7 @@ class BreakpointCorrections(GeneralChangesCorrections):
         found = Counter(e["section"] for e in self.entries)
         self.assertEqual(found, Counter({
             "Introduction": 5, "Faster Hit Recovery": 3, "Faster Block Rate": 1, "Attack Speed": 4, "Standard": 56,
-            "Multi-Hit Skills": 44, "Wereform": 90, "OSkill Wereform": 279, "Attack Speed Thresholds": 2,
+            "Multi-Hit Skills": 45, "Wereform": 90, "OSkill Wereform": 279, "Attack Speed Thresholds": 2,
             "Faster Run/Walk Thresholds": 2, "Magic Find Thresholds": 2}))
 
 
@@ -269,6 +271,14 @@ class BreakpointPage(unittest.TestCase):
             "-10 (15), -6 (14), 0 (13), 8 (12), 17 (11), 27 (10), 40 (9), 56 (8), 75 (7)"])
         fend = next(row for row in rows if row[1] == "[[Fend]] (1H)")
         self.assertTrue(fend[-1].endswith("41 (5), 75 (4)"), fend[-1])
+
+    def test_blade_fury_and_the_measured_rogue_strafe_are_stated(self):
+        text = json.dumps(self.entries)
+        for there in ("a blade every 4 frames while it is held (5 before)", "do not apply to it",
+                      "Long Battle Bow (base speed 10): it fires 5 arrows, 4 frames apart",
+                      "12 frames after it with +105%"):
+            self.assertIn(there, text)
+        self.assertNotIn("is now affected by attack speed", text)
 
     def test_no_breakpoint_reason_leaves_a_shown_row_open(self):
         for entry in json.loads((ROOT / "pd2rx/wiki/corrections/mechanics.json").read_text(encoding="utf-8")):
