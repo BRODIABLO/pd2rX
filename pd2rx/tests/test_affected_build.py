@@ -108,6 +108,53 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.names("ui/ui.cpp"), ["ui"])
 
 
+class Parts(Selection):
+    """share(): every target in exactly one part."""
+
+    def parts(self, count):
+        chosen = [target for target in self.targets.values() if target.kind in ab.KINDS]
+        return [[target.name for target in ab.share(self.targets, chosen, n, count)] for n in range(1, count + 1)]
+
+    def test_every_target_is_in_exactly_one_part(self):
+        for count in (1, 2, 3, 9):
+            with self.subTest(count):
+                found = self.parts(count)
+                self.assertEqual(len(found), count)
+                self.assertEqual(sorted(sum(found, [])), ["reader_check", "rules", "store", "store_check", "ui", "ui_check"])
+
+    def test_the_parts_are_about_as_large(self):
+        one, two = self.parts(2)
+        self.assertLessEqual(abs(len(one) - len(two)), 2)
+
+    def test_a_part_is_written_k_of_n(self):
+        self.assertEqual(ab.part_of("2/3"), (2, 3))
+        for wrong in ("0/2", "3/2", "1", "a/b"):
+            with self.subTest(wrong), self.assertRaises(ValueError):
+                ab.part_of(wrong)
+
+
+class Checks(unittest.TestCase):
+    """check(): no ctest check is left out unseen."""
+
+    def run_check(self, tests, chosen=()):
+        known = {name: ab.Target(name, "EXECUTABLE", Path(name), [], [], []) for name in ("a_check", "b_check")}
+        listed = mock.Mock(stdout='{"tests": [%s]}' % ", ".join(f'{{"name": "{name}"}}' for name in tests), returncode=0)
+        with mock.patch.object(ab.subprocess, "run", return_value=listed), contextlib.redirect_stdout(io.StringIO()) as out:
+            passed = ab.check(Path("repo"), Path("build"), Path("toolkit"), known, [known[name] for name in chosen])
+        self.said = out.getvalue()
+        return passed
+
+    def test_a_check_of_another_part_is_fine(self):
+        self.assertTrue(self.run_check(["a_check", "b_check", *ab.WHOLE], ["a_check"]))
+
+    def test_a_check_no_program_is_named_after_fails(self):
+        self.assertFalse(self.run_check(["a_check", "b_check", "b_check_twice"], ["a_check"]))
+        self.assertIn("b_check_twice", self.said)
+
+    def test_a_program_no_check_runs_fails(self):
+        self.assertFalse(self.run_check(["b_check"], ["a_check"]))
+
+
 class Answer(unittest.TestCase):
     """main(): what the workflow does next."""
 
@@ -132,13 +179,14 @@ class Answer(unittest.TestCase):
     def test_a_plugin_change_is_built_here(self):
         self.assertEqual(self.answer([path("plugin", "a.cpp"), path("docs", "x.md")]), (0, "built=true\n"))
 
-    def test_any_other_change_asks_for_the_full_build(self):
+    def test_any_other_change_builds_everything_here(self):
         for changed in ([path("plugin", "a.cpp"), "toolkit.version"], [path("plugin", "gone.cpp")], []):
             with self.subTest(changed):
-                self.assertEqual(self.answer(changed), (0, "built=false\n"))
+                self.assertEqual(self.answer(changed), (0, "built=true\n"))
+                self.assertIn("all 1 plugins", self.said)
 
-    def test_what_cannot_be_read_asks_for_the_full_build(self):
-        for error in (ab.Everything("no reply"), KeyError("artifacts"), OSError("gone"), ValueError("not JSON")):
+    def test_what_cannot_be_read_asks_for_build_ps1(self):
+        for error in (ab.Unreadable("no reply"), KeyError("artifacts"), OSError("gone"), ValueError("not JSON")):
             with self.subTest(error):
                 self.assertEqual(self.answer([path("plugin", "a.cpp")], targets=error), (0, "built=false\n"))
 

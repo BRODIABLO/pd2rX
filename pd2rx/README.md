@@ -144,7 +144,7 @@ python -m unittest discover -s pd2rx/tests
 
 ## CI
 
-The checks of `pd2rx-ci.yml` run on GitHub's own machines, which are free for a public repository, in four jobs side by
+The checks of `pd2rx-ci.yml` run on GitHub's own machines, which are free for a public repository, in five jobs side by
 side. On our PC they shared eight cores with each other, the lanes' builds and the games: 16 of 20 good runs around
 2026-12-31 took 46 to 81 minutes, after up to two hours of waiting for a runner.
 
@@ -153,8 +153,8 @@ side. On our PC they shared eight cores with each other, the lanes' builds and t
 | `tool-tests` | PD2R's tool tests, ruff |
 | `register-tests` | the tests of `pd2rx/tools`, with the private wiki text |
 | `register` | the customization register, the player changelog, the wiki check |
-| `plugins` | the plugin build with its ctest checks |
-| `ci` | passes when the four did; the one check `merge-on-green.yml` requires |
+| `plugins (1/2)`, `plugins (2/2)` | the plugin build with its ctest checks, half on each machine |
+| `ci` | passes when the others did; the one check `merge-on-green.yml` requires |
 
 Each job stops after 45 minutes. The limit is there for a hung step, not to bound a normal run. The jobs that read no
 pull request code (`fold-changelog`, `merge-on-green.yml`, `upstream-sync.yml`, the release) still run on our PC.
@@ -172,6 +172,10 @@ pull request code (`fold-changelog`, `merge-on-green.yml`, `upstream-sync.yml`, 
   lines say which; nothing is listed by hand. A change to a header many plugins read builds all of those. Any other
   change the build reads (a table, a CMake file, the toolkit pin, a deleted source) builds everything, as `main` always
   does.
+- **Two machines share the plugin build** (`affected_build.py --part 1/2`). The script gives each target to one part, about
+  as many files to each; a library both need is built twice. A third machine is one more entry in the workflow's `part`.
+- **They fetch no large art:** their `sparse-checkout` leaves out `art/`, `files/data/hd/` and the map tiles, but for what
+  `plugin_needed.READ` names. The test jobs fetch everything: a test that lists a missing folder would pass on nothing.
 - **What the build never reads starts none** (`pd2rx/tools/plugin_needed.py`): the wiki, docs, most art and sound, release
   files and the other workflows. Add a folder there only when the whole build passes without it.
 - **Four at once in a job:** test processes, compiled files and ctest checks, one for each core of GitHub's machine. A local
