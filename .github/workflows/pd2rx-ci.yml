@@ -176,8 +176,25 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: *limit
     defaults: *powershell
+    strategy:
+      fail-fast: false  # one run names every failure
+      matrix:
+        part: [1/2, 2/2]
     steps:
-      - *history
+      - uses: actions/checkout@v4
+        # every commit, and no file of the large art folders the build never reads (pd2rx/tools/plugin_needed.py)
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/art/
+            !/files/data/hd/
+            !/files/data/global/tiles/
+            /files/data/hd/items/
+            /files/data/hd/global/ui/items/
+            /files/data/hd/global/sfx/item/
       - *environment
       - *toolkit
       - *python
@@ -193,20 +210,24 @@ jobs:
           if ($env:BASE_REF) { python pd2rx/tools/plugin_needed.py --base "origin/$env:BASE_REF" } else { python pd2rx/tools/plugin_needed.py }
           if ($LASTEXITCODE) { throw "plugin inputs check failed" }
 
-      - name: Affected plugins
-        # A pull request that changes only plugin sources builds the plugins and checks that read them. For any other
-        # change the script answers `built=false`, and the next step builds everything.
-        id: affected
-        if: steps.plugin.outputs.needed != 'false' && github.event_name == 'pull_request'
+      - name: Plugin part
+        # A pull request that changes only plugin sources builds the plugins and checks that read them, any other change
+        # all of them; this machine takes its share (pd2rx/tools/affected_build.py)
+        id: part
+        if: steps.plugin.outputs.needed != 'false'
         env: &cores  # two projects of two files each, and four ctest checks: the machine has four cores
           CMAKE_BUILD_PARALLEL_LEVEL: '2'
           PD2R_MSVC_MP: '2'
           CTEST_PARALLEL_LEVEL: '4'
           BASE_REF: ${{ github.base_ref }}
-        run: python pd2rx/tools/affected_build.py --base "origin/$env:BASE_REF"; if ($LASTEXITCODE) { throw "an affected plugin or check failed" }
+          PART: ${{ matrix.part }}
+        run: |
+          if ($env:BASE_REF) { python pd2rx/tools/affected_build.py --part $env:PART --base "origin/$env:BASE_REF" } else { python pd2rx/tools/affected_build.py --part $env:PART }
+          if ($LASTEXITCODE) { throw "a plugin or check failed" }
 
       - name: Plugin build and tests
-        if: steps.plugin.outputs.needed != 'false' && steps.affected.outputs.built != 'true'
+        # only when the step above could not read CMake's answer
+        if: steps.plugin.outputs.needed != 'false' && steps.part.outputs.built != 'true'
         env: *cores
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File plugin\build.ps1 -Tests

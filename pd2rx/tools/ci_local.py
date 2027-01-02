@@ -83,7 +83,7 @@ PASSES_KEPT = 200
 # The steps that set up GitHub's machines: a clone here has the toolkit, the packages and the history's files. And the
 # question which plugin_needed() answers here.
 SETUP_STEPS = ("Environment", "Pin the toolkit", "Python packages", "Wiki text", "Compared files", "Plugin inputs",
-               "Affected plugins")
+               "Plugin part")
 
 
 @dataclass(frozen=True)

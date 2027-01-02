@@ -26,7 +26,7 @@ REPO = Path(__file__).resolve().parents[2]
 UNREAD = (
     "pd2rx/changelog.d/", "pd2rx/customizations/", "pd2rx/customizations.toml", "pd2rx/docs/", "pd2rx/hooks/",
     "pd2rx/identities.toml", "pd2rx/tests/", "pd2rx/tools/", "pd2rx/wiki/",
-    "pd2rx/art/", "pd2rx/companions/", ".github/", "changelog.d/", "companions/", "docs/", "release/", "tools/",
+    "pd2rx/art/", "pd2rx/companions/", ".github/", "art/", "changelog.d/", "companions/", "docs/", "release/", "tools/",
     # art, sound and layouts of the game; the tables (global/excel) and strings (local) are read
     "files/data/hd/", "files/data/remodded/", "files/data/global/monsters/", "files/data/global/overlays/",
     "files/data/global/tiles/", "files/data/global/ui/",
